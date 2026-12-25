@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { tape } from "../data/synthetic";
+import { eligible, nativeRuleAllows } from "../lib/governance";
 import { ofi, volumeBuckets } from "../lib/flow";
 import { replay, session } from "../lib/replay";
 import { fixedClock, imbalanceClock } from "../lib/sampling";
@@ -92,5 +93,16 @@ test("every scheduler runs each task over each batch in order", () => {
       expect(
         result.spans.filter((s) => s.task === task).map((s) => s.batch),
       ).toEqual([0, 1, 2, 3, 4, 5]);
+  }
+});
+
+test("approval matrix, and where one native approval falls short", () => {
+  expect(eligible("pavlo", ["Faiyaz"])).toBe(true);
+  expect(eligible("faiyaz", ["Pavlo"])).toBe(true);
+  expect(nativeRuleAllows("pavlo", [])).toBe(false);
+  for (const author of ["external", "agent", "bot"] as const) {
+    expect(eligible(author, ["Pavlo"])).toBe(false);
+    expect(nativeRuleAllows(author, ["Pavlo"])).toBe(true);
+    expect(eligible(author, ["Pavlo", "Faiyaz"])).toBe(true);
   }
 });

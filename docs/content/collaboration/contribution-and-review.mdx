@@ -1,0 +1,72 @@
+---
+status: proposed
+nav: Contribution and review
+description: Proposed mutual review, approval matrix, external and automated contributions, and continuous integration.
+note: Open for discussion · not configured
+---
+# Contribution and review process
+
+## Mutual review
+
+The process is the same in both directions.
+
+| Step | Change by Pavlo | Change by Faiyaz |
+| --- | --- | --- |
+| 1 | Pavlo develops independently | Faiyaz develops independently |
+| 2 | Pavlo opens a pull request to `main` | Faiyaz opens a pull request to `main` |
+| 3 | Automated checks run | Automated checks run |
+| 4 | Faiyaz reviews | Pavlo reviews |
+| 5 | Requested revisions are addressed | Requested revisions are addressed |
+| 6 | Faiyaz approves the final version | Pavlo approves the final version |
+| 7 | Eligible for integration | Eligible for integration |
+
+## Approval matrix
+
+| Contribution author | Required approval |
+| --- | --- |
+| Pavlo | Faiyaz |
+| Faiyaz | Pavlo |
+| External contributor | Pavlo **and** Faiyaz |
+| Automated agent | Pavlo **and** Faiyaz |
+| Dependency update bot | Pavlo **and** Faiyaz |
+
+<ApprovalExplorer />
+
+Only the first two rows follow from native GitHub rules. The other three need an [additional check](repository-and-branching.mdx#an-additional-approval-check) or depend on both people choosing to honour them.
+
+## Changes after approval
+
+If new commits change the approved diff, the approval no longer applies and review starts again. GitHub can [dismiss stale approvals](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-a-pull-request-before-merging) automatically, including when the merge base changes.
+
+## External contributors
+
+Everyone is welcome to contribute through the normal fork and pull request process. In the initial model both founding maintainers approve before integration. This costs speed; it could be relaxed later by agreement.
+
+## Automated agents
+
+Code written by coding agents, dependency managers or other automation is reviewed by people. Automation assists engineering and verification and has no independent decision authority.
+
+There is a practical catch. GitHub identifies a pull request by the **account** that opened it. If a maintainer's agent works under that maintainer's account, GitHub treats the change as the maintainer's own and they cannot approve it. For both to approve, agents need their own identity, and agent-authored work should be declared either way.
+
+## Proposed automated verification
+
+**None of the Rust or Python checks below exists.** The only automation today verifies this website: type check, build, link check and browser tests.
+
+| Area | Checks |
+| --- | --- |
+| Rust | Formatting, Clippy, compilation, unit, integration, regression and documentation tests |
+| Python | Formatting and linting, type checking, unit tests, binding compatibility, integration tests |
+| Computational correctness | Numerical parity, causality, determinism, gap recovery, state consistency, batch-size and file-boundary invariance, historical and incremental consistency |
+| Performance | Regression detection, memory, throughput, scaling, benchmark reproducibility |
+| Documentation | Production build, links, mathematics rendering, interactive component tests, consistency |
+
+### Mandatory and scheduled
+
+| Lightweight, required on every pull request | Expensive, scheduled or on demand |
+| --- | --- |
+| Formatting, linting, compilation | Full benchmarks on dedicated hardware |
+| Unit and fast integration tests | Large historical replays |
+| Correctness fixtures and invariance on small data | Scaling and memory studies |
+| Documentation build and links | GPU tests, if a GPU path exists |
+
+Shared CI runners vary too much for reliable timing, so performance gates there should be advisory unless dedicated hardware exists. The properties to test are defined under [execution consistency](../execution/consistency.mdx).

@@ -107,3 +107,21 @@ test("logos respect reduced motion", async ({ page }) => {
   await page.getByRole("button", { name: /Play/ }).first().click();
   await expect(images.first()).toHaveAttribute("src", /\.gif$/);
 });
+
+test("approval workflow follows the selected author", async ({ page }) => {
+  await page.goto("collaboration/contribution-and-review/");
+  const proposed = page.getByTestId("proposed");
+  await expect(proposed).toContainText("Pavlo and Faiyaz");
+  await page.getByRole("button", { name: "Approve" }).first().click();
+  await expect(page.getByTestId("native")).toContainText("would allow");
+  await expect(proposed).toContainText("waiting for Faiyaz");
+  await page.getByRole("button", { name: "Faiyaz", exact: true }).click();
+  await expect(proposed).toContainText("waiting for Pavlo");
+});
+
+test("branching workflow steps to release", async ({ page }) => {
+  await page.goto("collaboration/repository-and-branching/");
+  await page.getByRole("button", { name: "11. Release preparation" }).click();
+  await expect(page.getByTestId("branch-step")).toContainText("released");
+  await expect(page.getByText("release tag")).toBeVisible();
+});

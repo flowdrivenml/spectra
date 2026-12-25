@@ -55,7 +55,18 @@
       "visualization/rendering"
     ]
   },
-  "collaboration",
+  {
+    "title": "Collaboration",
+    "pages": [
+      "collaboration",
+      "collaboration/responsibilities",
+      "collaboration/governance",
+      "collaboration/repository-and-branching",
+      "collaboration/contribution-and-review",
+      "collaboration/licensing-and-independence",
+      "decisions/governance"
+    ]
+  },
   "decisions",
   "branding/logos"
 ]

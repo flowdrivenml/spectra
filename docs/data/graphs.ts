@@ -612,6 +612,181 @@ const visualization: GraphSpec = {
   ],
 };
 
+const ownership: GraphSpec = {
+  title: "Proposed shared ownership",
+  caption:
+    "Both maintainers hold the same roles and feed the same decisions. None of this is configured today.",
+  nodes: {
+    pavlo: {
+      kind: "input",
+      label: "Pavlo",
+      summary:
+        "Proposed organization owner and repository administrator, with no deciding vote.",
+      href: "/collaboration/governance/",
+    },
+    faiyaz: {
+      kind: "input",
+      label: "Faiyaz",
+      summary:
+        "Would hold identical roles and the same say. Has not agreed to this proposal.",
+      href: "/collaboration/governance/",
+    },
+    org: {
+      kind: "state",
+      label: "Organization",
+      summary:
+        "A dedicated GitHub organization with two owners. Its name is undecided.",
+    },
+    consent: {
+      kind: "sampling",
+      label: "Mutual consent",
+      summary:
+        "Architecture, APIs, scope, licensing, releases, membership and governance changes need both.",
+      href: "/collaboration/governance/#mutual-consent-decisions",
+    },
+    repo: {
+      kind: "feature",
+      label: "Spectra repository",
+      summary:
+        "Would be transferred with its history. Its main branch changes only through reviewed pull requests.",
+      href: "/collaboration/repository-and-branching/",
+    },
+  },
+  edges: [
+    ["pavlo", "org", "owner"],
+    ["faiyaz", "org", "owner"],
+    ["pavlo", "consent", "agrees"],
+    ["faiyaz", "consent", "agrees"],
+    ["org", "repo", "holds"],
+    ["consent", "repo", "governs"],
+  ],
+};
+
+const independence: GraphSpec = {
+  title: "Shared infrastructure, independent projects",
+  caption:
+    "Arrows mean a project may choose to use Spectra. No arrow creates an obligation, and none gives rights over the other project.",
+  direction: "LR",
+  nodes: {
+    spectra: {
+      kind: "state",
+      label: "Spectra",
+      summary:
+        "Shared: computational infrastructure, feature engineering, mathematical operators, visualization and performance work.",
+      href: "/collaboration/licensing-and-independence/",
+    },
+    finthesis: {
+      kind: "consumer",
+      label: "FinThesis",
+      summary:
+        "Independent research environment: data acquisition, feature evaluation, experiments, optimization and machine learning.",
+    },
+    toxicflow: {
+      kind: "consumer",
+      label: "Toxicflow",
+      summary:
+        "Independent microstructure research: empirical studies, methodology, statistical validation and its own protocols.",
+    },
+    latensia: {
+      kind: "consumer",
+      label: "Latensia",
+      summary:
+        "Independent production infrastructure: live connectivity, execution and low-latency deployment.",
+    },
+    third: {
+      kind: "consumer",
+      label: "Third-party projects",
+      summary:
+        "Independent integrations, research or commercial applications and custom extensions, under the license.",
+    },
+  },
+  edges: [
+    ["spectra", "finthesis", "may use", true],
+    ["spectra", "toxicflow", "may use", true],
+    ["spectra", "latensia", "may use", true],
+    ["spectra", "third", "may use", true],
+  ],
+};
+
+const lifecycle: GraphSpec = {
+  title: "Proposed life of a significant decision",
+  caption:
+    "Competing implementations may coexist until the evidence is in. A dashed edge returns to investigation.",
+  height: 820,
+  nodes: {
+    problem: {
+      kind: "input",
+      label: "1 · Problem",
+      summary: "Identify an engineering problem.",
+    },
+    proposal: {
+      kind: "prepare",
+      label: "2 · Proposal",
+      summary: "Write a technical proposal.",
+      href: "/collaboration/governance/#architectural-decisions",
+    },
+    alternatives: {
+      kind: "prepare",
+      label: "3 · Alternatives",
+      summary: "Document other approaches.",
+    },
+    discuss: {
+      kind: "operator",
+      label: "4 · Discuss",
+      summary: "Examine assumptions and trade-offs.",
+    },
+    criteria: {
+      kind: "sampling",
+      label: "5 · Correctness",
+      summary: "Agree what a correct result is before comparing.",
+    },
+    prototype: {
+      kind: "feature",
+      label: "6 · Prototypes",
+      summary: "Build experiments, possibly competing ones.",
+    },
+    benchmark: {
+      kind: "feature",
+      label: "7 · Benchmark",
+      summary: "Measure the candidates on agreed workloads.",
+    },
+    review: {
+      kind: "operator",
+      label: "8 · Review",
+      summary: "Read the evidence together.",
+    },
+    agree: {
+      kind: "state",
+      label: "9 · Agreement",
+      summary: "Both maintainers agree, or the current implementation stays.",
+    },
+    record: {
+      kind: "output",
+      label: "10 · Record",
+      summary: "Write the accepted decision into the register.",
+      href: "/decisions/",
+    },
+    integrate: {
+      kind: "consumer",
+      label: "11 · Integrate",
+      summary: "Merge through the normal review process.",
+    },
+  },
+  edges: [
+    ["problem", "proposal"],
+    ["proposal", "alternatives"],
+    ["alternatives", "discuss"],
+    ["discuss", "criteria"],
+    ["criteria", "prototype"],
+    ["prototype", "benchmark"],
+    ["benchmark", "review"],
+    ["review", "agree"],
+    ["agree", "record"],
+    ["record", "integrate"],
+    ["agree", "prototype", "not yet", true],
+  ],
+};
+
 export const graphs = {
   overview,
   pipeline,
@@ -620,4 +795,7 @@ export const graphs = {
   execution,
   twoPass,
   visualization,
+  ownership,
+  independence,
+  lifecycle,
 };

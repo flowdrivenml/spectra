@@ -30,6 +30,8 @@ import { SchedulingDemo } from "./interactive/scheduling";
 import { ReplayDemo } from "./interactive/replay";
 import { OfiStepper } from "./interactive/ofi";
 import { VpinBuckets } from "./interactive/vpin";
+import { ApprovalExplorer } from "./interactive/approval";
+import { BranchFlow } from "./interactive/branches";
 
 function Diagram({ name }: { name: string }) {
   if (!Object.hasOwn(graphs, name)) throw Error("Unknown diagram " + name);
@@ -131,6 +133,8 @@ export async function renderPage(file: string) {
     ReplayDemo,
     OfiStepper,
     VpinBuckets,
+    ApprovalExplorer,
+    BranchFlow,
   };
   return { toc, body: <Content components={components} /> };
 }

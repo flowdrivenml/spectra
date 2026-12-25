@@ -1,0 +1,221 @@
+---
+status: proposed
+nav: Open governance questions
+description: The governance register, G001 to G015, with proposed approaches and remaining questions.
+note: Open for discussion · nothing has been accepted
+---
+# Open governance questions
+
+**Proposed** means this site suggests an approach. **Open** means it suggests none yet. Nothing is agreed. Technical decisions are in the [main register](index.mdx).
+
+<DecisionRegister file="decisions/governance.mdx" />
+
+## G001 — Final repository and organization name
+
+<DecisionMeta status="proposed" area="Identity" />
+
+**Context.** The repository is named spectra under a personal account. No organization exists, and the logo drafts letter the name differently.
+
+**Proposed approach.** Keep Spectra as the working name and choose an organization name together, after checking availability.
+
+| Advantages | Limitations |
+| --- | --- |
+| Continuity of the existing name | A name may be taken or conflict with others |
+
+**Remaining questions.** Which organization name? Has a naming conflict check been done? **Related:** [Governance](../collaboration/governance.mdx).
+
+## G002 — Equal organizational ownership
+
+<DecisionMeta status="proposed" area="Ownership" />
+
+**Context.** One personal account controls the repository today.
+
+**Proposed approach.** A dedicated organization with both founders as owners, and the repository transferred into it.
+
+| Advantages | Limitations |
+| --- | --- |
+| Symmetrical roles; history, stars and forks are preserved | Owners can remove each other; the Pages address changes |
+
+**Remaining questions.** At which stage would the transfer happen? Is a written founder agreement wanted? **Related:** [Governance](../collaboration/governance.mdx#preferred-long-term-arrangement).
+
+## G003 — Mutual approval of contributions
+
+<DecisionMeta status="proposed" area="Process" />
+
+**Context.** Two maintainers who both write code need a review rule.
+
+**Proposed approach.** Each founder's pull requests are approved by the other.
+
+| Advantages | Limitations |
+| --- | --- |
+| Native GitHub support; knowledge is shared | One person's absence blocks the other |
+
+**Remaining questions.** Are there trivial changes that need no review? How long may a review wait? **Related:** [Review process](../collaboration/contribution-and-review.mdx).
+
+## G004 — External contribution approval requirements
+
+<DecisionMeta status="proposed" area="Process" />
+
+**Context.** Outside contributions, bots and agents have no founder as author.
+
+**Proposed approach.** Both founders approve them.
+
+| Advantages | Limitations |
+| --- | --- |
+| Both stay informed of what enters the project | Slower; needs an additional automated check |
+
+**Remaining questions.** Should this relax for small changes or dependency updates? **Related:** [Approval matrix](../collaboration/contribution-and-review.mdx#approval-matrix).
+
+## G005 — Apache 2.0 licensing
+
+<DecisionMeta status="proposed" area="Licensing" />
+
+**Context.** The repository has no license today.
+
+**Proposed approach.** Apache License 2.0 for the new implementation.
+
+| Advantages | Limitations |
+| --- | --- |
+| Permissive, with a patent grant; matches FinThesis and Toxicflow | No obligation to contribute back |
+
+**Remaining questions.** Do both agree? Is another license preferred? **Related:** [Licensing](../collaboration/licensing-and-independence.mdx).
+
+## G006 — Existing code licensing compatibility
+
+<DecisionMeta status="proposed" area="Licensing" />
+
+**Context.** Legacy code carries no license and has more than one author name in its history.
+
+**Proposed approach.** Review copyright and licenses before any migration.
+
+| Advantages | Limitations |
+| --- | --- |
+| Avoids relicensing without the right to | Takes effort and may exclude some code |
+
+**Remaining questions.** Who holds copyright in each part? Is any third-party code embedded? **Related:** [Existing code](../collaboration/licensing-and-independence.mdx#existing-code).
+
+## G007 — Release authorization
+
+<DecisionMeta status="proposed" area="Releases" />
+
+**Context.** GitHub lets anyone with write access publish a release.
+
+**Proposed approach.** Official releases need both founders, run from a protected environment that prevents self-approval.
+
+| Advantages | Limitations |
+| --- | --- |
+| A release is a joint statement | Only partly enforceable; either could still publish manually |
+
+**Remaining questions.** What is an official release? Are pre-releases exempt? **Related:** [Mechanisms](../collaboration/repository-and-branching.mdx#what-github-can-enforce).
+
+## G008 — Architectural decision-making
+
+<DecisionMeta status="proposed" area="Process" />
+
+**Context.** Significant choices need evidence and a record.
+
+**Proposed approach.** Proposal, alternatives, prototypes, benchmarks, mutual agreement, entry in the register.
+
+| Advantages | Limitations |
+| --- | --- |
+| Decisions are traceable | Heavier than deciding in chat |
+
+**Remaining questions.** Which changes count as significant? **Related:** [Lifecycle](../collaboration/governance.mdx#architectural-decisions).
+
+## G009 — Disagreement resolution
+
+<DecisionMeta status="proposed" area="Process" />
+
+**Context.** Two equal maintainers can deadlock.
+
+**Proposed approach.** Keep the status quo, gather evidence, revisit, and ask an outside opinion only if both agree.
+
+| Advantages | Limitations |
+| --- | --- |
+| No one is overruled | Progress can stall; status quo has the advantage |
+
+**Remaining questions.** Is a time limit wanted? Who could be asked? **Related:** [Disagreement](../collaboration/governance.mdx#disagreement).
+
+## G010 — Maintainer inactivity and succession
+
+<DecisionMeta status="open" area="Continuity" />
+
+**Context.** Either person may become unavailable or leave.
+
+**Proposed approach.** No policy proposed yet; agree one before formal shared governance.
+
+| Advantages | Limitations |
+| --- | --- |
+| Avoids inventing terms nobody discussed | Leaves a real risk open |
+
+**Remaining questions.** How long counts as inactive? What happens to ownership and the name? **Related:** [Continuity](../collaboration/governance.mdx#continuity-matters-not-yet-decided).
+
+## G011 — Appointment of additional maintainers
+
+<DecisionMeta status="proposed" area="People" />
+
+**Context.** The project may grow beyond two.
+
+**Proposed approach.** Requires both founders.
+
+| Advantages | Limitations |
+| --- | --- |
+| Protects the balance | Either founder can block growth |
+
+**Remaining questions.** What authority would a third maintainer have? Does mutual consent become a majority? **Related:** [Mutual consent](../collaboration/governance.mdx#mutual-consent-decisions).
+
+## G012 — Project branding and trademark ownership
+
+<DecisionMeta status="proposed" area="Identity" />
+
+**Context.** Apache 2.0 grants no trademark rights, and no logo is selected.
+
+**Proposed approach.** Choose branding together; leave ownership to explicit discussion.
+
+| Advantages | Limitations |
+| --- | --- |
+| Neither side decides the identity alone | Unregistered names are weakly protected |
+
+**Remaining questions.** Who would hold any registration? May forks use the name? **Related:** [Logo proposals](../branding/logos.mdx).
+
+## G013 — Governance amendment process
+
+<DecisionMeta status="proposed" area="Process" />
+
+**Context.** Rules will need to change.
+
+**Proposed approach.** Amendments need both founders and a reviewed change to the governance document.
+
+| Advantages | Limitations |
+| --- | --- |
+| Stable and visible | A flawed rule stays if one side prefers it |
+
+**Remaining questions.** Should changes have a notice period? **Related:** [Mutual consent](../collaboration/governance.mdx#mutual-consent-decisions).
+
+## G014 — Emergency maintenance procedures
+
+<DecisionMeta status="open" area="Continuity" />
+
+**Context.** A security fix may be urgent while one maintainer is away.
+
+**Proposed approach.** No bypass proposed yet; discuss before adopting protections.
+
+| Advantages | Limitations |
+| --- | --- |
+| No hidden exceptions | An urgent fix could be delayed |
+
+**Remaining questions.** Is a logged bypass with review afterwards acceptable? Who decides what is urgent? **Related:** [Continuity](../collaboration/governance.mdx#continuity-matters-not-yet-decided).
+
+## G015 — Independent project and commercial usage
+
+<DecisionMeta status="proposed" area="Independence" />
+
+**Context.** Both people have their own projects and may use Spectra in them.
+
+**Proposed approach.** Free use under the license, with no claim on each other's projects or income.
+
+| Advantages | Limitations |
+| --- | --- |
+| Clear separation | A license alone does not cover every expectation |
+
+**Remaining questions.** Should this be written into a founder agreement? **Related:** [Independence](../collaboration/licensing-and-independence.mdx#independent-projects).

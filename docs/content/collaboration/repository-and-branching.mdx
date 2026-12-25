@@ -1,0 +1,102 @@
+---
+status: proposed
+nav: Repository and branching
+description: A three-branch starting model, its workflow, and what GitHub can and cannot enforce.
+note: Open for discussion · not configured
+---
+# Repository and branching strategy
+
+## Three branches to start
+
+| Branch | Responsibility |
+| --- | --- |
+| `main` | Mutually approved and integrated implementation |
+| `dev/pavlo` | Pavlo's independent development |
+| `dev/faiyaz` | Faiyaz's independent development |
+
+The names are illustrative. These development branches do not exist today.
+
+On their own branch either maintainer may build features, try other architectures, investigate performance, prototype indicators, refactor, document, benchmark and test experimental dependencies, **without approval for individual changes**. Only integration into `main` needs agreement.
+
+## Workflow
+
+<BranchFlow />
+
+## Keeping divergence small
+
+- Merge `main` into long-lived branches often.
+- Cut short-lived **feature branches from `main`** for work meant to be integrated, so a pull request carries one change and not everything on a development branch.
+- Use experimental and benchmark branches freely; they never need to merge.
+- If a long-lived branch is used for a pull request and then **squash** merged, later merges tend to conflict because the histories no longer match. Prefer merge commits for such branches, or restart the branch from `main`.
+
+By default, anyone with write access can push to the other person's development branch. Not doing so is a courtesy, or can be a rule restricting updates to that branch.
+
+## What GitHub can enforce
+
+Checked against GitHub's documentation on 25 December 2026. Features and plans change, so verify again before configuring. [Rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets), [protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) and [code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) are documented as available for public repositories on GitHub Free, including free organizations.
+
+| Mechanism | What it does | Limit |
+| --- | --- | --- |
+| [Organizations](https://docs.github.com/en/organizations/collaborating-with-groups-in-organizations/about-organizations) and [owners](https://docs.github.com/en/organizations/managing-peoples-access-to-your-organization-with-roles/roles-in-an-organization) | Shared account with two or more owners, who have admin access to every repository | Owners can change each other's roles |
+| [Repository roles](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization) | Read, Triage, Moderate, Write, Maintain, Admin | Admin includes destructive actions |
+| [Rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) | Layered branch and tag rules, visible to anyone with read access, with explicit bypass lists | Administrators can edit or disable them |
+| [Branch protection](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) | The older per-branch mechanism | Does not restrict admins unless bypassing is disallowed |
+| [Required reviews](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-a-pull-request-before-merging) | A number of approvals from people with write access | Counts approvals, not who they must be, except through code owners or team rules |
+| [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) | Requests review and can require an owner's approval | **Any one** of the listed owners satisfies it |
+| [Stale review dismissal](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-a-pull-request-before-merging) | Dismisses approval when the diff or merge base changes | Re-review after updating from `main` |
+| [Required status checks](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/about-status-checks) | Named checks must pass | Anyone with write access can set a status unless a source app is required; a skipped job reports success |
+| [GitHub Actions](https://docs.github.com/en/actions/get-started/understand-github-actions) | Runs checks and automation | Workflow files are themselves code that must be reviewed |
+| [Environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) | Deployment approval, optionally preventing self-review | Only **one** listed reviewer needs to approve; admins can bypass unless disallowed |
+| [Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) | Published from tags | Anyone with write access can manage releases |
+| [Tag rules](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) | Restrict creating, updating and deleting tags | Bypass actors are exempt |
+
+## Illustrative configuration for `main`
+
+| Setting | Proposed |
+| --- | --- |
+| Target branch | `main` |
+| Enforcement | Active |
+| Bypass permissions | None for ordinary development |
+| Pull requests required | Enabled |
+| Minimum approving reviews | 1 |
+| Dismiss stale approvals | Enabled |
+| Code owner review | Enabled |
+| Conversation resolution | Required |
+| Required CI checks | Enabled once they exist |
+| Force pushes | Blocked |
+| Branch deletion | Restricted |
+
+Worth discussing as well: requiring approval of the most recent push by someone other than the pusher, which covers a reviewer adding commits to a pull request and then approving it.
+
+### Why one approval, not two
+
+[Authors cannot approve their own pull requests](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews). With two maintainers, a change by one can receive at most one maintainer approval, from the other. Requiring two would block every founder pull request.
+
+### What one approval does not cover
+
+With both listed as code owners, either one's approval satisfies the rule. An external pull request could therefore merge after **one** founder approves, although the proposed model asks for both. See the [approval matrix](contribution-and-review.mdx#approval-matrix).
+
+## An additional approval check
+
+A small automation could close that gap: read the pull request's author and current reviews, apply the matrix, and report a required status.
+
+| Design point | Requirement |
+| --- | --- |
+| Trigger | Review submitted or dismissed, and new commits |
+| Count only | The latest review of each maintainer, on the current head commit |
+| Trust | Run from reviewed code on `main`, never from the pull request's own version |
+| Source | Require a specific GitHub App as the status source, so another writer cannot fake it |
+| Forks | Workflows triggered from forks have restricted tokens; publishing the status needs care |
+| Failure | Report failure explicitly, never skip |
+| Protection | Require code owner review for `.github/` |
+
+It would still be bypassable by anyone who can edit the rules.
+
+## Four different kinds of guarantee
+
+| Kind | Examples |
+| --- | --- |
+| **Native GitHub** | Pull requests required, one approval, no self-approval, stale dismissal, blocked force push, required checks |
+| **Needs automation** | Both founders approving external, bot and agent changes; identity-specific approval rules |
+| **Organizational commitment** | Mutual consent for releases, licensing, membership and roadmap; not editing rules alone |
+| **Cannot be enforced** | An owner's technical ability to change settings, remove people or delete the repository |

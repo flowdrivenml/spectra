@@ -1,7 +1,7 @@
 ---
 status: proposed
-nav: Collaboration
-description: An open invitation to help design and build Spectra as an independent computational engine.
+nav: Collaboration overview
+description: An open invitation to co-maintain Spectra as an independent computational engine, on equal terms.
 note: An invitation, not an agreement
 ---
 # Collaboration
@@ -16,18 +16,30 @@ Spectra is planned as an independent computational engine. It will continue to b
 - **Reusable infrastructure** that serves wider research uses.
 - **Better performance and stronger specifications** than either side would likely reach alone.
 
-## Possible areas of contribution
+## Philosophy
 
-| Infrastructure and computation | Mathematics and methodology |
+Spectra is envisioned as a **jointly maintained, independent open-source computational engine**: shared engineering infrastructure that several research projects can benefit from. The existing repository would be the starting point for the new implementation.
+
+Two founding maintainers would have equal opportunity to influence architecture, technical direction, mathematical methodology, computational design, feature development, performance work, testing, documentation, release planning and long-term direction. Neither would have a permanent technical or organizational rank above the other.
+
+Collaboration would not require either person to abandon, merge or give up control of their own independent projects.
+
+<Callout type="important" title="Status of this section">
+
+Everything about shared ownership is a proposal. Faiyaz has not agreed to it, no permission or repository setting has been changed, and every part can be renegotiated or declined.
+
+</Callout>
+
+## In this section
+
+| Page | Answers |
 | --- | --- |
-| Existing Rust infrastructure | Feature definitions |
-| Data preparation | Causal correctness |
-| Sampling | Numerical verification |
-| Scheduling | Reference implementations |
-| Storage and memory management | Benchmark workloads |
-| Performance optimization | Research-informed requirements |
-
-These are areas, not assignments. Nobody has been assigned work.
+| [Shared responsibilities](responsibilities.mdx) | Who might start on what |
+| [Governance and maintainership](governance.mdx) | What authority each maintainer would have, and what needs both |
+| [Repository and branching](repository-and-branching.mdx) | How independent work reaches the shared branch, and what GitHub can enforce |
+| [Contribution and review](contribution-and-review.mdx) | Who approves what, and what would be checked automatically |
+| [Licensing and independence](licensing-and-independence.mdx) | The proposed license, and how separate projects stay separate |
+| [Open governance questions](../decisions/governance.mdx) | What is still to be decided |
 
 ## The Toxicflow conversation
 
@@ -48,14 +60,27 @@ The maintainer has not accepted this proposal, and nothing here implies that Tox
 
 FinThesis and Toxicflow would both stay independent. Toxicflow could use selected Spectra components or none. Its research definitions, frozen experiments and published results would remain its own.
 
-Maintainership, ownership, naming and governance are open for discussion. This page makes no commitment about repository ownership or intellectual property.
+Maintainership, ownership, naming and governance are [open for discussion](../decisions/governance.mdx). This page makes no commitment about repository ownership or intellectual property.
 
-## A small first experiment
+## Proposed stages
 
-1. Agree on one bottleneck in an existing parameter sweep.
+Shared ownership could be established step by step. Either side can stop at any stage, and order and scope are open.
+
+| Stage | Activities |
+| --- | --- |
+| **1. Architectural discussion** | Review this proposal, discuss scope, find common engineering interests, state technical and organizational expectations |
+| **2. Initial technical collaboration** | Pick one computational problem, fix a reference benchmark, verify numerical correctness, compare implementations, judge how working together went |
+| **3. Shared architectural agreement** | Agree the computational model, engineering principles, contribution expectations and licensing approach; review governance |
+| **4. Formal shared maintainership** | If both agree: create an organization, transfer the repository, set equal permissions, protect branches, set review rules, publish governance documents, start sustained joint work |
+
+No contributor has committed to any stage.
+
+### A candidate for stage 2
+
+1. Agree on one bottleneck in the existing Toxicflow parameter sweep.
 2. Fix the inputs and record the reference output.
 3. Write a short design sketch of the proposed boundary.
 4. Implement shared intermediate results sequentially, then in parallel.
 5. Report runtime, memory and parity, including results that show no gain.
 
-The [benchmark proposal](../execution/benchmarking.mdx) is a draft of this experiment. Either side can stop after it with something useful.
+The [benchmark proposal](../execution/benchmarking.mdx) is a draft of this experiment. It is useful to each side whether or not anything follows.
