@@ -1,3 +1,6 @@
+import { components, sourceUrl, targets } from "../data/components";
+import { scenarios, stages as prep } from "../data/scenarios";
+import { contributions, gapExample } from "../lib/gap";
 import { expect, test } from "@playwright/test";
 import { tape } from "../data/synthetic";
 import { eligible, nativeRuleAllows } from "../lib/governance";
@@ -105,4 +108,27 @@ test("approval matrix, and where one native approval falls short", () => {
     expect(nativeRuleAllows(author, ["Pavlo"])).toBe(true);
     expect(eligible(author, ["Pavlo", "Faiyaz"])).toBe(true);
   }
+});
+
+test("feed gap boundary removes the cross-gap contribution", () => {
+  const total = (aware: boolean) =>
+    contributions(gapExample, aware).reduce((a, b) => a + b, 0);
+  const naive = contributions(gapExample, false);
+  expect(total(false) - total(true)).toBe(naive[3]);
+  expect(contributions(gapExample, true)[3]).toBe(0);
+});
+
+test("component inventory and scenarios are consistent", () => {
+  expect(new Set(components.map((c) => c.name)).size).toBe(components.length);
+  for (const c of components) {
+    expect(Boolean(c.target), c.name).toBe(
+      c.classification !== "Remain external",
+    );
+    if (c.target) expect(targets[c.target]).toBeTruthy();
+    if (c.origin === "draft") expect(c.files).toEqual([]);
+    else expect(sourceUrl(c.origin, c.files[0])).toContain("github.com");
+  }
+  const ids = prep.map((s) => s.id);
+  for (const s of scenarios)
+    expect(s.run).toEqual(ids.filter((id) => s.run.includes(id)));
 });

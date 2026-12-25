@@ -1,0 +1,235 @@
+/* Inventory, composition, scenario and gap views. */
+.inventory,
+.composition,
+.scenarios,
+.gap {
+  margin: 1.5rem 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1rem;
+  background: var(--color-fd-card);
+}
+.inventory-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+}
+.inventory-filters label,
+.scenarios label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8rem;
+  gap: 0.2rem;
+}
+.inventory select,
+.scenarios select {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.3rem;
+  background: var(--color-fd-background);
+}
+.inventory ul,
+.composition ul,
+.scenarios ol {
+  list-style: none;
+  padding: 0;
+}
+.inventory li {
+  border-top: 1px solid var(--line);
+  padding: 0.55rem 0;
+}
+.inventory summary {
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.tag {
+  font-size: 0.72rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 0.55rem;
+}
+[data-origin="finthesis"] {
+  border-color: var(--cyan);
+}
+[data-origin="toxicflow"] {
+  border-color: var(--lavender);
+}
+[data-origin="legacy"] {
+  border-color: var(--orange);
+}
+[data-origin="draft"] {
+  border-color: var(--blue);
+  border-style: dashed;
+}
+.maturity {
+  font-size: 0.75rem;
+  color: var(--color-fd-muted-foreground);
+  margin-left: auto;
+}
+.inventory dl {
+  display: grid;
+  grid-template-columns: minmax(8rem, 11rem) 1fr;
+  gap: 0.3rem 0.8rem;
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.9rem;
+}
+.inventory dt {
+  color: var(--color-fd-muted-foreground);
+}
+.inventory dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.inventory dd a {
+  display: block;
+  color: var(--link);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.composition figcaption {
+  display: flex;
+  justify-content: space-between;
+}
+.composition button {
+  cursor: pointer;
+}
+.composition-sources,
+.composition-core,
+.composition-consumers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+.composition-sources button,
+.composition-core button,
+.composition-consumers div {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.55rem;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+}
+.composition-sources button {
+  border-width: 2px;
+}
+.composition-core {
+  border: 2px solid var(--primary);
+  border-radius: 6px;
+  padding: 0.75rem;
+}
+.composition-core > span,
+.composition-consumers > span {
+  grid-column: 1 / -1;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+.composition button[aria-pressed="true"],
+.scenarios button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--primary);
+}
+.composition .dim {
+  opacity: 0.4;
+}
+.composition i {
+  display: flex;
+  gap: 0.25rem;
+  min-height: 0.5rem;
+  margin-top: 0.3rem;
+}
+b[data-relation] {
+  display: inline-block;
+  width: 1.4rem;
+  border-top: 3px solid var(--mint);
+  margin-right: 0.4rem;
+  vertical-align: middle;
+}
+b[data-relation="adapt"] {
+  border-top: 3px dashed var(--orange);
+}
+b[data-relation="reference"] {
+  border-top: 3px dotted var(--lavender);
+}
+b[data-relation="new"] {
+  border-top: 3px double var(--blue);
+}
+.composition-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.8rem;
+}
+.composition-detail {
+  font-size: 0.88rem;
+}
+.composition small {
+  color: var(--color-fd-muted-foreground);
+}
+
+.scenarios ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.scenarios li button {
+  cursor: pointer;
+  border: 1px solid var(--mint);
+  border-radius: 4px;
+  padding: 0.45rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+.scenarios li button[data-runs="false"] {
+  border: 1px dashed var(--line);
+  opacity: 0.55;
+}
+.scenarios small {
+  font-size: 0.68rem;
+  color: var(--color-fd-muted-foreground);
+}
+
+.gap {
+  overflow-x: auto;
+}
+.gap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  margin: 0.75rem 0;
+}
+.gap td,
+.gap th {
+  border-bottom: 1px solid var(--line);
+  padding: 0.3rem 0.5rem;
+  text-align: right;
+}
+.gap .outage td {
+  text-align: center;
+  color: var(--coral);
+  border-block: 2px dashed var(--coral);
+}
+.gap tr[data-boundary="true"] td:last-child {
+  color: var(--coral);
+  font-weight: 700;
+}
+
+@media (max-width: 560px) {
+  .gap table {
+    font-size: 0.72rem;
+  }
+  .gap td,
+  .gap th {
+    padding: 0.3rem 0.2rem;
+  }
+  .gap tr > :nth-child(4):not([colspan]) {
+    display: none;
+  }
+}

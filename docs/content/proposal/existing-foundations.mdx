@@ -1,77 +1,48 @@
 ---
 status: proposed
-description: What exists in the original Spectra, FinThesis and Toxicflow, and what would be extracted, adapted or newly written.
+nav: Overview
+description: What exists in FinThesis, Toxicflow and the original Spectra, what could be reused, and what remains to be built.
 ---
 # Existing foundations
 
-Links below are pinned to the commits inspected for this proposal.
+Spectra would not start from nothing, and most of it does not exist yet. This section separates the two. It rests on a reading of source code at fixed revisions, not on a build or a benchmark of the other projects.
+
+| Source | Reviewed revision | What it mainly offers | Proposed relationship |
+| --- | --- | --- | --- |
+| [FinThesis](../foundations/finthesis.mdx) | [`e8e191b`](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine) | Rust preparation: normalization, merge, conversion, integrity, book stores | Extract and adapt |
+| [Toxicflow](../foundations/toxicflow-indicators.mdx) | [`19b5ce2`](https://github.com/FaiyazEnayet/toxicflow/tree/19b5ce215bef8d79ea62030a88e53d2729179f1c/src) | Indicators, causal replay, gap handling, verification method, workloads | Reference and benchmark |
+| [Legacy Spectra and drafts](../foundations/legacy.mdx) | [`39e780f`](https://github.com/flowdrivenml/spectra/tree/39e780f/legacy/python-v1) | Feature experience, architecture lessons, design proposals | Redesign |
+
+Both Rust projects are Apache-2.0 licensed. Nothing has been copied, moved or changed in any of them.
 
 | Label | Meaning |
 | --- | --- |
-| **Existing** | Code that runs today in the named repository |
-| **Extract** | Proposed to move into Spectra largely as it is |
-| **Adapt** | Proposed to inform or seed new Spectra code |
-| **New** | Needs to be designed and written |
-| **Reference** | External work used for comparison, not copied |
+| **Reuse** | Could be depended on nearly as it is |
+| **Extract** | Proposed to move into Spectra with a new boundary |
+| **Adapt** | Existing code seeds a changed design |
+| **Reference** | Compared against, not copied |
+| **Redesign** | The idea stays, the implementation does not |
+| **New development** | Nothing to start from |
+| **Remain external** | Stays in its own project |
 
-## Original Spectra
+The [component matrix](../foundations/component-matrix.mdx) lists every component with its classification and source.
 
-A [Python toolkit](https://github.com/flowdrivenml/spectra/tree/39e780f/legacy/python-v1) now kept under `legacy/python-v1`.
+## What remains to be built
 
-**Architecture.** Three layers: [exchange lookups](https://github.com/flowdrivenml/spectra/blob/39e780f/legacy/python-v1/StreamEngineBase/lookups.py) parse payloads, [flow processors](https://github.com/flowdrivenml/spectra/blob/39e780f/legacy/python-v1/StreamEngineBase/flow.py) keep state for books, trades, open interest, funding and liquidations, and [synthesis](https://github.com/flowdrivenml/spectra/blob/39e780f/legacy/python-v1/StreamEngineBase/synthesis.py) combines exchanges.
+Reading the code shows what the existing work does not cover. No completion percentage is given: there is no sound way to measure one.
 
-**Existing features.** Price-level aggregation, volume profiles, OHLC summaries, open-interest changes, funding, liquidations, positioning ratios, options open interest by strike distance and expiry, and experimental removed and reinforced liquidity estimates.
-
-**Lessons.**
-
-- The separation of parsing, per-stream state and cross-exchange synthesis worked well and is worth keeping.
-- One-minute bars as the canonical representation lost information.
-- Per-event updates of pandas structures do not suit high volume.
-- Removed and reinforced liquidity are proxies from net book changes, not observed cancellations.
-
-**Why rewrite.** Flexible sampling, explicit state, bounded memory and shared computation are structural properties. Adding them to the existing design would replace most of it. The legacy code stays accessible and unchanged.
-
-## FinThesis
-
-FinThesis has a substantial Rust [engine](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src), Apache-2.0 licensed. It is the proposed foundation for preparation and state reconstruction.
-
-| Area | Existing code | Proposal |
+| Area | State today | The hard part |
 | --- | --- | --- |
-| Trade and depth normalization | [`lab/normalize`](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/lab/normalize), [`shared/normalization`](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/shared/normalization) | Extract |
-| Canonical types | [`shared/domain/canonical`](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/shared/domain/canonical) | Extract, then review as [D001](../decisions/index.mdx#d001-canonical-market-event-representation) |
-| Exchange-specific formats | [`shared/formats`](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/shared/formats) | Extract |
-| Event ordering and k-way merge | [`shared/merge`](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/shared/merge) | Extract |
-| Merge execution and publication | [`lab/merge`](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/lab/merge) | Adapt; job orchestration stays in FinThesis |
-| Order book reconstruction | [`shared/domain/book`](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/shared/domain/book), [`research/books`](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/books) | Extract |
-| Conversion to a common quote | [`lab/convert`](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/lab/convert) | Adapt |
-| Integrity validation | [`shared/validation`](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/shared/validation) | Extract |
-| Bars, footprints, ladder, intensity | [`research/spectra`](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra) | Adapt: a small exact-integer prototype with fixed-threshold bars |
+| Crate boundaries | Preparation code sits inside one engine package | Normalize, merge and convert share errors, historical configuration, persistence and publication concepts |
+| One event representation | Decimal publication types in FinThesis, `f64` records in Toxicflow | Choosing exact and columnar types without losing behaviour |
+| Validity | Ingestion policies in FinThesis, segments and lineage in Toxicflow | One type that travels from feed gap to feature value |
+| State layer | Book stores and sequence tracking, separately | Replayable state that both batch and live paths read |
+| Sampling | Fixed-threshold prototype | General clocks, adaptive thresholds, gaps inside a sample |
+| Features | A few prototypes and reference implementations | Specifications first, then operators |
+| Computational graph and planner | Drafts only | Deduplication, parameter expansion, memory-aware scheduling |
+| Intermediate storage | Manifests for publications and experiments | Identity of a reusable intermediate |
+| Incremental execution | A live recorder path in Toxicflow | Checkpoints and parity with batch results |
+| Python interface | Draft only | A small stable API |
+| Visualization | Concepts only | Everything |
 
-**Representative behaviour.** The merge core orders events by timestamp, stream rank and source position, and treats a source with no known head as *pending* rather than finished. That distinction matters for incremental use.
-
-**Still to do.** The code depends on FinThesis errors, job configuration and registry concepts. Extraction means finding a clean crate boundary, not copying directories.
-
-## Toxicflow
-
-An independent Rust research project that records Binance data, reconstructs a sequenced local book, estimates VPIN, Kyle's lambda and order flow imbalance, and evaluates direction models with purged walk-forward splits. It registers protocols before looking at outcomes and publishes null results.
-
-| Topic | Where to look |
-| --- | --- |
-| Indicators | [`src/metrics.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/metrics.rs) |
-| Datasets and causal evaluation | [`src/predict.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/predict.rs) |
-| Parameter grid and negative controls | [`src/robustness.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/robustness.rs), [`experiments/e5`](https://github.com/FaiyazEnayet/toxicflow/tree/19b5ce215bef8d79ea62030a88e53d2729179f1c/experiments/e5) |
-| Price response analysis | [`src/speed.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/speed.rs) |
-| Simulations with decision timestamps | [`src/strategy.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/strategy.rs) |
-
-Proposed use: **Reference** for definitions, causal conventions and benchmark workloads. No Toxicflow code is copied into Spectra. It is Apache-2.0 licensed, and any future reuse would need attribution and agreement on direction.
-
-A [fork under flowdrivenml](https://github.com/flowdrivenml/toxicflow) exists. When inspected it had no commits of its own and was 29 commits behind the original, so the original is the reference.
-
-## What has to be new
-
-- A feature operator interface with explicit state, warm-up and availability.
-- A logical graph, parameter expansion and duplicate removal.
-- A physical planner and scheduler with memory limits.
-- Persistent intermediate datasets with content identities.
-- Incremental execution and checkpoints.
-- The visualization engine.
+Extraction is likely to be the least predictable item: the merge core is already separate, but the normalization code is large and closely tied to how FinThesis runs jobs.

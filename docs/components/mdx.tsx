@@ -32,6 +32,10 @@ import { OfiStepper } from "./interactive/ofi";
 import { VpinBuckets } from "./interactive/vpin";
 import { ApprovalExplorer } from "./interactive/approval";
 import { BranchFlow } from "./interactive/branches";
+import { ComponentMatrix } from "./interactive/inventory";
+import { Composition } from "./interactive/composition";
+import { PipelineScenarios } from "./interactive/scenarios";
+import { GapTimeline } from "./interactive/gap";
 
 function Diagram({ name }: { name: string }) {
   if (!Object.hasOwn(graphs, name)) throw Error("Unknown diagram " + name);
@@ -135,6 +139,10 @@ export async function renderPage(file: string) {
     VpinBuckets,
     ApprovalExplorer,
     BranchFlow,
+    ComponentMatrix,
+    Composition,
+    PipelineScenarios,
+    GapTimeline,
   };
   return { toc, body: <Content components={components} /> };
 }

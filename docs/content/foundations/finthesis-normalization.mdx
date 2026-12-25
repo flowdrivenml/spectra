@@ -1,0 +1,72 @@
+---
+status: proposed
+nav: Normalization
+description: What FinThesis normalization reads, does and writes, and why features then need not know the exchange.
+---
+# Normalization
+
+**Existing** in FinThesis: [`lab/normalize`](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/lab/normalize), [`shared/formats`](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/shared/formats), [`shared/io`](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/shared/io), [`shared/normalization`](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/shared/normalization). See also its [concept page](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/docs/content/concepts/normalization.md). **Proposed**: extraction into Spectra.
+
+## What goes in
+
+- A selected raw file or archive member: plain, gzip, zip or tar.gz.
+- CSV, JSON Lines or XLSX content.
+- A format profile that says what each field means.
+- Instrument specifications, needed to interpret contract quantities.
+- Runtime, ordering and integrity policy.
+
+## What happens
+
+1. Bind the task to an input, a profile, an instrument namespace and a specification.
+2. Decode. Prices and sizes are read as exact decimal text, timestamps converted to nanoseconds.
+3. Map meaning: quantity unit (base, quote or contracts), aggressor side, depth semantics (snapshot, absolute update, relative update, bounded observation).
+4. Check and reconcile: sequence continuity, overlapping sources, verified duplicates, timestamp regressions, integrity limits.
+5. Publish canonical Parquet per logical stream, with a manifest and supporting evidence.
+
+## A concrete example
+
+A synthetic headerless row and the part of its profile that gives it meaning, both from the FinThesis documentation:
+
+```csv
+1730125800000000000,233.62,10,B
+```
+
+```toml
+[fields.timestamp]
+type = "integer"
+position = 1
+encoding = "unix_nanoseconds"
+
+[fields.price]
+type = "decimal"
+position = 2
+
+[normalization]
+target = "trade"
+quantity_encoding = "base"
+```
+
+The [canonical trade](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/shared/domain/canonical) has this shape (field list abridged):
+
+| Field | Type | From the row above |
+| --- | --- | --- |
+| `event_timestamp_ns` | 64-bit integer | 1730125800000000000 |
+| `price` | decimal | 233.62 |
+| `quantity_base` | optional decimal | 10 |
+| `side` | buy, sell or unknown | buy |
+| `exchange`, `instrument_id`, `symbol`, `stream_id` | identity | From the profile and task, not the row |
+| `trade_id`, `sequence` | optional | Absent here |
+
+A depth update (`L2LevelUpdate`) carries the same envelope, a side, a price, optional base, quote and contract quantities and an optional order count.
+
+## Why features become exchange independent
+
+A feature reads price, quantity in a stated unit, direction, time and validity. Once those are established, the source's column order, side tokens and contract conventions no longer matter. Independence stops where the feeds themselves differ: one venue publishing every 100 ms and another every event do not become equivalent by being normalized.
+
+## Limitations and open points
+
+- Coverage is per profile. A new format needs a new profile, sometimes new code.
+- The canonical `Exchange` type is a closed list (Bybit, Binance, OKX, Bitget, Gate.io).
+- Per-event strings and decimals suit publication more than computation. See [D001](../decisions/index.mdx#d001-canonical-market-event-representation).
+- The pipeline is batch oriented. Using it for live input is new work.
+- Normalization is memory admitted and partitioned; its resource model would need review outside FinThesis jobs.

@@ -127,3 +127,29 @@ test("branching workflow steps to release", async ({ page }) => {
   await expect(page.getByTestId("branch-step")).toContainText("released");
   await expect(page.getByText("release tag")).toBeVisible();
 });
+
+test("foundation views respond to selection", async ({ page }) => {
+  await page.goto("foundations/component-matrix/");
+  const count = page.getByTestId("inventory-count");
+  const all = await count.textContent();
+  await page.getByLabel("Repository").selectOption("Toxicflow");
+  await expect(count).not.toHaveText(all!);
+
+  await page.goto("foundations/finthesis/");
+  await page.getByLabel("Starting point").selectOption("1");
+  await expect(
+    page.getByRole("button", { name: /^Normalization bypassed/ }),
+  ).toBeVisible();
+
+  await page.goto("proposal/architecture/");
+  await page.getByRole("button", { name: /^Toxicflow/ }).click();
+  await expect(page.locator(".composition-detail li").first()).toContainText(
+    "Toxicflow",
+  );
+
+  await page.goto("foundations/toxicflow-state-and-causality/");
+  const total = page.getByTestId("gap-total");
+  const naive = await total.textContent();
+  await page.getByLabel("Treat recovery as a new segment").check();
+  await expect(total).not.toHaveText(naive!);
+});

@@ -2,7 +2,23 @@
   "proposal/executive-summary",
   "proposal/motivation",
   "proposal/vision-and-scope",
-  "proposal/existing-foundations",
+  {
+    "title": "Existing foundations",
+    "pages": [
+      "proposal/existing-foundations",
+      "foundations/finthesis",
+      "foundations/finthesis-normalization",
+      "foundations/finthesis-merge",
+      "foundations/finthesis-conversion-and-state",
+      "foundations/finthesis-integrity",
+      "foundations/finthesis-crates",
+      "foundations/toxicflow-indicators",
+      "foundations/toxicflow-state-and-causality",
+      "foundations/toxicflow-verification",
+      "foundations/legacy",
+      "foundations/component-matrix"
+    ]
+  },
   "proposal/architecture",
   {
     "title": "Features",

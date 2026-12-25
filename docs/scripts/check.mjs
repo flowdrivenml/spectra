@@ -37,6 +37,9 @@ for (const page of pages) {
   for (const [, link] of links.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
     const url = new URL(link.replaceAll("&amp;", "&"), base);
     if (url.origin !== origin) continue;
+    // A full address of a sibling project's Pages site is external.
+    if (/^https?:/.test(link) && !url.pathname.startsWith(basePath + "/"))
+      continue;
     if (!url.pathname.startsWith(basePath + "/")) {
       problems.add(`${page}: link outside the project prefix ${link}`);
       continue;

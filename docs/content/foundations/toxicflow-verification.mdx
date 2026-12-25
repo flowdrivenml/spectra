@@ -1,0 +1,46 @@
+---
+status: proposed
+nav: Toxicflow verification
+description: Toxicflow's verification methods, its parameter grid as a benchmark, and what stays in Toxicflow.
+---
+# Verification and workloads
+
+## Methods found
+
+| Method | Where |
+| --- | --- |
+| Known-answer and analytical fixtures | [`metrics.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/metrics.rs) tests |
+| Regression tests for fixed defects | [`tests`](https://github.com/FaiyazEnayet/toxicflow/tree/19b5ce215bef8d79ea62030a88e53d2729179f1c/tests) |
+| Deterministic replay with digests | [`replay.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/replay.rs), [`replay_test.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/tests/replay_test.rs) |
+| Differential testing against an independent book | [`oracle.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/oracle.rs), [`property_book.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/tests/property_book.rs) |
+| Seeded fault injection | [`fault_injection.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/fault_injection.rs) |
+| Prefix invariance | [`predict.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/predict.rs) and metrics tests |
+| Live against offline parity | [`online.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/online.rs) |
+| Benchmarks on a captured session | [`p9_bench.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/examples/p9_bench.rs) |
+| Evidence manifests | [`evidence.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/evidence.rs) |
+
+Proposed Spectra standards: known-answer fixtures, prefix invariance, gap-recovery cases, differential tests and batch against incremental parity for every operator. Toxicflow can serve as an independent reference for the indicators both implement.
+
+Correct computation and predictive usefulness are separate claims. These methods test the first. Spectra makes no claim about the second.
+
+## A workload worth measuring
+
+The [robustness grid](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/experiments/e5/grid.json) evaluates 15 preregistered configurations on 4 training and 6 test sessions, using [`robustness.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/robustness.rs) and [`e5_robustness.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/examples/e5_robustness.rs). Counted from the grid, per session:
+
+| Computation | Calls | Distinct parameter sets |
+| --- | --- | --- |
+| Volume buckets | 15 | 3 |
+| VPIN | 15 | 9 |
+| Flow bars | 15 | 3 |
+| Kyle's lambda | 15 | 5 |
+| Market-making simulation | 15 | 11 |
+
+This is a count of repetition, **not a performance measurement**. How much time sharing would save depends on where time is actually spent, which has not been measured. The study itself would not change. See the [benchmark proposal](../execution/benchmarking.mdx).
+
+## Other things worth learning from
+
+Delayed label release, a quality state that separates model drift from broken collection ([`online.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/online.rs)), an abstention score built only from information available at decision time ([`quality.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/quality.rs)), and event-time horizons ([`event_time.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/event_time.rs)).
+
+## What remains in Toxicflow
+
+Empirical research, hypotheses, frozen studies, validation protocols, predictive experiments, model evaluation, datasets, findings, reports, dashboards and simulations. No full integration is proposed. Using Spectra components would be optional, and any reuse of Toxicflow code would need the maintainer's agreement and attribution under Apache-2.0.

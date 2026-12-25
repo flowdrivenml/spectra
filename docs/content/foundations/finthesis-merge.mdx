@@ -1,0 +1,47 @@
+---
+status: proposed
+nav: Merge
+description: Deterministic k-way merging in FinThesis, what it guarantees and when not to use it.
+---
+# Merge
+
+**Existing**: the [merge core](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/shared/merge) (its own crate, one dependency) and [merge execution](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/lab/merge). **Proposed**: reuse the core, adapt the execution.
+
+A merge packages compatible normalized observations into one physical timeline. It does not aggregate, resample or compute anything.
+
+## Ordering
+
+The merge key is `(timestamp_ns, stream_rank, task_rank, event_ordinal)`. Ties between streams at the same time are settled by rank, which gives a repeatable order and says nothing about which event truly happened first. A depth event is never split. A source with no known next event is *pending*, not finished, so the merger does not run ahead of it.
+
+There are two layouts:
+
+- **Chronological** orders by timestamp, then rank.
+- **Causal** advances the head of each stream and keeps that stream's dependency order. A dependent update stamped *earlier* than its snapshot stays after it, so consumers replay by `timeline_sequence`, not by time.
+
+## What can be combined
+
+| Case | Example | Status |
+| --- | --- | --- |
+| Sequential files of one stream | Daily BTCUSDT trade files | Implemented |
+| Trades and depth | BTCUSDT trades with BTCUSDT book updates | Implemented |
+| Several instruments | BTCUSDT and ETHUSDT trades | Implemented under a compatible instrument namespace |
+| Several exchanges | The same pair on two venues | Implemented for ordering; clock differences are not corrected |
+| Live sources with bounded waiting | Feeds where one goes quiet | Needs development: no lateness rule |
+
+```text
+individual trades:   T1 ── T2 ── T3
+individual depth:    D1(snapshot) ── D2 ── D3
+trades and depth:    D1 ─ T1 ─ D2 ─ T2 ─ D3 ─ T3      (rank settles equal times)
+multi-instrument:    BTC.T1 ─ ETH.T1 ─ BTC.T2
+multi-exchange:      A.BTC.T1 ─ B.BTC.T1 ─ A.BTC.T2    (venue clocks differ)
+```
+
+## When not to merge
+
+A feature that reads only trades of one instrument should read that file. Merging unrelated trades into a depth-only job costs time and storage and adds an ordering choice to the result.
+
+## Integrity, resources and output
+
+Output is written as `timeline/partition-*/part-*.parquet` with a manifest, input checksums and partition evidence. Chronological partitions are timestamp ranges, four per worker by default; causal output uses contiguous sequence ranges. A memory budget (which is not an operating system limit) and a file handle budget (64 by default) admit work. There is no configurable spill directory or fan-in.
+
+**Open**: whether Spectra should materialize merges at all, or merge while computing. Ordering across instruments is [D009](../decisions/index.mdx#d009-cross-instrument-synchronization).
