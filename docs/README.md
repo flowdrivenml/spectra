@@ -83,4 +83,4 @@ Colours and type come from logo concept 01. Palette tokens are in `app/global.cs
 
 ## Publishing
 
-Pushing to `main` with changes under `docs/` runs `.github/workflows/docs.yml`, which verifies the site and deploys it to GitHub Pages. It can also be started by hand from the Actions tab.
+`.github/workflows/docs.yml` runs nightly at 02:17 UTC on `main`: it verifies the site and deploys it to GitHub Pages. Pushes and pull requests do not start it, so run `npm run verify` locally before pushing. To publish immediately, start the workflow by hand from the Actions tab or with `gh workflow run docs.yml`. GitHub suspends scheduled workflows in a public repository after 60 days without activity.
