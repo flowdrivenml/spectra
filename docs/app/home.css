@@ -1,58 +1,15 @@
 .home {
   width: min(1120px, 100%);
   margin: 0 auto;
-  padding: 2.5rem 1.25rem 4rem;
+  padding: 0 1.25rem 4rem;
   min-width: 0;
-}
-.home h1 {
-  font-size: clamp(2.3rem, 5.6vw, 4rem);
-  max-width: 17ch;
-  margin: 0.9rem 0 1.1rem;
 }
 .home h2 {
   font-size: clamp(1.5rem, 2.6vw, 2rem);
   margin: 3rem 0 0.9rem;
 }
-.home .lead {
-  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
-  max-width: 62ch;
-  line-height: 1.5;
-}
 .home p {
   max-width: 75ch;
-}
-.home .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem;
-  margin: 1.6rem 0 0;
-}
-.home .actions a {
-  padding: 0.6rem 1.05rem;
-  border: 1px solid var(--strong);
-  border-radius: 6px;
-  font-weight: 600;
-  color: var(--heading);
-}
-.home .actions a:first-child {
-  background: var(--lavender);
-  border-color: var(--lavender);
-  color: var(--paper);
-}
-.home .actions a:hover {
-  border-color: var(--lavender);
-}
-.spectrum {
-  height: 4px;
-  width: 9rem;
-  border-radius: 9px;
-  background: linear-gradient(
-    90deg,
-    var(--lavender),
-    var(--cyan),
-    var(--gold),
-    var(--coral)
-  );
 }
 .columns {
   display: grid;
@@ -87,6 +44,159 @@
     gap: 1.5rem;
   }
 }
-.home .lead {
-  margin-bottom: 1.25rem;
+
+/* The hero stays dark in both themes: the emblem is drawn for that ground. */
+.hero {
+  --heading: #f6ece0;
+  --ink: #e3d8d3;
+  --quiet: #c3aeb2;
+  --line: #4b2530;
+  --strong: #8d646f;
+  --primary: #dcbd87;
+  --gold: #d9b36f;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  color: var(--ink);
+  background:
+    radial-gradient(46rem 40rem at 73% 46%, #2a0409 0 45%, transparent 75%),
+    linear-gradient(180deg, #100a0c, #190a10 60%, #100a0c);
+  border-bottom: 1px solid var(--line);
+}
+.hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem;
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  padding: 3.5rem 1.25rem 4rem;
+}
+.motto {
+  font: italic 500 1.2rem/1.4 var(--font-display);
+  letter-spacing: 0.04em;
+  color: var(--gold);
+}
+.hero h1 {
+  margin: 0.4rem 0 1.2rem;
+  color: var(--heading);
+}
+.hero .wordmark {
+  display: block;
+  font: 600 clamp(4.2rem, 11vw, 8rem) / 0.95 var(--font-display);
+  letter-spacing: 0.02em;
+}
+.hero .subtitle {
+  display: block;
+  margin-top: 0.7rem;
+  font: italic 500 clamp(1.45rem, 2.6vw, 2rem) / 1.2 var(--font-display);
+  color: #e0b3ad;
+}
+.hero .lead {
+  max-width: 48ch;
+  font-size: 1.15rem;
+  line-height: 1.55;
+}
+.hero .page-status {
+  margin-top: 1.2rem;
+}
+.hero-art {
+  position: relative;
+}
+.construction {
+  position: absolute;
+  inset: -12% -8%;
+  width: 116%;
+  height: 124%;
+  z-index: -1;
+  fill: none;
+  stroke: #e0b3ad;
+  stroke-width: 0.6;
+  opacity: 0.13;
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
+}
+.emblem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.emblem img {
+  width: 100%;
+  max-width: 34rem;
+  height: auto;
+  /* Dissolve the frame: the rays and the stem fade into the hero. */
+  mask-image:
+    linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent),
+    linear-gradient(transparent, #000 12%, #000 90%, transparent);
+  mask-composite: intersect;
+}
+.emblem button {
+  margin-top: 0.3rem;
+  font-size: 0.82rem;
+  color: var(--quiet);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.mist {
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  background:
+    radial-gradient(
+      28rem 14rem at 68% 62%,
+      rgb(201 108 104 / 0.13),
+      transparent
+    ),
+    radial-gradient(34rem 16rem at 82% 40%, rgb(157 24 38 / 0.2), transparent),
+    radial-gradient(30rem 18rem at 26% 78%, rgb(107 24 53 / 0.2), transparent);
+  animation: drift 24s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  to {
+    transform: translate3d(-3%, 2%, 0) scale(1.06);
+  }
+}
+.home .actions a {
+  border-radius: 2px;
+}
+.hero .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+.hero .actions a {
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--strong);
+  border-radius: 2px;
+  font-weight: 600;
+  color: var(--heading);
+}
+.hero .actions a:first-child {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #1c0a0e;
+}
+.hero .actions a:hover {
+  border-color: var(--primary);
+  box-shadow: 0 0 20px -6px var(--primary);
+}
+.columns section {
+  border-top: 1px solid var(--strong);
+}
+.columns h3 {
+  font: 700 1.45rem/1.2 var(--font-display);
+}
+@media (max-width: 900px) {
+  .hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 2rem;
+  }
+  .hero-art {
+    order: -1;
+    max-width: 26rem;
+    width: 100%;
+    margin: 0 auto;
+  }
 }

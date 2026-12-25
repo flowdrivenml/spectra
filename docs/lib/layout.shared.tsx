@@ -1,16 +1,11 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
-import { repository } from "./site.mjs";
+import { basePath, repository } from "./site.mjs";
 
-/** Temporary typographic identity, used until a logo is selected. */
+/** Provisional identity: the triangle and eye of logo concept 01. */
 export function Brand() {
   return (
     <span className="brand">
-      <span className="brand-bars" aria-hidden>
-        <i />
-        <i />
-        <i />
-        <i />
-      </span>
+      <img src={basePath + "/assets/mark.svg"} alt="" />
       Spectra
     </span>
   );

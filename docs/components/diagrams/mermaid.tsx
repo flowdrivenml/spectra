@@ -9,6 +9,21 @@ declare global {
     mermaid: typeof import("mermaid").default;
   }
 }
+/** Mermaid needs literal colours, so read the current site palette. */
+function themeVariables() {
+  const style = getComputedStyle(document.documentElement);
+  const color = (name: string) => style.getPropertyValue(name).trim();
+  return {
+    background: color("--paper"),
+    primaryColor: color("--surface"),
+    primaryTextColor: color("--heading"),
+    primaryBorderColor: color("--strong"),
+    lineColor: color("--quiet"),
+    textColor: color("--ink"),
+    fontFamily: "Source Sans 3 Variable, sans-serif",
+  };
+}
+
 export function Mermaid({
   definition,
   caption,
@@ -31,7 +46,8 @@ export function Mermaid({
     let active = true;
     window.mermaid.initialize({
       startOnLoad: false,
-      theme: resolvedTheme === "dark" ? "dark" : "neutral",
+      theme: "base",
+      themeVariables: themeVariables(),
       securityLevel: "strict",
     });
     window.mermaid.render("diagram" + id, definition).then((result) => {

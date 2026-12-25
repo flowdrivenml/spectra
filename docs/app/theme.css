@@ -1,0 +1,167 @@
+/* Art direction: an engraved instrument on warm black. Reading pages stay calm. */
+
+/* Typography */
+.prose h1,
+.prose h2,
+.home h1,
+.home h2,
+#nd-page h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.prose h1 {
+  font-size: clamp(2.5rem, 4.6vw, 3.9rem);
+  line-height: 1.04;
+}
+.prose h2 {
+  font-size: clamp(1.9rem, 2.8vw, 2.4rem);
+  padding-bottom: 0.35rem;
+  background: linear-gradient(90deg, var(--line), transparent 70%) bottom / 100%
+    1px no-repeat;
+}
+.prose h3 {
+  letter-spacing: -0.015em;
+}
+.prose {
+  font-variant-numeric: oldstyle-nums;
+}
+.prose :is(table, .katex),
+.demo,
+.graph {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.katex {
+  font-size: 1.12em;
+}
+.katex-display {
+  margin-block: 1.3rem;
+}
+
+/* A fine rule with a lozenge closes each page header. */
+.prose .page-status {
+  position: relative;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+.prose .page-status::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 2.6rem;
+  width: 7px;
+  height: 7px;
+  rotate: 45deg;
+  background: var(--paper);
+  border: 1px solid var(--primary);
+}
+.path:before,
+.kicker:before {
+  width: 0;
+  height: 0;
+  border-inline: 5px solid transparent;
+  border-bottom: 8px solid currentColor;
+  background: none;
+  vertical-align: baseline;
+}
+
+/* Chrome */
+::selection {
+  background: var(--wine);
+  color: #fde8e4;
+}
+* {
+  scrollbar-color: var(--strong) transparent;
+}
+:is(#nd-sidebar, #nd-sidebar-mobile) {
+  border-color: var(--line);
+}
+.dark #nd-sidebar {
+  background: linear-gradient(180deg, #1f0c13, var(--sidebar) 22rem);
+}
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--crimson) 28%, transparent),
+    transparent
+  );
+  box-shadow: inset 2px 0 var(--primary);
+}
+.dark body {
+  background:
+    radial-gradient(
+        90rem 36rem at 75% -12rem,
+        rgb(69 15 33 / 0.45),
+        transparent 70%
+      )
+      no-repeat,
+    var(--paper);
+}
+a,
+button {
+  transition:
+    color 160ms,
+    background-color 160ms,
+    border-color 160ms,
+    box-shadow 160ms;
+}
+
+/* Tables, definitions and figures */
+.prose th {
+  border-bottom: 1px solid var(--strong);
+}
+.definition {
+  --rule: var(--gold);
+  border: 1px solid var(--line);
+  border-left: 3px double var(--rule);
+  border-left-width: 5px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--rule) 5%, var(--sidebar));
+}
+.definition > strong {
+  font: 700 1.18rem/1.3 var(--font-display);
+  color: var(--rule);
+  letter-spacing: 0.02em;
+}
+.definition[data-kind-block="assumption"] {
+  --rule: var(--blue);
+}
+.definition[data-kind-block="derivation"] {
+  --rule: var(--lavender);
+}
+.definition[data-kind-block="complexity"] {
+  --rule: var(--cyan);
+}
+.definition[data-kind-block="constraint"] {
+  --rule: var(--orange);
+}
+.graph,
+.specialized,
+.demo {
+  border-radius: 4px;
+}
+.graph > figcaption strong,
+.demo > figcaption strong,
+.specialized > figcaption strong {
+  font: 700 1.2rem/1.3 var(--font-display);
+  letter-spacing: 0.02em;
+}
+.graph .react-flow__node {
+  border-radius: 3px;
+  transition:
+    opacity 220ms,
+    box-shadow 220ms,
+    filter 220ms;
+}
+.graph .react-flow__node:hover {
+  filter: brightness(1.18);
+  box-shadow: 0 0 18px -4px var(--accent);
+}
+.graph .react-flow__node.chosen {
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 0 26px -3px var(--accent);
+}
+.graph .react-flow__edge {
+  transition: opacity 220ms;
+}

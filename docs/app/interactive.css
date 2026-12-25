@@ -26,7 +26,7 @@
   gap: 0.4rem;
 }
 .demo input[type="range"] {
-  accent-color: var(--lavender);
+  accent-color: var(--primary);
   width: 11rem;
   max-width: 100%;
 }
@@ -42,8 +42,8 @@
   font-size: 0.92rem;
 }
 .demo button[aria-pressed="true"] {
-  background: var(--lavender);
-  border-color: var(--lavender);
+  background: var(--primary);
+  border-color: var(--primary);
   color: var(--paper);
 }
 .demo button:disabled {
@@ -163,7 +163,7 @@
   background: var(--tone);
 }
 .status[data-tone="lavender"] {
-  --tone: var(--lavender);
+  --tone: var(--primary);
 }
 .status[data-tone="amber"] {
   --tone: var(--gold);
@@ -195,7 +195,7 @@
   color: var(--quiet);
 }
 .definition {
-  border-left: 3px solid var(--lavender);
+  border-left: 3px solid var(--primary);
   background: var(--sidebar);
   border-radius: 0 8px 8px 0;
   padding: 0.3rem 1.1rem;

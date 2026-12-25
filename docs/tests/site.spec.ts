@@ -49,6 +49,8 @@ test("no horizontal page overflow on a phone", async ({ page }) => {
 
 test("search finds a specification", async ({ page }) => {
   await page.goto("proposal/executive-summary/");
+  // The shortcut is bound on hydration.
+  await page.waitForLoadState("networkidle");
   await page.keyboard.press("Control+k");
   await page.getByRole("dialog").locator("input").fill("imbalance bars");
   await expect(

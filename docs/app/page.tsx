@@ -6,6 +6,7 @@ import { repository } from "@/lib/site.mjs";
 import { graphs } from "@/data/graphs";
 import { Graph } from "@/components/diagrams/graph";
 import { StatusBadge } from "@/components/proposal/status";
+import { Emblem } from "@/components/proposal/emblem";
 
 const description =
   "A design proposal for a modular Rust engine for market microstructure computation, feature engineering and visualization.";
@@ -14,27 +15,52 @@ export const metadata = sharing("Spectra", description);
 export default function Home() {
   return (
     <HomeLayout {...options}>
-      <main className="home">
-        <div className="spectrum" aria-hidden />
-        <h1>A computation engine for market microstructure</h1>
-        <p className="lead">
-          Spectra is being redesigned as a modular Rust engine that turns trade
-          and order book data into reproducible features, and later into
-          something you can look at.
-        </p>
-        <p className="page-status">
-          <StatusBadge value="proposed" />
-          <strong>Design proposal · Open for discussion</strong>
-          <span>The Rust engine is not implemented yet.</span>
-        </p>
-        <div className="actions">
-          <Link href="/proposal/executive-summary/">Read the proposal</Link>
-          <Link href="/proposal/architecture/">Explore the architecture</Link>
-          <Link href="/features/">Features</Link>
-          <Link href="/execution/">Execution engine</Link>
-          <Link href="/decisions/">Open questions</Link>
+      <section className="hero">
+        <div className="mist" aria-hidden />
+        <div className="hero-inner">
+          <div className="hero-text">
+            <p className="motto">
+              <i lang="la">Vide quod latet</i> · See what the tape hides
+            </p>
+            <h1>
+              <span className="wordmark">Spectra</span>
+              <span className="subtitle">
+                A computation engine for market microstructure
+              </span>
+            </h1>
+            <p className="lead">
+              A proposed modular Rust engine that turns trade and order book
+              data into reproducible features, and later into something you can
+              look at.
+            </p>
+            <p className="page-status">
+              <StatusBadge value="proposed" />
+              <strong>Design proposal · Open for discussion</strong>
+              <span>The Rust engine is not implemented yet.</span>
+            </p>
+            <div className="actions">
+              <Link href="/proposal/executive-summary/">Read the proposal</Link>
+              <Link href="/proposal/architecture/">
+                Explore the architecture
+              </Link>
+              <Link href="/features/">Features</Link>
+              <Link href="/execution/">Execution engine</Link>
+              <Link href="/decisions/">Open questions</Link>
+            </div>
+          </div>
+          <div className="hero-art">
+            <svg className="construction" viewBox="0 0 600 600" aria-hidden>
+              <circle cx="300" cy="330" r="270" />
+              <circle cx="300" cy="330" r="135" />
+              <path d="M300 60 534 465H66Z" />
+              <path d="M300 600 66 195H534Z" />
+              <path d="M300 0V600M0 330H600M66 195 534 465M534 195 66 465" />
+            </svg>
+            <Emblem />
+          </div>
         </div>
-
+      </section>
+      <main className="home">
         <h2>Architecture at a glance</h2>
         <Graph spec={graphs.overview} />
 

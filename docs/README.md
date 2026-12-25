@@ -77,6 +77,10 @@ Other components: `<Callout type="info" title="…">`, `<Status value="proposed"
 
 Append an entry to `content/decisions/index.mdx` using `templates/decision.md`, with the next free number. Identifiers are never reused. The table at the top of the page is generated. `status` is `open`, `leaning`, `accepted` or `rejected`.
 
+## Visual identity
+
+Colours and type come from logo concept 01. Palette tokens are in `app/global.css`, the art direction in `app/theme.css`. The home page emblem is derived from the concept GIF by `scripts/emblem.py`, which only needs running again if the artwork changes.
+
 ## Publishing
 
 Pushing to `main` with changes under `docs/` runs `.github/workflows/docs.yml`, which verifies the site and deploys it to GitHub Pages. It can also be started by hand from the Actions tab.

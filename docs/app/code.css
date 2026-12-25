@@ -2,8 +2,8 @@ figure.example {
   --shiki-foreground: var(--heading);
   --shiki-token-constant: var(--orange);
   --shiki-token-comment: var(--quiet);
-  --shiki-token-keyword: var(--lavender);
-  --shiki-token-function: var(--cyan);
+  --shiki-token-keyword: var(--coral);
+  --shiki-token-function: var(--gold);
   --shiki-token-parameter: var(--blue);
   --shiki-token-link: var(--blue);
   --shiki-token-string: var(--mint);

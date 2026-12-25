@@ -43,6 +43,8 @@ If fewer than $L$ levels are available, the value is invalid rather than compute
 
 ## Liquidity provision and withdrawal
 
+<Definition kind="derivation" title="Level conservation">
+
 For one price level over an interval, with additions $A$, cancellations $C$ and executed volume $E$ against that level:
 
 $$
@@ -50,6 +52,8 @@ D_{\text{end}} = D_{\text{start}} + A - C - E
 \quad\Longrightarrow\quad
 A - C = \Delta D + E
 $$
+
+</Definition>
 
 Only the **net** $A - C$ is observable from aggregated depth and trades. Its positive part is a lower bound on additions and its negative part a lower bound on cancellations.
 

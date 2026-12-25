@@ -3,6 +3,8 @@
 @import "fumadocs-ui/css/preset.css";
 @import "@fontsource-variable/source-serif-4";
 @import "@fontsource-variable/source-serif-4/wght-italic.css";
+@import "@fontsource-variable/cormorant-garamond";
+@import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 @import "@fontsource-variable/source-sans-3";
 @import "@fontsource-variable/jetbrains-mono";
 
@@ -15,53 +17,65 @@
 @theme {
   --font-sans: "Source Sans 3 Variable", sans-serif;
   --font-serif: "Source Serif 4 Variable", serif;
+  --font-display:
+    "Cormorant Garamond Variable", "Source Serif 4 Variable", serif;
   --font-mono: "JetBrains Mono Variable", monospace;
 }
 :root {
-  --paper: #fbfbff;
-  --sidebar: #f1f1fa;
-  --surface: #e6e6f4;
-  --code-bg: #f3f4fb;
-  --heading: #14143a;
-  --ink: #2b2c47;
-  --quiet: #55567a;
-  --line: #d2d3ea;
-  --strong: #7f80a8;
-  --gold: #855400;
-  --orange: #a0440b;
-  --cyan: #00666a;
-  --mint: #106a3c;
-  --lavender: #5540c4;
-  --coral: #b02a52;
-  --blue: #1f55a8;
+  /* Warm parchment, with the wine and crimson of the emblem as ink. */
+  --paper: #fbf6ee;
+  --sidebar: #f3eade;
+  --surface: #ebdfd2;
+  --code-bg: #f5ede3;
+  --heading: #2a0409;
+  --ink: #33222a;
+  --quiet: #6b535a;
+  --line: #dfcdbd;
+  --strong: #9d7d79;
+  --primary: #7a1636;
+  --wine: #6b1835;
+  --crimson: #9d1826;
+  --blush: #a4524f;
+  --gold: #7c5613;
+  --orange: #9a4516;
+  --cyan: #0d6660;
+  --mint: #1c6a45;
+  --lavender: #66439b;
+  --coral: #a32a4a;
+  --blue: #2c5a8e;
 }
 html.dark {
-  --paper: #0e0f1c;
-  --sidebar: #141627;
-  --surface: #1d2036;
-  --code-bg: #111322;
-  --heading: #f4f3ff;
-  --ink: #d9d9ee;
-  --quiet: #a9aacb;
-  --line: #2f3252;
-  --strong: #7174a0;
-  --gold: #ffc265;
-  --orange: #ff9d6e;
-  --cyan: #4fd8d0;
-  --mint: #72dc9a;
-  --lavender: #a99bff;
-  --coral: #ff7f9f;
-  --blue: #86b7ff;
+  /* Near black with oxblood undertones, ivory text, sparing gold. */
+  --paper: #100a0c;
+  --sidebar: #170d11;
+  --surface: #27151b;
+  --code-bg: #150b0f;
+  --heading: #f6ece0;
+  --ink: #e3d8d3;
+  --quiet: #b9a6aa;
+  --line: #3d242c;
+  --strong: #8d646f;
+  --primary: #dcbd87;
+  --wine: #450f21;
+  --crimson: #9d1826;
+  --blush: #e0b3ad;
+  --gold: #d9b36f;
+  --orange: #df9162;
+  --cyan: #72c3bb;
+  --mint: #7cc69c;
+  --lavender: #bb9ede;
+  --coral: #e98e93;
+  --blue: #93b3d9;
 }
 html:root,
 #nd-sidebar,
 .dark #nd-sidebar {
-  --selection: color-mix(in srgb, var(--lavender) 14%, var(--sidebar));
-  --action: var(--lavender);
+  --selection: color-mix(in srgb, var(--primary) 14%, var(--sidebar));
+  --action: var(--primary);
   --secondary-action: var(--heading);
-  --link: var(--cyan);
+  --link: var(--primary);
   --identifier: var(--blue);
-  --focus: var(--cyan);
+  --focus: var(--primary);
   --info: var(--blue);
   --warning: var(--orange);
   --success: var(--mint);
@@ -103,34 +117,14 @@ summary {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  font: 530 1.55rem/1 var(--font-serif);
-  letter-spacing: -0.04em;
+  gap: 0.55rem;
+  font: 600 1.7rem/1 var(--font-display);
+  letter-spacing: 0.03em;
   color: var(--heading);
 }
-.brand-bars {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 1.3rem;
-}
-.brand-bars i {
-  width: 4px;
-  border-radius: 1px;
-  height: 55%;
-  background: var(--lavender);
-}
-.brand-bars i:nth-child(2) {
-  height: 100%;
-  background: var(--cyan);
-}
-.brand-bars i:nth-child(3) {
-  height: 72%;
-  background: var(--gold);
-}
-.brand-bars i:nth-child(4) {
-  height: 90%;
-  background: var(--coral);
+.brand img {
+  width: 1.9rem;
+  height: 1.9rem;
 }
 .missing {
   margin: auto;
@@ -152,7 +146,7 @@ summary {
   color: var(--heading);
   font-weight: 650;
   background: var(--selection);
-  box-shadow: inset 3px 0 var(--lavender);
+  box-shadow: inset 3px 0 var(--primary);
 }
 :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"]::before {
   display: none;
@@ -165,7 +159,7 @@ summary {
   line-height: 1.34;
 }
 #nd-toc a[data-active="true"] {
-  color: var(--lavender);
+  color: var(--primary);
   font-weight: 620;
 }
 #toc-title {
@@ -181,7 +175,7 @@ summary {
   font: 550 0.75rem/1.5 var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.11em;
-  color: var(--lavender);
+  color: var(--primary);
 }
 .path {
   flex-wrap: wrap;
@@ -205,7 +199,7 @@ summary {
   border-color: var(--strong);
 }
 .adjacent svg {
-  color: var(--lavender);
+  color: var(--primary);
 }
 #nd-page .prose {
   font-size: clamp(1.055rem, 0.98rem + 0.16vw, 1.125rem);
@@ -256,7 +250,7 @@ summary {
   line-height: 1.48;
 }
 .prose li::marker {
-  color: var(--lavender);
+  color: var(--primary);
 }
 .prose :is(td, th) {
   min-width: 7rem;

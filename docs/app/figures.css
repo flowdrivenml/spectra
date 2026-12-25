@@ -28,7 +28,7 @@
 .graph summary,
 .specialized summary,
 .node-info a {
-  color: var(--lavender);
+  color: var(--primary);
   font-weight: 600;
 }
 .graph summary:hover,
