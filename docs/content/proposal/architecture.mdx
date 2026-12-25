@@ -1,0 +1,75 @@
+---
+status: proposed
+nav: Proposed architecture
+description: The processing pipeline from market data to features, its entry points and its optional stages.
+---
+# Proposed architecture
+
+Spectra is proposed as a set of Rust crates with narrow contracts between stages, so that a user can enter the pipeline where their data already is.
+
+## Pipeline
+
+Select a stage to see its inputs, outputs, dependencies and whether it can run incrementally.
+
+<Diagram name="pipeline" />
+
+| # | Stage | Optional | Needs complete history |
+| --- | --- | --- | --- |
+| 1 | Historical or incremental input | No | No |
+| 2 | Exchange-specific parsing | When input is already canonical | No |
+| 3 | Normalization | When input is already canonical | No |
+| 4 | Integrity validation | No | Only whole-file checks |
+| 5 | Canonical event representation | No | No |
+| 6 | Merging | Yes | No, but live merging needs a lateness rule |
+| 7 | Conversion | Yes | No, references are chosen as of each event |
+| 8 | Market state reconstruction | Only for depth-based work | No |
+| 9 | Sampling and segmentation | Only for sampled output | Only for calibrations over a whole dataset |
+| 10 | Structural features | Depends on request | No |
+| 11 | Mathematical transformations | Depends on request | Only for full-sample operations |
+| 12 | Feature aggregation | For sampled output | No |
+| 13 | Intermediate reuse | Yes | No |
+| 14 | Output generation | No | No |
+| 15 | Visualization and consumption | Yes | Depends on the consumer |
+
+## Entry points
+
+| You have | Enter at | Still required |
+| --- | --- | --- |
+| Raw exchange recordings | Parsing | A supported format and instrument specifications |
+| Normalized trades | Validation | The canonical schema, or a mapping to it |
+| Normalized depth | Validation | Snapshot and update semantics, sequence information |
+| Merged event streams | Validation | A documented tie-break rule |
+| Canonical datasets | Canonical events | Matching schema version |
+| Incrementally supplied events | Validation | Gap and resynchronization signals from the supplier |
+
+## Read only what is needed
+
+<Diagram name="streams" />
+
+A second pass over a narrow column set can be cheaper than one pass over everything, and the opposite can also be true. The planner should decide from the requested features and measurements:
+
+- **Trade-only** work reads trades.
+- **Depth-only** work reads depth and reconstructs the book once.
+- **Combined** work needs a deterministic order between trades and depth, which feeds do not always define. The tie-break rule is part of the result.
+- **Cross-instrument** work needs a rule for what was known at each decision, not just sorted timestamps.
+- **Cross-exchange** work adds unsynchronized clocks and different feed resolutions.
+
+## Three kinds of state
+
+| Kind | Lifetime | At a sample boundary | Examples |
+| --- | --- | --- | --- |
+| Market state | Until a gap or reset | Read | Order book |
+| Continuous transform | Across samples | Snapshot, keep going | EWMA, entropy, intensity |
+| Window reducer | One sample | Finalize, reset | Bar volume, footprint |
+
+## What a feed can show
+
+Processing every received message avoids loss from our own sampling. It cannot recover changes that an exchange combined or omitted before publishing. A level can go from 10 to 30 and back to 10 between two updates and appear unchanged. Feature names and documentation should say *observed* when that is what they are.
+
+## Intended interfaces
+
+- Arrow record batches and Parquet as the data boundary.
+- A Rust library for composition, and an executable for batch runs.
+- Python through files and processes first; native bindings only where measured overhead justifies them.
+
+Details are in the [execution engine](../execution/index.mdx) and [visualization engine](../visualization/index.mdx) sections.

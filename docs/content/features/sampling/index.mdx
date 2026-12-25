@@ -1,0 +1,49 @@
+---
+status: proposed
+nav: Overview
+description: Time, activity, imbalance, run and custom clocks that decide when features are emitted.
+---
+# Sampling and segmentation
+
+A sampling rule decides **when** a row is emitted. It does not decide which events are processed: state should see every event regardless of the clock.
+
+<Definition title="Activity clock">
+
+For a non-negative activity measure $f$ and threshold $\theta$, the next boundary is the first event at which the accumulated activity since the previous boundary reaches the threshold:
+
+$$
+\tau_{k+1} = t_{j}, \quad j = \min \Big\{ j : \sum_{i:\, \tau_k < \text{event } i \le j} f(e_i) \ge \theta \Big\}
+$$
+
+</Definition>
+
+Compare the clocks on the same invented tape:
+
+<SamplingDemo />
+
+## Catalogue
+
+| Clock | Closes when | Inputs | Status |
+| --- | --- | --- | --- |
+| Time | A fixed interval ends | Timestamps | Proposed |
+| Tick | $N$ trades have occurred | Trades | Proposed |
+| Volume | Base volume reaches $V$ | Trades | Proposed |
+| Dollar | Notional $\sum p_i v_i$ reaches $D$ | Trades | Proposed |
+| [Tick imbalance](tick-imbalance-bars.mdx) | Signed tick sum exceeds its expectation | Trades | Proposed |
+| Volume and dollar imbalance | Signed size exceeds its expectation | Trades | Proposed |
+| Absorption imbalance | A signed absorption score exceeds its expectation | Trades and depth | Exploratory |
+| Run | One side's accumulation exceeds its expectation | Trades | Proposed |
+| Adaptive | Threshold follows recent activity, causally | Varies | Exploratory |
+| Generalized | Accumulates price variation, flow imbalance, turnover or surprisal | Varies | Exploratory |
+| Custom | A user-defined causal predicate | Varies | Exploratory |
+
+FinThesis has an exact-integer prototype of time, tick, volume, notional and fixed-threshold imbalance bars. <Status value="implemented" where="FinThesis" />
+
+## Conventions to fix
+
+- Does the crossing trade stay whole in the closing bar? (Proposed: yes.)
+- Is the unfinished last bar emitted? (Proposed: no.)
+- What happens at a feed gap: discard the open bar, or close it as invalid?
+- Which time is the bar's availability time? For time bars it is later than the last trade.
+
+Thresholds calibrated from a whole dataset are not causal. Calibrate from earlier data only and record the calibration interval.

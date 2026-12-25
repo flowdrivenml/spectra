@@ -1,0 +1,265 @@
+---
+nav: Open questions
+status: proposed
+description: The architectural decision register, with candidates and current recommendations.
+note: Nothing here has been accepted
+---
+# Open questions
+
+The fastest way to contribute is to disagree with something here. Each decision has a stable identifier. **Open** means no preference; **Open · recommendation** means this proposal leans one way. None is accepted.
+
+<DecisionRegister />
+
+Discussion links will be added to entries once threads exist.
+
+## D001 — Canonical market event representation
+
+<DecisionMeta status="open" area="Data" />
+
+**Context.** Every later stage depends on this contract. FinThesis has canonical Rust types; Toxicflow has compact trade and quote structs.
+
+**Problem.** Which fields, units and identities must an event carry?
+
+| Candidate | Advantage | Limitation |
+| --- | --- | --- |
+| Extract FinThesis types | Rich and tested | Carries concepts Spectra may not need |
+| New minimal columnar schema | Small and fast | Conversion work, rediscovered edge cases |
+| Core schema with optional extensions | Balances both | Needs versioning discipline |
+
+**Current recommendation.** None yet. **Related:** [Foundations](../proposal/existing-foundations.mdx).
+
+## D002 — Sampling and feature computation separation
+
+<DecisionMeta status="leaning" area="Sampling" />
+
+**Context.** Boundaries can be computed inside the feature pass or beforehand.
+
+**Problem.** Is the boundary table a first-class dataset?
+
+| Candidate | Advantage | Limitation |
+| --- | --- | --- |
+| Always inline | One pass | Workers must coordinate on boundaries |
+| Always two passes | Simple workers, reusable table | Wasteful or impossible in some cases |
+| Planner chooses | Fits each case | Two paths to keep in parity |
+
+**Current recommendation.** Define boundaries as a logical dataset and let the planner choose the pass structure. **Related:** [Offline execution](../execution/offline.mdx).
+
+## D003 — Intermediate dataset persistence
+
+<DecisionMeta status="open" area="Reuse" />
+
+**Context.** Reuse across runs needs storage, identity and cleanup.
+
+**Problem.** Which intermediates are persisted, and in what format?
+
+| Candidate | Advantage | Limitation |
+| --- | --- | --- |
+| Nothing persisted | No staleness risk | Repeated work across runs |
+| Boundaries only | Small and useful | Heavy series recomputed |
+| Planner-selected series | Most reuse | Storage growth and complexity |
+
+**Current recommendation.** None yet. **Related:** [Parameter sweeps](../execution/parameter-sweeps.mdx).
+
+## D004 — Computational graph representation
+
+<DecisionMeta status="open" area="Execution" />
+
+**Context.** Deduplication and planning need an explicit graph.
+
+**Problem.** How is the graph built and typed in Rust?
+
+| Candidate | Advantage | Limitation |
+| --- | --- | --- |
+| Static composition with generics | Fast, checked at compile time | Rebuild per configuration |
+| Runtime graph with trait objects | Flexible | Dispatch overhead, later errors |
+| Runtime graph over statically compiled kernels | Flexible planning, tight loops | More design work |
+
+**Current recommendation.** None yet. **Related:** [Computational graph](../execution/computational-graph.mdx).
+
+## D005 — CPU scheduling architecture
+
+<DecisionMeta status="open" area="Execution" />
+
+**Context.** Feature costs are uneven and state must be processed in order.
+
+**Problem.** Which scheduler, and at what granularity?
+
+| Candidate | Advantage | Limitation |
+| --- | --- | --- |
+| Static cost-balanced groups | Predictable | Sensitive to estimates |
+| Work stealing | Little code, adaptive | Poor fit for blocking ordered chains |
+| Bounded pipelines | Natural backpressure | Slowest consumer limits |
+
+**Current recommendation.** Sequential reference first; choose after benchmarks. **Related:** [CPU scheduling](../execution/cpu-scheduling.mdx).
+
+## D006 — GPU execution scope
+
+<DecisionMeta status="leaning" area="Execution" />
+
+**Context.** Large sweeps are attractive for GPUs, at the cost of a second backend.
+
+**Problem.** Is a GPU path needed, and for what?
+
+| Candidate | Advantage | Limitation |
+| --- | --- | --- |
+| No GPU | One backend | May leave speed unused |
+| Experiment after CPU baseline | Evidence first | Design must not preclude it |
+| Design for GPU from the start | Uniform kernels | Complexity before need |
+
+**Current recommendation.** CPU first; evaluate a GPU experiment only against an optimized multicore baseline. **Related:** [GPU acceleration](../execution/gpu.mdx).
+
+## D007 — Numerical parity requirements
+
+<DecisionMeta status="open" area="Correctness" />
+
+**Context.** Order of floating-point operations changes results.
+
+**Problem.** Which outputs must be bitwise equal, and what tolerances apply elsewhere?
+
+| Candidate | Advantage | Limitation |
+| --- | --- | --- |
+| Bitwise everywhere | Unambiguous | Restricts parallel reductions and GPUs |
+| Tolerances everywhere | Flexible | Hides real differences |
+| Declared per output | Precise | Needs care per feature |
+
+**Current recommendation.** None yet. **Related:** [Consistency](../execution/consistency.mdx).
+
+## D008 — Visualization engine boundaries
+
+<DecisionMeta status="open" area="Visualization" />
+
+**Context.** A viewer could live in Spectra, in host applications or be split.
+
+**Problem.** What does Spectra own?
+
+| Candidate | Advantage | Limitation |
+| --- | --- | --- |
+| Data and state interfaces only | Small scope | Every host builds its own views |
+| Reusable view components | Shared effort | Ties Spectra to a web stack |
+| Full application | Coherent | Large scope outside the core |
+
+**Current recommendation.** None yet. **Related:** [Visualization](../visualization/index.mdx).
+
+## D009 — Cross-instrument synchronization
+
+<DecisionMeta status="open" area="Data" />
+
+**Context.** Exchange clocks differ and feeds arrive with different delays.
+
+**Problem.** What defines the order, and what was known when, across sources?
+
+| Candidate | Advantage | Limitation |
+| --- | --- | --- |
+| Exchange time | Simple | May use information not yet received |
+| Receipt time | Reflects availability | Often missing in archives |
+| As-of joins with declared delay | Explicit | A parameter to justify |
+
+**Current recommendation.** None yet. **Related:** [Architecture](../proposal/architecture.mdx).
+
+## D010 — Liquidity provision and withdrawal
+
+<DecisionMeta status="open" area="Features" />
+
+**Context.** Early drafts and a FinThesis prototype use a difference form that does not match the level conservation identity.
+
+**Problem.** Which definition, and on what price grid?
+
+| Candidate | Advantage | Limitation |
+| --- | --- | --- |
+| Net change as change in depth plus executions | Follows from conservation | Needs reliable trade attribution to levels |
+| Difference form of the drafts | Already prototyped | Meaning is unclear |
+| Depth change only, ignoring trades | Depth-only input | Mixes executions with cancellations |
+
+**Current recommendation.** None yet. The conservation form appears correct and needs review. **Related:** [Structural data](../features/structural-data.mdx).
+
+## D011 — Continuous and sampled feature states
+
+<DecisionMeta status="leaning" area="Features" />
+
+**Context.** Some state persists across bars and some belongs to one bar.
+
+**Problem.** How does an operator declare its behaviour at a boundary?
+
+| Candidate | Advantage | Limitation |
+| --- | --- | --- |
+| Two operator kinds | Clear | Some operators want both |
+| A lifecycle method on every operator | Uniform | Easy to misuse |
+
+**Current recommendation.** Distinguish continuous transforms from window reducers in the type system. **Related:** [Architecture](../proposal/architecture.mdx).
+
+## D012 — Cache invalidation
+
+<DecisionMeta status="leaning" area="Reuse" />
+
+**Context.** A stale intermediate silently corrupts research.
+
+**Problem.** What enters the cache key?
+
+| Candidate | Advantage | Limitation |
+| --- | --- | --- |
+| Manual version bumps | Simple | Forgotten bumps |
+| Content and dependency hashing | Automatic propagation | Implementation identity is hard to define |
+| Build fingerprint | Safe | Discards reusable entries after any change |
+
+**Current recommendation.** Hash dataset, configuration, operator version and upstream keys. **Related:** [Parameter sweeps](../execution/parameter-sweeps.mdx).
+
+## D013 — Feature specification standard
+
+<DecisionMeta status="leaning" area="Features" />
+
+**Context.** Definitions must be precise enough for two independent implementations.
+
+**Problem.** Is this template the right one, and when is a page complete?
+
+| Candidate | Advantage | Limitation |
+| --- | --- | --- |
+| Full template | Thorough | Slow to write |
+| Short form for simple operators | Practical | Inconsistent depth |
+
+**Current recommendation.** Full template for substantial features; catalogue rows for planned ones. **Related:** [Template](../features/specification-template.mdx).
+
+## D014 — Historical and incremental consistency
+
+<DecisionMeta status="open" area="Correctness" />
+
+**Context.** Two modes can drift apart.
+
+**Problem.** Is one operator implementation used for both, and what may differ?
+
+| Candidate | Advantage | Limitation |
+| --- | --- | --- |
+| One event-driven kernel | Parity by construction | Gives up some batch optimizations |
+| Separate batch and incremental kernels | Fast batch paths | Permanent parity testing |
+
+**Current recommendation.** None yet. **Related:** [Incremental execution](../execution/incremental.mdx).
+
+## D015 — Initial benchmark selection
+
+<DecisionMeta status="leaning" area="Performance" />
+
+**Context.** The first experiment should be small, checkable and relevant.
+
+**Problem.** Which workload comes first?
+
+| Candidate | Advantage | Limitation |
+| --- | --- | --- |
+| Toxicflow E5 grid | Defined by others, has reference output | Small sessions, much of the time may be input |
+| FinThesis historical data | Large and realistic | No reference features |
+| Synthetic sweep | Controllable | Unrepresentative |
+
+**Current recommendation.** Start with E5 for parity, then add a larger labelled workload for scaling. **Related:** [Benchmarking](../execution/benchmarking.mdx).
+
+## D016 — Project maintainership
+
+<DecisionMeta status="open" area="Project" />
+
+**Context.** Spectra has one maintainer today and may gain others.
+
+**Problem.** How are decisions, ownership and naming handled?
+
+| Candidate | Advantage | Limitation |
+| --- | --- | --- |
+| Single maintainer | Fast | Little shared ownership |
+| Shared maintainership | Joint ownership | Needs agreed rules |
+
+**Current recommendation.** None yet. **Related:** [Collaboration](../collaboration/index.mdx).

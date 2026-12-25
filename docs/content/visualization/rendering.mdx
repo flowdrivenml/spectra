@@ -1,0 +1,23 @@
+---
+status: exploratory
+nav: Rendering architecture
+description: Candidate rendering technologies and their trade-offs.
+---
+# Rendering architecture
+
+No technology is selected.
+
+| Option | Advantages | Limitations |
+| --- | --- | --- |
+| Canvas 2D | Simple, widely supported | CPU-bound at high element counts |
+| WebGL | GPU drawing for heatmaps and many points | Lower-level, text is awkward |
+| WebGPU | Modern compute and rendering | Support varies by browser and system |
+| Rust processing | Same code as the engine | Needs a transport to the interface |
+| WebAssembly | Engine logic in the browser | Memory limits, copying at the boundary, limited threads |
+| React interface | Matches existing FinThesis and documentation code | Unsuited to per-event redraws |
+
+## Data transfer and decoupling
+
+Columnar batches, such as Arrow, can move to the view with little conversion. Computation and rendering run separately, joined by a bounded buffer, so that either can be replaced.
+
+A practical experiment: render a depth heatmap of one recorded hour with Canvas and WebGL, and measure frame time and memory before choosing.

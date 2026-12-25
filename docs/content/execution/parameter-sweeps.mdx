@@ -1,0 +1,53 @@
+---
+status: proposed
+nav: Parameter sweeps and reuse
+description: Why large parameter spaces contain far fewer distinct computations, and how to reuse them safely.
+---
+# Parameter sweeps and computational reuse
+
+This is one of the most important parts of the proposal. Grids grow multiplicatively, but each intermediate depends on only **some** of the parameters.
+
+## Example
+
+20 EWMA decays × 10 imbalance thresholds × 10 prediction horizons × 5 liquidity thresholds give 10,000 combinations, but only 20 distinct EWMA series. Move the sliders:
+
+<SweepExplorer />
+
+The dependencies assumed here matter. If a threshold defines the sampling boundaries, everything sampled downstream depends on it too, and less can be shared.
+
+## Levels of reuse
+
+| Level | Shared | Lifetime |
+| --- | --- | --- |
+| Common subexpressions | Identical nodes in one plan | One pass |
+| Structural state | One book or quote series for all consumers | One pass |
+| Sampling boundaries | One boundary table per clock | Run, or persisted |
+| In-memory series | Materialized columns | One run |
+| Persistent datasets | Boundaries and expensive series on disk | Across runs |
+
+Recomputing can be cheaper than storing and reading back. Persist only what is measurably expensive.
+
+## Identity and invalidation
+
+A cache key should be a hash of:
+
+- **Dataset identity:** content fingerprints and selected streams and interval.
+- **Configuration identity:** operator and resolved parameters, in canonical form.
+- **Implementation version:** of the operator, not just the program.
+- **Upstream identities:** the keys of all inputs, so changes propagate.
+- **Numeric policy and schema version.**
+
+There is no manual invalidation rule to forget: a changed dependency gives a new key. Entries are written to a temporary location, validated and published atomically. Timing results are never served from a cache.
+
+## Determinism
+
+The same key must always mean the same bytes of logical content. Nondeterministic reductions or unordered iteration break this and therefore break reuse.
+
+## Analytical and empirical
+
+| Known from the plan | Needs benchmarking |
+| --- | --- |
+| Number of combinations | Cost of each node |
+| Number of distinct nodes | Time saved |
+| State size per node | Cache and memory effects |
+| Which nodes invalidate on a change | Whether persisting beats recomputing |

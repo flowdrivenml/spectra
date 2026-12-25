@@ -1,0 +1,38 @@
+---
+status: proposed
+nav: Execution overview
+description: Responsibilities, environments, state, reuse and correctness requirements of the computation layer.
+---
+# Execution engine
+
+This section investigates how features could be computed efficiently. It compares approaches and **selects no scheduler or hardware backend**. Selection needs measurements that do not exist yet.
+
+## Responsibilities
+
+- Turn requested features into a [computational graph](computational-graph.mdx) and a physical plan.
+- Read only the data the plan needs.
+- Keep each feature's state and feed it events in order.
+- Share expensive upstream results.
+- Stay within a memory budget.
+- Produce identical results under any permitted plan.
+
+<Diagram name="execution" />
+
+## Environments
+
+| Environment | Input | Special concern |
+| --- | --- | --- |
+| [Offline](offline.mdx) | Files of history | Throughput, memory, reuse |
+| [Incremental](incremental.mdx) | Events as they arrive | Latency, validity, recovery |
+| [GPU, experimental](gpu.mdx) | Large independent parameter sets | Transfer cost, reproducibility |
+
+## Cross-cutting topics
+
+[CPU scheduling](cpu-scheduling.mdx), [memory management](memory.mdx), [parameter sweeps and reuse](parameter-sweeps.mdx), [execution consistency](consistency.mdx) and [benchmarking](benchmarking.mdx).
+
+## Correctness requirements
+
+1. Each stateful operator sees its events in the declared order.
+2. No output depends on information unavailable at its availability time.
+3. Worker count, batch size and file boundaries do not change results.
+4. A sequential plan is always available as the reference.

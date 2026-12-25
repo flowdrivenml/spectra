@@ -1,0 +1,61 @@
+---
+status: proposed
+nav: Benchmarking
+description: A first benchmark based on Toxicflow's E5 parameter grid, with verified repeated work and a measurement plan.
+note: Benchmark proposal · nothing has been measured
+---
+# Benchmarking strategies
+
+A first benchmark should be small, already defined by someone else and easy to check. Toxicflow's E5 robustness run is such a candidate. **No measurements have been made for this page.**
+
+## The workload
+
+[`examples/e5_robustness.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/examples/e5_robustness.rs) and [`src/robustness.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/robustness.rs), read at commit `19b5ce2`. For each of 4 training and 6 test sessions, it evaluates 15 preregistered configurations of bucket count, VPIN window, bar length, lambda window and VPIN gate.
+
+## Repeated work
+
+Calls per session inside the grid loop, against distinct inputs to each call:
+
+| Computation | Depends on | Calls | Distinct |
+| --- | --- | ---: | ---: |
+| `volume_buckets` | bucket count | 15 | 3 |
+| `vpin` | bucket count, window | 15 | 9 |
+| `flow_bars` | bar length | 15 | 3 |
+| `kyle_lambda_robust` | bar length, lambda window | 15 | 5 |
+| `run_mm` | bucket count, window, gate | 15 | 11 |
+
+`run_mm` does not read bar length or lambda window, so four configurations repeat the default simulation. The bar diagnostics before the grid also build OFI events once per bar length, although they do not depend on it, and rebuild flow bars the grid builds again.
+
+These are **counts of calls**, derived from the source. They are not a speedup estimate: the calls differ in cost, and reading and hashing files may dominate these short sessions.
+
+## Comparisons
+
+1. The existing implementation, unmodified.
+2. Sequential execution with shared intermediates.
+3. Parallel execution with shared intermediates.
+4. Alternative scheduling strategies.
+5. Optional GPU experiment.
+
+## Measurements
+
+| Measurement | Note |
+| --- | --- |
+| Wall-clock time | Total and per stage, repeated runs, cold and warm file cache |
+| Events per second | Trades and quotes reported separately |
+| CPU utilization | Against physical cores |
+| Peak resident memory and allocations | |
+| Input and output volume | Bytes read, bytes written |
+| Data traversals | Passes over each dataset |
+| Intermediate reuse | Hits and distinct computations |
+| Scaling | With workers and with parameter count |
+| Numerical parity | Against the existing results file |
+
+## Rules
+
+- The frozen study, its grid and its published results are **not modified**. Benchmark work happens in a separate copy.
+- The reference is the existing output on identical input hashes. Differences are explained, not tolerated silently.
+- State hardware, toolchain, build flags and dataset identity with every number.
+- A larger, synthetic or concatenated workload may be needed to measure scaling. It is labelled as such and not mixed with research results.
+- Publish results that show no improvement.
+
+See [D015](../decisions/index.mdx#d015-initial-benchmark-selection).

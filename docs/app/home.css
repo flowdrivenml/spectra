@@ -1,0 +1,92 @@
+.home {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 4rem;
+  min-width: 0;
+}
+.home h1 {
+  font-size: clamp(2.3rem, 5.6vw, 4rem);
+  max-width: 17ch;
+  margin: 0.9rem 0 1.1rem;
+}
+.home h2 {
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  margin: 3rem 0 0.9rem;
+}
+.home .lead {
+  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+  max-width: 62ch;
+  line-height: 1.5;
+}
+.home p {
+  max-width: 75ch;
+}
+.home .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin: 1.6rem 0 0;
+}
+.home .actions a {
+  padding: 0.6rem 1.05rem;
+  border: 1px solid var(--strong);
+  border-radius: 6px;
+  font-weight: 600;
+  color: var(--heading);
+}
+.home .actions a:first-child {
+  background: var(--lavender);
+  border-color: var(--lavender);
+  color: var(--paper);
+}
+.home .actions a:hover {
+  border-color: var(--lavender);
+}
+.spectrum {
+  height: 4px;
+  width: 9rem;
+  border-radius: 9px;
+  background: linear-gradient(
+    90deg,
+    var(--lavender),
+    var(--cyan),
+    var(--gold),
+    var(--coral)
+  );
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 2rem;
+}
+.columns section {
+  border-top: 2px solid var(--line);
+  padding-top: 0.8rem;
+}
+.columns h3 {
+  font: 520 1.25rem/1.2 var(--font-serif);
+  color: var(--heading);
+  margin: 0 0 0.5rem;
+}
+.columns ul {
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+.columns li {
+  margin-block: 0.35rem;
+}
+.home > p a,
+.columns a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (max-width: 800px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+.home .lead {
+  margin-bottom: 1.25rem;
+}

@@ -1,0 +1,47 @@
+---
+status: proposed
+description: Event-by-event computation, state validity, warm-up, checkpoints and consistency with history.
+---
+# Incremental execution
+
+Events may come from any external system. Spectra would not own exchange connectivity. The supplier delivers events in order and reports when continuity is lost.
+
+## State lifecycle
+
+```mermaid State lifecycle of an incremental feature
+stateDiagram-v2
+    [*] --> Uninitialized
+    Uninitialized --> Warming: snapshot or first event
+    Warming --> Valid: warm-up satisfied
+    Valid --> Invalid: gap or failed check
+    Warming --> Invalid: gap or failed check
+    Invalid --> Uninitialized: resynchronized
+    Valid --> Valid: event
+```
+
+Outputs carry validity. An invalid feature is reported as invalid, never filled with the last value or zero.
+
+## Topics
+
+- **Updates** must be bounded per event. Operators that rescan a window each time do not qualify.
+- **Initialization and warm-up** are defined per operator, in events, volume or time. Warm-up affects validity, not state updates.
+- **Invalidation** is selective: a depth gap invalidates the book and its descendants, not trade-only features.
+- **Recovery boundaries** start new segments. No difference is computed across them.
+- **Checkpoints** store state, input position and implementation identity, so that a restart can resume or refuse.
+- **Ordering:** late or out-of-order events need a stated policy: reject, or a bounded reordering delay that shifts availability.
+- **Availability timestamps** are when an output could first be known, which is not the event time.
+- **Latency** matters, but this is not a trading hot path. Targets should come from real uses.
+
+## Shared with historical execution
+
+| Shared | Different |
+| --- | --- |
+| Operator definitions and state types | How events arrive and how batches form |
+| Sampling rules | Two-pass planning is historical only |
+| Gap and warm-up semantics | Checkpoint and resume |
+
+A historical batch can be fed event by event through the same operators, which gives a direct [parity test](consistency.mdx).
+
+## Historical only
+
+Full-sample normalization, smoothing that looks ahead, thresholds from total volume, centred windows and backward fills cannot be evaluated causally. The planner should refuse them in incremental mode and mark them in historical output.

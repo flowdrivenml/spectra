@@ -1,0 +1,61 @@
+[
+  "proposal/executive-summary",
+  "proposal/motivation",
+  "proposal/vision-and-scope",
+  "proposal/existing-foundations",
+  "proposal/architecture",
+  {
+    "title": "Features",
+    "pages": [
+      "features",
+      "features/structural-data",
+      {
+        "title": "Sampling and segmentation",
+        "pages": ["features/sampling", "features/sampling/tick-imbalance-bars"]
+      },
+      "features/spatial",
+      {
+        "title": "Order flow",
+        "pages": [
+          "features/order-flow",
+          "features/order-flow/order-flow-imbalance"
+        ]
+      },
+      "features/liquidity-and-impact",
+      {
+        "title": "Toxicity",
+        "pages": ["features/toxicity", "features/toxicity/vpin"]
+      },
+      "features/statistical-operators",
+      "features/specification-template"
+    ]
+  },
+  {
+    "title": "Execution engine",
+    "pages": [
+      "execution",
+      "execution/computational-graph",
+      "execution/offline",
+      "execution/incremental",
+      "execution/cpu-scheduling",
+      "execution/gpu",
+      "execution/memory",
+      "execution/parameter-sweeps",
+      "execution/consistency",
+      "execution/benchmarking"
+    ]
+  },
+  {
+    "title": "Visualization engine",
+    "pages": [
+      "visualization",
+      "visualization/replay",
+      "visualization/market-views",
+      "visualization/realtime",
+      "visualization/rendering"
+    ]
+  },
+  "collaboration",
+  "decisions",
+  "branding/logos"
+]

@@ -1,0 +1,25 @@
+---
+status: proposed
+nav: Overview
+description: Imbalance, intensity, arrival, burstiness, asymmetry, dependence and complexity of order flow.
+---
+# Order flow
+
+| Feature | Definition sketch | Input | Status |
+| --- | --- | --- | --- |
+| [Order flow imbalance](order-flow-imbalance.mdx) | Signed contributions of best-quote changes | Depth | Proposed |
+| Trade imbalance | $\sum s_i v_i / \sum v_i$ over a window | Trades | Proposed |
+| Flow intensity | Events or volume per unit time, rolling or decayed | Any | Proposed |
+| Trade arrival | Inter-arrival times $\Delta t_i$ and their rate | Trades | Proposed; decayed rate prototype in FinThesis |
+| Burstiness | $B = (\sigma_\tau - \mu_\tau)/(\sigma_\tau + \mu_\tau)$ of inter-arrival times (Goh and Barabási, 2008) | Any | Proposed |
+| Flow asymmetry | $(X^+ - X^-)/(X^+ + X^-)$ for paired event types | Any | Proposed |
+| Exhaustion | Fading continuation after persistent imbalance | Trades | Exploratory: no settled definition |
+| Serial dependence | Lag-$k$ autocorrelation of signs or signed volume | Trades | Proposed |
+| Runs test | Standardized count of sign runs (Wald and Wolfowitz, 1940) | Any sign stream | Proposed |
+| Entropy | $H = -\sum_i p_i \log p_i$ over a declared alphabet (Shannon, 1948) | Symbolized stream | Proposed |
+| Complexity | Lempel–Ziv phrase count of a symbol sequence (1976) | Symbolized stream | Proposed |
+| Periodic execution | Regular timing consistent with time-sliced orders | Trades | Exploratory |
+
+For entropy and complexity, the **symbolization** is part of the definition. Two alphabets give two different features.
+
+Estimators on short windows are biased; plug-in entropy in particular underestimates. Each page must state the minimum sample it needs.

@@ -1,0 +1,38 @@
+---
+status: proposed
+nav: Statistical operators
+description: Reusable estimators and filters that apply to many input series.
+---
+# Statistical and state-based operators
+
+These operators are documented once and applied to any compatible stream.
+
+| Operator | State | Causal and incremental | Reference |
+| --- | --- | --- | --- |
+| EWMA, event or time half-life | 1 to 2 values | Yes | |
+| Rolling mean and variance | Window buffer | Yes | |
+| Realized and EWMA volatility | Recursive | Yes | |
+| GARCH(1,1) | Recursive, fitted parameters | Only if parameters were fitted on earlier data | Bollerslev, 1986 |
+| GJR-GARCH | As above, asymmetric | As above | Glosten, Jagannathan and Runkle, 1993 |
+| Realized GARCH | Latent variance with a realized measure | As above | Hansen, Huang and Shek, 2012 |
+| CUSUM | Cumulative deviation | Yes with a causal reference mean | Page, 1954 |
+| Recursive-residual CUSUM | Regression plus cumulative residual | Yes | Brown, Durbin and Evans, 1975 |
+| Sequential monitoring CUSUM | Recursive residuals | Yes | Chu, Stinchcombe and White, 1996 |
+| Kalman filter | State and covariance | Filtering yes; smoothing no | Kalman, 1960 |
+| Hawkes intensity, exponential kernel | One value per kernel | Yes given parameters | Hawkes, 1971 |
+
+## EWMA and half-life
+
+$$
+x_t = (1 - \alpha_t)\, x_{t-1} + \alpha_t\, y_t
+$$
+
+With a half-life in events, $\alpha = 1 - 2^{-1/h}$. With a half-life in time, $\alpha_t = 1 - 2^{-\Delta t / h}$. These are different operators: the first forgets per event, the second per unit of time.
+
+## Fitted parameters
+
+A recursion can be causal while its parameters are not. GARCH or Hawkes parameters estimated on the whole sample leak the future into every output. Fitting belongs to research environments; Spectra should accept parameters with the interval they were fitted on.
+
+## Planned exploration
+
+Distance measures between market state vectors and recurrence quantification over them are recorded as research ideas. They are quadratic in window length and are not part of the initial scope. <Status value="exploratory" />

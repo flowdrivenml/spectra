@@ -1,0 +1,42 @@
+---
+status: proposed
+nav: Liquidity and market impact
+description: Liquidity dynamics, absorption, price response, Kyle and Hasbrouck impact estimators and resilience.
+---
+# Liquidity and market impact
+
+## Kyle's lambda
+
+Kyle (1985) defines $\lambda$ inside an equilibrium model as the price change per unit of order flow. Empirical work usually *estimates* it as a regression slope:
+
+$$
+\Delta m_k = \lambda \, Q_k + \varepsilon_k, \qquad Q_k = \sum_{i \in k} s_i v_i
+$$
+
+| Estimator choice | Variants to keep distinct |
+| --- | --- |
+| Price variable | Mid change, or log return |
+| Weighting | Rolling window OLS, or recursive least squares with forgetting |
+| Flow variable | Signed volume, signed notional, or signed square root |
+| Gap handling | Restart the window at each segment |
+
+Toxicflow uses a rolling OLS slope on fixed-time bars with at least ten points, restarting after gaps, computed from rolling sums. <Status value="implemented" where="Toxicflow" />
+
+## Hasbrouck-style impact
+
+Hasbrouck (1991) measures the lasting price effect of a trade through a vector autoregression of returns and signed trades. It depends on the lag order and on the ordering assumption within a period. A recursive estimator is a proposed approximation and should not be labelled as the original measure.
+
+## Universal response operator
+
+A generalization from early drafts: the ratio of exponentially weighted price response to any structural pressure series (signed volume, withdrawal, provision). It is a normalized association, not an identified causal effect. <Status value="exploratory" />
+
+## Liquidity dynamics and resilience
+
+| Feature | Idea | Status |
+| --- | --- | --- |
+| Withdrawal and provision rates | Net observable changes by side and distance | Proposed, see [structural data](structural-data.mdx) |
+| Absorption | Flow met without price movement | Exploratory |
+| Replenishment time | Time until depth recovers after consumption | Exploratory |
+| Resilience | Speed at which spread and depth return after a shock | Exploratory |
+
+Each needs a definition of the triggering event, the recovery target and a censoring rule for episodes that have not finished.

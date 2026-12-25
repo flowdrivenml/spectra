@@ -1,0 +1,62 @@
+---
+status: proposed
+nav: Feature overview
+description: Taxonomy, shared conventions and the planned catalogue of microstructure features.
+---
+# Features
+
+The long-term purpose of this section is to be the mathematical and technical reference for every feature Spectra supports. Spectra supports none yet: every entry is a proposal.
+
+## Taxonomy
+
+| Family | Question it answers | Typical state |
+| --- | --- | --- |
+| [Structural market data](structural-data.mdx) | What does the market show right now? | Book, last quote |
+| [Sampling and segmentation](sampling/index.mdx) | When is a row emitted? | Accumulator, threshold |
+| [Spatial representations](spatial.mdx) | Where in price did it happen? | Price-indexed vectors |
+| [Order flow](order-flow/index.mdx) | Who is pressing, and how? | Recursive or windowed |
+| [Liquidity and impact](liquidity-and-impact.mdx) | How does price respond? | Regression or ratio state |
+| [Toxicity](toxicity/index.mdx) | Is flow one-sided enough to hurt liquidity providers? | Bucket or decayed volumes |
+| [Statistical and state-based operators](statistical-operators.mdx) | How does any series behave over time? | Generic estimators |
+
+The last family is different. An **operator** (EWMA, entropy, a regression) applies to many input streams. A **feature** is a named composition of inputs, operator and parameters. Operators are documented once and referenced, so that "rolling mean of withdrawals" is not a new feature page.
+
+## How a feature is defined
+
+<Definition title="Feature instance">
+
+A feature instance is the tuple of input streams, an operator graph, parameter values, a sampling rule and an implementation version. Two instances with equal tuples must produce equal output.
+
+</Definition>
+
+| Property | Must state |
+| --- | --- |
+| Input requirements | Streams, fields, units, ordering |
+| Dependencies | Upstream observations and operators |
+| State | What is remembered, initialization, reset conditions |
+| Parameters | Domains, units, defaults |
+| Sampling relationship | Continuous snapshot or window reducer |
+| Output | Name, type, unit, availability time, validity |
+
+## Composition
+
+<Diagram name="computation" />
+
+Features compose by feeding one operator's output into another. Sharing follows from the graph, as described under [computational graph](../execution/computational-graph.mdx).
+
+## Notation
+
+| Symbol | Meaning |
+| --- | --- |
+| $t_i$ | Event time of event $i$ |
+| $p_i$, $v_i$ | Trade price and base quantity |
+| $s_i \in \{-1,+1\}$ | Aggressor sign, $+1$ for a buyer-initiated trade |
+| $b_i \in \{-1,+1\}$ | Tick-rule sign inferred from price changes |
+| $P^b_n$, $q^b_n$ | Best bid price and size after quote update $n$ |
+| $P^a_n$, $q^a_n$ | Best ask price and size after quote update $n$ |
+| $h$ | Half-life, in the unit stated on the page |
+| $\alpha = 1 - 2^{-1/h}$ | EWMA weight for half-life $h$ |
+
+## Extending the catalogue
+
+Copy the [specification template](specification-template.mdx), write the definition before the code, mark the status, and add the page to `docs/navigation.json`. Three pages set the intended standard: [order flow imbalance](order-flow/order-flow-imbalance.mdx), [VPIN](toxicity/vpin.mdx) and [tick imbalance bars](sampling/tick-imbalance-bars.mdx).

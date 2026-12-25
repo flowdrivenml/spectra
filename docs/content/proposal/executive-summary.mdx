@@ -1,0 +1,43 @@
+---
+status: proposed
+description: What Spectra is meant to be, what already exists, and how to take part, in about two minutes.
+---
+# Executive summary
+
+**Spectra is a proposed Rust engine for market microstructure computation, feature engineering and, later, market data visualization.** It is at the design stage. The repository holds an earlier [Python toolkit](https://github.com/flowdrivenml/spectra/tree/main/legacy/python-v1) and this proposal. The Rust engine does not exist in it yet.
+
+## The problem
+
+Microstructure research reads large trade and order book histories, rebuilds market state, and computes the same features under many parameter settings. Simple pipelines repeat work at every step: they decode the same files, rebuild the same book and recompute the same intermediate series for each configuration. Fixed-time bars add a second problem, because a quiet minute and a violent minute become equally weighted rows.
+
+## The proposed solution
+
+- A **canonical event contract** between data preparation and computation.
+- **Sampling** as a separate, reusable stage: time, activity and imbalance clocks.
+- A **computational graph** in which shared upstream work is calculated once.
+- **Stateful features** that run chronologically, with independent groups in parallel and bounded memory.
+- The **same feature definitions** for historical and incrementally supplied events.
+
+<Diagram name="overview" />
+
+## What already exists
+
+| Source | What it offers | Where it is today |
+| --- | --- | --- |
+| Original Spectra | Exchange adapters, price-level aggregation, cross-exchange synthesis in Python | <Status value="implemented" /> in Python, kept as legacy |
+| [FinThesis](https://github.com/flowdrivenml/finthesis) | Rust normalization, merge, order book and Parquet processing | <Status value="implemented" where="FinThesis" /> |
+| [Toxicflow](https://github.com/FaiyazEnayet/toxicflow) | Causal microstructure research and reference estimators | <Status value="implemented" where="Toxicflow" /> by its maintainer, external reference |
+
+Nothing has been moved into Spectra. See [existing foundations](existing-foundations.mdx).
+
+## Responsibilities
+
+Spectra computes. It can evaluate thousands of parameter variations, but it does not decide which of them are predictive or economically useful. Acquisition, research orchestration, statistics, models and trading stay in [other projects](vision-and-scope.mdx).
+
+## Initial direction
+
+Start small and measurable: take an existing parameter sweep, remove repeated computation, and prove output parity before building anything larger. The [benchmark proposal](../execution/benchmarking.mdx) describes a first candidate.
+
+## Taking part
+
+The project will be developed either way. Contributors are invited to shape it, starting with the [open questions](../decisions/index.mdx) and the [collaboration proposal](../collaboration/index.mdx).

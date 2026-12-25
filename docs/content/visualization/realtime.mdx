@@ -1,0 +1,21 @@
+---
+status: exploratory
+nav: Real-time display
+description: Displaying incrementally supplied data without letting the screen affect computation.
+---
+# Real-time visualization
+
+Data would be supplied by an external system. Spectra needs no exchange or execution infrastructure for this.
+
+| Topic | Direction |
+| --- | --- |
+| Incremental updates | Send changes, not the whole chart |
+| Visual buffers | Bounded; old detail is aggregated or dropped from the view |
+| High-rate ingestion | Compute on every event, separately from drawing |
+| Rendering frequency | Tied to the display, not to the feed |
+| Aggregation for display | Per pixel column, keeping minimum and maximum |
+| Event time and display time | Shown separately; lag is visible |
+| Backpressure | A slow view drops frames, never events needed by computation |
+| Interruptions | Shown as gaps and invalid state, then recovery |
+
+**Correctness is independent of refresh rate.** A feature value at a given event must be the same whether the screen drew every event, one in a thousand, or nothing.

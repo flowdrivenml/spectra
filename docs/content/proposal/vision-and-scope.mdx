@@ -1,0 +1,67 @@
+---
+status: proposed
+nav: Vision and scope
+description: Design principles, responsibility boundaries and what stays outside Spectra.
+---
+# Vision and scope
+
+## Principles
+
+| Principle | What it means in practice |
+| --- | --- |
+| Modularity and composability | Operators, clocks and reducers are separate pieces that can be combined |
+| Independent usability | Spectra works without FinThesis, on data a user already has |
+| Determinism and reproducibility | The same input, configuration and version give the same output |
+| Numerical precision | Exact integer or decimal units where the source is exact; documented tolerances elsewhere |
+| Explicit state | Every operator declares what it remembers, how it warms up and when it resets |
+| Explicit information availability | Every output says when it could first have been known |
+| Multiple execution environments | Batch history and incremental events now; other backends only when measured |
+| Hardware awareness | Layout, batching and grouping chosen from measurements |
+| Extensibility | A new feature is a specification, an implementation and its tests |
+| Rust and Python | Rust computes; Python configures and consumes, first through files and processes |
+
+## Computation is not research
+
+These distinctions shape the architecture.
+
+| Spectra's side | Downstream side |
+| --- | --- |
+| Computational optimization: compute the same values faster | Statistical optimization: choose parameter values |
+| Mathematical correctness: the code matches the definition | Empirical usefulness: the definition says something about markets |
+| Feature generation | Feature selection |
+| Market visualization | Trading decisions and execution |
+
+## Responsibility matrix
+
+| Responsibility | Spectra | FinThesis | Toxicflow | Latensia |
+| --- | --- | --- | --- | --- |
+| Historical acquisition and catalogues | No | **Owns** | Records its own sessions | No |
+| Parsing, normalization, merge, conversion | **Proposed to own** | Owns today | Own recorder | No |
+| Order book reconstruction | **Proposed to own** | Owns today | Own implementation | Own needs |
+| Sampling and feature computation | **Proposed to own** | Consumer | May consume selected parts | May consume portable parts |
+| Feature evaluation and statistics | No | **Owns** | **Owns its studies** | No |
+| Model training and experiments | No | **Owns** | Own predictors | No |
+| Live connectivity | No | Separate concern | Own recorder | **Owns** |
+| Order execution and accounts | No | No | Simulation only | **Owns** |
+| Visualization engine | Proposed, later | Possible host | Own dashboard | No |
+
+"Proposed to own" describes a plan. No code has moved.
+
+## FinThesis
+
+FinThesis remains an independent research environment: acquisition, exchange discovery, downloads, archives, the instrument catalogue, notebooks, experiment orchestration, evaluation, validation, parameter selection and machine learning. The intention is that its Rust data processing eventually lives in Spectra and FinThesis consumes it through stable interfaces. Users who need history can use FinThesis to acquire exchange recordings where supported. Users who already have suitable data should be able to use Spectra directly.
+
+## Toxicflow
+
+Toxicflow is an independent research project under its own maintainer. Its definitions, frozen experiments and published results stay independent and reproducible. It could consume selected Spectra components if its maintainer finds them useful. See [collaboration](../collaboration/index.mdx).
+
+## Latensia
+
+Latensia is a separate project for latency-sensitive connectivity and execution. It may one day use portable feature code. Live trading is outside Spectra.
+
+## Non-goals
+
+- Acquiring or redistributing market data.
+- Ranking features by predictive value.
+- Placing orders or managing accounts.
+- Promising a particular speed before it is measured.

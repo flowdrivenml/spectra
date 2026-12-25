@@ -1,0 +1,82 @@
+# Spectra documentation site
+
+The design proposal published at <https://flowdrivenml.github.io/spectra/>. Next.js, Fumadocs and MDX, exported as static files.
+
+## Run locally
+
+Needs Node 22 or newer. Run from `docs/`. The dev server is interactive, so it is not piped.
+
+```sh
+npm ci | cpout
+npm run dev
+```
+
+Open <http://localhost:3000/spectra/>.
+
+## Build and verify
+
+```sh
+npm run verify | cpout
+```
+
+This runs the type check, the production build, the link and anchor check and the browser tests. The first time, install the test browser with `npx playwright install chromium | cpout`. To preview the exported site, run `npm run build | cpout` and then `npm run serve`.
+
+## Layout
+
+| Path                          | Content                                    |
+| ----------------------------- | ------------------------------------------ |
+| `content/`                    | Pages (Markdown and MDX)                   |
+| `navigation.json`             | Sidebar order                              |
+| `data/graphs.ts`              | Graph definitions, separate from rendering |
+| `components/`, `lib/`, `app/` | Rendering and interactive demonstrations   |
+| `templates/`                  | Copyable page templates                    |
+
+## Add or edit a page
+
+Edit any file in `content/` with Neovim. No React changes are needed.
+
+A new page needs frontmatter and one `#` title:
+
+```md
+---
+status: proposed
+description: One sentence, required.
+nav: Optional shorter sidebar label
+---
+
+# Page title
+```
+
+Then add its path without the extension to `navigation.json`. The build fails if a page is missing from navigation, if a navigation entry has no page, or if a relative link is broken. Link to other pages by file, for example `[VPIN](../toxicity/vpin.mdx)`.
+
+`status` is one of `exploratory`, `proposed`, `accepted`, `development`, `implemented` or `verified`. Use `accepted` only for a decision that maintainers actually agreed, and `implemented` or `verified` only for code that exists.
+
+## Mathematics
+
+Use `$…$` inline and `$$…$$` on separate lines. Define symbols before use and follow the notation on the feature overview page. A definition block is:
+
+```mdx
+<Definition title="Name">
+
+Text with $math$.
+
+</Definition>
+```
+
+For a feature specification copy `templates/feature-specification.mdx`.
+
+## Diagrams and demonstrations
+
+- Simple diagrams: a fenced `mermaid` block with a title after the language.
+- Interactive graphs: add a `GraphSpec` to `data/graphs.ts`, then write `<Diagram name="yourName" />`.
+- A new demonstration: put pure logic in `lib/`, the component in `components/interactive/`, register it in `components/mdx.tsx`, and add a test. Label invented data as illustrative and invented time as simulated.
+
+Other components: `<Callout type="info" title="…">`, `<Status value="proposed" />`, `<StatusLegend />`, `<LogoGallery />`.
+
+## Record a decision
+
+Append an entry to `content/decisions/index.mdx` using `templates/decision.md`, with the next free number. Identifiers are never reused. The table at the top of the page is generated. `status` is `open`, `leaning`, `accepted` or `rejected`.
+
+## Publishing
+
+Pushing to `main` with changes under `docs/` runs `.github/workflows/docs.yml`, which verifies the site and deploys it to GitHub Pages. It can also be started by hand from the Actions tab.

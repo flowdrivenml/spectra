@@ -1,0 +1,27 @@
+---
+status: exploratory
+nav: Visualization overview
+description: A future component for inspecting market behaviour and computed features.
+---
+# Visualization engine
+
+A future architectural component. Nothing described here exists.
+
+## Why
+
+Numbers in a table do not show whether a book was rebuilt correctly, why a bar closed, or what happened around an unusual feature value. A reusable view over events, state and features would help with debugging and research, and could be embedded by independent applications such as a FinThesis workspace.
+
+## Inputs it could consume
+
+Historical recordings, canonical event streams, order book states, computed features, sampling boundaries and incrementally supplied events.
+
+<Diagram name="visualization" />
+
+## Parts
+
+- [Historical market replay](replay.mdx), with a concept demonstration.
+- [Market views](market-views.mdx).
+- [Real-time display](realtime.mdx).
+- [Rendering approaches](rendering.mdx).
+
+The engine computes; the view displays. The view must never decide what is computed or at what resolution. See [D008](../decisions/index.mdx#d008-visualization-engine-boundaries).

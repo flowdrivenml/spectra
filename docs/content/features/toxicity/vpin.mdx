@@ -1,0 +1,94 @@
+---
+status: proposed
+description: Specification of VPIN, separating causal from whole-session bucket sizing.
+note: Specification draft · not implemented in Spectra
+---
+# VPIN
+
+## Summary
+
+Volume-synchronized probability of informed trading (VPIN) is the average absolute buy and sell imbalance over the most recent equal-volume buckets.
+
+## Motivation and interpretation
+
+Sampling in volume time gives busy periods more observations. Easley, López de Prado and O'Hara (2012) propose VPIN as a measure of flow toxicity. Its predictive value is disputed, notably by Andersen and Bondarenko (2014). Spectra would compute it and take no position.
+
+## Inputs
+
+Ordered trades with quantity $v_i$ and aggressor sign $s_i$, plus a bucket volume $V$. The original paper classifies volume in bulk from price changes; using the exchange's aggressor flag, as here and in Toxicflow, is a **variant**.
+
+## Formulation
+
+Trades fill buckets of exactly $V$; a trade that straddles a boundary is split. For completed bucket $\tau$ with buy and sell volumes $V^B_\tau + V^S_\tau = V$, over a window of $n$ buckets:
+
+$$
+\text{VPIN}_\tau = \frac{1}{nV} \sum_{j=\tau-n+1}^{\tau} \lvert V^B_j - V^S_j \rvert \in [0, 1]
+$$
+
+## Bucket volume and causality
+
+| Form | $V$ comes from | Usable for decisions |
+| --- | --- | --- |
+| Whole session | Total session volume / number of buckets | **No**, depends on the future |
+| Calibration window | Volume of an earlier interval, then frozen | Yes, after the window ends |
+| Prior period | Previous days' volume | Yes |
+| Constant | Configuration | Yes |
+
+Toxicflow computes the whole-session form for its analysis and grid statistics, and a calibration-frozen form in its market-making simulation and live estimator. Its E5 report notes that the two give quite different levels, so a gate calibrated on one does not transfer to the other. **A Spectra output must record which form produced it.**
+
+## Algorithm
+
+Accumulate into the open bucket. While a trade overflows it, assign the part that fits, close the bucket, push its imbalance into a ring buffer of length $n$, update a running sum, and continue with the remainder.
+
+## Initialization, warm-up and recovery
+
+Undefined until $n$ buckets are complete. Toxicflow instead averages the buckets available so far, which is a convention to choose explicitly. The unfinished last bucket is not emitted. After a gap, discard the open bucket; whether the window also restarts is open.
+
+## Parameters
+
+| Parameter | Domain | Effect |
+| --- | --- | --- |
+| $V$ | $> 0$ | Smaller buckets have more extreme imbalances |
+| $n$ | $\ge 1$ | Smoothing and warm-up length |
+| Classification | aggressor, tick, bulk | Different variants |
+
+## State and complexity
+
+Open bucket volumes, a ring of $n$ imbalances and their sum: $O(n)$ memory. Amortized $O(1)$ per trade plus $O(1)$ per completed bucket. A single huge trade can complete many buckets, so implementations need a bound.
+
+## Sampling behaviour
+
+VPIN updates on bucket completion. At another clock's boundary, the latest completed value is sampled together with its age.
+
+## Numerical considerations
+
+Splitting in floating point needs a completion tolerance. Integer quantity units remove it, but then $V$ must be an integer and the calibration rounding rule becomes part of the definition.
+
+## Worked example
+
+With $V = 10$, trades buy 6, sell 7 give bucket 1: buy 6, sell 4, imbalance 0.2, leaving 3 sell. Trades buy 2, buy 9 give bucket 2: sell 3, buy 7, imbalance 0.4, leaving 4 buy. With $n = 2$, VPIN is 0.3.
+
+## Interactive visualization
+
+<VpinBuckets />
+
+## Output
+
+`vpin`, `bucket_end_time`, `buckets_in_window`, `bucket_volume`, `volume_source`, `valid`.
+
+## Limitations
+
+Depends heavily on $V$, $n$ and classification. Measures imbalance, not information. Correlates with volatility and volume, which research must control for.
+
+## Validation
+
+Exact fixtures including split trades; prefix invariance for causal forms; parity with Toxicflow's `volume_buckets_sized` and `vpin` under the same conventions.
+
+## References
+
+- D. Easley, M. López de Prado and M. O'Hara, "Flow Toxicity and Liquidity in a High-Frequency World", *Review of Financial Studies* 25(5), 2012.
+- T. Andersen and O. Bondarenko, "VPIN and the Flash Crash", *Journal of Financial Markets* 17, 2014.
+
+## Implementation status
+
+<Status value="implemented" where="Toxicflow" /> · <Status value="proposed" /> for Spectra.

@@ -1,0 +1,61 @@
+---
+status: proposed
+nav: Collaboration
+description: An open invitation to help design and build Spectra as an independent computational engine.
+note: An invitation, not an agreement
+---
+# Collaboration
+
+Spectra is planned as an independent computational engine. It will continue to be developed whether or not a broader collaboration forms. People who care about these problems are invited to influence its direction.
+
+## Why work together
+
+- **Shared engineering effort** on parts that no research project wants to build twice.
+- **Complementary experience** in data infrastructure and in research methodology.
+- **Independent verification:** a second implementation and a second reader find errors.
+- **Reusable infrastructure** that serves wider research uses.
+- **Better performance and stronger specifications** than either side would likely reach alone.
+
+## Possible areas of contribution
+
+| Infrastructure and computation | Mathematics and methodology |
+| --- | --- |
+| Existing Rust infrastructure | Feature definitions |
+| Data preparation | Causal correctness |
+| Sampling | Numerical verification |
+| Scheduling | Reference implementations |
+| Storage and memory management | Benchmark workloads |
+| Performance optimization | Research-informed requirements |
+
+These are areas, not assignments. Nobody has been assigned work.
+
+## The Toxicflow conversation
+
+A [public GitHub thread](https://github.com/FaiyazEnayet/toxicflow/issues/120) began with a question about order flow imbalance across feed outages, which the Toxicflow maintainer confirmed and fixed. In the discussion that followed, the maintainer:
+
+- said a focused pull request would be welcome, starting from a short issue or sketch covering the bottleneck, the boundary, the benchmark and output parity;
+- named reusable intermediate datasets for parameter sweeps as the most interesting engineering direction, with CPU scheduling next;
+- asked for real bottlenecks, measured improvement and exact parity;
+- preferred CPU unless GPU is actually necessary;
+- placed live trading and execution out of scope;
+- wants the existing frozen study to remain unchanged.
+
+A later comment on that thread asked about merging the two projects. **This proposal is narrower and supersedes that question: collaboration on an independent computational engine, not a merger.** Toxicflow continues independently under its maintainer.
+
+The maintainer has not accepted this proposal, and nothing here implies that Toxicflow endorses Spectra.
+
+## Independence
+
+FinThesis and Toxicflow would both stay independent. Toxicflow could use selected Spectra components or none. Its research definitions, frozen experiments and published results would remain its own.
+
+Maintainership, ownership, naming and governance are open for discussion. This page makes no commitment about repository ownership or intellectual property.
+
+## A small first experiment
+
+1. Agree on one bottleneck in an existing parameter sweep.
+2. Fix the inputs and record the reference output.
+3. Write a short design sketch of the proposed boundary.
+4. Implement shared intermediate results sequentially, then in parallel.
+5. Report runtime, memory and parity, including results that show no gain.
+
+The [benchmark proposal](../execution/benchmarking.mdx) is a draft of this experiment. Either side can stop after it with something useful.

@@ -1,0 +1,231 @@
+/* Graphs, diagrams and the frame shared by interactive figures. */
+.graph,
+.specialized,
+.demo {
+  container-type: inline-size;
+  margin: 1.75rem 0;
+  background: var(--sidebar);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: 400 1rem/1.45 var(--font-sans);
+  color: var(--ink);
+  min-width: 0;
+}
+:is(.graph, .specialized, .demo) > figcaption {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--heading);
+  font-weight: 600;
+}
+:is(.graph, .specialized, .demo) > figcaption strong {
+  margin-right: auto;
+}
+:is(.graph, .specialized) figcaption button,
+.graph summary,
+.specialized summary,
+.node-info a {
+  color: var(--lavender);
+  font-weight: 600;
+}
+.graph summary:hover,
+.graph figcaption button:hover {
+  text-decoration: underline;
+}
+.graph .takeaway,
+.demo .takeaway {
+  padding: 0.7rem 1rem;
+  color: var(--quiet);
+  margin: 0;
+}
+.graph details,
+.specialized details,
+.node-info {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--line);
+}
+.graph .focus {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0 1rem 0.75rem;
+}
+.graph select,
+.demo select,
+.demo input[type="number"] {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.35rem 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--strong);
+  border-radius: 5px;
+}
+.graph .canvas {
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+.graph:fullscreen {
+  overflow: auto;
+}
+.graph:fullscreen .canvas {
+  height: 72vh !important;
+}
+
+[data-kind] {
+  --accent: var(--strong);
+}
+[data-kind="input"],
+.react-flow__node.k-input {
+  --accent: var(--cyan);
+}
+[data-kind="prepare"],
+.react-flow__node.k-prepare {
+  --accent: var(--blue);
+}
+[data-kind="state"],
+.react-flow__node.k-state {
+  --accent: var(--mint);
+}
+[data-kind="sampling"],
+.react-flow__node.k-sampling {
+  --accent: var(--gold);
+}
+[data-kind="operator"],
+.react-flow__node.k-operator {
+  --accent: var(--lavender);
+}
+[data-kind="feature"],
+.react-flow__node.k-feature {
+  --accent: var(--coral);
+}
+[data-kind="output"],
+.react-flow__node.k-output {
+  --accent: var(--orange);
+}
+[data-kind="consumer"],
+.react-flow__node.k-consumer {
+  --accent: var(--strong);
+}
+.graph .react-flow__node {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 65%, var(--line));
+  border-top: 4px solid var(--accent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--paper));
+  color: var(--heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.graph .react-flow__node.chosen {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.graph .react-flow__node.unrelated,
+.graph .react-flow__node.inactive {
+  opacity: 0.22;
+}
+.graph .react-flow__handle {
+  opacity: 0;
+  pointer-events: none;
+}
+.graph .react-flow__edge-path {
+  stroke: var(--strong);
+  stroke-width: 1.5;
+}
+.graph .react-flow__edge.dashed .react-flow__edge-path {
+  stroke-dasharray: 5 4;
+}
+.graph .react-flow__edge.unrelated,
+.graph .react-flow__edge.faded {
+  opacity: 0.12;
+}
+.graph .react-flow__edge-textbg {
+  fill: var(--paper);
+}
+.graph .react-flow__edge-text {
+  fill: var(--quiet);
+  font-size: 11px;
+}
+.graph .react-flow__controls button {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+  fill: currentColor;
+}
+.graph .react-flow__attribution {
+  background: transparent;
+}
+
+.node-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.5rem;
+  padding: 0.25rem 1rem 1rem;
+}
+.node-list button {
+  text-align: left;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--heading);
+  font-size: 0.92rem;
+}
+.node-list button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.node-list button.inactive {
+  opacity: 0.4;
+}
+.node-info dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.25rem 0.9rem;
+  margin: 0.6rem 0 0;
+}
+.node-info dt {
+  color: var(--quiet);
+  font-weight: 600;
+}
+.node-info dd {
+  margin: 0;
+}
+@container (max-width: 480px) {
+  .node-info dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.specialized > div {
+  overflow: auto;
+  padding: 1rem;
+}
+.specialized svg {
+  margin: auto;
+}
+.specialized pre {
+  white-space: pre-wrap;
+  font: 0.82rem/1.6 var(--font-mono);
+}
+
+.graph .react-flow {
+  background: var(--paper);
+}
+.graph .react-flow__arrowhead polyline {
+  stroke: var(--strong);
+  fill: var(--strong);
+}
+
+.graph .react-flow,
+.graph .react-flow__background {
+  --xy-background-color: var(--paper);
+}

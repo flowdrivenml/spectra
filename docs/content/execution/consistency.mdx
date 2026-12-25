@@ -1,0 +1,40 @@
+---
+status: proposed
+nav: Execution consistency
+description: Invariance properties and numerical rules that every execution strategy must satisfy.
+---
+# Execution consistency
+
+Results are only trustworthy if the way they were computed does not change them.
+
+## Properties to test
+
+| Property | Test |
+| --- | --- |
+| Sequential and parallel agree | Same inputs, 1 and many workers |
+| Scheduling independence | Every scheduler and grouping |
+| Batch-size invariance | Batches of 1, 7, 4096 and more |
+| File-boundary invariance | Split the same data differently |
+| Historical and incremental agree | Replay history event by event |
+| Prefix invariance | Appending later data never changes earlier outputs |
+| Checkpoint invariance | Stop, restore and continue equals one run |
+| CPU and GPU agree | Within declared tolerances |
+
+## Numbers
+
+- Floating-point addition is not associative, so **order** is part of a definition.
+- Prefer exact integer or decimal units for prices, quantities and sums of them.
+- Declare per output whether it must be **bitwise equal** or within a tolerance, and justify the tolerance.
+- Treat NaN, infinity and "not available" explicitly. Invalid is not zero.
+
+## Order and state
+
+- Equal timestamps need a deterministic tie-break, recorded with the data.
+- Gap handling and initialization are part of the definition, so two implementations must agree on them before parity is meaningful.
+- Availability time is computed, stored and tested, not assumed.
+
+## Reference implementations
+
+A small, plain, sequential implementation of each operator is the reference. Independent references, such as Toxicflow's estimators or a short Python version, catch shared misunderstandings that self-comparison cannot.
+
+See [D007](../decisions/index.mdx#d007-numerical-parity-requirements).

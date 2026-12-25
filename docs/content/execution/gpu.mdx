@@ -1,0 +1,33 @@
+---
+status: exploratory
+nav: GPU acceleration
+description: Where a GPU might help, what limits it, and how it would have to be evaluated.
+---
+# GPU acceleration
+
+GPU execution is an experiment to evaluate, not a plan. The reference baseline is an **optimized multicore CPU** implementation, and a GPU path must beat it on the whole run, including transfers.
+
+## Where it might fit
+
+| Likely candidate | Poor candidate |
+| --- | --- |
+| Many independent parameter variations over the same series | A single order book updated event by event |
+| Wide reductions over materialized columns | Branch-heavy irregular logic |
+| Large batch regressions and grid evaluations | Small inputs, where launch overhead dominates |
+
+## Constraints
+
+- **Sequential state.** A recursion like EWMA depends on its previous value. Variations are parallel with each other; time usually is not, unless a parallel-prefix formulation is used, which changes rounding.
+- **Launch and transfer.** Kernel launches and host-to-device copies must be amortized over enough work.
+- **Device memory.** States times parameters must fit, or work must be tiled.
+- **Reproducibility.** Reduction order differs, so bitwise equality with the CPU may be impossible. The [parity rules](consistency.mdx) must say what is acceptable.
+- **Interoperability.** Same inputs, outputs and identities as the CPU path, with fallback.
+- **Portability and upkeep.** A second backend doubles the testing surface.
+
+## Before adopting
+
+1. A profile shows compute, not decoding or allocation, dominating the target workload.
+2. The CPU baseline is optimized and multithreaded.
+3. End-to-end time, memory and numerical differences are reported.
+
+No speedup is claimed here. See [D006](../decisions/index.mdx#d006-gpu-execution-scope).

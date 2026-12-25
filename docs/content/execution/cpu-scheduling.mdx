@@ -1,0 +1,41 @@
+---
+status: exploratory
+description: Candidate scheduling strategies for uneven, stateful feature workloads.
+---
+# CPU scheduling
+
+Feature costs differ widely. A trade-only group may finish an input range long before a depth group. Each stateful feature must still see its events in order, so parallelism is across independent groups, parameter states and instruments.
+
+## Candidates
+
+| Approach | Strength | Weakness |
+| --- | --- | --- |
+| Sequential | Simplest, reference for parity | One core |
+| Static distribution | Predictable, cache-friendly | Idle workers when estimates are wrong |
+| Dedicated worker groups per stream | Isolates heavy depth work | Capacity can sit unused |
+| Dynamic task scheduling | Adapts to real costs | Task overhead, state moves between cores |
+| Work stealing, for example Rayon | Mature, little code | Long ordered chains and blocking queues fit poorly |
+| Bounded producer and consumer pipelines | Natural backpressure | Slowest consumer limits retention |
+| Dependency-aware scheduling | Respects the graph | More machinery |
+| Cost-balanced grouping | Good when costs are stable | Needs benchmark profiles |
+| Compatible feature fusion | One traversal, shared cache lines | Large loops, less isolation |
+| Hybrid | Combines the above | Harder to reason about |
+
+No approach is claimed to be superior. Existing libraries should be evaluated before any custom scheduler.
+
+## Independent progress
+
+Workers need not finish a batch together. One may be at batch 30 while another is at batch 18, each in order. The limit is memory: a batch lives until its slowest consumer is done.
+
+<SchedulingDemo />
+
+Try a retained batch limit of 1. Every batch then becomes a synchronization barrier and fast work waits.
+
+## Costs to measure
+
+- Synchronization and queue overhead at different batch sizes.
+- Shared data retention when one consumer is much slower.
+- Cache effects when stateful work migrates between cores.
+- Decoding and writing threads competing with compute for cores.
+
+Options for a slow consumer: pause the decoder, spill or re-read for that consumer, split its group, or move it to a later wave. See [D005](../decisions/index.mdx#d005-cpu-scheduling-architecture).

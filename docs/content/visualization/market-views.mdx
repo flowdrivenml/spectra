@@ -1,0 +1,25 @@
+---
+status: exploratory
+nav: Market views
+description: Candidate visual representations of price, liquidity, flow and cross-market behaviour.
+---
+# Market visualization
+
+| View | Shows | Needs |
+| --- | --- | --- |
+| Candlesticks | OHLC per sample | Any clock |
+| Alternative bars | Activity and imbalance bars, side by side | [Sampling](../features/sampling/index.mdx) |
+| Order book ladder | Current levels | Book state |
+| Depth heatmap and liquidity history | Depth over price and time | Time-weighted depth |
+| Trade bubbles | Size and side of executions | Trades |
+| Footprint and volume profile | Volume by price | [Spatial features](../features/spatial.mdx) |
+| Bid and ask distributions | Liquidity shape | Bucketed depth |
+| OFI, toxicity and impact | Feature series aligned to price | Feature output |
+| Multi-instrument and cross-exchange | Synchronized panels | An explicit alignment rule |
+
+## Principles
+
+- Label sampled time and physical time, since activity bars distort duration.
+- Mark invalid and missing data.
+- Downsampling must preserve extremes, or say that it does not.
+- Cross-exchange panels must state that feed resolutions differ: a faster feed can look more active only because it shows more.

@@ -1,0 +1,37 @@
+---
+status: proposed
+nav: Memory management
+description: Budgets, shared batches, buffer reuse, layout, backpressure and spilling.
+---
+# Memory management
+
+## Budget
+
+A run states a memory limit and the plan estimates against it before starting:
+
+$$
+M_{\text{peak}} \approx M_{\text{state}} + M_{\text{batch}} \times N_{\text{outstanding}} + M_{\text{output}} + M_{\text{temporary}}
+$$
+
+A shared batch is counted once, not once per worker, unless a worker copies it. If the estimate exceeds the limit, reduce buffering or workers, split variations into waves, or fail before processing.
+
+## Techniques
+
+| Concern | Approach |
+| --- | --- |
+| Copies | Immutable reference-counted Arrow buffers |
+| Allocation | Preallocated, reused scratch and output buffers; none per event |
+| Lifetimes | A batch is released when its last consumer finishes |
+| Locality | Parameter states stored contiguously and updated together |
+| Layout | Columnar input; structure-of-arrays for large state families |
+| Bandwidth | Fewer traversals of the same data; fuse compatible work |
+| Backpressure | Bounded queues between decoder, workers and writer |
+| Overflow | Spill intermediates to disk as a deliberate, measured choice |
+
+## Large sweeps
+
+State grows with variations: one million variations of 32 bytes of state is 32 MB, while one million rolling windows of 1,000 values is 8 GB with 8-byte values. Window-based parameters deserve a shared ring buffer where the mathematics permits.
+
+## Measure
+
+Peak resident memory, allocation count and volume, queue depths, and time the decoder spends blocked.

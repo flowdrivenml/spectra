@@ -1,0 +1,43 @@
+---
+status: proposed
+description: The sections every substantial feature specification should contain.
+---
+# Specification template
+
+Each substantial feature gets one page. Omit a section only when it does not apply.
+
+| # | Section | Answers |
+| --- | --- | --- |
+| 1 | Summary | What is it, in two sentences |
+| 2 | Motivation | Why compute it |
+| 3 | Financial interpretation | What it may indicate, and what it does not |
+| 4 | Input requirements | Streams, fields, units, ordering |
+| 5 | Definitions and notation | Symbols before use |
+| 6 | Mathematical formulation | The exact definition |
+| 7 | Computational algorithm | Exact state updates |
+| 8 | Initialization and warm-up | First valid output |
+| 9 | Parameters and domains | Types, ranges, units |
+| 10 | State variables | What persists, memory bound |
+| 11 | Sampling behaviour | Snapshot or reducer |
+| 12 | Causality and availability | When each value could be known |
+| 13 | Missing data and recovery | Gaps, resets, invalid states |
+| 14 | Numerical considerations | Precision, tolerances, overflow |
+| 15 | Computational complexity | Time per event, memory |
+| 16 | Worked example | Small enough to check by hand |
+| 17 | Interactive visualization | Where it helps understanding |
+| 18 | Output schema | Columns, types, units, validity |
+| 19 | Limitations and failure modes | When it misleads |
+| 20 | Validation methodology | How correctness is shown |
+| 21 | References | Primary sources, verified |
+| 22 | Implementation status | Where it exists, if anywhere |
+
+## Rules
+
+- Define every symbol before using it, and use the [shared notation](index.mdx#notation).
+- Separate the established definition from proposed extensions, and name variants differently.
+- Never cite a source you have not checked.
+- Report no empirical result without the data and code that produced it.
+
+## Using it
+
+The copyable file is `docs/templates/feature-specification.mdx` in the repository. The examples to imitate are [OFI](order-flow/order-flow-imbalance.mdx), [VPIN](toxicity/vpin.mdx) and [tick imbalance bars](sampling/tick-imbalance-bars.mdx).

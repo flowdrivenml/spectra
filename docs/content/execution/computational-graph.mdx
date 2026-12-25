@@ -1,0 +1,45 @@
+---
+status: proposed
+description: Logical nodes and dependencies, shared intermediates, and the separation from physical execution.
+---
+# Computational graph
+
+A request such as "VPIN, bar OFI, Kyle's lambda and spread on dollar bars" describes **what** to compute. The graph makes dependencies explicit so that the engine can decide **how**.
+
+## Explore sharing
+
+<DependencyExplorer />
+
+## Nodes
+
+| Node | State | Example |
+| --- | --- | --- |
+| Source | Read position | Trade columns |
+| Stateless operator | None | Signed volume |
+| Stateful operator | Persistent | Order book, EWMA |
+| Sampling | Accumulator | Volume buckets |
+| Reducer | Per sample | Bar sum |
+| Feature | A named output | Bar OFI |
+
+A node's identity is its operator, implementation version, parameters and the identities of its inputs. Two requests that produce the same identity are **one node**. That rule gives common subexpression elimination and parameter deduplication without special cases.
+
+## Parameterized computations
+
+A sweep expands into many node identities that usually share a prefix. Twenty EWMA half-lives over one series are twenty state nodes over one source node, stored compactly and updated in one loop.
+
+## Logical and physical plans
+
+| Logical plan | Physical plan |
+| --- | --- |
+| Nodes and dependencies | Which nodes are fused into one loop |
+| Definitions and parameters | Which worker owns which group |
+| Sampling rules | One pass or two |
+| Output schema | What is materialized, batch and queue sizes |
+
+Changing the physical plan must never change results.
+
+## Cost estimation
+
+A planner could estimate, per node, time per event, bytes of state and output rate, taken from earlier benchmark runs. Estimates guide grouping only. They should be recorded next to actual costs so that errors are visible.
+
+Open: how the graph is represented in Rust and in configuration, and whether it is built at compile time, run time or both. See [D004](../decisions/index.mdx#d004-computational-graph-representation).

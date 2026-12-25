@@ -1,0 +1,49 @@
+---
+status: proposed
+nav: Spatial representations
+description: Price-level aggregation, footprints, relative grids, liquidity distributions and spatial state.
+---
+# Spatial market representations
+
+A spatial feature keeps the price dimension. Its state is a map from price to value instead of one number. The update model is the same as for any continuous state: observe, update, snapshot or finalize.
+
+## Grids
+
+| Grid | Bucket of price $p$ | Trade-off |
+| --- | --- | --- |
+| Absolute | $\lfloor (p - p_0)/\Delta p \rfloor$ | Exact and additive across time; width means different things at different prices |
+| Relative to a reference | Distance from mid or close in bps | Comparable across time; needs a reference known at the time of projection |
+| Geometric or exponential | Widths grow with distance | Fine near the touch, coarse in the tail |
+
+Proposed: accumulate in exact price ticks and project into a relative grid only at the sample boundary. Accumulating directly into relative buckets mixes prices as the reference moves.
+
+## Catalogue
+
+| Representation | Source | Status |
+| --- | --- | --- |
+| Price-level aggregation | Trades or depth | <Status value="implemented" where="legacy Spectra" /> |
+| Volume profile | Trades | <Status value="implemented" where="legacy Spectra" /> |
+| Footprint, signed volume by price | Trades | <Status value="implemented" where="FinThesis" /> as a fixed grid prototype |
+| Time-weighted visible liquidity | Depth | Proposed; prototype exposure in FinThesis |
+| Depth profiles and ladder shape | Depth | Proposed |
+| Provision and withdrawal by price | Trades and depth | Proposed, see [D010](../decisions/index.mdx#d010-liquidity-provision-and-withdrawal) |
+| Absorption by price | Trades and depth | Exploratory |
+| Cumulative liquidity history per level | Depth and trades | Exploratory |
+
+## Weighting
+
+Depth is a **state**, so averages over an interval should be time-weighted:
+
+$$
+\bar D_B[b] = \frac{1}{\Delta T_B} \int_B D_t[b] \, dt
+$$
+
+Trades are **flows**, so they are summed. Mixing the two conventions is a common error.
+
+## Absorption
+
+Informally, aggressive volume that fails to move price because displayed liquidity holds or refills. Early drafts give several candidate scores. None is established, so this is an exploratory family until one definition is specified and tested.
+
+## Cumulative history
+
+Aggregate depth can look stable while individual levels churn. A per-level history keeps additions, removals, executions, births, deaths and lifetimes, including for levels now empty. Memory grows with the number of distinct prices, so it needs a decay or eviction policy. It describes observed level episodes, not individual orders.

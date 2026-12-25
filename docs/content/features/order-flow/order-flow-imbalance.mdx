@@ -1,0 +1,88 @@
+---
+status: proposed
+description: Specification of order flow imbalance from best-quote changes, including gap and recovery behaviour.
+note: Specification draft · not implemented in Spectra
+---
+# Order flow imbalance
+
+## Summary
+
+Order flow imbalance (OFI) sums how much displayed interest at the best bid and ask changes, signed so that buying pressure is positive.
+
+## Motivation and interpretation
+
+Cont, Kukanov and Stoikov (2014) find a roughly linear contemporaneous relation between OFI and short-horizon mid-price changes, with slope related to depth. It is an association measured over the same interval, not a forecast.
+
+## Inputs
+
+Ordered best-quote states $(t_n, P^b_n, q^b_n, P^a_n, q^a_n)$ and a **segment id** that changes whenever continuity is lost.
+
+## Formulation
+
+$$
+\begin{aligned}
+e_n ={}& \mathbf{1}[P^b_n \ge P^b_{n-1}]\, q^b_n - \mathbf{1}[P^b_n \le P^b_{n-1}]\, q^b_{n-1} \\
+&- \mathbf{1}[P^a_n \le P^a_{n-1}]\, q^a_n + \mathbf{1}[P^a_n \ge P^a_{n-1}]\, q^a_{n-1}
+\end{aligned}
+$$
+
+$$
+\text{OFI}_k = \sum_{n \in \text{sample } k} e_n
+$$
+
+## Algorithm
+
+Keep the previous quote. For each new quote compute $e_n$, add it to the open sample, then store the quote. At a boundary, emit the sum and reset the sum but **keep the previous quote**.
+
+## Initialization, gaps and recovery
+
+The first quote of a session or segment has no predecessor, so it contributes nothing. After an outage, comparing the new quote with the old one would book the whole missing interval as one event.
+
+Toxicflow handles this at two levels: a change of segment zeroes the contribution, and its bar aggregation also zeroes the first quote after an empty bar. Its maintainer fixed the second case after it was [reported publicly](https://github.com/FaiyazEnayet/toxicflow/issues/120). Proposed for Spectra: continuity comes from the data layer's segment signal, not from guessing from silence, with an optional staleness limit.
+
+## Parameters
+
+| Parameter | Domain | Effect |
+| --- | --- | --- |
+| Sampling rule | Any [clock](../sampling/index.mdx) | Window of the sum |
+| Depth | 1 in this definition | Multi-level variants are different features |
+| Staleness limit | $> 0$ or none | Invalidate after silence |
+
+## State and complexity
+
+One previous quote and one running sum. $O(1)$ per update.
+
+## Causality
+
+$e_n$ uses updates $n-1$ and $n$ only. It is available when update $n$ is received. Regressing OFI on the price change of the same window describes, but does not predict.
+
+## Numerical considerations
+
+With integer quantity units the sum is exact and independent of batch boundaries. Floating-point sums depend on order, which is fixed by the event order.
+
+## Worked example
+
+<OfiStepper />
+
+## Output
+
+`ofi` (quantity units), `updates` contributing, `segment_reset` flag, `valid`.
+
+## Limitations
+
+- Sees only published best-quote states, so changes within one feed interval are invisible.
+- Cannot separate cancellations from executions.
+- Raw magnitudes are not comparable across instruments without normalization, which must itself be causal.
+
+## Validation
+
+Hand-computed tables like the one above; synthetic outage fixtures; batch and file-split invariance; parity with Toxicflow's `ofi_events` and `ofi_bars` on identical inputs and segment conventions.
+
+## References
+
+- R. Cont, A. Kukanov and S. Stoikov, "The Price Impact of Order Book Events", *Journal of Financial Econometrics* 12(1), 2014.
+- Toxicflow [`src/metrics.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/metrics.rs), inspected at commit `19b5ce2`.
+
+## Implementation status
+
+<Status value="implemented" where="Toxicflow" /> · <Status value="proposed" /> for Spectra.

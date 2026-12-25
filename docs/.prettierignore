@@ -1,0 +1,7 @@
+out
+.next
+node_modules
+public
+content
+templates
+next-env.d.ts

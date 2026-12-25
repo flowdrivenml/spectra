@@ -1,0 +1,29 @@
+---
+status: exploratory
+nav: Historical replay
+description: Deterministic replay, seeking, checkpoints and feature inspection, with a concept demonstration.
+---
+# Historical market replay
+
+Replay re-runs recorded events through the same state and feature code, at a chosen speed.
+
+## Concept demonstration
+
+This is website code over invented events. It is **not** the visualization engine.
+
+<ReplayDemo />
+
+## Capabilities to explore
+
+| Capability | Consideration |
+| --- | --- |
+| Deterministic replay | Same events, same order, same state |
+| Speed, pause and step | Speed changes wall-clock pacing only, never results |
+| Time navigation and seeking | Needs checkpoints; restore, then apply events forward |
+| State reconstruction | From a snapshot plus updates within one segment |
+| Synchronized trades and depth | Show the tie-break rule that orders them |
+| Feature inspection | Value, state and validity at the cursor |
+| Historical availability | Show what was knowable then, not what is known now |
+| Gaps | Visible as gaps, never interpolated |
+
+Checkpoint spacing trades storage for seek time. Stepping backwards is a seek to the previous event.
