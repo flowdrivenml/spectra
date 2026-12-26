@@ -1,0 +1,54 @@
+---
+wide: true
+status: proposed
+nav: Interactive laboratory
+review: corrected
+description: Replay invented markets and watch support and resistance definitions, memories and zones recompute from the events seen so far.
+---
+
+# Spatial support and resistance laboratory
+
+Every market on this page is invented and deterministic. Nothing here is market data, a performance measurement or evidence that any definition predicts anything. The code is website code, not the proposed Spectra engine.
+
+Each frame is recomputed from the events stamped at or before the displayed second, so stepping back shows exactly what was shown before.
+
+<SupportResistanceLab />
+
+## Scenarios
+
+| Scenario | What happens | Something to try |
+| --- | --- | --- |
+| A | Aggressive buying repeats around 99 | Switch support between the [original](original-footprint-masses.mdx) and [directional](directional-buying-support.mdx) definitions |
+| B | Heavy selling into a bid at 97 that stays displayed | Read the bid ledger: much more executes than is ever displayed, and replenishment keeps pace. Then compare support as absorbed volume and as executed volume |
+| C | A large bid at 96 is removed before the price arrives | Step from second 139 to 140: the bid ledger and the withdrawn profile show size leaving with nothing executed; compare current depth with depth history |
+| D | Much volume traded near 98, little depth there later | Volume profile against depth at the end |
+| E1, E2 | Identical books from second 150, different earlier histories | At the last second, switch between them: current depth matches, outputs do not |
+| F | Long activity near 96, late activity near 103 | Half-life 10 s against no decay |
+| G | Buying fails twice at 105, breaks through, price returns | The resistance zone at 105 ends at the breakout. Under the original definition support appears at 105 only when selling executes there on the retest; under total executed volume it is there at once |
+| H | Four visits to 96 with a shrinking bid | Step through each visit with a short half-life |
+
+The scripts are designed to show these patterns. A scenario that looks like support holding was written that way.
+
+## What is computed
+
+- **The book** changes through three kinds of event. Executions consume displayed size; replenishment adds size and withdrawal removes it. At every price covered by two successive books, next = previous − executed + replenished − withdrawn. Size that enters or leaves the eight published levels is neither.
+- **Ledger** readouts and the replenished and withdrawn profiles sum those events over the last 30 s.
+- **Executions** enter a [lazily decayed memory](execution-memory.mdx) per price; aggressor side is given by the script.
+- **Absorbed volume** is $q\,e^{-\max(0,\,s\Delta m)/\sigma}$ with $\sigma=1$ tick, where $\Delta m$ is the mid change across the books around the execution. It is added when the closing book arrives, and decays from then. This is one [gated form](gated-absorption.mdx), chosen for the demonstration.
+- **Historical depth** is the decayed time average of published size over the time the price was covered. A price outside the eight published levels is unknown, not empty.
+- **Outputs** are $\sum w(p-\text{ref})\,F(p)$ over buckets below (support) or above (resistance) the [reference](reference-price.mdx), with the chosen [weighting](distance-weighting.mdx).
+- **Zones** are runs of buckets at or above a share of the side's largest value ([threshold segmentation](zone-threshold-segmentation.mdx)), ranked by integrated value, with identities assigned every 5 s by [overlap](zone-detection.mdx#causal-evolution-and-identity). A zone that changes side as the price crosses it gets a new identity.
+- **Visits** count entries of the mid into a zone after its identity was first emitted.
+- **Candles** are 5 s bars of trade prices; the forming bar is drawn faded.
+
+## Limits of the demonstration
+
+One book per second, trades half a second apart from books, no hidden orders, no queue and no feed gaps. Replenishment and withdrawal are known only because the script emits them; a real aggregated feed reports net size changes, from which they must be [inferred](observability-and-causality.mdx). A level whose execution exceeds its displayed size is topped up just before the execution. Absorption rests on the price response alone, not on the replenishment events. On small screens the chart and profiles scroll horizontally inside their panel.
+
+## Related
+
+[Multi-scale memory](multi-scale-memory.mdx) has a companion view of several half-lives side by side, and [transitions](zone-transitions.mdx) an interactive state machine.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

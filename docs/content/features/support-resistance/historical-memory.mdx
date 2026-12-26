@@ -1,0 +1,51 @@
+---
+status: exploratory
+description: What a price-indexed memory can retain beyond a snapshot, how it is keyed and what limits it.
+nav: Historical memory
+kind: method
+inputs: trades, l2
+operators: weighted-accumulator
+output: field
+incremental: yes
+time: O(1) amortized per event with a hash map
+memory: O(P) retained prices
+clock: any event; read at a sample
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+---
+
+# Historical spatial memory
+
+## Summary
+
+A snapshot shows what rests now. A historical spatial memory also keeps what happened at each price, so that two identical books with different histories give different states.
+
+## What may be remembered
+
+| Memory | Update | Needs | Cannot tell you |
+| --- | --- | --- | --- |
+| Executed mass by side | add each trade | trades with aggressor side | whether resting size remains, or who holds positions |
+| Time-weighted depth | integrate the book | L2 | order identity, hidden size |
+| Additions and reductions | level transitions | L2 and aligned trades | cancellations separately from modifications |
+| Absorption score | gate each trade by a later response | trades and books | that anyone defended the price |
+| Visits and interactions | state machine on the price path | trades or mid | what a future visit will do |
+
+## Indexing rule
+
+Memory is keyed by **absolute price** in exact ticks. A region such as "below the mid" is a query made at read time. Keying by offset from a moving reference would add mass from different prices whenever the reference moved ([reprojection](../spatial/reprojection.mdx)).
+
+## Example: equal books, different memories
+
+Both markets show the book 10 at 99 and 10 at 101. In market X, sellers executed 500 at 99 during the last minute; in market Y, none did. The snapshot features are identical. $S_t(99)$ is 500 in one and 0 in the other. This shows that the memory carries information the snapshot lacks, not that the information is useful.
+
+## Scope of a memory
+
+A memory belongs to one instrument, one venue (or a declared merge), one quantity unit, one grid and one [memory policy](decay-and-memory.mdx). A contract roll, redenomination or change of the price unit starts a new one unless an explicit mapping is applied. Feed gaps leave the accumulated values as lower bounds and must stay visible on the output.
+
+The demonstrations on this site share one small decayed price map with a per-cell timestamp; the [execution memory](execution-memory.mdx) page gives its equations.
+
+## Related
+
+[Cumulative liquidity history](../spatial/cumulative-liquidity-history.mdx) · [Multi-scale liquidity memory](../spatial/multi-scale-liquidity-memory.mdx) · [State representations](../foundations/state-representations.mdx)

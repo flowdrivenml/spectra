@@ -1,0 +1,105 @@
+---
+status: proposed
+description: Several historical memories over one price map: which parts can be shared, what each costs and how horizons are compared.
+nav: Multi-scale memory
+kind: method
+inputs: trades
+operators: time-ewma,weighted-accumulator
+output: field
+incremental: yes
+time: O(n) per trade
+memory: O(n P)
+clock: trade or other declared coordinate
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: X_t(p;h_1..h_n)
+---
+
+# Multi-scale spatial memory
+
+## Summary
+
+One memory length hides a choice. With several half-lives $h_1\lt\cdots\lt h_n$ the state is a set of fields $X_t(p;h_j)$, and the differences between them describe how recent the activity at a price is.
+
+## Formulation
+
+For executed mass in a memory coordinate $\tau$:
+
+$$
+m_j(p,\tau)=\sum_{k:\,\tau_k\le\tau}q_k\,\mathbf 1[p_k=p]\,2^{-(\tau-\tau_k)/h_j}
+$$
+
+Illustrative half-lives are 10 s, 1 min, 5 min, 15 min, 1 h, 4 h and 24 h. They are configurations, not recommendations.
+
+### Memory coordinates
+
+| Coordinate $\tau$ | Unit of $h$ | Behaviour |
+| --- | --- | --- |
+| Physical time | seconds | Ages during quiet periods |
+| Trades | count | Frozen while nothing trades |
+| Market events | count | Depends on the feed's message rate |
+| Executed volume | quantity | Fast markets forget faster; one large print ages everything |
+| Executed notional | currency | As volume, but drifts with price level |
+| Completed bars | bars | Updates at boundaries only; inherits the [sampling rule](../sampling/index.mdx) |
+
+For volume or notional coordinates declare whether a trade's own size is added to $\tau$ before or after it is deposited, and keep that for all horizons. See [decay and memory](decay-and-memory.mdx).
+
+## Comparing horizons: mass is not a rate
+
+Under a steady flow of $\lambda$ per unit of $\tau$, mass approaches $\lambda h/\ln 2$. A longer memory is therefore larger even when nothing changed. Compare either the **normalised rate**
+
+$$
+\bar r_j(\tau)=\frac{m_j(\tau)}{\int_{0}^{\tau-\tau_0}2^{-a/h_j}\,da}
+=\frac{m_j(\tau)\ln 2}{h_j\left(1-2^{-(\tau-\tau_0)/h_j}\right)}
+$$
+
+where $\tau_0$ is the start of observation, or the shares $m_j(p)/\sum_{p'}m_j(p')$. The factor in brackets is the warm-up correction; while $\tau-\tau_0\ll h_j$ the long horizon has simply not seen enough and should be flagged.
+
+## Sharing one price map
+
+All horizons index the same prices, so store one map from price to a record holding one timestamp and $n$ values per channel:
+
+$$
+\text{touch }p:\quad m_j\leftarrow m_j\,2^{-(\tau-\tau_{last})/h_j}+q,\quad j=1\ldots n;\qquad \tau_{last}\leftarrow\tau
+$$
+
+| Operation | Time | Memory |
+| --- | --- | --- |
+| Trade at one price | $O(n)$, plus the map lookup | |
+| Read one price | $O(n)$ | |
+| Full snapshot of $P$ prices | $O(nP)$ | |
+| State, $c$ channels | | $P(1+nc)$ numbers plus keys |
+
+The key, the timestamp and the lazy-decay bookkeeping are shared; the values are not. A short horizon could evict a price long before a long one, so eviction must use the longest horizon or be kept per horizon. A fixed rolling window cannot be shared this way: it needs the events (or time buckets) that are leaving it.
+
+## Measures across horizons
+
+| Question | Page |
+| --- | --- |
+| Do horizons mark the same prices? | [Multi-scale agreement](horizon-agreement.mdx) |
+| Is activity recent relative to its own history: emergence, decay, acceleration | [Short against long memory](horizon-contrast.mdx) |
+| Which horizon dominates, how concentrated, what persists, what changed | [Dominant horizon](dominant-horizon.mdx) |
+
+## Laboratory
+
+Change the half-life and watch the significant prices move. Every panel reads the same trades; only the memory differs. In scenario F the short memories move to the new activity near 103 while the undecayed profile stays near 96.
+
+<HorizonLab />
+
+## Limitations
+
+Horizons are heavily dependent on each other, since they share all their data; agreement between them is weak corroboration. Mass before the start of observation or inside a feed gap is missing from long horizons for much longer than from short ones.
+
+## References
+
+- F. Corsi, "A Simple Approximate Long-Memory Model of Realized Volatility", *Journal of Financial Econometrics* 7(2), 2009, 174–196. [doi:10.1093/jjfinec/nbp001](https://doi.org/10.1093/jjfinec/nbp001). An example of combining horizons for volatility; it says nothing about price levels.
+
+## Related
+
+[Multi-scale liquidity memory](../spatial/multi-scale-liquidity-memory.mdx) (the same idea for displayed depth, where the quantity is a time average, not a mass) · [Execution memory](execution-memory.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

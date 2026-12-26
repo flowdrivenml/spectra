@@ -1,0 +1,55 @@
+---
+status: proposed
+description: Which memory holds the highest activity rate at a price, how concentrated the horizons are, and how that changes.
+nav: Dominant horizon
+kind: feature
+inputs: trades
+operators: time-ewma,entropy-estimator
+output: vector
+incremental: yes
+time: O(n) per price read
+memory: O(n P)
+clock: checkpoint
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: h^*=\arg\max_h r_h(p)
+---
+
+# Dominant horizon and cross-horizon structure
+
+## Formulation
+
+For warm-up-corrected rates $r_j(p)$ over horizons $h_1\ldots h_n$ and $q_j=r_j/\sum_k r_k$:
+
+| Quantity | Definition | Range |
+| --- | --- | --- |
+| Dominant horizon | $h^*(p)=h_{\arg\max_j r_j(p)}$, shortest on a tie | one of the $h_j$ |
+| Cross-horizon concentration | $\kappa(p)=1+\sum_j q_j\ln q_j/\ln n$ | 0 (equal) to 1 (one horizon) |
+| Structural persistence | $\frac1n\sum_j \mathbf 1[p\in M_j]$, with $M_j$ the significant set of horizon $j$ | 0 to 1 |
+| Transition | entries and exits of $M_j$ between two checkpoints, per horizon | event |
+
+All are undefined when every rate is zero. $\kappa$ is high both for a price active only recently and for one active only long ago; $h^*$ says which.
+
+A transition such as "enters $M_{short}$ while absent from $M_{long}$, later enters $M_{long}$" is a description of a new region becoming established. It is stamped at the checkpoint where the set changed.
+
+## Worked example
+
+Volume 12, 12 and then six intervals of zero, half-lives 1, 4 and 16. The corrected rates are about $0.141$, $1.657$ and $2.622$: the dominant horizon is **16**, and $\kappa\approx0.283$.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/dominant-horizon" />
+
+## State, cost and limitations
+
+$n$ masses and weights per price; $O(n)$ per read. The dominant horizon is discontinuous: close rates make it flip, so report $\kappa$ with it. With warm-up incomplete, long horizons have large uncertainty and can dominate by accident.
+
+## Related
+
+[Multi-scale memory](multi-scale-memory.mdx) · [Agreement](horizon-agreement.mdx) · [Entropy estimator](../operators/entropy-estimator.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

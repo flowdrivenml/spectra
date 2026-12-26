@@ -1,0 +1,81 @@
+---
+status: exploratory
+description: Share of detector settings under which a price belongs to a zone.
+nav: Segmentation consensus
+kind: feature
+inputs: features
+operators: sum
+output: field
+incremental: delayed
+time: O(M detector runs)
+memory: O(L)
+clock: checkpoint
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: c(p)=\frac1M\sum 1[p\in Z_m]
+---
+
+# Segmentation consensus
+
+## Motivation
+
+A zone that exists only at one threshold is mostly a property of the threshold. This is a sensitivity diagnostic that can accompany any zone output.
+
+## Definition
+
+For $M$ declared detector settings producing zone sets $Z_1\ldots Z_M$:
+
+$$
+c(p)=\frac1M\sum_{m=1}^M\mathbf 1[p\in Z_m]\in[0,1]
+$$
+
+It is a property of the chosen ensemble, not a probability that a level exists or will hold.
+
+## Required observations
+
+The same field as the detectors.
+
+## State
+
+None beyond the field.
+
+## Temporal availability
+
+With the detector runs.
+
+## Parameters
+
+The ensemble: detectors, parameter values, weights.
+
+## Complexity
+
+$M$ times the detector cost.
+
+## Worked example
+
+Field $1,6,9,4,7,0$ with threshold shares $0.3, 0.5, 0.7$: cuts $2.7, 4.5, 6.3$; the price of value 4 is included only under the first, $c=$ **0.333**.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/segmentation-consensus" />
+
+## Failure modes
+
+- Ensembles of near-identical settings give false confidence.
+- High consensus at a single huge price says nothing beyond its size.
+
+## Proposed validation experiment
+
+Across days, test whether high-consensus zones recur (appear again when rebuilt from later, disjoint data) more often than low-consensus zones of equal mass.
+
+## Origin and literature
+
+A new proposal of this documentation, not part of the original archived research. No novelty is claimed: no systematic literature review has been made.
+
+- S. Monti, P. Tamayo, J. Mesirov and T. Golub, "Consensus Clustering: A Resampling-Based Method for Class Discovery and Visualization of Gene Expression Microarray Data", *Machine Learning* 52, 2003, 91–118. [doi:10.1023/A:1023949509487](https://doi.org/10.1023/A:1023949509487). Ensemble agreement in another field.
+
+## Implementation status
+
+<Status value="exploratory" />. A proposal with a website demonstration; no Spectra engine implementation and no empirical result.

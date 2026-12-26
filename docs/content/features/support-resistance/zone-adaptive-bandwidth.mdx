@@ -1,0 +1,60 @@
+---
+status: proposed
+description: A narrower kernel where activity is dense and a wider one where it is sparse.
+nav: Adaptive bandwidth
+kind: method
+inputs: features
+operators: histogram,convolution
+output: series
+incremental: delayed
+time: O(L^2) per run
+memory: O(L)
+clock: when the zones are requested
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: h_k=h_0\sqrt{g/\tilde f(x_k)}
+---
+
+# Adaptive bandwidth estimation
+
+## Formulation
+
+Abramson's square-root law: compute a pilot $\tilde f$ with bandwidth $h_0$, let $g$ be the mass-weighted geometric mean of $\tilde f$ at the data points, and set
+
+$$
+h_k=h_0\left(\frac{g}{\tilde f(x_k)}\right)^{1/2},\qquad
+\hat f(x)=\frac1{\sum m_k}\sum_k \frac{m_k}{h_k}K\!\left(\frac{x-x_k}{h_k}\right)
+$$
+
+Each term is a normalised kernel, so $\hat f$ still integrates to 1. Only ticks with $m_k\gt0$ enter, so $\tilde f(x_k)\gt0$.
+
+## Worked example
+
+The example profile on all detector pages is the mass at twelve consecutive ticks, indices 0 to 11: $1, 3, 8, 6, 2, 4, 3, 1, 1, 7, 9, 2$. With $h_0=1$ the bandwidths are about $1.68$ at tick 0 and $0.87$ at tick 10, and the density has **2** modes.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/zone-adaptive-bandwidth" />
+
+## Other adaptations
+
+The bandwidth can instead follow volatility, for example $h_t=c\,\hat\sigma_t$ with $\hat\sigma_t$ a causal price-range estimate. That changes all zones when volatility changes, without any new activity at those prices; record $h_t$ with the output.
+
+## Limitations and complexity
+
+Two passes of $O(L^2)$. Isolated small trades get very wide kernels and contribute a diffuse background. The pilot bandwidth remains a free choice.
+
+## References
+
+- I. S. Abramson, "On Bandwidth Variation in Kernel Estimates: A Square Root Law", *The Annals of Statistics* 10(4), 1982, 1217–1223. [doi:10.1214/aos/1176345986](https://doi.org/10.1214/aos/1176345986). A bias result for independent samples.
+
+## Related
+
+[Kernel density](zone-kernel-density.mdx) · [Adaptive grid](../spatial/adaptive-grid.mdx)
+
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

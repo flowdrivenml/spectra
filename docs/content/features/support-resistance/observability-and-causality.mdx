@@ -1,0 +1,54 @@
+---
+status: exploratory
+description: Event, availability and read times for spatial memory, and what trades and books cannot reveal.
+nav: Observability
+kind: method
+inputs: trades, l2
+output: field
+incremental: yes
+time: not applicable
+memory: not applicable
+clock: processing order
+provenance: established-math
+review: verified
+fitted: no
+implementation: none
+---
+
+# Observability and causality
+
+## Summary
+
+A value may use only information that had been processed when it is published. This page applies the [temporal semantics](../foundations/temporal-semantics.mdx) to spatial memory.
+
+## Three times
+
+| Time | Example for one absorbed trade |
+| --- | --- |
+| Event time | the trade executes at 10.000 s |
+| Availability time | the next book, which shows the response, arrives at 10.100 s |
+| Decision or read time | any time at or after 10.100 s |
+
+The score exists from availability time on. Decay may still be measured from event time; the mass added at availability is then $q\,G\,2^{-(t_{avail}-t_{event})/h}$. Writing it into the state at 10.000 s would be lookahead.
+
+## Rules
+
+- Events with equal timestamps are applied in processing order. All trades at one time accumulate; a read sees only those processed before it.
+- A state never decays backwards: reading at a coordinate earlier than the stored one is an error. Replay reconstructs earlier states from the stream.
+- References, regions, thresholds, bucket widths and normalizers use past data only. A full-sample quantile used as a zone threshold is lookahead.
+- A zone or level identity that was published is not edited by later data. A redrawn history is a separate, labelled retrospective product.
+- A confirmed rejection or breakout becomes observable only when its confirmation condition is met. An outcome over a later horizon is a label and belongs to evaluation, not to features.
+
+## Observability limits
+
+| Question | Trades | L2 | Not available from either |
+| --- | --- | --- | --- |
+| Who initiated | yes, if flagged | no | |
+| Resting size at a price | no | within published depth | hidden size |
+| Order type | no | no | unless the venue supplies it |
+| Same participant later | no | no | position and identity data |
+| Why size disappeared | partly, executions | net change only | cancel versus modify without order data |
+
+## Test of causality
+
+Run the operator on a stream and on a prefix of it: the outputs over the prefix must be identical. Every stream demonstration in this family is tested this way.

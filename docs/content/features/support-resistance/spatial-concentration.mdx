@@ -1,0 +1,48 @@
+---
+status: proposed
+description: Herfindahl concentration of historical mass within a price window.
+nav: Concentration
+kind: feature
+inputs: features
+operators: ratio
+output: scalar
+incremental: yes
+time: O(W) per evaluation
+memory: O(W)
+clock: book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: \sum_p s_p^2
+---
+
+# Spatial concentration
+
+## Formulation
+
+Over the window, with shares $s_p=x(p)/\sum x$:
+
+$$
+H=\sum_p s_p^2\in\Big[\tfrac1n,1\Big],\qquad N_{eff}=1/H
+$$
+
+$n$ is the number of prices with positive mass; undefined at zero total. The same operator gives [depth concentration](../spatial/depth-concentration.mdx) on the book, [historical liquidity concentration](../spatial/historical-liquidity-concentration.mdx) on time-integrated size, [volume Herfindahl](../footprint/herfindahl-index-of-volume-shares.mdx) on a footprint and [absorption concentration](absorption-concentration.mdx).
+
+The instance on the traded-volume profile, with its incremental update, is [historical volume concentration](volume-concentration.mdx); this page defines the operator for an arbitrary field and window.
+
+## Worked example
+
+Masses 8, 30, 6, 2, 14, 25, 12 sum to 97: $H=1969/9409=0.209$, about 4.8 effective prices.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/spatial-concentration" />
+
+## Notes
+
+It ignores where the large shares sit; two adjacent peaks and two distant ones score the same. It rises when prices are grouped into wider buckets.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

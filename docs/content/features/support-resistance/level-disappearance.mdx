@@ -1,0 +1,46 @@
+---
+status: proposed
+description: Closing of a level identity after it stayed weak beyond the tolerated dormancy.
+nav: Disappearance
+kind: feature
+inputs: features
+depends: support-resistance/level-dormancy
+output: event
+incremental: delayed
+time: O(1) per event
+memory: O(1)
+clock: evaluation
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \text{dormant run}>g
+---
+
+# Disappearance of a significant level
+
+## Formulation
+
+A dormant level **disappears** at the first evaluation where it has been dormant for more than $g$ evaluations:
+
+$$
+t_d=\min\lbrace t:\ \text{dormant run at }t>g\rbrace
+$$
+
+The identity is then closed; a later rise forms a new level, even at the same price. The event is known at $t_d$, not when the strength first dropped. Leaving coverage and feed gaps censor the level and do not count. The single displayed price version is on [level disappearance](../spatial/level-disappearance.mdx).
+
+## Worked example
+
+Strengths 2, 9, 12, 11, 3, 2, 10, 12, 1, 1, 1, 9 with $g=2$: the third consecutive weak evaluation, number 11, ends the level. One disappearance.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/level-disappearance" />
+
+## Choosing the grace
+
+A larger $g$ merges episodes and lengthens lifetimes. Lifetimes under different $g$ are not comparable.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

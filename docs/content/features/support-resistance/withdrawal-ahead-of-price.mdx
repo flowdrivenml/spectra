@@ -1,0 +1,56 @@
+---
+status: proposed
+description: Observed net removals at a bid price while the best bid is close to it.
+nav: Withdrawal ahead
+kind: feature
+inputs: trades,l2
+operators: clipping,cumulative-sum
+depends: liquidity/liquidity-withdrawal
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1) per tracked price
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: liquidity withdrawal ahead of price; pulling before touch
+preview: \sum[-N]^+\,\mathbf 1[b-p\le d]
+---
+
+# Liquidity withdrawal ahead of price
+
+## Summary
+
+Net removals at a price counted only while price is approaching, here: while the best bid is within $d$ ticks above it.
+
+## Formulation
+
+For a bid price $p$, book transitions $n$, and net change $N_n=\Delta D_n+E_n$ from [spatial state](../spatial/spatial-state.mdx):
+
+$$
+W^{near}_t(p)=\sum_{n\le t}\max(-N_n,0)\;\mathbf 1\big[0\le b_{n-1}-p\le d\big]
+$$
+
+$b_{n-1}$ is the best bid at the **start** of the transition, so the condition does not use the outcome of the transition it selects. The ask side mirrors it. This is [liquidity withdrawal](../liquidity/liquidity-withdrawal.mdx) restricted by a state-dependent price set.
+
+## Interpretation
+
+$W^{near}$ is a lower bound on observed cancellations, given correct trade attribution. It does not show that anyone cancelled because price approached; quotes are also repriced continuously.
+
+## Worked example
+
+Tracking 98 with $d=2$: 20 becomes 14 with best bid 100 (6 removed), then 10 (4 more, total 10). A sell of 4 then takes the size from 10 to 2: $N=-8+4=-4$, total 14.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/withdrawal-ahead-of-price" />
+
+## Missing data
+
+A gap or coverage loss breaks the transition; nothing is counted across it. Trades and books on separate channels need an attribution rule, and a late trade overstates withdrawal.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

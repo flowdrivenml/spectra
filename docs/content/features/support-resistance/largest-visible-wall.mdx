@@ -1,0 +1,53 @@
+---
+status: proposed
+description: The price holding the most displayed size on one side, with its size and distance.
+nav: Largest wall
+kind: feature
+inputs: l2
+depends: spatial/spatial-state
+output: scalar
+incremental: yes
+time: O(N) per book, O(log N) with a max index
+memory: O(N)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: largest visible bid wall; largest visible ask wall
+preview: p^\star=\arg\max_p D_c(p)
+---
+
+# Largest visible wall
+
+## Formulation
+
+For one side $c$ with prices strictly on that side of $r$:
+
+$$
+p^\star=\arg\max_p D_c(p),\qquad S^\star=D_c(p^\star),\qquad d^\star=\lvert p^\star-r\rvert
+$$
+
+Outputs are size, price and distance. Ties go to the price closest to $r$. No occupied price gives no value.
+
+"Wall" here only names the maximum: a book with all sizes equal still has one. [Threshold walls](../spatial/liquidity-walls.mdx) can be empty and can number several. The footprint [wall level](../footprint/liquidity-wall-level.mdx) is the maximum of traded volume, a different quantity.
+
+## Availability and coverage
+
+Known with the book. The maximum is over covered prices only; a larger level may rest outside the published window.
+
+## Worked example
+
+Bids below 100 of 12@96, 4@97, 20@98, 6@99: the largest is 20 at 98, two ticks away.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/largest-visible-wall" />
+
+## Limitations
+
+One large order can be placed and withdrawn at will. A jump of $p^\star$ between books is a change of which level is largest, not a movement of liquidity; to follow a level see [level tracking](level-tracking.mdx).
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

@@ -1,0 +1,43 @@
+---
+status: proposed
+description: Duration a tracked level has been below the exit threshold, and its return.
+nav: Dormancy
+kind: feature
+inputs: features
+depends: support-resistance/level-formation
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: evaluation
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: level dormancy; level reactivation
+preview: x<\theta_{off}\ \text{until}\ x\ge\theta_{on}
+---
+
+# Level dormancy and reactivation
+
+## Formulation
+
+A live level is **dormant** from the evaluation where $x<\theta_{off}$ until $x\ge\theta_{on}$. The dormant duration is the number of evaluations (or time) since it turned dormant. Returning to $\theta_{on}$ is a **reactivation** and keeps the identity; values between the thresholds do not.
+
+Dormancy of the level's strength is different from price being away from it: time since price last visited is on [level interactions](level-interactions.mdx). The single-price version is [level dormancy](../spatial/level-dormancy.mdx).
+
+## Worked example
+
+After forming, strengths 11, 3, 2: two dormant evaluations. A following 10 reactivates the level.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/level-dormancy" />
+
+## Limits
+
+With exponential memory and no new input, dormancy is reached by decay alone after $h\log_2(x/\theta_{off})$; the event carries no new market information beyond elapsed time. Across a gap, dormancy is unknown.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

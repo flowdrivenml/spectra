@@ -1,0 +1,52 @@
+---
+status: proposed
+description: Change, total gain and total loss of the strength of one tracked level.
+nav: Strength change
+kind: feature
+inputs: features
+operators: differencing,cumulative-sum
+depends: support-resistance/level-tracking
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: evaluation
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: level strengthening; level weakening; level reinforcement
+preview: \Delta x_t=x_t-x_{t-1}
+---
+
+# Level strengthening and weakening
+
+## Formulation
+
+For a tracked level with strength $x_t$:
+
+$$
+\Delta x_t=x_t-x_{t-1},\qquad U_t=\sum_{j\le t}\max(\Delta x_j,0),\qquad W_t=\sum_{j\le t}\max(-\Delta x_j,0),\qquad x_t-x_{t_0}=U_t-W_t
+$$
+
+$U$ accumulates reinforcement, $W$ weakening. A relative change $\Delta x/x_{t-1}$ is undefined at 0.
+
+## Separate the causes
+
+Strength can fall because of decay alone, because of consumption or cancellation, or because the region boundaries changed. With exponential memory, the change net of decay is $x_t-2^{-\Delta t/h}x_{t-1}$, which for a fixed region is exactly the new input and is never negative for a field of added events. Reinforcement should be read on that quantity.
+
+## Original research
+
+The footprint drafts difference the largest volume between bars ([change in wall strength](../footprint/change-in-wall-strength.mdx)); it compares possibly different levels. Here the difference follows one identity.
+
+## Worked example
+
+Strengths 10, 14, 14, 9: last change $-5$, gained 4, lost 5.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/level-strength-change" />
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

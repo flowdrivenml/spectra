@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Data structures, query types, lazy decay, eviction error and complexity for price-indexed history.
+nav: Memory architecture
+kind: method
+inputs: trades,l2
+operators: volume-decay,cumulative-sum
+output: field
+incremental: yes
+time: see tables
+memory: O(P H)
+clock: book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: none
+preview: u_p=\sum q_i2^{(t_i-T_0)/h}
+---
+
+# Historical spatial memory architecture
+
+## Summary
+
+Candidate designs for keeping price-indexed history. Nothing here is implemented or measured; the complexities are analytic and the choice is a benchmarking question ([memory and data structures](../../benchmarking/memory-and-data-structures.mdx), [workloads](../../benchmarking/workloads.mdx)).
+
+Symbols: $P$ distinct retained prices, $W$ ticks of the addressable window, $R$ entries in a queried region, $H$ memory horizons, $L$ grid resolutions.
+
+## Structures
+
+| Structure | Update one price | Read a region | Strongest price | Memory |
+| --- | --- | --- | --- | --- |
+| Ordered map (B-tree) | $O(\log P)$ | $O(\log P+R)$ | $O(P)$ | $O(P)$ |
+| Hash map | $O(1)$ expected | $O(R_{ticks})$ probes, or $O(P)$ | $O(P)$ | $O(P)$ |
+| Dense ring ladder | $O(1)$, plus recentering | $O(R)$ contiguous | $O(W)$ | $O(W)$ |
+| Sparse ladder: paged dense blocks | $O(1)$ after page lookup | $O(R)$ | $O(P)$, or pages with cached maxima | occupied pages |
+| Hybrid: dense near price, map for the tails | $O(1)$ near | by part | both parts | $O(W+P)$ |
+| Sorted vector | $O(\log P)$ existing, $O(P)$ insert | $O(\log P+R)$ | $O(P)$ | $O(P)$, compact |
+| Fenwick tree | $O(\log W)$ | range sum $O(\log W)$ | no general maximum | $O(W)$ |
+| Segment tree | $O(\log W)$ | range sum or max $O(\log W)$ | $O(1)$ at the root, $O(\log W)$ to locate | $O(W)$, about 2 to 4 times |
+| Hierarchical grid | $O(L)$ | coarse cells plus edges | descend maxima | $O(W)$ to $O(LW)$ |
+| Sparse tensor (price, horizon, channel) | per active cell | by coordinate order | scan | active cells |
+
+## Operations differ
+
+| Operation | Cost driver | Suitable technique |
+| --- | --- | --- |
+| Add one execution | one cell | lazy decay with a stored timestamp |
+| Retrieve a local region | region width | dense or paged ladder |
+| Find the strongest level | search, repeated | segment tree, or a heap with lazy invalidation |
+| Weighted regional statistic | kernel | direct $O(R)$; incremental only for factorizing kernels |
+| Project the whole field | output size | unavoidably $O(P)$ or $O(W)$; vectorized scan |
+| Maintain $H$ horizons | $H$ per update | one price index, a vector per cell |
+
+## Lazy decay, and indexes over decayed values
+
+Per cell, store value and last timestamp; decay on access. A tree over such values would be stale. For exponential memory with **one** half-life there is an exact way out: store $u_p=\sum_i q_i\,2^{(t_i-T_0)/h}$. Every current value is $u_p\,2^{-(t-T_0)/h}$, a common factor, so sums scale by it and the order of prices is unchanged: Fenwick and segment trees over $u$ never need refreshing. $u$ grows exponentially, so rebase $T_0$ periodically, an $O(W)$ pass, well before overflow (double precision allows about a thousand doublings).
+
+This does not extend to rolling windows, which need an expiry queue and subtraction, nor to several half-lives in one tree (one index each). An exponential distance weight also factorizes, $2^{-(r-p)/d}=2^{p/d}2^{-r/d}$ for $p<r$, at the cost of the same growth in $p$. Gaussian and inverse-distance weights do not.
+
+## Parameter-state sharing and sparse updates
+
+Consumers with the same source, coordinates and decay read one field. $H$ half-lives share the price index and one timestamp per cell, with $O(H)$ update and $O(PH)$ memory. Decay domains that differ (time, trades, volume) need their own coordinate per cell. Buy, sell and unknown-side mass stay separate channels; delta and total are derived on read.
+
+## Precision
+
+Use floating point for decayed mass and integers for prices and undecayed sizes. Prefix-sum differences lose relative precision when a small region is subtracted from two large prefixes. A decayed value reaches exactly zero after roughly a thousand half-lives in double precision and is subnormal before, which can be slow. Fix the summation order for reproducibility.
+
+## Eviction, budgets and error
+
+Dropping a cell whose mass is below $\varepsilon$ makes the state approximate. The error is one-sided: values are understated, never overstated. If mass $m_j<\varepsilon$ is dropped at $t_j$, then at later $t$ any regional sum containing those prices is low by at most
+
+$$
+\mathrm{Err}(t)\le\sum_j m_j\,2^{-(t-t_j)/h}
+$$
+
+which can be tracked in one decayed number. Ratios, argmax and threshold decisions have no such simple bound: a level near a threshold may be classified differently. A hard memory budget that evicts far prices regardless of mass makes the error depend on the market path. The policy, $\varepsilon$, the budget and the accumulated dropped mass must be configuration and output, not hidden behaviour. Rolling windows and unit tests of exactness should run without eviction.
+
+## Vectorization
+
+Whole-field decay, kernel evaluation and projections over a dense ladder are uniform loops suited to vector instructions; single-cell updates are not. Which layout wins depends on the ratio of updates to queries and on how clustered prices are.
+
+## References
+
+- P. M. Fenwick, "A new data structure for cumulative frequency tables", *Software: Practice and Experience* 24(3), 327–336, 1994. [doi:10.1002/spe.4380240306](https://doi.org/10.1002/spe.4380240306). Source of the Fenwick tree; its use for decayed market state is a proposal here.
+
+## Related
+
+[Historical spatial memory](historical-memory.mdx) · [Execution memory](execution-memory.mdx) · [Decay and memory](decay-and-memory.mdx) · [Dense representation](../spatial/dense-representation.mdx) · [Sparse representation](../spatial/sparse-representation.mdx) · [Spatial state](../spatial/spatial-state.mdx) · [Multi-scale liquidity memory](../spatial/multi-scale-liquidity-memory.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

@@ -1,0 +1,51 @@
+---
+status: proposed
+description: Time from the deepest point of a penetration until price is outside the zone again.
+nav: Recovery duration
+kind: feature
+inputs: trades,features
+depends: support-resistance/penetration-depth
+output: scalar
+incremental: delayed
+time: O(1) per event
+memory: O(1)
+clock: price update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: historical recovery duration
+preview: t_r-t^\star
+---
+
+# Recovery duration
+
+## Formulation
+
+In one [interaction episode](level-interactions.mdx), let $t^\star$ be the time of the deepest [penetration](penetration-depth.mdx) and $t_r$ the first later time with $a\,d>w$, that is, price back outside the zone on the approach side.
+
+$$
+T_{rec}=t_r-t^\star
+$$
+
+Undefined while price has not returned; a passed-through or censored episode has a right-censored duration, not a zero one.
+
+## Availability
+
+$t^\star$ is the deepest point **so far**. It becomes final only when price has returned or the episode ends, so $T_{rec}$ is emitted at $t_r$.
+
+## Worked example
+
+$d$ = 5, 1, -1, 0, 2 with $w=1$: deepest at step 3, outside again at step 5, two steps.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/recovery-duration" />
+
+## Notes
+
+Distributions built from recovered episodes only understate the duration; handle censoring as on [liquidity persistence](../spatial/liquidity-persistence.mdx). Depth recovery of displayed size is a different quantity ([depth recovery](../liquidity/depth-recovery.mdx)).
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

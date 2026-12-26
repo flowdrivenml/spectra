@@ -1,0 +1,52 @@
+---
+status: exploratory
+description: How resolution, origin, horizon, decay, sessions, volatility and activity change profile features.
+nav: Profile sensitivity
+kind: method
+inputs: trades
+operators: histogram, spatial-projection
+depends: support-resistance/point-of-control
+output: scalar
+incremental: yes
+time: O(P) per read
+memory: O(P)
+clock: any sample of the profile
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+---
+
+# Sensitivity of volume profiles
+
+## Summary
+
+Every node, area and boundary depends on choices that are not properties of the market.
+
+## Sources of sensitivity
+
+| Choice or condition | Effect | Check |
+| --- | --- | --- |
+| Price resolution | wider buckets merge peaks and fill gaps; narrower ones fragment | recompute at several widths |
+| Grid origin | the same width with another origin splits mass differently | shift the origin |
+| Historical horizon | a longer history moves the point of control toward old activity | vary the anchor or window |
+| Decay | short half-lives follow the latest burst | compare half-lives |
+| Session boundaries | a reset discards structure; a 24-hour market has no natural boundary | declare the calendar, try others |
+| Volatility | the same tick width is coarse when ranges are small and fine when large | scale widths by past volatility, recorded in the output |
+| Market activity | absolute thresholds select many levels in busy periods and none in quiet ones | use relative thresholds |
+
+## No automatic meaning
+
+A high-volume node records that much traded there. It does not record which side will act next time, whether resting liquidity remains, or whether price reacted at all while it traded. Treat "node implies support" as a hypothesis with a [placebo comparison](research-protocols.mdx#protocol), not as a definition.
+
+## Worked example
+
+On the shared snapshot of the [point of control](point-of-control.mdx) page, one-tick buckets put it at 107. Buckets of width 3 from origin 1 hold 46, 14, 14 and 32, starting at 97, 100, 103 and 106, so it moves to the bucket at 97. With origin 0 the buckets starting at 96 and 99 tie at 30 and the reference tie rule selects 99.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/profile-sensitivity" />
+
+## Implementation status
+
+Specification and website demonstration only. Spectra has no engine implementation.

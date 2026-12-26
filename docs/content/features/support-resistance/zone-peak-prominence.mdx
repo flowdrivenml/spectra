@@ -1,0 +1,59 @@
+---
+status: proposed
+description: How far a peak rises above the higher of the two valleys separating it from higher ground.
+nav: Peak prominence
+kind: method
+inputs: features
+operators: histogram
+output: series
+incremental: delayed
+time: O(L^2) worst case per run
+memory: O(L)
+clock: when the zones are requested
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: F(i)-\max(\ell,\rho_R)
+---
+
+# Peak prominence
+
+## Formulation
+
+From a peak $i$, walk left while $F\le F(i)$ and record the smallest value $\ell$; do the same to the right for $\rho_R$. The walk stops at higher ground or at the edge of observation. Then
+
+$$
+\operatorname{prom}(i)=F(i)-\max(\ell,\rho_R),\qquad 0\le \operatorname{prom}(i)\le F(i)
+$$
+
+Keep peaks with $\operatorname{prom}(i)\ge\rho$. This is the topographic definition implemented, for example, by [SciPy `peak_prominences`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.peak_prominences.html) (without its optional window).
+
+## Worked example
+
+The example profile on all detector pages is the mass at twelve consecutive ticks, indices 0 to 11: $1, 3, 8, 6, 2, 4, 3, 1, 1, 7, 9, 2$. Tick 2 (value 8): left minimum 1, right minimum 1 up to the higher value 9, so prominence 7. Tick 5 (value 4): left minimum 2 up to the value 6, right minimum 1, so $4-2=2$. Tick 10 (value 9): $9-\max(1,2)=7$. With $\rho=4$, **2** peaks remain.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/zone-peak-prominence" />
+
+## Availability
+
+Prominence of a recent peak is provisional in price space: activity that later appears further away can raise or lower it. Each emitted value refers to the field as of its time and is not revised.
+
+## Limitations
+
+Prominence has the unit of $F$; compare as a ratio $\operatorname{prom}/\max F$ across instruments. At the edge of coverage it can be overstated because higher ground may lie outside.
+
+## Complexity
+
+$O(L)$ per peak, $O(L^2)$ worst case; a stack-based sweep gives $O(L)$ for all peaks.
+
+## Related
+
+[Local peaks](zone-local-peaks.mdx) · [Watershed](zone-watershed.mdx) (the same saddle heights, giving regions)
+
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

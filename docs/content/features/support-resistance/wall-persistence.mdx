@@ -1,0 +1,52 @@
+---
+status: proposed
+description: Share of observed time during which a price displayed at least a given size.
+nav: Wall persistence
+kind: feature
+inputs: l2
+operators: weighted-accumulator
+depends: spatial/spatial-state
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1) per tracked price
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: persistent bid wall; persistent ask wall
+preview: \pi=T_{D\ge\theta}/T_{obs}
+---
+
+# Wall persistence
+
+## Formulation
+
+For a fixed price $p$ and size floor $\theta$, over the observed covered time $\mathcal T$ up to $t$:
+
+$$
+\pi_t(p)=\frac{\int_{\mathcal T}\mathbf 1[D_u(p)\ge\theta]\,du}{\lvert\mathcal T\rvert}\in[0,1]
+$$
+
+Undefined while $\lvert\mathcal T\rvert=0$. This is time above a floor. It differs from the survival estimate on [liquidity persistence](../spatial/liquidity-persistence.mdx), which counts completed episodes, and from [occupancy](../spatial/level-occupancy.mdx), which is the floor at any positive size.
+
+## State and update
+
+Two durations per price. Each interval is credited using the size in force during it. A gap or loss of coverage adds to neither duration.
+
+## Worked example
+
+Floor 15. Size 20 from 0 s, 5 from 1 s, 30 from 3 s, read at 4 s: above the floor during 1 s of 1 s, then 1 of 3 s (0.333), then 2 of 4 s (0.5).
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/wall-persistence" />
+
+## Limitations
+
+A share of time says nothing about the number of episodes. The same orders need not be present throughout; [retention](../liquidity/liquidity-retention.mdx) bounds how much of an initial size survived. For a sliding window keep the above-floor intervals still inside it.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

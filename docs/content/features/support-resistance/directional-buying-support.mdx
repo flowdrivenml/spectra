@@ -1,0 +1,76 @@
+---
+status: exploratory
+description: Decayed buyer-initiated volume below the reference, hypothesised as support.
+nav: Buying below
+kind: feature
+inputs: trades
+operators: ewma, spatial-projection, sum
+depends: support-resistance/execution-memory
+output: scalar
+incremental: yes
+time: O(levels in region) per read
+memory: O(P) shared map
+clock: any event; read at a sample
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \sum_{p\lt m}w(p,m)\,B(p)
+---
+
+# Directional buying support
+
+## Summary
+
+Distance-weighted decayed buyer-initiated mass below the reference.
+
+## Hypothesis
+
+Aggressive buyers were willing to pay at these lower prices before, and buying interest may return if price comes back. The same record is also consistent with buyers who are now in profit and have no reason to act. This is untested.
+
+## Formulation
+
+$$
+S^{buy}_t=\sum_{p\lt m_t,\;\lvert p-m_t\rvert\le k}2^{-\lvert p-m_t\rvert/\delta}\,B_t(p)
+$$
+
+with $B_t(p)$ from [execution memory](execution-memory.mdx), [reference](reference-price.mdx) $m_t$, window $k$ ticks and half-distance $\delta$ ticks. $\delta\to\infty$ gives the unweighted sum. Units: quantity; value $\ge0$. The weight is one choice; any nonnegative kernel of distance is another configuration. The unbounded form over all prices $p\lt m_t$ is $k\to\infty$.
+
+## Parameters
+
+| Symbol | Unit | Domain | Default |
+| --- | --- | --- | --- |
+| $h$ | time | positive | none justified |
+| $k$ | ticks | integer at least 1 | none justified |
+| $\delta$ | ticks | positive | none justified |
+
+## Timing, warm-up and missing data
+
+Read after all events up to the sample are processed. Undefined without a valid reference. Zero when the region holds no buyer-initiated mass, which after a short history or at a new extreme says nothing about the market beyond the data. Unknown-side volume is excluded; report it alongside. After a gap the value is a lower bound.
+
+## Worked example
+
+The snapshot used by the demonstrations has decayed buy and sell mass $(B,S)$ per tick, reference 103:
+
+| Price | 97 | 98 | 99 | 100 | 101 | 102 | 103 | 104 | 105 | 106 | 107 | 108 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| $B$ | 2 | 6 | 4 | 1 | 9 | 0 | 5 | 3 | 0 | 0 | 15 | 8 |
+| $S$ | 8 | 14 | 12 | 1 | 3 | 0 | 5 | 1 | 0 | 0 | 7 | 2 |
+
+With $k=5$ and $\delta=2$: $9\cdot2^{-1}+1\cdot2^{-1.5}+4\cdot2^{-2}+6\cdot2^{-2.5}$ $=6.914$. Unweighted it is 20.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/directional-buying-support" />
+
+## Limitations
+
+The value moves when the reference moves even with no new trade, since cells cross the boundary. It says nothing about resting orders.
+
+## Validation
+
+Scales linearly with quantity; unchanged by trades on the other side or in the other region; decays by one half per $h$ while no trade arrives and the set of included cells is fixed.
+
+## Implementation status
+
+Specification and website demonstration only. Spectra has no engine implementation.

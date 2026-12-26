@@ -1,0 +1,83 @@
+---
+status: exploratory
+description: Response-gated buyer-initiated volume above the mid, hypothesised as passive resistance.
+nav: Absorbed buying
+kind: feature
+inputs: trades, l2
+operators: time-ewma, spatial-projection, sum
+depends: support-resistance/execution-memory, structural/mid-price
+output: scalar
+incremental: delayed
+time: O(pending) per book; O(P) per read
+memory: O(P + pending)
+clock: first book after a trade
+provenance: new-extension
+review: corrected
+fitted: no
+implementation: demonstration
+preview: \sum_{p\gt m}A^B(p),\;G=e^{-[s\Delta m]^+/\kappa}
+---
+
+# Absorbed buying resistance
+
+## Summary
+
+Decayed buyer-initiated mass above the current mid, each trade weighted by how little the mid moved against its quote by the next book.
+
+## Hypothesis
+
+Passive sellers who took aggressive buying without giving way may do so again if price returns from below. Volume that traded while the mid held is consistent with passive selling, and equally with a fast refill, hidden size, offsetting order flow or simple noise. The score does not observe a defence.
+
+## Formulation
+
+For a buyer-initiated trade $i$, let $m_i^-$ be the mid of the last book processed before it and $m_i^+$ the mid of the first book processed after it. With $s_i=+1$:
+
+$$
+G_i=\exp\!\Big(-\frac{\max(0,\;s_i\,(m_i^+-m_i^-))}{\kappa}\Big)\in(0,1],\qquad
+A^B_t(p)=\sum_{i:\,p_i=p,\;t^{+}_i\le t}q_i\,G_i\,2^{-(t-t_i)/h}
+$$
+
+$$
+Z_t=\sum_{p\gt m_t}A^B_t(p)
+$$
+
+$m_t$ is the current mid. $t^+_i$ is the availability time of the response book. $\kappa\gt0$ is in the same price unit as the mid, so the gate is dimensionless and $Z_t$ is in quantity units. $\kappa$ may be a constant or a volatility estimate formed from data before $t_i$, with its own warm-up; a zero estimate needs a declared floor.
+
+This is one response gate, a simplification of the gated products $q\,G_{response}G_{depth}G_{replenishment}$; adding depth or refill gates, or using the [absorption impulse](../liquidity/absorption-impulse.mdx) magnitude, are separate definitions. Multiplying further gates can only lower the mass.
+
+## Availability and ambiguity
+
+The trade contributes nothing until the response book arrives ([three times](observability-and-causality.mdx#three-times)). Trades between the same two books share one mid change: their gates are identical and the move cannot be divided among them. Executions on the opposite side in that interval also move the mid. Trade and book feeds are separate channels, so the "next book" must be chosen by a declared alignment rule.
+
+## Algorithm
+
+```text
+on book:  compute mid (undefined if one-sided or crossed)
+          if defined: for each pending trade add q * G * 2^(-(now - t)/h) at its price; clear
+on buyer-initiated trade: if a mid is defined, hold (t, price, q, mid) as pending
+on gap:   drop pending trades and the mid; flag the memory
+```
+
+## Missing data
+
+Undefined while the current mid is undefined. A trade before the first valid book cannot be scored and is excluded; count such exclusions. Pending trades wait through a one-sided book, which lengthens their response horizon; a stricter policy drops them.
+
+## Worked example
+
+$\kappa=2$ ticks, equal timestamps, book 99 by 101, mid 100. A trade of 10 followed by an unchanged book has $G=1$, so $Z=10$. A trade of 8 after which the mid moves 2 ticks against the quote has $G=e^{-1}$; at that moment the reference has moved past the price, so nothing is above it and $Z=0$. When the mid returns to 100, $Z=10+8e^{-1}=12.943$.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/absorbed-buying-resistance" />
+
+## Limitations
+
+A level that was broken still keeps its earlier score and reappears when price returns. A single mid change after one message is a very short response horizon; longer horizons are different features with later availability.
+
+## Validation
+
+$0\le Z_t\le$ the corresponding ungated mass; no contribution before the response book; prefix invariance.
+
+## Implementation status
+
+Specification and website demonstration only. Spectra has no engine implementation.

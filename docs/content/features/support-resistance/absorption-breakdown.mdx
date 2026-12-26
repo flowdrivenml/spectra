@@ -1,0 +1,50 @@
+---
+status: proposed
+description: Flag confirmed after the mid has stayed beyond a shelf boundary for a set time.
+nav: Breakdown
+kind: feature
+inputs: l2,features
+depends: support-resistance/absorption-shelf
+output: event
+incremental: delayed
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: new-extension
+review: corrected
+fitted: no
+implementation: demonstration
+preview: m_u<L-\delta\ \forall u\in[t_b,t_b+\tau]
+---
+
+# Absorption breakdown
+
+## Formulation
+
+For a support shelf with lower boundary $L$, tolerance $\delta$ and confirmation time $\tau$: let $t_b$ be the start of the current uninterrupted spell with mid $m<L-\delta$. The breakdown is confirmed at
+
+$$
+t_c=t_b+\tau\quad\text{if }m_u<L-\delta\text{ for all }u\in[t_b,t_c]
+$$
+
+and is observable at the first processed event at or after $t_c$. A resistance shelf mirrors it with $m>U+\delta$. The shelf boundaries come from [absorption shelf](absorption-shelf.mdx) **as known before** the spell began; freezing them stops the boundary retreating with price.
+
+## State
+
+Start of the spell, latched flag. Recovery of the mid before $t_c$ clears the spell. A gap clears it too, since the condition was not observed throughout.
+
+## Worked example
+
+$L=99$, $\delta=1$, $\tau=500$ ms. The mid drops to 96.5 at 100 ms; at 400 ms nothing is confirmed; at 700 ms the spell has lasted 600 ms and the flag is 1.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/absorption-breakdown" />
+
+## Limitations
+
+A confirmed breakdown can be followed by a return; calling it false is a later outcome. $\tau=0$ gives an immediate and noisier flag. Volume executed through the region may be reported beside the flag.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

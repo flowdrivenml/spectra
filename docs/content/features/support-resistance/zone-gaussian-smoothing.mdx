@@ -1,0 +1,59 @@
+---
+status: proposed
+description: Convolve the per-tick field with a truncated Gaussian before looking for peaks.
+nav: Gaussian smoothing
+kind: method
+inputs: features
+operators: convolution
+output: series
+incremental: yes
+time: O(L R) per run
+memory: O(L)
+clock: when the zones are requested
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: \tilde F=(w*F)/(w*1)
+---
+
+# Gaussian smoothing
+
+## Formulation
+
+With $w_k=e^{-k^2/(2\sigma^2)}$ truncated at $R=\lceil3\sigma\rceil$ and $N_p$ the observed ticks within $R$ of $p$:
+
+$$
+\tilde F(p)=\frac{\sum_{j\in N_p}w_{p-j}F(j)}{\sum_{j\in N_p}w_{p-j}}
+$$
+
+Renormalising over observed ticks treats outside prices as unknown. Padding with zeros instead lowers values at the edges; declare which is used.
+
+## Relation to kernel density
+
+In the interior of a tick grid this is a binned [kernel density](zone-kernel-density.mdx) up to a constant factor. The differences are the edge rule, the truncation and the unit: $\tilde F$ keeps the unit of $F$. It does not preserve total mass under renormalisation.
+
+## Worked example
+
+The example profile on all detector pages is the mass at twelve consecutive ticks, indices 0 to 11: $1, 3, 8, 6, 2, 4, 3, 1, 1, 7, 9, 2$. With $\sigma=1$ the smoothed field has maxima at ticks 2 and 10: **2**.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/zone-gaussian-smoothing" />
+
+## Limitations
+
+Smoothing is over price only, so it does not look into the future. It moves peaks and merges neighbours closer than about $2\sigma$. Smoothing over time with a centred window would leak future data and is not allowed in a live feature.
+
+## Complexity
+
+$O(L\sigma)$ per run. A point update changes $O(\sigma)$ smoothed values, so it can be maintained incrementally on a dense ladder.
+
+## Related
+
+[Convolution operator](../operators/convolution.mdx) · [Zone detection](zone-detection.mdx)
+
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

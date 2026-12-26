@@ -1,0 +1,81 @@
+---
+status: exploratory
+description: Total variation distance between the current depth distribution and its historical average.
+nav: Memory and book divergence
+kind: feature
+inputs: l2
+operators: time-ewma,distance,normalization
+output: scalar
+incremental: yes
+time: O(L) per book
+memory: O(P)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \tfrac12\sum|P-Q|
+---
+
+# Historical liquidity memory divergence
+
+## Motivation
+
+A book that has just been reshaped differs from its own memory even if total depth is unchanged.
+
+## Definition
+
+Over the prices $\Omega$ covered now and with history, let $P(p)=D_t(p)/\sum_\Omega D_t$ and $Q(p)=\bar D_t(p)/\sum_\Omega\bar D_t$, where $\bar D$ is the [time-weighted depth](../spatial/time-weighted-depth.mdx) over observed time **before** $t$. Then
+
+$$
+\mathrm{TV}=\tfrac12\sum_{p\in\Omega}\lvert P(p)-Q(p)\rvert\in[0,1]
+$$
+
+The signed differences $P-Q$ are the per-price field. The Jensen–Shannon divergence is an alternative. Undefined if either total is zero.
+
+## Required observations
+
+Level 2 books with coverage flags.
+
+## State
+
+Per price, the decayed integral and observed time of displayed size.
+
+## Temporal availability
+
+At each book, with the history ending at the previous one.
+
+## Parameters
+
+Half-life; price coordinate (absolute or relative to mid, which answer different questions); $\Omega$.
+
+## Complexity
+
+$O(L)$ per book.
+
+## Worked example
+
+Current $(2,8)$ and historical $(8,2)$: $P=(.2,.8)$, $Q=(.8,.2)$, $\mathrm{TV}=$ **0.6**.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/memory-book-divergence" />
+
+## Failure modes
+
+- In absolute prices a moving market makes $\Omega$ small and unrepresentative.
+- Totals are normalised away: a book that halves everywhere scores 0; report total depth too.
+
+## Proposed validation experiment
+
+Test whether TV predicts short-horizon volatility or spread widening beyond total depth and its change.
+
+## Origin and literature
+
+Extends the original Spectra draft on cumulative spatial liquidity history, which keeps the history that this compares against.
+
+- J. Lin, "Divergence measures based on the Shannon entropy", *IEEE Transactions on Information Theory* 37(1), 1991, 145–151. [doi:10.1109/18.61115](https://doi.org/10.1109/18.61115). Defines the Jensen–Shannon divergence; not about order books.
+
+## Implementation status
+
+<Status value="exploratory" />. A proposal with a website demonstration; no Spectra engine implementation and no empirical result.

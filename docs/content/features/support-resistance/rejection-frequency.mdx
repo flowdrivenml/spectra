@@ -1,0 +1,47 @@
+---
+status: proposed
+description: Share of resolved interaction episodes that left on the approach side.
+nav: Rejection frequency
+kind: feature
+inputs: trades,features
+operators: ratio
+depends: support-resistance/level-interactions
+output: scalar
+incremental: delayed
+time: O(1) per event
+memory: O(1)
+clock: episode end
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: n_{rej}/(n_{rej}+n_{pass})
+---
+
+# Historical rejection frequency
+
+## Formulation
+
+Over the **resolved** [interaction episodes](level-interactions.mdx) of one level up to $t$:
+
+$$
+F_t=\frac{n_{rej}}{n_{rej}+n_{pass}},\qquad\text{undefined if no episode has resolved}
+$$
+
+Open and censored episodes are excluded and counted separately. $F$ is a record of past outcomes, not a probability that the next test is rejected.
+
+## Dependence on parameters
+
+$D$ and $w$ decide what is called a rejection. With symmetric confirmation distances a driftless random walk starting at one boundary already returns more often than it crosses, because the far side is $2w+D$ away and the near side $D$: for a fair walk the chance of rejection is about $(2w+D)/(2w+2D)$, ignoring the entry overshoot. A value above one half is therefore not evidence that the level matters; compare with placebo levels drawn at other prices under the same parameters.
+
+## Worked example
+
+One rejected and one passed episode: $0.5$.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/rejection-frequency" />
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

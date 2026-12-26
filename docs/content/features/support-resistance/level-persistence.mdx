@@ -1,0 +1,47 @@
+---
+status: proposed
+description: Share of a level life spent at or above the exit threshold.
+nav: Persistence
+kind: feature
+inputs: features
+depends: support-resistance/level-age
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: evaluation
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: level persistence; region occupancy
+preview: \Pi=\#\{x_j\ge\theta_{off}\}/n
+---
+
+# Level persistence and occupancy
+
+## Formulation
+
+Over the evaluations from formation to now:
+
+$$
+\Pi_t=\frac{\#\lbrace j\in[t_f,t]:x_j\ge\theta_{off}\rbrace}{t-t_f+1}\in[0,1]
+$$
+
+With irregular evaluations weight each by the time it stood for. "Occupancy" of a single displayed price (share of time non-empty) is on [level occupancy](../spatial/level-occupancy.mdx); [wall persistence](wall-persistence.mdx) applies a size floor to one price.
+
+## Worked example
+
+Formed at evaluation 3; strengths from there 12, 11, 3, 2, 10, 12 with $\theta_{off}=5$: four of six, $0.667$.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/level-persistence" />
+
+## Notes
+
+$\Pi$ is near 1 for every young level, so report age beside it. It is bounded below by the dormancy rule: a level that is weak for too long ends.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

@@ -1,0 +1,63 @@
+---
+status: proposed
+description: Decayed refilled executions per price, separately for absorption at bids and at asks.
+nav: Absorbed volume
+kind: feature
+inputs: trades,l2
+operators: time-ewma,spatial-projection
+depends: liquidity/liquidity-replenishment
+output: field
+incremental: delayed
+time: O(1) per event
+memory: O(P)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: historical absorbed volume; buyer volume absorbed by asks; seller volume absorbed by bids
+preview: M^s(p)=\sum 2^{-(t-t_n)/h}r^s_n(p)
+---
+
+# Absorbed volume by price
+
+## Summary
+
+Historical executed size that was refilled at the price where it traded, kept separately for each aggressor side.
+
+## Formulation
+
+For each book transition $n$ and price $p$, with $r_n^s(p)$ the refilled part of the size executed by aggressor $s$:
+
+$$
+M^s_t(p)=\sum_{t_n\le t}2^{-(t-t_n)/h}\,r^s_n(p),\qquad r^s_n=\min\big(E_n,\max(0,\,\Delta D_n+E_n)\big)
+$$
+
+- $s=-1$: **seller-initiated volume absorbed by bids** (support candidate below the reference).
+- $s=+1$: **buyer-initiated volume absorbed by asks** (resistance candidate above the reference).
+
+$M$ is decayed mass in size units, not an average. The input may be replaced by any other per-trade quantity, for instance [gated absorption](gated-absorption.mdx).
+
+## Update and availability
+
+Lazy decay per price: scale by $2^{-\Delta t/h}$ when read or added to. A contribution is stamped with the time of the book that confirms it. A gap drops pending executions; older mass remains and is flagged incomplete.
+
+## Worked example
+
+10 displayed at 99, a sell of 6, then 8 displayed: $r=\min(6,\max(0,-2+6))=4$. One half-life of 60 s later the stored value is 2.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/absorbed-volume" />
+
+## Missing data and limitations
+
+Unknown aggressor side cannot be assigned and is excluded and counted. Executions against hidden size enter $E$ with no displayed counterpart. Refill inside the publication interval counts; refill after it does not in this single-interval form, unlike the deficit-carrying [replenishment](../liquidity/liquidity-replenishment.mdx).
+
+## Related
+
+The readings restricted to one side of the reference, with a continuous response gate, are [absorbed selling support](absorbed-selling-support.mdx) and [absorbed buying resistance](absorbed-buying-resistance.mdx); they stamp decay from the trade time and release it at the response book, whereas here a contribution starts at the book. [Spatial absorption](../spatial/spatial-absorption.mdx) · [Absorption state](../liquidity/absorption-state.mdx) · [Absorption shelf](absorption-shelf.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

@@ -59,7 +59,10 @@ test("dependency explorer updates shared work", async ({ page }) => {
   await page.goto("execution/computational-graph/");
   const shared = page.getByTestId("shared");
   const before = Number(await shared.textContent());
-  await page.getByRole("button", { name: "VPIN", exact: true }).click();
+  await page
+    .locator("figure.demo")
+    .getByRole("button", { name: "VPIN", exact: true })
+    .click();
   expect(Number(await shared.textContent())).toBeLessThan(before);
 });
 
@@ -94,7 +97,8 @@ test("graph inspection works from the keyboard", async ({ page }) => {
   await expect(
     page.locator(".composition .react-flow__edge").first(),
   ).toHaveCount(1);
-  const select = page.getByLabel("Inspect").first();
+  // The first diagram on the page is the composition map.
+  const select = page.getByLabel("Inspect").nth(1);
   await select.focus();
   await select.selectOption({ label: "8 · Sampling" });
   await expect(page.locator(".node-info").first()).toContainText(
@@ -145,7 +149,10 @@ test("foundation views respond to selection", async ({ page }) => {
   ).toBeVisible();
 
   await page.goto("proposal/architecture/");
-  await page.getByRole("button", { name: /^Toxicflow/ }).click();
+  await page
+    .locator(".composition-sources")
+    .getByRole("button", { name: /^Toxicflow/ })
+    .click();
   await expect(page.locator(".composition-detail li").first()).toContainText(
     "Toxicflow",
   );

@@ -1,0 +1,49 @@
+---
+status: exploratory
+description: Traded volume by price with exponential forgetting.
+nav: Decayed profile
+kind: feature
+inputs: trades
+operators: time-ewma, histogram
+depends: support-resistance/execution-memory
+output: field
+incremental: yes
+time: O(1) per trade
+memory: O(P)
+clock: trade; read at any time
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+preview: \sum q_i\,2^{-(t-t_i)/h}
+---
+
+# Exponentially weighted volume profile
+
+## Summary
+
+A volume profile in which old trades fade by half every $h$ units of the memory coordinate.
+
+## Formulation
+
+$$
+V_t(p)=\sum_{i:\,t_i\le t,\;p_i=p}q_i\,2^{-(t-t_i)/h}=B_t(p)+S_t(p)+U_t(p)
+$$
+
+This includes unknown-side mass. The [execution memory](execution-memory.mdx) page uses $V=B+S$ for classified volume; keep the two apart in output names. Update and lazy decay are those of that page. Despite the common name, this is a decayed **mass**, not a weighted average.
+
+## Parameters and warm-up
+
+$h\gt0$ and its coordinate (time, trades, volume, bars). There is no justified default. Values are comparable across half-lives only after the normalization on [decay and memory](decay-and-memory.mdx#mass-is-not-an-average). All cells share one decay factor between trades, so the point of control, shares and quantiles of the profile change only when a trade arrives (with a time coordinate), while magnitudes fall continuously.
+
+## Worked example
+
+$h=60$ s: 8 at time 0 reads 4 at 60 s, then 8 after a further 4 trades, then 2 at 180 s.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/exponential-volume-profile" />
+
+## Implementation status
+
+Specification and website demonstration only. Spectra has no engine implementation.

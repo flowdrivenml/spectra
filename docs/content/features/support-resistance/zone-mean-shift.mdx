@@ -1,0 +1,57 @@
+---
+status: proposed
+description: Each occupied price climbs the density; prices reaching the same mode form a cluster.
+nav: Mean shift
+kind: method
+inputs: features
+operators: histogram
+output: series
+incremental: delayed
+time: O(I L^2) per run
+memory: O(L)
+clock: when the zones are requested
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: x\leftarrow\sum mKx_j/\sum mK
+---
+
+# Mean-shift clustering
+
+## Formulation
+
+Start at each occupied tick and iterate with Gaussian $K$ and weights $m_j$:
+
+$$
+x\leftarrow\frac{\sum_j m_j\,K\!\left((x-x_j)/h\right)x_j}{\sum_j m_j\,K\!\left((x-x_j)/h\right)}
+$$
+
+Fixed points are stationary points of the [kernel density](zone-kernel-density.mdx) with the same $K$ and $h$. End points within $h/2$ of each other are declared one mode; that merge tolerance and the iteration limit are part of the definition. The algorithm can stop at a saddle or a flat stretch.
+
+## Worked example
+
+The example profile on all detector pages is the mass at twelve consecutive ticks, indices 0 to 11: $1, 3, 8, 6, 2, 4, 3, 1, 1, 7, 9, 2$. With $h=1$ the trajectories end near $2.34$ and $9.63$: **2** clusters, split between ticks 7 and 8. The modes are continuous positions, not ticks.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/zone-mean-shift" />
+
+## Limitations and complexity
+
+$O(IL^2)$ for $I$ iterations, the most expensive method here, with no benefit over mode finding on a grid when prices are already discrete and one-dimensional. It is included for comparison and for multi-dimensional extensions such as price and time.
+
+## References
+
+- K. Fukunaga and L. Hostetler, "The estimation of the gradient of a density function, with applications in pattern recognition", *IEEE Transactions on Information Theory* 21(1), 1975, 32–40. [doi:10.1109/TIT.1975.1055330](https://doi.org/10.1109/TIT.1975.1055330)
+- Y. Cheng, "Mean shift, mode seeking, and clustering", *IEEE TPAMI* 17(8), 1995, 790–799. [doi:10.1109/34.400568](https://doi.org/10.1109/34.400568)
+- D. Comaniciu and P. Meer, "Mean shift: a robust approach toward feature space analysis", *IEEE TPAMI* 24(5), 2002, 603–619. [doi:10.1109/34.1000236](https://doi.org/10.1109/34.1000236)
+
+## Related
+
+[Zone detection](zone-detection.mdx)
+
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

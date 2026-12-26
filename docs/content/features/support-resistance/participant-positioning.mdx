@@ -1,0 +1,78 @@
+---
+status: exploratory
+description: Buying above and selling below the reference as a proxy for underwater positions, with what trades cannot establish.
+nav: Positioning
+kind: feature
+inputs: trades
+operators: ewma, spatial-projection, sum
+depends: support-resistance/execution-memory
+output: scalar
+incremental: yes
+time: O(levels in region) per read
+memory: O(P) shared map
+clock: any event; read at a sample
+provenance: new-extension
+review: corrected
+fitted: no
+implementation: demonstration
+preview: U/(U+L)
+---
+
+# Participant positioning hypotheses
+
+## Summary
+
+Buying above the current price and selling below it are records of trades that are now at a loss for their initiators, if they still hold them. This page measures the two and states why "if" matters.
+
+## Formulation
+
+$$
+U_t=\sum_{0\lt p-m_t\le k}B_t(p),\qquad L_t=\sum_{0\lt m_t-p\le k}S_t(p),\qquad Q_t=\frac{U_t}{U_t+L_t}\in[0,1]
+$$
+
+$Q_t$ is undefined when both are zero. These are the same two sums as the [original footprint masses](original-footprint-masses.mdx), with a different reading and, here, event-time decayed mass.
+
+## Hypotheses
+
+| Name | Claim | What would have to be true |
+| --- | --- | --- |
+| Underwater inventory | buyers above are holding losses | positions still open |
+| Break-even selling | they sell when price returns, adding resistance | the same holders act near entry |
+| Short covering | sellers below who opened shorts are at a loss once price is above them, and buy to close when it returns, adding support | the sales opened shorts |
+| Inventory unwinding | intermediaries that took the other side offload near their entry | the passive side holds inventory unhedged |
+
+Aggregate trades establish none of the conditions. A trade does not say whether it opens or closes a position, who holds it now, whether it was a hedge of something elsewhere or one leg of a spread. Open interest changes do not identify the holders at a price either. The disposition effect, the tendency to sell winners early and hold losers, is documented for individual investors (Shefrin and Statman; Odean), and reference-price effects on returns have been studied (Grinblatt and Han; George and Hwang). These motivate asking the question; they do not show that this volume measure captures it, in these markets or at these horizons.
+
+## Worked example
+
+The snapshot used by the demonstrations has decayed buy and sell mass $(B,S)$ per tick, reference 103:
+
+| Price | 97 | 98 | 99 | 100 | 101 | 102 | 103 | 104 | 105 | 106 | 107 | 108 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| $B$ | 2 | 6 | 4 | 1 | 9 | 0 | 5 | 3 | 0 | 0 | 15 | 8 |
+| $S$ | 8 | 14 | 12 | 1 | 3 | 0 | 5 | 1 | 0 | 0 | 7 | 2 |
+
+With $k=5$: $U=3+0+0+15+8=26$, $L=14+12+1+3+0=30$, so $Q=26/56=0.464$.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/participant-positioning" />
+
+## Limitations
+
+Decay stands in for positions being closed, with no evidence that the half-life matches holding periods. Volume has a counterparty on every trade, so "traders are trapped" always has a mirror statement about the other side.
+
+## Validation
+
+Bounded in $[0,1]$; unchanged by scaling all quantities; $1-Q_t$ is the lower share.
+
+## Implementation status
+
+Specification and website demonstration only. Spectra has no engine implementation.
+
+## References
+
+- Hersh Shefrin and Meir Statman. The Disposition to Sell Winners Too Early and Ride Losers Too Long: Theory and Evidence. *Journal of Finance* 40(3), 777–790, 1985. [doi:10.1111/j.1540-6261.1985.tb05002.x](https://doi.org/10.1111/j.1540-6261.1985.tb05002.x).
+- Terrance Odean. Are Investors Reluctant to Realize Their Losses? *Journal of Finance* 53(5), 1775–1798, 1998. [doi:10.1111/0022-1082.00072](https://doi.org/10.1111/0022-1082.00072).
+- Mark Grinblatt and Bing Han. Prospect theory, mental accounting, and momentum. *Journal of Financial Economics* 78(2), 311–339, 2005. [doi:10.1016/j.jfineco.2004.10.006](https://doi.org/10.1016/j.jfineco.2004.10.006).
+- Thomas J. George and Chuan-Yang Hwang. The 52-Week High and Momentum Investing. *Journal of Finance* 59(5), 2145–2176, 2004. [doi:10.1111/j.1540-6261.2004.00695.x](https://doi.org/10.1111/j.1540-6261.2004.00695.x).

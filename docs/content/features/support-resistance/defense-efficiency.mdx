@@ -1,0 +1,83 @@
+---
+status: exploratory
+description: Aggressive volume taken at a zone per tick of adverse movement of the mid.
+nav: Defense efficiency
+kind: feature
+inputs: trades,quotes
+operators: weighted-accumulator,ratio
+output: scalar
+incremental: delayed
+time: O(1) per book interval
+memory: O(Z)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \eta=\sum E/(\sum a+a_0)
+---
+
+# Historical defense efficiency
+
+## Motivation
+
+Two zones with the same executed volume differ if price gave way in one and not in the other.
+
+## Definition
+
+For a support zone $\Omega$ and book intervals $k$ in which seller-initiated volume $E_k$ executed inside $\Omega$, let $a_k=\max(0,\,m_{k-1}-m_k)$ be the adverse mid movement in ticks. With movement floor $a_0\gt0$:
+
+$$
+\eta_t(\Omega)=\frac{\sum_k \gamma_k E_k}{\sum_k\gamma_k a_k+a_0}
+$$
+
+$\gamma_k$ are optional decay weights. The unit is quantity per tick. It is a ratio of sums, not a mean of $E_k/a_k$, which is undefined at $a_k=0$. Resistance mirrors the signs.
+
+## Required observations
+
+Signed trades and the books before and after them, in one declared order.
+
+## State
+
+Two decayed sums per zone and the previous mid.
+
+## Temporal availability
+
+Interval $k$ counts from the arrival of the book that closes it.
+
+## Parameters
+
+$a_0$ (ticks, above zero): it sets the value when the price never moved. Zone definition and decay half-life.
+
+## Complexity
+
+$O(1)$ per book interval and zone; $O(Z)$ memory.
+
+## Worked example
+
+Intervals $(E,a)=(10,0),(6,1),(14,1)$ and $a_0=1$: $\eta=30/(2+1)=$ **10** units per tick.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/defense-efficiency" />
+
+## Failure modes
+
+- With no adverse movement the value is just volume divided by $a_0$.
+- Several executions between two books cannot be ordered against the price change.
+- Movement caused by cancellations far from the zone is charged to the executions.
+- Large when volume is large; compare against volume alone.
+
+## Proposed validation experiment
+
+At the first touch of a zone, record $\eta$ from earlier episodes only; test whether it improves a prediction of rejection over volume at the zone, spread and volatility, on held-out days.
+
+## Origin and literature
+
+A new proposal of this documentation, not part of the original archived research. No novelty is claimed: no systematic literature review has been made. Related: [absorption](../liquidity/directional-absorption.mdx).
+
+- R. Cont, A. Kukanov and S. Stoikov, "The Price Impact of Order Book Events", *Journal of Financial Econometrics* 12(1), 2014, 47–88. [doi:10.1093/jjfinec/nbt003](https://doi.org/10.1093/jjfinec/nbt003). Relates mid changes to order flow imbalance, with a slope that falls as depth rises; it does not study levels.
+
+## Implementation status
+
+<Status value="exploratory" />. A proposal with a website demonstration; no Spectra engine implementation and no empirical result.

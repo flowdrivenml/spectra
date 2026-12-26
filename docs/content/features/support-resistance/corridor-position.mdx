@@ -1,0 +1,45 @@
+---
+status: proposed
+description: Where the reference sits between the nearest significant prices, from 0 to 1.
+nav: Corridor position
+kind: feature
+inputs: features
+operators: ratio
+depends: support-resistance/corridor-width
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: (r-\ell)/(u-\ell)
+---
+
+# Position inside the corridor
+
+## Formulation
+
+$$
+\phi=\frac{r-\ell}{u-\ell}\in(0,1)
+$$
+
+with $\ell<r<u$ from [corridor width](corridor-width.mdx). Near 0 price is close to the lower bound. Undefined if either bound is missing. A reference outside the bounds cannot occur with bounds defined from the current $r$; it can with bounds frozen earlier, where $\phi$ leaves $[0,1]$ and should not be clipped.
+
+## Worked example
+
+$(100-97)/5=0.6$.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/corridor-position" />
+
+## Notes
+
+$\phi$ discards the width: the same value in a corridor of 2 ticks and of 200. Report both. It jumps when a bound changes.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

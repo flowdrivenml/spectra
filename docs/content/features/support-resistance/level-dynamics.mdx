@@ -1,0 +1,74 @@
+---
+status: proposed
+description: Common lifecycle, thresholds, identity and censoring rules for significant price levels.
+nav: Level dynamics
+kind: method
+inputs: features
+output: event
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: none
+preview: \theta_{off}\le\theta_{on}
+---
+
+# Historical level dynamics
+
+## Summary
+
+A level is a price or contiguous region that a declared rule marks as significant in some historical field: traded volume, displayed size or [absorbed volume](absorbed-volume.mdx). This page fixes the common lifecycle; each measurement has its own page.
+
+## Lifecycle
+
+Evaluate at declared instants. With region strength $x_t$, entry threshold $\theta_{on}$, exit threshold $\theta_{off}\le\theta_{on}$, confirmation $k$ and tolerated dormancy $g$:
+
+| State | Leaves when |
+| --- | --- |
+| none | $x\ge\theta_{on}$: candidate |
+| candidate | $k$ consecutive evaluations at or above $\theta_{on}$: active (formed). Otherwise back to none |
+| active | $x<\theta_{off}$: dormant |
+| dormant | $x\ge\theta_{on}$: active (reactivated). More than $g$ evaluations: none (disappeared) |
+
+Two thresholds give hysteresis, so a strength hovering at one value does not create and destroy levels.
+
+## Measurements
+
+| Topic | Page |
+| --- | --- |
+| Which prices are significant | [significant levels](significant-levels.mdx) |
+| Identity when a region moves | [level tracking](level-tracking.mdx) |
+| Formation | [level formation](level-formation.mdx) |
+| Strengthening, weakening, reinforcement | [strength change](level-strength-change.mdx) |
+| Lifetime and age | [level age](level-age.mdx) |
+| Occupancy and persistence | [level persistence](level-persistence.mdx) |
+| Dormancy and reactivation | [level dormancy](level-dormancy.mdx) |
+| Disappearance | [level disappearance](level-disappearance.mdx) |
+| Migration | [level migration](level-migration.mdx) |
+| Interactions, revisits, time since, frequency | [level interactions](level-interactions.mdx) |
+| Rejection frequency | [rejection frequency](rejection-frequency.mdx) |
+| Penetration depth | [penetration depth](penetration-depth.mdx) |
+| Recovery duration | [recovery duration](recovery-duration.mdx) |
+| Exhaustion | [level exhaustion](level-exhaustion.mdx) |
+
+For single displayed prices, rather than significant regions, the canonical pages are [birth](../spatial/level-birth.mdx), [disappearance](../spatial/level-disappearance.mdx), [occupancy](../spatial/level-occupancy.mdx), [dormancy](../spatial/level-dormancy.mdx), [reactivation](../spatial/level-reactivation.mdx) and [observed lifetime](../spatial/observed-lifetime.mdx).
+
+## Censoring and observation limits
+
+A level already present at the first evaluation has an unknown formation time (left censored). A level alive at the end, or lost to a gap or to the edge of coverage, has an unknown end (right censored); it did not disappear. Everything between two evaluations is unseen, so the evaluation schedule is part of each definition. Evaluating on price-driven clocks makes durations depend on activity.
+
+## Causality
+
+Each label is emitted when its condition has been observed and is never revised. A retrospective relabelling, such as dating formation to the first candidate evaluation, is a separate representation that must be requested explicitly and is not a model input.
+
+## References
+
+- C. L. Osler, "Support for Resistance: Technical Analysis and Intraday Exchange Rates", *Federal Reserve Bank of New York Economic Policy Review* 6(2), 53–68, 2000. [publisher](https://www.newyorkfed.org/research/epr/00v06n2/0007osle.html). Tests published support and resistance levels of foreign exchange firms against intraday trend interruption. Those levels are not constructed like the ones here.
+- C. L. Osler, "Currency Orders and Exchange Rate Dynamics: An Explanation for the Predictive Success of Technical Analysis", *The Journal of Finance* 58(5), 1791–1819, 2003. [doi:10.1111/1540-6261.00588](https://doi.org/10.1111/1540-6261.00588). Links clustering of stop-loss and take-profit orders at round numbers to such behaviour in foreign exchange; order data, not book or footprint levels.
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

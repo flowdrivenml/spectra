@@ -1,0 +1,51 @@
+---
+status: proposed
+description: A tick is a peak when nothing within a radius exceeds it, with explicit rules for plateaus and edges.
+nav: Local peaks
+kind: method
+inputs: features
+operators: histogram
+output: series
+incremental: delayed
+time: O(L r) per run
+memory: O(P)
+clock: when the zones are requested
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: F(i)>F(i-k),\ F(i)\ge F(i+k)
+---
+
+# Local peak detection
+
+## Formulation
+
+For radius $r\ge1$, interior tick $i$ is a peak when $F(i)\gt0$, $F(i)\gt F(i-k)$ and $F(i)\ge F(i+k)$ for $k=1\ldots r$ (where those ticks exist), and the first value different from $F(i)$ above it is smaller. The asymmetry picks the lowest tick of a flat top; the last clause rejects a flat shoulder of a rising slope.
+
+The first and last observed ticks are never peaks: the field beyond them is unknown.
+
+## Worked example
+
+The example profile on all detector pages is the mass at twelve consecutive ticks, indices 0 to 11: $1, 3, 8, 6, 2, 4, 3, 1, 1, 7, 9, 2$. With $r=1$ the peaks are at 2, 5 and 10: **3**. With $r=3$ the value 4 at tick 5 loses to 6 at tick 3, leaving two.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/zone-local-peaks" />
+
+## Limitations
+
+Every bump in noisy data is a peak. Use a radius, [prominence](zone-peak-prominence.mdx) or [smoothing](zone-gaussian-smoothing.mdx). A peak is a point; a zone around it needs a separate width rule, such as the [watershed](zone-watershed.mdx) basin.
+
+## Complexity
+
+$O(Lr)$ per run. See [local activity peaks](local-activity-peaks.mdx) for the execution-volume reading.
+
+## Related
+
+[Zone detection](zone-detection.mdx)
+
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

@@ -1,0 +1,57 @@
+---
+status: proposed
+description: Alternative rules for deciding which prices in a historical field are significant.
+nav: Significant levels
+kind: method
+inputs: features
+operators: quantile,normalization
+output: field
+incremental: yes
+time: O(n) to O(n log n) per evaluation
+memory: O(n)
+clock: book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: significant price levels
+preview: x(p)\ge\theta
+---
+
+# Significant levels
+
+## Formulation
+
+For a nonnegative field $x(p)$ over a price set $\mathcal P$, with unlisted prices equal to 0, a price with $x(p)>0$ is significant under one declared rule:
+
+| Rule | Condition | Character |
+| --- | --- | --- |
+| Absolute | $x(p)\ge\theta$ | Units of the field; not comparable across instruments |
+| Relative to maximum | $x(p)\ge f\max x$ | Always selects something |
+| Quantile | $x(p)\ge Q_q$, nearest rank over listed prices | Depends on which prices are listed |
+| Local maximum | $x(p)>x(p-1)$ and $x(p)\ge x(p+1)$ | One price per plateau, the lowest; includes tiny peaks |
+| Standardized against neighbours | $(x(p)-\mu_{p,k})/s_{p,k}\ge z$ | $\mu,s$ over $\pm k$ ticks excluding $p$; undefined if $s=0$ |
+
+The standardized score is a measure of local prominence. Neighbouring prices are dependent and the field is skewed, so it is not a significance test and has no p-value. Density-based clustering and agreement across memory horizons are region-building methods: see [zone detection](zone-detection.mdx), [DBSCAN](zone-dbscan.mdx) and multi-scale memory.
+
+Rules specific to traded-volume profiles are on [high-volume nodes](high-volume-nodes.mdx) and [local activity peaks](local-activity-peaks.mdx).
+
+## Causality
+
+Thresholds computed from the current field use only past data. A quantile over a whole day applied to the morning does not.
+
+## Worked example
+
+Field 2, 3, 18, 7, 4, 5, 6, 22, 9, 3, 2 on ticks 95 to 105. With $\theta=10$ two prices qualify, 97 and 102.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/significant-levels" />
+
+## Limitations
+
+No rule is canonical. Report the rule with every level-based output.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

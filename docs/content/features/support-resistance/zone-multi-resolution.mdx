@@ -1,0 +1,59 @@
+---
+status: proposed
+description: Peaks are kept according to how many smoothing scales they survive.
+nav: Multi-resolution peaks
+kind: method
+inputs: features
+operators: histogram,convolution
+output: series
+incremental: delayed
+time: O(J L^2) per run
+memory: O(J L)
+clock: when the zones are requested
+provenance: adaptation
+review: corrected
+fitted: no
+implementation: demonstration
+preview: \text{survival}(m)\in\{1..J\}
+---
+
+# Multi-resolution peak detection
+
+## Formulation
+
+Choose bandwidths $h_1\lt h_2\lt\cdots\lt h_J$ and find the modes of $\hat f_{h_j}$. Follow each mode $m$ of the finest scale upward: it survives scale $j$ if that scale has a mode within $h_j$ of its current position, to which it moves; otherwise it stops. Its score is the number of scales survived, $1\ldots J$.
+
+This tolerance matching is a simple proposed rule. Scale-space theory tracks critical points continuously in $h$; automatic scale selection picks the scale of maximal normalised response.
+
+## Worked example
+
+The example profile on all detector pages is the mass at twelve consecutive ticks, indices 0 to 11: $1, 3, 8, 6, 2, 4, 3, 1, 1, 7, 9, 2$. With bandwidths 1, 2, 4 the finest modes are ticks 2 and 10 and both survive all three scales: **2**. At bandwidth 4 the density has a single mode, at tick 6, within reach of both, so this count does not mean two separate modes exist at the coarsest scale.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/zone-multi-resolution" />
+
+## Limitations
+
+Two fine peaks can be matched to one coarse mode, so survival is not uniqueness. These are **price** scales; several **time** memories are a different axis, treated under [multi-scale memory](multi-scale-memory.mdx).
+
+## Complexity
+
+$J$ kernel passes, $O(JL^2)$.
+
+## References
+
+- A. P. Witkin, "Scale-space filtering: A new approach to multi-scale description", *IEEE ICASSP*, 1984, 150–153. [doi:10.1109/icassp.1984.1172729](https://doi.org/10.1109/icassp.1984.1172729)
+- T. Lindeberg, "Feature Detection with Automatic Scale Selection", *International Journal of Computer Vision* 30(2), 1998, 79–116. [doi:10.1023/A:1008045108935](https://doi.org/10.1023/A:1008045108935)
+- P. Chaudhuri and J. S. Marron, "SiZer for Exploration of Structures in Curves", *Journal of the American Statistical Association* 94(447), 1999, 807–823. [doi:10.1080/01621459.1999.10474186](https://doi.org/10.1080/01621459.1999.10474186)
+
+These motivate looking across scales; none studies market levels.
+
+## Related
+
+[Kernel density](zone-kernel-density.mdx) · [Zone detection](zone-detection.mdx)
+
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

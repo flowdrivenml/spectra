@@ -1,0 +1,47 @@
+---
+status: proposed
+description: Herfindahl concentration of absorbed volume across prices.
+nav: Absorption concentration
+kind: feature
+inputs: features
+operators: ratio
+depends: support-resistance/absorbed-volume
+output: scalar
+incremental: yes
+time: O(n) per evaluation
+memory: O(n)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \sum_p (M_p/\sum M)^2
+---
+
+# Concentration of absorbed volume
+
+## Formulation
+
+For the [absorbed volume](absorbed-volume.mdx) $M(p)\ge0$ of one side over a declared price set:
+
+$$
+H=\sum_p\Big(\frac{M(p)}{\sum_q M(q)}\Big)^2\in\Big[\tfrac1n,1\Big],\qquad N_{eff}=1/H
+$$
+
+$n$ is the number of prices with positive mass. Undefined when the total is 0. The original footprint [concentration](../footprint/absorption-concentration.mdx) is the largest share $\max a_i/\sum a_i$ of two-sided overlap; the largest share is available here as a variant.
+
+## Worked example
+
+Absorbed selling of 2, 12 and 6 at three prices: $(4+144+36)/400=0.46$.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/absorption-concentration" />
+
+## Notes
+
+A common decay factor cancels, so $H$ does not change without new input however stale the field: report the total beside it. Coarser price buckets can only raise $H$. In the demonstration the buy column holds buyer-initiated volume absorbed by asks and the sell column the reverse.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

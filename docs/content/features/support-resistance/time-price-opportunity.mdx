@@ -1,0 +1,62 @@
+---
+status: exploratory
+description: Market Profile counts of periods visiting each price, distinct from traded volume.
+nav: Time-price profile
+kind: feature
+inputs: trades, bars
+operators: histogram, cumulative-sum
+output: field
+incremental: yes
+time: O(range) per closed period
+memory: O(P)
+clock: period close
+provenance: established-indicator
+review: verified
+fitted: no
+implementation: demonstration
+aliases: TPO; Market Profile
+preview: T(p)=\sum_j\mathbf 1[l_j\le p\le h_j]
+---
+
+# Time-price opportunity profile
+
+## Summary
+
+Market Profile counts **time**, not volume: each period that trades at a price adds one opportunity there, however much traded.
+
+## Formulation
+
+Split time into periods $j$ (30 minutes is the traditional choice) with low $l_j$ and high $h_j$. Under the usual assumption that price visited every tick between them,
+
+$$
+T(p)=\sum_j\mathbf 1[l_j\le p\le h_j]
+$$
+
+The TPO point of control is the price with most opportunities, ties going to the one nearest the middle of the range; value areas are built from $T$ as from volume.
+
+## Contrast with volume profiles
+
+| | TPO profile | Volume profile |
+| --- | --- | --- |
+| Weight | one per period per price | traded quantity |
+| A block trade | counts once | dominates its price |
+| Untraded price inside a period range | counted | zero |
+| Extra parameter | period length and alignment | none beyond memory |
+
+A variant counts only prices actually traded in the period; it differs whenever price jumps. A period's contribution is final only when the period ends; an open period is a partial value.
+
+## Worked example
+
+Periods with ranges 99–101, 100–102 and 101–104 give counts 1, 2, 3, 2, 1, 1 for prices 99 to 104. The point of control is 101 with three opportunities.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/time-price-opportunity" />
+
+## References
+
+- J. Peter Steidlmayer and Steven B. Hawkins. *Steidlmayer on Markets: Trading with Market Profile*, 2nd edition. Wiley. ISBN 978-0-471-21556-1. Practitioner method.
+
+## Implementation status
+
+Specification and website demonstration only. Spectra has no engine implementation.

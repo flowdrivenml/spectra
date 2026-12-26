@@ -1,0 +1,102 @@
+---
+status: proposed
+description: Interchangeable sources, coordinates, memory, weighting, transforms and outputs, with a proposed configuration.
+nav: Extensibility
+kind: method
+inputs: trades, l2
+operators: spatial-projection, sum, normalization
+output: field
+incremental: yes
+time: set by the chosen parts
+memory: set by the chosen parts
+clock: any event; read at a sample
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: none
+---
+
+# Extensibility and composition
+
+## Summary
+
+A construction is one choice per slot. New features should replace a slot rather than copy a pipeline.
+
+## Composition
+
+```mermaid Interchangeable components of a spatial support or resistance feature
+flowchart LR
+  O["Observation source<br/>executions, delta, depth,<br/>liquidity change, absorption,<br/>open interest, liquidations"] --> C["Spatial coordinates<br/>ticks, bps, adaptive bands,<br/>depth ranks"]
+  C --> M["Memory policy<br/>cumulative, rolling,<br/>exponential, session"]
+  M --> W["Region and weighting<br/>uniform, linear, exponential,<br/>Gaussian, inverse distance, custom"]
+  R["Reference price"] --> W
+  W --> T["Transformation<br/>aggregate, smooth, normalize,<br/>differentiate, density, peaks"]
+  T --> P["Projection<br/>scalar, vector, field, levels,<br/>zones, distances, state"]
+```
+
+## Compatibility rules
+
+Not every combination means something.
+
+| Combination | Rule |
+| --- | --- |
+| Depth (a stock) with cumulative summing | use a time integral; summing snapshots depends on publication frequency |
+| Depth rank coordinates with price memory | a rank has no fixed price; no per-rank history of a level |
+| Open interest changes | published per instrument, not per price; assigning them to a price is an allocation model |
+| Liquidations | usable by price where the venue reports them; coverage differs between venues |
+| Signed sources with a concentration measure | concentration needs nonnegative mass; use magnitudes and say so |
+| Adding channels | only after transforming them to a common dimensionless scale |
+
+## Configuration example
+
+**Proposed syntax only.** Nothing parses this today; the existing [configuration](../foundations/configuration.mdx) page uses YAML, and the format is an open choice.
+
+```toml
+[feature]
+name = "historical_execution_support"
+
+[feature.input]
+source = "trades"
+side = "sell"        # seller-initiated executions
+quantity = "base"
+
+[feature.spatial]
+coordinates = "absolute_ticks"
+resolution = 1
+
+[feature.memory]
+kind = "exponential"
+domain = "physical_time"
+half_life = "15m"
+
+[feature.reference]
+price = "mid"
+
+[feature.region]
+side = "below"
+distance = "50bps"
+
+[feature.weighting]
+kind = "exponential"
+half_distance = "10bps"
+
+[feature.aggregation]
+kind = "sum"
+
+[feature.output]
+sampling = "dollar_bars"
+```
+
+The example **measures** decayed seller-initiated volume below the current mid. Its name calls that support; the reading needs a declared hypothesis, here that [passive buyers who took the selling](original-footprint-masses.mdx) may defend the region again. The [sampling rule](../sampling/dollar-bars.mdx) decides when the value is read and does not change the memory, which runs on physical time.
+
+## Worked value
+
+For sell mass 6 at 5 bps below the mid and 12 at 20 bps below, half-distance 10 bps: $Z=6\cdot2^{-0.5}+12\cdot2^{-2}=7.243$.
+
+## Sharing
+
+One map of $(B,S,U)$ per price, grid and half-life serves buying below, selling above, the original masses, imbalance, the volume profile and its nodes. Each extra half-life needs its own values, since decayed mass at one half-life cannot be derived from another.
+
+## Related
+
+[Framework](framework.mdx) · [Custom feature development](../development/custom-features.mdx) · [Operators](../statistical-operators.mdx)

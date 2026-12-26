@@ -1,0 +1,62 @@
+---
+status: proposed
+description: A smooth density of activity over price, whose modes and level sets define zones.
+nav: Kernel density
+kind: method
+inputs: features
+operators: histogram,convolution
+output: series
+incremental: delayed
+time: O(L^2) per run
+memory: O(L)
+clock: when the zones are requested
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: \hat f_h(x)=\sum m_kK/h\sum m_k
+---
+
+# Kernel density estimation
+
+## Formulation
+
+With observed prices $x_k$ and weights $m_k\ge0$ (traded quantity, decayed if wanted) and bandwidth $h$:
+
+$$
+\hat f_h(x)=\frac{\sum_k m_k\,K\!\left((x-x_k)/h\right)}{h\sum_k m_k},\qquad K(u)=\frac{e^{-u^2/2}}{\sqrt{2\pi}}
+$$
+
+It integrates to 1 over the real line. The demonstration evaluates it at ticks; the values there do not sum exactly to 1, and mass near the ends of the grid leaks outside. Zones are modes, or runs where $\hat f_h\ge c$.
+
+## Bandwidth
+
+$h$ is in price units and decides the number of modes. Rules such as Silverman's or the Sheather–Jones plug-in target squared-error density estimation for independent samples. Trades are neither independent nor a sample from a fixed distribution, so treat such rules as starting points, not as optimal. Traded quantity as weight also makes one block trade look like a region.
+
+## Worked example
+
+The example profile on all detector pages is the mass at twelve consecutive ticks, indices 0 to 11: $1, 3, 8, 6, 2, 4, 3, 1, 1, 7, 9, 2$. With $h=1$ the density has modes at ticks 2 and 10: **2**. The bump at ticks 5 to 6 is absorbed into the first mode.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/zone-kernel-density" />
+
+## Complexity
+
+Direct evaluation is $O(L^2)$ on a grid, $O(LR)$ with truncation at radius $R$. Under decay all weights share a factor that cancels in the ratio.
+
+## References
+
+- B. W. Silverman, *Density Estimation for Statistics and Data Analysis*, Chapman and Hall, 1986. [doi:10.1201/9781315140919](https://doi.org/10.1201/9781315140919)
+- S. J. Sheather and M. C. Jones, "A Reliable Data-Based Bandwidth Selection Method for Kernel Density Estimation", *Journal of the Royal Statistical Society B* 53(3), 1991, 683–690. [doi:10.1111/j.2517-6161.1991.tb01857.x](https://doi.org/10.1111/j.2517-6161.1991.tb01857.x)
+
+Neither concerns support or resistance.
+
+## Related
+
+[Gaussian smoothing](zone-gaussian-smoothing.mdx) · [Mean shift](zone-mean-shift.mdx) · [Adaptive bandwidth](zone-adaptive-bandwidth.mdx)
+
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

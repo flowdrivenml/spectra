@@ -1,14 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import {
-  Background,
-  Controls,
-  Position,
-  ReactFlow,
-  type Edge,
-  type Node,
-  type ReactFlowInstance,
-} from "@xyflow/react";
+import { useRef, useState } from "react";
 import {
   components,
   origins,
@@ -18,6 +9,11 @@ import {
   type Origin,
   type Target,
 } from "@/data/components";
+import {
+  SpectraDiagram,
+  type DiagramEdge,
+  type DiagramNode,
+} from "../diagrams/spectra";
 import { consumers, engineDependencies } from "@/data/composition";
 import { closure } from "@/lib/graph";
 
@@ -42,34 +38,17 @@ type Relation = keyof typeof legend;
 const inside = components.filter((c) => c.target);
 const sourceIds = Object.keys(origins) as Origin[];
 const targetIds = Object.keys(targets) as Target[];
-const fit = { padding: 0.03 };
-const side = {
-  sourcePosition: Position.Right,
-  targetPosition: Position.Left,
-};
 
 export function Composition() {
   const [source, setSource] = useState<Origin>();
   const [target, setTarget] = useState<Target>();
   const [expanded, setExpanded] = useState<Target>();
-  const [narrow, setNarrow] = useState(false);
-  const [api, setApi] = useState<ReactFlowInstance>();
   const box = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const observer = new ResizeObserver(([entry]) => {
-      setNarrow(entry.contentRect.width < 560);
-      void api?.fitView(fit);
-    });
-    observer.observe(box.current!);
-    return () => observer.disconnect();
-  }, [api]);
 
   const reset = () => {
     setSource(undefined);
     setTarget(undefined);
     setExpanded(undefined);
-    void api?.fitView(fit);
   };
   const needs = closure(
     engineDependencies.map(([a, b]) => [b, a] as [string, string]),
@@ -85,91 +64,56 @@ export function Composition() {
     (!target || needs.has(t) || feeds.has(t)) &&
     (!source || inside.some((c) => c.origin === source && c.target === t));
 
-  const nodes: Node[] = [];
-  const edges: Edge[] = [];
-  const link = (
-    from: string,
-    to: string,
-    relation: Relation | "consume",
-    active: boolean,
-  ) =>
-    edges.push({
-      id: from + ">" + to + relation,
-      source: from,
-      target: to,
-      className: `rel-${relation}${active ? "" : " unrelated"}`,
-    });
+  const nodes: Record<string, DiagramNode> = {};
+  const edges: DiagramEdge[] = [];
+  const off = new Set<string>();
+  const add = (id: string, node: DiagramNode, active = true) => {
+    nodes[id] = node;
+    if (!active) off.add(id);
+  };
+  const focus = target ? "t-" + target : source ? "s-" + source : undefined;
+  const link = (from: string, to: string, relation: Relation | "consume") => {
+    const lit = from === focus || to === focus;
+    edges.push([
+      from,
+      to,
+      lit && relation !== "consume" ? legend[relation] : undefined,
+      relation === "consume",
+    ]);
+  };
 
-  sourceIds.forEach((id, i) =>
-    nodes.push({
-      id: "s-" + id,
-      position: { x: 0, y: 60 + i * 130 },
-      data: { label: origins[id] },
-      className: `origin-${id}${source && source !== id ? " unrelated" : ""}`,
-      type: "input",
-      ...side,
-    }),
+  sourceIds.forEach((id) =>
+    add("s-" + id, { label: origins[id] }, !source || source === id),
   );
-  let y = 0;
   for (const id of targetIds) {
     const all = inside.filter((c) => c.target === id);
     const isNew = !all.some((c) => c.origin !== "draft");
-    nodes.push({
-      id: "t-" + id,
-      position: { x: expanded ? 660 : 420, y },
-      data: { label: `${targets[id]} (${all.length})` },
-      className: [
-        "engine",
-        isNew ? "is-new" : "",
-        target === id ? "chosen" : "",
-        related(id) ? "" : "unrelated",
-      ].join(" "),
-      ...side,
-    });
+    add(
+      "t-" + id,
+      {
+        label: `${targets[id]} (${all.length})`,
+        tag: isNew ? "no existing code" : undefined,
+      },
+      related(id),
+    );
     if (expanded === id) {
-      all.forEach((c, i) => {
+      all.forEach((c) => {
         const part = "c-" + c.name;
-        nodes.push({
-          id: part,
-          position: { x: 270, y: y + (i - (all.length - 1) / 2) * 46 },
-          data: { label: c.name },
-          className: "part",
-          ...side,
-        });
-        link(
-          "s-" + c.origin,
-          part,
-          relations[c.classification] as Relation,
-          true,
-        );
-        link(part, "t-" + id, relations[c.classification] as Relation, true);
+        add(part, { label: c.name });
+        link("s-" + c.origin, part, relations[c.classification] as Relation);
+        link(part, "t-" + id, relations[c.classification] as Relation);
       });
     } else {
-      const pairs = new Set(
-        all.map((c) => `${c.origin}|${relations[c.classification]}`),
+      const pairs = new Map(
+        all.map((c) => [c.origin, relations[c.classification] as Relation]),
       );
-      for (const pair of pairs) {
-        const [origin, relation] = pair.split("|") as [Origin, Relation];
-        link(
-          "s-" + origin,
-          "t-" + id,
-          relation,
-          related(id) && (!source || source === origin),
-        );
-      }
+      for (const [origin, relation] of pairs)
+        link("s-" + origin, "t-" + id, relation);
     }
-    y += 56;
   }
-  consumers.forEach((c, i) => {
-    nodes.push({
-      id: "u-" + c.id,
-      position: { x: expanded ? 1000 : 780, y: 60 + i * 110 },
-      data: { label: c.name },
-      className: "consumer",
-      type: "output",
-      ...side,
-    });
-    link("t-interfaces", "u-" + c.id, "consume", !source && !target);
+  consumers.forEach((c) => {
+    add("u-" + c.id, { label: c.name });
+    link("t-interfaces", "u-" + c.id, "consume");
   });
 
   const selected =
@@ -274,38 +218,20 @@ export function Composition() {
           </button>
         )}
       </div>
-      {!narrow && (
-        <div className="composition-canvas">
-          <ReactFlow
-            id="engine-map"
-            nodes={nodes}
-            edges={edges}
-            onInit={setApi}
-            fitView
-            fitViewOptions={fit}
-            minZoom={0.2}
-            maxZoom={2}
-            onNodeClick={(_, node) => {
-              const [kind, key] = [node.id[0], node.id.slice(2)];
-              if (kind === "s")
-                setSource(source === key ? undefined : (key as Origin));
-              if (kind === "t")
-                setTarget(target === key ? undefined : (key as Target));
-            }}
-            nodesDraggable={false}
-            nodesConnectable={false}
-            nodesFocusable={false}
-            edgesFocusable={false}
-            elementsSelectable={false}
-            deleteKeyCode={null}
-            zoomOnScroll={false}
-            preventScrolling={false}
-          >
-            <Background id="engine-map" gap={22} size={1} color="var(--line)" />
-            <Controls showInteractive={false} />
-          </ReactFlow>
-        </div>
-      )}
+      <SpectraDiagram
+        title="Sources and engine components"
+        nodes={nodes}
+        edges={edges}
+        inactive={off}
+        selected={focus}
+        onSelect={(node) => {
+          const [kind, key] = [node[0], node.slice(2)];
+          if (kind === "s")
+            setSource(source === key ? undefined : (key as Origin));
+          if (kind === "t")
+            setTarget(target === key ? undefined : (key as Target));
+        }}
+      />
       <ul className="composition-legend">
         {Object.entries(legend).map(([key, label]) => (
           <li key={key}>

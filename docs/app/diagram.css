@@ -1,0 +1,351 @@
+/* "Gothic overseer": the one style for every diagram. Pages do not override it. */
+.sd {
+  --sd-text: #f1e4de;
+  --sd-blush: #ff8e99;
+  --sd-pale: #ffc2b8;
+  --sd-signal: #d4142a;
+  --sd-flare: #ff5564;
+  --sd-frame: #7a2a37;
+  --sd-tracery: #b8404f;
+  margin: 1.5rem 0;
+  padding: 0 0 0.5rem;
+  border: 1px solid var(--sd-frame);
+  background: radial-gradient(
+    ellipse 58% 62% at 50% 48%,
+    #1c060b 0%,
+    #0b0306 58%,
+    #040205 100%
+  );
+  color: var(--sd-text);
+  font-family: "Cormorant Garamond Variable", serif;
+  font-weight: 500;
+  font-size: 1.1rem;
+  overflow: hidden;
+}
+.sd:fullscreen {
+  overflow: auto;
+}
+.sd > figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: 1rem 1.25rem 0.5rem;
+}
+.sd figcaption p {
+  margin: 0.25rem 0 0;
+}
+.sd-title {
+  flex: 1 1 16rem;
+}
+.sd-verdict {
+  flex: 1 1 14rem;
+  max-width: 22rem;
+  text-align: right;
+}
+.sd-title > strong,
+.sd-verdict > strong {
+  display: block;
+  font-family: "Grenze Gotisch", serif;
+  font-weight: 500;
+  font-size: 1.7rem;
+  line-height: 1.15;
+}
+.sd-verdict > strong {
+  font-size: 2.125rem;
+}
+.sd-verdict > strong[data-long] {
+  font-size: 1.4rem;
+}
+.sd-verdict span {
+  color: var(--sd-signal);
+}
+.sd-tools,
+.sd-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 1.25rem;
+  font-variant: small-caps;
+  color: var(--sd-blush);
+}
+.sd-tools label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-right: auto;
+  min-width: 0;
+}
+.sd button,
+.sd select {
+  font: inherit;
+  color: var(--sd-text);
+  background: #0d0508;
+  border: 1px solid #57303a;
+  padding: 0.15rem 0.7rem;
+  cursor: pointer;
+  max-width: 100%;
+}
+.sd button:hover,
+.sd select:hover {
+  border-color: var(--sd-signal);
+}
+.sd :is(button, select, summary, a):focus-visible {
+  outline: 1px solid var(--sd-pale);
+  outline-offset: 5px;
+}
+.sd-canvas {
+  width: 100%;
+}
+.sd:fullscreen .sd-canvas {
+  height: 80vh !important;
+}
+.sd .react-flow {
+  --xy-background-color: transparent;
+}
+.sd .react-flow__node {
+  cursor: pointer;
+  pointer-events: all;
+}
+.sd .react-flow__handle {
+  opacity: 0;
+  pointer-events: none;
+}
+.sd button.sd-node {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.sd-node svg {
+  display: block;
+  overflow: visible;
+}
+.sd-node .sd-outline {
+  fill: #0d0508;
+  stroke: #57303a;
+  stroke-width: 1.5;
+}
+.sd-node .sd-inner {
+  fill: none;
+  stroke: #57303a;
+  opacity: 0.5;
+}
+.sd-node .sd-gem {
+  fill: #57303a;
+}
+.sd-node text {
+  fill: #b29ea3;
+  text-anchor: middle;
+  font-family: "Cormorant Garamond Variable", serif;
+  font-weight: 700;
+}
+.sd-node .sd-label {
+  font-size: 22px;
+}
+.sd-node .sd-label.long {
+  font-size: 18px;
+}
+.sd-node .sd-tag {
+  font-size: 15px;
+  font-variant: small-caps;
+  fill: var(--sd-blush);
+}
+.sd-node[data-tone="neighbour"] svg {
+  filter: drop-shadow(0 0 7px rgba(240, 56, 74, 0.55));
+}
+.sd-node[data-tone="neighbour"] :is(.sd-outline, .sd-inner) {
+  stroke: var(--sd-signal);
+}
+.sd-node[data-tone="neighbour"] .sd-outline {
+  fill: #19060b;
+}
+.sd-node[data-tone="neighbour"] .sd-gem {
+  fill: var(--sd-signal);
+}
+.sd-node[data-tone="neighbour"] .sd-label {
+  fill: #fff1ec;
+}
+.sd-node[data-tone="selected"] svg {
+  filter: drop-shadow(0 0 16px rgba(240, 56, 74, 0.9));
+}
+.sd-node[data-tone="selected"] :is(.sd-outline, .sd-inner) {
+  stroke: var(--sd-pale);
+}
+.sd-node[data-tone="selected"] .sd-outline {
+  fill: #7a0b1d;
+}
+.sd-node[data-tone="selected"] .sd-gem {
+  fill: var(--sd-pale);
+}
+.sd-node[data-tone="selected"] :is(.sd-label, .sd-tag) {
+  fill: #fff;
+}
+.sd-node[data-off] {
+  opacity: 0.35;
+}
+.sd-wire .react-flow__edge-path {
+  stroke: #6b343f;
+  stroke-width: 1.5;
+  fill: none;
+}
+.sd-wire .sd-head {
+  fill: #6b343f;
+}
+.sd-wire[data-lit] .react-flow__edge-path {
+  stroke: var(--sd-flare);
+}
+.sd-wire[data-lit] .sd-head {
+  fill: var(--sd-flare);
+}
+.sd-wire .sd-underlay {
+  fill: none;
+  stroke: rgba(240, 56, 74, 0.18);
+  stroke-width: 7;
+}
+.sd-wire[data-dashed] .react-flow__edge-path {
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+.sd-wire[data-off] {
+  opacity: 0.25;
+}
+.sd-edge-label {
+  fill: var(--sd-text);
+  stroke: #0b0306;
+  stroke-width: 6;
+  paint-order: stroke;
+  text-anchor: middle;
+  font-family: "Cormorant Garamond Variable", serif;
+  font-weight: 600;
+  font-size: 17px;
+}
+.sd-overseer {
+  position: absolute;
+  overflow: visible;
+  width: 1px;
+  height: 1px;
+  z-index: -1;
+  pointer-events: none;
+}
+.sd-overseer path,
+.sd-overseer circle,
+.sd-overseer ellipse {
+  vector-effect: none;
+}
+.sd-glow {
+  animation: sd-breathe 7s ease-in-out infinite alternate;
+}
+.sd-frame {
+  fill: none;
+  stroke: var(--sd-frame);
+  stroke-width: 1.5;
+}
+.sd-frame.inner {
+  stroke-width: 1;
+  opacity: 0.5;
+}
+.sd-ornament {
+  fill: var(--sd-signal);
+}
+.sd-tracery,
+.sd-brow {
+  fill: none;
+  stroke: var(--sd-tracery);
+  stroke-width: 1.1;
+}
+.sd-tracery {
+  opacity: 0.8;
+}
+.sd-petals {
+  animation: sd-turn 240s linear infinite;
+}
+.sd-lashes {
+  stroke: var(--sd-signal);
+  stroke-width: 1.2;
+  opacity: 0.75;
+}
+.sd-lid {
+  transition: transform 1.2s cubic-bezier(0.6, 0, 0.2, 1);
+  animation: sd-blink 20s infinite;
+}
+.sd-gaze {
+  transition: transform 0.25s ease-out;
+}
+.sd-slit {
+  transform: scaleX(0.45);
+  transition: transform 0.4s;
+}
+.sd-overseer[data-closed] .sd-lid {
+  animation: none;
+  transform: scaleY(0.07);
+}
+.sd .react-flow__controls {
+  box-shadow: none;
+}
+.sd .react-flow__controls button {
+  background: #0d0508;
+  border-color: #57303a;
+  fill: var(--sd-text);
+  padding: 4px;
+}
+.sd .react-flow__attribution {
+  background: transparent;
+}
+.sd .react-flow__attribution a {
+  color: #b29ea3;
+}
+.sd .node-list button {
+  border-color: #57303a;
+}
+.sd .node-list button[aria-pressed="true"] {
+  background: #7a0b1d;
+  border-color: var(--sd-pale);
+  color: #fff;
+  box-shadow: none;
+}
+.sd .node-info,
+.sd > details {
+  padding: 0.5rem 1.25rem;
+}
+.sd :is(.node-info dt, summary) {
+  color: var(--sd-blush);
+}
+.sd :is(.node-info a, summary) {
+  cursor: pointer;
+}
+.sd .node-info a {
+  color: var(--sd-pale);
+}
+@keyframes sd-breathe {
+  from {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes sd-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes sd-blink {
+  0%,
+  98%,
+  100% {
+    transform: scaleY(1);
+  }
+  99% {
+    transform: scaleY(0.07);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sd *,
+  .sd-overseer * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

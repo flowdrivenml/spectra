@@ -1,0 +1,82 @@
+---
+status: exploratory
+description: Velocity of the center of decayed executed volume through price.
+nav: Activity migration
+kind: feature
+inputs: trades
+operators: time-ewma,differencing
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trade
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: v=\Delta c/\Delta t
+---
+
+# Historical activity migration
+
+## Motivation
+
+Where activity concentrates can move while price oscillates; the drift of that center is a different signal from returns.
+
+## Definition
+
+Center $c_t=\sum_p pV_t(p)/\sum_pV_t(p)$ of the [decayed profile](exponential-volume-profile.mdx), and $v_t=(c_t-c_{t-\Delta})/\Delta$ in ticks per second. Adding quantity $q$ at price $p$ to decayed total $M$ gives exactly
+
+$$
+c^+=c+\frac{q}{M+q}\,(p-c)
+$$
+
+Uniform exponential decay multiplies numerator and denominator alike, so **without trades the center does not move**.
+
+## Required observations
+
+Trades only.
+
+## State
+
+Two decayed sums, $M$ and $\sum pq$, plus the center at $t-\Delta$.
+
+## Temporal availability
+
+At each trade or checkpoint.
+
+## Parameters
+
+Half-life $h$, step $\Delta$. The same idea applies to the point of control, which jumps between modes where the center moves smoothly.
+
+## Complexity
+
+$O(1)$ per trade and $O(1)$ memory.
+
+## Worked example
+
+$h=1$ s, 4 units at 100 and one second later 4 units at 102: the old mass is 2, so $c=(200+408)/6=101.33$ and the step velocity is **1.333** ticks per second.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/activity-migration" />
+
+## Failure modes
+
+- A bimodal profile has a center where nothing traded.
+- With little mass left after a quiet period, one small trade moves the center far.
+- Gaps bias the center towards the newest segment.
+
+## Proposed validation experiment
+
+Test whether $v_t$ adds anything to lagged mid returns and decayed VWAP change, which are close relatives, for the next interval's signed volume or return.
+
+## Origin and literature
+
+A new proposal of this documentation, not part of the original archived research. No novelty is claimed: no systematic literature review has been made. Related: [volume center of mass](volume-center-of-mass.mdx), [liquidity migration](../spatial/liquidity-migration.mdx).
+
+No publication specific to this construction has been identified.
+
+## Implementation status
+
+<Status value="exploratory" />. A proposal with a website demonstration; no Spectra engine implementation and no empirical result.

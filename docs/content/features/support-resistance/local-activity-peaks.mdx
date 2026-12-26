@@ -1,0 +1,59 @@
+---
+status: exploratory
+description: Strict local maxima of the volume profile.
+nav: Activity peaks
+kind: feature
+inputs: trades
+operators: histogram
+depends: support-resistance/historical-volume-profile
+output: field
+incremental: yes
+time: O(P r) per read
+memory: O(P) shared profile
+clock: any sample of the profile
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: V(p)>\max_{0<\lvert r-p\rvert\le\rho}V(r)
+---
+
+# Local trading activity peaks
+
+## Summary
+
+Prices that traded more than every neighbour within a radius.
+
+## Formulation
+
+$p$ is a peak if $V_t(p)\gt V_t(r)$ for every ladder level $r\ne p$ with $\lvert r-p\rvert\le\rho$. Ladder end levels are excluded, since what lies beyond them has no history. Plateaus of equal volume yield no peak under the strict rule; a plateau rule or prominence filter is another definition.
+
+Here $V_t(p)$ is the total traded mass at price $p$ under one of the [cumulative](historical-volume-profile.mdx), [rolling](rolling-volume-profile.mdx) or [exponential](exponential-volume-profile.mdx) profiles, on a declared grid.
+
+## Algorithm, edge cases and cost
+
+$O(\lvert\mathcal L_t\rvert\rho)$ by direct comparison. The demonstration outputs the number of peaks and their prices.
+
+## Worked example
+
+Shared snapshot, total volume $V$ per tick, reference 103:
+
+| Price | 97 | 98 | 99 | 100 | 101 | 102 | 103 | 104 | 105 | 106 | 107 | 108 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| $V$ | 10 | 20 | 16 | 2 | 12 | 0 | 10 | 4 | 0 | 0 | 22 | 10 |
+
+The total is 106 over 12 ladder levels.
+
+With $\rho=1$ the peaks are 98, 101, 103 and 107.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/local-activity-peaks" />
+
+## Limitations
+
+Counts depend strongly on resolution and radius. A later trade can remove a peak; previously published values stand.
+
+## Implementation status
+
+Specification and website demonstration only. Spectra has no engine implementation.

@@ -1,0 +1,68 @@
+---
+status: proposed
+description: The ratio of recent to long-run activity rates at a price, read as emergence, decay or acceleration.
+nav: Short against long
+kind: feature
+inputs: trades
+operators: time-ewma,ratio
+output: scalar
+incremental: yes
+time: O(1) per interval
+memory: O(P)
+clock: fixed intervals
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: C=r_{h_s}/r_{h_l}
+---
+
+# Short against long memory
+
+## Motivation
+
+A level with much long-memory mass and little recent activity is old; one with the reverse is new. The ratio of two warm-up-corrected rates separates them.
+
+## Formulation
+
+With per-interval executed volume $q_k$ at a price (or zone), $\gamma_h=2^{-1/h}$ and $h_s\lt h_l$ in intervals:
+
+$$
+r_h(n)=\frac{\sum_{k\le n}\gamma_h^{\,n-k}q_k}{\sum_{k\le n}\gamma_h^{\,n-k}},\qquad
+C_n=\frac{r_{h_s}(n)}{r_{h_l}(n)}
+$$
+
+Undefined while $r_{h_l}=0$. $C\gt1$ means recent activity above the long-run rate.
+
+| Reading | Definition |
+| --- | --- |
+| Emergence | $C\gt\kappa$ while the long-run share of the price is below a floor |
+| Decay | $C\lt1/\kappa$ at a price that is significant in the long memory |
+| Strength difference | $r_{h_s}-r_{h_l}$, in quantity per interval |
+| Activity acceleration | $C_n-C_{n-1}$, per interval |
+
+$\kappa\gt1$ is a declared parameter. "Acceleration" here is a change of a ratio, not a second derivative of volume.
+
+## Worked example
+
+Eight intervals of volume 4 and then two of 16, with $h_s=2$, $h_l=16$. The extra 12 in the last two intervals gives $r_2\approx 4+12(1+\gamma_2)/3.3075\approx10.19$ and $r_{16}\approx 4+12(1+\gamma_{16})/8.293\approx 6.83$, so $C\approx1.492$.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/horizon-contrast" />
+
+## State, availability and cost
+
+Two masses and two weights per price; $O(1)$ per interval, with lazy decay for idle prices. A value is known at the end of its interval.
+
+## Limitations
+
+With a small long-run rate the ratio is very noisy; report both rates. Intraday seasonality produces contrast with no structural change: compare against a time-of-day baseline. A feed gap depresses the short rate unless gap time is removed from both weights.
+
+## Related
+
+[Multi-scale memory](multi-scale-memory.mdx) · [Time EWMA](../operators/time-ewma.mdx) · [Activity migration](activity-migration.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

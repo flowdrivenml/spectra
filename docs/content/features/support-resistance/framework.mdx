@@ -1,0 +1,71 @@
+---
+status: exploratory
+description: A price-indexed state, a per-price score and a weighted regional reduction, and which of these commute.
+nav: Framework
+kind: method
+inputs: trades
+operators: spatial-projection, sum
+output: field
+incremental: yes
+time: O(levels in region) per read
+memory: O(P d)
+clock: any event; read at a sample
+provenance: new-extension
+review: verified
+fitted: no
+implementation: none
+preview: Z_t(\Omega)=\sum_{p\in\Omega}w_t(p)F_t(p)
+---
+
+# Mathematical framework
+
+## Summary
+
+A support or resistance feature is a composition of a price-indexed state, a score at each price and a reduction over a region. This page fixes the three; the other pages choose them.
+
+## State
+
+The state is the shared [spatial market state](../spatial/spatial-state.mdx) $X_t:\mathcal P\to\mathbb R^d$, with observation time $t$, price coordinate set $\mathcal P$ and $d$ variables per price. A possible vector is
+
+$$
+X_t(p)=\big[B_t,\;S_t,\;V_t,\;\Delta_t,\;D^b_t,\;D^a_t,\;A_t,\;R_t,\;L_t\big]^{\top}(p)
+$$
+
+| Component | Meaning | Kind | Defined on |
+| --- | --- | --- | --- |
+| $B_t$, $S_t$ | Buyer- and seller-initiated mass | decayed flow | [execution memory](execution-memory.mdx) |
+| $V_t=B_t+S_t$ | Classified traded mass | derived | [execution memory](execution-memory.mdx) |
+| $\Delta_t=B_t-S_t$ | Signed delta | derived | [execution memory](execution-memory.mdx) |
+| $D^b_t$, $D^a_t$ | Displayed bid and ask size | stock | [spatial state](../spatial/spatial-state.mdx) |
+| $A_t$ | Absorption mass | heuristic flow | for example [absorbed selling](absorbed-selling-support.mdx) |
+| $R_t$ | Replenishment | inferred flow | [liquidity replenishment](../liquidity/liquidity-replenishment.mdx) |
+| $L_t$ | Liquidity persistence | duration statistic | [liquidity persistence](../spatial/liquidity-persistence.mdx) |
+
+A feature keeps only the components it reads, and the list is open. $V_t$ and $\Delta_t$ need no storage of their own. Each component also carries its **validity**: not observed is different from zero.
+
+## Score and region
+
+$$
+F_t(p)=f\big(X_t(p);\theta\big),\qquad Z_t(\Omega_t)=\sum_{p\in\Omega_t}w_t(p)\,F_t(p)
+$$
+
+$f$ is a per-price score with parameters $\theta$, $\Omega_t$ a price region and $w_t$ a weight. Both may depend on the [reference price](reference-price.mdx) $m_t$, so they must be computed from data available at $t$. $Z_t$ has the units of $w\cdot F$; declare them.
+
+## Different definitions from the same state
+
+| Choice of $f$, $\Omega_t$, $w_t$ | Result |
+| --- | --- |
+| $B$, $p\lt m_t$, distance weight | [buying below](directional-buying-support.mdx) |
+| $S$, $p\gt m_t$, distance weight | [selling above](directional-selling-resistance.mdx) |
+| $B$ above and $S$ below, unit weight over $k$ levels | [original footprint masses](original-footprint-masses.mdx) |
+| $V$, all prices, weight $p/\sum V$ | [volume center of mass](volume-center-of-mass.mdx) |
+
+A regional sum with fixed $\Omega$ and $w$ is linear in $F$. It is linear in the state, and so shareable across queries and horizons, only if $f$ is linear: $\sum_p\min(B,S)$ is not $\min(\sum_pB,\sum_pS)$, and the imbalance of sums is not the mean of per-price imbalances. Reductions such as a maximum, a quantile or a peak set are not sums at all; they are further operators on the same field.
+
+## Worked example
+
+With $X(99)=(B,S)=(2,6)$ and $X(101)=(4.5,1.5)$, $m=100$, $F=S$ and unit weight below the reference, $Z=6$. Changing only $F$ to $V$ gives $8$; changing only the region to above the reference gives $1.5$.
+
+## Related
+
+[Extensibility](extensibility.mdx) · [Spatial projection](../operators/spatial-projection.mdx) · [Feature composition](../foundations/composition.mdx)

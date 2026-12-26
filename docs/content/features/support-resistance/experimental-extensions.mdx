@@ -1,0 +1,52 @@
+---
+status: exploratory
+description: Proposed measurements of historical market memory, each with a definition, an example, failure modes and a validation experiment.
+nav: Experimental extensions
+kind: method
+inputs: features
+output: vector
+incremental: delayed
+time: see each page
+memory: see each page
+clock: see each page
+provenance: new-extension
+review: verified
+fitted: no
+implementation: none
+---
+
+# Experimental extensions
+
+## Summary
+
+These are research proposals. None has an empirical result, and none is claimed to be novel: a systematic literature review has not been made. Each page states what is measured, what it needs, when it is known, how it fails and how it could be refuted.
+
+| Proposal | Question |
+| --- | --- |
+| [Defense efficiency](defense-efficiency.mdx) | How much aggressive volume per tick of adverse movement? |
+| [Replenishment response](replenishment-elasticity.mdx) | How much is added back after consumption? |
+| [Level fatigue](level-fatigue.mdx) | Does a zone give way more easily on later tests? |
+| [Activity migration](activity-migration.mdx) | How fast does the center of activity move? |
+| [Liquidity vacuum](liquidity-vacuum.mdx) | How empty is the path to the next active price? |
+| [Multi-scale agreement](horizon-agreement.mdx) | Do memory horizons mark the same prices? |
+| [Support asymmetry](support-asymmetry.mdx) | Which side carries more structure? |
+| [Memory and book divergence](memory-book-divergence.mdx) | How unlike its history is the book? |
+| [Structural compression](structural-compression.mdx) | Are zones closing in? |
+| [Defense to withdrawal](defense-withdrawal.mdx) | Has replenishment turned into cancellation? |
+| [Segmentation consensus](segmentation-consensus.mdx) | Does a zone survive other settings? |
+| [Unrevisited activity](unrevisited-activity.mdx) | How much volume has not been traded at again? |
+
+The first ten follow directions set for this research; the last two were added here.
+
+## A common validation discipline
+
+- Compare every proposal with the simplest competitor: volume at the price, distance, past return, current depth, volatility.
+- Compare zones with placebo price bands drawn from the same sessions.
+- Fix parameters on one period and evaluate on later ones; count every variant tried.
+- Keep outcome labels, which look forward, inside the research environment.
+
+A result that disappears against these is evidence against the proposal.
+
+## Related
+
+[Research protocols](research-protocols.mdx) · [Composite representations](composite.mdx)

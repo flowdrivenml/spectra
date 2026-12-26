@@ -1,0 +1,53 @@
+---
+status: exploratory
+description: Mid, last trade, size-weighted mid, close and VWAP as the boundary between below and above.
+nav: Reference price
+kind: method
+inputs: trades, l2
+operators: difference
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: any event; read at a sample
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+---
+
+# Reference price selection
+
+## Summary
+
+"Below" and "above" are relative to a reference $m_t$. Changing the reference changes which history counts without changing the history.
+
+## Choices
+
+| Reference | Definition | Undefined when | Note |
+| --- | --- | --- | --- |
+| [Mid](../structural/mid-price.mdx) | half the sum of best bid and ask | a side is missing or the book is crossed | may be a half tick |
+| Last trade | price of the latest execution | no trade yet or after a reset | moves between bid and ask with trade direction |
+| [Size-weighted mid](../structural/micro-price.mdx) | $(aQ_b+bQ_a)/(Q_a+Q_b)$ | as for the mid | depends on top-of-book size |
+| Bar close | last trade of the last completed bar | first bar not complete | stale inside the next bar |
+| Interval VWAP | notional over volume | zero volume | lags price |
+
+Here $b$, $a$ are the best prices and $Q_b$, $Q_a$ their sizes.
+
+## Rules
+
+- Regions are strict: $p\lt m_t$ and $p\gt m_t$. A cell exactly at the reference is in neither; if a bucket contains the reference, state where it goes.
+- An undefined or non-finite reference makes the output undefined. Do not reuse an old mid silently.
+- The reference must be available at the read, under the same [processing order](observability-and-causality.mdx) as the trades.
+
+## Worked example
+
+Book 3 at 99 bid and 9 at 101 ask: mid 100, size-weighted mid 99.5. After a buy at 101 the last-trade reference is 101, so mass recorded at 100 is below the reference under last trade and neither below nor above under the mid. If the ask side then empties, the mid is undefined.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/reference-price" />
+
+## Implementation status
+
+Specification and website demonstration only. Spectra has no engine implementation.

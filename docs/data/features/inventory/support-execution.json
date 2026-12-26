@@ -1,0 +1,122 @@
+[
+  {
+    "id": "sr-resist-mass",
+    "name": "Resistance mass as a support/resistance reading",
+    "family": "support-resistance",
+    "source": "features/footprints.md",
+    "heading": "EWMA Ask Volume Above Close (Resistance Mass)",
+    "original": "\\sum_{\\mathcal I_k^+}\\tilde v_i^{ask}",
+    "canonical": "\\sum_{p>m}B(p)",
+    "disposition": "alias",
+    "route": "features/support-resistance/original-footprint-masses",
+    "note": "Side verified: ask volume is executed against resting asks, so buyer-initiated. Canonical page is the footprint feature."
+  },
+  {
+    "id": "sr-support-mass",
+    "name": "Support mass as a support/resistance reading",
+    "family": "support-resistance",
+    "source": "features/footprints.md",
+    "heading": "EWMA Bid Volume Below Close (Support Mass)",
+    "original": "\\sum_{\\mathcal I_k^-}\\tilde v_i^{bid}",
+    "canonical": "\\sum_{p<m}S(p)",
+    "disposition": "alias",
+    "route": "features/support-resistance/original-footprint-masses",
+    "note": "Bid volume is seller-initiated. The draft wording switches between resting and initiating side; formulas are consistent."
+  },
+  {
+    "id": "sr-rs-ratio",
+    "name": "Resistance to support ratio reading",
+    "family": "support-resistance",
+    "source": "features/footprints.md",
+    "heading": "Resistance / Support Mass Ratio",
+    "original": "R/(S+\\varepsilon)",
+    "canonical": "R/S",
+    "disposition": "alias",
+    "route": "features/support-resistance/original-footprint-masses",
+    "note": "Compared with the returning-interest and unsigned readings."
+  },
+  {
+    "id": "sr-rs-diff",
+    "name": "Resistance minus support reading",
+    "family": "support-resistance",
+    "source": "features/footprints.md",
+    "heading": "Resistance Minus Support Mass (Signed)",
+    "original": "R-S",
+    "canonical": "R-S",
+    "disposition": "alias",
+    "route": "features/support-resistance/original-footprint-masses",
+    "note": "Defined in the footprint family."
+  },
+  {
+    "id": "sr-vol-above-below",
+    "name": "Unsigned volume above and below",
+    "family": "support-resistance",
+    "source": "features/footprints.md",
+    "heading": "Volume Above vs Below Close",
+    "original": "\\sum_{i>i_c}v_i,\\ \\sum_{i<i_c}v_i",
+    "canonical": "\\sum_{p>m}V,\\ \\sum_{p<m}V",
+    "disposition": "variant",
+    "route": "features/support-resistance/directional-interpretation",
+    "note": "Unsigned reading in the comparison; bar-level feature in the footprint family."
+  },
+  {
+    "id": "sr-decayed-side-mass",
+    "name": "Decayed aggressive buy and sell mass by price",
+    "family": "support-resistance",
+    "source": "features/lB_spacial_grid_footprints.md",
+    "heading": "1.3 Signed Volume Aggregation",
+    "original": "V[b]=\\sum_{p_k\\in b}s_kq_k",
+    "canonical": "B_t(p),S_t(p)",
+    "disposition": "variant",
+    "route": "features/support-resistance/execution-memory",
+    "note": "The draft accumulates net volume per bar; sides are kept separately here and decay is a proposed extension."
+  },
+  {
+    "id": "sr-absorbed-sell",
+    "name": "Response-gated selling below the mid",
+    "family": "support-resistance",
+    "source": "features/footprints.md",
+    "heading": "Absorption Below Close",
+    "original": "",
+    "canonical": "\\sum_{p<m}A^S(p)",
+    "disposition": "experimental",
+    "route": "features/support-resistance/absorbed-selling-support",
+    "note": "The draft proxy min(bid,ask) measures two-sided trade; this gate uses the later mid response."
+  },
+  {
+    "id": "sr-absorbed-buy",
+    "name": "Response-gated buying above the mid",
+    "family": "support-resistance",
+    "source": "features/footprints.md",
+    "heading": "Absorption Above Close",
+    "original": "",
+    "canonical": "\\sum_{p>m}A^B(p)",
+    "disposition": "experimental",
+    "route": "features/support-resistance/absorbed-buying-resistance",
+    "note": "Available only after the response book."
+  },
+  {
+    "id": "sr-wall-strength",
+    "name": "Volume node as wall strength",
+    "family": "support-resistance",
+    "source": "features/footprints.md",
+    "heading": "Liquidity Wall Level",
+    "original": "\\arg\\max_i v_i",
+    "canonical": "\\arg\\max_pV_t(p)",
+    "disposition": "variant",
+    "route": "features/support-resistance/point-of-control",
+    "note": "Executed volume, not resting liquidity; historical-profile form."
+  },
+  {
+    "id": "sr-thin-air",
+    "name": "Quiet regions of the historical profile",
+    "family": "support-resistance",
+    "source": "features/footprints.md",
+    "heading": "Largest Gap (Consecutive Low-Volume Levels)",
+    "original": "",
+    "canonical": "\\max run\\{V\\le\\theta\\}",
+    "disposition": "variant",
+    "route": "features/support-resistance/activity-gaps",
+    "note": "Historical-profile form with interior runs only."
+  }
+]

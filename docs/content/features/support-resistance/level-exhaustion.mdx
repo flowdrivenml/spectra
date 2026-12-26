@@ -1,0 +1,55 @@
+---
+status: exploratory
+description: Consumed and not replaced share of a level starting size across interactions.
+nav: Exhaustion
+kind: feature
+inputs: trades,l2
+operators: cumulative-sum,ratio,clipping
+depends: support-resistance/level-interactions
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: interaction
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \min(1,(1-\rho)\sum c/M_0)
+---
+
+# Level exhaustion
+
+## Summary
+
+Share of a level's starting size that executions have consumed and that was not replaced. A bookkeeping quantity; whether an exhausted level breaks more easily is untested.
+
+## Formulation
+
+With starting strength $M_0>0$, executed quantity $c_j$ against the level in interaction $j$ and replaced share $\rho\in[0,1]$:
+
+$$
+X_n=\min\Big(1,\;\frac{(1-\rho)\sum_{j\le n}c_j}{M_0}\Big),\qquad X_n\in[0,1]
+$$
+
+$\rho$ is measured when book data exist ([replenishment](../liquidity/liquidity-replenishment.mdx), computed causally up to the same interaction) and is otherwise an assumed parameter, which the output must say.
+
+## Related meanings of "exhaustion"
+
+[Absorption exhaustion](../liquidity/absorption-exhaustion.mdx) is the fall of an absorption state from its peak. A change in price response across repeated tests is a different hypothesis about fatigue.
+
+## Worked example
+
+$M_0=30$, consumption 12, 8, 10, $\rho=0.5$: $X=15/30=0.5$.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/level-exhaustion" />
+
+## Limitations
+
+Ignores size added without prior consumption and cancellation without execution; both are visible only through displayed size. For a traded-volume level there is no resting size to consume and $X$ has no meaning.
+
+## Implementation status
+
+<Status value="exploratory" />. Website demonstration code only; no Spectra engine implementation.

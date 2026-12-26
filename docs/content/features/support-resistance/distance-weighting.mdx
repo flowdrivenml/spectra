@@ -1,0 +1,54 @@
+---
+status: proposed
+description: Exponential, Gaussian, inverse-distance and window weights applied to one historical distribution.
+nav: Distance weighting
+kind: method
+inputs: features
+operators: weighted-accumulator,convolution
+output: scalar
+incremental: yes
+time: O(n) per evaluation
+memory: O(n)
+clock: book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: exponential distance weighting; Gaussian weighting; inverse distance weighting; finite local window
+preview: Z=\sum_p w(\lvert p-r\rvert)x(p)
+---
+
+# Distance weighting functions
+
+## Formulation
+
+A regional score is $Z=\sum_{p\in\Omega}w(\lvert p-r\rvert)\,x(p)$ with one of:
+
+| Weight | Formula | Parameter unit | Behaviour |
+| --- | --- | --- | --- |
+| Exponential | $e^{-\lambda\lvert d\rvert}$ | $\lambda$: per distance unit | Constant ratio per step; half weight at $\ln2/\lambda$; factorizes, so it can be maintained incrementally |
+| Gaussian | $e^{-d^2/(2\sigma^2)}$ | $\sigma$: distance | Flat near 0, very fast tail; half weight at $1.1774\,\sigma$ |
+| Inverse distance | $(\lvert d\rvert+\varepsilon)^{-\alpha}$ | $\varepsilon$: distance | Heavy tail; units of distance to the power $-\alpha$; peak $\varepsilon^{-\alpha}$ |
+| Finite window | $\mathbf 1[\lvert d\rvert\le K]$ | $K$: distance | Discontinuous: a price crossing the edge moves all its mass at once |
+
+## Units and comparability
+
+The first, second and fourth are dimensionless and equal 1 at distance 0. The inverse weight is neither, so changing tick units rescales it unless $\varepsilon$ scales too. To compare kernels of different total mass use the weighted mean $\sum wx/\sum w$, summing $w$ over all covered ticks including empty ones.
+
+## Numerical limits
+
+The inverse weight with small $\varepsilon$ is dominated by the nearest price. With $\alpha\le1$ the sum of weights over distance does not converge, so the result depends on the price range kept. Exponential and Gaussian tails underflow to 0 far away, which is harmless in a sum but not as a divisor.
+
+## Worked example
+
+Below 100 the field is 2, 6, 30, 8 at distances 1 to 4. Exponential with $\lambda=0.5$: 11.20. Gaussian with $\sigma=2$: 16.23. Inverse with $\alpha=1,\varepsilon=1$: 12.10. Window $K=2$: 8. The large level at distance 3 counts very differently.
+
+## Demonstration
+
+The same distribution under all four weights; the substitution panel shows the four totals.
+
+<FeatureDemo id="support-resistance/distance-weighting" />
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

@@ -1,0 +1,86 @@
+---
+status: exploratory
+description: Slope of the net displayed additions after consumption on the quantity consumed.
+nav: Replenishment response
+kind: feature
+inputs: trades,l2
+operators: weighted-accumulator,regression
+output: scalar
+incremental: delayed
+time: O(1) per closed window
+memory: O(P + W)
+clock: window end
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \beta=\sum EN/\sum E^2
+---
+
+# Replenishment response
+
+## Motivation
+
+A level that refills in proportion to what is taken behaves differently from one that is simply large.
+
+## Definition
+
+For consumption event $k$ at price $p$: depth $D_k^-$ before, executed $E_k$ within the following window $\tau$, depth $D_k^+$ at its end. The net addition is $N_k=D_k^+-D_k^-+E_k=A_k-C_k$. The response coefficient is the through-origin slope
+
+$$
+\beta(p)=\frac{\sum_k E_kN_k}{\sum_k E_k^2}
+$$
+
+$\beta=1$ means the level was restored on average, $0$ no net addition, negative values net cancellation beyond what was executed. It is called elasticity in the research question, but it is a ratio of quantities, not a percentage elasticity.
+
+## Required observations
+
+Trades and book states covering the price before and after each window.
+
+## State
+
+Two sums per price or zone, plus open windows.
+
+## Temporal availability
+
+Event $k$ is available only when its window has ended, $t_k+\tau$. Overlapping windows are merged into one event.
+
+## Parameters
+
+$\tau$ (seconds or book updates); minimum event size; minimum number of events.
+
+## Complexity
+
+$O(1)$ per closed window; memory $O(P+W)$ for $W$ open windows.
+
+## Worked example
+
+$(D^-,E,D^+)=(10,4,9),(10,8,6),(12,2,12)$ give $N=3,4,2$ and $\beta=(12+32+4)/84=$ **0.571**.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/replenishment-elasticity" />
+
+## Failure modes
+
+- $N$ is net: simultaneous adds and cancels cancel out, so this is a lower bound of gross additions when positive.
+- Regression through the origin hides refilling that happens regardless of consumption.
+- A level leaving coverage gives no $D^+$; dropping those events selects calm cases.
+- One large event dominates.
+
+## Proposed validation experiment
+
+Compare against the same statistic at matched non-zone prices; then test whether $\beta$ measured up to a first touch improves prediction of penetration depth.
+
+## Origin and literature
+
+A new proposal of this documentation, not part of the original archived research. No novelty is claimed: no systematic literature review has been made. Related: [liquidity replenishment](../liquidity/liquidity-replenishment.mdx).
+
+- J. Large, "Measuring the resiliency of an electronic limit order book", *Journal of Financial Markets* 10(1), 2007, 1–25. [doi:10.1016/j.finmar.2006.09.001](https://doi.org/10.1016/j.finmar.2006.09.001)
+- H. Degryse, F. de Jong, M. van Ravenswaaij and G. Wuyts, "Aggressive Orders and the Resiliency of a Limit Order Market", *Review of Finance* 9(2), 2005, 201–242. [doi:10.1007/s10679-005-7590-6](https://doi.org/10.1007/s10679-005-7590-6)
+
+Both study how books recover after aggressive orders, with other estimators.
+
+## Implementation status
+
+<Status value="exploratory" />. A proposal with a website demonstration; no Spectra engine implementation and no empirical result.

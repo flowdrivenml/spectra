@@ -1,0 +1,59 @@
+---
+status: proposed
+description: Longest run of consecutive ticks with negligible historical mass around the reference.
+nav: Gap near reference
+kind: feature
+inputs: features
+output: scalar
+incremental: yes
+time: O(W) per evaluation
+memory: O(W)
+clock: book update
+provenance: new-extension
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: largest low-activity gap
+preview: \max\ \text{run of}\ x(p)\le\varepsilon
+---
+
+# Largest low-activity gap near the reference
+
+## Formulation
+
+In the window $[r-K,r+K]$ on the integer tick grid:
+
+$$
+G=\max\lbrace n:\ \exists a,\ x(p)\le\varepsilon\ \text{for }p=a,\dots,a+n-1\rbrace
+$$
+
+and 0 if no tick is that low. Every tick must be present; a sparse map must treat unrecorded ticks as zeros inside coverage and as unknown outside it.
+
+## Related gaps
+
+This page and [historical activity gaps](activity-gaps.mdx) are different measurements:
+
+| | This page | [Historical activity gaps](activity-gaps.mdx) |
+| --- | --- | --- |
+| Domain | $2K+1$ ticks around the reference $r$ | the whole profile ladder |
+| Run touching the edge | counts | ignored: activity is required on both sides |
+| No activity at all | $2K+1$ | undefined |
+| Moves with the reference | yes | no |
+
+[Local largest gap](../footprint/local-largest-gap.mdx) is the footprint-bar form of the original draft. [Liquidity gaps](../spatial/liquidity-gaps.mdx) concern empty ticks of the current book.
+
+## Worked example
+
+Ticks 95 to 105 with mass at 96 to 99, 102, 103, 105: the runs of empty ticks are 95, then 100 to 101, then 104. $G=2$.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/activity-gap" />
+
+## Sensitivity
+
+The result depends on tick size, decay and $\varepsilon$; decayed fields are rarely exactly 0.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

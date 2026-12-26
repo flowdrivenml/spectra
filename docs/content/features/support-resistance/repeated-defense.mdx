@@ -1,0 +1,54 @@
+---
+status: proposed
+description: Run length of consecutive completed tests that penetrated no more than a tolerance.
+nav: Repeated defense
+kind: feature
+inputs: features
+depends: support-resistance/penetration-depth
+output: scalar
+incremental: delayed
+time: O(1) per event
+memory: O(1)
+clock: episode end
+provenance: new-extension
+review: corrected
+fitted: no
+implementation: demonstration
+preview: R_j=(R_{j-1}+1)\,\mathbf 1[d_j\le\delta]
+---
+
+# Repeated defense of a region
+
+## Summary
+
+How many consecutive tests of a region ended without price going more than a tolerance into it. "Defense" is a label for that outcome, not evidence of intent.
+
+## Formulation
+
+Let $d_j\ge0$ be the deepest penetration of the $j$-th **completed** interaction episode ([penetration depth](penetration-depth.mdx)) and $\delta$ a tolerance in ticks.
+
+$$
+R_j=\begin{cases}R_{j-1}+1 & d_j\le\delta\\ 0 & d_j>\delta\end{cases},\qquad R_0=0
+$$
+
+The share $\#\lbrace d_j\le\delta\rbrace/J$ is a second output.
+
+## Availability
+
+$R$ changes only when an episode has ended. A test in progress has no outcome.
+
+## Worked example
+
+Depths 0, 1, 0, 4, 1, 0 with $\delta=1$: the run is 1, 2, 3, 0, 1, 2. Five of the six tests stayed within tolerance (share 0.833).
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/repeated-defense" />
+
+## Limitations
+
+Few tests make both outputs unstable; report the count. Tests close together in time are not independent. To require that volume was absorbed during the test, filter episodes by [absorbed volume](absorbed-volume.mdx).
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

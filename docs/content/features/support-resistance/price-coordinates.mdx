@@ -1,0 +1,54 @@
+---
+status: exploratory
+description: Which price coordinate keys the memory, which ones only shape queries, and how tick changes are handled.
+nav: Price coordinates
+kind: method
+inputs: trades
+operators: spatial-projection
+output: field
+incremental: yes
+time: O(1) per price
+memory: O(1)
+clock: any event; read at a sample
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+---
+
+# Price coordinate systems
+
+## Summary
+
+This family stores in exact ticks and projects to other coordinates at read time. The grids themselves are defined once on [price grids](../spatial/price-grids.mdx).
+
+## Coordinates for storage and for queries
+
+| Coordinate | Store in it? | Use |
+| --- | --- | --- |
+| [Absolute ticks](../spatial/tick-grid.mdx) | Yes | canonical key |
+| [Absolute buckets](../spatial/absolute-price-grid.mdx) | Yes, if buckets never need splitting | coarser, cheaper key |
+| [Offset from reference, ticks](../spatial/relative-price-grid.mdx) | No | region and weight of a query |
+| [Basis points from mid](../spatial/mid-relative-bps-grid.mdx) | No | comparison across price levels |
+| [Adaptive bands](../spatial/adaptive-grid.mdx) | No | projection with past-only widths |
+| [Depth rank](../spatial/rank-based-depth.mdx) | No | book shape; a rank is not a price and has no history |
+
+## Distance units
+
+$$
+d_{ticks}=p-m,\qquad d_{price}=\tau(p-m),\qquad d_{bps}=10^4\,\frac{p-m}{m},\qquad d_\sigma=\frac{p-m}{\hat\sigma_t}
+$$
+
+with $p$ and $m$ in ticks and $\tau$ the tick size. $\hat\sigma_t$ is a volatility in ticks for a stated horizon, estimated from data available at $t$. A spread-normalized distance divides by the current spread and is undefined when the book is one-sided or crossed.
+
+## Tick size changes
+
+When a venue changes the tick, store prices in a unit that divides every tick in force (for example the smallest increment ever used) and project to the current grid. Coarse data can be re-bucketed only into buckets that contain its cells whole; it can never be split back into finer prices.
+
+## Worked example
+
+Prices are held in units of 0.01. A cell at 500 and one at 505 were recorded when the tick was 0.05, one at 503 after it became 0.01. Projected with bucket width 5 from origin 0, buckets 100 and 101 hold the mass of 500 and 503 together, and of 505.
+
+## Boundary rule
+
+Buckets are left closed and the index is a floor, so with origin 0 and width 5 the price $-1$ is in bucket $-1$ and price 5 is in bucket 1.

@@ -1,0 +1,47 @@
+---
+status: proposed
+description: Furthest distance price went past the near boundary during one interaction.
+nav: Penetration
+kind: feature
+inputs: trades,features
+depends: support-resistance/level-interactions
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: price update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: historical penetration depth
+preview: \max(0,w-a\,d)
+---
+
+# Penetration depth
+
+## Formulation
+
+In an episode with approach side $a$, the near boundary of the zone is at $d=a\,w$. Depth is how far price went past it:
+
+$$
+\pi_t=\max_{u\in[\text{entry},t]}\max\big(0,\;w-a\,d_u\big)
+$$
+
+in ticks. $\pi>2w$ means the whole zone was crossed. While the episode is open $\pi$ is a running maximum, a lower bound on the final depth. Penetration relative to width, $\pi/(2w)$, needs $w>0$.
+
+## Worked example
+
+With $w=1$, approaching from above down to $d=-4$: $\pi=1-(-4)=5$. The earlier rejected episode reached $d=0$: depth 1.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/penetration-depth" />
+
+## Limitations
+
+Depth on mids, trades and bar extremes differs; declare the series. Moves between observations are missed. A pass-through episode is truncated at the confirmation distance, so its depth is not how far the move eventually went.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

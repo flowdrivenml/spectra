@@ -1,0 +1,66 @@
+---
+status: exploratory
+description: Contiguous range around the point of control holding a declared volume share.
+nav: Value area
+kind: feature
+inputs: trades
+operators: histogram, quantile
+depends: support-resistance/historical-volume-profile
+output: vector
+incremental: yes
+time: O(P) per read
+memory: O(P) shared profile
+clock: any sample of the profile
+provenance: established-indicator
+review: verified
+fitted: no
+implementation: demonstration
+aliases: value area high; value area low; VAH; VAL
+preview: \sum_{[VAL,VAH]}V\ge\varphi\sum V
+---
+
+# Value area and its boundaries
+
+## Summary
+
+A contiguous price range around the point of control holding at least a chosen share of profile volume. Its ends are the value area low and high.
+
+## Formulation
+
+Start with $[\mathrm{POC},\mathrm{POC}]$. While the volume inside is below $\varphi\sum_pV(p)$, add the adjacent level above or below with the larger volume (the upper one on a tie; at a ladder end, the only one). Output $\mathrm{VAL}$, $\mathrm{VAH}$ and the width $\mathrm{VAH}-\mathrm{VAL}$, with $\varphi\in(0,1]$.
+
+The convention of about 70% comes from Market Profile practice; it is a convention, not a statistical result. Platforms differ in the expansion step (one level or two) and in ties, so record the rule. A **variant** takes the highest-volume prices in any position until the share is reached; it can be non-contiguous.
+
+Here $V_t(p)$ is the total traded mass at price $p$ under one of the [cumulative](historical-volume-profile.mdx), [rolling](rolling-volume-profile.mdx) or [exponential](exponential-volume-profile.mdx) profiles, on a declared grid.
+
+## Algorithm, edge cases and cost
+
+$O(P)$ per read after building the dense ladder of $P$ ticks between extremes. Undefined for an empty profile. The inside volume can overshoot the target by up to one level.
+
+## Worked example
+
+Shared snapshot, total volume $V$ per tick, reference 103:
+
+| Price | 97 | 98 | 99 | 100 | 101 | 102 | 103 | 104 | 105 | 106 | 107 | 108 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| $V$ | 10 | 20 | 16 | 2 | 12 | 0 | 10 | 4 | 0 | 0 | 22 | 10 |
+
+The total is 106 over 12 ladder levels.
+
+$\varphi=0.7$ needs 74.2. Expansion from 107 gives $[99,108]$ holding 76, width 9. It had to cross the empty levels 105 and 106: the profile has two separate masses, and one contiguous area hides it.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/value-area" />
+
+## Limitations
+
+Assumes a single dominant region. On multimodal profiles use [clusters](volume-clusters.mdx) instead.
+
+## References
+
+- J. Peter Steidlmayer and Steven B. Hawkins. *Steidlmayer on Markets: Trading with Market Profile*, 2nd edition. Wiley. ISBN 978-0-471-21556-1. Practitioner source for Market Profile; not evidence of predictive value.
+
+## Implementation status
+
+Specification and website demonstration only. Spectra has no engine implementation.

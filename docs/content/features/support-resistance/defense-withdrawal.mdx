@@ -1,0 +1,82 @@
+---
+status: exploratory
+description: Recent increase in the share of net withdrawals among net depth changes at a zone.
+nav: Defense to withdrawal
+kind: feature
+inputs: trades,l2
+operators: rolling-sum,ratio
+output: scalar
+incremental: yes
+time: O(1) per interval
+memory: O(k Z)
+clock: book interval
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \omega_{recent}-\omega_{all}
+---
+
+# Defense-to-withdrawal transition
+
+## Motivation
+
+A level that used to be replenished and is now being pulled is changing character before price reaches it.
+
+## Definition
+
+With net additions $N_k=\Delta D_k+E_k$ at the zone in interval $k$, let the withdrawal share of a set $I$ of intervals be $\omega(I)=\sum_I\max(-N_k,0)/\sum_I\lvert N_k\rvert$. Then
+
+$$
+\Delta\omega_t=\omega(\text{last }k)-\omega(\text{all observed})\in[-1,1]
+$$
+
+Positive means more withdrawal recently. Undefined while a denominator is zero. Two exponential memories are an alternative to the two sets.
+
+## Required observations
+
+Books and trades at the zone, fully covered.
+
+## State
+
+Two sums over all intervals and a ring of the last $k$ values.
+
+## Temporal availability
+
+Each $N_k$ is known at the closing book of its interval.
+
+## Parameters
+
+$k$; zone; whether intervals are book updates or time buckets (netting within a bucket differs).
+
+## Complexity
+
+$O(1)$ per interval, $O(k)$ memory per zone.
+
+## Worked example
+
+$N=(5,5,5,-5,-5)$, $k=2$: the recent share is 1 and the full share $10/25=0.4$, so $\Delta\omega=$ **0.6**.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/defense-withdrawal" />
+
+## Failure modes
+
+- $N_k$ nets additions against cancellations, so withdrawal is a lower bound.
+- A price moving away, or a level leaving coverage, is not withdrawal.
+- Feed batching changes the shares.
+
+## Proposed validation experiment
+
+Among zones with a high earlier [replenishment response](replenishment-elasticity.mdx), test whether $\Delta\omega$ before a touch raises breakout frequency.
+
+## Origin and literature
+
+A new proposal of this documentation, not part of the original archived research. No novelty is claimed: no systematic literature review has been made. Related: [provision and withdrawal](../liquidity/liquidity-provision-withdrawal.mdx).
+
+- R. Cont, A. Kukanov and S. Stoikov, "The Price Impact of Order Book Events", *Journal of Financial Econometrics* 12(1), 2014, 47–88. [doi:10.1093/jjfinec/nbt003](https://doi.org/10.1093/jjfinec/nbt003). Treats additions and cancellations at the best quotes as price-relevant flow.
+
+## Implementation status
+
+<Status value="exploratory" />. A proposal with a website demonstration; no Spectra engine implementation and no empirical result.

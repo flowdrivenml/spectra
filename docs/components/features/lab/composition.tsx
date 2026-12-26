@@ -1,5 +1,5 @@
 "use client";
-import { useId, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { scenarios, stream, type ScenarioId } from "@/data/market";
 import {
   allowedNormalizations,
@@ -17,6 +17,10 @@ import {
 } from "@/lib/features/lab";
 import type { MarketEvent } from "@/lib/sampling/types";
 import { Choice, Lines, Slider, format } from "./shared";
+import {
+  SpectraDiagram,
+  type DiagramEdge,
+} from "@/components/diagrams/spectra";
 
 const initial: Config = {
   a: {
@@ -117,85 +121,24 @@ function GraphView({
   changed: Set<string>;
   active: Set<string>;
 }) {
-  const arrow = useId();
-  const depth = new Map<string, number>();
-  const rows: number[] = [];
-  const place = new Map<string, [number, number]>();
-  for (const node of graph.nodes) {
-    const d = node.inputs.length
-      ? 1 + Math.max(...node.inputs.map((i) => depth.get(i)!))
-      : 0;
-    depth.set(node.key, d);
-    const row = rows[d] ?? 0;
-    rows[d] = row + 1;
-    place.set(node.key, [d * 165 + 4, row * 54 + 4]);
-  }
-  const width = rows.length * 165;
-  const height = Math.max(...rows) * 54;
-  const name = (key: string) => graph.nodes.findIndex((n) => n.key === key) + 1;
+  const nodes = Object.fromEntries(
+    graph.nodes.map((node, i) => {
+      const use = graph.usedBy[node.key];
+      const tag = [
+        use === "shared" ? "shared" : "branch " + use,
+        changed.has(node.key) && "rebuilt",
+        active.has(node.key) && "updated",
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      return [node.key, { label: `${i + 1}. ${node.label}`, tag }];
+    }),
+  );
+  const edges = graph.nodes.flatMap((node) =>
+    node.inputs.map((input): DiagramEdge => [input, node.key]),
+  );
   return (
-    <div className="flab-scroll" tabIndex={0}>
-      <svg
-        className="flab-graph"
-        viewBox={`0 0 ${width} ${height}`}
-        style={{ width, minWidth: width }}
-        role="img"
-        aria-label="Computational graph; the node table below lists the same nodes and inputs"
-      >
-        <defs>
-          <marker
-            id={arrow}
-            viewBox="0 0 8 8"
-            refX="8"
-            refY="4"
-            markerWidth="6"
-            markerHeight="6"
-            orient="auto"
-          >
-            <path d="M0 0L8 4L0 8z" />
-          </marker>
-        </defs>
-        {graph.nodes.flatMap((node) =>
-          node.inputs.map((input) => {
-            const [x1, y1] = place.get(input)!;
-            const [x2, y2] = place.get(node.key)!;
-            return (
-              <line
-                key={input + node.key}
-                className="edge"
-                x1={x1 + 150}
-                y1={y1 + 21}
-                x2={x2}
-                y2={y2 + 21}
-                markerEnd={`url(#${arrow})`}
-              />
-            );
-          }),
-        )}
-        {graph.nodes.map((node) => {
-          const [x, y] = place.get(node.key)!;
-          return (
-            <g
-              key={node.key}
-              data-use={graph.usedBy[node.key]}
-              data-changed={changed.has(node.key) || undefined}
-              data-active={active.has(node.key) || undefined}
-            >
-              <rect x={x} y={y} width={150} height={42} rx={4} />
-              <text x={x + 6} y={y + 17}>
-                {name(node.key)}. {node.label.slice(0, 21)}
-              </text>
-              <text x={x + 6} y={y + 33}>
-                {graph.usedBy[node.key] === "shared"
-                  ? "shared"
-                  : "branch " + graph.usedBy[node.key]}
-                {changed.has(node.key) ? " · rebuilt" : ""}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-    </div>
+    <SpectraDiagram title="Computational graph" nodes={nodes} edges={edges} />
   );
 }
 

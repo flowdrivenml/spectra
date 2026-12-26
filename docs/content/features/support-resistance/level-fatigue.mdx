@@ -1,0 +1,86 @@
+---
+status: exploratory
+description: Whether penetration per unit of aggressive volume rises across successive tests of a zone.
+nav: Level fatigue
+kind: feature
+inputs: trades,quotes,features
+operators: regression
+output: scalar
+incremental: delayed
+time: O(1) per completed test
+memory: O(Z)
+clock: test end
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \varphi=\mathrm{slope}_k(d_k/E_k)
+---
+
+# Structural level fatigue
+
+## Motivation
+
+Practitioner lore says levels weaken with repeated tests; other accounts say a level with more bounces is more reliable. The measurement lets the question be asked.
+
+## Definition
+
+For completed tests $k=1\ldots K$ of one zone identity, with aggressive volume $E_k\gt0$ and maximum penetration $d_k$ (ticks), set $\psi_k=d_k/E_k$ and take the least-squares slope on the test number:
+
+$$
+\varphi=\frac{\sum_k (k-\bar k)(\psi_k-\bar\psi)}{\sum_k(k-\bar k)^2},\qquad K\ge3
+$$
+
+$\varphi\gt0$ means each test moved further per unit of volume. Unit: ticks per quantity per test.
+
+## Required observations
+
+Episodes from the [transition machine](zone-transitions.mdx) with executed volume and depth of penetration.
+
+## State
+
+Running sums $K$, $\sum k\psi$, $\sum\psi$ per zone identity.
+
+## Temporal availability
+
+Test $k$ enters only when it has ended (rejection, breakout or timeout). A feed gap censors it.
+
+## Parameters
+
+Zone and state-machine parameters; minimum $K$; minimum $E_k$.
+
+## Complexity
+
+$O(1)$ per completed test; $O(Z)$ memory.
+
+## Worked example
+
+Tests with $E=20$ and penetrations 1, 2, 3 give $\psi=.05,.10,.15$ and $\varphi=$ **0.05**.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/level-fatigue" />
+
+## Failure modes
+
+- Survivorship: only zones that survived have later tests.
+- Volatility changes between tests move $d_k$ without any change in the zone; scale by it.
+- $K$ is tiny, so the slope is very noisy.
+- Zone identity and bounds drift between tests.
+
+## Proposed validation experiment
+
+Condition on the number of prior tests and estimate the probability of rejection at the next one, with zones matched on age and volume; compare with randomly placed price bands in the same sessions.
+
+## Origin and literature
+
+A new proposal of this documentation, not part of the original archived research. No novelty is claimed: no systematic literature review has been made. It differs from [level exhaustion](level-exhaustion.mdx), which counts consumed size; this measures whether the price response per unit changes.
+
+- G. Garzarelli, M. Cristelli, G. Pompa, A. Zaccaria and L. Pietronero, "Memory effects in stock price dynamics: evidences of technical trading", *Scientific Reports* 4, 2014, 4487. [doi:10.1038/srep04487](https://doi.org/10.1038/srep04487). Reports bounce probability rising with the number of previous bounces.
+- K. Chung and A. Bellotti, 2021, [arXiv:2101.07410](https://arxiv.org/abs/2101.07410). Preprint; reports the same direction and a decline over elapsed time.
+
+Both use price-derived levels and point against simple fatigue; neither conditions on executed volume.
+
+## Implementation status
+
+<Status value="exploratory" />. A proposal with a website demonstration; no Spectra engine implementation and no empirical result.

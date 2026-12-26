@@ -1,0 +1,55 @@
+---
+status: proposed
+description: Proposed protocols, baselines and controls for testing whether these representations carry information.
+nav: Research protocols
+review: verified
+---
+
+# Research protocols for FinThesis
+
+## Summary
+
+Spectra computes the representations. Whether they carry predictive information is for FinThesis to investigate. Nothing below has been run; no result is implied.
+
+## Questions
+
+1. Do historical execution distributions add information beyond current price, spread, depth and recent order flow?
+2. Which support and resistance definition, if any, is most useful?
+3. Which memory horizons and clocks are informative?
+4. Does absorption add to volume-only representations?
+5. Does combining historical and visible liquidity help?
+6. How stable are results across instruments and venues?
+7. How sensitive are they to feed depth, resolution and publication frequency?
+8. How sensitive are they to trade-side classification?
+9. Do they generalize across market regimes?
+10. Do several horizons together add to the best single one?
+
+## Protocol
+
+| Step | Content |
+| --- | --- |
+| Pre-declare | feature definitions, parameter grid, outcome labels, horizons, metrics and the primary comparison |
+| Label | define touch, rejection or return over a horizon on data strictly after the read; keep labels outside Spectra features |
+| Baselines | no-information rate; current return and volatility; current book imbalance and [order-flow imbalance](../order-flow/order-flow-imbalance.mdx); unsigned volume profile; round-number levels; **placebo levels** drawn with the same distance distribution from the reference |
+| Ablation | add one component at a time: volume, then side, then memory, then response gate |
+| Split | chronological train, validation and a held-out period used once; remove training observations whose label horizon overlaps the test period |
+| Dependence | overlapping labels and serial dependence: use block or bootstrap methods that preserve them |
+| Multiplicity | count every variant tried, including discarded ones; control with a reality check, a superior-predictive-ability test or false-discovery-rate control as appropriate |
+| Sensitivity | repeat with grid origin and width shifted, half-lives perturbed, sides inferred instead of reported, depth truncated, updates thinned |
+| Report | effect sizes with intervals, failures and coverage, not only the best configuration |
+
+Distance to the reference is a strong confound: a level near the price is touched more often whatever produced it. Placebo levels matched on distance address this. Selecting instruments or periods because the levels look good on a chart is selection bias.
+
+## Prior evidence and its limits
+
+Published work finds intraday predictive content in practitioners' support and resistance levels for exchange rates (Osler 2000), relates technical levels to peaks in resting limit-order depth (Kavajecz and Odders-White) and documents price clustering (Harris). None studies the constructions of this family. Sullivan, Timmermann and White show why rule searches need a data-snooping correction.
+
+## References
+
+- Carol Osler. Support for Resistance: Technical Analysis and Intraday Exchange Rates. Federal Reserve Bank of New York, *Economic Policy Review* 6(2), 53–68, 2000. [newyorkfed.org](https://www.newyorkfed.org/research/epr/00v06n2/0007osle.html).
+- Kenneth A. Kavajecz and Elizabeth R. Odders-White. Technical Analysis and Liquidity Provision. *Review of Financial Studies* 17(4), 1043–1071, 2004. [doi:10.1093/rfs/hhg057](https://doi.org/10.1093/rfs/hhg057).
+- Lawrence Harris. Stock Price Clustering and Discreteness. *Review of Financial Studies* 4(3), 389–415, 1991. [doi:10.1093/rfs/4.3.389](https://doi.org/10.1093/rfs/4.3.389).
+- Ryan Sullivan, Allan Timmermann and Halbert White. Data-Snooping, Technical Trading Rule Performance, and the Bootstrap. *Journal of Finance* 54(5), 1647–1691, 1999. [doi:10.1111/0022-1082.00163](https://doi.org/10.1111/0022-1082.00163).
+- Halbert White. A Reality Check for Data Snooping. *Econometrica* 68(5), 1097–1126, 2000. [doi:10.1111/1468-0262.00152](https://doi.org/10.1111/1468-0262.00152).
+- Peter Reinhard Hansen. A Test for Superior Predictive Ability. *Journal of Business and Economic Statistics* 23(4), 365–380, 2005. [doi:10.1198/073500105000000063](https://doi.org/10.1198/073500105000000063).
+- Yoav Benjamini and Yosef Hochberg. Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. *Journal of the Royal Statistical Society, Series B* 57(1), 289–300, 1995. [doi:10.1111/j.2517-6161.1995.tb02031.x](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x).

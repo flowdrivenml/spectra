@@ -13,6 +13,7 @@ import "./bench-measurement.css";
 import "./bench-optimization.css";
 import "./bench-systems.css";
 import "./features.css";
+import "./diagram.css";
 
 export const metadata = {
   title: { default: "Spectra", template: "%s · Spectra" },

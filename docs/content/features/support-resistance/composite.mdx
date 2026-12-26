@@ -1,0 +1,79 @@
+---
+status: proposed
+description: Ways to combine execution, depth, absorption, replenishment and persistence channels, and why separate channels often stay better.
+nav: Composite representations
+kind: method
+inputs: features
+operators: normalization,quantile
+output: field
+incremental: delayed
+time: O(n L log L) per evaluation
+memory: O(n L)
+clock: checkpoint
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+preview: F=\sum w_j\tilde x_j
+---
+
+# Composite representations
+
+## Summary
+
+A composite maps several per-price channels to one field:
+
+$$
+F_t(p)=w_1\tilde V_t(p)+w_2\tilde D_t(p)+w_3\tilde A_t(p)+w_4\tilde R_t(p)+w_5\tilde P_t(p)
+$$
+
+for executed volume $V$, displayed depth $D$, [absorbed volume](absorbed-volume.mdx) $A$, replenishment $R$ and [persistence](../spatial/liquidity-persistence.mdx) $P$, a tilde meaning normalised. This is one option, not the definition of support.
+
+## Normalisation
+
+$V$ and $A$ are decayed quantities, $D$ a time-averaged quantity, $R$ a quantity of additions over a window, $P$ a probability. They are never added raw.
+
+| Transform | Formula | Note |
+| --- | --- | --- |
+| Share | $x_p/\sum x$ | Zero sum is undefined |
+| Max ratio | $x_p/\max x$ | One outlier compresses the rest |
+| Robust z | $(x_p-\text{median})/\text{MAD}$ | Zero MAD is common in sparse fields |
+| Cross-price rank | $(\#\{x\lt x_p\}+\tfrac12\#\{x=x_p\})/n$ | Loses magnitude |
+| Causal time quantile | rank of $x_p$ within past values of the same channel | Needs warm-up; [quantile](../operators/quantile.mdx) |
+
+Statistics across prices use only the current field; statistics over time use only the past. The set of prices entering a cross-price transform (window, coverage) is part of the definition.
+
+## Combination
+
+| Method | Formula | Behaviour |
+| --- | --- | --- |
+| Weighted sum | $\sum w_j\tilde x_j$ | Full compensation between channels |
+| Weighted geometric mean | $\prod\tilde x_j^{\,w_j}$, $\sum w_j=1$, $\tilde x_j\ge0$ | Any zero with positive weight gives zero |
+| Minimum, maximum | $\min_j$, $\max_j$ | Requires all, or any |
+| Multiplicative gate | $\tilde V\cdot\mathbf 1[\tilde D\ge c]$ | One channel conditions another |
+| Rank aggregation | mean or median of per-channel ranks | Scale free |
+| Quantile aggregation | a quantile of the normalised channels | Ignores extreme channels |
+| Rule based | for example "executed node and persistent wall" | Explicit, auditable |
+| Independent channels | export $(\tilde x_1,\ldots,\tilde x_n)$ | Nothing is lost |
+
+Under min-max or z normalisation a negative value makes a geometric mean meaningless; use ranks or shares there. A missing channel (depth outside coverage) makes the composite unknown unless a declared rule drops the channel and renormalises weights, which changes its meaning.
+
+## Do not collapse too early
+
+Two prices with the same score can differ completely: large old volume with no depth, or a new wall that never traded. Export the channels and let consumers combine them. Learning $w$ from outcomes is predictive optimisation and belongs primarily to FinThesis, with the fitting window recorded.
+
+## Worked example
+
+Prices 97, 98, 99, 101 with executed volume 40, 10, 20, 5 and displayed depth 5, 30, 20, 10. Cross-price ranks: volume $.875, .375, .625, .125$; depth $.125, .875, .625, .375$. With equal weights the sum is $.5, .625, .625, .25$; the maximum is **0.625**, shared by 98 and 99.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/composite" />
+
+## Related
+
+[Absorbed volume](absorbed-volume.mdx) · [Framework](framework.mdx) · [Extensibility](extensibility.mdx) · [Normalization operator](../operators/normalization.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

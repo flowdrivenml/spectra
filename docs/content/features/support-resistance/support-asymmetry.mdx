@@ -1,0 +1,88 @@
+---
+status: exploratory
+description: Normalised difference of distance-weighted support and resistance mass around the price.
+nav: Support asymmetry
+kind: feature
+inputs: trades
+operators: spatial-projection,ratio
+output: scalar
+incremental: yes
+time: O(P) per evaluation
+memory: O(P)
+clock: evaluation
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: (U-R)/(U+R)
+---
+
+# Support asymmetry
+
+## Motivation
+
+Strength, concentration and proximity of historical regions can differ between the two sides of the price; each gets its own bounded number.
+
+## Definition
+
+Three components, each in $[-1,1]$ and positive when the support side is stronger, more concentrated or nearer. With the [original footprint convention](original-footprint-masses.mdx) (support from seller-initiated volume below the reference $m$, resistance from buyer-initiated volume above) and weight $w(d)=e^{-\lvert d\rvert/\lambda}$:
+
+$$
+U=\sum_{p<m}w(p-m)S(p),\quad R=\sum_{p>m}w(p-m)B(p),\quad \alpha_{strength}=\frac{U-R}{U+R}
+$$
+
+$$
+\alpha_{conc}=\frac{H_U-H_R}{H_U+H_R},\qquad \alpha_{prox}=\frac{d_R-d_U}{d_R+d_U}
+$$
+
+$H$ is the sum of squared per-price shares of the weighted mass on one side, and $d_U,d_R$ are the positive distances to the nearest support and resistance zones. A component is undefined when a quantity it needs is missing or its denominator is zero. They are a vector; no weighting into one score is proposed.
+
+$\alpha_{strength}$ is [directional spatial asymmetry](spatial-asymmetry.mdx) applied to side-specific fields with distance weights, and for $U\gt0$, $\rho=R/U$ it equals $(1-\rho)/(1+\rho)$, a bounded transform of the draft's [resistance to support ratio](../footprint/local-resistance-support-mass-ratio.mdx) without its $\varepsilon$. It adds no information to that ratio. The demonstration computes the strength component.
+
+## Required observations
+
+Decayed signed volume by price and a reference price.
+
+## State
+
+The [execution memory](execution-memory.mdx).
+
+## Temporal availability
+
+At each evaluation, using the current reference.
+
+## Parameters
+
+$\lambda$ (ticks), half-life, window, definition of each side.
+
+## Complexity
+
+$O(P)$ per evaluation, $O(K)$ within a finite window.
+
+## Worked example
+
+Reference 100, $\lambda=10$. At 99 there are 4 bought and 12 sold, at 101 there are 4 bought and 3 sold. Only the sells at 99 and the buys at 101 enter, and both have weight $e^{-0.1}$, which cancels: $\alpha=(12-4)/(12+4)=$ **0.5**.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/support-asymmetry" />
+
+## Failure modes
+
+- Jumps when the reference crosses a heavy price.
+- A trending market fills one side mechanically, so $\alpha$ is largely a function of past returns.
+- Says nothing about the total: $\alpha$ is the same for tiny and huge masses.
+
+## Proposed validation experiment
+
+Regress next-interval returns on $\alpha$ with past returns included; the question is whether anything remains.
+
+## Origin and literature
+
+The masses and their ratio are original Spectra draft definitions. The bounded form restates them; the concentration and proximity components are proposed here.
+
+No publication establishing this ratio for support or resistance has been identified.
+
+## Implementation status
+
+<Status value="exploratory" />. A proposal with a website demonstration; no Spectra engine implementation and no empirical result.

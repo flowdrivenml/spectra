@@ -1,0 +1,52 @@
+---
+status: exploratory
+description: Volume by price over a sliding window with exact expiry.
+nav: Rolling profile
+kind: feature
+inputs: trades
+operators: rolling-sum, histogram
+output: field
+incremental: yes
+time: amortized O(1) per trade
+memory: O(P + N_W)
+clock: trade or timer
+provenance: established-indicator
+review: verified
+fitted: no
+implementation: demonstration
+preview: \sum_{t-W<t_i\le t}q_i
+---
+
+# Rolling volume profile
+
+## Summary
+
+Volume by price over the last $W$ units of time, trades, volume or bars, with exact expiry.
+
+## Formulation
+
+$$
+V_t(p)=\sum_{i:\,t-W\lt t_i\le t,\;p_i=p}q_i
+$$
+
+The window is half open: a trade exactly $W$ old is excluded.
+
+## Algorithm and state
+
+Append each trade to a queue and add it to its price cell; before a read, pop trades older than the window and subtract them. Amortized $O(1)$ per trade and $O(P+N_W)$ memory for $N_W$ trades in the window. With floating quantities repeated add and subtract drifts; integer quantity units avoid it. Delete emptied cells, so occupancy is not inflated by residues.
+
+## Warm-up and gaps
+
+Until data spans $W$, the window is partial. A gap inside the window leaves it incomplete until the gap has expired.
+
+## Worked example
+
+$W=120$ s: 8 at time 0 and 4 at 60 s read 8, 8, 12, then 0 at 180 s, when both have expired.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/rolling-volume-profile" />
+
+## Implementation status
+
+Specification and website demonstration only. Spectra has no engine implementation.

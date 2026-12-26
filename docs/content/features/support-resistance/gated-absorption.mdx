@@ -1,0 +1,75 @@
+---
+status: exploratory
+description: Executed size multiplied by configurable price-response, depth and replenishment gates.
+nav: Gated absorption
+kind: feature
+inputs: trades,l2
+operators: event-ewma,clipping,ratio
+depends: structural/trade-direction,liquidity/liquidity-replenishment
+output: event
+incremental: delayed
+time: O(T) per book for T pending trades
+memory: O(T)
+clock: book after trade
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: generalized absorption
+preview: A=qG^{r}G^{d}G^{p}
+---
+
+# Gated absorbed quantity
+
+## Summary
+
+Each aggressive trade keeps the fraction of its size that passes three independent measurements. A research construction, not an established definition.
+
+## Formulation
+
+For a trade with aggressor $s\in\lbrace+1,-1\rbrace$ and size $q$ at the best opposite quote $p^\star$ of the last book before it; $m^-,m^+$ and $D^-,D^+$ are mid and size at $p^\star$ in the books before and after; $E$ is all size executed by side $s$ at $p^\star$ between them.
+
+$$
+\begin{aligned}
+G^{response}&=\exp\Big(-\frac{\max(0,\,s\,(m^+-m^-))}{\sigma+\varepsilon}\Big)\\
+G^{depth}&=\min\big(1,\,D^+/D^-\big)\\
+G^{replenishment}&=1-\lambda+\lambda\,\frac{r}{E},\qquad r=\min\big(E,\max(0,\,D^+-D^-+E)\big)\\
+A&=q\,G^{response}G^{depth}G^{replenishment}
+\end{aligned}
+$$
+
+$\sigma$ is an [EWMA](../operators/event-ewma.mdx) of $\lvert m^+-m^-\rvert$ over **earlier** intervals, $\varepsilon>0$ in ticks. $r$ is the single-interval form of [replenishment](../liquidity/liquidity-replenishment.mdx), without its carried deficit.
+
+## Checks
+
+The response exponent is ticks over ticks, so dimensionless. A move against the aggressor gives gate 1, not more than 1. $\sigma$ starts at 0, so the first intervals are scored on $\varepsilon$ alone: require a warm-up before use. The depth and replenishment gates both read $D^+$ and are correlated; with $\lambda=1$ the same shortfall is penalised twice.
+
+## Alternative gates
+
+| Gate | Alternative | Trade-off |
+| --- | --- | --- |
+| Response | $\max(0,1-\max(0,s\Delta m)/(\kappa\sigma))$ or an indicator of no adverse move | Exact zero after a large move; undefined or flat when $\sigma=0$ |
+| Response | Mid change at a horizon $\tau$ | Measures more of the response; available $\tau$ later |
+| Depth | $D^-/(D^-+q)$, size on offer against trade size | Uses only information before the trade, does not observe survival |
+| Depth | Logistic of depth imbalance, as in the [impulse](../sampling/absorption-impulse.mdx) | Includes other levels; rewards size behind the aggressor |
+| Replenishment | $\exp(-\gamma\max(\text{depletion}/q,0))$ | Smooth; a different scale |
+
+## Temporal behaviour and several trades
+
+Available at the book after the trade. All trades of one side between two books share the same three gates, so their scores sum to $(\sum q)\,G$: splitting one fill into several prints does not change the total. Trades at other prices (a walk through several levels) are not scored by this version; report them. A gap discards pending trades.
+
+## Worked example
+
+Book 20@99 / 20@101. A buy of 10, then 20@99 / 15@101: no mid move (1), depth $15/20=0.75$, refill $r=5$ of 10, so with $\lambda=0.5$ the last gate is 0.75 and $A=5.625$. Two buys of 5 follow, then 8@100 / 15@101: the mid rose 0.5 with $\sigma=0$, $\varepsilon=0.5$, so the response gate is $e^{-1}$, the others 1, and $A=3.679$.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/gated-absorption" />
+
+## Validation
+
+Compare gate variants on the same data, one gate at a time, against the ungated traded volume. No empirical result exists.
+
+## Implementation status
+
+<Status value="exploratory" />. Website demonstration code only; no Spectra engine implementation.

@@ -1,0 +1,73 @@
+---
+status: proposed
+description: Recovered and generalized absorption constructions, their availability time and the ambiguity between book updates.
+nav: Absorption overview
+kind: method
+inputs: trades,l2
+depends: liquidity/flow-absorption-intensity
+output: field
+incremental: delayed
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: none
+preview: A_i=q_iG^{r}G^{d}G^{p}
+---
+
+# Absorption-based support and resistance
+
+## Summary
+
+Price regions where aggressive executions coincided with little price movement. Seller-initiated volume absorbed at bids is a candidate support reading, buyer-initiated volume absorbed at asks a candidate resistance reading. Both are hypotheses: aggregate data shows that size traded and the quote stayed or refilled, not that any participant defended a price.
+
+## Constructions
+
+| Question | Specification |
+| --- | --- |
+| Gated mass below or above the reference | [absorbed selling support](absorbed-selling-support.mdx), [absorbed buying resistance](absorbed-buying-resistance.mdx) |
+| How much of a trade was absorbed, under configurable gates? | [gated absorption](gated-absorption.mdx) |
+| How much buyer or seller volume was absorbed at each price over history? | [absorbed volume by price](absorbed-volume.mdx) |
+| Is absorbed volume concentrated on few prices? | [absorption concentration](absorption-concentration.mdx) |
+| How strong and wide is the region around the largest? | [absorption shelf](absorption-shelf.mdx) |
+| How far did the mid move per executed unit? | [price response per quantity](price-response-per-quantity.mdx) |
+| Did size reappear after being executed? | [replenishment](../liquidity/liquidity-replenishment.mdx) |
+| Was the region defended on several separate tests? | [repeated defense](repeated-defense.mdx) |
+| Has the input stopped arriving, or the state faded? | [absorption persistence](../liquidity/absorption-persistence.mdx), [absorption exhaustion](../liquidity/absorption-exhaustion.mdx), [level exhaustion](level-exhaustion.mdx) |
+| Has price gone through the region? | [absorption breakdown](absorption-breakdown.mdx) |
+
+## The original Spectra formulas
+
+| Original | Status here |
+| --- | --- |
+| Flow-absorption score $\mathcal A_{s,k}$ ([draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_absorption_ewma.md)) | Kept with corrections on [flow-absorption intensity](../liquidity/flow-absorption-intensity.mdx) |
+| Price map $A_s[b]$ of those scores ([draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid_absorption.md)) | Kept on [spatial absorption](../spatial/spatial-absorption.mdx) |
+| Absorption impulse $a_k$ | Maintained on the [sampling methodology](../sampling/absorption-impulse.mdx) |
+| Footprint overlap $a_i=\min(B_i,S_i)$ | Two-sided traded volume, not passive absorption: [absorption per level](../footprint/absorption-per-level.mdx) |
+
+The sign conventions differ: the spatial draft's net $A_+-A_-$ is positive for absorption at the **ask**, the impulse $a_k$ is positive for a sell absorbed by **bids**.
+
+## Generalized form
+
+$$
+A_i=q_i\;G^{response}_i\;G^{depth}_i\;G^{replenishment}_i,\qquad G\in[0,1]
+$$
+
+so $0\le A_i\le q_i$, in units of size. Each gate is chosen independently ([gated absorption](gated-absorption.mdx)). No single definition is treated as correct.
+
+## Availability and ambiguity
+
+Any gate that looks at the book after an execution makes $A_i$ available only when that book arrives. A horizon-based response (the mid $\tau$ seconds later) is available $\tau$ later and must be stamped so. A value is never written back to the trade's time for a decision.
+
+When several executions fall between two books, the data determines one joint outcome. Which trade moved the quote, which consumed depth and which was refilled are not identified. Allowed conventions: pool the executions of a side and share the gates in proportion to size (used here), attribute everything to the last one, or leave the interval unscored. State the choice and report the number of executions per interval.
+
+## References
+
+- J.-P. Bouchaud, Y. Gefen, M. Potters, M. Wyart, "Fluctuations and response in financial markets: the subtle nature of 'random' price changes", *Quantitative Finance* 4(2), 176–190, 2004. [doi:10.1080/14697680400000022](https://doi.org/10.1080/14697680400000022). Studies how mean price response to trades coexists with persistent order flow; it motivates looking at response per trade and defines none of these scores.
+- J. Large, "Measuring the resiliency of an electronic limit order book", *Journal of Financial Markets* 10(1), 1–25, 2007. [doi:10.1016/j.finmar.2006.09.001](https://doi.org/10.1016/j.finmar.2006.09.001). Models the probability and speed of replenishment after large trades; the gates here are not its model.
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

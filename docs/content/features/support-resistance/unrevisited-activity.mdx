@@ -1,0 +1,82 @@
+---
+status: exploratory
+description: Share of executed volume at prices the market left and has not traded at again.
+nav: Unrevisited activity
+kind: feature
+inputs: trades
+operators: histogram,ratio
+output: scalar
+incremental: yes
+time: O(P) per trade
+memory: O(P)
+clock: trade
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: U=V_{departed}/V
+---
+
+# Unrevisited activity
+
+## Motivation
+
+Volume at a price that was left quickly and never revisited may be treated differently by participants from volume that has been traded through many times.
+
+## Definition
+
+Each price with volume is in one of three states. It is **near** until a trade occurs at least $d$ ticks away, then **departed**, and **revisited** as soon as a trade occurs at it again.
+
+$$
+U_t=\frac{\sum_{p\ \text{departed}}V_t(p)}{\sum_pV_t(p)}\in[0,1]
+$$
+
+The per-price flag is as useful as the share. A revisited price stays revisited in this definition; episode-based resets are a variant.
+
+## Required observations
+
+Trades only.
+
+## State
+
+Per price, volume and a three-valued flag.
+
+## Temporal availability
+
+At each trade.
+
+## Parameters
+
+Departure distance $d$ (ticks), memory of $V$, session reset.
+
+## Complexity
+
+$O(P)$ per trade naively; $O(\log P)$ amortised with ordered sets of near prices.
+
+## Worked example
+
+Unit trades at 100, 100, 101, 104, 105, 105 with $d=3$: 100 and 101 are departed at the trade at 104, so $U=3/6=$ **0.5**.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/unrevisited-activity" />
+
+## Failure modes
+
+- In a trend the value is high mechanically.
+- A single print at a price counts as a revisit; require a minimum quantity if needed.
+- Feed gaps hide revisits, biasing $U$ upward.
+
+## Proposed validation experiment
+
+Compare the response at first return to departed heavy prices with that at matched revisited prices.
+
+## Origin and literature
+
+Generalises a practitioner idea; the definition here is proposed.
+
+Profile-trading practice calls an unrevisited point of control a naked or virgin point of control; no peer-reviewed study of it has been verified here.
+
+## Implementation status
+
+<Status value="exploratory" />. A proposal with a website demonstration; no Spectra engine implementation and no empirical result.

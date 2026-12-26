@@ -13,7 +13,7 @@ Spectra would not start from nothing, and most of it does not exist yet. This se
 | [Toxicflow](../foundations/toxicflow-indicators.mdx) | [`19b5ce2`](https://github.com/FaiyazEnayet/toxicflow/tree/19b5ce215bef8d79ea62030a88e53d2729179f1c/src) | Indicators, causal replay, gap handling, verification method, workloads | Reference and benchmark |
 | [Legacy Spectra and drafts](../foundations/legacy.mdx) | [`39e780f`](https://github.com/flowdrivenml/spectra/tree/39e780f/legacy/python-v1) | Feature experience, architecture lessons, design proposals | Redesign |
 
-Both Rust projects are Apache-2.0 licensed. Nothing has been copied, moved or changed in any of them.
+Both Rust projects are Apache-2.0 licensed. Neither project has been changed. FinThesis normalization, merge and conversion have been copied into Spectra as a single crate, not a workspace of crates ([provenance](https://github.com/flowdrivenml/spectra/blob/main/PROVENANCE.md)); nothing has been copied from Toxicflow.
 
 | Label | Meaning |
 | --- | --- |
@@ -33,7 +33,7 @@ Reading the code shows what the existing work does not cover. No completion perc
 
 | Area | State today | The hard part |
 | --- | --- | --- |
-| Crate boundaries | Preparation code sits inside one engine package | Normalize, merge and convert share errors, historical configuration, persistence and publication concepts |
+| Crate boundaries | Copied into one `spectra` crate as modules | Normalize, merge and convert share errors, historical configuration, persistence and publication concepts |
 | One event representation | Decimal publication types in FinThesis, `f64` records in Toxicflow | Choosing exact and columnar types without losing behaviour |
 | Validity | Ingestion policies in FinThesis, segments and lineage in Toxicflow | One type that travels from feed gap to feature value |
 | State layer | Book stores and sequence tracking, separately | Replayable state that both batch and live paths read |
@@ -45,4 +45,4 @@ Reading the code shows what the existing work does not cover. No completion perc
 | Python interface | Draft only | A small stable API |
 | Visualization | Concepts only | Everything |
 
-Extraction is likely to be the least predictable item: the merge core is already separate, but the normalization code is large and closely tied to how FinThesis runs jobs.
+A first copy now builds and passes its tests as one crate. It keeps FinThesis names, persisted formats and job handling, so separating preparation from how FinThesis runs jobs is still to do.

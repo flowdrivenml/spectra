@@ -1,0 +1,66 @@
+---
+status: proposed
+description: Exponentially decayed time average of displayed size per price, independent of publication count for a piecewise constant book.
+nav: Time-weighted memory
+kind: feature
+inputs: l2
+operators: time-ewma,weighted-accumulator
+depends: spatial/time-weighted-depth
+output: field
+incremental: yes
+time: O(1) per changed level
+memory: O(P)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: historical liquidity mass; persistent liquidity memory
+preview: \bar D^h=I/W
+---
+
+# Time-weighted liquidity memory
+
+## Summary
+
+Remembered displayed size at a price, weighted by how long each state lasted. It is the exponential-memory counterpart of [time-weighted depth](../spatial/time-weighted-depth.mdx) and can be summed over a price region like the instantaneous [mass](book-liquidity-mass.mdx).
+
+## Formulation
+
+With $\gamma(\tau)=2^{-\tau/h}$ and $o_u(p)$ the coverage flag:
+
+$$
+\bar D^h_t(p)=\frac{I_t(p)}{W_t(p)},\qquad I_t(p)=\int_{-\infty}^{t}\gamma(t-u)\,o_u(p)\,D_u(p)\,du,\qquad W_t(p)=\int_{-\infty}^{t}\gamma(t-u)\,o_u(p)\,du
+$$
+
+$\bar D^h$ has units of size. $I$ alone has units of size times seconds and grows with observed time until it saturates; it is exposure, not size.
+
+## Incremental update
+
+While the size is constant at $D$ over a step $\Delta$, with $g=\gamma(\Delta)$ and $\kappa=h/\ln 2$:
+
+$$
+I\leftarrow gI+\kappa(1-g)D,\qquad W\leftarrow gW+\kappa(1-g)
+$$
+
+The update uses the size that **held** during the step, never the size of the book that ends it. Unobserved time (no book yet, out of coverage, gap) applies $g$ to both and adds nothing. The demonstration discards the whole interval from the last book to the gap marker, a conservative convention.
+
+## Worked example
+
+$h=1$ s. Size 10 from 0 s, 30 from 1 s, read at 2 s. At 1 s the average is 10. At 2 s the weights of the two seconds are in the ratio 1 to 2, giving $(10+2\cdot30)/3=23.33$. Summing the two published books gives 40, a number that would change with the publication rate.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/time-weighted-liquidity-mass" />
+
+## Numerical behaviour and limitations
+
+Update lazily when a price is read or changes. When $W$ is tiny the ratio rests on very little old observation: report $W/\kappa\in[0,1]$ as an observed-weight diagnostic. States hidden between publications are absent. A price watched more often because the market stayed nearby has a more reliable average, not a larger one.
+
+## Related
+
+[Multi-scale liquidity memory](../spatial/multi-scale-liquidity-memory.mdx) · [Time EWMA](../operators/time-ewma.mdx) · [Memory architecture](memory-architecture.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

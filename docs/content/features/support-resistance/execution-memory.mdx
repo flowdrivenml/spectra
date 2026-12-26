@@ -1,0 +1,126 @@
+---
+status: proposed
+description: Decayed buy, sell and unknown mass per price, with the exact lazy update and its input cases.
+nav: Execution memory
+kind: method
+inputs: trades
+operators: time-ewma, weighted-accumulator
+output: field
+incremental: yes
+time: O(1) expected per trade
+memory: O(P)
+clock: trade
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: B_t(p)=\sum q_i\,2^{-(t-t_i)/h}
+---
+
+# Execution memory with lazy decay
+
+## Summary
+
+The shared state of the execution-based representations: exponentially decayed buyer-initiated, seller-initiated and unknown-side mass at every price.
+
+## Inputs
+
+Trades $e_i=(t_i,p_i,q_i,s_i)$ in processing order: time, price in ticks, quantity $q_i\gt0$ and aggressor sign $s_i\in\{-1,+1,0\}$. Zero means unknown.
+
+## Formulation
+
+For half-life $h\gt0$, over trades processed up to $t$:
+
+$$
+B_t(p)=\sum_{i:\,t_i\le t}q_i\,\mathbf 1[p_i=p]\,\mathbf 1[s_i=+1]\,2^{-(t-t_i)/h},\qquad
+S_t(p)=\sum_{i:\,t_i\le t}q_i\,\mathbf 1[p_i=p]\,\mathbf 1[s_i=-1]\,2^{-(t-t_i)/h}
+$$
+
+$U_t(p)$ is the same sum over $s_i=0$. Then
+
+$$
+V_t(p)=B_t(p)+S_t(p),\qquad\Delta_t(p)=B_t(p)-S_t(p),\qquad I_t(p)=\frac{B_t(p)-S_t(p)}{B_t(p)+S_t(p)}\in[-1,1]
+$$
+
+$I_t(p)$ is **undefined** when $B_t(p)+S_t(p)=0$, including a price never traded and a price with only unknown-side volume. It is not zero: zero means balanced activity. All sides decay by one factor, so $I_t(p)$ does not change between trades at $p$, however small the mass has become; report $V_t(p)$ with it.
+
+These are decayed event masses in quantity units, not averages ([mass is not an average](decay-and-memory.mdx#mass-is-not-an-average)).
+
+## Exact incremental update
+
+Keep $(B,S,U,u)$ per price, $u$ being the time of its last update. For a trade at $p=p_i$ with $f=2^{-(t_i-u(p))/h}$:
+
+$$
+B\leftarrow fB+q_i\,\mathbf 1[s_i=+1],\quad S\leftarrow fS+q_i\,\mathbf 1[s_i=-1],\quad U\leftarrow fU+q_i\,\mathbf 1[s_i=0],\quad u\leftarrow t_i
+$$
+
+A new price starts from zeros. **A shared timestamp requires decaying all three masses on every update**, including the sides the trade does not add to; advancing $u$ after a buy while leaving $S$ undecayed overstates $S$. The alternative keeps a timestamp per side:
+
+$$
+B\leftarrow 2^{-(t_i-u_B)/h}B+q_i,\qquad u_B\leftarrow t_i\qquad(s_i=+1)
+$$
+
+and reads must then decay $B$ and $S$ separately to the read time before forming $V$, $\Delta$ or $I$. Both are exact; the shared form is smaller.
+
+## Lazy decay
+
+No other price is touched by a trade. A read at $t\ge u(p)$ returns $2^{-(t-u(p))/h}$ times the stored masses without modifying them. Each event costs $O(1)$ with a hash map (expected) or $O(\log P)$ with an ordered map; scanning a region costs its size.
+
+```text
+on trade (t, p, q, s):
+    c = cells[p] or (0, 0, 0, t)
+    f = 2 ^ (-(t - c.u) / h)          # 1 when t == c.u
+    c.B, c.S, c.U = f*c.B, f*c.S, f*c.U
+    add q to the side selected by s
+    c.u = t
+read(p, t):  require t >= cells[p].u; return 2^(-(t - cells[p].u)/h) * masses
+```
+
+## Input cases
+
+| Case | Treatment |
+| --- | --- |
+| Unknown aggressor | accumulate in $U$; exclude from $B$, $S$, $\Delta$, $I$ |
+| Inferred aggressor | a different input from a reported one; record the [rule](../structural/trade-direction.mdx) |
+| Aggregated prints | quantity is right if the print keeps one price and side; counts are not the number of orders |
+| Equal timestamps | factor 1; every print accumulates, order within the instant is irrelevant to the result |
+| Partial fills | each reported fill is added once; do not also add the parent order |
+| Several executions at one price | all add to one cell |
+| Duplicate messages | remove by trade identifier before the operator |
+| Price-unit or grid change | key in the finest unit, or start a new memory ([coordinates](price-coordinates.mdx#tick-size-changes)) |
+| Historical data gap | masses are lower bounds; flag, or reset by declared policy |
+
+The source decides what is observable: an aggressive execution may be a market order or a marketable limit order.
+
+## Initialization, state and numerics
+
+The map starts empty. Read at time $t$ means "since the start of the data", so report elapsed time for warm-up. State is $O(P)$ cells plus $h$; a checkpoint of the cells restores identical output. Pruning and underflow are covered on [decay and memory](decay-and-memory.mdx#initialization-limits-and-numerics).
+
+## Worked example
+
+$h=60$ s, reference 100. At time 0: buys 4 and sells 12 at 99; buys 9 and sells 3 at 101. At 60 s the masses are $(2,6)$ at 99 and $(4.5,1.5)$ at 101. Two sells of 2 and 3 at 99, both stamped 60 s, give $S_{60}(99)=6+2+3=11$ with $B_{60}(99)=2$. Then $V=13$, $\Delta=-9$, $I=-9/13$. Price 101 is unchanged.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/execution-memory" />
+
+## Complexity
+
+| Operation | Hash map | Ordered map |
+| --- | --- | --- |
+| Update one price | $O(1)$ expected | $O(\log P)$ |
+| Read one price | $O(1)$ expected | $O(\log P)$ |
+| Read a region of $k$ prices | $O(k)$ lookups | $O(\log P+k)$ |
+| Strongest level | $O(P)$ | $O(P)$ |
+
+## Validation
+
+Lazy and dense recursions agree; total decayed mass equals the decayed sum of all trades; no price affects another; prefixes of a stream reproduce; a read earlier than the stored time is rejected.
+
+## Implementation status
+
+Specification and website demonstration only. Spectra has no engine implementation.
+
+## Related
+
+[Executed volume by price](../spatial/executed-volume-by-price.mdx) · [Footprint representation](../footprint/representation.mdx) · [Time-decayed EWMA](../operators/time-ewma.mdx)

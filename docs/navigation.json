@@ -394,6 +394,10 @@
         ]
       },
       {
+        "title": "Spatial support and resistance",
+        "family": "support-resistance"
+      },
+      {
         "title": "Liquidity dynamics",
         "family": "liquidity",
         "overview": "features/liquidity-and-impact"

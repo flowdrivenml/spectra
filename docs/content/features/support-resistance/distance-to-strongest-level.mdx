@@ -1,0 +1,51 @@
+---
+status: proposed
+description: Distance to the price with the largest historical mass on one side within a window.
+nav: Strongest level
+kind: feature
+inputs: features
+operators: distance
+output: scalar
+incremental: yes
+time: O(W) or O(log W) with a max index
+memory: O(W)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: distance to strongest support; distance to strongest resistance
+preview: \lvert\arg\max_p x(p)-r\rvert
+---
+
+# Distance to the strongest level
+
+## Formulation
+
+Within a window $\lvert p-r\rvert\le K$ on one side:
+
+$$
+p^\star=\arg\max x(p),\qquad d^\star=\lvert p^\star-r\rvert
+$$
+
+Ties go to the nearest price. Undefined on an empty side. Without the window the result is whatever the retention policy kept, which is not a market property. The strongest level need not be the nearest [significant one](distance-to-nearest-level.mdx).
+
+## Original research
+
+The footprint drafts define this for EWMA volume within $k$ levels of the close ([nearest EWMA wall above](../footprint/local-nearest-ewma-liquidity-wall-distance-above-close.mdx)); despite "nearest" in the heading it is the largest.
+
+## Worked example
+
+Below 100 the largest mass is 30 at 97: distance 3.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/distance-to-strongest-level" />
+
+## Limitations
+
+The argmax jumps between similar peaks. Report the margin over the second largest if that matters.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

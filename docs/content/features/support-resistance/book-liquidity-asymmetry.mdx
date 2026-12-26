@@ -1,0 +1,48 @@
+---
+status: proposed
+description: Normalized difference of distance-weighted bid and ask size.
+nav: Book asymmetry
+kind: feature
+inputs: l2
+operators: difference,ratio
+depends: support-resistance/distance-weighted-liquidity
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: liquidity asymmetry
+preview: (L^b-L^a)/(L^b+L^a)
+---
+
+# Book liquidity asymmetry
+
+## Formulation
+
+From the two [distance-weighted](distance-weighted-liquidity.mdx) sums:
+
+$$
+A=\frac{L^{bid}-L^{ask}}{L^{bid}+L^{ask}}\in[-1,1],\qquad\text{undefined if both are }0
+$$
+
+Positive means more weighted size below. With weights of 1 and a window of one tick it reduces to [depth imbalance](../structural/depth-imbalance.mdx) when the spread is one tick; the per-distance version is the [depth imbalance profile](../spatial/depth-imbalance-profile.mdx).
+
+## Worked example
+
+With the example book, $L^{bid}=18.657$ and $L^{ask}=19.596$: $A=-0.0245$. Choose output 2 in the demonstration.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/distance-weighted-liquidity" />
+
+## Limitations
+
+A ratio hides the total, which should be reported with it. Unequal coverage on the two sides biases it. The footprint research also defines a signed "resistance minus support" from **traded** volume with the opposite orientation ([local resistance minus support mass](../footprint/local-resistance-minus-support-mass.mdx)).
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

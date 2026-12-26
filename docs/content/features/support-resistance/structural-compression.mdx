@@ -1,0 +1,82 @@
+---
+status: exploratory
+description: Relative narrowing of the corridor between the nearest support and resistance zones.
+nav: Structural compression
+kind: feature
+inputs: features
+operators: differencing,ratio
+output: scalar
+incremental: delayed
+time: O(1) per checkpoint
+memory: O(1)
+clock: checkpoint
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: (W_0-W_t)/W_0
+---
+
+# Structural compression
+
+## Motivation
+
+Significant regions closing in on the price describe a different situation from a price moving inside a fixed corridor.
+
+## Definition
+
+With $U_t$ the upper edge of the nearest support zone and $L_t$ the lower edge of the nearest resistance zone, $W_t=L_t-U_t$, and $t_0$ the first checkpoint at which the current pair of zone identities held:
+
+$$
+\kappa_t=\frac{W_{t_0}-W_t}{W_{t_0}},\qquad W_{t_0}>0
+$$
+
+Positive is compression, negative expansion. $\kappa\le1$; it is unbounded below. Report $W_t/\hat\sigma_t$ alongside.
+
+## Required observations
+
+Zones with identities from a [detector](zone-detection.mdx).
+
+## State
+
+Per pair of identities, the first width.
+
+## Temporal availability
+
+At checkpoints. It resets whenever either identity changes, so that switching to another zone is not read as compression.
+
+## Parameters
+
+Detector, threshold and checkpoint spacing.
+
+## Complexity
+
+$O(1)$ per checkpoint after zone detection.
+
+## Worked example
+
+Edges $(95,105),(96,104),(98,102)$ give widths 10, 8, 4 and $\kappa=$ **0.6**.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/structural-compression" />
+
+## Failure modes
+
+- Zone edges move by threshold effects without any change in activity.
+- Frequent identity changes leave the value near zero.
+- Under decay, zones shrink as mass concentrates on recent prices, which looks like movement.
+
+## Proposed validation experiment
+
+Test whether $\kappa$ precedes higher realized volatility after controlling for current volatility and $W_t$.
+
+## Origin and literature
+
+A new proposal of this documentation, not part of the original archived research. No novelty is claimed: no systematic literature review has been made. Related: [transitions](zone-transitions.mdx).
+
+No publication specific to this construction has been identified.
+
+## Implementation status
+
+<Status value="exploratory" />. A proposal with a website demonstration; no Spectra engine implementation and no empirical result.

@@ -1,0 +1,61 @@
+---
+status: proposed
+description: Agglomerate neighbouring prices by Ward's criterion until the next merge would spread a cluster too far.
+nav: Hierarchical (Ward)
+kind: method
+inputs: features
+operators: histogram
+output: series
+incremental: delayed
+time: O(L^2) per run
+memory: O(L)
+clock: when the zones are requested
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+preview: \Delta=\frac{W_aW_b}{W_a+W_b}(\mu_a-\mu_b)^2
+---
+
+# Hierarchical clustering
+
+## Formulation
+
+Start with one cluster per occupied tick (mass $W$, mean $\mu$). Repeatedly merge the **adjacent** pair with the smallest increase in weighted within-cluster squared distance,
+
+$$
+\Delta(a,b)=\frac{W_aW_b}{W_a+W_b}(\mu_a-\mu_b)^2 ,
+$$
+
+while $\Delta\le c$. Restricting merges to neighbours keeps zones contiguous; it is a constrained variant of Ward's method. The full merge sequence is a dendrogram, so several cuts can be read from one run.
+
+Single linkage in one dimension is identical to [level grouping](zone-level-grouping.mdx) and is not repeated here.
+
+## Worked example
+
+The example profile on all detector pages is the mass at twelve consecutive ticks, indices 0 to 11: $1, 3, 8, 6, 2, 4, 3, 1, 1, 7, 9, 2$. With $c=20$ (mass times ticks squared) the run ends with zones $0..3$, $4..8$ and $9..11$: **3**.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/zone-hierarchical" />
+
+## Limitations
+
+Every occupied tick belongs to some cluster; there is no noise class. The cut is not scale free: doubling every mass doubles $\Delta$. Greedy merges are not globally optimal.
+
+## Complexity
+
+$O(L^2)$ as implemented, $O(L\log L)$ with a priority queue.
+
+## References
+
+- J. H. Ward Jr., "Hierarchical Grouping to Optimize an Objective Function", *Journal of the American Statistical Association* 58(301), 1963, 236–244. [doi:10.1080/01621459.1963.10500845](https://doi.org/10.1080/01621459.1963.10500845)
+
+## Related
+
+[Zone detection](zone-detection.mdx)
+
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

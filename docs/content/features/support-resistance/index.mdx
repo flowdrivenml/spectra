@@ -1,0 +1,53 @@
+---
+status: exploratory
+description: Support and resistance as configurable spatial measurements with historical memory, each reading labelled as a hypothesis.
+nav: Overview
+review: corrected
+---
+
+# Spatial support and resistance
+
+Support and resistance are usually drawn from past prices. This family asks a different question: what can be measured if each price keeps a memory of the market activity that happened there, such as executions by initiating side, displayed depth, and what the price did afterwards?
+
+Every construction here is a **measurement** of past or current activity. That a measurement marks support (a region that opposes falling prices) or resistance (one that opposes rising prices) is a **hypothesis** declared next to it. No page claims that any of them predicts anything; testing that is [research work](research-protocols.mdx) outside Spectra.
+
+## Three layers
+
+| Layer | Example | Status of the statement |
+| --- | --- | --- |
+| Observation | 12 units were sold by aggressors at 99 | Reported by the feed, within its coverage |
+| Measurement | 6 units of decayed seller-initiated mass remain below the mid | Computed; depends on grid, memory and reference |
+| Interpretation | This marks support | Hypothesis, to be tested |
+
+## Foundations
+
+[Mathematical framework](framework.mdx) · [Historical spatial memory](historical-memory.mdx) · [Price coordinates](price-coordinates.mdx) · [Decay and memory](decay-and-memory.mdx) · [Reference price](reference-price.mdx) · [Directional interpretation](directional-interpretation.mdx) · [Observability and causality](observability-and-causality.mdx)
+
+## Execution and volume
+
+Start with [execution memory](execution-memory.mdx), the shared state, then the [comparison of directional readings](original-footprint-masses.mdx#comparison-of-the-formulations). The volume profile pages start at [historical volume profile](historical-volume-profile.mdx); read [profile sensitivity](profile-sensitivity.mdx) before interpreting any node.
+
+## Building and testing new constructions
+
+[Extensibility](extensibility.mdx) shows the interchangeable parts. [Research protocols](research-protocols.mdx) sets out how a claim would be tested.
+
+## Order book, absorption, dynamics and geometry
+
+- Displayed depth: [order book representations](order-book-representations.mdx), [book liquidity mass](book-liquidity-mass.mdx), [largest visible wall](largest-visible-wall.mdx), [liquidity shelf](liquidity-shelf.mdx)
+- Absorption: [absorption representations](absorption-representations.mdx), [absorbed volume](absorbed-volume.mdx), [gated absorption](gated-absorption.mdx)
+- Level history: [level dynamics](level-dynamics.mdx), [level tracking](level-tracking.mdx), [level interactions](level-interactions.mdx)
+- Geometry: [spatial geometry](spatial-geometry.mdx), [distance weighting](distance-weighting.mdx), [distance to nearest level](distance-to-nearest-level.mdx)
+
+## Zones, transitions, composites and horizons
+
+- [Zone detection](zone-detection.mdx) and its [transitions](zone-transitions.mdx)
+- [Composite representations](composite.mdx), [multi-scale memory](multi-scale-memory.mdx) and the [experimental extensions](experimental-extensions.mdx)
+- [Interactive laboratory](laboratory.mdx)
+
+## Shared definitions used from other families
+
+Price state and level transitions: [spatial market state](../spatial/spatial-state.mdx). Grids: [price grids](../spatial/price-grids.mdx). Bar-level executions by price: [footprint representation](../footprint/representation.mdx). The per-trade absorption score: [absorption impulse](../liquidity/absorption-impulse.mdx).
+
+## All pages
+
+<FamilyIndex family="support-resistance" />

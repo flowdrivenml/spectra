@@ -1,0 +1,51 @@
+---
+status: proposed
+description: Normalized difference of historical mass below and above the reference.
+nav: Asymmetry
+kind: feature
+inputs: features
+operators: difference,ratio
+output: scalar
+incremental: yes
+time: O(K) per evaluation
+memory: O(K)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: directional spatial asymmetry
+preview: (M^--M^+)/(M^-+M^+)
+---
+
+# Directional spatial asymmetry
+
+## Formulation
+
+With $M^-$ and $M^+$ the mass within $K$ ticks below and above $r$:
+
+$$
+A=\frac{M^--M^+}{M^-+M^+}\in[-1,1],\qquad\text{undefined if both are 0}
+$$
+
+Positive means more historical mass below. Weighted masses from [distance weighting](distance-weighting.mdx) are a variant.
+
+## Original research
+
+The draft's local [resistance minus support mass](../footprint/local-resistance-minus-support-mass.mdx) is $M^+-M^-$, unnormalized and with the **opposite** orientation; its [ratio](../footprint/local-resistance-support-mass-ratio.mdx) is $M^+/M^-$. Both are preserved there. The book version is [book liquidity asymmetry](book-liquidity-asymmetry.mdx).
+
+## Worked example
+
+46 below and 51 above: $A=-5/97=-0.052$.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/spatial-asymmetry" />
+
+## Limitations
+
+Mass above price exists mostly where price has already been. After a trend the asymmetry largely restates the direction of the past move, a confound any study must control.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

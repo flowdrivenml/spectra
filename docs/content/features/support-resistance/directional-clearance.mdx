@@ -1,0 +1,52 @@
+---
+status: proposed
+description: Ticks to travel before accumulated historical mass reaches a chosen quantity.
+nav: Clearance
+kind: feature
+inputs: features
+operators: cumulative-sum
+output: scalar
+incremental: yes
+time: O(W), O(log W) with a prefix index
+memory: O(W)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \min\{d:\sum_{1}^{d}x\ge Q\}
+---
+
+# Directional clearance
+
+## Summary
+
+How far price would have to move in one direction before passing a given quantity of historical mass.
+
+## Formulation
+
+$$
+\mathrm{Cl}^+(Q)=\min\Big\lbrace d\ge1:\sum_{p=r+1}^{r+d}x(p)\ge Q\Big\rbrace
+$$
+
+and symmetrically downward. In ticks, nondecreasing in $Q$. If the retained field never accumulates $Q$ the value is censored: at least the retained range. Applied to displayed size instead of history it is the inverse of the [cumulative depth curve](../spatial/cumulative-depth-curve.mdx).
+
+## Original research
+
+The draft's clearance index is $1/(M_++\varepsilon)$, the reciprocal of the mass within $k$ levels ([clearance above](../footprint/local-clearance-above.mdx)): a different scale, in inverse volume. The form here is a distance.
+
+## Worked example
+
+Above 100 the mass is 0 at 101, 14 at 102: with $Q=10$ the clearance is 2.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/directional-clearance" />
+
+## Limitations
+
+Historical volume is not an obstacle that must be traded through again. No claim about ease of movement is established.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

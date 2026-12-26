@@ -1,0 +1,47 @@
+---
+status: proposed
+description: Distance between the nearest significant price below and above the reference.
+nav: Corridor width
+kind: feature
+inputs: features
+operators: difference
+depends: support-resistance/distance-to-nearest-level
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: u-\ell
+---
+
+# Support and resistance corridor width
+
+## Formulation
+
+With $\ell$ the nearest significant price below $r$ and $u$ the nearest above:
+
+$$
+C=u-\ell=d^-+d^+
+$$
+
+Defined only when both exist. With zones use the facing edges. $C$ inherits the unit of the distances; in basis points divide by $r$.
+
+## Worked example
+
+$\ell=97$, $u=102$: width 5 ticks.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/corridor-width" />
+
+## Notes
+
+Width changes when a level appears between price and a bound, without any price movement. A level exactly at $r$ is in neither side; the corridor then spans the neighbours, which should be flagged.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

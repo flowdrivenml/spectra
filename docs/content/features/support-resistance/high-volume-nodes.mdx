@@ -1,0 +1,64 @@
+---
+status: exploratory
+description: Levels at or above a multiple of mean level volume.
+nav: High-volume nodes
+kind: feature
+inputs: trades
+operators: histogram
+depends: support-resistance/historical-volume-profile
+output: field
+incremental: yes
+time: O(P) per read
+memory: O(P) shared profile
+clock: any sample of the profile
+provenance: established-indicator
+review: verified
+fitted: no
+implementation: demonstration
+aliases: HVN
+preview: V(p)\ge\kappa\bar V
+---
+
+# High-volume nodes
+
+## Summary
+
+Prices whose volume is large relative to the profile average.
+
+## Formulation
+
+$$
+\mathcal H_t=\{p\in\mathcal L_t:V_t(p)\ge\kappa\,\bar V_t\},\qquad\bar V_t=\frac1{\lvert\mathcal L_t\rvert}\sum_{p\in\mathcal L_t}V_t(p)
+$$
+
+$\mathcal L_t$ is every grid level from the lowest to the highest traded price, empty ones included. The demonstration outputs $\lvert\mathcal H_t\rvert$ and lists the set. Alternatives: an absolute threshold, a quantile of level volumes, or a multiple of a neighbourhood mean; each is a different definition.
+
+Here $V_t(p)$ is the total traded mass at price $p$ under one of the [cumulative](historical-volume-profile.mdx), [rolling](rolling-volume-profile.mdx) or [exponential](exponential-volume-profile.mdx) profiles, on a declared grid.
+
+## Algorithm, edge cases and cost
+
+$O(\lvert\mathcal L_t\rvert)$ per read. Undefined for an empty profile. With $\kappa=0$ every level qualifies.
+
+## Worked example
+
+Shared snapshot, total volume $V$ per tick, reference 103:
+
+| Price | 97 | 98 | 99 | 100 | 101 | 102 | 103 | 104 | 105 | 106 | 107 | 108 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| $V$ | 10 | 20 | 16 | 2 | 12 | 0 | 10 | 4 | 0 | 0 | 22 | 10 |
+
+The total is 106 over 12 ladder levels.
+
+$\bar V=8.833$; with $\kappa=1.5$ the threshold is 13.25 and the nodes are 98, 99 and 107.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/high-volume-nodes" />
+
+## Limitations
+
+A node is a description of where trading happened. It is not automatically support or resistance: it may mark acceptance that price passes through freely. Adjacent nodes such as 98 and 99 are one region at a coarser resolution.
+
+## Implementation status
+
+Specification and website demonstration only. Spectra has no engine implementation.

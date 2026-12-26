@@ -1,0 +1,58 @@
+---
+status: proposed
+description: Episodes of price entering a level zone: count, revisits, recency and frequency.
+nav: Interactions
+kind: feature
+inputs: trades,features
+depends: support-resistance/level-tracking
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: price update
+provenance: new-extension
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: number of interactions; number of revisits; time since last interaction; interaction frequency
+preview: \lvert m_t-c\rvert\le w
+---
+
+# Level interactions and revisits
+
+## Formulation
+
+Let $d_t=m_t-c$ be price minus level center and $w$ the zone half-width. An **interaction episode** begins when $\lvert d\rvert$ goes from above $w$ to within it, or jumps across the zone; the sign of the previous $d$ is the approach side $a$. It ends at the first of
+
+$$
+a\,d\ge w+D\ \ (\text{rejected}),\qquad -a\,d\ge w+D\ \ (\text{passed through})
+$$
+
+| Output | Definition |
+| --- | --- |
+| Number of interactions | episodes started |
+| Number of revisits | interactions minus 1, not below 0 |
+| Time since last interaction | now minus the latest entry (or minus the latest end; declare which) |
+| Interaction frequency | episodes per unit of observed time since formation |
+
+The confirmation distance $D$ prevents one hover around the boundary from counting many times. A level that is evaluated with a moving center uses the center known at each step.
+
+## Availability
+
+An entry is known at once. The outcome is known only when the confirmation is reached; until then the episode is open. The full state machine of touches, breakouts and retests is on [support and resistance transitions](zone-transitions.mdx).
+
+## Worked example
+
+$d$ = 5, 3, 1, 0, 2, 4, 6, 1, -2, -4, -5 with $w=1$, $D=2$: an episode at step 3 is rejected at step 6; one at step 8 passes through at step 10. Two interactions, one revisit.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/level-interactions" />
+
+## Missing data
+
+A gap censors an open episode. A price already inside the zone at the first observation has no known approach side and is not counted.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

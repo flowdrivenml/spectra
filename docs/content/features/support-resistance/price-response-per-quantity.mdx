@@ -1,0 +1,51 @@
+---
+status: proposed
+description: Signed mid-price movement per unit of net executed size between books.
+nav: Response per quantity
+kind: feature
+inputs: trades,l2
+operators: ratio,cumulative-sum
+depends: structural/signed-volume,structural/mid-price
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \rho=\sum \mathrm{sgn}(x)\Delta m/\sum\lvert x\rvert
+---
+
+# Price response per executed quantity
+
+## Formulation
+
+For each interval $k$ between consecutive books with net signed executed size $x_k=\sum s_i q_i\ne0$ and mid change $\Delta m_k$:
+
+$$
+\rho_t=\frac{\sum_{k\le t}\operatorname{sign}(x_k)\,\Delta m_k}{\sum_{k\le t}\lvert x_k\rvert}
+$$
+
+Units: ticks per unit of size. It may be negative (the mid moved against the net flow). A small value means little movement per unit, one observable trace consistent with absorption. $\rho$ is a ratio of sums, not the least-squares slope $\sum x\Delta m/\sum x^2$ of [Kyle's lambda](../impact/kyle-lambda.mdx), and not a [response function](../impact/response-function.mdx) at a horizon.
+
+## Restriction to a region
+
+Include interval $k$ only if its starting hit quote lies in the region. The selection uses the pre-interval quote, so it does not depend on the outcome.
+
+## Worked example
+
+A buy of 10 with an unchanged mid gives $0/10$. A second buy of 10 after which the mid rises one tick gives $1/20=0.05$ ticks per unit.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/price-response-per-quantity" />
+
+## Limitations
+
+Quote changes without trades are dropped, but changes with trades may owe nothing to them. Netting opposite trades inside an interval hides two-sided activity. Trade and book clocks must be aligned.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

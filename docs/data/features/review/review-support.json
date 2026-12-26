@@ -1,0 +1,65 @@
+{
+  "reviewed": 112,
+  "findings": [
+    {
+      "page": "features/support-resistance/laboratory",
+      "severity": "error",
+      "finding": "Book sizes did not fall when trades executed, so holding, replenishment and withdrawal could not be shown.",
+      "action": "Executions consume displayed size; explicit replenish and withdraw events; 30 s ledger and profiles; conservation, scenario B/C and causality tests."
+    },
+    {
+      "page": "features/support-resistance/laboratory",
+      "severity": "error",
+      "finding": "Weighted zone centre used the bucket's lowest tick, so it was biased low for bucket widths above 1.",
+      "action": "Uses the bucket middle."
+    },
+    {
+      "page": "features/support-resistance/directional-interpretation",
+      "severity": "error",
+      "finding": "Break-even reading of seller volume below the price was called resistance; short covering on a return is buying.",
+      "action": "Changed to support conditional on the sales opening shorts; aligned original-footprint-masses and participant-positioning."
+    },
+    {
+      "page": "features/support-resistance/absorption-breakdown",
+      "severity": "error",
+      "finding": "Demo missed a breakdown when the first event after the confirmation time was the recovery book.",
+      "action": "Confirms when the spell outlasted tau before processing that event."
+    },
+    {
+      "page": "features/support-resistance/absorbed-selling-support",
+      "severity": "minor",
+      "finding": "Demo threw if the response gate or decay underflowed to zero (same code for absorbed-buying-resistance).",
+      "action": "Zero contributions are skipped."
+    },
+    {
+      "page": "features/support-resistance/repeated-defense",
+      "severity": "minor",
+      "finding": "Worked example sentence was garbled and contradicted itself.",
+      "action": "Rewritten: five of six tests held."
+    },
+    {
+      "page": "features/support-resistance/zone-multi-resolution",
+      "severity": "minor",
+      "finding": "Example did not say both fine modes match one coarse mode.",
+      "action": "Stated."
+    },
+    {
+      "page": "features/support-resistance/zone-transitions",
+      "severity": "minor",
+      "finding": "Example observation numbers are zero-based without saying so.",
+      "action": "Stated."
+    },
+    {
+      "page": "features/support-resistance/activity-gap",
+      "severity": "minor",
+      "finding": "Indistinguishable from activity-gaps by name.",
+      "action": "Renamed navigation labels and added a comparison table; kept both."
+    },
+    {
+      "page": "features/support-resistance/composite",
+      "severity": "minor",
+      "finding": "'Absorbed volume' linked to the liquidity-family absorption page.",
+      "action": "Linked to absorbed-volume."
+    }
+  ]
+}

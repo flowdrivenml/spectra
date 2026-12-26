@@ -1,0 +1,76 @@
+---
+status: exploratory
+description: Cumulative, session, rolling and exponential memory, decayed mass against average, warm-up and pruning.
+nav: Decay and memory
+kind: method
+inputs: trades
+operators: time-ewma, volume-decay, rolling-sum, cumulative-sum
+output: scalar
+incremental: yes
+time: O(1) amortized per event
+memory: O(P) decayed; O(P + W) rolling
+clock: any event; read at a sample
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: M(p)=\sum_i q_i\,2^{-(\tau-\tau_i)/h}
+---
+
+# Decay and memory policies
+
+## Summary
+
+The memory policy says how much an old execution still counts. It is part of the feature's identity.
+
+## Policies
+
+With events $e_i$ of quantity $q_i$, memory coordinate $\tau_i$ and current coordinate $\tau$, the mass at price $p$ is $M(p)=\sum_{i:p_i=p}q_i\,K(i)$:
+
+| Policy | $K(i)$ | State per price | Expiry |
+| --- | --- | --- | --- |
+| Cumulative | $1$ | one number | never |
+| Session | $1$ if in the current session | one number | reset at a declared boundary |
+| Rolling window | $\mathbf 1[\tau-\tau_i\lt W]$ | sum plus a queue of events | exact |
+| Exponential | $2^{-(\tau-\tau_i)/h}$ | value and last coordinate | never exactly; see pruning |
+
+The coordinate $\tau$ may be physical time, trade count, market event count, executed volume, executed notional or completed bars. A half-life is meaningless without its coordinate. See [time](../operators/time-ewma.mdx), [event](../operators/event-ewma.mdx) and [volume](../operators/volume-decay.mdx) decay.
+
+## Mass is not an average
+
+The exponential policy above is a **decayed mass**: each event enters with its full quantity. An exponentially weighted average, such as the per-bar EWMA of the footprint [window state](../footprint/local-window-state.mdx), multiplies each input by $1-\lambda$. For a constant execution rate $r$ per unit of $\tau$ starting $T$ ago,
+
+$$
+M=r\,\frac{h}{\ln 2}\,\big(1-2^{-T/h}\big)
+$$
+
+so mass grows in proportion to $h$. Masses with different half-lives are not comparable until divided by $h/\ln 2$ (which turns them into rate estimates) and corrected for warm-up by $1-2^{-T/h}$.
+
+## Initialization, limits and numerics
+
+Start at zero and report $T$ so warm-up can be judged. $h\to\infty$ is the cumulative policy; represent it explicitly rather than with a huge number. $h\to0$ keeps only events at the current coordinate. In binary64, a factor $2^{-x}$ is zero for $x$ above about 1075, so very old mass underflows to exactly zero. Removing cells with mass below $\epsilon$ changes any sum over cells by at most the total removed, a bound that only shrinks with further decay. It can change a maximum's location, a count of occupied levels or a sign test, so $\epsilon$ belongs to the configuration.
+
+## Session and gap boundaries
+
+A session reset or a gap is a declared rule. Keeping state across a gap leaves unobserved executions out; resetting loses observed ones. Either way, flag it on the output.
+
+## Worked example
+
+One price receives 8 at time 0 and 4 at 60 s; reads at 0, 60 s (before and after the second trade) and 180 s.
+
+| Policy | Values |
+| --- | --- |
+| Cumulative | 8, 8, 12, 12 |
+| Time half-life 60 s | 8, 4, 8, 2 |
+| Volume half-life 4 units | 8, 8, 8, 8 |
+| Rolling 120 s, half open | 8, 8, 12, 0 |
+
+Under the volume clock nothing decays while nothing trades, and the second trade halves the old 8 by its own size.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/decay-and-memory" />
+
+## Implementation status
+
+Specification and website demonstration only. Spectra has no engine implementation.

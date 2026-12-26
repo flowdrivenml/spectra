@@ -1,0 +1,104 @@
+---
+status: proposed
+description: How per-tick activity becomes support and resistance regions, what a zone records, and how zones evolve without rewriting the past.
+nav: Zone detection
+kind: method
+inputs: features
+output: event
+incremental: delayed
+time: O(L) to O(L^2) per run
+memory: O(L + Z)
+clock: checkpoint
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: none
+preview: F_t\mapsto\{[a_k,b_k]\}
+---
+
+# Zone detection
+
+## Summary
+
+One price tick is usually too narrow to carry a structural reading: activity at 99, 100 and 101 is more plausibly one region than three levels. A **zone detector** maps a non-negative field $F_t(p)$ on the [price grid](price-coordinates.mdx) to a set of disjoint intervals. The field can be any channel of the [framework](framework.mdx): executed volume, displayed depth, absorbed volume or a [composite](composite.mdx). A zone is a description of concentration. Calling it support or resistance is a hypothesis that depends on the field and on which side of the [reference price](reference-price.mdx) it lies.
+
+## From peaks to a region
+
+```mermaid Nearby peaks become one region or two, depending on the detector and its scale
+flowchart LR
+  F["Field F(p): peaks at 99 and 101, dip at 100"] --> S["Smooth or keep raw"]
+  S --> C{"Is the dip above the cut, or the saddle shallow?"}
+  C -->|yes| O["One zone 99 to 101"]
+  C -->|no| T["Two zones: 99 and 101"]
+  O --> P["Properties: bounds, centers, width, peak, integral"]
+  T --> P
+```
+
+With mass $8, 6, 8$ at 99 to 101 and an empty neighbourhood, a threshold of half the maximum gives one zone; a threshold of $0.8$ of the maximum gives two. Neither is correct in the abstract. The choice is a parameter, and [consensus across settings](segmentation-consensus.mdx) measures how much a result depends on it.
+
+## Methods
+
+| Method | Chooses | Scale parameter | Page |
+| --- | --- | --- | --- |
+| Threshold segmentation | runs above a cut | cut share | [Threshold](zone-threshold-segmentation.mdx) |
+| Level grouping | runs above an absolute floor, bridging gaps | floor, gap | [Grouping](zone-level-grouping.mdx) |
+| Local peaks | maxima | radius | [Peaks](zone-local-peaks.mdx) |
+| Prominence | maxima that stand out from their surroundings | minimum prominence | [Prominence](zone-peak-prominence.mdx) |
+| Kernel density | modes of a density | bandwidth | [KDE](zone-kernel-density.mdx) |
+| Gaussian smoothing | maxima of a smoothed field | standard deviation | [Smoothing](zone-gaussian-smoothing.mdx) |
+| Adaptive bandwidth | modes, bandwidth varying with density | pilot bandwidth | [Adaptive](zone-adaptive-bandwidth.mdx) |
+| Multi-resolution | peaks that persist across scales | set of bandwidths | [Multi-resolution](zone-multi-resolution.mdx) |
+| Mean shift | basins of attraction of density ascent | bandwidth | [Mean shift](zone-mean-shift.mdx) |
+| DBSCAN | connected dense ticks, rest is noise | reach, core mass | [DBSCAN](zone-dbscan.mdx) |
+| Ward clustering | contiguous clusters of bounded spread | cut | [Hierarchical](zone-hierarchical.mdx) |
+| Watershed | basins separated at saddles | merge depth, floor | [Watershed](zone-watershed.mdx) |
+
+Jump-penalised or Bayesian changepoint segmentation of the price axis is another defensible family; it is not specified here.
+
+## Zone properties
+
+For a zone covering ticks $a\ldots b$ with field values $F(p)$:
+
+| Property | Definition | Note |
+| --- | --- | --- |
+| Lower, upper | $a$, $b$ | Inclusive ticks |
+| Center | $(a+b)/2$ | May be a half tick |
+| Weighted center | $\sum pF(p)/\sum F(p)$ | Undefined for zero mass |
+| Width | $b-a+1$ ticks | Times the tick size for a price width |
+| Peak strength | $\max F(p)$ | Unit of the field |
+| Integrated strength | $\sum_{p=a}^{b}F(p)$ | Unit of the field times number of buckets; depends on bucket width if $F$ is a density |
+| Age | $t-t_{born}$ | Since the identity was first emitted |
+| Persistence | share of checkpoints since birth at which the identity existed | Needs the checkpoint rule |
+| Interactions | visits of price since birth | See [level interactions](level-interactions.mdx) and [transitions](zone-transitions.mdx) |
+| Directional composition | $\sum(B-S)/\sum(B+S)$ over the zone | Undefined without identified volume |
+| Reliability diagnostics | covered share of ticks, event count, gap flag, consensus | Not a probability |
+
+No property here is a confidence that the zone will hold.
+
+## Causal evolution and identity
+
+A detector run at time $t$ reads only $F_t$, so each run is causal on its own. Identity across runs is the part that is easy to get wrong. [Level tracking](level-tracking.mdx) is the shared definition of identity, movement, disappearance and formation; the detectors here use its overlap form:
+
+1. Run the detector at declared checkpoints (bar closes, a timer, or every $N$ events).
+2. Match each new zone to the previous zone it overlaps most. Larger overlaps are assigned first; ties go to the older identity; each identity is used once.
+3. A new zone without a match gets a new identity; an old identity without a match ends at this checkpoint. Dormancy before disappearance follows the [lifecycle](level-dynamics.mdx).
+4. A split keeps the identity on the piece with the larger overlap. A merge keeps the identity with the larger overlap and ends the other.
+5. Emitted records are append-only. A later merge does not edit the earlier two zones.
+
+The demonstrations on this site require one tick of overlap, with no minimum overlap ratio and no dormancy; that simplification is theirs, not a recommendation. A representation that re-segments the whole history with hindsight, for example to draw final zones backwards in time, is a separate **retrospective** product for research and must be labelled as such; it cannot feed a live decision.
+
+## Cost and boundaries
+
+A detector over $L$ ticks costs $O(L)$ to $O(L^2)$ per run, which is why it belongs on checkpoints and not on every event. Ticks outside feed coverage are unknown, not zero: a zone touching the edge of coverage has a censored boundary and should be flagged.
+
+## Provenance
+
+A proposal of this documentation that has not been evaluated. References for individual detectors are on their pages.
+
+## Related
+
+[Multi-scale memory](multi-scale-memory.mdx) · [Composite representations](composite.mdx) · [Interactive laboratory](laboratory.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

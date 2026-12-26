@@ -1,0 +1,47 @@
+---
+status: proposed
+description: Time since a tracked level formed, and its completed lifetime once it ends.
+nav: Age and lifetime
+kind: feature
+inputs: features
+depends: support-resistance/level-formation
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: evaluation
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: level lifetime; level age
+preview: t-t_f
+---
+
+# Level age and lifetime
+
+## Formulation
+
+For a level formed at $t_f$:
+
+$$
+\text{age}_t=t-t_f\ \ (\text{while alive}),\qquad\text{lifetime}=t_d-t_f\ \ (\text{once disappeared at }t_d)
+$$
+
+in physical time or in evaluations, declared. Age from first candidacy is a separate output. A live level has no lifetime yet; its age is a right-censored lower bound. Averaging only completed lifetimes is biased towards short ones, so use the product-limit estimate on [liquidity persistence](../spatial/liquidity-persistence.mdx) for distributions.
+
+## Worked example
+
+The level formed at evaluation 3 is still alive at evaluation 8: age 5, six evaluations since first seen.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/level-age" />
+
+## Missing data
+
+After a gap, either close the level as censored or carry it with a flag; do not count the outage as observed life.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

@@ -1,0 +1,47 @@
+---
+status: proposed
+description: Net displacement and path length of the center of one tracked level.
+nav: Migration
+kind: feature
+inputs: features
+operators: differencing,cumulative-sum
+depends: support-resistance/level-tracking
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: evaluation
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: c_t-c_0
+---
+
+# Level migration
+
+## Formulation
+
+For the centers $c_0,\dots,c_t$ of one tracked level:
+
+$$
+\text{net}_t=c_t-c_0,\qquad P_t=\sum_{j=1}^{t}\lvert c_j-c_{j-1}\rvert,\qquad \text{directness}=\lvert\text{net}_t\rvert/P_t\in[0,1]
+$$
+
+Directness is undefined for $P=0$. Speed is net or path divided by elapsed time. Migration of a whole liquidity distribution, without identities, is on [liquidity migration](../spatial/liquidity-migration.mdx).
+
+## Worked example
+
+Centers 100, 101, 103, 102, 104: net 4 ticks, path 6, directness 0.67.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/level-migration" />
+
+## Limitations
+
+A center can move because mass was added on one side or because a threshold moved a boundary; neither means orders moved. Migration exists only under a [tracking rule](level-tracking.mdx) and inherits its choices.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

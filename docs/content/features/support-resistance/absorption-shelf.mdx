@@ -1,0 +1,51 @@
+---
+status: proposed
+description: Integrated absorbed volume, boundaries and center of the region around the largest.
+nav: Absorption shelf
+kind: feature
+inputs: features
+operators: sum
+depends: support-resistance/absorbed-volume
+output: scalar
+incremental: yes
+time: O(n) per evaluation
+memory: O(n)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: S=\sum_{p\in[\ell,u]}M(p)
+---
+
+# Absorption shelf strength
+
+## Formulation
+
+Let $p^\star$ be the price of largest absorbed volume $M$ (ties: nearest the reference, then lower) and $[\ell,u]$ the contiguous ticks around it with $M(p)\ge f\,M(p^\star)$, as for a [liquidity shelf](liquidity-shelf.mdx).
+
+$$
+S=\sum_{p=\ell}^{u}M(p),\qquad c=\frac{\sum_\ell^u p\,M(p)}{S},\qquad \text{width}=u-\ell+1
+$$
+
+## Original research
+
+The footprint draft takes the strength of the strongest overlap level, $\max_i\tilde a_i$ ([strength of nearest absorption shelf](../footprint/local-strength-of-nearest-absorption-shelf.mdx)). That is a single level of two-sided volume; $S$ integrates a region of refilled executions.
+
+The traded-volume analogue is [volume shelf strength](volume-shelf-strength.mdx), a density ratio over a [volume cluster](volume-clusters.mdx).
+
+## Worked example
+
+Absorbed selling 3, 10, 16, 9, 1 at 96 to 100, $f=0.5$: the region is 97 to 99, $S=35$, width 3, center 97.97.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/absorption-shelf" />
+
+## Limitations
+
+$S$ grows with width, so compare strength per tick as well. The boundaries can jump as mass decays unevenly; emitted boundaries are not revised afterwards. Identity over time is on [level tracking](level-tracking.mdx).
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

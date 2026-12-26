@@ -1,0 +1,104 @@
+---
+status: proposed
+description: A causal state machine for approach, touch, rejection, acceptance, breakout, retest and role reversal around a zone.
+nav: Transitions
+kind: method
+inputs: trades,quotes,features
+output: event
+incremental: delayed
+time: O(1) per zone per observation
+memory: O(Z)
+clock: declared price observations
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+preview: u_t\mapsto\text{state}
+---
+
+# Support and resistance transitions
+
+## Summary
+
+Given a zone $[L,U]$ and a price observation sequence (mids at book updates, trade prices or bar closes: declare which), a state machine names what is happening. It labels the **past and present** only. Whether a rejection "will hold" is an outcome and belongs to evaluation in FinThesis.
+
+## Notation
+
+$\sigma=+1$ for a support zone (approached from above), $-1$ for resistance. Penetration past the near edge is $u_t=U-x_t$ for $\sigma=+1$ and $u_t=x_t-L$ for $\sigma=-1$; width $W=U-L$. So $u\lt0$ is outside on the approach side, $0\le u\le W$ inside, $u\gt W$ beyond.
+
+| Parameter | Meaning |
+| --- | --- |
+| $a$ | approach distance |
+| $\eta$ | hysteresis for leaving the approach state |
+| $\varepsilon$ | touch tolerance outside the near edge |
+| $\delta\gt\varepsilon$ | minimum displacement back that confirms a rejection |
+| $\beta$ | allowed penetration past the far edge (break margin) |
+| $k$ | dwell: consecutive observations that confirm acceptance |
+| $T$ | maximum observations of an episode (observation horizon) |
+
+## Interactive diagram
+
+<ZoneStateMachine />
+
+## Concepts
+
+| Term | Condition | Knowable at |
+| --- | --- | --- |
+| Approach | from away, $u\ge-a$ | that observation |
+| Touch | $u\ge-\varepsilon$; opens an episode | that observation |
+| Entry | episode open and $u\ge0$ | that observation |
+| Penetration | first $u\gt0$ of the episode; depth is $\max u$ so far | running value |
+| Rejection | open episode returns to $u\le-\delta$ | after the move away |
+| Acceptance | $k$ consecutive observations with $u\ge0$ and $u\le W+\beta$ | the $k$-th |
+| Breakout candidate | $u\gt W+\beta$ | that observation |
+| Breakout (confirmed) | $k$ consecutive observations beyond | the $k$-th |
+| False breakout | candidate returns to $u\le W+\beta$ before confirmation | at the return |
+| Recovery | return to $u\lt0$ after penetrating; a rejection once $\delta$ is reached | running value |
+| Role reversal | confirmed breakout flips $\sigma$: support becomes resistance or the reverse | with the breakout |
+| Retest | first contact after a flip | that observation |
+| Confirmed reversal | the retest episode ends in rejection | after the move away |
+| Repeated testing | count of completed episodes | running count |
+| Zone exhaustion | a trend across episodes, see [level fatigue](level-fatigue.mdx) | after several tests |
+| Timeout | episode older than $T$ without resolution | at $T$ |
+
+The role flip is a **convention of the state machine**: it says which edge is near now, not that the old support will act as resistance. That is the hypothesis a retest study would examine.
+
+## Entry, exit and reset
+
+- One observation can jump several states, for example from away to beyond. Touch is then emitted without entry; record the jump.
+- After rejection the machine is in approach or away according to the current $u$; after timeout it stays expired until $u\lt-a$.
+- A feed gap discards the open episode as censored. It emits neither rejection nor breakout.
+- If the zone's bounds change between checkpoints, either freeze the bounds for the duration of an episode (proposed) or restate $u$ with the new bounds and record the change. Freezing avoids a "rejection" created by the zone moving away from a still price.
+
+## Available states and later outcomes
+
+The current state, running depth, dwell counter and test count are features. "This approach ended in rejection" is a confirmed outcome with its own later timestamp; it must not be joined back to the approach time. A forward outcome such as "price is beyond the zone 5 minutes after first touch" is a **label**: it is computed in the research environment with an explicit horizon, and never enters a feature.
+
+## Worked example
+
+Zone 99 to 101 ($\sigma=+1$, $a=3$, $\varepsilon=0$, $\delta=3$, $\beta=1$, $k=2$) and prices 106, 103, 101, 100, 102, 104, 101, 97, 96, 95, 98, 100, numbered from 0: approach at observation 1, touch and entry at 2, acceptance at 3, rejection at 5, a second contact at 6, breakout candidate at 7, confirmed at 8 (the role becomes resistance), retest at 11. **2** tests are complete.
+
+<FeatureDemo id="support-resistance/zone-transitions" />
+
+## Complexity
+
+$O(1)$ time and memory per zone per observation; $O(Z)$ per observation for $Z$ zones, or $O(\log Z+k)$ when zones are indexed by price and only nearby ones are stepped.
+
+## Limitations
+
+Results depend strongly on the parameters and on the observation clock: trade prices bounce across the spread and create touches that mid-prices do not. Fix parameters before looking at outcomes.
+
+## References
+
+- C. Osler, "Support for Resistance: Technical Analysis and Intraday Exchange Rates", *Federal Reserve Bank of New York Economic Policy Review* 6(2), 2000, 53–68. [New York Fed](https://www.newyorkfed.org/research/epr/00v06n2/0007osle.html). Tests whether trends are interrupted more often at published levels in intraday FX.
+- K. Chung and A. Bellotti, "Evidence and Behaviour of Support and Resistance Levels in Financial Time Series", 2021. [arXiv:2101.07410](https://arxiv.org/abs/2101.07410). A preprint using levels discovered from prices.
+
+Neither uses this state machine or the zones defined here.
+
+## Related
+
+[Zone detection](zone-detection.mdx) · [Level interactions](level-interactions.mdx) (the two-outcome episode this machine refines) · [Rejection frequency](rejection-frequency.mdx) · [Repeated defense](repeated-defense.mdx) · [Observability and causality](observability-and-causality.mdx) · [Laboratory](laboratory.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

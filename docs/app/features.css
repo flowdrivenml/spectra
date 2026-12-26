@@ -192,41 +192,6 @@
   overflow: auto;
   max-width: 100%;
 }
-.lab .flab-graph {
-  margin: 0;
-  max-width: none;
-}
-.lab .flab-graph text {
-  font-size: 11px;
-  fill: var(--color-fd-foreground);
-}
-.flab-graph rect {
-  fill: var(--color-fd-card);
-  stroke: var(--line);
-  stroke-width: 1.5;
-}
-.flab-graph [data-use="shared"] rect {
-  stroke: var(--mint);
-}
-.flab-graph [data-use="B"] rect {
-  stroke: var(--blue);
-}
-.flab-graph [data-use="A"] rect {
-  stroke: var(--cyan);
-}
-.flab-graph [data-changed] rect {
-  stroke: var(--gold);
-  stroke-dasharray: 5 3;
-}
-.flab-graph [data-active] rect {
-  stroke-width: 3;
-}
-.flab-graph .edge {
-  stroke: var(--color-fd-muted-foreground);
-}
-.lab .flab-graph marker path {
-  fill: var(--color-fd-muted-foreground);
-}
 .flab-legend {
   display: flex;
   flex-wrap: wrap;
@@ -267,4 +232,113 @@
   display: block;
   width: 100%;
   overflow: auto;
+}
+
+/* Spatial support and resistance laboratories. */
+.srl .srl-bid {
+  fill: var(--blue);
+}
+.srl .srl-ask {
+  fill: var(--coral);
+}
+.srl .srl-absorbed,
+.srl .srl-event {
+  fill: var(--gold);
+}
+.srl .srl-up {
+  fill: var(--mint);
+  stroke: var(--mint);
+}
+.srl .srl-down {
+  fill: var(--coral);
+  stroke: var(--coral);
+}
+.srl .srl-neutral,
+.srl .srl-unknown {
+  fill: var(--color-fd-muted-foreground);
+}
+.srl circle.srl-up,
+.srl circle.srl-down {
+  fill-opacity: 0.35;
+}
+.srl .srl-mid {
+  fill: none;
+  stroke: var(--color-fd-foreground);
+  stroke-width: 1.4;
+}
+.srl .srl-ref {
+  stroke: var(--gold);
+  stroke-dasharray: 5 4;
+}
+.srl .srl-zone rect {
+  fill-opacity: 0.16;
+  stroke-width: 1.5;
+}
+.srl .srl-support rect {
+  fill: var(--blue);
+  stroke: var(--blue);
+}
+.srl .srl-resistance rect {
+  fill: var(--coral);
+  stroke: var(--coral);
+}
+.lab.srl svg text {
+  font-size: 10px;
+  fill: var(--color-fd-foreground);
+}
+.srl-panels {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-end;
+}
+.lab .srl-panels svg.srl-market {
+  flex: none;
+  width: 660px;
+  max-width: none;
+  margin: 0;
+}
+.lab .srl-profile {
+  flex: none;
+  width: 90px;
+  margin: 0;
+}
+.srl-profile figcaption {
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+.lab .srl-profile svg {
+  width: 90px;
+  margin: 0;
+}
+.srl-layers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.2rem 0.7rem;
+  margin-bottom: 0.7rem;
+}
+.lab .srl-layers label {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.3rem;
+}
+.srl-shows {
+  margin: 0;
+  color: var(--color-fd-muted-foreground);
+}
+.srl-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.4rem;
+}
+.srl-values dt {
+  color: var(--color-fd-muted-foreground);
+  font-size: 0.7rem;
+}
+.srl-values dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }

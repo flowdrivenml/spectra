@@ -1,0 +1,48 @@
+---
+status: proposed
+description: Width and mass of the contiguous run of large levels around the largest one.
+nav: Liquidity shelf
+kind: feature
+inputs: l2
+operators: sum
+depends: support-resistance/largest-visible-wall
+output: scalar
+incremental: yes
+time: O(N) per book
+memory: O(N)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: liquidity shelf width
+preview: [\ell,u]:D(p)\ge fD(p^\star)
+---
+
+# Liquidity shelf width
+
+## Formulation
+
+Start at the largest level $p^\star$ of one side ([largest visible wall](largest-visible-wall.mdx)). The shelf is the longest run of consecutive ticks $[\ell,u]$ containing $p^\star$ with
+
+$$
+D_c(p)\ge f\,D_c(p^\star)\quad\text{for all }p\in[\ell,u],\qquad 0<f\le1
+$$
+
+Width $u-\ell+1$ ticks, mass $\sum_{\ell}^{u}D_c(p)$. An empty tick ends the run. Segmentation of a whole field into several regions belongs to [zone detection](zone-detection.mdx).
+
+## Worked example
+
+Bids 2@95, 14@96, 18@97, 20@98, 6@99 with $f=0.5$: the threshold is 10, the shelf is 96 to 98, width 3, mass 52.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/liquidity-shelf" />
+
+## Sensitivity and coverage
+
+Width depends on tick size, on $f$ and discontinuously on single levels: one level at 9.9 cuts the shelf in two. Gaussian smoothing or a tolerance of one missing tick are variants and change the definition. A shelf touching the edge of coverage has a width that is only a lower bound.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

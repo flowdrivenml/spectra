@@ -1,0 +1,63 @@
+---
+status: exploratory
+description: Volume quantiles of the profile and the width between symmetric tails.
+nav: Distribution boundaries
+kind: feature
+inputs: trades
+operators: quantile
+depends: support-resistance/historical-volume-profile
+output: vector
+incremental: yes
+time: O(P) per read
+memory: O(P) shared profile
+clock: any sample of the profile
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: Q(1-\alpha)-Q(\alpha)
+---
+
+# Volume distribution boundaries
+
+## Summary
+
+Prices below which given shares of volume traded, and the width between them.
+
+## Formulation
+
+$$
+Q_t(\alpha)=\min\Big\{p:\sum_{r\le p}V_t(r)\ge\alpha\sum_rV_t(r)\Big\},\qquad W_t=Q_t(1-\alpha)-Q_t(\alpha)
+$$
+
+for $\alpha\in(0,0.5)$. These are tail quantiles of the volume distribution; the [value area](value-area.mdx) is a different construction, built outward from the mode. The bar-level version is the [footprint quantile span](../footprint/quantile-span-of-volume-profile-10-90.mdx).
+
+Here $V_t(p)$ is the total traded mass at price $p$ under one of the [cumulative](historical-volume-profile.mdx), [rolling](rolling-volume-profile.mdx) or [exponential](exponential-volume-profile.mdx) profiles, on a declared grid.
+
+## Algorithm, edge cases and cost
+
+A cumulative scan is $O(P)$; a Fenwick tree over a bounded ladder gives $O(\log P)$ updates and queries. Undefined at zero volume.
+
+## Worked example
+
+Shared snapshot, total volume $V$ per tick, reference 103:
+
+| Price | 97 | 98 | 99 | 100 | 101 | 102 | 103 | 104 | 105 | 106 | 107 | 108 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| $V$ | 10 | 20 | 16 | 2 | 12 | 0 | 10 | 4 | 0 | 0 | 22 | 10 |
+
+The total is 106 over 12 ladder levels.
+
+$\alpha=0.1$: cumulative volume reaches 10.6 at 98 and 95.4 at 107, so the width is 9.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/volume-distribution-boundaries" />
+
+## Limitations
+
+Quantiles jump across empty regions. They bound where volume traded, not where price must stay.
+
+## Implementation status
+
+Specification and website demonstration only. Spectra has no engine implementation.

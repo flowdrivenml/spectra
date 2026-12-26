@@ -1,0 +1,48 @@
+---
+status: proposed
+description: Distance to the closest displayed level that meets a size threshold on one side.
+nav: Nearest wall
+kind: feature
+inputs: l2
+operators: quantile
+depends: spatial/liquidity-walls
+output: scalar
+incremental: yes
+time: O(N) per book
+memory: O(N)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: nearest significant bid wall; nearest significant ask wall
+preview: \min\{\lvert p-r\rvert:D(p)\ge m\tilde q\}
+---
+
+# Nearest significant wall
+
+## Formulation
+
+Let $H_c=\lbrace p: D_c(p)\ge\theta\rbrace$ on side $c$ of $r$, with $\theta=m\cdot\tilde q$ and $\tilde q$ the median occupied size of both sides as on [liquidity walls](../spatial/liquidity-walls.mdx). Then
+
+$$
+d_c=\min_{p\in H_c}\lvert p-r\rvert ,\qquad\text{undefined if }H_c=\emptyset
+$$
+
+The undefined case must not become 0 or a large sentinel. A causal [quantile](../operators/quantile.mdx) of past level sizes is an alternative threshold that does not move with the candidate itself.
+
+## Worked example
+
+Occupied sizes are 3, 4, 5, 6, 12, 15, 20, 30, median 9; with $m=1.5$ the threshold is 13.5. Below 100 only 20@98 qualifies, so $d=2$.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/nearest-significant-wall" />
+
+## Coverage and limitations
+
+If no covered price qualifies, the distance is unknown beyond the covered range rather than infinite. The value flickers when a size sits near the threshold; hysteresis as on [level formation](level-formation.mdx) addresses that. The general distance to any set of significant prices is on [distance to nearest level](distance-to-nearest-level.mdx).
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

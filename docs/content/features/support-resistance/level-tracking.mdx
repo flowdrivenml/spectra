@@ -1,0 +1,49 @@
+---
+status: proposed
+description: Rules that keep one identity for a moving region and separate movement from disappearance and formation.
+nav: Level tracking
+kind: method
+inputs: features
+output: series
+incremental: yes
+time: O(L D) per evaluation
+memory: O(L)
+clock: evaluation
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \lvert c_t-c_{t-1}\rvert\le\delta
+---
+
+# Level identity and tracking
+
+## Summary
+
+Decide whether a region seen now is the one seen before after its center or width changed.
+
+## Formulation
+
+At each evaluation, match a detected center $c$ to a live level $\ell$ with last center $c_\ell$ when $\lvert c-c_\ell\rvert\le\delta$; choose the nearest, then the oldest. A matched level keeps its identifier and takes the new center: **continuous movement**. A detection with no match gets a new identifier: **formation**. A level with no match for more than $g$ evaluations is closed: **disappearance**.
+
+For regions with width, an overlap rule $\lvert Z\cap Z_\ell\rvert/\lvert Z\cup Z_\ell\rvert\ge\tau$ replaces the center distance. With several detections per evaluation, fix a deterministic one-to-one assignment. When two levels merge the older identifier survives; when one splits the part nearest the old center keeps it.
+
+## Behaviour
+
+Slow drift by less than $\delta$ per evaluation keeps one identity over an arbitrary total distance. If that is unwanted, also bound the distance from the formation center. Identity depends on the evaluation schedule: half as many evaluations can double the apparent step.
+
+## Worked example
+
+Centers 100, 101, 101, 102, none, 103, 110, 111 with $\delta=2$, $g=1$: the first level survives the miss and moves to 103; 110 is 7 ticks away and starts a second identity. Two identities.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/level-tracking" />
+
+## Causality
+
+Identifiers are assigned as evaluations arrive and never rewritten.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

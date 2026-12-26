@@ -1,0 +1,47 @@
+---
+status: proposed
+description: Historical mass or significant prices per tick on one side within a window.
+nav: Density
+kind: feature
+inputs: features
+operators: rolling-sum,ratio
+output: scalar
+incremental: yes
+time: O(K) per evaluation
+memory: O(K)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: support density; resistance density
+preview: \rho=\tfrac1K\sum x(p)
+---
+
+# Support and resistance density
+
+## Formulation
+
+In a window of $K$ ticks on one side $\Omega$:
+
+$$
+\rho_x=\frac1K\sum_{p\in\Omega}x(p),\qquad \rho_n=\frac{\#\lbrace p\in\Omega:x(p)\ge\theta\rbrace}{K}\in[0,1]
+$$
+
+mass per tick and significant prices per tick. The divisor is the number of ticks in the window, including empty ones, not the number of occupied prices.
+
+## Worked example
+
+Five ticks below 100 hold 2, 6, 30, 8 and nothing: $\rho_x=46/5=9.2$, and with $\theta=10$ one significant price, $\rho_n=0.2$.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/level-density" />
+
+## Notes
+
+Comparisons across instruments need a normalization of both mass and distance. A window reaching beyond coverage or retention is biased low.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

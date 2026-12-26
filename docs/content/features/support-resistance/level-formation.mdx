@@ -1,0 +1,46 @@
+---
+status: proposed
+description: The evaluation at which a region has stayed above the entry threshold long enough.
+nav: Formation
+kind: feature
+inputs: features
+depends: support-resistance/significant-levels
+output: event
+incremental: delayed
+time: O(1) per event
+memory: O(1)
+clock: evaluation
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: t_f:\ x_{t_f-k+1..t_f}\ge\theta_{on}
+---
+
+# Level formation
+
+## Formulation
+
+In the [lifecycle](level-dynamics.mdx), a level forms at evaluation $t_f$, the $k$-th consecutive one with $x\ge\theta_{on}$:
+
+$$
+t_f=\min\lbrace t: x_{t-k+1},\dots,x_t\ge\theta_{on}\rbrace
+$$
+
+The first candidate evaluation $t_f-k+1$ may be stored as "first seen", but nothing about the level was known to be a level before $t_f$.
+
+## Worked example
+
+Strengths 2, 9, 12, 11, 3, 2, 10, 12 with $\theta_{on}=8$, $k=2$: candidate at evaluation 2, formed at 3.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/level-formation" />
+
+## Parameters
+
+Larger $k$ rejects brief spikes and delays every formation by the same number of evaluations. A level present from the first evaluation is left censored: flag it instead of counting it as a new formation.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

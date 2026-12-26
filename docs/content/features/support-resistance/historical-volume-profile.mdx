@@ -1,0 +1,57 @@
+---
+status: exploratory
+description: Cumulative traded volume by price from a declared anchor or session start.
+nav: Volume profile
+kind: feature
+inputs: trades
+operators: cumulative-sum, histogram
+output: field
+incremental: yes
+time: O(1) per trade
+memory: O(P)
+clock: trade
+provenance: established-indicator
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: volume-at-price; volume by price
+preview: V_t(p)=\sum_{t_i\le t}q_i\mathbf 1[p_i=p]
+---
+
+# Historical volume profile
+
+## Summary
+
+Traded volume at each price since a declared start: the start of the data, or of the current session.
+
+## Formulation
+
+$$
+V_t(p)=\sum_{i:\,t_0\le t_i\le t,\;p_i=p}q_i
+$$
+
+including trades of unknown side. $t_0$ is part of the definition: an anchor at a session open, a contract listing or the first record. The price-indexed state itself is [executed volume by price](../spatial/executed-volume-by-price.mdx). The per-bar counterpart is the [footprint](../footprint/representation.mdx), which keeps sides and resets each bar.
+
+## State, algorithm and cost
+
+One number per traded price. Each trade adds its quantity: $O(1)$ expected with a hash map. At a session boundary, clear and restart under a declared calendar; a 24-hour market has no natural session, so the choice is a parameter.
+
+## Missing data
+
+A gap makes affected values lower bounds. Without a gap flag, a quiet price and an unobserved interval look the same.
+
+## Worked example
+
+One price receives 8, then 4 sixty seconds later: the profile reads 8, 8, 12, 12 at the four reads of the [policy example](decay-and-memory.mdx#worked-example).
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/historical-volume-profile" />
+
+## Limitations
+
+Grows without bound and is dominated by old activity the longer it runs. Volume at a price is not evidence that the price will hold ([sensitivity](profile-sensitivity.mdx)).
+
+## Implementation status
+
+Specification and website demonstration only. Spectra has no engine implementation.

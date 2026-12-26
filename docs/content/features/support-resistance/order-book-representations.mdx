@@ -1,0 +1,81 @@
+---
+status: proposed
+description: Features derived from visible resting size, their observation conditions and where each is specified.
+nav: Order book overview
+kind: method
+inputs: l2
+depends: spatial/spatial-state
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: new-extension
+review: corrected
+fitted: no
+implementation: none
+preview: \bar D_t(p)=\tfrac1T\int D_u(p)\,du
+---
+
+# Order-book support and resistance
+
+## Summary
+
+Representations built from visible resting size. The working hypothesis is that large size below a reference price may act as support and large size above it as resistance. The hypothesis is untested here. Displayed size can be cancelled before price arrives, so none of these quantities is guaranteed executable liquidity.
+
+## Notation
+
+$D_c(p,t)$ is the displayed size at price $p$ on side $c$, and $o_c(p,t)$ says whether the feed covers $p$; both are defined once on [spatial market state](../spatial/spatial-state.mdx). $r_t$ is a declared reference price (mid, last trade or bar close). "Below" means $p$ strictly under $r_t$ and uses bids; "above" means $p$ strictly over $r_t$ and uses asks.
+
+## Features
+
+| Quantity | Specification |
+| --- | --- |
+| Bid mass below, ask mass above | [book liquidity mass](book-liquidity-mass.mdx) |
+| Distance-weighted bid and ask liquidity | [distance-weighted liquidity](distance-weighted-liquidity.mdx) |
+| Cumulative bid and ask depth | [cumulative depth curve](../spatial/cumulative-depth-curve.mdx) |
+| Largest visible bid or ask wall | [largest visible wall](largest-visible-wall.mdx) |
+| Nearest significant bid or ask wall | [nearest significant wall](nearest-significant-wall.mdx) |
+| Persistent bid or ask wall | [wall persistence](wall-persistence.mdx) |
+| Historical liquidity concentration | [historical liquidity concentration](../spatial/historical-liquidity-concentration.mdx), [time-weighted liquidity mass](time-weighted-liquidity-mass.mdx) |
+| Shelf width | [liquidity shelf](liquidity-shelf.mdx) |
+| Replenishment, depletion, retention | [replenishment](../liquidity/liquidity-replenishment.mdx), [depletion](../liquidity/liquidity-depletion.mdx), [retention](../liquidity/liquidity-retention.mdx) |
+| Liquidity migration | [liquidity migration](../spatial/liquidity-migration.mdx) |
+| Withdrawal ahead of price | [withdrawal ahead of price](withdrawal-ahead-of-price.mdx) |
+| Displayed execution cost | [execution cost curve](../spatial/execution-cost-curve.mdx) |
+| Liquidity asymmetry | [book liquidity asymmetry](book-liquidity-asymmetry.mdx) |
+
+## Instantaneous depth and remembered depth
+
+An instantaneous feature reads the book in force. A historical feature integrates it over time,
+
+$$
+\bar D_t(p)=\frac1T\int_{t-T}^{t}D_u(p)\,du ,
+$$
+
+valid when $p$ was covered for the whole window; otherwise divide by the covered time only ([time-weighted depth](../spatial/time-weighted-depth.mdx)). Adding up published snapshots instead gives a number proportional to the publication rate: a level of constant size 10 observed for one second sums to 100 on a feed that publishes every 100 ms and to 10 on a feed that publishes every second.
+
+## Observation conditions
+
+| Condition | Effect and required handling |
+| --- | --- |
+| Limited depth coverage | A price beyond the published window is unknown, not empty. Sums carry a covered range |
+| Levels entering or leaving coverage | Not births, cancellations or additions |
+| Feed gap or resynchronisation | No difference is taken across it; time inside it counts as unobserved |
+| Unknown history at start | Ages and integrals are left censored |
+| Exchange-side batching | Changes that cancel inside one interval are invisible ([original note](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/Depth%20feed%20resolution%20and%20microstructure%20statistics.md)) |
+| Different publication frequencies | Change counts and churn are not comparable across venues |
+| Crossed or one-sided book | No mid; features needing $r_t$ are undefined for that state |
+
+## Original research
+
+The draft note [Cumulative Spatial Liquidity History](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/Cumulative%20Spatial%20Liquidity%20History.md) asks for a state per price that survives emptied levels; its quantities are specified on [cumulative liquidity history](../spatial/cumulative-liquidity-history.mdx). The walls of the original footprint research are walls of **traded** volume, not of resting size; see [liquidity wall level](../footprint/liquidity-wall-level.mdx).
+
+## References
+
+- R. Cont, A. Kukanov, S. Stoikov, "The Price Impact of Order Book Events", *Journal of Financial Econometrics* 12(1), 2014, 47–88. [doi:10.1093/jjfinec/nbt003](https://doi.org/10.1093/jjfinec/nbt003). Relates short-interval price changes to order-flow imbalance at the best quotes and depth. It does not test support or resistance levels.
+- M. D. Gould, M. A. Porter, S. Williams, M. McDonald, D. J. Fenn, S. D. Howison, "Limit order books", *Quantitative Finance* 13(11), 1709–1742, 2013. [doi:10.1080/14697688.2013.803148](https://doi.org/10.1080/14697688.2013.803148). Survey of limit order book facts and models.
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "sr-zones-support-asymmetry-ratio",
+    "name": "Resistance / support mass ratio as a bounded asymmetry",
+    "family": "support-resistance",
+    "source": "features/footprints.md",
+    "heading": "Resistance / Support Mass Ratio",
+    "original": "\\frac{\\text{ResistMass}}{\\text{SupportMass}+\\varepsilon}",
+    "canonical": "(U-R)/(U+R)",
+    "disposition": "variant",
+    "route": "features/support-resistance/support-asymmetry",
+    "note": "Bounded transform of the drafted ratio; the drafted form is kept on its footprint page."
+  }
+]

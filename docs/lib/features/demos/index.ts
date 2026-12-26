@@ -11,6 +11,7 @@ import { demos as d9 } from "./intensity";
 import { demos as d10 } from "./information";
 import { demos as d11 } from "./estimation";
 import { demos as d12 } from "./geometry";
+import { demos as sr } from "./support";
 
 export const demos = [
   ...d0,
@@ -26,4 +27,5 @@ export const demos = [
   ...d10,
   ...d11,
   ...d12,
+  ...sr,
 ];

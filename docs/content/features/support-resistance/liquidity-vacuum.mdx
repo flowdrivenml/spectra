@@ -1,0 +1,82 @@
+---
+status: exploratory
+description: How empty the displayed book is between the price and the next active price.
+nav: Liquidity vacuum
+kind: feature
+inputs: trades,l2
+operators: sum,clipping
+output: scalar
+incremental: yes
+time: O(n) per evaluation
+memory: O(P)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: 1-\sum\min(D,d^*)/nd^*
+---
+
+# Liquidity vacuum
+
+## Motivation
+
+A thin stretch before the next significant region is where a given order moves price furthest.
+
+## Definition
+
+Let $z$ be the first price above the reference with executed volume at least $Z$, and $g_1\ldots g_n$ the integer ticks strictly between. With reference depth $d^*\gt0$:
+
+$$
+\mathrm{Vac}=1-\frac{\sum_{i=1}^n\min(D^a(g_i),d^*)}{n\,d^*}\in[0,1]
+$$
+
+The downward version uses bids. A variant with decayed volume in place of depth measures the historical vacuum; report the two separately.
+
+## Required observations
+
+An executed volume profile and a book that covers every tick up to $z$.
+
+## State
+
+The profile and the current book.
+
+## Temporal availability
+
+At each book update, from the profile as of that update.
+
+## Parameters
+
+$Z$ (quantity) and $d^*$ (quantity).
+
+## Complexity
+
+$O(n)$ per evaluation.
+
+## Worked example
+
+Close 100, asks 2, 0, 1, 8 at 101 to 104 and volume 20 at 105; $Z=10$, $d^*=4$: capped depth $2+0+1+4=7$ and $\mathrm{Vac}=1-7/16=$ **0.5625**.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/liquidity-vacuum" />
+
+## Failure modes
+
+- Undefined when no qualifying price exists, when $n=0$, or when coverage ends before $z$.
+- The next zone switches identity and the value jumps.
+- Hidden and iceberg liquidity is invisible; displayed depth can vanish.
+
+## Proposed validation experiment
+
+Among equal-sized aggressive executions, test whether vacuum above the price predicts a larger upward mid change after controlling for spread and best depth.
+
+## Origin and literature
+
+A new proposal of this documentation, not part of the original archived research. No novelty is claimed: no systematic literature review has been made. Related: [liquidity gaps](../spatial/liquidity-gaps.mdx), [activity gaps](activity-gaps.mdx).
+
+- J. D. Farmer, L. Gillemot, F. Lillo, S. Mike and A. Sen, "What really causes large price changes?", *Quantitative Finance* 4(4), 2004, 383–397. [doi:10.1080/14697680400008627](https://doi.org/10.1080/14697680400008627). Attributes large changes on the London Stock Exchange mainly to gaps in the book rather than to large orders. It does not use zones.
+
+## Implementation status
+
+<Status value="exploratory" />. A proposal with a website demonstration; no Spectra engine implementation and no empirical result.

@@ -1,0 +1,56 @@
+---
+status: exploratory
+description: Initiating against resting side, the four side-by-position observables and the competing readings of each.
+nav: Directional interpretation
+kind: method
+inputs: trades
+operators: spatial-projection, ratio
+depends: support-resistance/execution-memory
+output: scalar
+incremental: yes
+time: O(k) per read
+memory: O(P)
+clock: any event; read at a sample
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+---
+
+# Directional interpretation
+
+## Summary
+
+A trade has a price and an initiating side. Combining side (buy, sell) with position relative to the reference (above, below) gives four observables. Which of them is called support or resistance is a hypothesis, and reasonable hypotheses disagree.
+
+## Side vocabulary
+
+| Aggressor | Executes against | Common names | Symbol |
+| --- | --- | --- | --- |
+| Buyer | resting ask | ask-side volume, ask volume | $B$ |
+| Seller | resting bid | bid-side volume, bid volume | $S$ |
+
+In the original footprint notation "ask" and "bid" name the **resting side that was executed against**, so ask-side volume is buyer-initiated. An aggressive execution may come from a market order or a marketable limit order; feeds usually do not say which. How side is reported or inferred is defined on [trade direction](../structural/trade-direction.mdx); unknown side is kept as a third mass $U$ and never split.
+
+## Four quadrants
+
+| Observable | Reading A | Reading B |
+| --- | --- | --- |
+| $B$ below $m_t$ | support: [buying interest may return](directional-buying-support.mdx) | buyers in profit; no particular level effect |
+| $S$ above $m_t$ | resistance: [selling interest may return](directional-selling-resistance.mdx) | sellers in profit (if short); no particular level effect |
+| $S$ below $m_t$ | support: [passive buyers took the selling](original-footprint-masses.mdx) | support: [short sellers buy back at break-even](participant-positioning.mdx); nothing follows if the sales closed longs |
+| $B$ above $m_t$ | resistance: [passive sellers took the buying](original-footprint-masses.mdx) | resistance: [underwater buyers sell on a return](participant-positioning.mdx); or support if the break is defended |
+
+The bottom two rows are the original footprint masses; the top two use the opposite side in each region. A study that tries all of them and keeps the winner has made a selection that the [protocols](research-protocols.mdx) must account for.
+
+## Worked example
+
+On the shared snapshot (reference 103, five levels each way) resistance over support is $26/30$ for the original reading, $10/20=0.5$ for returning interest and $36/50=0.72$ unsigned.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/directional-interpretation" />
+
+## Implementation status
+
+Specification and website demonstration only. Spectra has no engine implementation.

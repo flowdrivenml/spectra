@@ -1,0 +1,54 @@
+---
+status: proposed
+description: Displayed size on each side weighted by distance from a reference price.
+nav: Distance-weighted
+kind: feature
+inputs: l2
+operators: weighted-accumulator
+depends: spatial/spatial-state
+output: scalar
+incremental: yes
+time: O(N) per book
+memory: O(N)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: distance-weighted bid liquidity; distance-weighted ask liquidity
+preview: L=\sum_p 2^{-\lvert p-r\rvert/d_{1/2}}D(p)
+---
+
+# Distance-weighted displayed liquidity
+
+## Formulation
+
+$$
+L^{bid}=\sum_{p<r}w(\lvert p-r\rvert)\,D_{bid}(p),\qquad L^{ask}=\sum_{p>r}w(\lvert p-r\rvert)\,D_{ask}(p),\qquad w(d)=2^{-d/d_{1/2}}
+$$
+
+$d_{1/2}$ is the half distance in the same unit as $d$. The exponential is one choice; the others are compared on [distance weighting](distance-weighting.mdx). The draft depth gate of the [absorption impulse](../sampling/absorption-impulse.mdx) uses the same form with $e^{-\lambda d}$, so $\lambda=\ln 2/d_{1/2}$.
+
+## Behaviour
+
+Units are size. $L$ is bounded by the unweighted [mass](book-liquidity-mass.mdx) over the same prices. It changes when the reference moves even if the book does not; store the book by absolute price and apply weights at read time.
+
+## Missing data
+
+Uncovered far prices carry small weights but are not zero. Report the covered distance; the neglected part is at most $2^{-d_{max}/d_{1/2}}$ times the unknown size beyond $d_{max}$, which the feed does not bound.
+
+## Worked example
+
+Reference 100, $d_{1/2}=2$, bids 6@99, 20@98, 4@97, 12@96: $6\cdot0.7071+20\cdot0.5+4\cdot0.3536+12\cdot0.25=18.657$.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/distance-weighted-liquidity" />
+
+## Related
+
+[Book liquidity asymmetry](book-liquidity-asymmetry.mdx) · [Depth profile](../spatial/depth-profile.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

@@ -1,0 +1,57 @@
+---
+status: proposed
+description: Distance from the reference to the closest qualifying price on each side.
+nav: Nearest level
+kind: feature
+inputs: features
+operators: distance
+depends: support-resistance/significant-levels
+output: scalar
+incremental: yes
+time: O(log L) with sorted levels
+memory: O(L)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: distance to nearest support; distance to nearest resistance; distance to nearest liquidity wall; distance to nearest absorption shelf; distance to nearest historical volume node
+preview: \min_{p\in\mathcal L}\lvert p-r\rvert
+---
+
+# Distance to the nearest level
+
+## Formulation
+
+For a set $\mathcal L$ of qualifying prices:
+
+$$
+d^-=\min_{p\in\mathcal L,\,p<r}(r-p),\qquad d^+=\min_{p\in\mathcal L,\,p>r}(p-r)
+$$
+
+Each is undefined when its side is empty. $p=r$ belongs to neither side; report "at level" separately. Units as on [spatial geometry](spatial-geometry.mdx).
+
+## One operator, several level sets
+
+| Feature | $\mathcal L$ |
+| --- | --- |
+| Nearest support or resistance | significant prices of the chosen field |
+| Nearest liquidity wall | [threshold walls](../spatial/liquidity-walls.mdx) or [significant walls](nearest-significant-wall.mdx) |
+| Nearest absorption shelf | prices inside [absorption shelves](absorption-shelf.mdx) |
+| Nearest historical volume node | [high-volume nodes](high-volume-nodes.mdx) |
+
+## Worked example
+
+Reference 100, $\theta=10$, field 8@96, 30@97, 6@98, 2@99, 14@102, 25@103, 12@105. Nearest below is 97: 3 ticks, 1.5 in price at tick size 0.5, 300 bps when the reference is 100 ticks, 0.5 volatilities at $\sigma=6$, 1.5 spreads at $S=2$.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/distance-to-nearest-level" />
+
+## Notes
+
+The value is discontinuous: a level crossing the threshold, or price crossing a level, moves it abruptly. Missing data cannot be encoded as a distance.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

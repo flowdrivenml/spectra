@@ -1,0 +1,47 @@
+---
+status: proposed
+description: Central finite differences of the historical field at a price.
+nav: Derivatives
+kind: feature
+inputs: features
+operators: differencing,convolution
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: local spatial gradient; local spatial curvature
+preview: (x_{p+h}-x_{p-h})/2h
+---
+
+# Local gradient and curvature
+
+## Formulation
+
+At tick $p$ with step $h$:
+
+$$
+\nabla x(p)=\frac{x(p+h)-x(p-h)}{2h},\qquad \nabla^2x(p)=\frac{x(p+h)-2x(p)+x(p-h)}{h^2}
+$$
+
+Units: mass per tick and mass per tick squared. Negative curvature marks a local peak, positive a trough. Smooth first ([convolution](../operators/convolution.mdx)) if single ticks are noisy, and state the kernel. The footprint forms are [local volume slope](../footprint/local-volume-slope.mdx) and [curvature](../footprint/local-volume-curvature.mdx).
+
+## Worked example
+
+$x(99)=2$, $x(100)=0$, $x(101)=0$: gradient $-1$ per tick, curvature $2$.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/field-derivatives" />
+
+## Limitations
+
+Differences amplify noise, more for the second derivative. All three ticks must be covered. A change of bucket width changes both values.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

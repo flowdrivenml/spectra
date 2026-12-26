@@ -1,0 +1,66 @@
+---
+status: proposed
+description: Distance units and the map of geometric features relating price to historical structure.
+nav: Geometry overview
+kind: method
+inputs: features
+depends: support-resistance/significant-levels
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: none
+preview: d_{bps}=10^4(p-r)/r
+---
+
+# Geometry and proximity to historical structure
+
+## Summary
+
+Measurements relating a reference price $r$ to a historical field $x(p)\ge0$ and to the set $\mathcal L$ of its [significant prices](significant-levels.mdx). Throughout, **support** names the part of the structure below $r$ and **resistance** the part above. The names are positional; no holding behaviour is implied.
+
+## Features
+
+| Quantity | Page |
+| --- | --- |
+| Distance to nearest support or resistance, wall, absorption shelf or volume node | [distance to nearest level](distance-to-nearest-level.mdx) |
+| Distance to strongest support or resistance | [distance to strongest level](distance-to-strongest-level.mdx) |
+| Corridor width | [corridor width](corridor-width.mdx) |
+| Relative position in the corridor | [corridor position](corridor-position.mdx) |
+| Support and resistance density | [level density](level-density.mdx) |
+| Directional clearance | [directional clearance](directional-clearance.mdx) |
+| Largest low-activity gap | [activity gap](activity-gap.mdx) |
+| Local gradient and curvature | [field derivatives](field-derivatives.mdx) |
+| Spatial concentration | [spatial concentration](spatial-concentration.mdx) |
+| Strength-weighted center of mass | [center of mass](strength-center-of-mass.mdx) |
+| Directional asymmetry | [spatial asymmetry](spatial-asymmetry.mdx) |
+| Choice of weights | [distance weighting](distance-weighting.mdx) |
+
+## Distance units
+
+| Unit | Formula | Notes |
+| --- | --- | --- |
+| Ticks | $d=p-r$ | Integer when $r$ is on the grid; a mid may give a half |
+| Price | $d\cdot\tau$ | $\tau$ the tick size of that instrument at that time |
+| Basis points | $d_{bps}=10^4(p-r)/r$ | Requires $r>0$; not meaningful for prices that can be zero or negative |
+| Percent | $100\,(p-r)/r$ | Same condition |
+| Volatility-normalized | $d/\sigma$ | $\sigma$ a causal price-change scale over a declared horizon, in the same unit as $d$; undefined at 0 |
+| Spread-normalized | $d/S$ | Current spread $S>0$; jumps when the spread changes |
+
+Signed distances are positive above $r$. The pages below report magnitudes on a named side.
+
+## Coordinates
+
+Keep the field on absolute prices and compute distances when reading. A field stored relative to $r$ must be [reprojected](../spatial/reprojection.mdx) whenever $r$ moves. Tick-size changes and contract rolls end comparability.
+
+## Original research
+
+The footprint drafts define their local versions in grid levels around the bar close: [distance to wall](../footprint/distance-from-close-level-to-liquidity-wall.mdx), [clearance above](../footprint/local-clearance-above.mdx) and [below](../footprint/local-clearance-below.mdx), [largest gap](../footprint/local-largest-gap.mdx), [distance to high absorption](../footprint/local-distance-to-nearest-high-absorption-level.mdx), [resistance to support mass ratio](../footprint/local-resistance-support-mass-ratio.mdx). Those pages stay canonical for the bar-footprint forms.
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

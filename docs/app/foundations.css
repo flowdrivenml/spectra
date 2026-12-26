@@ -148,71 +148,12 @@
   padding: 0.3rem 0.6rem;
   background: var(--color-fd-background);
 }
-.composition-canvas {
-  height: 40rem;
-  margin: 0.75rem 0;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-}
 .composition:fullscreen {
   overflow: auto;
-}
-.composition:fullscreen .composition-canvas {
-  height: 75vh;
 }
 .composition button[aria-pressed="true"],
 .scenarios button[aria-pressed="true"] {
   box-shadow: 0 0 0 2px var(--primary);
-}
-.composition .react-flow {
-  --xy-background-color: var(--color-fd-background);
-}
-.composition .react-flow__node {
-  background: var(--color-fd-card);
-  color: var(--color-fd-foreground);
-  border: 1.5px solid var(--line);
-  border-radius: 4px;
-  padding: 0.55rem 0.7rem;
-  width: 200px;
-  font-size: 14px;
-  cursor: pointer;
-}
-.composition .react-flow__node.engine {
-  border-color: var(--primary);
-}
-.composition .react-flow__node.is-new {
-  border-style: dashed;
-}
-.composition .react-flow__node.chosen {
-  box-shadow: 0 0 14px var(--primary);
-}
-.composition .react-flow__node.part {
-  font-size: 11px;
-  padding: 0.3rem 0.5rem;
-}
-.composition .react-flow__node.consumer {
-  border-style: dotted;
-}
-.composition .react-flow__node.origin-finthesis {
-  border-color: var(--cyan);
-}
-.composition .react-flow__node.origin-toxicflow {
-  border-color: var(--lavender);
-}
-.composition .react-flow__node.origin-legacy {
-  border-color: var(--orange);
-}
-.composition .react-flow__node.origin-draft {
-  border-color: var(--blue);
-}
-.composition .react-flow__node.unrelated {
-  opacity: 0.25;
-}
-.composition .react-flow__edge.unrelated {
-  opacity: 0.08;
-}
-.composition .react-flow__edge path.react-flow__edge-path {
-  stroke-width: 1.8;
 }
 .composition .rel-extract path.react-flow__edge-path {
   stroke: var(--mint);
@@ -233,9 +174,6 @@
 .composition .rel-consume path.react-flow__edge-path {
   stroke: var(--line);
   stroke-width: 1;
-}
-.composition .react-flow__handle {
-  opacity: 0;
 }
 .composition i {
   display: flex;

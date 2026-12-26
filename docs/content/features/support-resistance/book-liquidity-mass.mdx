@@ -1,0 +1,52 @@
+---
+status: proposed
+description: Displayed bid size below and ask size above a reference within a tick window.
+nav: Liquidity mass
+kind: feature
+inputs: l2
+operators: sum
+depends: spatial/spatial-state
+output: scalar
+incremental: yes
+time: O(K) per book
+memory: O(K)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: bid liquidity mass below price; ask liquidity mass above price
+preview: M_K=\sum_{0<\lvert p-r\rvert\le K}D(p)
+---
+
+# Liquidity mass below and above price
+
+## Formulation
+
+For a window of $K$ ticks around the reference $r$ (notation on [order-book representations](order-book-representations.mdx)):
+
+$$
+M^{bid}_K=\sum_{r-K\le p<r}D_{bid}(p),\qquad M^{ask}_K=\sum_{r<p\le r+K}D_{ask}(p)
+$$
+
+Units are size. Reading $M^{bid}$ as support strength and $M^{ask}$ as resistance strength is a hypothesis; the measurement itself is displayed size. It equals the [cumulative depth curve](../spatial/cumulative-depth-curve.mdx) evaluated at distance $K$ when $r$ is used as its origin.
+
+## Availability and missing data
+
+Known when the book has been received. If any price of the window is outside coverage the sum is only a lower bound: report it with the covered width or leave it undefined. A price absent inside coverage contributes 0.
+
+## Worked example
+
+Reference 100; bids 12@96, 4@97, 20@98, 6@99. With $K=3$ the window holds 97 to 99: $4+20+6=30$. Raising $K$ to 4 adds 12.
+
+## Demonstration
+
+<FeatureDemo id="support-resistance/book-liquidity-mass" />
+
+## Parameters and limitations
+
+$K$ (ticks) is a choice, not a property of the market; a basis-point window needs [reprojection](../spatial/reprojection.mdx). Every unit counts equally at any distance inside the window, see [distance-weighted liquidity](distance-weighted-liquidity.mdx) for the alternative.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.
