@@ -1,0 +1,57 @@
+---
+status: proposed
+description: One machine-readable description of every parameter, and what each consumer takes from it.
+---
+# Configuration schema
+
+The proposed schema is a checked-in data file, `docs/data/configuration/schema.json`, with a small reference resolver beside it in `docs/lib/configuration.ts`.
+
+## What a field records
+
+| Required metadata | In the schema |
+| --- | --- |
+| Stable identifier | `id`, the dotted key; `*` stands for a table name |
+| Display name, description, expected effect | `label`, `description`, `effect` |
+| Data type, unit | `type`, `unit` |
+| Default; required or optional | `default`, `required` |
+| Valid range; allowed values | `min`, `max`, `exclusive_min`, `pattern`, `values` |
+| Dependencies and conditional availability | `available_when`, `ref` |
+| Compatibility constraints | `rules`, listed under [validation](validation.mdx#compatibility-rules) |
+| Documentation link | `doc` |
+| Optimization eligibility | `optimizable`, `search` |
+| Runtime mutability, restart and compilation requirements | `change`, one of the classes below |
+
+```mermaid Proposed consumers of one schema
+flowchart LR
+  S["schema.json"] --> V["TOML and CLI validation"]
+  S --> T["Terminal forms and completion"]
+  S --> D["Documentation tables"]
+  S --> O["Search spaces and constraints"]
+  S --> M["Version migration"]
+```
+
+Today only the documentation tables and the reference validator are built from it.
+
+## Change classes
+
+Mutability, restart and compilation requirements are one property with five values, so that they cannot contradict each other.
+
+<ChangeClasses />
+
+TOML cannot create a Rust type that was not compiled in. `implementation` fields choose among variants present in the build; a choice the build lacks is rejected at preparation. A user-written component or representation needs `compilation`, and no built-in field does. `change` describes the proposed engine's contract; which fields can really be altered during a run depends on the execution environment.
+
+## Reuse of the FinThesis metadata
+
+FinThesis already publishes field metadata for its runtime files, and the copy lives in `src/runtime/config/schema.rs` (from `engine/src/shared/historical/config/schema.rs`). Each entry has `path`, `kind`, `risk`, `purpose`, `constraint`, `required`, `required_when`, `default`, `choices`, `dependencies` and `mutable`, and the binaries print it with `--runtime-schema`.
+
+| Decision taken over | Why |
+| --- | --- |
+| Unknown fields are rejected | A misspelled limit must not be ignored |
+| Enum choices are read from the Rust types | Choices cannot drift from the parser |
+| Defaults are filled through the loading type | The documented default is the one used |
+| Errors name the file, line and field | Actionable without reading code |
+| Preparation snapshots effective values | Editing a file does not change retained work |
+
+Added by this proposal: machine-readable ranges and units, change classes, search spaces and applicability conditions.
+
+**Open decision.** An implementation should generate the schema from Rust types, as FinThesis does, instead of maintaining JSON by hand. The checked-in file then becomes generated output with the same shape.

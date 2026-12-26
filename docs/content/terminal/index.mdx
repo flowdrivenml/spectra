@@ -1,0 +1,40 @@
+---
+status: proposed
+nav: Overview
+description: A proposed native terminal application for configuring, running and inspecting Spectra, with a small simulated prototype.
+---
+
+# Spectra Terminal
+
+TOML files keep a computation transparent and reproducible, but editing many of them by hand becomes tedious. Spectra Terminal is the proposed interactive interface for standalone use: a Rust application built with [Ratatui](https://ratatui.rs/) and [Crossterm](https://github.com/crossterm-rs/crossterm) that edits the same files, shows what they resolve to and controls the run.
+
+**The application does not exist.** What exists is a demonstration in [`examples/terminal/`](https://github.com/flowdrivenml/spectra/tree/main/examples/terminal) with invented state. It reads no data and calls no engine. Its screens are what the [interactive preview](preview.mdx) shows.
+
+```sh
+cargo run --example terminal
+```
+
+It needs a window of at least 80 by 24.
+
+## Design philosophy
+
+- **A view of the engine, not a second engine.** The terminal and the command line call the same APIs. No calculation lives in the interface.
+- **Files stay the truth.** Everything the terminal can set is a key of the [configuration schema](../configuration/schema.mdx), and the TOML it will write is visible before it is written.
+- **Nothing changes behind your back.** A prepared or running plan is frozen. Choosing a component never edits an unrelated parameter; an incompatible choice is explained.
+- **Honest progress.** Percentages only when the total is known. Otherwise the current activity and counters.
+- **Optional.** The library and the command line work without it, and an application that embeds Spectra does not compile it.
+
+## What the demonstration covers
+
+| Area | In the demonstration | Still only described |
+| --- | --- | --- |
+| [Navigation](navigation.mdx) | Twelve views, keys, help, palette | Configurable bindings |
+| [Projects and configuration](configuration-editor.mdx) | Editing eight parameters, search, undo, TOML preview | Files on disk, comments, conflicts, Neovim |
+| [Components and pipeline](components-and-pipeline.mdx) | A short registry, optional stages, dependency graph | Adding stages, saving pipelines |
+| [Data setup](data-setup.mdx) and [features](sampling-and-features.mdx) | Inputs, representations, clocks, six features | Reading datasets, parameter sweeps |
+| [Execution](execution-control.mdx) | State machine, pause, cancel, detach view | Separate processes, attach, checkpoints |
+| [Monitoring](monitoring.mdx) | Simulated progress, stages, workers | Real telemetry |
+| [Benchmarks](benchmarks-and-optimization.mdx) | Static invented charts and trials | Running anything |
+| [Results](results.mdx) | One session report and invented history | Stored runs |
+
+See also [architecture](architecture.mdx), [visual identity and compatibility](compatibility.mdx) and [what FinThesis already provides](foundations.mdx).

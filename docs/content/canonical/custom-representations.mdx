@@ -1,0 +1,33 @@
+---
+status: proposed
+nav: Custom representations
+description: How to bring your own types, and illustrative profiles with their compatibility constraints.
+---
+
+# Custom representations and profiles
+
+## Bringing a type
+
+1. Implement the decoder trait for the value, or an adapter from an existing one.
+2. Implement only the capabilities your operators use.
+3. State the unit, scale and exactness in the stream context.
+4. Declare limits: range, sign, precision.
+5. Pass the [conformance suite](validation.mdx) for the contract.
+
+A custom type used only by your application needs no registration. A type that should be selectable in configuration or benchmarks needs a [registry](../benchmarking/component-registry.mdx) entry and must be compiled in.
+
+## Profiles
+
+| Profile | Intent |
+| --- | --- |
+| Research and inspection | Exact arithmetic, extensive metadata, diagnostics, reproducible outputs |
+| Historical throughput | Scaled integers where exact, selected metadata, columnar batches, parallel execution |
+| Incremental low latency | Compact types, bound context, preallocation, static dispatch, bounded work per event, no mandatory serialization |
+| Memory constrained | Narrow types where bounds are proven, bounded history, sparse storage where it helps, explicit budgets |
+| Custom | Any compatible combination |
+
+## Compare profiles
+
+<RepresentationProfiles />
+
+The rules shown are proposals. A real implementation would derive them from each component's declared requirements rather than from a hand-written list.

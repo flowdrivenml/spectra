@@ -1,0 +1,10 @@
+# file: examples/advanced/config/inputs/market-data.toml
+schema_version = 1
+
+[input]
+trades = "data/trades.parquet"
+depth = "data/depth.parquet"
+format = "parquet"
+schema = "canonical"
+ordering = "chronological"
+depth_updates = "absolute"

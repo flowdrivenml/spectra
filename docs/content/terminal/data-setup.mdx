@@ -1,0 +1,25 @@
+---
+status: proposed
+nav: Inputs and representations
+description: Input inspection, canonical representation selection, normalization and order book settings in the terminal.
+---
+
+# Inputs, representations and books
+
+## Input inspection
+
+Before a run, each dataset shows its path, format, columns, what the fields mean, its continuity guarantees and the instrument specification it will be read with. Counts and time ranges appear only after the file has actually been read, with an indication while that happens.
+
+## Canonical representation
+
+Price, quantity, timestamp, accumulator, metadata and layout are separate choices, as in [canonical data architecture](../canonical/index.mdx). The terminal should show what each choice requires, such as a scale for fixed point or a tick size for integer ticks, and refuse a metadata policy that removes information a later stage needs.
+
+## Normalization
+
+Source profile, quantity denomination, rejection policy and timestamp regression policy are settings of [normalization](../configuration/data-processing.mdx). A denomination conversion changes meaning and is shown as such, apart from the physical representation.
+
+## Order book
+
+Implementation and capacity, with the constraint that links them to the price representation. A dense ladder is indexed by tick, so it needs integer ticks. A missing snapshot or a sequence gap is reported as an integrity event, never repaired silently.
+
+The demonstration covers input selection, price and quantity representation and the book implementation. Its datasets are descriptions, not files.

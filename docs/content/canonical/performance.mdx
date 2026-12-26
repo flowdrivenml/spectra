@@ -1,0 +1,43 @@
+---
+status: proposed
+nav: Performance considerations
+description: Proposed benchmarks for representation choices. Equivalence is checked before anything is ranked.
+---
+
+# Performance considerations and benchmarks
+
+No performance figure appears in this section because none has been measured. Representation choices become dimensions of [benchmarking and autotuning](../benchmarking/index.mdx).
+
+## Proposed benchmarks
+
+| Benchmark | Compares |
+| --- | --- |
+| Decimal, fixed-point and tick decoding | The three decoders on the same tokens |
+| Direct normalization | Bytes to selected representation |
+| Intermediate conversion | The same result through `Decimal` or text |
+| Record construction | Owned, borrowed, columnar |
+| Borrowed views | Decode on access against decode once |
+| Metadata projection | Each policy |
+| Memory layouts | The same operator over each layout |
+| Event dispatch | Per event, per batch and static |
+| Order book adapters | Native book against an external one behind capabilities |
+| Generic and specialized features | Whether genericity costs anything |
+| Complete pipelines | Source to output, for each named profile |
+
+## Metrics
+
+Events per second, nanoseconds and CPU cycles per event, allocations, bytes per event, peak memory, cache behaviour, tail latency, conversion overhead and dispatch overhead. See [metrics](../benchmarking/metrics.mdx) for definitions and caveats.
+
+## Order of work
+
+```mermaid Rank only equivalent results
+flowchart LR
+  a[Declare contract] --> b[Verify equivalence]
+  b --> c[Measure]
+  c --> d[Compare]
+  b --> x[Reject candidate]
+```
+
+A candidate whose output differs from the reference is rejected, however fast ([correctness](../benchmarking/correctness.mdx)). Approximate candidates are compared only within their declared tolerance and are labelled in every report.
+
+The existing decoder workload, [`numerical/benches/decode.rs`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/numerical/benches/decode.rs), is a starting fixture. It is not a comparative result.

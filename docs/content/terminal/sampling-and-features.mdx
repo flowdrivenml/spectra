@@ -1,0 +1,20 @@
+---
+status: proposed
+nav: Sampling and features
+description: Selecting sampling clocks and features, their parameters, shared dependencies and output columns.
+---
+
+# Sampling and feature configuration
+
+The terminal reads the same [sampling](../features/sampling/index.mdx) and [feature](../features/index.mdx) definitions as the engine. It should let a user:
+
+- search feature families and select several indicators;
+- set mathematical parameters, memory domains and warm-up;
+- assign each feature a sampling clock and memory horizon;
+- see the input streams each one needs;
+- create parameter sweeps and save feature collections;
+- inspect shared intermediates, expected output columns and estimated cost.
+
+Cost is shown only when it has been measured on comparable hardware.
+
+The demonstration offers one clock for all features, chosen from time, dollar and order flow imbalance, and six features: order flow imbalance, Kyle's lambda, spatial absorption, historical execution support, EWMA volatility and VPIN. Parameters are fixed sample values. Selecting a feature that needs depth without a depth input is reported by validation.

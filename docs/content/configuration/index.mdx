@@ -1,0 +1,126 @@
+---
+status: proposed
+nav: Overview
+description: The proposed TOML configuration system, its philosophy, and what the crate reads today.
+---
+# Configuration
+
+All user-authored Spectra configuration is proposed to be TOML. Runtime messages, results, telemetry and generated artefacts may use other formats.
+
+<Callout type="important" title="Proposed, not implemented">
+The layered system on these pages does not exist in the engine. The crate today reads only the files listed under [What exists today](#what-exists-today). The examples are checked by a reference resolver in this documentation site, not by a Spectra binary.
+</Callout>
+
+## Smallest useful file
+
+A trade-only calculation needs one file. Everything it leaves out takes a default that can be inspected.
+
+```toml
+# file: examples/minimal/spectra.toml
+# Trade-only sampling and two features, in one file. Proposed syntax.
+schema_version = 1
+
+[project]
+name = "btc_trades"
+
+[input]
+trades = "data/trades.parquet" # canonical records: quantities in base units
+
+[instrument]
+id = "example.perpetual.linear.BTC-USDT"
+type = "perpetual"
+contract = "linear"
+base_asset = "BTC"
+quote_asset = "USDT"
+quantity_unit = "base"
+tick_size = "0.1" # USDT
+lot_size = "0.001" # BTC
+
+[sampling.dollar]
+kind = "dollar"
+threshold = "100000" # USDT of notional
+
+[features.delta]
+kind = "volume_delta"
+sampling = "dollar"
+
+[features.volatility]
+kind = "ewma_volatility"
+half_life = "30s"
+sampling = "dollar"
+```
+
+## Philosophy
+
+- **One description per parameter.** A [machine-readable schema](schema.mdx) states type, unit, range, default, applicability and change class. Validation and the tables on these pages are generated from it; the CLI, terminal forms and optimizer search spaces are proposed to use it too.
+- **Nothing is silently ignored.** An unknown key, or a key that does not apply to the current selection, is an error.
+- **Financial meaning is written down.** Quantity units, tick size and contract terms are required, not inferred.
+- **Layers stay inspectable.** Every effective value has a layer and a file, and an explicit value is distinct from a default.
+- **A prepared run is fixed.** Editing a file affects the next preparation, never a running computation.
+- **Small stays small.** Splitting into files is optional.
+
+## Pages
+
+| Page | Covers |
+| --- | --- |
+| [Project structure](project-structure.mdx) | Single file or modular directory |
+| [TOML conventions](toml-conventions.mdx) | Versions, names, units, decimals, paths |
+| [Configuration schema](schema.mdx) | Field metadata, change classes, reuse of FinThesis |
+| [Inputs and instruments](inputs-and-instruments.mdx) | Input profiles, instrument specifications |
+| [Data processing](data-processing.mdx) | Representations, normalization, integrity, merge, conversion |
+| [Books, sampling and features](analytics.mdx) | Order book, sampling and feature tables |
+| [Execution, resources and output](execution.mdx) | Scheduler, memory, diagnostics, output |
+| [Benchmarks and optimization](benchmarks-and-optimization.mdx) | Benchmark runs and studies |
+| [Inheritance and precedence](inheritance.mdx) | Five layers and their merge rules |
+| [Validation](validation.mdx) | Stages and compatibility rules |
+| [Reproducibility and migration](reproducibility.mdx) | Prepared runs, fingerprints, version changes |
+| [Complete examples](examples.mdx) | Every example file |
+
+## What exists today
+
+The crate copied from FinThesis reads these. They keep their current shape; the proposal does not rename them yet.
+
+| File | Read by | Notes |
+| --- | --- | --- |
+| Normalization runtime TOML, `schema_version = 1` | `spectra-normalize --config` | Resources and integrity policy; unknown keys rejected |
+| Merge and conversion runtime TOML, `schema_version = 1` | `spectra-merge`, `spectra-convert` | Resources, Parquet and partitioning settings |
+| Layout profiles under `data/.config/engine/normalize/profiles/`, `schema_version = 2` | Format catalogue | How one exchange layout is read |
+| Jobs and prepared batches | The same binaries | JSON, not user-authored TOML |
+
+A test fixture of the current normalization runtime file, unchanged:
+
+```toml
+# implemented: src/runtime/config/fixtures/runtime.toml
+schema_version = 1
+[resources]
+workers = 1
+memory_budget_bytes = 1073741824
+scratch_path = "data/.work/normalize"
+scratch_budget_bytes = 1073741824
+[resources.parquet]
+row_group_target_bytes = 67108864
+file_target_bytes = 268435456
+[integrity_policy]
+enabled = true
+[integrity_policy.parse_failure]
+action = "fail"
+max_count = 0
+[integrity_policy.invalid_record]
+action = "fail"
+max_count = 0
+[integrity_policy.sequence_gap]
+action = "fail"
+max_count = 0
+[integrity_policy.timestamp_regression]
+action = "fail"
+max_count = 0
+[integrity_policy.missing_snapshot]
+action = "fail"
+max_count = 0
+[integrity_policy.invalid_book]
+action = "fail"
+max_count = 0
+[integrity_policy.transformation_failure]
+action = "fail"
+max_count = 0
+```

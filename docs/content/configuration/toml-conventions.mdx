@@ -1,0 +1,41 @@
+---
+status: proposed
+description: Schema versions, naming, units, exact decimals, durations, paths and named tables.
+---
+# TOML conventions
+
+| Matter | Convention |
+| --- | --- |
+| Version | Every file starts with `schema_version = 1` |
+| Names | `snake_case` keys and enum values |
+| Named objects | `[sampling.<name>]` and `[features.<name>]`; other tables refer to them by name |
+| Units | In the key when the value is a bare number (`memory_budget_bytes`, `interval_ms`, `distance_bps`) |
+| Durations | A string such as `"30s"` or `"15m"`: `ns us ms s m h d` |
+| Exact decimals | A **string**, such as `tick_size = "0.1"`. A TOML float is binary and cannot hold it exactly |
+| Integers | No decimal point; `12.0` is rejected where an integer is expected |
+| Times | TOML offset date-times in UTC |
+| Paths | Relative to the project root |
+| Absent values | Leave the key out; TOML has no null |
+
+```toml
+# fragment
+schema_version = 1
+
+[instrument]
+tick_size = "0.05"
+
+[sampling.fast]
+kind = "time"
+every = "500ms"
+```
+
+Unquoted, the same price quantum is refused:
+
+```toml
+# invalid: instrument.tick_size: expected decimal
+instrument.tick_size = 0.05
+```
+
+## Schema version field
+
+<ConfigFields sections="schema_version" />

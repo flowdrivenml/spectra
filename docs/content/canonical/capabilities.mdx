@@ -1,0 +1,76 @@
+---
+status: proposed
+nav: Capabilities
+description: Operators ask only for what they need, so external data structures can be used without copying.
+---
+
+# Capability-based interfaces
+
+The FinThesis depth SDK ([`sdk/src/depth.rs`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/sdk/src/depth.rs)) already does this for books:
+
+| Capability | Provides |
+| --- | --- |
+| `Visit` | Every level of one message in source order |
+| `Apply` | Atomic application of one message type |
+| `View` | The level view type of an implementation |
+| `Best` | Best level per side, possibly unknown |
+| `Top` | Up to `n` levels and whether the window is complete |
+| `Exact` | Present, absent or unknown at one price |
+| `Ordered` | Traversal best first |
+| `PriceRange` | Traversal within bounds |
+
+`Initialized` and `Clear` cover lifecycle. A compile-fail test in the SDK checks that a consumer of `Best` cannot call what it did not ask for.
+
+## Proposed for trades
+
+```rust
+// Proposed. Not implemented.
+pub trait Aggressor {
+    fn side(&self) -> Side;
+}
+pub trait QuantityView {
+    type Quantity: Copy;
+    fn quantity(&self) -> Self::Quantity;
+}
+pub trait PriceView {
+    type Price: Copy;
+    fn price(&self) -> Self::Price;
+}
+```
+
+Signed volume needs `Aggressor + QuantityView`. Notional adds `PriceView`. Neither needs a trade id or a symbol.
+
+## Interfaces by need
+
+| Access | Narrow capability | Example consumer |
+| --- | --- | --- |
+| Trade, price, quantity | As above | VWAP, signed volume |
+| Time and ordering | Event time; ordering key | Time bars, merge |
+| Instrument context | Unit and quanta of a stream | Notional, conversion |
+| Book query | `Best`, `Exact` | Spread, imbalance |
+| Depth traversal | `Top`, `PriceRange` | Spatial liquidity |
+| Feature output | Value with validity and time | Sinks, visualization |
+| Incremental state | Update, read, reset, checkpoint | Operators in either mode |
+
+## A third-party structure
+
+```rust
+// Proposed use. `MyFill` belongs to the application.
+struct MyFill { lots: u32, aggressive_buy: bool, /* private fields */ }
+
+impl Aggressor for MyFill {
+    fn side(&self) -> Side {
+        if self.aggressive_buy { Side::Buy } else { Side::Sell }
+    }
+}
+impl QuantityView for MyFill {
+    type Quantity = u32;
+    fn quantity(&self) -> u32 { self.lots }
+}
+```
+
+No conversion and no copy. The application also has to declare what `lots` means, through the stream context; a trait signature cannot express units by itself. An external book implements `Top` and `View` the same way.
+
+## Limits
+
+Capabilities express operations, not semantics. Two books can implement `Top` while one silently truncates; the conformance suite, not the trait, decides whether an implementation honours the contract ([validation](validation.mdx)).

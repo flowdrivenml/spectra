@@ -1,0 +1,41 @@
+---
+status: proposed
+nav: Numerical representations
+description: Candidate types for prices, quantities, accumulators and identifiers, split into exact and approximate.
+---
+
+# Numerical representations
+
+Each role is chosen separately. A price type does not determine the accumulator type.
+
+## Candidates by role
+
+| Role | Candidates | Notes |
+| --- | --- | --- |
+| Price | `Decimal`, scaled `i64`, tick index `i32` or `i64` | Ticks are compact; they need the quantum |
+| Quantity | `Decimal`, scaled `i64`, lots `u32` or `u64` | Relative deltas need signed values |
+| Notional | `i128`, `Decimal`, wider decimal | Product of two quanta |
+| Timestamp | `i64`, `i128`, `u64` nanoseconds | See [time](time.mdx) |
+| Sequence number | `u64` | Absence is distinct from zero |
+| Instrument identifier | `u32`, `u64`, interned index | Meaningful only with its dictionary |
+| Trade identifier | `u64`, `u128`, text | Venues differ; some ids are strings |
+| Accumulated volume and notional | `i128`, `u128` | Checked or bounded |
+| Statistical state | `f64`, `f32` | Approximate by nature |
+| Intermediate arithmetic | `i128`, `Decimal256`, rational | Must be at least as wide as the worst step |
+
+## Exact and approximate are different contracts
+
+| | Exact | Approximate |
+| --- | --- | --- |
+| Types | `Decimal`, scaled and tick integers, custom exact types | `f32`, `f64` |
+| Allowed for | Prices, quantities, balances, book state | Analytics and estimates that declare it |
+| Equivalence | Bitwise or exact value | Declared tolerance and order of operations |
+| Failure | Refuse on inexact or overflow | Precision loss is silent unless bounded |
+
+`f64` holds integers exactly only up to 2^53. A decimal fraction such as 0.1 has no exact binary form. Using floating point for money therefore needs an explicit statement, not a type swap.
+
+## What the existing decoders cover
+
+`DecimalDecoder`, `FixedPointDecoder` and `IntegerTickDecoder` produce `Decimal` and `i64`. Narrower or wider integers, unsigned types and floating outputs would be new implementations of `DecodeNumber`, each with its own conformance cases for scientific notation, trailing zeros, sign, inexact values and overflow.
+
+A custom numeric type joins by implementing the decode trait and the arithmetic capability its consumers require ([custom representations](custom-representations.mdx)).

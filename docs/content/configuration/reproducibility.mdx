@@ -1,0 +1,53 @@
+---
+status: proposed
+nav: Reproducibility and migration
+description: What a prepared execution retains, configuration fingerprints and schema migration.
+---
+# Reproducibility and configuration migration
+
+## Prepared execution
+
+```mermaid Proposed preparation
+flowchart LR
+  F["TOML files and overrides"] --> R["Resolve and validate"]
+  R --> P["Prepare: inputs, build, hardware"]
+  P --> S[("Prepared record")]
+  S --> X["Execute"]
+```
+
+The engine executes the prepared record, not the files. Editing a source file afterwards changes nothing until the next preparation; a front end may show that the sources differ.
+
+| Retained | Content |
+| --- | --- |
+| Effective configuration | Every applicable key, its value, layer and file |
+| Source configurations | Copy and digest of each file, and the override strings |
+| Component versions | Identifier and version of each selected operator, book and writer |
+| Dataset identities | Content digest, size and time range of each input |
+| Instrument specification | Full revision used |
+| Build identity | Commit, compiler, features and target |
+| Hardware requirements | Instruction sets, devices, memory budget, workers |
+| Execution plan | Stages, partitions and scheduling |
+| Fingerprint | Digests defined below |
+
+## Fingerprints
+
+Two digests are proposed, both over a canonical, sorted encoding:
+
+- **Result fingerprint:** effective values of fields whose [change class](schema.mdx#change-classes) does not keep state, plus dataset digests, the instrument revision and component versions. Paths are replaced by the digests of what they name. Equal fingerprints are required, though not sufficient, to reuse a cached intermediate or checkpoint.
+- **Run fingerprint:** the result fingerprint plus everything else retained, including workers, batch size and hardware.
+
+Representation choices are included in the first even where results are expected to be identical; reuse across representations would need a verified equivalence declaration.
+
+## Schema versions
+
+`schema_version` is an integer. A reader accepts the versions it knows and rejects others with the version it expects. Adding an optional field with an unchanged default keeps the version; renaming or removing a field, or changing a default or meaning, increases it.
+
+## Configuration migration
+
+- Migration is an explicit command, never a side effect of loading or running.
+- Each step converts version *n* to *n + 1* and is tested on fixtures.
+- Files are edited in place with a comment-preserving library such as `toml_edit`, after showing a diff.
+- A value that cannot be mapped without guessing stops the migration.
+- Retained prepared records are never rewritten.
+
+FinThesis already refuses to run when only a superseded runtime file exists and names the file to move to; the copied loader in `src/runtime/config.rs` keeps that behaviour.

@@ -1,0 +1,66 @@
+---
+status: proposed
+nav: Parameterized types
+description: Ways to express representation choices in Rust, and why one large type-bundle trait is not recommended.
+---
+
+# Parameterized types
+
+## The obvious design
+
+```rust
+// Illustrative starting point. Not proposed as is.
+pub trait MarketTypes {
+    type Price;
+    type Quantity;
+    type Timestamp;
+    type InstrumentId;
+    type Metadata;
+    type Accumulator;
+}
+
+pub struct Trade<T: MarketTypes> {
+    pub price: T::Price,
+    pub quantity: T::Quantity,
+    pub timestamp: T::Timestamp,
+    pub side: Side,
+    pub metadata: T::Metadata,
+}
+```
+
+It is readable, but every implementation must name every type even when unused, one change creates a new bundle, and each new role is a breaking change.
+
+## Alternative: small independent pieces
+
+```rust
+// Proposed direction. Not implemented.
+pub struct Trade<P, Q, M = ()> { /* time, side, price: P, quantity: Q, meta: M */ }
+
+pub trait Notional<P, Q> {
+    type Total;
+    fn add(&mut self, price: P, quantity: Q) -> Result<(), Overflow>;
+}
+```
+
+Records take ordinary parameters. Behaviour lives in narrow traits, and an accumulator is chosen by the operator that needs one. A bundle trait can still be offered as a convenience for named profiles.
+
+## Trade-offs
+
+| Mechanism | Use it for | Cost |
+| --- | --- | --- |
+| Generic parameters | Price, quantity, metadata | Long signatures; one compiled copy per combination |
+| Associated types | A type determined by the implementation, such as a level view | Cannot implement twice for one type |
+| Const generics | Fixed scale, ladder depth, lane count | Value must be known at compile time |
+| Newtypes | Units that must not mix | Some boilerplate |
+| Type aliases | Readable names for common combinations | No safety: an alias is the same type |
+| Feature flags | Optional dependencies and backends | Flags are additive; unsuited to exclusive choices |
+| Enums | A closed set chosen at run time | A branch wherever it is matched |
+| Static dispatch | Hot loops | Code size, build time |
+| Dynamic dispatch | Plugging in at run time at coarse grain | An indirect call, no inlining across it |
+| Generated specialization | A chosen pipeline built as its own program | A build step and artifact management |
+
+`Price = Decimal` as used today is an alias: it documents intent but the compiler will accept a quantity where a price is expected. Newtypes are the proposed fix where mixing is a realistic mistake.
+
+## Recommendation
+
+Plain generic parameters on records, narrow capability traits for behaviour, const generics only where a value changes the layout, and enums only at boundaries chosen before the loop starts. This is a recommendation to be tested against real code, not a decision.

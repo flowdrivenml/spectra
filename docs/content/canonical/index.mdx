@@ -1,0 +1,32 @@
+---
+status: proposed
+nav: Overview
+description: A proposal that fixes what market data means while leaving how it is stored open to choice.
+---
+
+# Canonical data architecture
+
+Spectra should work both as an engine for large historical research and as a library inside a latency-sensitive application. One fixed record type cannot serve both well. This section proposes to fix the **meaning** of observations and to let the **representation** vary.
+
+```mermaid The contract is fixed; representations are chosen
+flowchart LR
+  raw[Source bytes] --> parse[Parser and decoder]
+  contract[Semantic contract] --> parse
+  parse --> rep[Selected representation]
+  rep --> use[Operators and books]
+```
+
+Nothing here is implemented as designed. Parts exist in FinThesis and some were copied into Spectra; [foundations](foundations.mdx) says which.
+
+## Reading order
+
+| Question | Pages |
+| --- | --- |
+| Why this split | [Design philosophy](philosophy.mdx), [existing foundations](foundations.mdx) |
+| What data means | [Semantic contracts](semantic-contracts.mdx), [trades](trades.mdx), [order books](order-books.mdx), [instruments](instruments.mdx), [quantities](quantities.mdx), [time](time.mdx), [metadata](metadata.mdx) |
+| How it is represented | [Numerical representations](numerical-representations.mdx), [parameterized types](parameterized-types.mdx), [memory layouts](memory-layouts.mdx), [ownership](ownership.mdx) |
+| How code consumes it | [Capabilities](capabilities.mdx), [zero-copy and direct normalization](zero-copy.mdx) |
+| How it is assembled | [Static composition](static-composition.mdx), [runtime composition](runtime-composition.mdx), [custom representations](custom-representations.mdx) |
+| Boundaries and evidence | [Conversion and compatibility](conversion.mdx), [serialization](serialization.mdx), [performance](performance.mdx), [validation](validation.mdx), [open decisions](open-decisions.mdx) |
+
+Related sections: [architecture](../proposal/architecture.mdx), [normalization in FinThesis](../foundations/finthesis-normalization.mdx), [computational graph](../execution/computational-graph.mdx), [benchmarking](../benchmarking/index.mdx) and [decision D001](../decisions/index.mdx#d001-canonical-market-event-representation).

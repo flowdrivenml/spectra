@@ -1,0 +1,55 @@
+---
+status: proposed
+description: Validation stages from TOML syntax to memory feasibility, and the compatibility rules.
+---
+# Validation
+
+## Stages
+
+| Stage | Checks | Reference resolver |
+| --- | --- | --- |
+| 1. Syntax | Valid TOML | Yes |
+| 2. Schema | Schema version, unknown fields, types, ranges, allowed values | Yes |
+| 3. Layering | Duplicate keys in a layer, include cycles, profile restrictions | Yes |
+| 4. Dependencies | Required fields, applicability, references to named tables | Yes |
+| 5. Compatibility | Representation, instrument and component rules | Yes, the rules below |
+| 6. Preparation | Inputs, instrument, build, hardware, memory, output | No, proposed only |
+
+All errors from stages 1 to 5 are collected and reported together, each with its key and source.
+
+## Compatibility rules
+
+<ConfigRules />
+
+One further numerical check: a fixed-point scale must represent the tick or lot size exactly.
+
+```toml
+# invalid: representation.price_scale: cannot represent instrument.tick_size
+representation.price = "fixed_point"
+representation.price_scale = 0
+```
+
+Unknown fields are errors:
+
+```toml
+# invalid: execution.workerz: unknown field
+execution.workerz = 12
+```
+
+So is a key that the current selection does not use:
+
+```toml
+# invalid: features.delta.half_life: does not apply
+features.delta.half_life = "1s"
+```
+
+## Preparation checks
+
+These need the machine and the data, so they cannot be decided from files alone.
+
+- **Inputs:** every file exists, is readable and has the columns the requested stages need.
+- **Instrument compatibility:** prices are multiples of the tick, quantities of the lot, and data falls inside the specification's validity.
+- **Build and hardware:** every selected implementation is compiled in, and its instruction set or device is present.
+- **Numerical range:** the chosen integer widths hold the observed prices, quantities and worst-case accumulations.
+- **Memory feasibility:** fixed costs, at least queued batches (capacity × batch size × record size per stage), book storage and feature state, fit the budget. Record sizes come from the built representation, not from the configuration.
+- **Output compatibility:** the writer supports the output types, and the destination does not already hold another run.

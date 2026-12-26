@@ -1,0 +1,52 @@
+---
+status: proposed
+nav: Runtime composition
+description: Selecting among compiled implementations from configuration, dispatching once rather than per event.
+---
+
+# Runtime composition
+
+Runtime composition serves research, experimentation, historical processing, benchmarking and autotuning. Users would choose implementations in TOML or a terminal.
+
+**TOML cannot create a Rust type that was not compiled into the executable.** A file selects from what exists.
+
+## When a parameter can change
+
+| Class | Meaning | Example |
+| --- | --- | --- |
+| Adjustable while running | Read by the loop between batches | Progress interval |
+| Selected at initialization | Fixed for one run | Sampling threshold, worker count |
+| Requires reinitialization | State must be rebuilt | Book span, instrument revision |
+| Requires a different compiled implementation | Must already be in the executable | Price integer width, book type |
+| Requires compilation | Not in the executable | A new custom type |
+
+The classification belongs in the configuration schema so that a tool can tell the user what a change costs before applying it.
+
+## Dispatch once
+
+```rust
+// Proposed. Not implemented.
+fn prepare(plan: &Plan) -> Box<dyn Run> {
+    match (plan.price, plan.book) {
+        (Price::Ticks, Book::Dense) => Box::new(Loop::<i64, Dense>::new(plan)),
+        (Price::Ticks, Book::Tree) => Box::new(Loop::<i64, Tree>::new(plan)),
+        _ => unsupported(plan),
+    }
+}
+```
+
+One match during preparation, then `Run::batch` processes many events in a monomorphized loop. The indirect call is per batch, not per event. Matching on a representation inside the event loop is what to avoid.
+
+An unsupported combination is an error naming the choices that exist. It is never replaced silently by another.
+
+Example of a proposed selection, not supported by any code today (see [configuration](../configuration/data-processing.mdx)):
+
+```toml
+[representation]
+price = "integer_ticks"
+quantity = "integer_lots"
+accumulator = "i128"
+timestamp = "unix_ns_i64"
+metadata = "sequence"
+layout = "columnar"
+```

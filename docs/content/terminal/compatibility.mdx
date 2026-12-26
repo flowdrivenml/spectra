@@ -1,0 +1,55 @@
+---
+status: proposed
+nav: Appearance and compatibility
+description: Visual identity, colour fallbacks, terminal sizes, accessibility and the environments to support.
+---
+
+# Visual identity and compatibility
+
+## Identity
+
+The terminal uses the site's dark palette, so both read as one product.
+
+| Role | Colour |
+| --- | --- |
+| Background | near black with oxblood, `#100a0c` |
+| Surfaces and selection | dark burgundy, `#27151b` and `#450f21` |
+| Headings and keys | antique gold, `#d9b36f` |
+| Text | ivory, `#e3d8d3`; muted `#b9a6aa` |
+| Runtime states | cyan running, green done, coral failed |
+
+The emblem is a small triangle drawn with block characters. Panels use single box lines; density matters more than decoration.
+
+Charts should use what every terminal can draw: block bars and sparklines first. Braille plots, heatmaps and candlesticks are candidates for later views and need a plain fallback. No graphics protocol of a particular emulator is required for anything essential.
+
+## Colour fallbacks
+
+| Condition | Behaviour in the demonstration |
+| --- | --- |
+| `COLORTERM` is `truecolor` or `24bit` | Full colour |
+| Otherwise | The frame is mapped to the 256-colour palette |
+| `NO_COLOR` is set | No colour; the selection is shown in reverse video |
+
+Status is never carried by colour alone: states have words, list entries have marks and errors have `✗`.
+
+## Sizes
+
+| Size | Layout |
+| --- | --- |
+| Below 80 by 24 | A message stating the required size; `q` still works |
+| 80 to 95 columns | One line of view navigation above the content |
+| 96 columns or more | View list on the left |
+
+The demonstration's tests render every reachable state of a seeded key walk at several sizes, down to one cell.
+
+## Environments to support
+
+Ghostty, tmux, common Linux terminals and SSH sessions are the targets. **Only the automated frame tests and a pseudo-terminal restoration check have been run**; no systematic test in those programs has been done. Known points to check:
+
+- tmux passes true colour only when configured to.
+- `Ctrl+p` and `Ctrl+s` can be taken by a multiplexer, a shell or terminal flow control. Every action they trigger is also reachable otherwise.
+- Over SSH, redraw cost should stay low: draw on change and at a modest rate, independent of the event rate.
+
+## Accessibility
+
+Terminal interfaces are hard for screen readers, and this proposal does not solve that. The command line, with the same operations and plain output, is the accessible route and must stay complete. The web preview offers buttons for every key and each screen as text.

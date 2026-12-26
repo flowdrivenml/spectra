@@ -1,0 +1,62 @@
+---
+status: proposed
+nav: Benchmarks and optimization
+description: Benchmark and optimization study files, and how search spaces come from the schema.
+---
+# Benchmark configuration and optimization studies
+
+Both are alternative pipeline files. They include the pipeline under test and add one table, and are chosen on invocation so that `spectra.toml` stays unchanged. The command line shown here is proposed:
+
+```text
+spectra run --pipeline config/benchmarks/orderbook.toml
+```
+
+## Benchmark configuration
+
+```toml
+# file: examples/advanced/config/benchmarks/orderbook.toml
+# Selected with --pipeline; adds a benchmark to the historical pipeline.
+schema_version = 1
+include = ["config/pipelines/historical.toml"]
+
+[benchmark]
+workload = "l2-volatile-example"
+components = ["orderbook.btree", "orderbook.dense_ladder"]
+repetitions = 10
+warmup_runs = 3
+```
+
+The workload is a [versioned manifest](../benchmarking/workloads.mdx), not a file path, so results stay comparable.
+
+<ConfigFields sections="benchmark" />
+
+## Optimization studies
+
+```toml
+# file: examples/advanced/config/optimization/throughput.toml
+# Selected with --pipeline; searches parameters of the historical pipeline.
+schema_version = 1
+include = ["config/pipelines/historical.toml"]
+
+[optimization]
+objective = "throughput"
+parameters = [
+  "execution.workers",
+  "execution.resources.batch_size",
+  "order_book.implementation",
+]
+trials = 50
+max_memory_bytes = 8589934592
+```
+
+`parameters` lists schema identifiers. Type, range and compatibility rules come from the schema, so a study needs no second description of them, and an invalid candidate is rejected by the same validator as a hand-written file. Only fields marked optimizable are accepted:
+
+```toml
+# invalid: instrument.tick_size is not optimizable
+optimization.objective = "throughput"
+optimization.parameters = ["instrument.tick_size"]
+```
+
+Changing a representation during a search is allowed only where the outputs are verified equivalent first. A search result is a proposed [profile](../benchmarking/profiles.mdx) file, never an edit of the project's own files.
+
+<ConfigFields sections="optimization" />

@@ -1,0 +1,55 @@
+/* The recorded terminal keeps its own dark palette in both site themes. */
+.demo.tui .tui-frame {
+  border: 1px solid var(--strong);
+  border-radius: 6px;
+  background: #100a0c;
+  padding: 0.5rem;
+}
+.demo.tui .tui-frame:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.demo.tui .tui-frame svg {
+  min-width: 560px;
+}
+.demo.tui svg text {
+  font: 14px var(--font-mono);
+  white-space: pre;
+}
+/* The font shorthand above would otherwise override the bold attribute. */
+.demo.tui svg text[font-weight="700"] {
+  font-weight: 700;
+}
+.demo.tui ol.tui-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.demo.tui .tui-steps button {
+  min-width: 2.2rem;
+  padding: 0.25rem 0.4rem;
+}
+.demo.tui .tui-next {
+  min-width: 13rem;
+}
+.demo.tui .tui-keys button {
+  font-family: var(--font-mono);
+  min-width: 2.4rem;
+}
+.demo.tui .tui-note,
+.demo.tui .tui-status {
+  margin: 0;
+}
+.demo.tui .tui-status {
+  color: var(--quiet);
+  font-size: 0.9rem;
+  min-height: 1.4em;
+}
+.demo.tui details pre {
+  overflow: auto;
+  font: 12px/1.35 var(--font-mono);
+  margin: 0.5rem 0 0;
+}

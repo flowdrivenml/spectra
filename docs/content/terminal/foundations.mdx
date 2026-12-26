@@ -1,0 +1,38 @@
+---
+status: proposed
+nav: FinThesis foundations
+description: What the FinThesis terminal code already does, what can be reused and what needs a new design.
+---
+
+# Existing terminal foundations
+
+FinThesis has a working Ratatui monitor. Its main job is to **show a running computation**; it does not build or edit one. The paths below are at commit [`e8e191b`](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src). The terminal modules were not copied into the Spectra library.
+
+| FinThesis | What it does | For Spectra |
+| --- | --- | --- |
+| `engine/src/shared/terminal/guard.rs` | Raw mode and alternate screen, restored on return, error and panic | Reuse. Adapted copy in the demonstration |
+| `engine/src/shared/terminal/interrupt.rs` | SIGINT, SIGTERM and SIGHUP set a flag so the loop can restore the terminal | Reuse. Adapted copy in the demonstration |
+| `engine/src/shared/terminal/palette.rs` | One set of colour constants for all screens | Keep the pattern, use Spectra colours and fallbacks |
+| `engine/src/shared/terminal/widgets.rs` | A bordered, titled panel | Keep the pattern |
+| `engine/src/shared/terminal/format.rs` | Compact counts, rates, durations | Extract directly, with its callers |
+| `engine/src/tui/processing.rs`, `processing/` | Normalization dashboard: jobs, sources, gauges, sparklines, details | Redesign around a common run model; keep the tests' approach |
+| `engine/src/tui/merging.rs` | Merge dashboard: partitions, phases, throughput | Same |
+| `engine/src/tui/conversion.rs`, `conversion/` | Conversion dashboard and rate display | Same |
+| `engine/src/tui/observer.rs` | A separate client that shows a job's frames and can detach | Reference implementation |
+| `engine/src/tui/frames.rs` | Single-slot channel of rendered frames between engine and viewer | Reference implementation |
+
+## Guarantees worth keeping
+
+- **Rendering cannot fail a run.** In the detached path, a sampling thread reads progress every 250 ms; `tui/mod.rs` states that a missing viewer or a rendering failure cannot turn a committed result into an error.
+- **The compute path does not wait for the terminal.** `frames.rs` replaces one frame file atomically, limited to 4 MiB and 240 by 80 cells. A slow viewer misses frames.
+- **A viewer cannot cancel by accident.** Only navigation keys cross the channel. Files are private to the user and opened without following links.
+- **Bounded telemetry, partly.** Normalization uses a coalescing progress reporter. The merge dashboard receives events through an unbounded channel: a slow loop does not block the merge, but the queue has no limit. Spectra should coalesce everywhere.
+
+## What needs a new design
+
+- There is no configuration editor, component browser or pipeline builder to reuse.
+- Each dashboard has its own state and event types. A terminal that controls runs needs one run model and one state machine.
+- The frame channel carries pictures. Attaching to a long run with the ability to control it needs **structured state and commands**, not pictures: see [architecture](architecture.mdx).
+- The monitor uses Unix facilities. Other platforms are not addressed.
+
+The demonstration borrows the idea of dictionary-encoded cells from `frames.rs` for its [web preview](preview.mdx); the format is its own.

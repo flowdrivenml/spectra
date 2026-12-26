@@ -1,0 +1,49 @@
+---
+status: proposed
+nav: Order books
+description: Depth message semantics, coverage, atomicity and the book implementations that already satisfy them.
+---
+
+# Order book representations
+
+## Messages and state are separate
+
+A depth **message** is an observation. A **book** is state derived from messages. The FinThesis depth crate keeps them apart: [`depth/src/lib.rs`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/depth/src/lib.rs) describes one message without imposing storage.
+
+| Operation | Effect | Needs prior state |
+| --- | --- | --- |
+| Snapshot | Replace within coverage | No |
+| Absolute update | Set quantity; zero deletes | Yes |
+| Relative update | Add signed delta, checked | Yes |
+| Bounded observation | Record a subset | No, and it replaces nothing authoritative |
+
+The operation is a type, so a book implements `Apply` only for the message types it supports.
+
+The historical `DepthSourceOperation::is_snapshot` returns true for bounded observations as well as snapshots. Code generalizing it must not read that as an authoritative replacement.
+
+## Validity
+
+```mermaid Book validity
+stateDiagram-v2
+  [*] --> Uninitialized
+  Uninitialized --> Valid : snapshot
+  Valid --> Valid : update accepted
+  Valid --> Uninitialized : gap or reset
+```
+
+A rejected update leaves the previous image unchanged. A detected gap is a different event: the image may be stale and has to be discarded until a new snapshot arrives.
+
+## Existing implementations
+
+| Book | Storage | Source |
+| --- | --- | --- |
+| `BTreeBook` | Tree per side, integer units | [`books/src/sparse.rs`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/books/src/sparse.rs) |
+| `SortedVecBook` | Sorted vector per side | same file |
+| `DenseBook` | One slot per tick in a fixed span, optional bitmap | [`books/src/dense.rs`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/books/src/dense.rs) |
+| `BookStore` | Tree per side, `Decimal` keys | [`domain/book/store.rs`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/shared/domain/book/store.rs), copied into Spectra |
+
+A dense book refuses prices outside its span. That is a narrower contract and must be visible in the output rather than handled by dropping levels. How to compare them is described under [memory and data structures](../benchmarking/memory-and-data-structures.mdx).
+
+## Levels
+
+`Level<P, Q, M>` holds price, amount and optional metadata such as an order count. A batch holds `Split` sides or `Flat` side-tagged rows. `Flat` preserves interleaving across sides; `Split` is allowed only where that order carries no meaning.

@@ -38,7 +38,7 @@ A sweep expands into many node identities that usually share a prefix. Twenty EW
 | Sampling rules | One pass or two |
 | Output schema | What is materialized, batch and queue sizes |
 
-Changing the physical plan must never change results.
+Changing the physical plan must never change results. The same rule applies to [data representations](../canonical/philosophy.mdx): an operator states the capabilities and metadata it needs, and preparation rejects a representation that lacks them.
 
 ## Cost estimation
 

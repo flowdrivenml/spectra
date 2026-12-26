@@ -1,0 +1,10 @@
+# file: examples/advanced/config/benchmarks/orderbook.toml
+# Selected with --pipeline; adds a benchmark to the historical pipeline.
+schema_version = 1
+include = ["config/pipelines/historical.toml"]
+
+[benchmark]
+workload = "l2-volatile-example"
+components = ["orderbook.btree", "orderbook.dense_ladder"]
+repetitions = 10
+warmup_runs = 3

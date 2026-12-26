@@ -1,0 +1,15 @@
+# file: examples/advanced/config/features/liquidity.toml
+schema_version = 1
+
+[features.absorption]
+kind = "spatial_absorption"
+sampling = "minute"
+half_life = "15m"
+price_bucket_ticks = 10
+
+[features.support]
+kind = "historical_execution_support"
+sampling = "minute"
+side = "sell" # seller-initiated executions
+half_life = "15m"
+distance_bps = 50

@@ -1,0 +1,63 @@
+---
+status: proposed
+nav: Quantities and units
+description: Base, quote and contract quantities, worked examples, overflow and rounding rules.
+---
+
+# Quantity denominations and numerical safety
+
+A contract count must never be read as a base quantity. A tick index must never be read without its tick size.
+
+## Denominations
+
+| Unit | Meaning |
+| --- | --- |
+| Base | Amount of the traded asset |
+| Quote | Amount of the pricing currency |
+| Contracts | Count of contracts, each worth a specified base or quote amount |
+| Native | A venue unit not yet resolved; it cannot take part in conversion |
+
+| Instrument | From contracts `n` with value `v` at price `p` |
+| --- | --- |
+| Linear | base = n·v, quote = n·v·p |
+| Inverse | quote = n·v, base = n·v / p |
+
+## Worked example: one price, three encodings
+
+The price 100.25 on an instrument with tick size 0.05:
+
+| Encoding | Stored | Context required |
+| --- | --- | --- |
+| Decimal | 100.25 | Unit |
+| Fixed point, scale 2 | 10025 | Scale 2 |
+| Tick index | 2005 | Tick size 0.05 |
+
+`10025` read as ticks would mean 501.25; `2005` read at scale 2 would mean 20.05. The numbers are only correct with their context.
+
+With quantity 0.003 as 3 lots of 0.001, the notional is 2005 × 3 = 6015 units of 0.05 × 0.001 = 0.00005 quote, so 0.30075. An accumulator therefore has its own unit, the product of the two quanta, and usually its own width.
+
+## Worked example: an inverse contract
+
+One contract of 100 quote units at price 30000 is 100 / 30000 = 0.003333… base. No finite decimal holds it.
+
+| Path | Behaviour today |
+| --- | --- |
+| Research [`conversion/src/lib.rs`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/conversion/src/lib.rs) | Refuses a recurring result |
+| Historical [`normalization/quantity.rs`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/shared/normalization/quantity.rs), copied into Spectra | `Decimal` division, which rounds |
+| Historical [`conversion/decimal.rs`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/shared/conversion/decimal.rs) | Scale 28 with half-even rounding |
+
+These are three policies. The proposal is that each output declares one: **exact or refuse**, or **rounded at a stated scale and mode**. Which applies to normalization is [open](open-decisions.mdx).
+
+## Widths and overflow
+
+A signed 32-bit price times a signed 64-bit quantity can need up to 95 bits. An `i64` accumulator is not enough; `i128` is, for a single product, while a long sum still needs a checked addition or a proven bound.
+
+| Concern | Rule |
+| --- | --- |
+| Overflow | Checked arithmetic, or a bound proven at initialization |
+| Accumulators | Declared independently of price and quantity types |
+| Exact conversion | Refuse if the target cannot hold the value |
+| Rounding | Explicit mode and scale, recorded with the output |
+| Scale combinations | A product has the sum of the scales; reject if it exceeds the type |
+| Incompatible arithmetic | Different units or contexts do not add; prefer newtypes that make it a compile error |
+| Approximation | Floating point declares tolerance and reduction order ([D007](../decisions/index.mdx#d007-numerical-parity-requirements)) |

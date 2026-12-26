@@ -1,0 +1,36 @@
+---
+status: proposed
+nav: Conversion and compatibility
+description: Which conversions are lossless, which change meaning and how representations are matched.
+---
+
+# Conversion and compatibility
+
+## Three kinds of conversion
+
+| Kind | Example | Changes meaning |
+| --- | --- | --- |
+| Physical | `Decimal` to tick index | No, or it fails |
+| Denomination | Contracts to base | Yes, to an equivalent amount under a specification |
+| Valuation | Quote currency to another currency | Yes, using a reference price at a decision time |
+
+Physical conversion either preserves the exact value or is refused. Denomination conversion needs the specification and sometimes the price. Valuation needs a reference that was known at the time; see [conversion and state reconstruction](../foundations/finthesis-conversion-and-state.mdx).
+
+## Compatibility between producer and consumer
+
+| Check | Failure example |
+| --- | --- |
+| Family and contract revision | Aggregates fed to an operator that needs individual trades |
+| Unit | Contracts where base is required |
+| Exactness | `f64` into a book |
+| Context | Ticks of another instrument or revision |
+| Required metadata | No sequence for a continuity check |
+| Range and width | Price exceeds `i32` ticks |
+
+## Adapters
+
+An adapter is explicit and visible in the plan, with its cost measured like any other stage. It states whether it can fail, whether it allocates and whether it loses information. Lossy adapters require the configuration to name them.
+
+## Versioning
+
+A contract has an identifier and a revision. Adding optional metadata keeps the revision; changing the meaning of a field does not. Stored data records the revision it was written under.

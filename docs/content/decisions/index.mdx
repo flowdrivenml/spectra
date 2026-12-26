@@ -18,19 +18,20 @@ Ownership, maintainership, licensing and process have their own register, [G001 
 
 ## D001 — Canonical market event representation
 
-<DecisionMeta status="open" area="Data" />
+<DecisionMeta status="leaning" area="Data" />
 
-**Context.** Every later stage depends on this contract. FinThesis has canonical Rust types; Toxicflow has compact trade and quote structs.
+**Context.** Every later stage depends on this contract. FinThesis has `Decimal` publication types and a separate execution record generic over price, quantity and metadata; Toxicflow has compact trade and quote structs. The `Decimal` types are now copied into Spectra.
 
-**Problem.** Which fields, units and identities must an event carry?
+**Problem.** Which fields, units and identities must an event carry, and must there be one physical type for it?
 
 | Candidate | Advantage | Limitation |
 | --- | --- | --- |
-| Extract FinThesis types | Rich and tested | Carries concepts Spectra may not need |
+| Extract FinThesis types as the only form | Rich and tested | `Decimal` and owned strings everywhere |
 | New minimal columnar schema | Small and fast | Conversion work, rediscovered edge cases |
-| Core schema with optional extensions | Balances both | Needs versioning discipline |
+| Core schema with optional extensions | Balances both | One physical type still; needs versioning discipline |
+| Semantic contract with several physical representations | Exact research and compact production forms share meaning | More conformance testing and compiled variants |
 
-**Current recommendation.** None yet. **Related:** [Foundations](../proposal/existing-foundations.mdx).
+**Current recommendation.** Define one semantic contract per event family and allow several tested physical representations, starting with the existing `Decimal` records and one integer form. **Related:** [Canonical data architecture](../canonical/index.mdx), [Foundations](../proposal/existing-foundations.mdx).
 
 ## D002 — Sampling and feature computation separation
 

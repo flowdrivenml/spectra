@@ -44,6 +44,9 @@ zip = "9"
 zstd = "0.14.6"
 
 [dev-dependencies]
+# Only for the Spectra Terminal demonstration in examples/terminal.
+crossterm = "0.29"
+ratatui = "0.30"
 tempfile = "3.27.0"
 
 [[bin]]
@@ -57,6 +60,13 @@ path = "src/bin/spectra-merge.rs"
 [[bin]]
 name = "spectra-convert"
 path = "src/bin/spectra-convert.rs"
+
+# Proposed terminal interface, demonstrated on simulated data. It is not part of
+# the library and no binary depends on it.
+[[example]]
+name = "terminal"
+path = "examples/terminal/main.rs"
+test = true
 
 # Organized integration tests
 

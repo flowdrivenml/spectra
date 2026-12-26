@@ -1,0 +1,14 @@
+# file: examples/advanced/config/optimization/throughput.toml
+# Selected with --pipeline; searches parameters of the historical pipeline.
+schema_version = 1
+include = ["config/pipelines/historical.toml"]
+
+[optimization]
+objective = "throughput"
+parameters = [
+  "execution.workers",
+  "execution.resources.batch_size",
+  "order_book.implementation",
+]
+trials = 50
+max_memory_bytes = 8589934592

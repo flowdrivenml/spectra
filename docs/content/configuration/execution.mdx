@@ -1,0 +1,55 @@
+---
+status: proposed
+description: Execution mode, scheduler, workers, memory and scratch budgets, diagnostics and output.
+---
+# Execution, resources and output
+
+## Execution configuration
+
+```toml
+# fragment
+[execution]
+mode = "incremental"
+scheduler = "dedicated"
+workers = 4
+
+[execution.resources]
+batch_size = 256
+queue_capacity = 8
+```
+
+`mode` selects how events arrive; feature definitions do not change with it. See [offline](../execution/offline.mdx) and [incremental](../execution/incremental.mdx) execution. The default scheduler is sequential, so asking for more workers without choosing another scheduler is an error rather than a silent single thread:
+
+```toml
+# invalid: sequential_one_worker
+execution.workers = 8
+```
+
+<ConfigFields sections="execution" />
+
+## Resource management
+
+`memory_budget_bytes` is an admission limit: preparation must reject a plan whose known fixed cost already exceeds it, and the run must apply backpressure instead of growing queues. `batch_size` moves events; it is not a sample or a window and must not change results.
+
+## Diagnostics
+
+The two keys keep the names and ranges of the implemented runtime file.
+
+<ConfigFields sections="diagnostics" />
+
+## Output configuration
+
+```toml
+# file: examples/advanced/config/outputs/parquet.toml
+schema_version = 1
+
+[output]
+path = "out"
+format = "parquet"
+compression = "zstd"
+compression_level = 3
+```
+
+CSV has no compression keys. Because the default codec applies only to Parquet and Arrow IPC, choosing CSV needs no further change.
+
+<ConfigFields sections="output" />

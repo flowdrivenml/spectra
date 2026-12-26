@@ -1,0 +1,42 @@
+---
+status: proposed
+nav: Memory layouts
+description: The same logical observations arranged as structures, columns and blocks, with illustrative sizes.
+---
+
+# Memory layouts
+
+## Arrangements
+
+| Layout | Shape | Good for | Watch for |
+| --- | --- | --- | --- |
+| Array of structures | One record after another | Per-event work touching most fields | Padding, unused fields in cache lines |
+| Structure of arrays | One array per field | Scans and SIMD over few fields | Several streams to keep aligned |
+| Array of structures of arrays | Blocks of lanes per field | SIMD with locality across fields | Partial last block, more complex code |
+| Columnar, Arrow compatible | Aligned buffers plus validity bitmaps | Interchange and vectorized operators | Buffer alignment; decimals are wide |
+| Ring buffer | Fixed slots reused | Handoff between stages | Capacity and backpressure |
+| Memory mapped | File pages as data | Large immutable inputs | Page faults, alignment, encoding must match |
+| Preallocated | Capacity reserved at start | Predictable latency | Bound must be right |
+| Application owned | The caller's structure | Embedding | Needs an adapter trait |
+
+## Visualizer
+
+<MemoryLayout />
+
+A plain Rust struct has no guaranteed field order: the compiler may reorder it. The declared-order row corresponds to `repr(C)`; the reordered row is an estimate of what a compiler is free to do. Columnar figures pad each buffer to 64 bytes, as [Arrow recommends](https://arrow.apache.org/docs/format/Columnar.html#buffer-alignment-and-padding), and omit validity bitmaps because the fields shown are required.
+
+## What layout affects
+
+| Property | Question to measure |
+| --- | --- |
+| Cache locality | How many bytes are loaded per useful byte |
+| SIMD | Are the lanes contiguous and aligned |
+| Pointer indirection | Strings and boxes per record |
+| Memory bandwidth | Bytes per event times event rate across workers |
+| Allocation frequency | Per message, per batch or once |
+| Batch size | Latency of a full batch against amortized cost |
+| Ownership and lifetimes | Can the data outlive its source |
+| Thread transfer | Move, share or copy |
+| Serialization overhead | Is the in-memory form close to the stored form |
+
+No layout is preferred without a measurement of the consumer that reads it ([memory benchmarks](../benchmarking/memory-and-data-structures.mdx)).

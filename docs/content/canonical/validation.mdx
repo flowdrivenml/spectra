@@ -1,0 +1,31 @@
+---
+status: proposed
+nav: Validation and conformance
+description: What must be checked before and during a run, and what a representation must pass to be used.
+---
+
+# Validation and conformance
+
+## When a check happens
+
+| Stage | Checks |
+| --- | --- |
+| Compile time | Capabilities, unit newtypes, const scale limits |
+| Initialization | Specification complete, quanta representable, widths sufficient, metadata requirements met, combination compiled |
+| Per message | Exact decoding, identity, atomicity, sequence and coverage |
+| Per accumulation | Overflow, unless a bound was proven |
+| After a run | Counts, rejected records, manifests |
+
+## Conformance for a representation
+
+- The same fixtures give the same exact values as the reference representation.
+- Scientific notation, trailing zeros, negative zero and maximum values behave as specified.
+- Inexact and overflowing inputs are refused without changing state.
+- Missing stays missing and zero stays zero.
+- A rejected multi-level message leaves no partial effect.
+- Lookups outside coverage answer unknown.
+- A gap or reset invalidates state.
+
+## What exists to build on
+
+FinThesis has compile-fail tests for capabilities in `sdk/tests/ui`, representation tests for depth, differential traces for the three books and normalization tests for units and atomic rejection. The historical tests copied into Spectra cover the publication path. A conformance suite shared by all implementations of one contract is new work.

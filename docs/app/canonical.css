@@ -1,0 +1,96 @@
+/* Canonical data architecture demonstrations. */
+.canon {
+  margin: 1.5rem 0;
+  min-width: 0;
+}
+.canon > label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+  max-width: 28rem;
+}
+.canon select,
+.demo .controls select {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.3rem;
+  max-width: 100%;
+  background: var(--color-fd-background);
+}
+.canon details {
+  border-top: 1px solid var(--line);
+  padding: 0.5rem 0;
+}
+.canon summary {
+  cursor: pointer;
+}
+.canon h4 {
+  margin: 1.2rem 0 0.3rem;
+  color: var(--heading);
+}
+.canon dl {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
+  gap: 0.3rem 1rem;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+.canon dt {
+  color: var(--quiet);
+}
+.canon dd {
+  margin: 0;
+}
+.canon dd a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+@media (max-width: 34rem) {
+  .canon dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.canon-bytes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.canon-bytes span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: center;
+  font: 10px/2.2 var(--font-mono);
+  border: 1px solid var(--strong);
+  border-radius: 3px;
+  background: var(--selection);
+}
+.canon-bytes [data-field="padding"] {
+  background: repeating-linear-gradient(
+    45deg,
+    transparent 0 3px,
+    var(--line) 3px 6px
+  );
+  border-style: dashed;
+}
+.canon-bytes [data-field="price"] {
+  border-color: var(--gold);
+}
+.canon-bytes [data-field="quantity"] {
+  border-color: var(--cyan);
+}
+.canon-bytes [data-field="time_ns"] {
+  border-color: var(--lavender);
+}
+.canon-findings {
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem 0 0;
+}
+.canon-findings [data-level="rejected"] .tag {
+  border-color: var(--coral);
+}
+.canon-findings [data-level="warning"] .tag {
+  border-color: var(--orange);
+}

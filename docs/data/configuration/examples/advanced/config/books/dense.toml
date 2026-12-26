@@ -1,0 +1,6 @@
+# file: examples/advanced/config/books/dense.toml
+schema_version = 1
+
+[order_book]
+implementation = "dense_ladder"
+capacity = 65536 # ticks per side: 6553.6 USDT at a 0.1 tick

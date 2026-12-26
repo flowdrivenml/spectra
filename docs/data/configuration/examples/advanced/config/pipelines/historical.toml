@@ -1,0 +1,30 @@
+# file: examples/advanced/config/pipelines/historical.toml
+# Pipeline layer.
+schema_version = 1
+include = [
+  "config/books/dense.toml",
+  "config/sampling/time.toml",
+  "config/sampling/dollar.toml",
+  "config/sampling/imbalance.toml",
+  "config/features/order-flow.toml",
+  "config/features/liquidity.toml",
+  "config/features/volatility.toml",
+  "config/outputs/parquet.toml",
+]
+
+[normalization]
+quantity_denomination = "base" # contracts become BTC
+
+[integrity]
+on_sequence_gap = "degrade"
+max_degraded_rate = 0.001
+
+[merge]
+order = "exchange_time"
+stream_rank = ["depth", "trades"]
+
+[execution]
+mode = "offline"
+
+[execution.resources]
+batch_size = 16384 # explicit, though equal to the default

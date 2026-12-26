@@ -1,0 +1,6 @@
+# file: examples/advanced/config/sampling/time.toml
+schema_version = 1
+
+[sampling.minute]
+kind = "time"
+every = "1m"

@@ -1,0 +1,27 @@
+---
+status: proposed
+nav: Components and pipeline
+description: The component browser, the pipeline builder and the computational graph view.
+---
+
+# Components, pipeline and graph
+
+## Component browser
+
+The browser would list the [component registry](../benchmarking/component-registry.mdx): parsers, numerical decoders, canonical representations, order books, sampling operators, mathematical operators, features, schedulers, execution backends, output writers and benchmark workloads.
+
+Each entry states its description and version, required inputs, provided outputs, supported [representations](../canonical/index.mdx), parameters, complexity, hardware needs, compatibility, validation status and available measurements. Where there is no measurement it says so.
+
+Choosing another implementation changes that one setting. If the result is incompatible, the choice is **shown with its reason**, not hidden, and other parameters are left alone. In the demonstration, selecting `dense_ladder` while prices are not integer ticks does exactly this.
+
+## Pipeline builder
+
+Stages run from input, parsing, normalization and integrity through merge, conversion, book reconstruction, sampling and features to output. The builder should add, remove, enable and configure stages, select implementations and destinations, and save the result as a pipeline file.
+
+Invalid compositions are rejected with the missing dependency. A feature that needs depth cannot enter a trade-only pipeline until depth and a book are added. Resource estimates appear only where there is evidence for them.
+
+The demonstration has a fixed stage list, three of which can be disabled. Conversion and benchmarking stages are not in it.
+
+## Computational graph
+
+The graph view draws stages and their dependencies as a tree, and lists the intermediate values that several features share, such as signed volume computed once. This is the [computational graph](../execution/computational-graph.mdx) of the engine; the terminal only displays the plan it is given.

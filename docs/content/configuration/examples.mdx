@@ -1,0 +1,285 @@
+---
+status: proposed
+description: The complete minimal and modular example projects, file by file.
+---
+# Complete examples
+
+Two proposed projects. The first line of each block is its path under `docs/data/configuration/`, and the site's tests resolve and validate both. Instrument values are illustrative.
+
+## Minimal: trades only
+
+```toml
+# file: examples/minimal/spectra.toml
+# Trade-only sampling and two features, in one file. Proposed syntax.
+schema_version = 1
+
+[project]
+name = "btc_trades"
+
+[input]
+trades = "data/trades.parquet" # canonical records: quantities in base units
+
+[instrument]
+id = "example.perpetual.linear.BTC-USDT"
+type = "perpetual"
+contract = "linear"
+base_asset = "BTC"
+quote_asset = "USDT"
+quantity_unit = "base"
+tick_size = "0.1" # USDT
+lot_size = "0.001" # BTC
+
+[sampling.dollar]
+kind = "dollar"
+threshold = "100000" # USDT of notional
+
+[features.delta]
+kind = "volume_delta"
+sampling = "dollar"
+
+[features.volatility]
+kind = "ewma_volatility"
+half_life = "30s"
+sampling = "dollar"
+```
+
+## Advanced: project, profile and specifications
+
+```toml
+# file: examples/advanced/spectra.toml
+# Project layer. Proposed syntax.
+schema_version = 1
+profile = "config/profiles/throughput.toml"
+pipeline = "config/pipelines/historical.toml"
+include = [
+  "config/instruments/btc-usdt.toml",
+  "config/inputs/market-data.toml",
+]
+
+[project]
+name = "btc_microstructure"
+
+[execution]
+workers = 12 # replaces the profile's 8
+```
+
+```toml
+# file: examples/advanced/config/profiles/throughput.toml
+# Profile layer: portable choices, no inputs and no instrument.
+schema_version = 1
+
+[representation]
+price = "integer_ticks"
+quantity = "integer_lots"
+accumulator = "i128"
+timestamp = "unix_ns_i64"
+metadata = "sequence" # "minimal" would drop gap detection
+layout = "columnar"
+
+[execution]
+scheduler = "cost_aware"
+workers = 8
+
+[execution.resources]
+memory_budget_bytes = 8589934592 # 8 GiB
+batch_size = 65536
+```
+
+```toml
+# file: examples/advanced/config/instruments/btc-usdt.toml
+# Illustrative specification, not a venue's published terms.
+schema_version = 1
+
+[instrument]
+id = "example.perpetual.linear.BTC-USDT"
+type = "perpetual"
+contract = "linear"
+base_asset = "BTC"
+quote_asset = "USDT"
+quantity_unit = "contracts"
+contract_multiplier = "0.001" # BTC per contract
+tick_size = "0.1" # USDT
+lot_size = "1" # contracts
+valid_from = 2026-01-01T00:00:00Z
+revision = 1
+```
+
+```toml
+# file: examples/advanced/config/inputs/market-data.toml
+schema_version = 1
+
+[input]
+trades = "data/trades.parquet"
+depth = "data/depth.parquet"
+format = "parquet"
+schema = "canonical"
+ordering = "chronological"
+depth_updates = "absolute"
+```
+
+## Advanced: pipeline and its parts
+
+```toml
+# file: examples/advanced/config/pipelines/historical.toml
+# Pipeline layer.
+schema_version = 1
+include = [
+  "config/books/dense.toml",
+  "config/sampling/time.toml",
+  "config/sampling/dollar.toml",
+  "config/sampling/imbalance.toml",
+  "config/features/order-flow.toml",
+  "config/features/liquidity.toml",
+  "config/features/volatility.toml",
+  "config/outputs/parquet.toml",
+]
+
+[normalization]
+quantity_denomination = "base" # contracts become BTC
+
+[integrity]
+on_sequence_gap = "degrade"
+max_degraded_rate = 0.001
+
+[merge]
+order = "exchange_time"
+stream_rank = ["depth", "trades"]
+
+[execution]
+mode = "offline"
+
+[execution.resources]
+batch_size = 16384 # explicit, though equal to the default
+```
+
+```toml
+# file: examples/advanced/config/books/dense.toml
+schema_version = 1
+
+[order_book]
+implementation = "dense_ladder"
+capacity = 65536 # ticks per side: 6553.6 USDT at a 0.1 tick
+```
+
+```toml
+# file: examples/advanced/config/sampling/time.toml
+schema_version = 1
+
+[sampling.minute]
+kind = "time"
+every = "1m"
+```
+
+```toml
+# file: examples/advanced/config/sampling/dollar.toml
+schema_version = 1
+
+[sampling.dollar]
+kind = "dollar"
+threshold = "100000" # USDT of notional
+```
+
+```toml
+# file: examples/advanced/config/sampling/imbalance.toml
+schema_version = 1
+
+[sampling.ofi]
+kind = "order_flow_imbalance"
+threshold = "80" # size units
+quote_depth = 1
+```
+
+```toml
+# file: examples/advanced/config/features/order-flow.toml
+schema_version = 1
+
+[features.ofi]
+kind = "order_flow_imbalance"
+sampling = "dollar"
+
+[features.delta]
+kind = "volume_delta"
+sampling = "ofi"
+
+[features.kyle]
+kind = "kyle_lambda"
+sampling = "dollar"
+window = 50
+
+[features.vpin]
+kind = "vpin"
+sampling = "dollar"
+bucket_volume = "50" # BTC
+buckets = 50
+```
+
+```toml
+# file: examples/advanced/config/features/liquidity.toml
+schema_version = 1
+
+[features.absorption]
+kind = "spatial_absorption"
+sampling = "minute"
+half_life = "15m"
+price_bucket_ticks = 10
+
+[features.support]
+kind = "historical_execution_support"
+sampling = "minute"
+side = "sell" # seller-initiated executions
+half_life = "15m"
+distance_bps = 50
+```
+
+```toml
+# file: examples/advanced/config/features/volatility.toml
+schema_version = 1
+
+[features.volatility]
+kind = "ewma_volatility"
+sampling = "dollar"
+half_life = "30s"
+```
+
+```toml
+# file: examples/advanced/config/outputs/parquet.toml
+schema_version = 1
+
+[output]
+path = "out"
+format = "parquet"
+compression = "zstd"
+compression_level = 3
+```
+
+## Advanced: benchmark and optimization pipelines
+
+```toml
+# file: examples/advanced/config/benchmarks/orderbook.toml
+# Selected with --pipeline; adds a benchmark to the historical pipeline.
+schema_version = 1
+include = ["config/pipelines/historical.toml"]
+
+[benchmark]
+workload = "l2-volatile-example"
+components = ["orderbook.btree", "orderbook.dense_ladder"]
+repetitions = 10
+warmup_runs = 3
+```
+
+```toml
+# file: examples/advanced/config/optimization/throughput.toml
+# Selected with --pipeline; searches parameters of the historical pipeline.
+schema_version = 1
+include = ["config/pipelines/historical.toml"]
+
+[optimization]
+objective = "throughput"
+parameters = [
+  "execution.workers",
+  "execution.resources.batch_size",
+  "order_book.implementation",
+]
+trials = 50
+max_memory_bytes = 8589934592
+```

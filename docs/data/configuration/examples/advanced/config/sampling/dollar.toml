@@ -1,0 +1,6 @@
+# file: examples/advanced/config/sampling/dollar.toml
+schema_version = 1
+
+[sampling.dollar]
+kind = "dollar"
+threshold = "100000" # USDT of notional

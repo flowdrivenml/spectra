@@ -1,0 +1,77 @@
+---
+status: proposed
+nav: Zero-copy and direct normalization
+description: Choose the destination before decoding, remove avoidable conversions and say where copying remains necessary.
+---
+
+# Zero-copy and direct normalization
+
+The goal: the destination representation is selected **before** parsing starts, and each value is decoded once into it.
+
+```mermaid Proposed direct path
+flowchart LR
+  raw[Raw exchange data] --> parser[Selected parser]
+  parser --> decoder[Selected decoder]
+  decoder --> rep[Selected representation]
+  rep --> consumer[Consumer]
+```
+
+```mermaid A path to avoid when nothing requires it
+flowchart LR
+  raw[Raw data] --> dec[Decimal]
+  dec --> str[String]
+  str --> fixed[Fixed point]
+  fixed --> canon[Internal copy]
+  canon --> other[Another representation]
+```
+
+## What can be removed
+
+| Step today | Removable | How |
+| --- | --- | --- |
+| Text token to `Decimal` to selected type, converted quantities | Partly | Keep the exact arithmetic; return a typed result instead of a string to decode again |
+| `native_*` rows then a second vector in `normalize` | Yes, on that path | The `json` and `binary` methods already project directly |
+| Owned `symbol` and `stream_id` per historical trade | Yes | Bind once per stream |
+| Copy of `Execution` into a feature `Tick` | Yes | Feature reads through capabilities |
+| Owned row vector before a consumer | Yes for streaming | Sink with whole-message commit |
+| Contracts to base conversion | **No** | It changes the unit, not just the storage |
+
+Physical conversion changes bytes and can often be avoided. **Denomination conversion changes the financial value** and cannot be optimized away when the consumer asks for another unit.
+
+## Destinations for direct normalization
+
+```mermaid One decoder, several destinations
+flowchart TD
+  dec[Parser and decoder] --> a[Compact record]
+  dec --> b[Caller event buffer]
+  dec --> c[Columnar builder]
+  dec --> d[Borrowed view]
+  dec --> e[Incremental consumer]
+  dec --> f[Book visitor]
+```
+
+```rust
+// Proposed. Not implemented.
+pub trait TradeSink<P, Q, M> {
+    fn begin(&mut self, rows_hint: usize) -> Result<(), SinkError>;
+    fn push(&mut self, trade: Trade<P, Q, M>) -> Result<(), SinkError>;
+    fn commit(&mut self) -> Result<(), SinkError>;
+    fn discard(&mut self);
+}
+```
+
+`commit` and `discard` keep message atomicity: a bad row late in a message must not leave earlier rows visible. A consumer that acts on each row at once gives that guarantee up and must say so.
+
+## When zero-copy is real
+
+| Data | Zero-copy possible | Why or why not |
+| --- | --- | --- |
+| Text numbers in JSON or CSV | No | Digits must be parsed to be computed with; only the token can be borrowed |
+| Identifier strings | Yes | Borrow from the buffer, unless escaped |
+| Binary fields with native byte order, alignment and matching scale | Yes | The stored bytes are the value |
+| Binary fields with other scale, order or sentinels | No | Decode and check |
+| Arrow buffers with the needed type | Yes | Share the buffer |
+| Parquet | No | Encoded and compressed pages must be decoded |
+| Compressed archives | No | Decompression writes new bytes |
+
+Zero-copy describes one boundary, never a whole pipeline.

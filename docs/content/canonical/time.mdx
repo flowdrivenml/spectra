@@ -1,0 +1,35 @@
+---
+status: proposed
+nav: Time
+description: Event time, receipt and availability, precision and ordering keys.
+---
+
+# Temporal representations
+
+## Several times, not one
+
+| Time | Meaning |
+| --- | --- |
+| Event time | When the venue says it happened |
+| Sent time | When the venue sent the message |
+| Receipt time | When a recorder received it |
+| Availability | When a particular consumer could use it |
+
+Archives often carry only event time. Substituting one for another is not allowed; an absent time stays absent.
+
+## Existing forms
+
+| Where | Representation |
+| --- | --- |
+| Historical canonical events | `i64` Unix nanoseconds, optional system time |
+| Research execution | `i128` nanoseconds; message sent, request and receipt times on the batch |
+| Causal selection ([`sdk/src/causal.rs`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/sdk/src/causal.rs)) | `Stamp` with nanoseconds and published `Precision`; `Availability` with local nanoseconds and arrival ordinal; `Decision` bounding both |
+| Merge ([`merge/ordering.rs`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/shared/merge/ordering.rs)) | `MergeKey`: timestamp, stream rank, task rank, event ordinal |
+
+## Rules
+
+- **Precision is information.** A millisecond source converted to nanoseconds is still millisecond precise.
+- **Ties need a declared key.** Equal times are ordered by stream rank and ordinal, not by arrival at a thread.
+- **Width.** `i64` nanoseconds spans 1678 to 2262. That is the proposed compact default; `i128` remains valid.
+- **Offsets.** A batch may store a base time plus narrow offsets if the range is proven.
+- **Clocks of different venues are not comparable by default** ([D009](../decisions/index.mdx#d009-cross-instrument-synchronization)).

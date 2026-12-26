@@ -1,0 +1,55 @@
+---
+status: proposed
+nav: Architecture
+description: How the terminal is separated from execution, how commands and telemetry travel, and the options for detached runs.
+---
+
+# Terminal architecture
+
+```mermaid The terminal and the command line share one path to the engine
+flowchart TB
+  tui[Terminal application] --> api[Command interface]
+  cli[Non-interactive CLI] --> api
+  api --> resolve[Configuration resolver]
+  schema[Configuration schema] --> resolve
+  registry[Component registry] --> resolve
+  resolve --> plan[Execution planner]
+  plan --> control[Execution controller]
+  control --> core[Spectra core library]
+  core --> telemetry[Bounded telemetry]
+  telemetry -.-> tui
+  telemetry -.-> cli
+```
+
+The library is usable on its own. The controller, telemetry and terminal are layers above it, and a production application can leave out all three together with their dependencies.
+
+## Commands and telemetry
+
+- Commands are few and typed: validate, prepare, start, pause, resume, cancel, stop. Each is acknowledged, and repeating one is harmless.
+- **Cancellation is cooperative.** Workers check at batch boundaries. The state is Cancelling until they have stopped.
+- Telemetry is a snapshot of counters plus a bounded queue of notable events. Counters are overwritten, so a slow reader sees newer values instead of a backlog. Errors and outcomes are never dropped.
+- The screen refreshes at a fixed modest rate, unrelated to the market event rate.
+
+## Who owns a run
+
+| Option | Detach and attach | Cost |
+| --- | --- | --- |
+| Threads in the terminal process | No. Quitting stops the run | Lowest; suits first versions and short runs |
+| Managed child process | Yes, if it survives the terminal and can be found again | Process lifecycle, state file, a channel |
+| Child process with a Unix domain socket | Yes, with control | Protocol versioning, permissions, stale sockets |
+| Persistent supervisor | Yes, many runs, queueing | A service to install, secure and update |
+
+The recommendation is to start in one process behind the command interface, then add a per-run child process with a local socket when detaching is needed. **No background service should be required** to use the library or run a computation.
+
+For each option these must be answered:
+
+| Event | Expected behaviour |
+| --- | --- |
+| Terminal closes or crashes | An owned run continues. In one process it stops, and recovery uses checkpoints |
+| Run process is killed | Staged output is not published; the record shows it did not finish |
+| Reattach | State is read from the owner, not reconstructed by the terminal |
+| Version mismatch | Attach is refused with an explanation |
+
+## The demonstration
+
+One thread, no channels, no engine. State is a plain value changed by keys and by ticks of simulated time, and rendering only reads it. That makes every frame reproducible, which is what the tests and the [preview](preview.mdx) rely on. The terminal is restored on return, on unwinding panic and on SIGINT, SIGTERM and SIGHUP; it cannot be restored after SIGKILL.

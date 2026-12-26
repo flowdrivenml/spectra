@@ -1,0 +1,61 @@
+---
+status: proposed
+nav: Inputs and instruments
+description: Input datasets, their declared semantics, and the instrument specification they require.
+---
+# Inputs and instrument specifications
+
+An input profile says where the data is and what its records mean. An instrument specification gives numbers their financial meaning. Neither may come from a [profile layer](inheritance.mdx), which must stay portable.
+
+## Input
+
+```toml
+# file: examples/advanced/config/inputs/market-data.toml
+schema_version = 1
+
+[input]
+trades = "data/trades.parquet"
+depth = "data/depth.parquet"
+format = "parquet"
+schema = "canonical"
+ordering = "chronological"
+depth_updates = "absolute"
+```
+
+Canonical records already carry names and units from the canonical schema. Exchange layouts also need a [layout profile](data-processing.mdx#normalization). `depth_updates` is required whenever depth is present, because a snapshot, an absolute update and a signed change are applied differently.
+
+<ConfigFields sections="input" />
+
+## Instrument specification
+
+```toml
+# file: examples/advanced/config/instruments/btc-usdt.toml
+# Illustrative specification, not a venue's published terms.
+schema_version = 1
+
+[instrument]
+id = "example.perpetual.linear.BTC-USDT"
+type = "perpetual"
+contract = "linear"
+base_asset = "BTC"
+quote_asset = "USDT"
+quantity_unit = "contracts"
+contract_multiplier = "0.001" # BTC per contract
+tick_size = "0.1" # USDT
+lot_size = "1" # contracts
+valid_from = 2026-01-01T00:00:00Z
+revision = 1
+```
+
+With `tick_size = "0.1"`, a price of 64250.3 is tick 642503. With `lot_size = "1"` contract and a multiplier of 0.001, a quantity of 250 contracts is 0.25 BTC, and at that price it is a notional of 16062.575 USDT. Change any of the three and the same integers mean something else.
+
+The minimal example states quantities directly in BTC, so it has no multiplier. Adding one there is an error:
+
+```toml
+# invalid: instrument.contract_multiplier: does not apply
+instrument.contract_multiplier = "0.001"
+```
+
+One specification per project is proposed for now. Several instruments, and several revisions across a date range, need a table of specifications selected by event time; that shape is an open decision.
+
+<ConfigFields sections="instrument" />

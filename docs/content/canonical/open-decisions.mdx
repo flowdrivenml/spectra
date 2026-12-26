@@ -1,0 +1,25 @@
+---
+status: proposed
+nav: Open decisions
+description: Questions this section does not settle.
+---
+
+# Open architectural decisions
+
+None of these is decided. The register entry is [D001](../decisions/index.mdx#d001-canonical-market-event-representation).
+
+| Question | Options | Depends on |
+| --- | --- | --- |
+| Who owns the shared foundations now held by both FinThesis and Latensia | Spectra as a dependency of both; keep copies; a separate crate | Maintainer choice, release process |
+| Record shape | Plain generics; a type bundle trait | A prototype over two representations |
+| Rounding in normalization | Exact or refuse; declared rounding | Inverse instruments in real data |
+| Unknown aggressor side | Keep as a value; reject at normalization | Sources without side |
+| Time width | `i64`; `i128` | Sources outside the `i64` range are not expected |
+| Scale in the type | Const generic; runtime context | Ergonomics against mistakes |
+| Columnar library | Arrow types in the core; adapters at the boundary | Dependency weight |
+| Venue parsers | In Spectra; in the byte producer | Boundary with connectivity |
+| Lot sizes and revisions | Extend the specification; separate dictionary | What catalogues can supply |
+| Which compiled variants to ship | Named profiles; larger menu | Build cost and benchmarks |
+| Sink atomicity for immediate consumers | Buffer the message; allow declared partial delivery | Latency requirements |
+
+Related entries: [D004 computational graph](../decisions/index.mdx#d004-computational-graph-representation), [D007 numerical parity](../decisions/index.mdx#d007-numerical-parity-requirements) and [D009 synchronization](../decisions/index.mdx#d009-cross-instrument-synchronization).

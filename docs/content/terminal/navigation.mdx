@@ -1,0 +1,55 @@
+---
+status: proposed
+nav: Workspace and keys
+description: The main workspace, the twelve views, keyboard shortcuts, the command palette and help.
+---
+
+# Workspace and navigation
+
+The first screen shows where you are and offers the common actions: the current project and pipeline, inputs, instrument, chosen numerics and resources, the execution state and recent runs.
+
+## Views
+
+Every view is one key away; there is no deeper menu.
+
+| Key | View | Key | View |
+| --- | --- | --- | --- |
+| `1` | Dashboard | `7` | Execution |
+| `2` | Projects | `8` | Benchmarks |
+| `3` | Inputs | `9` | Optimization |
+| `4` | Components | `0` | Results |
+| `5` | Pipeline | `-` | Diagnostics |
+| `6` | Features | `=` | Configuration |
+
+The configuration view stands where a settings view would be; application preferences are not designed.
+
+## Keys
+
+| Key | Action |
+| --- | --- |
+| `j` `k`, arrows | Move down, up |
+| `g` `G` | First, last |
+| `Tab`, `Shift+Tab` | Next, previous view |
+| `Enter` | Open or confirm |
+| `Space` | Toggle; pause or resume in Execution |
+| `e`, `h` `l` | Change the selected parameter |
+| `/` | Search parameters |
+| `t` | TOML preview |
+| `d` | Details |
+| `v` `p` `r` | Validate, prepare, run |
+| `x` | Cancel the run, with confirmation |
+| `u`, `Ctrl+r` | Undo, redo |
+| `Ctrl+s` | Save |
+| `:`, `Ctrl+p` | Command palette |
+| `?` | Help |
+| `Esc` | Close or go back |
+| `q` | Quit, or detach while a run is active |
+
+Refinements to the usual Neovim habits:
+
+- `h` and `l` change values, because no view has a hierarchy to move through. A tree view would take them back.
+- `Tab` moves between views, because each view has one focusable list.
+- While searching, printable keys are text. `q` does not quit and digits do not switch views. `Enter` keeps the found parameter selected; `Esc` leaves.
+- `:` is offered beside `Ctrl+p`, which multiplexers and shells often take.
+
+The footer always lists the keys that apply to the current view, so nothing has to be memorized. The palette in the demonstration offers four actions; the proposed one searches every operation.

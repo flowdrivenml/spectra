@@ -1,0 +1,40 @@
+---
+status: proposed
+nav: Design philosophy
+description: Separate the meaning of an observation from its physical form, and fix neither prematurely in the wrong place.
+---
+
+# Design philosophy
+
+A canonical trade should mean the same thing whether its quantity is a decimal, an integer lot count, a fixed-point value, a borrowed token or a column entry.
+
+## Two concepts
+
+| Semantic canonical contract | Physical representation |
+| --- | --- |
+| Financial meaning | Concrete Rust types |
+| Required fields and units | Integer widths |
+| Precision requirements | Alignment and layout |
+| Instrument context | Ownership, allocation, borrowing |
+| Event identity and ordering | Metadata storage |
+| Availability and missing values | Serialization |
+| Validation, continuity and numerical guarantees | Hardware-specific implementation |
+
+Several representations may implement one contract. **Changing the representation must not change the declared computational meaning.**
+
+<SemanticPhysical />
+
+## What is deliberately not fixed
+
+One numerical, timestamp, price or quantity type; one metadata structure, memory layout or ownership policy; one serialization format; one order book; one execution environment.
+
+## What that costs
+
+Freedom is not free. Every supported combination needs conformance tests, compiled variants grow quickly, and a generic signature that is hard to read is a maintenance cost. The proposal therefore limits choice to combinations that are declared and tested, rather than promising that any types can be mixed.
+
+## Rules
+
+1. Meaning travels with the data or with a context bound to it. A bare integer has no meaning.
+2. Exact and approximate representations are different contracts, never silent substitutes.
+3. A policy that removes information a consumer needs is rejected before execution.
+4. No representation is called faster without a measurement of an equivalent pipeline.

@@ -1,0 +1,53 @@
+---
+status: proposed
+nav: Semantic contracts
+description: What a logical event family must state, and why there are several families instead of one large record.
+---
+
+# Canonical semantic contracts
+
+A semantic contract states, for one kind of observation: meaning, required fields, units, precision, instrument context, identity, ordering, availability, missing-value behaviour, validation, continuity and numerical guarantees.
+
+## Event families
+
+| Family | Meaning | Rule that must not be lost |
+| --- | --- | --- |
+| Individual execution | One match with an aggressor | Not interchangeable with an aggregate |
+| Aggregated execution | Several matches reported as one | Carries its identifier range or count |
+| Liquidation | A forced execution or report of one | Says whether it also appears in the trade feed, or that this is unknown |
+| Best bid and ask | Top of book observation | Says nothing about deeper levels |
+| L2 snapshot | Replace the image within coverage | Establishes absence only inside coverage |
+| L2 absolute update | Set resulting quantities | Zero deletes the level |
+| L2 relative update | Signed change to known state | Zero is a no-op; unknown base state is an error |
+| Bounded depth observation | A subset of levels | Never proves that deeper levels disappeared |
+| Open interest | Outstanding contracts at a time | States its unit |
+| Funding rate | Rate, interval and application time | Predicted and settled values differ |
+| Mark price | Venue's valuation price | Not a trade |
+| Index price | External reference | Records its source |
+| Specification update | New quanta or contract terms | Takes effect at a stated time and starts a revision |
+| Feed gap | Known missing coverage | State becomes invalid until recovered |
+| Continuity reset | Sequence restarts | Old state cannot be extended |
+| Session boundary | Trading session opens or closes | Explicit, never inferred from silence |
+| Timer | Time passed with no market event | Marked as generated, not observed |
+
+## Three rules that span families
+
+**Missing is not zero.** An absent quantity means unknown. Zero in an absolute update means delete.
+
+**Messages are atomic.** All levels of one depth message apply together or not at all. A consumer must never see a partly applied message.
+
+**Coverage limits absence.** Outside declared coverage a lookup answers unknown, not empty.
+
+## Separate types, not one wide record
+
+One structure with dozens of optional fields would make every consumer check for impossible combinations, waste memory and hide which guarantees apply. Each family is its own type. A closed `enum` can group the families a pipeline actually uses, and a merged timeline orders them through a common key.
+
+```rust
+// Proposed. Not implemented.
+pub trait EventFamily {
+    /// Stable name and contract revision, for example ("trade.individual", 1).
+    const ID: (&'static str, u32);
+}
+```
+
+A new family declares its identifier, its fields and units, its ordering key, its missing-value and continuity rules, and a conformance fixture. Existing consumers are unaffected, because they name the families they accept.

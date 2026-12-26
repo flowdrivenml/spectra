@@ -1,0 +1,134 @@
+---
+status: proposed
+nav: Books, sampling and features
+description: Order book implementation, sampling clocks and feature tables.
+---
+# Order book, sampling and feature configuration
+
+## Order book configuration
+
+```toml
+# file: examples/advanced/config/books/dense.toml
+schema_version = 1
+
+[order_book]
+implementation = "dense_ladder"
+capacity = 65536 # ticks per side: 6553.6 USDT at a 0.1 tick
+```
+
+A dense ladder is indexed by integer tick, so it needs `representation.price = "integer_ticks"`. The capacity bounds the ticks covered, not the number of populated levels. Book keys exist only when depth is an input.
+
+<ConfigFields sections="order_book" />
+
+## Sampling configuration
+
+Each `[sampling.<name>]` table is one clock. Features refer to it by name, so two features naming the same table share its boundaries. See [sampling and segmentation](../features/sampling/index.mdx) for the definitions; only five of them are in this first schema.
+
+```toml
+# file: examples/advanced/config/sampling/time.toml
+schema_version = 1
+
+[sampling.minute]
+kind = "time"
+every = "1m"
+```
+
+```toml
+# file: examples/advanced/config/sampling/dollar.toml
+schema_version = 1
+
+[sampling.dollar]
+kind = "dollar"
+threshold = "100000" # USDT of notional
+```
+
+```toml
+# file: examples/advanced/config/sampling/imbalance.toml
+schema_version = 1
+
+[sampling.ofi]
+kind = "order_flow_imbalance"
+threshold = "80" # size units
+quote_depth = 1
+```
+
+The sampling pages show clock parameters as `[clock.<rule>]` fragments for a single rule. The named `sampling` tables here are the proposed project-level form of the same parameters.
+
+<ConfigFields sections="sampling" />
+
+## Feature configuration
+
+```toml
+# file: examples/advanced/config/features/order-flow.toml
+schema_version = 1
+
+[features.ofi]
+kind = "order_flow_imbalance"
+sampling = "dollar"
+
+[features.delta]
+kind = "volume_delta"
+sampling = "ofi"
+
+[features.kyle]
+kind = "kyle_lambda"
+sampling = "dollar"
+window = 50
+
+[features.vpin]
+kind = "vpin"
+sampling = "dollar"
+bucket_volume = "50" # BTC
+buckets = 50
+```
+
+```toml
+# file: examples/advanced/config/features/liquidity.toml
+schema_version = 1
+
+[features.absorption]
+kind = "spatial_absorption"
+sampling = "minute"
+half_life = "15m"
+price_bucket_ticks = 10
+
+[features.support]
+kind = "historical_execution_support"
+sampling = "minute"
+side = "sell" # seller-initiated executions
+half_life = "15m"
+distance_bps = 50
+```
+
+```toml
+# file: examples/advanced/config/features/volatility.toml
+schema_version = 1
+
+[features.volatility]
+kind = "ewma_volatility"
+sampling = "dollar"
+half_life = "30s"
+```
+
+Seven feature kinds are described in the schema: enough to show dependencies, not the [whole catalogue](../features/index.mdx). A generated schema would take one entry per registered operator. A half-life is measured in physical time or in events, and only the matching key is accepted:
+
+```toml
+# fragment
+[features.decay]
+kind = "ewma_volatility"
+sampling = "dollar"
+memory_domain = "events"
+half_life_events = 500
+```
+
+A feature that needs depth cannot be added to a trade-only project:
+
+```toml
+# invalid: needs input.depth
+features.support.kind = "historical_execution_support"
+features.support.sampling = "dollar"
+features.support.side = "sell"
+features.support.half_life = "15m"
+```
+
+<ConfigFields sections="features" />

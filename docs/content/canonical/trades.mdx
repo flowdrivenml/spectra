@@ -1,0 +1,52 @@
+---
+status: proposed
+nav: Trades
+description: Individual, aggregated and liquidation executions: required meaning, and the representations that exist today.
+---
+
+# Trade representations
+
+## Contract
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| Price | Yes | Quote per one base unit, in the instrument's price context |
+| Quantity | Yes | Amount in a **stated** unit: base, quote or contracts |
+| Aggressor side | Yes, or explicitly unknown | Which side initiated |
+| Event time | Yes | Venue event time with its precision |
+| Availability | When causal use is claimed | When the consumer could know it |
+| Grouping | Yes | Individual, or an aggregate with its range or count |
+| Identity and sequence | If any consumer deduplicates or checks continuity | Native identifiers |
+
+## Existing representations
+
+| | Historical `Trade` | Research `Execution` |
+| --- | --- | --- |
+| Source | [`domain/canonical/trade.rs`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/shared/domain/canonical/trade.rs) | [`parsing/trades/src/normalize.rs`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/parsing/trades/src/normalize.rs) |
+| Numbers | `Decimal`, three optional quantity units | Parameter types `P` and `Q` |
+| Time | `i64` nanoseconds | `i128` nanoseconds |
+| Side | Buy, sell or unknown | Buy or sell; anything else rejects the message |
+| Aggregation | Not represented as such | `Group` variants |
+| Identity | Owned strings per event | Borrowed, selected by the metadata type |
+| In Spectra | Copied | Not copied |
+
+The two disagree on whether an unknown side is admissible. The contract proposal keeps unknown as an explicit value and lets an operator that needs a direction reject it.
+
+## Liquidations
+
+A liquidation is its own family, not a flag that changes the meaning of a trade. Whether a venue also prints it in the trade stream is venue specific and must be declared, otherwise volume can be counted twice. The reviewed historical record has no liquidation field.
+
+## A proposed compact form
+
+```rust
+// Proposed. Not implemented.
+pub struct Trade<P, Q, M = ()> {
+    pub time_ns: i64,
+    pub price: P,
+    pub quantity: Q,
+    pub side: Side,
+    pub meta: M,
+}
+```
+
+Instrument, units, scales and grouping are bound to the stream or batch that carries these records, not repeated in each.

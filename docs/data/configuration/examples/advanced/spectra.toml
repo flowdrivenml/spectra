@@ -1,0 +1,15 @@
+# file: examples/advanced/spectra.toml
+# Project layer. Proposed syntax.
+schema_version = 1
+profile = "config/profiles/throughput.toml"
+pipeline = "config/pipelines/historical.toml"
+include = [
+  "config/instruments/btc-usdt.toml",
+  "config/inputs/market-data.toml",
+]
+
+[project]
+name = "btc_microstructure"
+
+[execution]
+workers = 12 # replaces the profile's 8

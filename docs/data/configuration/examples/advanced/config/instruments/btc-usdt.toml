@@ -1,0 +1,16 @@
+# file: examples/advanced/config/instruments/btc-usdt.toml
+# Illustrative specification, not a venue's published terms.
+schema_version = 1
+
+[instrument]
+id = "example.perpetual.linear.BTC-USDT"
+type = "perpetual"
+contract = "linear"
+base_asset = "BTC"
+quote_asset = "USDT"
+quantity_unit = "contracts"
+contract_multiplier = "0.001" # BTC per contract
+tick_size = "0.1" # USDT
+lot_size = "1" # contracts
+valid_from = 2026-01-01T00:00:00Z
+revision = 1

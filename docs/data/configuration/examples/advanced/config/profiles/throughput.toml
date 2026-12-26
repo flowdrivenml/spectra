@@ -1,0 +1,19 @@
+# file: examples/advanced/config/profiles/throughput.toml
+# Profile layer: portable choices, no inputs and no instrument.
+schema_version = 1
+
+[representation]
+price = "integer_ticks"
+quantity = "integer_lots"
+accumulator = "i128"
+timestamp = "unix_ns_i64"
+metadata = "sequence" # "minimal" would drop gap detection
+layout = "columnar"
+
+[execution]
+scheduler = "cost_aware"
+workers = 8
+
+[execution.resources]
+memory_budget_bytes = 8589934592 # 8 GiB
+batch_size = 65536

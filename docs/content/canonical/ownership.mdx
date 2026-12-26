@@ -1,0 +1,30 @@
+---
+status: proposed
+nav: Ownership and borrowing
+description: Who owns event data, how long a borrowed view lives, and what crossing a thread costs.
+---
+
+# Ownership and borrowing
+
+| Form | Lives | Crosses threads | Typical use |
+| --- | --- | --- | --- |
+| Owned record | As long as wanted | By move | Publication, research |
+| Borrowed record | While the source buffer lives | Only within scoped lifetimes | Inspection, decode and consume |
+| Borrowed slice | While the batch lives | Scoped | Operators over a batch |
+| Shared batch | Until the last reference drops | Yes, immutable | Fan out to several consumers |
+| Ring slot | Until released | Single producer and consumer discipline | Stage handoff |
+| Mapped file | While mapped | Yes, read only | Offline inputs |
+
+## What exists
+
+Research trade parsing borrows strings and numeric tokens from the message (`Execution<'a, ...>`), and `Projection<'a, T>` keeps the original bytes next to an owned vector of rows. Depth `Split<R>` can own a vector or borrow a reusable slice. Book changes can be swapped into a caller's journal through `exchange_changes`, which recycles an allocation.
+
+## Guidance for the proposal
+
+- Borrow while one stage decodes and consumes.
+- Copy into a compact owned form at the point data must outlive its buffer, and do it once.
+- Let an API accept a caller's buffer, so allocation policy belongs to the application.
+- Do not hide a clone behind a convenient signature.
+- A lifetime in a public type constrains every user. Offer the owned form too.
+
+A borrowed view cannot be put in a queue whose consumer may run after the buffer is reused. The type system should make that an error rather than a rule to remember.

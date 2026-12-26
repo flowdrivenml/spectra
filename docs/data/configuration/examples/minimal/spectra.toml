@@ -1,0 +1,32 @@
+# file: examples/minimal/spectra.toml
+# Trade-only sampling and two features, in one file. Proposed syntax.
+schema_version = 1
+
+[project]
+name = "btc_trades"
+
+[input]
+trades = "data/trades.parquet" # canonical records: quantities in base units
+
+[instrument]
+id = "example.perpetual.linear.BTC-USDT"
+type = "perpetual"
+contract = "linear"
+base_asset = "BTC"
+quote_asset = "USDT"
+quantity_unit = "base"
+tick_size = "0.1" # USDT
+lot_size = "0.001" # BTC
+
+[sampling.dollar]
+kind = "dollar"
+threshold = "100000" # USDT of notional
+
+[features.delta]
+kind = "volume_delta"
+sampling = "dollar"
+
+[features.volatility]
+kind = "ewma_volatility"
+half_life = "30s"
+sampling = "dollar"

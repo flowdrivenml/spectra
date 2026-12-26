@@ -1,0 +1,71 @@
+---
+status: proposed
+nav: Execution control
+description: Planning, the execution state machine, pause and cancel semantics, and detached execution.
+---
+
+# Execution planning and control
+
+## Plan first
+
+Validation checks the configuration. **Preparation** additionally resolves inputs, instrument specifications and components into a plan, and freezes it with a fingerprint as described in [reproducibility](../configuration/reproducibility.mdx). Editing a file afterwards does not change a prepared or running computation. The plan view shows stages, resources, known totals and what the environment supports.
+
+## State machine
+
+```mermaid Proposed execution states
+stateDiagram-v2
+  [*] --> Draft
+  Draft --> Validating : validate or prepare
+  Validating --> Draft : valid
+  Validating --> Invalid : errors
+  Validating --> Prepared : plan frozen
+  Invalid --> Validating : try again
+  Invalid --> Draft : edit
+  Prepared --> Draft : edit
+  Prepared --> Queued : run
+  Queued --> Starting
+  Starting --> Running
+  Running --> Pausing : pause
+  Pausing --> Paused : safe boundary
+  Paused --> Resuming : resume
+  Resuming --> Running
+  Running --> Completed
+  Running --> Failed
+  Queued --> Cancelling : cancel
+  Running --> Cancelling : cancel
+  Paused --> Cancelling : cancel
+  Cancelling --> Cancelled
+```
+
+The diagram shows the main paths. In addition:
+
+- Starting, Pausing and Resuming can be cancelled or fail; Paused and Cancelling can fail.
+- A run can complete while Pausing, if it finishes before reaching a boundary.
+- Cancelled, Failed and Completed runs can be queued again from the same plan, or prepared again.
+- A prepared plan can be validated or prepared again.
+
+The demonstration implements this table and checks every transition in its tests.
+
+## Operations
+
+| Operation | Meaning | Condition |
+| --- | --- | --- |
+| Validate, prepare, inspect, estimate | No output is produced | Estimates need evidence |
+| Start | Run the frozen plan | Prepared |
+| Pause, resume | Stop and continue at a safe boundary | Input can be held or replayed |
+| Stop gracefully | Finish the current batch, publish what is complete, record the end point | Output format allows partial publication |
+| Cancel | Stop and publish nothing further | Confirmation required |
+| Restart | Run the same plan from the start | Earlier run ended |
+| Retry failed stages, resume | Continue from a verified checkpoint | Checkpoint matches the plan fingerprint |
+| Detach, attach | Leave and return to a running computation | A process other than the terminal owns it |
+| Inspect, duplicate, compare | Work with stored runs | Run records exist |
+
+## Pause semantics
+
+For historical input, pausing means no further batch is started; batches in progress finish. State stays in memory, so pausing does not free it. For a live stream supplied by another program, pausing can **lose data** unless there is buffering, replay or upstream flow control. The terminal must offer pause only when the environment declares that it is safe.
+
+## Closing is not cancelling
+
+Leaving the terminal and stopping a computation are different actions with different keys. A run that must outlive its terminal needs another process to own it. Without one, the terminal has to say that quitting will stop the run, and ask first. Destructive actions always ask.
+
+The demonstration shows a detach notice, but there is only one process: quitting from it ends the simulated run.

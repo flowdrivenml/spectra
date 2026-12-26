@@ -1,0 +1,7 @@
+# file: examples/advanced/config/sampling/imbalance.toml
+schema_version = 1
+
+[sampling.ofi]
+kind = "order_flow_imbalance"
+threshold = "80" # size units
+quote_depth = 1

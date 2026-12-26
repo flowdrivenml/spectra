@@ -1,0 +1,31 @@
+---
+status: proposed
+nav: Static composition
+description: Binding components and types at compile time for specialized applications and low-latency use.
+---
+
+# Static composition
+
+Static composition fixes types and implementations when the program is built. It suits specialized applications, latency-sensitive production, hardware-specific builds and deployment through Latensia.
+
+| Technique | Effect | Cost |
+| --- | --- | --- |
+| Monomorphization | Each combination gets specialized code and can inline | Build time and code size per combination |
+| Compile-time binding | Components named in source or generated source | A change needs a build |
+| Cargo features | Include or exclude backends and dependencies | Additive; not a selector between exclusive types |
+| Generated composition | A small program emitted from a configuration | Generator to maintain; artifacts to identify |
+| Precompiled combinations | A fixed menu inside one executable | Only the menu is available |
+| Artifact caching | Reuse builds with identical inputs | The cache key must include sources, toolchain, target and flags |
+
+Latensia states the same aim and has builder scripts under `workshop/builder`, outside the components themselves; its README describes it as still under development. Spectra should supply components that such a builder can bind, not build a second builder.
+
+## Keeping variants under control
+
+- Specialize only the loops where representation matters.
+- Ship named profiles, not the product of all choices.
+- Use one concrete type at coarse boundaries.
+- Add a variant when a benchmark shows it is worth its build and test cost.
+
+Removing unneeded capability is part of the gain: a build without audit metadata does not carry those fields or their checks, provided no configured operator requires them.
+
+Compare with [runtime composition](runtime-composition.mdx).

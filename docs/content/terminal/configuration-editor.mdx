@@ -1,0 +1,45 @@
+---
+status: proposed
+nav: Projects and configuration
+description: Project management and the schema-driven configuration editor with TOML preview, undo and safe saving.
+---
+
+# Projects and the configuration editor
+
+## Project management
+
+A project is a directory with a `spectra.toml`, described in [project structure](../configuration/project-structure.mdx). The terminal should create, open, duplicate and rename configurations, import compatible ones and export the resolved configuration.
+
+## The editor
+
+The editor is generated from the [configuration schema](../configuration/schema.mdx), so a parameter has one description for validation, terminal forms and documentation. The schema supplies the type, unit, default, range, allowed values, dependencies and documentation link.
+
+For the selected parameter it shows the explanation, the effective value and **where that value comes from**: built-in default, a configuration layer, or an unsaved edit. An inherited value is kept distinct from an explicit value that happens to equal the default. See [inheritance](../configuration/inheritance.mdx).
+
+| Type | Editor |
+| --- | --- |
+| Number, memory size, duration | Text field with unit, checked as typed |
+| Boolean | Toggle |
+| Choice, component | List with compatibility notes |
+| Several choices, lists | Multi-selection, ordered list |
+| Path | Field with completion |
+| Range for a sweep | Start, stop, step or explicit values |
+| Nested table | Expandable group |
+
+## Writing files safely
+
+All of this is proposed; the demonstration writes nothing.
+
+- **Preserve the author's file.** Editing through [`toml_edit`](https://docs.rs/toml_edit) keeps comments, ordering and unrelated sections. Include files mean the editor must say which file a change goes to.
+- **Validate before saving**, and show a diff.
+- **Replace atomically**: write a new file beside the old one, then rename.
+- **Detect outside changes** by remembering the content digest when the file was read. On conflict, offer reload, compare or overwrite; never merge silently.
+- **Neovim on request**: leave the alternate screen, run the editor, then reload and validate.
+
+Undo and redo apply to edits in the session. Unsaved changes are marked in the header and on each changed row.
+
+## In the demonstration
+
+Eight parameters are editable, with search, undo, redo and an unsaved marker. `t` shows the TOML the choices resolve to. A documentation test resolves several of those documents against the proposed schema and its rules, so the two cannot disagree unnoticed.
+
+The demonstration does not implement include files: it shows one resolved document. Liquidation input has no proposed configuration key yet, and appears only as a comment.

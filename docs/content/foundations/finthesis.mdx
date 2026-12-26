@@ -5,7 +5,7 @@ description: FinThesis as the preparation foundation, the responsibility boundar
 ---
 # FinThesis
 
-[FinThesis](https://github.com/flowdrivenml/finthesis) ([documentation](https://flowdrivenml.github.io/finthesis/)) is a research environment with a Rust [engine](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src) that already prepares historical market data. That preparation code is the proposed foundation for Spectra's data layer. It has not been extracted.
+[FinThesis](https://github.com/flowdrivenml/finthesis) ([documentation](https://flowdrivenml.github.io/finthesis/)) is a research environment with a Rust [engine](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src) that already prepares historical market data. That preparation code is the proposed foundation for Spectra's data layer. Normalization, merging and conversion have been [copied](https://github.com/flowdrivenml/spectra/blob/main/PROVENANCE.md) into Spectra; the research crates and terminal code have not. The [extraction map](finthesis-extraction-map.mdx) says which is which.
 
 ## Which stages run
 
@@ -25,10 +25,11 @@ Merging and conversion are optional. Trade-only work does not need depth, depth-
 
 In this arrangement FinThesis calls Spectra through stable interfaces (a Rust library, an executable, Arrow and Parquet files). Data that FinThesis downloaded can be processed by Spectra. Someone with their own recordings or canonical datasets can use Spectra without FinThesis.
 
-The extraction is not performed yet, and the interface is not designed. Instrument specifications are the clearest open seam: FinThesis catalogues them, while normalization cannot interpret contract quantities without them.
+The extraction is only partly performed, and the interface is not designed. Instrument specifications are the clearest open seam: FinThesis catalogues them, while normalization cannot interpret contract quantities without them.
 
 ## In detail
 
+- [Extraction map](finthesis-extraction-map.mdx)
 - [Normalization](finthesis-normalization.mdx)
 - [Merge](finthesis-merge.mdx)
 - [Conversion and state reconstruction](finthesis-conversion-and-state.mdx)

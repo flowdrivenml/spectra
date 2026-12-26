@@ -1,0 +1,21 @@
+# file: examples/advanced/config/features/order-flow.toml
+schema_version = 1
+
+[features.ofi]
+kind = "order_flow_imbalance"
+sampling = "dollar"
+
+[features.delta]
+kind = "volume_delta"
+sampling = "ofi"
+
+[features.kyle]
+kind = "kyle_lambda"
+sampling = "dollar"
+window = 50
+
+[features.vpin]
+kind = "vpin"
+sampling = "dollar"
+bucket_volume = "50" # BTC
+buckets = 50

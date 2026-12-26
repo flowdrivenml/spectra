@@ -1,0 +1,41 @@
+---
+status: proposed
+nav: Inheritance and precedence
+description: The five configuration layers, their merge rules and inspectable origins.
+---
+# Configuration inheritance and precedence
+
+```mermaid Later layers win, key by key
+flowchart LR
+  A["1. Built-in defaults"] --> B["2. Profile"]
+  B --> C["3. Project"]
+  C --> D["4. Pipeline"]
+  D --> E["5. Invocation overrides"]
+```
+
+## Rules
+
+1. A later layer replaces an earlier value **key by key**. Tables merge; scalars and lists are replaced whole.
+2. Within one layer, a file and its includes may not set the same key.
+3. A layer cannot delete a key. A named feature can be switched off with `enabled = false`.
+4. A profile may not set `project`, `input` or `instrument`.
+5. Changing a selector such as `kind` does not discard keys that belonged to the old choice. They are reported as not applying.
+6. Defaults apply only to fields that are applicable after all layers are combined.
+7. An override is one `key = value` with TOML syntax, for example `--set execution.workers=4` in the proposed CLI.
+
+The pipeline is above the project so that one project can keep general settings while a named pipeline states its own needs.
+
+## Inspecting the result
+
+For the advanced example, with no overrides:
+
+| Key | Effective value | Layer | Note |
+| --- | --- | --- | --- |
+| `execution.scheduler` | `"cost_aware"` | profile | |
+| `execution.workers` | `12` | project | Replaces the profile's 8 |
+| `execution.resources.batch_size` | `16384` | pipeline | Replaces 65536; equals the default but is explicit |
+| `execution.resources.queue_capacity` | `8` | default | |
+
+The distinction matters later: if a new version changes a default, `queue_capacity` follows it and `batch_size` does not. The resolver returns explicit and effective values separately, each with its layer and file.
+
+With `--set execution.workers=4` the same key reports `4` from the override layer. These rows are asserted by the site's tests.

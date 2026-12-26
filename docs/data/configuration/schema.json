@@ -1,0 +1,1340 @@
+{
+  "kind": "spectra_configuration_schema",
+  "schema_version": 1,
+  "status": "proposed",
+  "layers": ["default", "profile", "project", "pipeline", "override"],
+  "loader_keys": {
+    "include": "Files merged into the declaring layer. Their keys must not overlap.",
+    "profile": "Profile file. Only in spectra.toml or as an invocation override.",
+    "pipeline": "Pipeline file. Only in spectra.toml or as an invocation override."
+  },
+  "profile_forbidden": ["project", "input", "instrument"],
+  "change_classes": {
+    "runtime": {
+      "label": "Adjustable while running",
+      "restart": false,
+      "compile": false,
+      "keeps_state": true
+    },
+    "initialization": {
+      "label": "Read at initialization",
+      "restart": true,
+      "compile": false,
+      "keeps_state": true
+    },
+    "reinitialization": {
+      "label": "Changes results; state is rebuilt",
+      "restart": true,
+      "compile": false,
+      "keeps_state": false
+    },
+    "implementation": {
+      "label": "Selects a precompiled implementation",
+      "restart": true,
+      "compile": false,
+      "keeps_state": false
+    },
+    "compilation": {
+      "label": "Needs a new build",
+      "restart": true,
+      "compile": true,
+      "keeps_state": false
+    }
+  },
+  "sections": [
+    { "id": "project", "title": "Project", "required": true, "named": false },
+    { "id": "input", "title": "Input", "required": true, "named": false },
+    {
+      "id": "instrument",
+      "title": "Instrument",
+      "required": true,
+      "named": false
+    },
+    {
+      "id": "representation",
+      "title": "Representation",
+      "required": false,
+      "named": false
+    },
+    {
+      "id": "normalization",
+      "title": "Normalization",
+      "required": false,
+      "named": false
+    },
+    {
+      "id": "integrity",
+      "title": "Integrity",
+      "required": false,
+      "named": false
+    },
+    { "id": "merge", "title": "Merge", "required": false, "named": false },
+    {
+      "id": "conversion",
+      "title": "Conversion",
+      "required": false,
+      "named": false
+    },
+    {
+      "id": "order_book",
+      "title": "Order book",
+      "required": false,
+      "named": false
+    },
+    { "id": "sampling", "title": "Sampling", "required": false, "named": true },
+    { "id": "features", "title": "Features", "required": false, "named": true },
+    {
+      "id": "execution",
+      "title": "Execution",
+      "required": false,
+      "named": false
+    },
+    {
+      "id": "diagnostics",
+      "title": "Diagnostics",
+      "required": false,
+      "named": false
+    },
+    { "id": "output", "title": "Output", "required": false, "named": false },
+    {
+      "id": "benchmark",
+      "title": "Benchmark",
+      "required": false,
+      "named": false
+    },
+    {
+      "id": "optimization",
+      "title": "Optimization",
+      "required": false,
+      "named": false
+    }
+  ],
+  "fields": [
+    {
+      "id": "schema_version",
+      "label": "Schema version",
+      "type": "integer",
+      "description": "Version of this configuration schema. Every file declares it.",
+      "effect": "A file with another version is rejected, not guessed at.",
+      "change": "initialization",
+      "doc": "configuration/toml-conventions",
+      "required": true,
+      "optimizable": false,
+      "values": [1]
+    },
+    {
+      "id": "project.name",
+      "label": "Project name",
+      "type": "string",
+      "description": "Identifies the project in runs and outputs.",
+      "effect": "Label only; no computational effect.",
+      "change": "initialization",
+      "doc": "configuration/project-structure",
+      "required": true,
+      "optimizable": false,
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    {
+      "id": "input.trades",
+      "label": "Trade input",
+      "type": "path",
+      "description": "Trade dataset, relative to the project root.",
+      "effect": "Selects the data.",
+      "change": "reinitialization",
+      "doc": "configuration/inputs-and-instruments",
+      "required": true,
+      "optimizable": false
+    },
+    {
+      "id": "input.depth",
+      "label": "Depth input",
+      "type": "path",
+      "description": "L2 depth dataset. Required by order books and depth features.",
+      "effect": "Enables book reconstruction, merging and depth features.",
+      "change": "reinitialization",
+      "doc": "configuration/inputs-and-instruments",
+      "required": false,
+      "optimizable": false
+    },
+    {
+      "id": "input.format",
+      "label": "File format",
+      "type": "enum",
+      "description": "Container format of the input files.",
+      "effect": "Selects the reader.",
+      "change": "implementation",
+      "doc": "configuration/inputs-and-instruments",
+      "required": false,
+      "optimizable": false,
+      "values": ["parquet", "csv", "jsonl"],
+      "default": "parquet"
+    },
+    {
+      "id": "input.schema",
+      "label": "Record schema",
+      "type": "enum",
+      "description": "Whether files already hold canonical records or an exchange layout.",
+      "effect": "Exchange layouts need a normalization profile.",
+      "change": "implementation",
+      "doc": "configuration/inputs-and-instruments",
+      "required": false,
+      "optimizable": false,
+      "values": ["canonical", "exchange"],
+      "default": "canonical"
+    },
+    {
+      "id": "input.ordering",
+      "label": "Record ordering",
+      "type": "enum",
+      "description": "Declared order of records within a stream.",
+      "effect": "Unordered input needs a sorting stage before causal processing.",
+      "change": "initialization",
+      "doc": "configuration/inputs-and-instruments",
+      "required": false,
+      "optimizable": false,
+      "values": ["chronological", "unordered"],
+      "default": "chronological"
+    },
+    {
+      "id": "input.depth_updates",
+      "label": "Depth update semantics",
+      "type": "enum",
+      "description": "How depth messages change the book.",
+      "effect": "Decides how every message is applied; a wrong value corrupts the book.",
+      "change": "reinitialization",
+      "doc": "configuration/inputs-and-instruments",
+      "required": true,
+      "optimizable": false,
+      "values": ["snapshot", "absolute", "relative"],
+      "available_when": [{ "field": "input.depth", "present": true }]
+    },
+    {
+      "id": "input.depth_levels",
+      "label": "Observed depth bound",
+      "type": "integer",
+      "description": "Number of levels per side the feed publishes. Omit for full depth.",
+      "effect": "Levels beyond the bound are unobserved, not empty.",
+      "change": "reinitialization",
+      "doc": "configuration/inputs-and-instruments",
+      "required": false,
+      "optimizable": false,
+      "unit": "levels",
+      "min": 1,
+      "available_when": [{ "field": "input.depth", "present": true }]
+    },
+    {
+      "id": "instrument.id",
+      "label": "Instrument identifier",
+      "type": "string",
+      "description": "Stable identifier of the instrument.",
+      "effect": "Binds records to one specification.",
+      "change": "reinitialization",
+      "doc": "configuration/inputs-and-instruments",
+      "required": true,
+      "optimizable": false
+    },
+    {
+      "id": "instrument.type",
+      "label": "Instrument type",
+      "type": "enum",
+      "description": "Kind of instrument.",
+      "effect": "Decides which contract terms are required.",
+      "change": "reinitialization",
+      "doc": "configuration/inputs-and-instruments",
+      "required": true,
+      "optimizable": false,
+      "values": ["spot", "perpetual", "future"]
+    },
+    {
+      "id": "instrument.contract",
+      "label": "Contract kind",
+      "type": "enum",
+      "description": "Linear or inverse payoff.",
+      "effect": "Changes the notional formula.",
+      "change": "reinitialization",
+      "doc": "configuration/inputs-and-instruments",
+      "required": true,
+      "optimizable": false,
+      "values": ["linear", "inverse"],
+      "available_when": [
+        { "field": "instrument.type", "in": ["perpetual", "future"] }
+      ]
+    },
+    {
+      "id": "instrument.base_asset",
+      "label": "Base asset",
+      "type": "string",
+      "description": "Asset being priced.",
+      "effect": "Unit of base quantity.",
+      "change": "reinitialization",
+      "doc": "configuration/inputs-and-instruments",
+      "required": true,
+      "optimizable": false
+    },
+    {
+      "id": "instrument.quote_asset",
+      "label": "Quote asset",
+      "type": "string",
+      "description": "Asset prices are stated in.",
+      "effect": "Unit of price and linear notional.",
+      "change": "reinitialization",
+      "doc": "configuration/inputs-and-instruments",
+      "required": true,
+      "optimizable": false
+    },
+    {
+      "id": "instrument.quantity_unit",
+      "label": "Input quantity unit",
+      "type": "enum",
+      "description": "Denomination of quantities in the input.",
+      "effect": "Contracts cannot be read as base units.",
+      "change": "reinitialization",
+      "doc": "configuration/inputs-and-instruments",
+      "required": true,
+      "optimizable": false,
+      "values": ["base", "quote", "contracts"]
+    },
+    {
+      "id": "instrument.contract_multiplier",
+      "label": "Contract multiplier",
+      "type": "decimal",
+      "description": "Base units per contract for linear instruments, or quote face value for inverse ones.",
+      "effect": "Converts contract counts to base or quote quantity.",
+      "change": "reinitialization",
+      "doc": "configuration/inputs-and-instruments",
+      "required": true,
+      "optimizable": false,
+      "exclusive_min": 0,
+      "available_when": [
+        { "field": "instrument.quantity_unit", "in": ["contracts"] }
+      ]
+    },
+    {
+      "id": "instrument.tick_size",
+      "label": "Tick size",
+      "type": "decimal",
+      "description": "Price quantum. A decimal string, never a TOML float.",
+      "effect": "Gives integer price ticks their value.",
+      "change": "reinitialization",
+      "doc": "configuration/inputs-and-instruments",
+      "required": true,
+      "optimizable": false,
+      "unit": "quote asset",
+      "exclusive_min": 0
+    },
+    {
+      "id": "instrument.lot_size",
+      "label": "Lot size",
+      "type": "decimal",
+      "description": "Quantity quantum, in the input quantity unit.",
+      "effect": "Gives integer lots their value.",
+      "change": "reinitialization",
+      "doc": "configuration/inputs-and-instruments",
+      "required": true,
+      "optimizable": false,
+      "unit": "quantity unit",
+      "exclusive_min": 0
+    },
+    {
+      "id": "instrument.valid_from",
+      "label": "Specification valid from",
+      "type": "datetime",
+      "description": "Start of validity of this specification revision.",
+      "effect": "Data earlier than this needs an earlier revision.",
+      "change": "reinitialization",
+      "doc": "configuration/inputs-and-instruments",
+      "required": false,
+      "optimizable": false
+    },
+    {
+      "id": "instrument.revision",
+      "label": "Specification revision",
+      "type": "integer",
+      "description": "Revision number of the specification.",
+      "effect": "Part of the prepared identity.",
+      "change": "reinitialization",
+      "doc": "configuration/inputs-and-instruments",
+      "required": false,
+      "optimizable": false,
+      "min": 1,
+      "default": 1
+    },
+    {
+      "id": "representation.price",
+      "label": "Price representation",
+      "type": "enum",
+      "description": "Physical type of prices.",
+      "effect": "Exact in all three choices; changes memory use and speed.",
+      "change": "implementation",
+      "doc": "configuration/data-processing",
+      "required": false,
+      "optimizable": true,
+      "values": ["decimal", "fixed_point", "integer_ticks"],
+      "default": "decimal",
+      "search": { "values": ["decimal", "fixed_point", "integer_ticks"] }
+    },
+    {
+      "id": "representation.price_scale",
+      "label": "Price scale",
+      "type": "integer",
+      "description": "Decimal places of fixed-point prices.",
+      "effect": "Must represent the tick size exactly.",
+      "change": "implementation",
+      "doc": "configuration/data-processing",
+      "required": true,
+      "optimizable": false,
+      "unit": "decimal places",
+      "min": 0,
+      "max": 18,
+      "available_when": [
+        { "field": "representation.price", "in": ["fixed_point"] }
+      ]
+    },
+    {
+      "id": "representation.quantity",
+      "label": "Quantity representation",
+      "type": "enum",
+      "description": "Physical type of quantities.",
+      "effect": "Exact in all three choices; changes memory use and speed.",
+      "change": "implementation",
+      "doc": "configuration/data-processing",
+      "required": false,
+      "optimizable": true,
+      "values": ["decimal", "fixed_point", "integer_lots"],
+      "default": "decimal",
+      "search": { "values": ["decimal", "fixed_point", "integer_lots"] }
+    },
+    {
+      "id": "representation.quantity_scale",
+      "label": "Quantity scale",
+      "type": "integer",
+      "description": "Decimal places of fixed-point quantities.",
+      "effect": "Must represent the lot size exactly.",
+      "change": "implementation",
+      "doc": "configuration/data-processing",
+      "required": true,
+      "optimizable": false,
+      "unit": "decimal places",
+      "min": 0,
+      "max": 18,
+      "available_when": [
+        { "field": "representation.quantity", "in": ["fixed_point"] }
+      ]
+    },
+    {
+      "id": "representation.accumulator",
+      "label": "Accumulator type",
+      "type": "enum",
+      "description": "Type of accumulated volume and notional. Statistical state inside features is separate.",
+      "effect": "Overflow is checked in both choices.",
+      "change": "implementation",
+      "doc": "configuration/data-processing",
+      "required": false,
+      "optimizable": false,
+      "values": ["decimal", "i128"],
+      "default": "decimal"
+    },
+    {
+      "id": "representation.timestamp",
+      "label": "Timestamp representation",
+      "type": "enum",
+      "description": "Nanoseconds since the Unix epoch.",
+      "effect": "i64 covers the years 1678 to 2262.",
+      "change": "implementation",
+      "doc": "configuration/data-processing",
+      "required": false,
+      "optimizable": false,
+      "values": ["unix_ns_i64", "unix_ns_i128"],
+      "default": "unix_ns_i64"
+    },
+    {
+      "id": "representation.metadata",
+      "label": "Metadata policy",
+      "type": "enum",
+      "description": "Metadata carried with each event.",
+      "effect": "Less metadata is smaller, and removes checks that need it.",
+      "change": "implementation",
+      "doc": "configuration/data-processing",
+      "required": false,
+      "optimizable": false,
+      "values": ["full", "identity", "sequence", "minimal"],
+      "default": "full"
+    },
+    {
+      "id": "representation.layout",
+      "label": "Memory layout",
+      "type": "enum",
+      "description": "Arrangement of events in memory.",
+      "effect": "Affects locality and vectorization, not results.",
+      "change": "implementation",
+      "doc": "configuration/data-processing",
+      "required": false,
+      "optimizable": true,
+      "values": ["rows", "columnar"],
+      "default": "rows",
+      "search": { "values": ["rows", "columnar"] }
+    },
+    {
+      "id": "normalization.trades.profile",
+      "label": "Trade layout profile",
+      "type": "string",
+      "description": "Identifier of the profile that interprets the exchange trade layout.",
+      "effect": "Defines field meanings and units.",
+      "change": "reinitialization",
+      "doc": "configuration/data-processing",
+      "required": true,
+      "optimizable": false,
+      "available_when": [{ "field": "input.schema", "in": ["exchange"] }]
+    },
+    {
+      "id": "normalization.depth.profile",
+      "label": "Depth layout profile",
+      "type": "string",
+      "description": "Identifier of the profile that interprets the exchange depth layout.",
+      "effect": "Defines field meanings and book semantics.",
+      "change": "reinitialization",
+      "doc": "configuration/data-processing",
+      "required": true,
+      "optimizable": false,
+      "available_when": [
+        { "field": "input.schema", "in": ["exchange"] },
+        { "field": "input.depth", "present": true }
+      ]
+    },
+    {
+      "id": "normalization.quantity_denomination",
+      "label": "Output quantity denomination",
+      "type": "enum",
+      "description": "Keep the input unit or convert to base quantity. A financial conversion, not a physical one.",
+      "effect": "Changes reported quantities.",
+      "change": "reinitialization",
+      "doc": "configuration/data-processing",
+      "required": false,
+      "optimizable": false,
+      "values": ["source", "base"],
+      "default": "source"
+    },
+    {
+      "id": "integrity.on_parse_failure",
+      "label": "Parse failure action",
+      "type": "enum",
+      "description": "What to do with a record that cannot be parsed.",
+      "effect": "degrade skips and counts it, up to the rate limit.",
+      "change": "reinitialization",
+      "doc": "configuration/data-processing",
+      "required": false,
+      "optimizable": false,
+      "values": ["fail", "degrade"],
+      "default": "fail"
+    },
+    {
+      "id": "integrity.on_sequence_gap",
+      "label": "Sequence gap action",
+      "type": "enum",
+      "description": "What to do when the feed loses messages.",
+      "effect": "degrade records the gap and resets dependent state.",
+      "change": "reinitialization",
+      "doc": "configuration/data-processing",
+      "required": false,
+      "optimizable": false,
+      "values": ["fail", "degrade"],
+      "default": "fail"
+    },
+    {
+      "id": "integrity.max_degraded_rate",
+      "label": "Degraded record limit",
+      "type": "number",
+      "description": "Largest share of degraded records that is still accepted.",
+      "effect": "The run fails above it.",
+      "change": "reinitialization",
+      "doc": "configuration/data-processing",
+      "required": true,
+      "optimizable": false,
+      "unit": "fraction",
+      "min": 0,
+      "max": 1,
+      "available_when": [
+        {
+          "any": [
+            { "field": "integrity.on_parse_failure", "in": ["degrade"] },
+            { "field": "integrity.on_sequence_gap", "in": ["degrade"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "integrity.trade_timestamp_regression",
+      "label": "Trade timestamp regression",
+      "type": "enum",
+      "description": "Handling of trade timestamps that go backwards.",
+      "effect": "Changes which trades are used and in which order.",
+      "change": "reinitialization",
+      "doc": "configuration/data-processing",
+      "required": false,
+      "optimizable": false,
+      "values": ["strict", "preserve", "reorder", "discard"],
+      "default": "strict"
+    },
+    {
+      "id": "integrity.depth_timestamp_regression",
+      "label": "Depth timestamp regression",
+      "type": "enum",
+      "description": "Handling of depth timestamps that go backwards.",
+      "effect": "Changes the reconstructed book.",
+      "change": "reinitialization",
+      "doc": "configuration/data-processing",
+      "required": false,
+      "optimizable": false,
+      "values": ["strict", "preserve", "snapshot_recovery"],
+      "default": "strict",
+      "available_when": [{ "field": "input.depth", "present": true }]
+    },
+    {
+      "id": "merge.order",
+      "label": "Merge ordering",
+      "type": "enum",
+      "description": "Time used to interleave trades and depth.",
+      "effect": "Changes what was known at each event.",
+      "change": "reinitialization",
+      "doc": "configuration/data-processing",
+      "required": false,
+      "optimizable": false,
+      "values": ["exchange_time", "receipt_time"],
+      "default": "exchange_time",
+      "available_when": [{ "field": "input.depth", "present": true }]
+    },
+    {
+      "id": "merge.stream_rank",
+      "label": "Equal-time stream order",
+      "type": "list",
+      "description": "Order of streams whose events carry the same time.",
+      "effect": "Changes boundary and book states at ties.",
+      "change": "reinitialization",
+      "doc": "configuration/data-processing",
+      "required": false,
+      "optimizable": false,
+      "values": ["depth", "trades"],
+      "default": ["depth", "trades"],
+      "available_when": [{ "field": "input.depth", "present": true }]
+    },
+    {
+      "id": "conversion.enabled",
+      "label": "Convert notional",
+      "type": "boolean",
+      "description": "Convert quote-asset values into another reporting asset.",
+      "effect": "Adds an as-of join with a rate series.",
+      "change": "reinitialization",
+      "doc": "configuration/data-processing",
+      "required": false,
+      "optimizable": false,
+      "default": false
+    },
+    {
+      "id": "conversion.target_asset",
+      "label": "Target asset",
+      "type": "string",
+      "description": "Reporting asset after conversion.",
+      "effect": "Unit of converted values.",
+      "change": "reinitialization",
+      "doc": "configuration/data-processing",
+      "required": true,
+      "optimizable": false,
+      "available_when": [{ "field": "conversion.enabled", "in": [true] }]
+    },
+    {
+      "id": "conversion.rates",
+      "label": "Rate series",
+      "type": "path",
+      "description": "Dataset of conversion rates.",
+      "effect": "Selects the rates.",
+      "change": "reinitialization",
+      "doc": "configuration/data-processing",
+      "required": true,
+      "optimizable": false,
+      "available_when": [{ "field": "conversion.enabled", "in": [true] }]
+    },
+    {
+      "id": "conversion.max_rate_age",
+      "label": "Maximum rate age",
+      "type": "duration",
+      "description": "Oldest rate that may be used.",
+      "effect": "Values without a fresh rate are marked invalid.",
+      "change": "reinitialization",
+      "doc": "configuration/data-processing",
+      "required": false,
+      "optimizable": false,
+      "default": "1m",
+      "available_when": [{ "field": "conversion.enabled", "in": [true] }]
+    },
+    {
+      "id": "order_book.implementation",
+      "label": "Order book implementation",
+      "type": "enum",
+      "description": "Data structure holding the book.",
+      "effect": "Same results, different cost and memory.",
+      "change": "implementation",
+      "doc": "configuration/analytics",
+      "required": false,
+      "optimizable": true,
+      "values": ["btree", "dense_ladder", "hybrid"],
+      "default": "btree",
+      "available_when": [{ "field": "input.depth", "present": true }],
+      "search": { "values": ["btree", "dense_ladder", "hybrid"] }
+    },
+    {
+      "id": "order_book.capacity",
+      "label": "Dense ladder capacity",
+      "type": "integer",
+      "description": "Price ticks covered by the dense part, per side.",
+      "effect": "Prices outside it need recentering or fail.",
+      "change": "initialization",
+      "doc": "configuration/analytics",
+      "required": false,
+      "optimizable": true,
+      "unit": "ticks",
+      "min": 2,
+      "max": 16777216,
+      "default": 65536,
+      "available_when": [
+        {
+          "field": "order_book.implementation",
+          "in": ["dense_ladder", "hybrid"]
+        }
+      ],
+      "search": { "scale": "log2", "min": 1024, "max": 1048576 }
+    },
+    {
+      "id": "sampling.*.kind",
+      "label": "Sampling rule",
+      "type": "enum",
+      "description": "Clock that closes samples.",
+      "effect": "Changes every sampled value.",
+      "change": "reinitialization",
+      "doc": "configuration/analytics",
+      "required": true,
+      "optimizable": false,
+      "values": ["time", "tick", "volume", "dollar", "order_flow_imbalance"]
+    },
+    {
+      "id": "sampling.*.every",
+      "label": "Time interval",
+      "type": "duration",
+      "description": "Length of a time sample.",
+      "effect": "Longer intervals give fewer samples.",
+      "change": "reinitialization",
+      "doc": "configuration/analytics",
+      "required": true,
+      "optimizable": false,
+      "available_when": [{ "field": "sampling.*.kind", "in": ["time"] }]
+    },
+    {
+      "id": "sampling.*.threshold",
+      "label": "Threshold",
+      "type": "decimal",
+      "description": "Trades (tick), base quantity (volume), quote notional (dollar) or size units (order flow imbalance).",
+      "effect": "Higher values give fewer samples.",
+      "change": "reinitialization",
+      "doc": "configuration/analytics",
+      "required": true,
+      "optimizable": false,
+      "exclusive_min": 0,
+      "available_when": [
+        {
+          "field": "sampling.*.kind",
+          "in": ["tick", "volume", "dollar", "order_flow_imbalance"]
+        }
+      ]
+    },
+    {
+      "id": "sampling.*.quote_depth",
+      "label": "Quote depth",
+      "type": "integer",
+      "description": "Book levels used by the order flow imbalance clock.",
+      "effect": "More levels respond to deeper changes.",
+      "change": "reinitialization",
+      "doc": "configuration/analytics",
+      "required": false,
+      "optimizable": false,
+      "unit": "levels",
+      "min": 1,
+      "default": 1,
+      "available_when": [
+        { "field": "sampling.*.kind", "in": ["order_flow_imbalance"] }
+      ]
+    },
+    {
+      "id": "features.*.kind",
+      "label": "Feature",
+      "type": "enum",
+      "description": "Feature computed by this entry.",
+      "effect": "Selects the operator and its inputs.",
+      "change": "implementation",
+      "doc": "configuration/analytics",
+      "required": true,
+      "optimizable": false,
+      "values": [
+        "volume_delta",
+        "order_flow_imbalance",
+        "ewma_volatility",
+        "kyle_lambda",
+        "vpin",
+        "spatial_absorption",
+        "historical_execution_support"
+      ]
+    },
+    {
+      "id": "features.*.enabled",
+      "label": "Enabled",
+      "type": "boolean",
+      "description": "Switches an inherited feature off without deleting it.",
+      "effect": "Disabled features are validated but not computed.",
+      "change": "reinitialization",
+      "doc": "configuration/analytics",
+      "required": false,
+      "optimizable": false,
+      "default": true
+    },
+    {
+      "id": "features.*.sampling",
+      "label": "Sampling clock",
+      "type": "ref",
+      "description": "Name of a sampling table.",
+      "effect": "Sets when the feature is reported.",
+      "change": "reinitialization",
+      "doc": "configuration/analytics",
+      "required": true,
+      "optimizable": false,
+      "ref": "sampling"
+    },
+    {
+      "id": "features.*.warmup",
+      "label": "Warm-up samples",
+      "type": "integer",
+      "description": "Samples reported as not ready.",
+      "effect": "Hides unstable early values.",
+      "change": "reinitialization",
+      "doc": "configuration/analytics",
+      "required": false,
+      "optimizable": false,
+      "unit": "samples",
+      "min": 0,
+      "default": 0
+    },
+    {
+      "id": "features.*.memory_domain",
+      "label": "Memory domain",
+      "type": "enum",
+      "description": "What the half-life is measured in.",
+      "effect": "Time decay and event decay give different values.",
+      "change": "reinitialization",
+      "doc": "configuration/analytics",
+      "required": false,
+      "optimizable": false,
+      "values": ["time", "events"],
+      "default": "time",
+      "available_when": [
+        {
+          "field": "features.*.kind",
+          "in": [
+            "ewma_volatility",
+            "spatial_absorption",
+            "historical_execution_support"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "features.*.half_life",
+      "label": "Half-life",
+      "type": "duration",
+      "description": "Physical time after which a contribution has half its weight.",
+      "effect": "Longer is smoother and slower to react.",
+      "change": "reinitialization",
+      "doc": "configuration/analytics",
+      "required": true,
+      "optimizable": false,
+      "available_when": [
+        { "field": "features.*.memory_domain", "in": ["time"] }
+      ]
+    },
+    {
+      "id": "features.*.half_life_events",
+      "label": "Half-life in events",
+      "type": "integer",
+      "description": "Events after which a contribution has half its weight.",
+      "effect": "Longer is smoother and slower to react.",
+      "change": "reinitialization",
+      "doc": "configuration/analytics",
+      "required": true,
+      "optimizable": false,
+      "unit": "events",
+      "min": 1,
+      "available_when": [
+        { "field": "features.*.memory_domain", "in": ["events"] }
+      ]
+    },
+    {
+      "id": "features.*.window",
+      "label": "Regression window",
+      "type": "integer",
+      "description": "Completed samples in the Kyle lambda regression.",
+      "effect": "Longer windows are less noisy and slower.",
+      "change": "reinitialization",
+      "doc": "configuration/analytics",
+      "required": false,
+      "optimizable": false,
+      "unit": "samples",
+      "min": 2,
+      "default": 50,
+      "available_when": [{ "field": "features.*.kind", "in": ["kyle_lambda"] }]
+    },
+    {
+      "id": "features.*.bucket_volume",
+      "label": "Volume bucket",
+      "type": "decimal",
+      "description": "Base quantity per VPIN bucket.",
+      "effect": "Smaller buckets give more extreme imbalances.",
+      "change": "reinitialization",
+      "doc": "configuration/analytics",
+      "required": true,
+      "optimizable": false,
+      "exclusive_min": 0,
+      "available_when": [{ "field": "features.*.kind", "in": ["vpin"] }]
+    },
+    {
+      "id": "features.*.buckets",
+      "label": "Buckets",
+      "type": "integer",
+      "description": "Completed buckets averaged by VPIN.",
+      "effect": "More buckets smooth and lengthen warm-up.",
+      "change": "reinitialization",
+      "doc": "configuration/analytics",
+      "required": false,
+      "optimizable": false,
+      "min": 1,
+      "default": 50,
+      "available_when": [{ "field": "features.*.kind", "in": ["vpin"] }]
+    },
+    {
+      "id": "features.*.price_bucket_ticks",
+      "label": "Price bucket",
+      "type": "integer",
+      "description": "Width of a spatial price bucket.",
+      "effect": "Wider buckets use less memory and resolve less.",
+      "change": "reinitialization",
+      "doc": "configuration/analytics",
+      "required": false,
+      "optimizable": false,
+      "unit": "ticks",
+      "min": 1,
+      "default": 1,
+      "available_when": [
+        {
+          "field": "features.*.kind",
+          "in": ["spatial_absorption", "historical_execution_support"]
+        }
+      ]
+    },
+    {
+      "id": "features.*.side",
+      "label": "Aggressor side",
+      "type": "enum",
+      "description": "Executions remembered as support or resistance.",
+      "effect": "Selects which side of flow is measured.",
+      "change": "reinitialization",
+      "doc": "configuration/analytics",
+      "required": true,
+      "optimizable": false,
+      "values": ["buy", "sell"],
+      "available_when": [
+        { "field": "features.*.kind", "in": ["historical_execution_support"] }
+      ]
+    },
+    {
+      "id": "features.*.distance_bps",
+      "label": "Region distance",
+      "type": "number",
+      "description": "Distance from the mid price that is aggregated.",
+      "effect": "Wider regions include older and farther activity.",
+      "change": "reinitialization",
+      "doc": "configuration/analytics",
+      "required": false,
+      "optimizable": false,
+      "unit": "basis points",
+      "exclusive_min": 0,
+      "default": 50,
+      "available_when": [
+        { "field": "features.*.kind", "in": ["historical_execution_support"] }
+      ]
+    },
+    {
+      "id": "execution.mode",
+      "label": "Execution mode",
+      "type": "enum",
+      "description": "Historical files or incrementally supplied events.",
+      "effect": "Changes buffering and pause semantics, not feature definitions.",
+      "change": "initialization",
+      "doc": "configuration/execution",
+      "required": false,
+      "optimizable": false,
+      "values": ["offline", "incremental"],
+      "default": "offline"
+    },
+    {
+      "id": "execution.scheduler",
+      "label": "Scheduler",
+      "type": "enum",
+      "description": "How work is assigned to workers.",
+      "effect": "Affects speed, not results.",
+      "change": "initialization",
+      "doc": "configuration/execution",
+      "required": false,
+      "optimizable": true,
+      "values": ["sequential", "cost_aware", "dedicated", "work_stealing"],
+      "default": "sequential",
+      "search": {
+        "values": ["sequential", "cost_aware", "dedicated", "work_stealing"]
+      }
+    },
+    {
+      "id": "execution.workers",
+      "label": "Workers",
+      "type": "integer",
+      "description": "Worker threads.",
+      "effect": "More workers use more memory and may not be faster.",
+      "change": "initialization",
+      "doc": "configuration/execution",
+      "required": false,
+      "optimizable": true,
+      "unit": "threads",
+      "min": 1,
+      "max": 1024,
+      "default": 1,
+      "search": { "scale": "linear", "min": 1, "max": 64 }
+    },
+    {
+      "id": "execution.resources.memory_budget_bytes",
+      "label": "Memory budget",
+      "type": "integer",
+      "description": "Memory the prepared plan may use.",
+      "effect": "A plan that cannot fit is rejected at preparation.",
+      "change": "initialization",
+      "doc": "configuration/execution",
+      "required": false,
+      "optimizable": false,
+      "unit": "bytes",
+      "min": 1048576,
+      "default": 2147483648
+    },
+    {
+      "id": "execution.resources.batch_size",
+      "label": "Batch size",
+      "type": "integer",
+      "description": "Events per batch. A transfer unit, not a window.",
+      "effect": "Larger batches raise throughput and latency.",
+      "change": "initialization",
+      "doc": "configuration/execution",
+      "required": false,
+      "optimizable": true,
+      "unit": "events",
+      "min": 1,
+      "max": 1048576,
+      "default": 16384,
+      "search": { "scale": "log2", "min": 256, "max": 262144 }
+    },
+    {
+      "id": "execution.resources.queue_capacity",
+      "label": "Queue capacity",
+      "type": "integer",
+      "description": "Batches buffered between stages.",
+      "effect": "Bounds memory and applies backpressure.",
+      "change": "initialization",
+      "doc": "configuration/execution",
+      "required": false,
+      "optimizable": true,
+      "unit": "batches",
+      "min": 1,
+      "max": 1024,
+      "default": 8,
+      "search": { "scale": "log2", "min": 1, "max": 64 }
+    },
+    {
+      "id": "execution.resources.scratch_path",
+      "label": "Scratch directory",
+      "type": "path",
+      "description": "Directory for temporary files.",
+      "effect": "Placement only.",
+      "change": "initialization",
+      "doc": "configuration/execution",
+      "required": false,
+      "optimizable": false,
+      "default": ".spectra/scratch"
+    },
+    {
+      "id": "execution.resources.scratch_budget_bytes",
+      "label": "Scratch budget",
+      "type": "integer",
+      "description": "Disk space temporary files may use.",
+      "effect": "The run fails rather than exceed it.",
+      "change": "initialization",
+      "doc": "configuration/execution",
+      "required": false,
+      "optimizable": false,
+      "unit": "bytes",
+      "min": 1048576,
+      "default": 1073741824
+    },
+    {
+      "id": "diagnostics.mode",
+      "label": "Diagnostics",
+      "type": "enum",
+      "description": "Detail of progress and performance records.",
+      "effect": "Detailed diagnostics cost time and space.",
+      "change": "runtime",
+      "doc": "configuration/execution",
+      "required": false,
+      "optimizable": false,
+      "values": ["disabled", "basic", "detailed"],
+      "default": "disabled"
+    },
+    {
+      "id": "diagnostics.interval_ms",
+      "label": "Heartbeat interval",
+      "type": "integer",
+      "description": "Time between progress reports.",
+      "effect": "Independent of event rate.",
+      "change": "runtime",
+      "doc": "configuration/execution",
+      "required": false,
+      "optimizable": false,
+      "unit": "ms",
+      "min": 100,
+      "max": 60000,
+      "default": 1000,
+      "available_when": [
+        { "field": "diagnostics.mode", "in": ["basic", "detailed"] }
+      ]
+    },
+    {
+      "id": "output.path",
+      "label": "Output directory",
+      "type": "path",
+      "description": "Where results are written.",
+      "effect": "Placement only.",
+      "change": "initialization",
+      "doc": "configuration/execution",
+      "required": false,
+      "optimizable": false,
+      "default": "out"
+    },
+    {
+      "id": "output.format",
+      "label": "Output format",
+      "type": "enum",
+      "description": "File format of results.",
+      "effect": "Selects the writer.",
+      "change": "implementation",
+      "doc": "configuration/execution",
+      "required": false,
+      "optimizable": false,
+      "values": ["parquet", "arrow_ipc", "csv"],
+      "default": "parquet"
+    },
+    {
+      "id": "output.compression",
+      "label": "Compression",
+      "type": "enum",
+      "description": "Codec of output files.",
+      "effect": "Trades CPU time for size.",
+      "change": "initialization",
+      "doc": "configuration/execution",
+      "required": false,
+      "optimizable": false,
+      "values": ["none", "zstd", "lz4"],
+      "default": "zstd",
+      "available_when": [
+        { "field": "output.format", "in": ["parquet", "arrow_ipc"] }
+      ]
+    },
+    {
+      "id": "output.compression_level",
+      "label": "Zstandard level",
+      "type": "integer",
+      "description": "Compression level.",
+      "effect": "Higher is smaller and slower.",
+      "change": "initialization",
+      "doc": "configuration/execution",
+      "required": false,
+      "optimizable": true,
+      "min": 1,
+      "max": 22,
+      "default": 3,
+      "available_when": [{ "field": "output.compression", "in": ["zstd"] }],
+      "search": { "scale": "linear", "min": 1, "max": 12 }
+    },
+    {
+      "id": "benchmark.workload",
+      "label": "Workload",
+      "type": "string",
+      "description": "Identifier of a versioned workload manifest.",
+      "effect": "Results compare only within one workload.",
+      "change": "initialization",
+      "doc": "configuration/benchmarks-and-optimization",
+      "required": true,
+      "optimizable": false
+    },
+    {
+      "id": "benchmark.components",
+      "label": "Components",
+      "type": "list",
+      "description": "Component identifiers to measure.",
+      "effect": "Selects what is timed.",
+      "change": "initialization",
+      "doc": "configuration/benchmarks-and-optimization",
+      "required": true,
+      "optimizable": false
+    },
+    {
+      "id": "benchmark.repetitions",
+      "label": "Repetitions",
+      "type": "integer",
+      "description": "Measured runs per candidate.",
+      "effect": "More runs narrow the uncertainty.",
+      "change": "initialization",
+      "doc": "configuration/benchmarks-and-optimization",
+      "required": false,
+      "optimizable": false,
+      "min": 1,
+      "default": 10
+    },
+    {
+      "id": "benchmark.warmup_runs",
+      "label": "Warm-up runs",
+      "type": "integer",
+      "description": "Runs discarded before measuring.",
+      "effect": "Reduces cold-start effects.",
+      "change": "initialization",
+      "doc": "configuration/benchmarks-and-optimization",
+      "required": false,
+      "optimizable": false,
+      "min": 0,
+      "default": 3
+    },
+    {
+      "id": "optimization.objective",
+      "label": "Objective",
+      "type": "enum",
+      "description": "Quantity the study optimizes.",
+      "effect": "Declared before the search.",
+      "change": "initialization",
+      "doc": "configuration/benchmarks-and-optimization",
+      "required": true,
+      "optimizable": false,
+      "values": ["throughput", "p99_latency", "peak_memory"]
+    },
+    {
+      "id": "optimization.parameters",
+      "label": "Search parameters",
+      "type": "list",
+      "description": "Schema identifiers to vary. Each must be optimizable.",
+      "effect": "Defines the search space.",
+      "change": "initialization",
+      "doc": "configuration/benchmarks-and-optimization",
+      "required": true,
+      "optimizable": false
+    },
+    {
+      "id": "optimization.trials",
+      "label": "Trials",
+      "type": "integer",
+      "description": "Largest number of candidates evaluated.",
+      "effect": "Bounds the study.",
+      "change": "initialization",
+      "doc": "configuration/benchmarks-and-optimization",
+      "required": false,
+      "optimizable": false,
+      "min": 1,
+      "default": 50
+    },
+    {
+      "id": "optimization.max_memory_bytes",
+      "label": "Memory constraint",
+      "type": "integer",
+      "description": "Candidates above this peak are infeasible.",
+      "effect": "Hard constraint.",
+      "change": "initialization",
+      "doc": "configuration/benchmarks-and-optimization",
+      "required": false,
+      "optimizable": false,
+      "unit": "bytes",
+      "min": 1048576
+    }
+  ],
+  "rules": [
+    {
+      "id": "dense_book_needs_ticks",
+      "when": [
+        {
+          "field": "order_book.implementation",
+          "in": ["dense_ladder", "hybrid"]
+        }
+      ],
+      "require": [{ "field": "representation.price", "in": ["integer_ticks"] }],
+      "message": "A dense or hybrid book is indexed by price tick and needs representation.price = \"integer_ticks\"."
+    },
+    {
+      "id": "i128_needs_integers",
+      "when": [{ "field": "representation.accumulator", "in": ["i128"] }],
+      "require": [
+        {
+          "field": "representation.price",
+          "in": ["fixed_point", "integer_ticks"]
+        },
+        {
+          "field": "representation.quantity",
+          "in": ["fixed_point", "integer_lots"]
+        }
+      ],
+      "message": "An i128 accumulator needs integer price and quantity representations."
+    },
+    {
+      "id": "sequential_one_worker",
+      "when": [{ "field": "execution.scheduler", "in": ["sequential"] }],
+      "require": [{ "field": "execution.workers", "in": [1] }],
+      "message": "The sequential scheduler runs exactly one worker."
+    },
+    {
+      "id": "gap_detection_needs_sequence",
+      "when": [
+        { "field": "input.depth", "present": true },
+        { "field": "input.depth_updates", "in": ["absolute", "relative"] }
+      ],
+      "require": [
+        { "field": "representation.metadata", "in": ["full", "sequence"] }
+      ],
+      "message": "Incremental depth needs sequence metadata to detect gaps."
+    },
+    {
+      "id": "ofi_clock_needs_depth",
+      "when": [{ "field": "sampling.*.kind", "in": ["order_flow_imbalance"] }],
+      "require": [{ "field": "input.depth", "present": true }],
+      "message": "An order flow imbalance clock needs input.depth."
+    },
+    {
+      "id": "feature_needs_depth",
+      "when": [
+        {
+          "field": "features.*.kind",
+          "in": [
+            "order_flow_imbalance",
+            "kyle_lambda",
+            "spatial_absorption",
+            "historical_execution_support"
+          ]
+        }
+      ],
+      "require": [{ "field": "input.depth", "present": true }],
+      "message": "This feature reads quotes or depth and needs input.depth."
+    }
+  ]
+}

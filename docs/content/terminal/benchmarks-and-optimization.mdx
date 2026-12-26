@@ -1,0 +1,22 @@
+---
+status: proposed
+nav: Benchmarks and studies
+description: Managing benchmarks and optimization studies from the terminal.
+---
+
+# Benchmark and optimization management
+
+The terminal is a front end for [benchmarking and autotuning](../benchmarking/index.mdx). It should select components and [workloads](../benchmarking/workloads.mdx), create benchmark configurations, compare implementations, choose objectives and search spaces, start, pause and resume studies, inspect current and failed trials, show Pareto-optimal configurations, compare with earlier results and export validated [profiles](../benchmarking/profiles.mdx).
+
+| Question | Terminal form |
+| --- | --- |
+| Throughput and ranking | Horizontal bars |
+| Latency distribution | Histogram by bucket |
+| Memory | Sparkline or bars over size |
+| Study progress | Trial list with status |
+| Sensitivity | One parameter changed at a time |
+| Regression | Difference against a stored baseline |
+
+Only results that pass equivalence checks are ranked, and measurements are never mixed with simulations. A benchmark should not run while the terminal redraws on the same cores if that would disturb it.
+
+**The demonstration shows invented values** to illustrate the layout: two bars, a latency shape, memory sparklines and five trials.

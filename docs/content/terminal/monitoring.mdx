@@ -1,0 +1,25 @@
+---
+status: proposed
+nav: Monitoring and diagnostics
+description: Progress, resources, stages, workers and integrity diagnostics during a run.
+---
+
+# Live monitoring and diagnostics
+
+Something meaningful appears as soon as a run is requested. Preparation can take long, so the screen names what is being resolved.
+
+| Area | Content |
+| --- | --- |
+| Overall | Current and completed stages, instruments, events processed and total when known, rate, elapsed time, remaining time only when reliable, output size, integrity status |
+| Resources | CPU, worker occupancy, memory and peak, disk read and write, queue occupancy, backpressure, threads, GPU where used |
+| Stages | Parsing, normalization, merge, conversion, book reconstruction, sampling, features, serialization |
+| Workers | Assignment, instrument, rate, queue, memory, idle time, blocking reason, recent errors |
+| Integrity | Invalid events, timestamp regressions, missing snapshots, sequence gaps, duplicates, recoveries, failed conversions, overflow, invalid feature states |
+
+With an unknown total there is no percentage: show activity and counters.
+
+## Errors
+
+A problem states where it is, what is wrong and what would resolve it, and `Enter` goes there. Configuration errors come from the same [validation](../configuration/validation.mdx) the command line uses. Run errors keep the stage, input position and cause, and point to the retained log.
+
+Detailed diagnostics cost time and are switchable. The demonstration simulates progress, stage marks, memory, queue and workers. Its integrity counters are always zero, and its configuration errors come from a few rules written in the demonstration, not from the schema loader.

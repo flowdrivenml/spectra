@@ -1,0 +1,7 @@
+# file: examples/advanced/config/features/volatility.toml
+schema_version = 1
+
+[features.volatility]
+kind = "ewma_volatility"
+sampling = "dollar"
+half_life = "30s"

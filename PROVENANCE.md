@@ -58,12 +58,26 @@ Algorithms and numerics were not rewritten.
 
 - `engine/src/lab/clean/` (import of users' own files)
 - Benchmark harnesses and their binaries, including `build.rs`
-- `engine/src/tui/`, `engine/src/shared/terminal/`
+- `engine/src/tui/`, `engine/src/shared/terminal/` (except as listed under
+  "Terminal demonstration")
 - `engine/src/research/` (normalize, merge and convert do not depend on it)
 - `engine/examples/`
 - Tests for the above; tests that need FinThesis' Python front end; the check of
   its published profile schema; and one depth test that used the benchmark
   verifier
+
+## Terminal demonstration
+
+`examples/terminal/` is a simulated interface and is not part of the library.
+From the same source commit:
+
+| FinThesis | Spectra | Change |
+| --- | --- | --- |
+| `engine/src/shared/terminal/guard.rs` and `interrupt.rs` | `examples/terminal/guard.rs` | Merged into one file; adapted |
+
+Its palette module, panel helper and dictionary encoding of exported cells follow
+ideas of `palette.rs`, `widgets.rs` and `engine/src/tui/frames.rs`; that code was
+written for Spectra.
 
 ## Retained upstream names
 

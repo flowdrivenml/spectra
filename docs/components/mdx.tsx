@@ -31,6 +31,8 @@ import { measurement } from "./benchmark/measurement";
 import { optimization } from "./benchmark/optimization";
 import { systems } from "./benchmark/systems";
 import { features } from "./features";
+import { canonical } from "./canonical";
+import { configuration } from "./configuration";
 import { ParameterTable, Provenance, WorkedExample } from "./sampling/spec";
 import { SchedulingDemo } from "./interactive/scheduling";
 import { ReplayDemo } from "./interactive/replay";
@@ -42,6 +44,7 @@ import { ComponentMatrix } from "./interactive/inventory";
 import { Composition } from "./interactive/composition";
 import { PipelineScenarios } from "./interactive/scenarios";
 import { GapTimeline } from "./interactive/gap";
+import { TerminalPreview } from "./terminal/preview";
 
 function Diagram({ name }: { name: string }) {
   if (!Object.hasOwn(graphs, name)) throw Error("Unknown diagram " + name);
@@ -144,6 +147,8 @@ export async function renderPage(file: string) {
     ...optimization,
     ...systems,
     ...features,
+    ...canonical,
+    ...configuration,
     ParameterTable,
     Provenance,
     WorkedExample,
@@ -157,6 +162,7 @@ export async function renderPage(file: string) {
     Composition,
     PipelineScenarios,
     GapTimeline,
+    TerminalPreview,
   };
   return { toc, body: <Content components={components} /> };
 }

@@ -7,6 +7,7 @@
     "pages": [
       "proposal/existing-foundations",
       "foundations/finthesis",
+      "foundations/finthesis-extraction-map",
       "foundations/finthesis-normalization",
       "foundations/finthesis-merge",
       "foundations/finthesis-conversion-and-state",
@@ -20,6 +21,72 @@
     ]
   },
   "proposal/architecture",
+  {
+    "title": "Canonical data architecture",
+    "pages": [
+      "canonical",
+      "canonical/philosophy",
+      "canonical/foundations",
+      "canonical/semantic-contracts",
+      "canonical/numerical-representations",
+      "canonical/parameterized-types",
+      "canonical/trades",
+      "canonical/order-books",
+      "canonical/instruments",
+      "canonical/quantities",
+      "canonical/time",
+      "canonical/metadata",
+      "canonical/memory-layouts",
+      "canonical/ownership",
+      "canonical/capabilities",
+      "canonical/zero-copy",
+      "canonical/static-composition",
+      "canonical/runtime-composition",
+      "canonical/custom-representations",
+      "canonical/conversion",
+      "canonical/serialization",
+      "canonical/performance",
+      "canonical/validation",
+      "canonical/open-decisions"
+    ]
+  },
+  {
+    "title": "Configuration",
+    "pages": [
+      "configuration",
+      "configuration/project-structure",
+      "configuration/toml-conventions",
+      "configuration/schema",
+      "configuration/inputs-and-instruments",
+      "configuration/data-processing",
+      "configuration/analytics",
+      "configuration/execution",
+      "configuration/benchmarks-and-optimization",
+      "configuration/inheritance",
+      "configuration/validation",
+      "configuration/reproducibility",
+      "configuration/examples"
+    ]
+  },
+  {
+    "title": "Spectra Terminal",
+    "pages": [
+      "terminal",
+      "terminal/preview",
+      "terminal/navigation",
+      "terminal/configuration-editor",
+      "terminal/components-and-pipeline",
+      "terminal/data-setup",
+      "terminal/sampling-and-features",
+      "terminal/execution-control",
+      "terminal/monitoring",
+      "terminal/benchmarks-and-optimization",
+      "terminal/results",
+      "terminal/architecture",
+      "terminal/foundations",
+      "terminal/compatibility"
+    ]
+  },
   {
     "title": "Sampling and segmentation",
     "pages": [

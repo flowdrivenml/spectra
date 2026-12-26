@@ -67,6 +67,6 @@ A feature reads price, quantity in a stated unit, direction, time and validity. 
 
 - Coverage is per profile. A new format needs a new profile, sometimes new code.
 - The canonical `Exchange` type is a closed list (Bybit, Binance, OKX, Bitget, Gate.io).
-- Per-event strings and decimals suit publication more than computation. See [D001](../decisions/index.mdx#d001-canonical-market-event-representation).
+- Per-event strings and decimals suit publication more than computation. See [D001](../decisions/index.mdx#d001-canonical-market-event-representation). Alternatives are proposed under [canonical data architecture](../canonical/index.mdx).
 - The pipeline is batch oriented. Using it for live input is new work.
 - Normalization is memory admitted and partitioned; its resource model would need review outside FinThesis jobs.

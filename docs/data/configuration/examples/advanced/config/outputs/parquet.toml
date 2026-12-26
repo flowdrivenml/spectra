@@ -1,0 +1,8 @@
+# file: examples/advanced/config/outputs/parquet.toml
+schema_version = 1
+
+[output]
+path = "out"
+format = "parquet"
+compression = "zstd"
+compression_level = 3

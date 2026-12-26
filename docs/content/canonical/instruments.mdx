@@ -1,0 +1,41 @@
+---
+status: proposed
+nav: Instruments
+description: The context that gives integers and quantities their meaning, and what happens when it changes.
+---
+
+# Instrument specifications
+
+Without a specification, a tick index is just an integer and a contract count cannot be valued.
+
+## Proposed fields
+
+| Field | Needed for | In the reviewed historical spec |
+| --- | --- | --- |
+| Venue and symbol identity | Binding streams | Yes |
+| Instrument kind | Spot, perpetual, future, option, equity | Yes |
+| Contract kind | Linear or inverse | Yes |
+| Tick size | Integer price ticks | Yes |
+| Lot size | Integer quantity lots | No |
+| Contract value and its asset | Contract quantities | Yes |
+| Base and quote currencies | Denominations | Partly, elsewhere |
+| Revision and effective time | Changes over history | No in the historical spec; the research instrument has a `revision` |
+
+## Bind once
+
+A pipeline for one instrument resolves the specification during initialization and stores the derived quanta. Events then carry integers only. The pair (specification revision, representation) identifies what those integers mean.
+
+## Changes
+
+Exchanges change tick sizes and contract terms. A change starts a new revision with an effective time. An integer pipeline must then either:
+
+- end the current context and start a new one, resetting or explicitly rescaling state, or
+- use a quantum fine enough for every revision in the run, and record that choice.
+
+Comparing tick indices across revisions without conversion is an error. FinThesis depth `Context::compare` already returns nothing when contexts differ.
+
+## Initialization-time checks
+
+- Tick and lot sizes are positive and representable at the chosen scale.
+- Every expected price divided by the tick fits the integer width.
+- Contract quantities have a contract value, unit and compatible kind: linear contracts are sized in base, inverse in quote.

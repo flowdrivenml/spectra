@@ -1,0 +1,35 @@
+---
+status: proposed
+nav: Serialization and persistence
+description: Storage formats are one more representation, and must record the context that gives values meaning.
+---
+
+# Serialization and persistence
+
+Configuration written by users is TOML. Stored data and internal messages use formats suited to them.
+
+## What exists
+
+The copied historical path publishes Parquet with manifests. Prices and quantities are `Decimal256(76, 28)` columns, timestamps 64-bit integers, and exchange, symbol, stream and side are text columns. Depth is one row per level, with a separate table of message boundaries so that atomic application can be reconstructed.
+
+That is an exact and self-describing publication format. It does not need to be the in-memory form.
+
+## Requirements for any persisted form
+
+- Contract identifier and revision.
+- Unit, scale, tick and lot size, and specification revision for every integer column.
+- Message boundaries for depth.
+- Missing values distinct from zero.
+- Approximate columns marked as such.
+- Input identity and ordering, for reproduction.
+
+## Choices
+
+| Format | Suits | Note |
+| --- | --- | --- |
+| Parquet | Datasets and interchange | Decoding always required |
+| Arrow IPC | Passing batches between processes | Close to in-memory form |
+| Fixed binary records | Replay caches | Fast to map; needs a header with the context above and is machine dependent |
+| JSON | Manifests and reports | Not for bulk events |
+
+A low-latency pipeline need not serialize at all. Persistence is a consumer, not a mandatory stage. Which intermediates are worth storing is [D003](../decisions/index.mdx#d003-intermediate-dataset-persistence).

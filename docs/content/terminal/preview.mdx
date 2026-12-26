@@ -1,0 +1,44 @@
+---
+status: proposed
+nav: Interactive preview
+description: Try the proposed terminal workflow in the browser, using frames rendered by the Rust prototype.
+note: Demonstration · simulated data, no engine
+wide: true
+---
+
+# Terminal preview
+
+**Every value here is invented.** Nothing is parsed, computed or measured. The screens are real Ratatui frames, rendered by the prototype's tests at two terminal sizes and replayed by this page.
+
+<TerminalPreview />
+
+## Using it
+
+- **Guided workflow** walks through seventeen steps, from opening a sample project to reading the final report. Press the large button, or focus the screen and type the key it names. The arrow keys go forward and back.
+- **Explore screens** lets you use one view at a time: move with `j` and `k`, toggle with Space, and so on. Buttons do the same without a keyboard.
+
+A web page cannot run the program, so the preview follows recorded transitions. To keep the download small, some combinations are not recorded; it says so when you reach one. The native prototype has no such limit:
+
+```sh
+cargo run --example terminal
+```
+
+## The seventeen steps
+
+1. Open a sample project.
+2. Select input datasets.
+3. Open an existing TOML configuration.
+4. Change the numerical representation.
+5. Select an order book implementation.
+6. Configure a sampling rule.
+7. Add several features.
+8. Inspect the computational graph.
+9. Adjust worker count and memory budget.
+10. Preview the resulting TOML.
+11. Validate the configuration, which fails on purpose.
+12. Resolve the compatibility error: a dense ladder needs integer ticks.
+13. Prepare an execution plan.
+14. Start a simulated execution.
+15. Inspect progress and workers.
+16. Pause and resume.
+17. Inspect the final report.

@@ -1,0 +1,62 @@
+---
+status: proposed
+description: One self-contained file, or a modular directory with explicit includes.
+---
+# Project structure
+
+Both forms start at `spectra.toml`. Its directory is the **project root**, against which every relative path in every file is resolved, wherever that file lives.
+
+## Self-contained
+
+One `spectra.toml` holding `project`, `input`, `instrument`, and any [sampling and feature tables](analytics.mdx). No includes, profile or pipeline.
+
+## Modular
+
+```text
+spectra.toml                      project layer
+config/
+  profiles/throughput.toml        profile layer
+  pipelines/historical.toml       pipeline layer, includes the files below
+  instruments/btc-usdt.toml
+  inputs/market-data.toml
+  books/dense.toml
+  sampling/{time,dollar,imbalance}.toml
+  features/{order-flow,liquidity,volatility}.toml
+  outputs/parquet.toml
+  benchmarks/orderbook.toml       alternative pipeline
+  optimization/throughput.toml    alternative pipeline
+```
+
+The directory names are a convention. What a file means depends only on how it is loaded:
+
+| Key | Allowed in | Effect |
+| --- | --- | --- |
+| `include` | Any file | Merged into the **same** layer as the including file; keys must not overlap |
+| `profile` | `spectra.toml` | Names the [profile layer](inheritance.mdx) |
+| `pipeline` | `spectra.toml` | Names the pipeline layer |
+
+Includes cannot override one another, so their order never matters. Overriding is what layers are for.
+
+```toml
+# file: examples/advanced/spectra.toml
+# Project layer. Proposed syntax.
+schema_version = 1
+profile = "config/profiles/throughput.toml"
+pipeline = "config/pipelines/historical.toml"
+include = [
+  "config/instruments/btc-usdt.toml",
+  "config/inputs/market-data.toml",
+]
+
+[project]
+name = "btc_microstructure"
+
+[execution]
+workers = 12 # replaces the profile's 8
+```
+
+A change from the illustrative structure in the assignment: representation presets live in `profiles/`, because a portable preset is a lower layer rather than part of one project, and `normalization` and `execution` settings stay in the pipeline until they are large enough to split.
+
+## Project table
+
+<ConfigFields sections="project" />

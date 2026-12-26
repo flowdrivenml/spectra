@@ -1,0 +1,53 @@
+---
+status: proposed
+nav: Metadata policies
+description: Keep what downstream operations need, bind constants once, and refuse policies that drop required information.
+---
+
+# Metadata policies
+
+An incremental pipeline for one instrument should not copy venue, symbol and description into every event. It binds them once.
+
+## Policies
+
+| Policy | Per event | Typical use |
+| --- | --- | --- |
+| Complete | Ids, sequence, times, source position, attributes | Research, audit |
+| Instrument identity only | Instrument id | Merged multi-instrument streams |
+| Trade identifiers only | Trade id | Deduplication |
+| Sequence only | Sequence | Continuity checks |
+| Minimal | A few flags | One validated stream |
+| External stream context | Nothing; held beside the batch | Single instrument batches |
+| Custom | Application type | Embedding |
+| Borrowed | References into the source buffer | Inspection while the buffer lives |
+| None | Nothing | Only when no consumer needs any |
+
+The research normalizer already selects metadata by type: full `Details`, `Id`, `Sequence` or `()`.
+
+## What each downstream need requires
+
+| Need | Minimum |
+| --- | --- |
+| Integrity validation | Whatever the configured checks read: sequence, previous id, checksum |
+| Deduplication | Trade identifier and its scope |
+| Recovery | Sequence or source position to resume from |
+| Reproducibility | Input identity and order, held per batch or run |
+| Audit | Source file, position and receipt time |
+| Checkpointing | Position and state validity |
+| Cross-instrument processing | Instrument identity and a comparable ordering key |
+
+## Rejection
+
+```rust
+// Proposed. Not implemented.
+pub struct Requirements {
+    pub trade_id: bool,
+    pub sequence: bool,
+    pub source_position: bool,
+    pub receipt_time: bool,
+}
+```
+
+Each operator declares what it reads. Plan preparation unions the requirements, compares them with the policy and fails with the operator and the missing field. It never silently adds fields back and never runs a check with data it does not have.
+
+Try combinations in [representation profiles](custom-representations.mdx#compare-profiles).
