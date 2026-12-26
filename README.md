@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/content/assets/brand/emblem.webp" width="420" alt="Spectra emblem: a serpent coiled around a candlestick inside a triangle, beneath a watching eye">
+  <img src="assets/readme-emblem.webp" width="420" alt="Spectra emblem: a serpent coiled around a candlestick inside a triangle, beneath a watching eye">
 </p>
 
 <h1 align="center">Spectra</h1>
