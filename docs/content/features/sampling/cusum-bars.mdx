@@ -1,0 +1,133 @@
+---
+status: proposed
+description: Bars formed between events of a symmetric CUSUM filter on trade-price changes.
+---
+# CUSUM event bars
+
+<Provenance op="cusum" />
+
+## Summary
+
+Two cumulative sums follow upward and downward price movement. When either reaches $h$, an event is signalled and that sum is reset. A CUSUM **event bar** is the group of trades since the previous event, up to and including the signalling trade.
+
+The filter and the bar are separate things. The published filter selects event times, for instance to decide which observations to label. Aggregating everything between two events into a bar is a Spectra convention.
+
+## Parameters
+
+<ParameterTable op="cusum" />
+
+$h$ is required, in integer price ticks, the unit of the changes being summed. Filters on log-returns use a dimensionless $h$ instead.
+
+## Research basis
+
+Page (1954) introduced cumulative-sum schemes for detecting a change in a process. López de Prado (section 2.5.2.1) describes a symmetric two-sided CUSUM filter for sampling events from a financial series, applied to deviations from the previous value. The original Spectra research drafts list CUSUM among price-movement clocks.
+
+Those drafts also describe a CUSUM test on recursive regression residuals for structural breaks. It shares the name but is a different statistic with a different purpose, and is not a bar rule on this page.
+
+## Required inputs
+
+Ordered trade prices. Books are not used.
+
+## Notation
+
+$p_i$ is the price of trade $i$, $y_i = p_i - p_{i-1}$ its change, $S^+_i \ge 0$ and $S^-_i \le 0$ the two sums, $h \gt 0$ the threshold.
+
+## Formulation
+
+$$
+S^+_i = \max(0,\; S^+_{i-1} + y_i), \qquad S^-_i = \min(0,\; S^-_{i-1} + y_i)
+$$
+
+An event occurs when $S^+_i \ge h$ (up) or $S^-_i \le -h$ (down); the signalling sum is then set to 0. Equality signals. Some published code uses a strict inequality, which differs on integer tick data.
+
+**Filter versus bar.** The filter outputs event indices $\tau_1, \tau_2, \ldots$. The Spectra bar convention is $\mathcal{B}_k = \{e_i : \tau_{k-1} \lt i \le \tau_k\}$, over trades. The sums are filter state: bar closure does not otherwise touch them.
+
+### Relation to range bars
+
+<Definition kind="derivation" title="Equal thresholds, no drift">
+
+Between events $S^+ - S^-$ stays below $h$: it is unchanged when neither sum is clipped at zero, and when one is clipped it equals the magnitude of the other, which is below $h$. Hence, on the trade that lifts one sum to $h$, the other is already 0. So resetting only the signalling sum and resetting both give the same events, and after each event both sums are anchored at the event price.
+
+</Definition>
+
+Since $S^+$ is the rise from the running minimum and $-S^-$ the fall from the running maximum, a CUSUM bar closes when the range of **the previous event price together with the bar's trades** reaches $h$. [Range bars](range-bars.mdx) exclude that previous price. This is the only difference when $R = h$. It disappears as a general equivalence with a drift term, unequal thresholds, a different reference value or log transforms with a time-varying $h$.
+
+## Initialization and warm-up
+
+$S^+ = S^- = 0$. The first trade, and the first after a gap, has no change and only sets the reference price. No other warm-up; a threshold estimated from volatility would need one ([thresholds](thresholds.mdx)).
+
+## Algorithm
+
+```text
+on event e:
+    if e is not a trade: ignore
+    add e to the open bar
+    if previous price is unknown:
+        previous = e.price; continue
+    y = e.price - previous; previous = e.price
+    S+ = max(0, S+ + y); S- = min(0, S- + y)
+    if S+ >= h:       emit bar including e (up);   S+ = 0
+    elif S- <= -h:    emit bar including e (down); S- = 0
+on feed gap:
+    discard the open bar; S+ = S- = 0; forget previous price
+```
+
+## Worked example
+
+<WorkedExample op="cusum" />
+
+With $h = 3$: event 4 lifts $S^+$ from 2 to 3 (an up event). Event 8 takes $S^-$ to $-3$ (a down event). Event 10 jumps 4 ticks and closes with an overshoot of 1.
+
+## Interactive demonstration
+
+<SamplingLab compare={["range", "cusum"]} />
+
+The filter alone, with its sums:
+
+<SamplingLab op="cusum" />
+
+## Output
+
+The [common boundary record](boundary-storage.mdx). The statistic is the larger of the two sums in magnitude, with its sign, so it is positive on up events and negative on down events. The bar's high minus low can be below $h$, because the move may include the change from the previous bar's close.
+
+## Computational characteristics
+
+$O(1)$ time and state per trade: previous price and two sums. Sequential; a checkpoint must hold all three.
+
+## Edge cases
+
+- **Repeated prices:** $y_i = 0$ leaves both sums unchanged.
+- **Alternating bounce:** the sums stay within the bounce size.
+- **Large jump:** one event, whatever its size.
+- **Feed gap:** the price change across the gap is not counted.
+- **Cross-file continuity:** carry the previous price and both sums.
+- **Numerical precision:** integer tick sums are exact. With log-returns, floating-point accumulation can change which trade reaches $h$.
+
+## Interpretation and limitations
+
+An event says that price has moved $h$ net from a recent extreme. With this reference value it is not a test with a stated false-alarm rate: Page's analysis concerns specified distributions, which are not assumed here. Frequent events at small $h$ largely reflect microstructure noise. See the [comparison of price-movement rules](range-bars.mdx#how-the-price-movement-rules-differ).
+
+## Validation
+
+- $S^+ \ge 0 \ge S^-$ always, and both are 0 immediately after an event.
+- Boundaries match the anchored-range rule derived above.
+- Adding a constant to all prices changes nothing.
+- Prefix invariance and checkpoint restart ([consistency](consistency.mdx)).
+
+## Configuration example
+
+Proposed interface, not implemented:
+
+```text
+clock:
+  type: cusum
+  threshold_ticks: 10
+  series: trade_price
+  reference: previous_value
+  emit: bars               # or events only
+```
+
+## References
+
+- E. S. Page, "Continuous Inspection Schemes", *Biometrika* 41(1–2), 100–115, 1954. [doi:10.1093/biomet/41.1-2.100](https://doi.org/10.1093/biomet/41.1-2.100)
+- M. López de Prado, *Advances in Financial Machine Learning*, Wiley, 2018, chapter 2, section 2.5.2.1. ISBN 978-1-119-48208-6.

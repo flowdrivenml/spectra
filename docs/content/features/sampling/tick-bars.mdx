@@ -1,0 +1,120 @@
+---
+status: proposed
+description: A bar for every N trade records, with a precise statement of what counts as one trade.
+---
+# Tick bars
+
+<Provenance op="tick" />
+
+## Summary
+
+A bar closes on every $N$-th trade record. The clock runs on trading activity, not on elapsed time or size: a trade of one unit and a trade of a thousand units each advance it by one.
+
+## Parameters
+
+<ParameterTable op="tick" />
+
+$N$ is required and has no warm-up value. It is instrument- and venue-specific, because it counts records as that feed reports them.
+
+## Research basis
+
+Sampling by number of transactions goes back at least to Mandelbrot and Taylor (1967). Ané and Geman (2000) study the number of trades as a stochastic clock for returns. López de Prado defines tick bars in section 2.3.1.2 and notes that how a venue reports fills affects the count. None of this establishes that tick bars have better statistical properties on a given instrument; that has to be measured.
+
+The FinThesis prototype counts normalized trade ticks with an integer threshold and keeps the closing trade whole, which is the convention used here.
+
+## Required inputs
+
+Trades in a deterministic order, with event time, price and quantity. Aggressor side is optional and only splits the reported volume. Books are not used.
+
+The configuration must say what one "tick" is:
+
+| Unit | What it counts | Consequence |
+| --- | --- | --- |
+| Individual match | Each fill against one resting order | One aggressive order sweeping ten orders counts ten |
+| Aggregated trade | Fills of one aggressive order at one price, as some venues publish | The same sweep counts once per price level |
+| Exchange message | Each feed message, possibly carrying many trades | Depends on the venue's batching; not a trade count |
+
+These give different bars from the same market activity. Spectra's proposal counts the trade records of the chosen feed and records which kind they are. Messages are not counted.
+
+## Notation
+
+$e_i$ is the $i$-th trade, $N$ the threshold, $\tau_k$ the index of the trade that closes bar $k$, and $c_i$ the number of trades in the open bar after $e_i$.
+
+## Formulation
+
+$$
+c_i = c_{i-1} + 1, \qquad \tau_k = \min \{\, i > \tau_{k-1} : c_i \ge N \,\}
+$$
+
+The closing trade is included, then $c$ is set to 0. Within a segment without gaps, bar $k$ is exactly trades $(k-1)N+1$ to $kN$, so there is never an overshoot.
+
+## Initialization and warm-up
+
+$c_0 = 0$; no warm-up. The count restarts after a feed gap.
+
+## Algorithm
+
+```text
+on event e:
+    if e is not a trade: ignore
+    add e to the open bar
+    c = c + 1
+    if c >= N:
+        emit the bar including e
+        c = 0
+```
+
+## Worked example
+
+<WorkedExample op="tick" />
+
+With $N = 3$, event 3 closes the first bar: the timer at index 2 is not a trade, so the bar has three trades although its index range covers four events. Events 0 and 1 share a timestamp and count separately, and the 40-unit trade counts as one. Event 6 closes the second bar. Event 7 stays in an unfinished bar.
+
+## Interactive demonstration
+
+<SamplingLab op="tick" />
+
+## Output
+
+The [common boundary record](boundary-storage.mdx). The closing event, trigger and availability coincide: the bar is observable when its $N$-th trade is received. The statistic equals the trade count and the overshoot is always 0, so neither carries information. Volume and notional vary from bar to bar.
+
+## Computational characteristics
+
+$O(1)$ time per trade and $O(1)$ state. Since bar membership is a function of the trade's position in its segment, fixed tick bars can be computed in parallel once segment trade counts are known. Several values of $N$ can share one scan.
+
+## Edge cases
+
+- **Equal timestamps:** feed order decides membership; a bar boundary can fall between two trades of the same instant.
+- **Exchange batching:** a batch of trades is processed one record at a time and may close several bars at one receipt time.
+- **Zero-quantity records:** counted if the feed adapter passes them as trades. The adapter should decide and document whether such records are trades at all.
+- **Cancelled or corrected trades:** not handled; a correction after emission would change membership of every later bar.
+- **Feed gap:** the open bar is discarded and counting restarts, which shifts later boundaries relative to a gap-free recording.
+- **Cross-file continuity:** the count must be carried across files; restarting per file changes the bars.
+
+## Interpretation and limitations
+
+A short tick bar means trades were frequent. It says nothing about their size, direction or how many participants acted. The count is sensitive to order splitting and to the venue's aggregation rules, so thresholds are not comparable across venues. Compare [volume bars](volume-bars.mdx), which are insensitive to how a quantity is split into records.
+
+## Validation
+
+- Every completed bar has exactly $N$ trades.
+- The number of completed bars in a segment with $n$ trades is $\lfloor n/N \rfloor$.
+- Inserting timers or book updates changes no boundary.
+- Chunked and single-pass processing agree ([consistency](consistency.mdx)).
+
+## Configuration example
+
+Proposed interface, not implemented:
+
+```text
+clock:
+  type: tick
+  trades: 500
+  unit: aggregated_trade    # must match the feed
+```
+
+## References
+
+- M. López de Prado, *Advances in Financial Machine Learning*, Wiley, 2018, chapter 2, section 2.3.1.2. ISBN 978-1-119-48208-6.
+- B. Mandelbrot and H. M. Taylor, "On the Distribution of Stock Price Differences", *Operations Research* 15(6), 1057–1062, 1967. [doi:10.1287/opre.15.6.1057](https://doi.org/10.1287/opre.15.6.1057)
+- T. Ané and H. Geman, "Order Flow, Transaction Clock, and Normality of Asset Returns", *The Journal of Finance* 55(5), 2259–2284, 2000. [doi:10.1111/0022-1082.00286](https://doi.org/10.1111/0022-1082.00286)

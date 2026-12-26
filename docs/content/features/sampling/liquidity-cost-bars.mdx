@@ -1,0 +1,144 @@
+---
+status: exploratory
+nav: Liquidity cost
+description: A bar closes when the displayed cost of consuming a fixed quantity moves by a threshold since the bar opened.
+---
+# Liquidity cost displacement bars
+
+<Provenance op="liquidity-cost" />
+
+## Summary
+
+For a fixed reference quantity $Q$, compute how far beyond the best price an order of that size would execute on average against the **displayed** book, on each side. A bar closes when either cost has moved by $K$ ticks from its value when the bar opened. The clock reacts to deterioration and replenishment of depth, even when the best bid and ask do not move.
+
+## Parameters
+
+<ParameterTable op="liquidity-cost" />
+
+$Q$ is in instrument units and should be chosen relative to typical displayed depth. If $Q$ exceeds the visible depth most of the time, the rule is mostly undefined.
+
+## Research basis
+
+An experimental construction for discussion; no originality or predictive value is claimed. Order-book-walking cost is an established liquidity measure: Irvine, Benston and Kandel (2000, working paper) define a **cost of round trip** for a given transaction size from the displayed book. The rule here keeps the two sides separate, measures the cost in ticks from each best price so that movement of the quote itself is excluded, and uses the change in that cost as a boundary.
+
+Open questions: thresholds relative to the opening cost; several reference quantities at once; whether depth beyond the recorded levels should invalidate the side or be bounded from below.
+
+## Required inputs
+
+Book snapshots, or an incrementally maintained book, with enough levels on each side to cover $Q$. Integer prices and sizes. The number of levels supplied by the feed is part of the configuration: it changes which observations are valid.
+
+## Notation
+
+| Symbol | Meaning |
+| --- | --- |
+| $(P_j, V_j)$ | Price and size of level $j = 1, 2, \dots$ on one side, best first |
+| $\delta$ | Tick size |
+| $x_j$ | Quantity taken from level $j$ |
+| $C^{a}_t(Q)$, $C^{b}_t(Q)$ | Ask and bid cost in ticks |
+| $C^{a}_0$, $C^{b}_0$ | Reference costs of the open bar |
+| $K$ | Displacement threshold in ticks |
+
+## Formulation
+
+Consume levels in order, taking part of the last one:
+
+$$
+x_j = \min\Big(V_j,\ Q - \sum_{m<j} x_m\Big)
+\qquad
+\mathrm{VWAP}(Q) = \frac{1}{Q}\sum_j P_j x_j
+$$
+
+defined only if $\sum_j V_j \ge Q$ over the visible levels. Then
+
+$$
+C^{a}_t = \frac{\mathrm{VWAP}^{a}_t(Q) - A_t}{\delta}
+\qquad
+C^{b}_t = \frac{B_t - \mathrm{VWAP}^{b}_t(Q)}{\delta}
+$$
+
+with best ask $A_t$ and best bid $B_t$. Both are non-negative. The bar closes on a book update at which
+
+$$
+D_t = \max\big(\lvert C^{a}_t - C^{a}_0\rvert,\ \lvert C^{b}_t - C^{b}_0\rvert\big) \ge K .
+$$
+
+The closing reason records which side crossed, or both. The absolute value treats deterioration and replenishment alike.
+
+## Initialization and warm-up
+
+The first book on which **both** costs are defined sets the reference; $D_t$ is undefined before it. After a closure the costs at the closing book become the next reference, so no movement between bars is lost. After a gap the reference is cleared.
+
+**Invalid state:** if either side cannot fill $Q$, $D_t$ is undefined, no bar closes, and the reference is kept. Depth is never extrapolated.
+
+## Algorithm
+
+```text
+on book update:
+    Ca = sweep(asks, Q); Cb = sweep(bids, Q)      # null if depth < Q
+    if either is null: statistic undefined
+    else if no reference: reference = (Ca, Cb)
+    else:
+        D = max(|Ca - Ca0|, |Cb - Cb0|)
+        if D >= K: emit bar including this update
+                   reference = (Ca, Cb)
+on feed gap:
+    discard the open bar; clear reference and costs
+```
+
+Trades and other events enter the open bar but cannot change $D$.
+
+## Worked example
+
+<WorkedExample op="liquidity-cost" />
+
+The best bid (100) and ask (101) never change. At event 3 an order for 10 units takes 2 at 101, 4 at 102 and 4 at 103, an average of 102.2: the ask cost moves from 0 to 1.2 and crosses $K = 1$. At event 5 the bids hold only 7 units, so the statistic is undefined. At event 6 the ask side has replenished to cost 0, a displacement of 1.2 from the new reference, and the second bar closes.
+
+## Interactive demonstration
+
+The displayed book panel shows depth changing level by level. The two side displacements are plotted with the statistic.
+
+<SamplingLab op="liquidity-cost" />
+
+## Output
+
+The [common boundary fields](boundary-storage.mdx) with statistic $D$ and threshold $K$. Proposed additions: both reference and closing costs, the triggering side, and the number or share of updates in the bar with insufficient depth. That last field matters: without it a bar that passed through an invalid period looks like any other. OHLCV is null or zero for bars without trades.
+
+## Computational characteristics
+
+Each book update costs $O(\ell)$ for the $\ell$ levels consumed; memory is $O(1)$ beyond the shared book. Cumulative depth maintained once can serve many values of $Q$ and several clocks, see [multi-clock execution](multi-clock.mdx).
+
+## Edge cases
+
+- **Collapse of depth below $Q$:** the most severe deterioration produces no boundary. A variant that emits an explicit invalidation boundary is worth studying.
+- **Truncated feed:** with a top-$n$ feed, "insufficient visible depth" may only mean that the feed stops at level $n$.
+- **Price levels with gaps:** cost counts real tick distance, so a hole in the book raises it.
+- **Best price moves:** if the whole ladder shifts with the same shape, both costs are unchanged.
+- **Non-atomic updates:** consuming updates one level at a time can create transient costs inside one exchange batch.
+- **Numerics:** $\sum_j (P_j - P_1)x_j$ is an exact integer; only the division by $Q$ is rounded. Compare in integers, $\lvert \cdot \rvert \ge KQ$, if exact equality at a fractional $K$ matters.
+
+## Interpretation and limitations
+
+$C_t(Q)$ is a **hypothetical displayed** execution cost. It does not predict fills or realised trading costs: it ignores hidden liquidity, cancellations during execution, latency, fees and market reaction.
+
+## Validation
+
+- Cost is 0 when the best level holds at least $Q$.
+- Cost is non-decreasing in $Q$.
+- Depth totalling exactly $Q$ is valid; one unit less is not.
+- A parallel shift of the book does not change the statistic.
+
+## Configuration example
+
+Proposed configuration, not implemented:
+
+```yaml
+sampling:
+  rule: liquidity_cost_displacement
+  Q: 10
+  K_ticks: 1
+  insufficient_depth: undefined_keep_reference
+```
+
+## References
+
+- Irvine, P. J., Benston, G. J. and Kandel, E. (2000). Liquidity beyond the inside spread: measuring and using information in the limit order book. Working paper, [SSRN 229959](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=229959).

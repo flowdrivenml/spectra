@@ -1,0 +1,176 @@
+---
+status: exploratory
+nav: Absorption impulse
+description: The per-trade absorption score from the original Spectra research draft, its alignment rules, open problems and labelled variants.
+note: Research proposal · not implemented in Spectra
+---
+# Absorption impulse methodology
+
+## Summary
+
+The absorption impulse $a_k$ scores one aggressive trade by how much the market failed to give way to it. It is large when flow is one-sided, the mid does not move and displayed depth on the consumed side does not shrink. It is the shared input of [absorption imbalance bars](absorption-imbalance-bars.mdx) and [absorption run bars](absorption-run-bars.mdx).
+
+The formula comes from an original Spectra research draft. No predictive value is claimed, and several of its terms do not measure what their names suggest (see [open problems](#open-problems-in-the-drafted-formula)).
+
+## Required inputs
+
+Trades with aggressor side, and top-$L$ book states from the same venue, in one processing order. The score cannot be computed from trades alone.
+
+## Notation
+
+| Symbol | Meaning |
+| --- | --- |
+| $k$ | Index of scored trades |
+| $s_k \in \{+1,-1\}$, $q_k$ | Aggressor side and size; $x_k = s_k q_k$ |
+| $B_k^-$, $B_k^+$ | Last book before trade $k$ and first book after it |
+| $m(B)$ | Mid of book $B$; $\Delta m_k = m(B_k^+) - m(B_k^-)$ |
+| $D^{bid}(B)$, $D^{ask}(B)$ | Distance-weighted displayed size |
+| $\alpha_h = 1 - 2^{-1/h}$ | EWMA weight for half-life $h$ in trades |
+| $\varepsilon$ | Small guard added to denominators ($10^{-8}$ here) |
+
+## Formulation
+
+$$
+a_k = -\operatorname{sign}(x_k)\,\lvert x_k\rvert\;\mathrm{Dom}_k\;G^{stick}_k\;G^{depth}_k\;G^{refill}_k
+$$
+
+Since $\operatorname{sign}(x_k)\lvert x_k\rvert = x_k$, this is $-x_k$ times three gates and a dominance factor, all between 0 and 1.
+
+**Sign convention.** $a_k > 0$ means a sell was absorbed by bids. $a_k < 0$ means a buy was absorbed by asks.
+
+**Dominance** of one side in recent aggressive volume, including trade $k$:
+
+$$
+V^{\pm}_k = (1-\alpha_V)V^{\pm}_{k-1} + \alpha_V\, q_k\,\mathbf{1}[s_k = \pm1],
+\qquad
+\mathrm{Dom}_k = \frac{\lvert V^+_k - V^-_k\rvert}{V^+_k + V^-_k + \varepsilon}
+$$
+
+**Stickiness** of the mid, scaled by its recent mean absolute change (the draft calls this volatility):
+
+$$
+\sigma_k = (1-\alpha_\sigma)\sigma_{k-1} + \alpha_\sigma\lvert\Delta m_k\rvert,
+\qquad
+G^{stick}_k = \exp\!\Big(-\frac{\lvert\Delta m_k\rvert}{\sigma_k+\varepsilon}\Big)
+$$
+
+**Depth** over the top $L$ levels, with $P_\ell, Q_\ell$ the price and size of level $\ell$:
+
+$$
+D(B) = \sum_{\ell=1}^{L} e^{-\lambda_D \lvert P_\ell - m(B)\rvert}\, Q_\ell
+$$
+
+**Depth gate**, computed on $B_k^+$:
+
+$$
+\mathrm{Imb}^D_k = \frac{D^{bid} - D^{ask}}{D^{bid} + D^{ask} + \varepsilon},
+\qquad
+G^{depth}_k = \frac{1}{1+\exp(-g\,\beta\, s_k\, \mathrm{Imb}^D_k)}
+$$
+
+$g = 1$ is the draft. $g = -1$ is a [labelled variant](#variants).
+
+**Refill gate.** $D^{opp}$ is the ask sum for a buy and the bid sum for a sell. Both observations use the side consumed by trade $k$:
+
+$$
+r_k = \frac{D^{opp}(B_k^-) - D^{opp}(B_k^+)}{q_k+\varepsilon},
+\qquad
+G^{refill}_k = \exp(-\gamma\max(r_k, 0))
+$$
+
+With $\lambda_D = 0$, one level and one trade between the books, $r_k = 1 - n_k/q_k$, where $n_k$ is the net size added to the consumed level under the conservation identity discussed in [D010](../../decisions/index.mdx#d010-liquidity-provision-and-withdrawal). Outside that case the two differ.
+
+## Temporal alignment
+
+The draft indexes books and trades with the same $k$ and does not say whether book $k$ precedes or follows trade $k$. This specification reads $k-1$ as the last book before the trade and $k$ as the first book after it, so that price response and depletion belong to the trade being scored. Consequences:
+
+- $a_k$ is **not available at the trade**. It becomes available when the next book arrives.
+- Trades that share one pair of books (exchange batching) are each scored against the whole change. Depletion is then counted more than once.
+- A trade with no earlier book, or with no later book, is not scored.
+
+The alternative reading, the book in force when the trade is processed, is available earlier but measures the response to the previous trade.
+
+## Initialization and warm-up
+
+$V^{\pm}_0 = 0$ and $\sigma_0 = 0$. The first scored trade therefore has $\mathrm{Dom} \approx 1$ whatever the market is doing. The draft gives no warm-up rule. The demonstration adds one: the first $W$ scored trades update $V$ and $\sigma$ but are not accumulated. After a feed gap $V$, $\sigma$, the warm-up count and the reference book are cleared.
+
+## Algorithm
+
+```text
+on trade (side known, reference book exists):
+    add to pending
+on book with both sides present:
+    for trade in pending, in order:
+        update V+, V-; compute Dom
+        dm = mid(book) - mid(reference); update sigma; compute G_stick
+        compute G_depth on book
+        compute r from the consumed side of reference and book; compute G_refill
+        emit a if the warm-up is complete
+    pending = empty; reference = book
+on book with an empty side:
+    pending = empty; reference = none
+```
+
+## Worked example: one buy, five responses
+
+A buy of 10 follows the book `20@99 / 20@101`. The same flow state applies in every row ($\mathrm{Dom} \approx 1$, $\sigma_0 = 0$, $h_V = h_\sigma = 1$, $L = 1$, $\lambda_D = 0$, $\beta = 2$, $\gamma = 1$). Only the next book changes.
+
+| Next book | $G^{stick}$ | $r$ | $G^{refill}$ | $G^{depth}$ ($g=1$) | $a$, draft | $a$, variant $g=-1$ |
+| --- | --- | --- | --- | --- | --- | --- |
+| `20@99 / 20@101` (held, restored) | 1 | 0 | 1 | 0.500 | −5.000 | −5.000 |
+| `20@99 / 10@101` (ask depleted) | 1 | 1.0 | 0.368 | 0.661 | −2.431 | −1.248 |
+| `20@100 / 20@102` (mid up 1) | 0.135 | 0 | 1 | 0.500 | −0.677 | −0.677 |
+| `20@98 / 20@100` (mid down 1) | 0.135 | 0 | 1 | 0.500 | −0.677 | −0.677 |
+| `20@99 / 60@101` (ask grows) | 1 | −4.0 | 1 | 0.269 | −2.689 | −7.311 |
+
+The last row is the important one. Sellers tripled the offer in front of the buyer, which is as strong a case of absorption as the inputs can show, and the drafted score **falls** from 5.0 to 2.7. The fourth row shows that a mid moving against the aggressor is penalised like a mid giving way.
+
+## Interactive demonstration
+
+The first scenario is the worked example of the two bar pages. The liquidity scenarios change the books that the same kind of flow meets.
+
+<SamplingLab op="absorption-imbalance" />
+
+## Open problems in the drafted formula
+
+1. **Depth gate direction.** With $g = 1$ a buy scores higher when bids are heavy, that is, when the side behind the aggressor is deep and the absorbing side is thin. This is support for the aggressor, not absorption by resting orders.
+2. **Stickiness ignores direction.** It uses $\lvert\Delta m_k\rvert$.
+3. **Stickiness is relative.** $\sigma_k$ includes the current change. For a nonzero move the gate cannot fall below $e^{-1/\alpha_\sigma}$, a steady sequence of equal moves tends to $e^{-1}$, and the same move scores very differently after a quiet period.
+4. **Dominance ignores which side dominates.** A small sell during heavy buying receives a weight set by the buying.
+5. **Literal side indexing.** Read as a recursion, $D^{opp}_{k-1}$ would take the side of the previous trade and compare asks with bids when direction alternates. This specification uses the current side at both times.
+6. **The refill gate does not observe refilling.** It sees only the net change between two books. A cancellation looks like consumption, growth beyond the previous size is clipped to zero, a level entering the top $L$ offsets a consumed one, and a changed price with unchanged sizes leaves $r = 0$.
+7. **Weighted depth is not in executed units.** With $\lambda_D > 0$, consuming size at the best level gives $r_k$ below 1. A change of mid changes the weights even if no size changes.
+8. **Guards hide invalid books.** With $\varepsilon$ alone an empty book would yield a gate of 0.5. The demonstration treats an empty side as unobservable instead.
+9. **Units.** $a_k$ is in size units and is not comparable across instruments.
+
+The draft's parameter tables also list items that no formula uses (a time-based volatility half-life, a variance floor, a bipower-variation switch and a jump coefficient), and use $\lambda$ for a refill weight where the formula uses $\gamma$. They are omitted here.
+
+## Variants
+
+Each variant is a different feature and needs its own name. None replaces the drafted score.
+
+| Variant | Change | In the demonstration |
+| --- | --- | --- |
+| Opposite-side depth gate | $g = -1$ rewards depth in front of the aggressor | Yes, parameter `gateSign` |
+| Directional stickiness | Penalise only $\max(s_k\Delta m_k, 0)$ | No |
+| Aligned dominance | Use $\max\big(0, s_k(V^+_k - V^-_k)\big)$ in the numerator | No |
+| Conservation-based refill | Estimate replenishment from depth change plus executions at each price level, see [D010](../../decisions/index.mdx#d010-liquidity-provision-and-withdrawal) | No |
+| Flow-absorption field | An earlier formulation in the same research drafts, below | No |
+
+The flow-absorption formulation is non-negative, keeps the two sides separate, decays in clock time and works on the best quote only:
+
+$$
+\mathcal A_{s,k} = V_{s,k}\;\mathrm{Dom}_k\;\frac{1}{1+\lvert\Delta P_{s,k}\rvert/\delta}\;\Big(1+\lambda\log\big(1+R_{s,k}\big)\Big),
+\qquad
+R_{s,k} = \frac{V_{s,k}}{D_{s,k}+\varepsilon}
+$$
+
+Here $P_s$ is the quote hit by side $s$, $\delta$ the tick size and $D_s$ a decayed average of decreases in its displayed size. $R_s$ grows without practical bound when no depletion is seen, and size changes are compared even when the quote price has changed. Which formulation to pursue is open.
+
+## Validation
+
+The table above and the bar pages' examples are checked by automated tests, together with side alignment, late availability, empty book sides and state clearing at a gap. No empirical validation has been done.
+
+## Implementation status
+
+<Status value="exploratory" />. Website demonstration code only.

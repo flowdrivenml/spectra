@@ -25,7 +25,8 @@ import { DecisionMeta, DecisionRegister } from "./proposal/decisions";
 import { LogoGallery } from "./proposal/logos";
 import { DependencyExplorer } from "./interactive/dependencies";
 import { SweepExplorer } from "./interactive/sweep";
-import { SamplingDemo } from "./interactive/sampling";
+import { SamplingLab } from "./sampling/lab";
+import { ParameterTable, Provenance, WorkedExample } from "./sampling/spec";
 import { SchedulingDemo } from "./interactive/scheduling";
 import { ReplayDemo } from "./interactive/replay";
 import { OfiStepper } from "./interactive/ofi";
@@ -132,7 +133,10 @@ export async function renderPage(file: string) {
     LogoGallery,
     DependencyExplorer,
     SweepExplorer,
-    SamplingDemo,
+    SamplingLab,
+    ParameterTable,
+    Provenance,
+    WorkedExample,
     SchedulingDemo,
     ReplayDemo,
     OfiStepper,

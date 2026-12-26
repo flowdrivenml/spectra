@@ -1,0 +1,106 @@
+---
+status: exploratory
+nav: Liquidity turnover
+description: Bars that close when executed size, expressed as a fraction of the displayed depth it met, sums to a threshold.
+note: Research proposal · not implemented in Spectra
+---
+# Liquidity turnover bars
+
+<Provenance op="liquidity-turnover" />
+
+## Summary
+
+Each trade is measured against the liquidity displayed on the side it consumes. A bar closes when those fractions add to $\theta$: with $\theta = 1$, after trading about one displayed book side. The same volume advances the clock faster in a thin market.
+
+"Turnover" here is relative to displayed depth. It is not the equity measure of volume over shares outstanding, nor a rate of quote replacement.
+
+## Parameters
+
+<ParameterTable op="liquidity-turnover" />
+
+## Research basis
+
+Activity clocks in traded volume are well established; Easley, López de Prado and O'Hara discuss the volume clock. Dividing each trade by contemporaneous depth is a construction proposed here. No search has established that it is new, and no predictive claim is made.
+
+## Required inputs
+
+Trades with aggressor side and top-$L$ book states in one processing order.
+
+## Notation
+
+$q_i$ and $s_i$ are the size and side of trade $i$; $D_i$ is the unweighted size of the top $L$ levels on the consumed side in the last book processed **before** the trade.
+
+## Formulation
+
+$$
+D_i = \sum_{\ell=1}^{L} Q^{opp}_{i,\ell},
+\qquad
+u_i = \frac{q_i}{D_i},
+\qquad
+\tau_{k+1} = \min\Big\{ j : \sum_{\tau_k < i \le j} u_i \ge \theta \Big\}
+$$
+
+The consumed side is the ask for a buy and the bid for a sell. Using the pre-trade book keeps a trade from shrinking its own denominator.
+
+## Initialization and warm-up
+
+No bar statistic accumulates until a book has been seen.
+
+## Algorithm
+
+```text
+on book: bid = size of top L bids; ask = size of top L asks
+on trade:
+    D = ask if buy, bid if sell, 0 if unknown
+    if D > 0: S += q / D
+              if S >= theta: close including this trade; S = 0
+on gap: discard the open bar; S = 0; forget depth
+```
+
+## Worked example
+
+<WorkedExample op="liquidity-turnover" />
+
+The first bar closes at event 5: the buy of 3 against 6 displayed adds 0.5 and takes $S$ from 0.65 to 1.15. The unknown-side trade at event 3 added nothing. The sell of 20 against 20 at event 6 closes a bar alone, exactly at $\theta$.
+
+## Interactive demonstration
+
+<SamplingLab op="liquidity-turnover" />
+
+## Output
+
+The [common bar fields](conventions.mdx), with `statistic` = $S$ (dimensionless). Trades that could not be measured are in the bar's volume but not in $S$; a proposed validity field would report their share.
+
+## Computational characteristics
+
+$O(L)$ per book update, $O(1)$ per trade; two depth totals and one sum.
+
+## Edge cases
+
+- **Unknown side or zero depth:** no contribution, rather than a guard value that would create an enormous one.
+- **Several trades before a book update:** each uses the same, possibly stale, depth.
+- **Trades larger than displayed depth:** $u_i$ exceeds 1; the trade is not split.
+- **Stale book:** no age limit is applied; a limit is an open choice.
+
+## Interpretation and limitations
+
+Displayed depth omits hidden and replenished liquidity, and can be cancelled before it trades. The clock depends strongly on $L$, and posting size far from the touch slows it without changing what is executable near the mid. Distance weighting is a variant.
+
+## Validation
+
+Hand-computed fractions, equality at $\theta$, unknown side, missing and empty books, prefix invariance and gap handling.
+
+## Configuration example
+
+Proposed syntax, not implemented.
+
+```toml
+[clock.liquidity_turnover]
+depth_levels = 5
+depth_side = "consumed"
+threshold = 1.0       # displayed depths
+```
+
+## References
+
+- D. Easley, M. López de Prado and M. O'Hara, "The Volume Clock: Insights into the High-Frequency Paradigm", *The Journal of Portfolio Management* 39(1), 2012, 19–29. [doi:10.3905/jpm.2012.39.1.019](https://doi.org/10.3905/jpm.2012.39.1.019)

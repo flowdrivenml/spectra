@@ -1,0 +1,13 @@
+---
+wide: true
+status: proposed
+nav: Laboratory
+description: Run any sampling rule on deterministic streams, step through events and compare clocks.
+---
+# Sampling laboratory
+
+Choose a rule and a stream, change parameters, and step through events to see the statistic, the threshold and each boundary. Add further methods to compare their boundaries on the same events. All streams are invented and reproducible; nothing here is market data or a performance measurement. Each rule's own page defines what you see.
+
+<SamplingLab />
+
+Things to try: a tick clock against a volume clock in the large trade scenario; [spread recovery](spread-recovery-bars.mdx) and [liquidity cost](liquidity-cost-bars.mdx) during liquidity withdrawal; any rule across the feed interruption; [cross-venue divergence](cross-venue-divergence-bars.mdx) on the divergence stream. Then write [your own rule](custom-rules.mdx).

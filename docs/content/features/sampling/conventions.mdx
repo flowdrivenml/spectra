@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Notation and the shared rules for closure, ordering, gaps, availability and numerics.
+---
+# Sampling conventions
+
+These rules apply to every construction unless its page says otherwise.
+
+## Notation
+
+| Symbol | Meaning |
+| --- | --- |
+| $i$, $e_i$ | Event index and event, in processing order |
+| $p_i$, $v_i$ | Trade price in integer ticks, size in integer units |
+| $s_i$ | Aggressor side: $+1$ buy, $-1$ sell, $0$ unknown |
+| $b_i$ | Sign from the tick rule, where a rule uses price changes instead of $s_i$ |
+| $k$, $\tau_k$ | Bar index and its closing boundary |
+| $\theta$ | Configuration or threshold, as defined on the page |
+
+The demonstrations assume a linear contract with multiplier 1, so notional is $p_i v_i$ in tick units. Inverse contracts and multipliers need instrument metadata.
+
+## Ordering
+
+The processing order of events is the definition of order. Equal timestamps are allowed and processed one by one; a boundary may fall between two events with the same timestamp. The order must be deterministic and recorded, including the merge of several streams.
+
+## Closure
+
+- The event that satisfies the condition belongs to the closing bar and is **not split**. The excess is recorded as overshoot and is not carried forward.
+- One event closes at most one bar of a given rule, however far it overshoots.
+- A closure revealed by a later event, such as the end of a time interval, excludes that event.
+- The unfinished bar at the end of data is **not emitted**.
+- Episode-only rules leave events outside any bar.
+
+## Times
+
+| Field | Meaning |
+| --- | --- |
+| Opening time | Time of the first included event |
+| Closing time | Time of the last included event |
+| Availability time | Time of the event that made the closure known |
+
+Downstream use must be keyed on availability time. For time bars it is later than the closing time.
+
+## Gaps and invalid data
+
+A gap discards the open bar and drops whatever state may not cross it; bars on either side are in different segments. A missing observation is not zero. A rule whose statistic is undefined, for lack of depth, a stale quote or warm-up, reports it as undefined and does not close.
+
+## Prices in a bar
+
+OHLCV is computed from trades. A bar may hold only quote updates, in which case price fields are null. With two venues, the configured price venue supplies them.
+
+## Causality
+
+State and thresholds use only events already available. Thresholds calibrated from a whole dataset are not causal: calibrate from earlier data and record the calibration interval.
+
+## Numerics
+
+Counts, sizes, tick prices and their products stay exact integers, checked for overflow. Averages, ratios and logarithms are floating point; a rule must say how it compares them with a threshold. No common tolerance applies across rules.
+
+## Choices to revisit
+
+Whole crossing events, dropping the unfinished bar, and discarding rather than flagging at gaps are proposals. A different choice is a different configuration with its own [identity](boundary-storage.mdx).

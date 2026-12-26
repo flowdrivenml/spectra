@@ -1,0 +1,34 @@
+---
+status: proposed
+nav: Consistency
+description: Historical, incremental and resumed computation should produce identical boundaries.
+---
+# Historical and incremental consistency
+
+For a given ordered input, configuration and implementation version, boundaries should be identical however the input is delivered.
+
+## Properties
+
+| Property | Statement |
+| --- | --- |
+| Batch and incremental equivalence | Processing a file equals processing events one at a time |
+| Prefix invariance | Appending events never changes boundaries already emitted |
+| Partition independence | File, chunk and batch edges do not affect boundaries |
+| Restart | Restoring a checkpoint and continuing equals an uninterrupted run |
+| Clock independence | Adding or changing one rule does not affect another |
+| View independence | Choosing a time or event axis in a chart changes no boundary |
+
+## What threatens them
+
+- A time bar closed because the **file** ended, or a daily reset triggered by a file name.
+- Reordering events with equal timestamps between a historical and a live source.
+- Timers generated from the processing machine's clock.
+- Checkpoints that omit an expectation, a phase or an armed flag.
+- Floating-point sums whose order changes with parallel reduction.
+- Live data differing from the recorded data, through missed or merged messages.
+
+The last is a difference of **inputs**, which no operator can remove; it has to be detected and recorded.
+
+## In this website
+
+The demonstrations share one incremental runner for batch and replay, and each registered rule is tested for determinism, prefix invariance and resumption from a serialised checkpoint. That is evidence about the demonstration code only. The engine-level requirement is discussed under [execution consistency](../../execution/consistency.mdx).

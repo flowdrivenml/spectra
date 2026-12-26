@@ -1,0 +1,138 @@
+---
+status: exploratory
+nav: Absorption run
+description: Bars that close when absorption accumulated on the dominant side reaches its expected size, without netting the two sides.
+note: Research proposal · not implemented in Spectra
+---
+# Absorption run bars
+
+<Provenance op="absorption-run" />
+
+## Summary
+
+Positive [absorption impulses](absorption-impulse.mdx) (bids absorbing) and negative ones (asks absorbing) are summed separately. A bar closes when the larger sum reaches its expectation. "Run" means dominant-side accumulation, not a consecutive streak: opposite impulses do not reset it.
+
+## Parameters
+
+Defaults are illustrative, not recommendations. The impulse parameters are defined on the [methodology page](absorption-impulse.mdx).
+
+<ParameterTable op="absorption-run" />
+
+## Research basis
+
+The structure follows López de Prado's run bars (see [run bar foundations](run-bars.mdx)) with $\lvert a_k\rvert$ as the quantity. It is an original Spectra research draft. No predictive validity is established.
+
+## Required inputs
+
+The same as for the [impulse](absorption-impulse.mdx): trades with aggressor side and top-$L$ books.
+
+## Notation
+
+$a_t$ is the $t$-th scored impulse of bar $k$; $\pi = \Pr[a>0]$; $\bar a^+$ and $\bar a^-$ are the expected magnitudes of positive and negative impulses.
+
+## Formulation
+
+$$
+A^+_T = \sum_{t=1}^{T}\mathbf{1}[a_t>0]\,\lvert a_t\rvert,
+\qquad
+A^-_T = \sum_{t=1}^{T}\mathbf{1}[a_t<0]\,\lvert a_t\rvert,
+\qquad
+\theta_T = \max(A^+_T, A^-_T)
+$$
+
+$$
+\tau_k = \max\Big(\tau_{\min},\; \hat T_k \max\big(\hat\pi\,\bar a^+,\; (1-\hat\pi)\,\bar a^-\big)\Big)
+$$
+
+$$
+T_k = \inf\big\{T : \theta_T \ge \tau_k \;\land\; T\ge T_{\min} \;\land\; \textstyle\sum q_t \ge V_{\min}\big\}
+$$
+
+Per scored impulse: $\hat\pi$ is an EWMA of $\mathbf{1}[a_t>0]$; $\bar a^+$ is updated only when $a_t>0$, and $\bar a^-$ only when $a_t<0$. All use half-life $h_a$. The values at bar open form $\tau_k$.
+
+### Zero impulses
+
+An impulse is zero when dominance is zero or a gate underflows. As drafted, it counts towards $T$, leaves both conditional magnitudes unchanged and lowers $\hat\pi$. The factor $1-\hat\pi$ then means "not positive", while $\bar a^-$ is conditional on "negative", so zeros inflate the expected negative side. A variant estimates $\Pr[a>0]$ and $\Pr[a<0]$ separately; the demonstration does not.
+
+## Initialization and warm-up
+
+$\hat T = T_{\text{init}}$, $\hat\pi = \pi_{\text{init}}$, $\bar a^+ = \bar a^- = a_{\text{init}}$. The warm-up of $W$ impulses also leaves these estimates untouched.
+
+## Algorithm
+
+```text
+on each event:
+    for each impulse a that becomes observable:
+        if a > 0: A_plus  += a;  update mean_plus
+        if a < 0: A_minus += -a; update mean_minus
+        update pi with (a > 0); T += 1; volume += q
+    if an impulse was added and max(A_plus, A_minus) >= tau and T >= T_min and volume >= V_min:
+        close the bar including this event
+        update T_hat; reset A_plus, A_minus, T, volume
+        tau = max(tau_min, T_hat * max(pi * mean_plus, (1 - pi) * mean_minus))
+```
+
+## Worked example
+
+<WorkedExample op="absorption-run" />
+
+The first threshold is $4 \times \max(0.5\times3, 0.5\times3) = 6$. The bar closes at event 4, where the second absorbed buy brings $A^-$ to 6.84. The new threshold is 7.66; event 12 takes $A^-$ to 11.41. The sell absorption of 0.33 at event 8 adds to $A^+$ and does not reduce $A^-$.
+
+## Comparison with absorption imbalance
+
+The two pages run the same events with the same impulses.
+
+| | [Imbalance](absorption-imbalance-bars.mdx) | Run |
+| --- | --- | --- |
+| Statistic | $\lvert A^+ - A^-\rvert$ | $\max(A^+, A^-)$ |
+| Two-sided absorption | Cancels | Accumulates on both sides |
+| Expectation | $\hat T\lvert\hat\mu_a\rvert$ | $\hat T\max(\hat\pi\bar a^+, (1-\hat\pi)\bar a^-)$ |
+| Bars closed in the example | 1 (event 12) | 2 (events 4 and 12) |
+
+Since $\max(A^+,A^-) \ge \lvert A^+-A^-\rvert$, the run statistic is never the smaller one; their thresholds differ too. The expected maximum is at least the maximum of the expectations, so this threshold tends to understate the dominant sum, most visibly when the two sides are balanced.
+
+<SamplingLab compare={["absorption-imbalance", "absorption-run"]} />
+
+## Interactive demonstration
+
+<SamplingLab op="absorption-run" />
+
+## Output
+
+The [common bar fields](conventions.mdx), with `statistic` = $\theta_T$ (unsigned). Record $A^+$ and $A^-$ separately: the statistic alone does not say which side absorbed. Availability follows the closing book update.
+
+## Computational characteristics
+
+As for [imbalance bars](absorption-imbalance-bars.mdx#computational-characteristics), with four slow estimates and two bar sums.
+
+## Edge cases
+
+Scoring cases are those of the [imbalance construction](absorption-imbalance-bars.mdx#edge-cases). In addition, a side with no observations keeps $a_{\text{init}}$ as its expected magnitude indefinitely, and a $\hat\pi$ near 0 or 1 makes the threshold depend on one side only.
+
+## Interpretation and limitations
+
+A close says that one side has absorbed an unusual cumulative amount, not that absorption was uninterrupted or that the price will reverse. All [impulse limitations](absorption-impulse.mdx#open-problems-in-the-drafted-formula) apply, and the threshold feedback noted for imbalance bars applies here too.
+
+## Validation
+
+The hand-computed example including both boundaries, the zero-impulse rule, prefix invariance, checkpoint resume and gap handling.
+
+## Configuration example
+
+Proposed syntax, not implemented.
+
+```toml
+[clock.absorption_run]
+impulse = "absorption_impulse"   # shared with the imbalance clock
+half_life_bars = 5
+half_life_impulse = 50
+initial_length = 10
+initial_positive_share = 0.5
+initial_magnitude = 0.5          # size units
+threshold_floor = 3
+```
+
+## References
+
+- M. López de Prado, *Advances in Financial Machine Learning*, Wiley, 2018, chapter 2 (run bars).
+- The absorption impulse is from an original Spectra research draft.

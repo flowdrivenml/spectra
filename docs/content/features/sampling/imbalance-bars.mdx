@@ -1,0 +1,142 @@
+---
+status: proposed
+nav: Imbalance family
+description: The shared signed-flow model, expectations, frozen threshold and variants behind tick, volume and dollar imbalance bars.
+---
+
+# Imbalance bars
+
+An imbalance bar closes when buying and selling inside it have failed to cancel by more than recent history led us to expect. This page holds what the three constructions share: [tick](tick-imbalance-bars.mdx), [volume](volume-imbalance-bars.mdx) and [dollar](dollar-imbalance-bars.mdx) imbalance bars. [Run bars](run-bars.mdx) use the same signs but never subtract one side from the other.
+
+## Signed flow
+
+Trade $i$ of a bar has sign $b_i \in \{+1,-1\}$, price $p_i$, quantity $v_i$ and weight $w_i$. After $T$ signed trades the imbalance is
+
+$$
+\theta_T = \sum_{i=1}^{T} b_i w_i, \qquad
+w_i = \begin{cases} 1 & \text{tick} \\ v_i & \text{volume} \\ p_i v_i & \text{dollar} \end{cases}
+$$
+
+Dollar weight $p_i v_i$ is executed notional only for a linear contract with multiplier 1. Other instruments need their own notional definition first, as described for [dollar bars](dollar-bars.mdx).
+
+## Two sign sources
+
+They are different measurements and need different names in any output.
+
+$$
+\text{tick rule:}\quad b_i = \begin{cases} +1 & p_i > p_{i-1} \\ -1 & p_i < p_{i-1} \\ b_{i-1} & p_i = p_{i-1} \end{cases}
+\qquad\qquad
+\text{aggressor side:}\quad b_i = s_i
+$$
+
+The tick rule infers direction from price changes and is the definition used in the literature for these bars. The aggressor side $s_i$ is what the venue reports. The demonstrations select between them with `signSource`.
+
+A trade with no sign (before the first price change under the tick rule, or an unknown aggressor side) belongs to the open bar, so its volume and prices are counted there, but it adds nothing to $\theta$, to $T$ or to the expectations. Excluding such trades from every bar is the alternative; it loses volume conservation.
+
+## Expectation and threshold
+
+With $x_i = b_i w_i$, the literature writes the expected imbalance of a bar as $E_0[T]\,E[x]$. For volume or dollar weights,
+
+$$
+E[x] = P[b{=}1]\,E[v \mid b{=}1] - P[b{=}-1]\,E[v \mid b{=}-1],
+$$
+
+and the tick case reduces to $E[x] = 2P[b{=}1]-1$. Spectra's proposed estimator keeps two exponentially weighted averages, parameterised by half-life ($\alpha = 1 - 2^{-1/h}$):
+
+$$
+\hat\mu_i = (1-\alpha_b)\,\hat\mu_{i-1} + \alpha_b\, x_i
+\qquad
+\hat T_{k+1} = (1-\alpha_T)\,\hat T_k + \alpha_T\, T_k
+$$
+
+$\hat\mu$ advances on every signed trade, $\hat T$ once per closed bar. The threshold of bar $k+1$ is computed immediately after bar $k$ closes, then **frozen**:
+
+$$
+\tau_{k} = \hat T_{k}\,\lvert \hat\mu^{\text{open}}_{k} \rvert
+$$
+
+$$
+T_k = \inf\{\, T \ge T_{\min} : \lvert\theta_T\rvert \ge \tau_k \;\land\; \theta_T \ne 0 \;\land\; V_T \ge V_{\min} \,\}
+$$
+
+$V_T$ is the signed volume in the bar. The condition $\theta_T \ne 0$ handles $\hat\mu = 0$ without a floor in physical units. Tick imbalance bars write the same safeguard as $\tau_k = \max(1, \hat T_k \lvert\hat\mu\rvert)$, which is equivalent because $\theta$ is then a whole number of trades.
+
+<Definition kind="constraint" title="Causality">
+
+The threshold uses only trades from before the bar opened. The closing decision uses trades up to the current one. The bar is available no earlier than the receipt of its closing trade.
+
+</Definition>
+
+The crossing trade stays whole in the closing bar. The overshoot $\lvert\theta_T\rvert - \tau_k$ is reported and is not carried into the next bar.
+
+## A feedback that needs monitoring
+
+<Definition kind="derivation" title="The bar length is weakly anchored">
+
+Take tick weights, ignore $T_{\min}$, and let signs be independent.
+
+- **No drift** ($P[b{=}1] = 1/2$) with a whole-number threshold $a$: a symmetric walk leaves the interval from $-a$ to $a$ after $a^2$ steps on average. With $a = \hat T\,\lvert\hat\mu\rvert$, the next bar is shorter than $\hat T$ on average whenever $\hat T \hat\mu^2 < 1$.
+- **Constant drift** $\mu \ne 0$: Wald's identity gives $E[\theta_T] = \mu\,E[T]$. If $\hat\mu = \mu$ and the drift is strong, bars end on its side and $E[T] \approx \hat T + \text{overshoot}/\lvert\mu\rvert$. Almost any $\hat T$ then reproduces itself, so nothing pulls it back to a chosen scale.
+
+</Definition>
+
+This follows from the recursion itself, under the stated assumptions. It is not an empirical claim about market data. Possible remedies include bounds on $\hat T$, a $T_{\min}$, a maximum duration as a [composite rule](composite-rules.mdx), or a fixed threshold. None is chosen. Any run should report the distribution of bar lengths and the history of $\tau_k$.
+
+## Fixed-threshold variant
+
+Setting `fixed` to a positive value replaces $\tau_k$ with a constant. The FinThesis research prototype uses this form, and it differs from the adaptive method in more than the threshold:
+
+|                   | Adaptive (this page)                             | FinThesis prototype                                |
+| ----------------- | ------------------------------------------------ | -------------------------------------------------- |
+| Threshold         | $\hat T_k \lvert\hat\mu_k\rvert$, frozen per bar | Constant positive integer                          |
+| Sign              | Tick rule by default                             | Reported aggressor side; every trade must have one |
+| Arithmetic        | Floating-point estimates                         | Exact integers throughout                          |
+| State across bars | Previous price, sign, estimates                  | None                                               |
+
+Both close on $\lvert\theta\rvert \ge \tau$ and keep the crossing trade whole.
+
+## State, gaps and continuity
+
+| State                     | Scope  | At bar close     | At a feed gap                                    |
+| ------------------------- | ------ | ---------------- | ------------------------------------------------ |
+| $T$, $\theta$, $V$, OHLCV | Bar    | Reset            | Discarded with the unfinished bar                |
+| Threshold                 | Bar    | Recomputed       | Recomputed                                       |
+| Previous price and sign   | Stream | Kept             | Cleared                                          |
+| $\hat\mu$, $\hat T$       | Stream | Kept and updated | Kept; the discarded bar does not update $\hat T$ |
+
+Keeping the slow estimates across a gap is a proposal. After a long outage a fresh warm-up may be safer. File boundaries are not gaps: a checkpoint of the whole state must give the same bars as one continuous pass.
+
+## Output
+
+Every imbalance bar reports its identifier and feed segment, first, last and triggering event, open, close and availability time, OHLC, trade and event count, volume, buy and sell volume, notional, final $\theta$, the threshold in force, overshoot and closing reason. Buy and sell volume come from the reported aggressor side, so under the tick rule their difference need not equal $\theta$. Instrument, venue and validity flags (warm-up, post-gap) are proposed engine fields that the demonstration does not produce.
+
+## Variants in the drafts
+
+The original Spectra research draft differs from the specification here in ways that are still open:
+
+| Question                      | Draft position                                                   | This specification                           |
+| ----------------------------- | ---------------------------------------------------------------- | -------------------------------------------- |
+| When is the expectation read? | One version does not say; a later one freezes it at bar open     | Frozen at bar open                           |
+| Floor on the threshold        | Absent in one version, 1 tick in the later one                   | 1 for tick counts; non-zero test otherwise   |
+| Minimum volume                | Appears in the tick stopping rule but not in its parameter table | Offered for volume and dollar only           |
+| Numerical tolerance           | Listed without a formula that uses it                            | Omitted                                      |
+| Warm-up                       | None required                                                    | A validity flag is proposed, its length open |
+| Sampling layer                | The base segmentation draft forbids adaptive thresholds          | Adaptive rules are allowed and keep state    |
+
+The drafts also describe these bars as producing roughly information-homogeneous samples of informed trading. That is a hypothesis to test, not a property that follows from the rule.
+
+[Absorption imbalance bars](absorption-imbalance-bars.mdx) reuse the stopping principle with a depth-dependent score.
+
+## Unresolved choices
+
+- Sign source to recommend, if any.
+- Whether $\hat T$ counts signed trades (as here) or all trades.
+- Updating $\hat\mu$ per trade (as here) or once per bar from the bar's mean contribution.
+- Bounds on $\hat T$ and the behaviour after long gaps.
+- Exact numeric type and summation order for $\hat\mu$, which decide ties near the threshold.
+
+## References
+
+- M. López de Prado, _Advances in Financial Machine Learning_, Wiley, 2018, chapter 2 (information-driven bars). ISBN 978-1-119-48208-6.
+- A. Wald, "On Cumulative Sums of Random Variables", _The Annals of Mathematical Statistics_ 15(3), 283–296, 1944. [doi:10.1214/aoms/1177731235](https://doi.org/10.1214/aoms/1177731235).
+- C. M. C. Lee and M. J. Ready, "Inferring Trade Direction from Intraday Data", _The Journal of Finance_ 46(2), 733–746, 1991. [doi:10.1111/j.1540-6261.1991.tb02683.x](https://doi.org/10.1111/j.1540-6261.1991.tb02683.x). Background on inferring direction when it is not reported.

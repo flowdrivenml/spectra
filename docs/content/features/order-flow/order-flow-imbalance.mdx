@@ -38,7 +38,15 @@ Keep the previous quote. For each new quote compute $e_n$, add it to the open sa
 
 The first quote of a session or segment has no predecessor, so it contributes nothing. After an outage, comparing the new quote with the old one would book the whole missing interval as one event.
 
-Toxicflow handles this at two levels: a change of segment zeroes the contribution, and its bar aggregation also zeroes the first quote after an empty bar. Its maintainer fixed the second case after it was [reported publicly](https://github.com/FaiyazEnayet/toxicflow/issues/120). Proposed for Spectra: continuity comes from the data layer's segment signal, not from guessing from silence, with an optional staleness limit.
+Toxicflow changed its handling in two releases, and they should not be merged into one:
+
+| Version | What resets the contribution | How a break is known |
+| --- | --- | --- |
+| Before 1.4.0 | Nothing in OFI itself | Kyle's lambda already excluded bars next to an empty bar |
+| 1.4.0 | `ofi_bars` zeroes the first quote after one or more empty bars; `ofi_events` is unchanged | Inferred from silence on the bar grid |
+| 1.5.0 | Also zeroes a quote whose segment differs from the previous one, in both `ofi_events` and `ofi_bars` | A segment identifier carried from recorder and replay, in addition to empty bars |
+
+Version 1.4.0 was the fix for the [reported cross-gap case](https://github.com/FaiyazEnayet/toxicflow/issues/120). Segment identity and the wider recovery changes came with the 1.5.0 audit fixes ([changelog](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/CHANGELOG.md)). Proposed for Spectra: continuity comes from the data layer's segment signal, not from guessing from silence, with an optional staleness limit.
 
 ## Parameters
 

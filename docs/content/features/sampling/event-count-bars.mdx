@@ -1,0 +1,99 @@
+---
+status: proposed
+nav: Event count
+description: Bars that close after a fixed number of venue messages, counting both trades and book updates.
+note: Specification draft · not implemented in Spectra
+---
+# Event-count bars
+
+<Provenance op="event-count" />
+
+## Summary
+
+Every trade and every book update counts one. A bar closes on the $N$-th. Unlike [tick bars](tick-bars.mdx), which count trades, this clock also advances when orders are posted and cancelled without trading.
+
+## Parameters
+
+<ParameterTable op="event-count" />
+
+## Research basis
+
+Sampling on a count of market activity instead of seconds goes back to the study of time-changed price processes; Ané and Geman use the number of trades as the clock. Counting book messages as well is an adaptation and inherits none of those results.
+
+## Required inputs
+
+A single ordered stream of trades and book updates from one venue. No prices or sides are used to close.
+
+## Notation
+
+$e_i$ is the $i$-th input event and $n_k$ the count in bar $k$.
+
+## Formulation
+
+$$
+f(e_i) = \mathbf{1}[e_i \text{ is a trade or a book update}],
+\qquad
+\tau_{k+1} = \min\Big\{ j : \sum_{\tau_k < i \le j} f(e_i) \ge N \Big\}
+$$
+
+Because $f \in \{0,1\}$ and $N$ is an integer, there is no overshoot.
+
+## Initialization and warm-up
+
+$n = 0$. No warm-up.
+
+## Algorithm
+
+```text
+on trade or book: n += 1
+                  if n >= N: close the bar including this event; n = 0
+on timer:         ignore
+on gap:           discard the open bar; n = 0
+```
+
+## Worked example
+
+<WorkedExample op="event-count" />
+
+The first bar closes at event 4, a book update: it is the fourth counted event, the timer at event 3 not counting. The second closes at event 8.
+
+## Interactive demonstration
+
+<SamplingLab op="event-count" />
+
+## Output
+
+The [common bar fields](conventions.mdx). A bar made only of book updates has no open, high, low or close, and zero volume. Record trade and book counts separately if both matter.
+
+## Computational characteristics
+
+$O(1)$ time per event and one integer of state.
+
+## Edge cases
+
+- **Equal timestamps:** each message counts; order decides which one closes.
+- **Batching:** the count depends on how the venue or recorder splits updates into messages. One message changing ten levels counts once.
+- **Unchanged books:** a repeated snapshot counts, so heartbeats or periodic snapshots advance the clock unless the data layer removes them.
+- **Two venues:** the demonstration counts venue A only.
+
+## Interpretation and limitations
+
+The clock measures message traffic. It is not comparable across venues, feed types or recording pipelines, and a change of feed depth or conflation interval changes the bars.
+
+## Validation
+
+Every completed bar has exactly $N$ counted events. Boundaries are invariant to batch and file splits and to inserted timer events.
+
+## Configuration example
+
+Proposed syntax, not implemented.
+
+```toml
+[clock.event_count]
+events = ["trade", "book"]
+threshold = 100
+```
+
+## References
+
+- T. Ané and H. Geman, "Order Flow, Transaction Clock, and Normality of Asset Returns", *The Journal of Finance* 55(5), 2000, 2259–2284. [doi:10.1111/0022-1082.00286](https://doi.org/10.1111/0022-1082.00286)

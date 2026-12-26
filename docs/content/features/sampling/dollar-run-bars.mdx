@@ -1,0 +1,126 @@
+---
+status: proposed
+description: A bar closes when bought or sold notional reaches the dominant-side notional expected at bar open.
+---
+
+# Dollar run bars
+
+<Provenance op="dollar-run" />
+
+## Summary
+
+Bought and sold notional accumulate separately, and the bar closes when either reaches its expected level. It is the value-weighted form of [volume run bars](volume-run-bars.mdx), for samples in which the price level changes enough that quantity and value diverge.
+
+## Parameters
+
+<ParameterTable op="dollar-run" />
+
+Sizes and thresholds are price ticks times quantity units in the demonstration. The initial mean sizes must match that scale.
+
+## Research basis
+
+The book forms dollar runs bars by putting dollar value in place of volume in the volume runs construction. The estimators and freeze are the Spectra proposals described for [volume runs](volume-run-bars.mdx#research-basis).
+
+## Required inputs
+
+Ordered trades with price, quantity and, if used, aggressor side, plus the instrument metadata that defines notional. See [dollar imbalance](dollar-imbalance-bars.mdx#formulation) for linear and inverse contracts.
+
+## Notation
+
+$d_i = p_i v_i$ is notional for a linear contract with multiplier 1, $S^\pm_T$ notional per side, $\hat P$ buy probability, $\hat d^\pm$ mean notional given side, $\hat T_k$ expected signed trades.
+
+## Formulation
+
+$$
+\theta_T = \max(S^+_T, S^-_T)
+\qquad
+\tau_k = \hat T_k\max\{\hat P_k\,\hat d^+_k,\ (1-\hat P_k)\,\hat d^-_k\}
+$$
+
+$$
+\hat d^{b_i} \leftarrow (1-\alpha_b)\,\hat d^{b_i} + \alpha_b\, d_i
+\qquad
+T_k = \inf\{\, T \ge T_{\min} : \theta_T \ge \tau_k \;\land\; \textstyle\sum_{i \le T} v_i \ge V_{\min} \,\}
+$$
+
+## Initialization and warm-up
+
+$\hat T_1 = T_0$, $\hat P_0 = P_0$, $\hat d^\pm_0 = w^\pm_0$. Initial notionals are specific to an instrument, a currency and a period; calibrate them from earlier data.
+
+## Algorithm
+
+```text
+on trade i:
+    add the trade to the open bar
+    b <- sign(i);  if b is undefined: return
+    d <- notional(instrument, p, v)
+    T <- T + 1;  V <- V + v;  S[b] <- S[b] + d
+    P <- (1 - a_b) P + a_b [b = +1]
+    mean[b] <- (1 - a_b) mean[b] + a_b d
+    if T >= T_min and V >= V_min and max(S+, S-) >= tau:
+        emit the bar, including trade i, whole
+        T_hat <- (1 - a_T) T_hat + a_T T
+        reset T, V, S+, S-
+        tau <- T_hat max(P mean[+1], (1 - P) mean[-1])
+```
+
+## Worked example
+
+Aggressor signs, both half-lives 1, initial notional 300 per trade.
+
+<WorkedExample op="dollar-run" />
+
+Event 2 brings bought notional to 602 against $\tau_1 = 600$. Event 5 closes on sold notional 697. The third bar needs three sells, and event 8 lifts sold notional from 688 to 786, past $\tau_3 \approx 752.13$.
+
+## Interactive demonstration
+
+<SamplingLab op="dollar-run" />
+
+## Output
+
+The [family output](run-bars.mdx#state-gaps-and-output), in notional units with a declared currency and scale.
+
+## Computational characteristics
+
+$O(1)$ per trade. As for [dollar imbalance](dollar-imbalance-bars.mdx#computational-characteristics), exact totals need a wide integer accumulator.
+
+## Edge cases
+
+- **Price drift** moves notional per unit; the conditional means follow with a lag.
+- **Large trade:** stays whole and dominates its side's mean.
+- **Currency conversion** must use a rate available at the time of the trade.
+- **Multiplier or contract change** requires a restart.
+- **Gap:** the unfinished bar is discarded and the estimates survive.
+
+## Interpretation and limitations
+
+The bar records gross value on one side. It does not measure net transfer of value or risk, and it does not make thresholds stationary across regimes. Heavy-tailed notionals make $\tau_k$ volatile.
+
+## Validation
+
+- The worked example closes at events 2, 5 and 8.
+- Each side's total equals an independent exact-integer sum over its trades.
+- Scaling all notionals and initial sizes together leaves boundaries unchanged, up to floating-point ties.
+- Appending trades never changes an emitted bar.
+
+## Configuration example
+
+Proposed syntax, not implemented. Values are placeholders for calibration.
+
+```yaml
+sampling:
+  dollar_run:
+    sign_source: aggressor
+    notional: linear
+    half_life_bars: 20
+    half_life_trades: 10000
+    initial_trades: 1000
+    initial_buy_share: 0.5
+    initial_buy_size: 40000 # quote currency
+    initial_sell_size: 40000
+    min_trades: 100
+```
+
+## References
+
+- M. López de Prado, _Advances in Financial Machine Learning_, Wiley, 2018, chapter 2. ISBN 978-1-119-48208-6.

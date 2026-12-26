@@ -1,0 +1,126 @@
+---
+status: proposed
+description: A bar closes when the count of buy-signed or of sell-signed trades reaches the dominant-side count expected at bar open.
+---
+
+# Tick run bars
+
+<Provenance op="tick-run" />
+
+## Summary
+
+Buys and sells are counted separately inside the bar. It closes when either count reaches what was expected of the more frequent side. Unlike [tick imbalance bars](tick-imbalance-bars.mdx), heavy two-sided trading advances this clock.
+
+## Parameters
+
+<ParameterTable op="tick-run" />
+
+The first threshold is $T_0 \max(P_0, 1-P_0)$. `halfLifeTrades` smooths the buy probability. Because of the [shrinking-length property](run-bars.mdx#the-expected-length-tends-to-shrink), `minTrades` matters in practice; the default only suits the demonstration streams.
+
+## Research basis
+
+López de Prado defines tick runs bars with $\theta_T$ as the larger of the two sign counts and $E_0[\theta_T] = E_0[T]\max\{P[b{=}1], 1-P[b{=}1]\}$. The half-life estimators, frozen threshold and minimum length are Spectra proposals based on the original research draft. See [run bars](run-bars.mdx).
+
+## Required inputs
+
+Ordered trades with price, or with aggressor side if `signSource` is 1. Quantity does not affect closing.
+
+## Notation
+
+$b_i$ is the trade sign, $S^+_T$ and $S^-_T$ the counts of $+1$ and $-1$ among $T$ signed trades, $\hat P$ the estimate of $P[b{=}1]$, $\hat T_k$ the expected signed trades per bar.
+
+## Formulation
+
+$$
+\theta_T = \max(S^+_T, S^-_T)
+\qquad
+\tau_k = \hat T_k \max(\hat P_k, 1-\hat P_k)
+$$
+
+$$
+\hat P_i = (1-\alpha_b)\,\hat P_{i-1} + \alpha_b\,\mathbf{1}[b_i{=}1]
+\qquad
+T_k = \inf\{\, T \ge T_{\min} : \theta_T \ge \tau_k \,\}
+$$
+
+Since $\tau_k$ is real and $\theta_T$ an integer, the bar needs $\lceil \tau_k \rceil$ trades on one side.
+
+## Initialization and warm-up
+
+$\hat T_1 = T_0$, $\hat P_0 = P_0$. Under the tick rule, counting begins at the first price change.
+
+## Algorithm
+
+```text
+on trade i:
+    add the trade to the open bar
+    b <- sign(i);  if b is undefined: return
+    T <- T + 1
+    if b = +1: S+ <- S+ + 1  else: S- <- S- + 1
+    P <- (1 - a_b) P + a_b [b = +1]
+    if T >= T_min and max(S+, S-) >= tau:
+        emit the bar, including trade i
+        T_hat <- (1 - a_T) T_hat + a_T T
+        reset T, S+, S-
+        tau <- T_hat max(P, 1 - P)
+```
+
+## Worked example
+
+Tick rule, both half-lives 1. Prices alternate, so signs do too.
+
+<WorkedExample op="tick-run" />
+
+Event 3 is the second buy and closes bar 0 at $\theta = 2$, although the net imbalance is only $+1$ and no two buys were adjacent. Bar 1 closes at event 8 on its third sell, with a net imbalance of $-1$. An imbalance rule with a threshold of 2 would not yet have closed at all.
+
+## Interactive demonstration
+
+<SamplingLab op="tick-run" />
+
+A side-by-side view is on [run bars](run-bars.mdx#three-clocks-on-one-sequence).
+
+## Output
+
+The [family output](run-bars.mdx#state-gaps-and-output). $\theta$ and $\tau$ are trade counts; $\theta$ alone does not say which side dominated, so keep the reason or both totals.
+
+## Computational characteristics
+
+$O(1)$ time and memory per trade: two integer counters, $\hat P$, $\hat T$, previous price and sign. Signs are shared with tick imbalance bars.
+
+## Edge cases
+
+- **Repeated prices** repeat the sign and add to the same side.
+- **Execution splitting** by the venue changes the counts and therefore the boundaries.
+- **Equal timestamps** follow stream order.
+- **Gap:** the tick rule restarts and the unfinished bar is discarded; $\hat P$ and $\hat T$ survive.
+- **Ties** near a whole-number $\tau$ depend on floating-point order in $\hat T \hat P$.
+
+## Interpretation and limitations
+
+The bar says that one side placed many trades, which is not the same as one side prevailing: both counts can be large. It says nothing about trade size, intent or future price. Expected length tends downward under the plain recursion.
+
+## Validation
+
+- The worked example closes at events 3, 8 and 11.
+- For every bar $\theta = \max(S^+, S^-) \ge \tau$ and $T \ge T_{\min}$.
+- Alternating signs close run bars while the matching imbalance rule stays open.
+- Appending trades never changes an emitted bar.
+
+## Configuration example
+
+Proposed syntax, not implemented:
+
+```yaml
+sampling:
+  tick_run:
+    sign_source: tick_rule
+    half_life_bars: 20
+    half_life_trades: 10000
+    initial_trades: 1000
+    initial_buy_share: 0.5
+    min_trades: 100
+```
+
+## References
+
+- M. López de Prado, _Advances in Financial Machine Learning_, Wiley, 2018, chapter 2. ISBN 978-1-119-48208-6.

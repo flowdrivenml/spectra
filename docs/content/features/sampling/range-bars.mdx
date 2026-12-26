@@ -1,0 +1,122 @@
+---
+status: proposed
+description: A bar closes when the highest and lowest trade prices inside it are R ticks apart.
+---
+# Range bars
+
+<Provenance op="range" />
+
+## Summary
+
+A bar closes when its own high minus low reaches $R$ ticks. Activity inside a narrow band, however heavy, does not advance the clock.
+
+## Parameters
+
+<ParameterTable op="range" />
+
+$R$ is required, in integer price ticks. A proportional range (in basis points of the opening price) is a variant that needs a rounding rule.
+
+## Research basis
+
+Range bars are a long-used charting construction; this page claims no single academic origin and defines the rule directly. The original Spectra research drafts list range bars among price-movement clocks to be calibrated on earlier data. They are not part of chapter 2 of López de Prado.
+
+## Required inputs
+
+Ordered trade prices. Quantity and side are only reported. Books are not used; a range on mid-prices or best quotes is a different rule.
+
+## Notation
+
+$p_i$ is the price of trade $i$, $H_i$ and $L_i$ the highest and lowest price in the open bar after it, $R$ the threshold, $\tau_k$ the closing trade of bar $k$.
+
+## Formulation
+
+$$
+H_i = \max(H_{i-1}, p_i), \quad L_i = \min(L_{i-1}, p_i),
+\quad
+\tau_k = \min \{\, i > \tau_{k-1} : H_i - L_i \ge R \,\}
+$$
+
+The closing trade is included. $H$ and $L$ are then cleared, and the next trade starts a new range from its own price. The move from the closing price to the next trade belongs to no range. A jump through the threshold leaves one bar with an overshoot; no intermediate bars are invented.
+
+Variants: seed the new range with the previous closing price (which, for equal thresholds, yields the [CUSUM boundaries](cusum-bars.mdx#formulation)); or emit fixed-height "brick" bars that interpolate prices that never traded. Neither is used here.
+
+## Initialization and warm-up
+
+$H = -\infty$, $L = +\infty$. No warm-up: the first trade starts the first range.
+
+## Algorithm
+
+```text
+on event e:
+    if e is not a trade: ignore
+    add e to the open bar
+    H = max(H, e.price); L = min(L, e.price)
+    if H - L >= R:
+        emit the bar including e
+        clear H and L
+```
+
+## Worked example
+
+<WorkedExample op="range" />
+
+With $R = 3$: the range is 2 after events 0 to 2, and event 3 at 102 widens it to 3 against the low of 99. Event 7 at 100 closes the second bar against its high of 103. The jump from 100 to 107 at event 8 falls between bars, so it does not close anything.
+
+## Interactive demonstration
+
+<SamplingLab op="range" />
+
+## Output
+
+The [common boundary record](boundary-storage.mdx). High minus low equals the statistic and is at least $R$ in every completed bar. The closing trade is always at the high or the low. Duration, volume and trade count are unbounded in both directions.
+
+## Computational characteristics
+
+$O(1)$ time per trade and $O(1)$ state ($H$ and $L$). Boundaries are sequential: where one range starts depends on where the last ended.
+
+## Edge cases
+
+- **Repeated prices:** never change the range.
+- **Bid-ask bounce:** contributes the spread to the range; with $R$ near the spread, bars close without any change in the mid-price.
+- **Price gaps and single large moves:** one bar, large overshoot.
+- **Equal timestamps:** feed order decides which trade closes the bar.
+- **Feed gap:** the open range is discarded.
+- **Quiet markets:** a bar can stay open indefinitely; combine with a maximum duration if that matters ([composite rules](composite-rules.mdx)).
+- **Tick-size change:** $R$ in ticks changes meaning; version the configuration.
+
+## Interpretation and limitations
+
+### How the price-movement rules differ
+
+| Rule | Accumulates | Measured from | Direction of trend matters | Carries across bars |
+| --- | --- | --- | --- | --- |
+| [Accumulated variation](price-variation-bars.mdx) | Sum of absolute changes (on mid-prices there) | Every step | No | Previous price only |
+| Range | High minus low | Extremes inside the bar | No | Nothing |
+| [Directional change](directional-change-bars.mdx) | Retracement | Running extremum of the current trend | Yes: continuation never closes | Trend and extremum |
+| [CUSUM](cusum-bars.mdx) | Signed sums of changes, clipped at 0 | Running extreme since the last reset | No | Sums and previous price |
+
+On the price path 100, 102, 100, 102, 100 the sum of absolute changes is 8, while the range, the largest reversal and both CUSUM sums never exceed 2. With all thresholds at 3, only accumulated variation closes. On a steady rise from 100 to 107 in one-tick steps, range bars close at 103 and 107, CUSUM at 103 and 106, and directional change only once, when the initial upturn is confirmed at 103.
+
+A range bar says that the price covered $R$ ticks, not how: a straight move and a long oscillation ending in a breakout look alike. It does not measure volatility without further assumptions.
+
+## Validation
+
+- $H - L \ge R$ for every completed bar, and less than $R$ before its last trade.
+- Adding a constant to all prices changes no boundary.
+- Repeating a trade price changes no boundary.
+
+## Configuration example
+
+Proposed interface, not implemented:
+
+```text
+clock:
+  type: range
+  range_ticks: 20
+  price: trade
+  seed: first_trade_of_bar
+```
+
+## References
+
+No external reference is needed for the definition. Related methods are cited on the [CUSUM](cusum-bars.mdx) and [directional-change](directional-change-bars.mdx) pages.

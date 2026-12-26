@@ -1,0 +1,101 @@
+---
+status: proposed
+nav: Price variation
+description: Bars that close when the summed absolute or squared mid-price movement reaches a threshold.
+note: Specification draft · not implemented in Spectra
+---
+# Accumulated price variation bars
+
+<Provenance op="price-variation" />
+
+## Summary
+
+The clock sums how far the mid travels, up or down, and closes when the total reaches $\theta$. Volatile periods produce many bars and quiet periods few, even if the price ends where it started.
+
+## Parameters
+
+<ParameterTable op="price-variation" />
+
+## Research basis
+
+With $q = 2$ this is sampling in equal increments of realized variance, related to the "business time" schemes that Oomen analyses for realized-variance estimation. With $q = 1$ it is total variation. [Range bars](range-bars.mdx) instead bound the high minus the low, and [CUSUM bars](cusum-bars.mdx) a drifting signed sum.
+
+## Required inputs
+
+Ordered best quotes. The mid is used rather than trade prices, which also move by bouncing between bid and ask.
+
+## Notation
+
+$m_n$ is the mid after the $n$-th quote, $q \in \{1, 2\}$ the exponent and $S$ the bar sum.
+
+## Formulation
+
+$$
+\tau_{k+1} = \min\Big\{ j : \sum_{\tau_k < n \le j} \lvert m_n - m_{n-1}\rvert^{q} \ge \theta \Big\}
+$$
+
+The change into the first quote of a bar counts towards that bar.
+
+## Initialization and warm-up
+
+The first mid has no predecessor and contributes nothing.
+
+## Algorithm
+
+```text
+on book with both sides:
+    m = (best_bid + best_ask) / 2
+    if previous exists: S += |m - previous| ** q
+    previous = m
+    if S >= theta: close including this event; S = 0      (previous is kept)
+on empty side: forget previous
+on gap: discard the open bar; S = 0; forget previous
+```
+
+## Worked example
+
+<WorkedExample op="price-variation" />
+
+The first bar closes at event 5, where $S$ reaches exactly $\theta = 3$ although the mid is only one tick above where it began. The second closes at event 6 on a single three-tick jump.
+
+## Interactive demonstration
+
+<SamplingLab op="price-variation" />
+
+## Output
+
+The [common bar fields](conventions.mdx), with `statistic` = $S$. Trade-based open, high, low and close may be empty; mid-based equivalents would be separate fields.
+
+## Computational characteristics
+
+$O(1)$ time and state per quote. Mids are multiples of half a tick, so both exponents give exact binary floating-point sums at ordinary magnitudes.
+
+## Edge cases
+
+- **Unchanged mid:** size changes contribute zero.
+- **Jumps:** one update can exceed $\theta$ many times over; one bar is emitted, not several.
+- **Gaps:** the price move across an outage is not counted.
+- **Flickering quotes:** a quote alternating between two values advances the clock without information. A minimum-move filter would be a variant.
+
+## Interpretation and limitations
+
+The sum depends on observation frequency: finer feeds see more reversals and give larger variation, especially for $q = 1$. The bars measure movement of the recorded mid, not an estimate of latent volatility.
+
+## Validation
+
+Equality at the threshold, a single large jump with each exponent, a static mid never closing a bar, and prefix invariance.
+
+## Configuration example
+
+Proposed syntax, not implemented.
+
+```toml
+[clock.price_variation]
+price = "mid"
+exponent = 1
+threshold = 10        # ticks ** exponent
+```
+
+## References
+
+- R. C. A. Oomen, "Properties of Realized Variance Under Alternative Sampling Schemes", *Journal of Business & Economic Statistics* 24(2), 2006, 219–237. [doi:10.1198/073500106000000044](https://doi.org/10.1198/073500106000000044)

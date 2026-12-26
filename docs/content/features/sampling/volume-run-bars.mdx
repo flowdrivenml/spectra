@@ -1,0 +1,126 @@
+---
+status: proposed
+description: A bar closes when buy volume or sell volume reaches the dominant-side volume expected at bar open.
+---
+
+# Volume run bars
+
+<Provenance op="volume-run" />
+
+## Summary
+
+Buy and sell quantity accumulate separately, and the bar closes when either reaches its expected level. It asks how long one side takes to execute the quantity expected of the dominant side, whatever the other side did meanwhile.
+
+## Parameters
+
+<ParameterTable op="volume-run" />
+
+Initial mean sizes are base units per trade and must be positive. The first threshold is $T_0\max\{P_0 w^+_0, (1-P_0) w^-_0\}$.
+
+## Research basis
+
+López de Prado sets $E_0[\theta_T] = E_0[T]\max\{P[b{=}1]\,E_0[v \mid b{=}1],\ (1-P[b{=}1])\,E_0[v \mid b{=}-1]\}$. Separate per-side EWMAs for the conditional sizes, the freeze and the optional minima are Spectra proposals based on the original research draft. See [run bars](run-bars.mdx).
+
+## Required inputs
+
+Ordered trades with price, base quantity in one unit, and aggressor side if used. No quotes or depth.
+
+## Notation
+
+$v_i$ quantity, $b_i$ sign, $S^\pm_T$ quantity on each side, $\hat P$ buy probability, $\hat v^\pm$ mean quantity given side, $\hat T_k$ expected signed trades.
+
+## Formulation
+
+$$
+\theta_T = \max(S^+_T, S^-_T)
+\qquad
+\tau_k = \hat T_k\max\{\hat P_k\,\hat v^+_k,\ (1-\hat P_k)\,\hat v^-_k\}
+$$
+
+$$
+\hat v^{b_i} \leftarrow (1-\alpha_b)\,\hat v^{b_i} + \alpha_b\, v_i
+\qquad
+T_k = \inf\{\, T \ge T_{\min} : \theta_T \ge \tau_k \;\land\; \textstyle\sum_{i \le T} v_i \ge V_{\min} \,\}
+$$
+
+Only the estimate for the side of trade $i$ moves. $\hat P$ updates on every signed trade.
+
+## Initialization and warm-up
+
+$\hat T_1 = T_0$, $\hat P_0 = P_0$, $\hat v^\pm_0 = w^\pm_0$. A side that rarely trades keeps its initial size for a long time, so warm-up should be judged per side.
+
+## Algorithm
+
+```text
+on trade i:
+    add the trade to the open bar
+    b <- sign(i);  if b is undefined: return
+    T <- T + 1;  V <- V + v;  S[b] <- S[b] + v
+    P <- (1 - a_b) P + a_b [b = +1]
+    mean[b] <- (1 - a_b) mean[b] + a_b v
+    if T >= T_min and V >= V_min and max(S+, S-) >= tau:
+        emit the bar, including trade i, whole
+        T_hat <- (1 - a_T) T_hat + a_T T
+        reset T, V, S+, S-
+        tau <- T_hat max(P mean[+1], (1 - P) mean[-1])
+```
+
+## Worked example
+
+Aggressor signs, both half-lives 1, initial sizes 3.
+
+<WorkedExample op="volume-run" />
+
+Event 2 takes buy volume to 6, equal to $\tau_1 = 4 \times 1.5$; the 5 units sold in between are ignored. Event 5 closes on sell volume 7. Event 6, one sell of 20, forms a bar alone and raises the sell size estimate, so the next threshold jumps to about 20.77.
+
+## Interactive demonstration
+
+<SamplingLab op="volume-run" />
+
+## Output
+
+The [family output](run-bars.mdx#state-gaps-and-output), in base units. $S^+$ and $S^-$ equal the bar's buy and sell volume only when signs come from the aggressor side.
+
+## Computational characteristics
+
+$O(1)$ per trade: two exact quantity totals and four floating-point estimates ($\hat P$, $\hat v^+$, $\hat v^-$, $\hat T$).
+
+## Edge cases
+
+- **Large trade:** stays whole, may close a bar alone and inflates the estimate for its side.
+- **One-sided history:** the other side's mean size goes stale; its weight in the threshold still decays through $\hat P$.
+- **Zero quantity** should be rejected upstream; it would update the estimates.
+- **Unit change** requires a restart.
+- **Gap:** the unfinished bar is discarded and the estimates survive.
+
+## Interpretation and limitations
+
+The statistic is gross quantity on one side, not net flow. A bar with 100 bought and 99 sold closes like one with 100 bought and none sold. Heavy-tailed sizes make the conditional means, and therefore thresholds, noisy.
+
+## Validation
+
+- The worked example closes at events 2, 5 and 6.
+- Scaling all quantities and initial sizes together leaves boundaries unchanged.
+- $\hat v^+$ is unchanged by sells, and $\hat v^-$ by buys.
+- Appending trades never changes an emitted bar.
+
+## Configuration example
+
+Proposed syntax, not implemented. Values are placeholders for calibration.
+
+```yaml
+sampling:
+  volume_run:
+    sign_source: aggressor
+    half_life_bars: 20
+    half_life_trades: 10000
+    initial_trades: 1000
+    initial_buy_share: 0.5
+    initial_buy_size: 0.8 # base units
+    initial_sell_size: 0.8
+    min_trades: 100
+```
+
+## References
+
+- M. López de Prado, _Advances in Financial Machine Learning_, Wiley, 2018, chapter 2. ISBN 978-1-119-48208-6.

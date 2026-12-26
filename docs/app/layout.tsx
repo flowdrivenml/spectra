@@ -7,6 +7,7 @@ import "./global.css";
 // Loaded last so the art direction wins over the base styles.
 import "./theme.css";
 import "./foundations.css";
+import "./lab.css";
 
 export const metadata = {
   title: { default: "Spectra", template: "%s · Spectra" },

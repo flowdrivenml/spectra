@@ -1,0 +1,104 @@
+---
+status: proposed
+nav: Order flow imbalance
+description: Bars that close when net order flow at the best quotes reaches a fixed magnitude.
+note: Specification draft · not implemented in Spectra
+---
+# Order flow imbalance bars
+
+<Provenance op="ofi-bars" />
+
+## Summary
+
+The clock accumulates [order flow imbalance](../order-flow/order-flow-imbalance.mdx) and closes when its magnitude reaches $\theta$. It advances on net pressure from limit orders, market orders and cancellations at the best quotes, so it can move with no trade at all.
+
+## Parameters
+
+<ParameterTable op="ofi-bars" />
+
+## Research basis
+
+The per-update contribution is that of Cont, Kukanov and Stoikov, who study its contemporaneous relation with mid-price changes over fixed time intervals. Using the running sum as a stopping rule is an adaptation; their results do not carry over to these bars. In particular, OFI is fixed at the boundary by construction and price change is not.
+
+## Required inputs
+
+Ordered best-bid and best-ask prices and sizes, with a feed-continuity signal. Trades are not needed to close.
+
+## Notation
+
+$(P^b_n, q^b_n, P^a_n, q^a_n)$ is the $n$-th quote state, $e_n$ its contribution and $S$ the sum in the open bar.
+
+## Formulation
+
+$$
+\begin{aligned}
+e_n ={}& \mathbf{1}[P^b_n \ge P^b_{n-1}]\, q^b_n - \mathbf{1}[P^b_n \le P^b_{n-1}]\, q^b_{n-1} \\
+&- \mathbf{1}[P^a_n \le P^a_{n-1}]\, q^a_n + \mathbf{1}[P^a_n \ge P^a_{n-1}]\, q^a_{n-1}
+\end{aligned}
+$$
+
+$$
+\tau_{k+1} = \min\Big\{ j : \Big\lvert \sum_{\tau_k < n \le j} e_n \Big\rvert \ge \theta \Big\}
+$$
+
+## Initialization and warm-up
+
+The first quote has no predecessor and contributes nothing. There is no other warm-up.
+
+## Algorithm
+
+```text
+on book with both sides:
+    if a previous quote exists: S += e
+    store the quote
+    if |S| >= theta: close including this event; S = 0      (quote is kept)
+on book with an empty side: forget the previous quote
+on gap: discard the open bar; S = 0; forget the previous quote
+```
+
+## Worked example
+
+<WorkedExample op="ofi-bars" />
+
+The first bar closes at event 4: the bid improves to 100 with size 8, adding 8 and taking $S$ from 11 to 19, past $\theta = 18$. The second closes at event 8, where a new offer of 14 at a lower price contributes −14 and takes $S$ to −30.
+
+## Interactive demonstration
+
+<SamplingLab op="ofi-bars" />
+
+## Output
+
+The [common bar fields](conventions.mdx), with `statistic` = $S$, signed. Bars with no trade have no open, high, low or close; a mid-price series is the natural alternative and would be a separately named output.
+
+## Computational characteristics
+
+$O(1)$ time per quote; one quote and one sum. With integer sizes the sum is exact.
+
+## Edge cases
+
+- **Recovery:** comparing across an outage would book the whole missing interval as one event, so the reference quote is cleared.
+- **Batching and conflation:** sizes that appear and vanish between snapshots are invisible, so bars depend on the feed interval.
+- **Large changes:** one update can overshoot $\theta$ by any amount.
+- **Trades:** their effect enters when the next quote shows it, not at the trade.
+
+## Interpretation and limitations
+
+Because opposite flows cancel, heavily two-sided periods produce long bars and the sum may stay near zero indefinitely. A variant accumulating $\lvert e_n\rvert$ measures quote activity instead and is a different clock. A fixed $\theta$ in size units is not comparable across instruments or liquidity regimes; see [thresholds](thresholds.mdx).
+
+## Validation
+
+Hand-computed contributions; equality at $\theta$; no contribution from the first quote after a gap; prefix invariance; batch and file-split invariance.
+
+## Configuration example
+
+Proposed syntax, not implemented.
+
+```toml
+[clock.ofi]
+quote_depth = 1
+threshold = 80        # size units
+```
+
+## References
+
+- R. Cont, A. Kukanov and S. Stoikov, "The Price Impact of Order Book Events", *Journal of Financial Econometrics* 12(1), 2014, 47–88. [doi:10.1093/jjfinec/nbt003](https://doi.org/10.1093/jjfinec/nbt003)

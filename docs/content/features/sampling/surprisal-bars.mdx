@@ -1,0 +1,113 @@
+---
+status: exploratory
+nav: Surprisal
+description: Bars that close when the sequence of trade directions has accumulated a fixed number of bits of surprisal.
+note: Research proposal · not implemented in Spectra
+---
+# Surprisal bars
+
+<Provenance op="surprisal" />
+
+## Summary
+
+Before each trade, a simple causal model predicts its aggressor side. The trade then adds $-\log_2$ of the probability the model gave to what happened. A bar closes when these bits reach $\theta$. Expected directions add little; reversals of a one-sided stream add much.
+
+## Parameters
+
+<ParameterTable op="surprisal" />
+
+## Research basis
+
+Surprisal is the self-information of Shannon's theory. With $\kappa = \tfrac12$ and no forgetting, the predictor is the Krichevsky–Trofimov estimator for a binary source. Using accumulated code length as a market clock is a construction proposed here; other market variables and richer models would give other clocks.
+
+## Required inputs
+
+Ordered trades with aggressor side. Prices and sizes do not affect the boundaries.
+
+## Notation
+
+$s_i \in \{+1,-1\}$ is the side of trade $i$; $c_+$ and $c_-$ are the possibly decayed counts from **earlier** trades; $\kappa$ the pseudo-count; $\rho = 2^{-1/h}$ the retention, with $\rho = 1$ when $h = 0$.
+
+## Formulation
+
+$$
+\hat p_i(s) = \frac{c_s + \kappa}{c_+ + c_- + 2\kappa},
+\qquad
+I_i = -\log_2 \hat p_i(s_i)
+$$
+
+$$
+c_s \leftarrow \rho\, c_s + \mathbf{1}[s_i = s] \quad \text{for } s \in \{+1,-1\}
+$$
+
+$$
+\tau_{k+1} = \min\Big\{ j : \sum_{\tau_k < i \le j} I_i \ge \theta \Big\}
+$$
+
+The prediction is made before the update, so a trade never predicts itself.
+
+## Initialization and warm-up
+
+Counts start at zero, so the first prediction is $\tfrac12$ (one bit). The first $W$ trades train the model and contribute nothing.
+
+## Algorithm
+
+```text
+on trade with known side:
+    p = (count[side] + kappa) / (count[buy] + count[sell] + 2 * kappa)
+    decay both counts; count[side] += 1
+    if warm-up complete: S += -log2(p)
+                         if S >= theta: close including this trade; S = 0
+on gap: discard the open bar; S = 0      (counts are kept)
+```
+
+## Worked example
+
+<WorkedExample op="surprisal" />
+
+With $\kappa = 1$ and no forgetting, four buys add 1, 0.585, 0.415 and 0.322 bits. The sell at event 4 had probability $1/6$, adds 2.585 bits and closes the bar at 4.907. The second bar closes at event 7.
+
+## Interactive demonstration
+
+<SamplingLab op="surprisal" />
+
+## Output
+
+The [common bar fields](conventions.mdx), with `statistic` = $S$ in bits. Record the model settings and the training start: the bars depend on history before the bar.
+
+## Computational characteristics
+
+$O(1)$ per trade; two counts, a warm-up counter and the bar sum. Logarithms are floating point, so checkpoints and event order must be reproduced exactly for identical boundaries.
+
+## Edge cases
+
+- **Unknown side:** neither predicted nor learned from.
+- **Very confident model:** probabilities stay above zero because $\kappa > 0$, so $I_i$ is finite.
+- **Gaps:** direction counts are slow estimates and survive; a model conditioning on the previous trade would have to clear it.
+- **Restart:** a different history start gives different boundaries until forgetting removes the difference, and never without forgetting.
+
+## Interpretation and limitations
+
+The bits are surprise **relative to this model**, not information in an economic sense. In balanced flow each trade costs about one bit and the bars resemble [tick bars](tick-bars.mdx). In persistent one-sided flow the bits per trade fall and bars lengthen, the opposite of [tick imbalance bars](tick-imbalance-bars.mdx). Order splitting makes trade signs autocorrelated, which a count of frequencies does not model.
+
+## Validation
+
+Exact probabilities for the hand-computed example, the one-bit first observation, warm-up, unknown side, prefix invariance and checkpoint resume.
+
+## Configuration example
+
+Proposed syntax, not implemented.
+
+```toml
+[clock.surprisal]
+symbol = "aggressor_side"
+pseudo_count = 0.5
+half_life = 100       # trades; 0 keeps all history
+warmup = 20
+threshold = 30        # bits
+```
+
+## References
+
+- C. E. Shannon, "A Mathematical Theory of Communication", *Bell System Technical Journal* 27(3), 1948, 379–423. [doi:10.1002/j.1538-7305.1948.tb01338.x](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x)
+- R. Krichevsky and V. Trofimov, "The Performance of Universal Encoding", *IEEE Transactions on Information Theory* 27(2), 1981, 199–207. [doi:10.1109/TIT.1981.1056331](https://doi.org/10.1109/TIT.1981.1056331)

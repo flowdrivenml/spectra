@@ -1,0 +1,144 @@
+---
+status: exploratory
+nav: Spread recovery
+description: One bar for each episode in which the quoted spread widens to a stress level and then recovers.
+---
+# Spread recovery bars
+
+<Provenance op="spread-recovery" />
+
+## Summary
+
+A bar is one **episode**: the quoted spread, having been normal, widens to at least $H$ ticks and later returns to at most $L$ ticks. The closure marks the recovery. The research question is whether stress and recovery episodes are a useful unit of observation.
+
+This is **episode-only** sampling. Events outside an active episode belong to no bar. It is therefore a segmentation of selected intervals, not a clock that partitions the whole stream.
+
+## Parameters
+
+<ParameterTable op="spread-recovery" />
+
+$0 < L < H$ is required; the demonstration enforces it by giving the two parameters disjoint ranges. Both depend on the instrument's tick size and typical spread. On an instrument whose spread is usually several ticks, $L = 1$ would rarely be reached.
+
+## Research basis
+
+An experimental construction for discussion; no originality or predictive value is claimed. The recovery of liquidity after a shock is studied as order book **resiliency**. Degryse, de Jong, van Ravenswaaij and Wuyts (2005) examine spreads, depth and order flow around aggressive orders; Large (2007) models the replenishment of the book after large trades with an intensity-based impulse response. Those works condition on trades and estimate recovery. The rule here conditions on the spread itself and uses recovery as a boundary.
+
+Variants left open:
+
+- **Contiguous** sampling would close at each recovery but keep every event since the previous recovery. Each bar then holds a calm stretch followed by one episode, and its duration no longer measures the episode.
+- Thresholds in basis points, or relative to a causally estimated typical spread.
+- A persistence requirement: recovery must hold for a minimum time before it counts.
+
+## Required inputs
+
+Best bid and ask updates with integer tick prices, and a deterministic order. Trades are optional and only describe activity during the episode. Full depth is not needed for the boundary.
+
+## Notation
+
+| Symbol | Meaning |
+| --- | --- |
+| $A_t$, $B_t$, $\delta$ | Best ask, best bid, tick size |
+| $S_t$ | Spread in ticks |
+| $L$, $H$ | Normal and stressed levels |
+| $\phi$ | Phase: unarmed, armed or stressed |
+
+## Formulation
+
+$$
+S_t = \frac{A_t - B_t}{\delta}
+$$
+
+A quote is valid when both sides exist and $S_t > 0$. Transitions occur only on valid quote updates:
+
+| From | Condition | To | Effect |
+| --- | --- | --- | --- |
+| unarmed | $S_t \le L$ | armed | |
+| armed | $S_t \ge H$ | stressed | Episode opens with this quote |
+| stressed | $S_t \le L$ | armed | Close, including this quote |
+
+Spreads strictly between $L$ and $H$ change nothing. Episode diagnostics are the peak spread and the time spent at or above $H$:
+
+$$
+W = \sum_{j} (t_{j+1} - t_j)\, \mathbf 1[S_{t_j} \ge H]
+$$
+
+over consecutive valid quotes of the episode.
+
+## Initialization and warm-up
+
+The operator starts unarmed, so a stream that opens in a wide market produces no episode until a normal spread has been seen. The same applies after a gap.
+
+## Algorithm
+
+```text
+on quote update:
+    if quote invalid: leave state unchanged
+    else apply the transition table
+on any market event:
+    include it in the open bar only while stressed, or if it causes recovery
+on recovery:
+    emit bar; clear episode diagnostics; phase = armed
+on feed gap:
+    discard any open episode; phase = unarmed
+```
+
+## Worked example
+
+<WorkedExample op="spread-recovery" />
+
+The first episode opens at event 2 (spread 3, equal to $H$) and closes at event 6, the first quote with spread 1. Event 5 has spread 2, between the levels, and changes nothing. Events 0, 1 and 7 belong to no bar. The second episode is events 8 and 9.
+
+## Interactive demonstration
+
+The statistic is the spread and the dashed line is the level that the next transition needs: $H$ while waiting for stress, $L$ while stressed.
+
+<SamplingLab op="spread-recovery" />
+
+The liquidity withdrawal scenario contains one full episode.
+
+## Output
+
+The [common boundary fields](boundary-storage.mdx), with bounds covering the episode only. Proposed additions: peak spread, $W$, quote-mid displacement from opening to recovery, traded volume during the episode, and depth at both ends.
+
+The closing statistic is the recovery spread and the threshold is $L$. Because the crossing is downward, "overshoot" computed as statistic minus threshold is zero or negative and has a different meaning from the accumulating rules. OHLC is null for an episode without trades. Notional and volume cover the episode, so they do not sum to session totals.
+
+## Computational characteristics
+
+$O(1)$ time per event and $O(1)$ memory. It needs only the current top of book, which is already maintained once for all operators.
+
+## Edge cases
+
+- **Incomplete recovery:** an episode still open at the end of data or at a gap is never emitted. Analyses of recovery time that use only emitted bars are **censored** and biased towards quick recoveries; count the discarded episodes.
+- **Locked or crossed quote** ($S_t \le 0$): treated as invalid, not as a recovery.
+- **One-sided book:** leaves the phase unchanged, although it is itself a sign of stress. A data-quality flag is proposed.
+- **Equal timestamps:** every quote update is evaluated in order, so a momentary wide spread inside one exchange batch starts an episode. Evaluating only at the end of a batch is a different configuration.
+- **Flicker:** a spread that alternates around $H$ with $L$ adjacent produces many short episodes.
+- **Trading halt:** the wide interval is not liquidity stress; an instrument status input should invalidate it.
+
+## Interpretation and limitations
+
+The bar says that the **quoted** spread widened and narrowed again. It does not show that depth was replenished, that the price returned, or why the spread moved. Hidden and off-book liquidity are invisible.
+
+## Validation
+
+- No episode before the first normal quote, after start or gap.
+- $H$ and $L$ are inclusive.
+- Every bar starts with a quote where $S \ge H$ and ends with one where $S \le L$.
+- Crossed quotes never close a bar.
+
+## Configuration example
+
+Proposed configuration, not implemented:
+
+```yaml
+sampling:
+  rule: spread_recovery
+  L: 1
+  H: 3
+  membership: episode_only
+```
+
+## References
+
+- Degryse, H., de Jong, F., van Ravenswaaij, M. and Wuyts, G. (2005). Aggressive orders and the resiliency of a limit order market. *Review of Finance*, 9(2), 201–242. [doi:10.1007/s10679-005-7590-6](https://doi.org/10.1007/s10679-005-7590-6)
+- Large, J. (2007). Measuring the resiliency of an electronic limit order book. *Journal of Financial Markets*, 10(1), 1–25.

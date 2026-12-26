@@ -1,0 +1,135 @@
+---
+status: proposed
+nav: Directional-change bars
+description: A bar closes when price reverses by a set amount from the running extremum, with the extremum time kept separate from its confirmation time.
+---
+# Directional-change bars
+
+<Provenance op="directional-change" />
+
+## Summary
+
+A bar closes when the price moves $\delta$ ticks against the current trend, measured from the trend's running extremum. Movement in the trend's direction, however far, does not close a bar. The clock counts turning points of size at least $\delta$.
+
+## Parameters
+
+<ParameterTable op="directional-change" />
+
+$\delta$ is required. The demonstration uses an absolute threshold in ticks. The literature usually uses a relative threshold (a percentage of the extremum price); that variant changes the condition to $(x - p_i)/x \ge \delta$ in an uptrend and $(p_i - x)/x \ge \delta$ in a downtrend.
+
+## Research basis
+
+Directional changes are used in the intraday foreign-exchange literature: Guillaume et al. (1997) include a directional-change measure among their stylized facts; Glattfelder, Dupuis and Olsen (2011) study scaling laws built on directional changes and the overshoots that follow them; Aloud et al. (2012) formalise an event-based "intrinsic time" on the same idea. Using the confirmations as bar boundaries, and tick-denominated thresholds, are Spectra conventions.
+
+## Required inputs
+
+Ordered trade prices with timestamps. Books are not used; a mid-price version is a variant.
+
+## Notation
+
+$p_i$, $t_i$ are trade price and time; $\delta$ the threshold; $d \in \{+1, -1, 0\}$ the trend (0 before the first confirmation); $x$ the running extremum (highest price in an uptrend, lowest in a downtrend) and $i^*$ the trade that first set it; $c$ a confirmation trade.
+
+## Formulation
+
+In an uptrend ($d = +1$):
+
+$$
+x_i = \max(x_{i-1}, p_i), \qquad \text{downturn confirmed at } c = \min \{\, i : x_i - p_i \ge \delta \,\}
+$$
+
+In a downtrend ($d = -1$):
+
+$$
+x_i = \min(x_{i-1}, p_i), \qquad \text{upturn confirmed at } c = \min \{\, i : p_i - x_i \ge \delta \,\}
+$$
+
+On confirmation the bar closes including $e_c$, $d$ flips and the new extremum is $p_c$.
+
+### Extremum time and confirmation time
+
+The turning point is at $i^*$; it is **known** only at $c > i^*$. Between them, nothing distinguishes it from a pause in the old trend. Therefore:
+
+- the bar boundary and availability time are $t_c$, never $t_{i^*}$;
+- $(x, t_{i^*})$ may be attached to the bar as an attribute known from $t_c$;
+- cutting bars at $i^*$, or labelling earlier rows with the trend that begins there, uses the future.
+
+In the literature the move from $i^*$ to $c$ is the *directional change*, and the further move from $c$ to the next extremum is the *overshoot*. That overshoot is known only at the next confirmation, and is unrelated to the threshold overshoot field of a bar record.
+
+## Initialization and warm-up
+
+With $d = 0$ both a running high and a running low are tracked, starting at the first price. The first move of $\delta$ above the low confirms an upturn, or below the high a downturn. That first bar is a warm-up bar: its trend was not preceded by a confirmed one, and its boundary depends on where the data started.
+
+## Algorithm
+
+```text
+on event e:
+    if e is not a trade: ignore
+    update the running extremum(s) for d    # strict comparison keeps the first time
+    add e to the open bar
+    if d <= 0 and e.price - low >= delta:   turn = up
+    elif d >= 0 and high - e.price >= delta: turn = down
+    else: continue
+    emit the bar including e, with extremum price and time, confirmed at e.time
+    d = turn
+    extremum = e.price
+on feed gap:
+    discard the open bar; d = 0; forget extrema
+```
+
+## Worked example
+
+<WorkedExample op="directional-change" />
+
+With $\delta = 3$: event 3 at 103 is 3 above the low of 100 set at event 0, confirming the initial upturn. The high then advances to 106 (event 6); event 8 at 103 is 3 below it, confirming a downturn whose extremum was two trades earlier. Event 9 sets the new low at 101, and event 11 at 105 confirms the upturn.
+
+## Interactive demonstration
+
+<SamplingLab op="directional-change" />
+
+## Output
+
+The [common boundary record](boundary-storage.mdx), with the statistic equal to the reversal at confirmation. Three attributes are specific to this clock: extremum price, extremum event and extremum time, plus the direction in the closing reason. The demonstration record has no fields for the extremum, so the worked example shows it among the intermediate values of the closing row. A bar's high or low need not equal the extremum that was confirmed against, since the extremum may lie in an earlier bar.
+
+## Computational characteristics
+
+$O(1)$ time and state per trade. The trend and extremum are continuous state that survives bar closure, so processing is sequential; a checkpoint must contain them. Several values of $\delta$ are independent scans of one price stream.
+
+## Edge cases
+
+- **Repeated extreme price:** the first occurrence is the extremum time.
+- **Jump through the threshold:** one confirmation, however large the reversal; no intermediate turns are inferred.
+- **Equal timestamps:** extremum and confirmation may share a timestamp; feed order still separates them.
+- **Bid-ask bounce:** with $\delta$ near the spread, the clock records bounces as turns.
+- **Feed gap:** trend and extremum are dropped and warm-up repeats.
+- **Long trends:** no bar closes while the trend continues; consider a maximum duration ([composite rules](composite-rules.mdx)).
+
+## Interpretation and limitations
+
+The clock marks confirmed reversals of a chosen size. It is silent about smaller movements and confirms each turn late by construction: at least $\delta$ of the new move has happened already. Scaling properties reported for foreign-exchange data are not assumed to hold elsewhere. See the [comparison with range, variation and CUSUM rules](range-bars.mdx#how-the-price-movement-rules-differ).
+
+## Validation
+
+- Confirmations alternate between up and down within a segment.
+- Extremum index is strictly less than confirmation index.
+- Appending future trades changes no emitted bar or extremum.
+- A monotone series produces at most one confirmation.
+
+## Configuration example
+
+Proposed interface, not implemented:
+
+```text
+clock:
+  type: directional_change
+  reversal:
+    value: 10
+    unit: ticks             # or relative
+  price: trade
+  emit: confirmation
+```
+
+## References
+
+- D. M. Guillaume, M. M. Dacorogna, R. R. Davé, U. A. Müller, R. B. Olsen and O. V. Pictet, "From the bird's eye to the microscope: A survey of new stylized facts of the intra-daily foreign exchange markets", *Finance and Stochastics* 1(2), 95–129, 1997. [doi:10.1007/s007800050018](https://doi.org/10.1007/s007800050018)
+- J. B. Glattfelder, A. Dupuis and R. B. Olsen, "Patterns in high-frequency FX data: discovery of 12 empirical scaling laws", *Quantitative Finance* 11(4), 599–614, 2011. [doi:10.1080/14697688.2010.481632](https://doi.org/10.1080/14697688.2010.481632)
+- M. Aloud, E. Tsang, R. Olsen and A. Dupuis, "A Directional-Change Event Approach for Studying Financial Time Series", *Economics* 6(1), 2012. [doi:10.5018/economics-ejournal.ja.2012-36](https://doi.org/10.5018/economics-ejournal.ja.2012-36)

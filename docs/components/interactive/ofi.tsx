@@ -1,72 +1,112 @@
 "use client";
 import { useState } from "react";
-import { ofi, type Quote } from "@/lib/flow";
+import { contributions, gapExample, type Touch } from "@/lib/gap";
 
-const quotes: (Quote & { note: string })[] = [
-  { bid: 100, bidSize: 5, ask: 101, askSize: 4, note: "Initial quote" },
-  { bid: 100, bidSize: 8, ask: 101, askSize: 4, note: "Bid size grows" },
-  { bid: 100, bidSize: 8, ask: 101, askSize: 2, note: "Ask size shrinks" },
-  { bid: 101, bidSize: 3, ask: 102, askSize: 6, note: "Both prices move up" },
-  { bid: 101, bidSize: 1, ask: 102, askSize: 9, note: "Bid thins, ask grows" },
-  { bid: 100, bidSize: 7, ask: 102, askSize: 9, note: "Best bid drops" },
-];
+const initial: Touch[] = gapExample;
+const fields = [
+  ["bid", "Bid"],
+  ["bidSize", "Bid size"],
+  ["ask", "Ask"],
+  ["askSize", "Ask size"],
+] as const;
 
 export function OfiStepper() {
-  const [step, setStep] = useState(1);
-  const values = quotes.map((q, i) => (i ? ofi(quotes[i - 1], q) : 0));
-  const total = values.slice(0, step + 1).reduce((a, b) => a + b, 0);
+  const [quotes, setQuotes] = useState(initial);
+  const [gapAt, setGapAt] = useState(3);
+  const marked = quotes.map((q, i) => ({
+    ...q,
+    segment: gapAt && i >= gapAt ? 1 : 0,
+  }));
+  const corrected = contributions(marked, true);
+  const contaminated = contributions(marked, false);
+  const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
+  let running = 0;
   return (
     <figure className="demo not-prose" aria-label="OFI worked example">
       <figcaption>
-        <strong>Step through best-quote changes</strong>
+        <strong>Edit the quotes and watch each contribution</strong>
         <span className="illustrative">Illustrative quotes</span>
       </figcaption>
       <div className="body">
         <div className="controls">
+          <label className="inline">
+            Feed interruption before quote
+            <select
+              value={gapAt}
+              onChange={(e) => setGapAt(Number(e.target.value))}
+            >
+              <option value={0}>none</option>
+              {quotes.slice(1).map((_, i) => (
+                <option key={i} value={i + 1}>
+                  {i + 1}
+                </option>
+              ))}
+            </select>
+          </label>
           <button
             type="button"
-            disabled={step === 0}
-            onClick={() => setStep(step - 1)}
+            onClick={() => {
+              setQuotes(initial);
+              setGapAt(3);
+            }}
           >
-            Previous
+            Reset
           </button>
-          <button
-            type="button"
-            disabled={step === quotes.length - 1}
-            onClick={() => setStep(step + 1)}
-          >
-            Next
-          </button>
-          <span aria-live="polite">
-            {quotes[step].note}. Running OFI: <strong>{total}</strong>
-          </span>
         </div>
         <div className="scroll">
-          <table>
+          <table className="ofi-edit">
             <thead>
               <tr>
                 <th>n</th>
-                <th>Bid</th>
-                <th>Bid size</th>
-                <th>Ask</th>
-                <th>Ask size</th>
-                <th>eₙ</th>
+                {fields.map(([key, name]) => (
+                  <th key={key}>{name}</th>
+                ))}
+                <th>eₙ with boundary</th>
+                <th>eₙ without</th>
+                <th>Cumulative</th>
               </tr>
             </thead>
             <tbody>
-              {quotes.slice(0, step + 1).map((q, i) => (
-                <tr key={i} data-current={i === step}>
-                  <td>{i}</td>
-                  <td>{q.bid}</td>
-                  <td>{q.bidSize}</td>
-                  <td>{q.ask}</td>
-                  <td>{q.askSize}</td>
-                  <td>{i ? values[i] : "undefined"}</td>
-                </tr>
-              ))}
+              {marked.map((q, i) => {
+                running += corrected[i];
+                return (
+                  <tr key={i} data-current={gapAt > 0 && i === gapAt}>
+                    <td>{i}</td>
+                    {fields.map(([key, name]) => (
+                      <td key={key}>
+                        <input
+                          type="number"
+                          aria-label={`${name} of quote ${i}`}
+                          value={q[key]}
+                          onChange={(e) =>
+                            setQuotes(
+                              quotes.map((old, n) =>
+                                n === i
+                                  ? { ...old, [key]: Number(e.target.value) }
+                                  : old,
+                              ),
+                            )
+                          }
+                        />
+                      </td>
+                    ))}
+                    <td>{corrected[i]}</td>
+                    <td>{contaminated[i]}</td>
+                    <td>{running}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
+        <p aria-live="polite">
+          OFI with a recovery boundary:{" "}
+          <strong data-testid="ofi-corrected">{sum(corrected)}</strong>.
+          Comparing across the interruption instead:{" "}
+          <strong data-testid="ofi-contaminated">{sum(contaminated)}</strong>.
+          {quotes.some((q) => q.bid >= q.ask) &&
+            " One of these quotes is crossed, which a valid book would not show."}
+        </p>
       </div>
     </figure>
   );

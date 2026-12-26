@@ -1,0 +1,107 @@
+---
+status: proposed
+nav: General framework
+description: The general event-driven sampling operator and a proposed Rust interface for it.
+---
+# General mathematical framework
+
+Spectra should not have a closed list of bar types. A sampling rule is any causal, stateful operator over the event stream.
+
+## Operator
+
+$$
+z_i = F(z_{i-1}, e_i; \theta)
+\qquad
+c_i = C(z_i, e_i; \theta) \in \{0, 1\}
+$$
+
+$e_i$ is the newly available event, $z_i$ the sampling state, $F$ the state transition, $C$ the stopping predicate and $\theta$ the configuration. $c_i = 1$ emits a boundary, after which a reset map $z_i \leftarrow R(z_i)$ clears the bar-local part of the state. $e_i$ and $z_i$ may include anything causally available: several streams, timers, shared market state, adaptive expectations. The sum in an [activity clock](market-clocks.mdx) is one special case of $F$.
+
+## State classes
+
+A reset must know what it may clear.
+
+| Class | Example | On boundary | On feed gap |
+| --- | --- | --- | --- |
+| Persistent market state | Order book | Kept, owned by the runtime | Rebuilt |
+| Bar-local accumulator | Volume in the bar | Cleared | Discarded |
+| Continuous operator state | Previous trade sign | Kept | Cleared |
+| Adaptive expectation | Expected imbalance | Updated | Policy of the rule, stated |
+| Session state | Daily cumulative notional | Kept | Policy of the rule, stated |
+| Validity | Readiness, last gap | Kept | Set invalid |
+
+A boundary is also not always a function of the current event alone: a time boundary is **observed** by a later event or timer and must exclude it. The interface needs to express both.
+
+## Proposed operator interface
+
+A proposal for discussion. None of it exists as a Spectra API, and names and signatures are expected to change.
+
+```rust
+pub trait SamplingOperator: Sized {
+    type Config;
+    /// Everything that must survive a checkpoint.
+    type Checkpoint;
+
+    /// Streams needed: trades, book, timer, number of venues.
+    fn inputs(config: &Self::Config) -> Inputs;
+    /// Rejects invalid configuration before any event is read.
+    fn new(config: Self::Config) -> Result<Self, &'static str>;
+
+    /// Update state with one event, timer ticks included, and decide.
+    /// The boundary says whether this event belongs to the closing bar.
+    fn on_event(&mut self, event: &Event, market: &Market) -> Option<Boundary>;
+
+    /// Clear bar accumulators. Continuous and adaptive state survive.
+    fn reset_bar(&mut self);
+    /// A gap or invalid input: drop state that may not cross it.
+    fn invalidate(&mut self);
+    /// The feed is valid again; warm-up may be required.
+    fn recover(&mut self) {}
+
+    /// Warming up, ready or invalid, with diagnostics.
+    fn readiness(&self) -> Readiness;
+    fn checkpoint(&self) -> Self::Checkpoint;
+    fn restore(config: Self::Config, state: Self::Checkpoint)
+        -> Result<Self, &'static str>;
+}
+```
+
+`Event`, `Market`, `Inputs`, `Boundary` and `Readiness` are also undesigned. A rule that closes after `n` changes of aggressor side would implement the core as follows:
+
+```rust
+pub struct SideFlips {
+    n: u32,
+    last: i8,   // continuous
+    flips: u32, // bar-local
+}
+
+impl SideFlips {
+    fn on_event(&mut self, event: &Event, _: &Market) -> Option<Boundary> {
+        let Event::Trade { side, .. } = *event else { return None };
+        if side == 0 {
+            return None;
+        }
+        self.flips += u32::from(self.last != 0 && side != self.last);
+        self.last = side;
+        (self.flips >= self.n).then(|| Boundary {
+            statistic: f64::from(self.flips),
+            threshold: f64::from(self.n),
+            reason: "side changes",
+            includes_event: true,
+        })
+    }
+    fn reset_bar(&mut self) {
+        self.flips = 0;
+    }
+    fn invalidate(&mut self) {
+        self.last = 0;
+        self.flips = 0;
+    }
+}
+```
+
+The website's demonstrations use a TypeScript contract of the same shape, described under [custom rules](custom-rules.mdx).
+
+## What the framework must cover
+
+Accumulation, signed and dominant-side accumulation, threshold crossing, [state machines](spread-recovery-bars.mdx), [adaptive thresholds](thresholds.mdx), time conditions, [multiple streams](cross-venue-divergence-bars.mdx), shared market state, [composite predicates](composite-rules.mdx) and [user functions](custom-functions.mdx).

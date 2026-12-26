@@ -1,0 +1,42 @@
+---
+status: proposed
+nav: Thresholds
+description: Fixed, scheduled and adaptive thresholds, and the causality and stability rules for them.
+---
+# Fixed and adaptive thresholds
+
+The threshold sets the resolution of a clock and often matters more than the choice of statistic.
+
+## Kinds
+
+| Kind | Definition | Risk |
+| --- | --- | --- |
+| Fixed | $\theta$ chosen before the data | Bar rate drifts as the market changes |
+| Scheduled | $\theta_d$ computed from periods before $d$, for example a fraction of average past daily volume | Lags abrupt changes |
+| Adaptive | Updated from completed bars | Feedback, described below |
+
+## Causality
+
+The threshold in force for a bar must be computable when the bar opens, or from events already processed when it is evaluated. A typical rule freezes it at the opening:
+
+$$
+\theta_{k+1} = g\big(\text{completed bars } 1..k,\ \text{events up to } \tau_k\big)
+$$
+
+"Average daily volume" of the current day, or of the whole sample, is look-ahead.
+
+## Adaptive expectations
+
+An exponentially weighted estimate with half-life $h$ observations uses $\alpha = 1 - 2^{-1/h}$:
+
+$$
+\hat x_k = (1-\alpha)\,\hat x_{k-1} + \alpha\, x_k
+$$
+
+It needs an initial value, a warm-up during which output is flagged, and a stated behaviour after a gap.
+
+When the threshold depends on the lengths of past bars, as in [imbalance](imbalance-bars.mdx) and [run bars](run-bars.mdx), the rule feeds back into itself: long bars raise the expected length, which raises the threshold, which lengthens bars; or the reverse until every event is a bar. Bounds on the threshold, a minimum and maximum bar length, and reporting the threshold with each bar make this visible. Bounds are part of the configuration.
+
+## Comparing thresholds
+
+To compare different rules, calibrate thresholds to a similar bar rate on earlier data, see [comparing methods](comparing.mdx). Evaluating many thresholds over one pass is a [parameter sweep](../../execution/parameter-sweeps.mdx); because boundaries differ per threshold, only state upstream of the clock can be shared.

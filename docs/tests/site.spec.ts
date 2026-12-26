@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { operators } from "../lib/sampling/registry";
 
 const flat = (items: unknown[]): string[] =>
   items.flatMap((item) =>
@@ -74,10 +75,10 @@ test("parameter sweep recalculates", async ({ page }) => {
 });
 
 test("sampling, replay and VPIN respond to input", async ({ page }) => {
-  await page.goto("features/sampling/");
+  await page.goto("features/sampling/laboratory/");
   const bars = page.getByTestId("bars");
   const before = await bars.textContent();
-  await page.getByRole("button", { name: "Volume", exact: true }).click();
+  await page.locator("figure.lab select").first().selectOption("volume");
   await expect(bars).not.toHaveText(before!);
 
   await page.goto("visualization/replay/");
@@ -91,6 +92,12 @@ test("sampling, replay and VPIN respond to input", async ({ page }) => {
 
 test("graph inspection works from the keyboard", async ({ page }) => {
   await page.goto("proposal/architecture/");
+  await expect(
+    page.locator(".composition .react-flow__node").first(),
+  ).toBeVisible();
+  await expect(
+    page.locator(".composition .react-flow__edge").first(),
+  ).toHaveCount(1);
   const select = page.getByLabel("Inspect").first();
   await select.focus();
   await select.selectOption({ label: "8 · Sampling" });
@@ -152,4 +159,37 @@ test("foundation views respond to selection", async ({ page }) => {
   const naive = await total.textContent();
   await page.getByLabel("Treat recovery as a new segment").check();
   await expect(total).not.toHaveText(naive!);
+});
+
+for (const op of operators)
+  test("demonstrates its specification: " + op.id, async ({ page }) => {
+    await page.goto(op.docs.slice(1));
+    // A page may also embed a comparison; take the single-method demonstration.
+    const lab = page
+      .locator("figure.lab")
+      .filter({ hasText: "Demonstration:" });
+    await expect(lab.getByTestId("bars")).toHaveText(
+      String(op.example.closes.length),
+    );
+    await expect(
+      page.locator(".worked tr[data-closes=true]").first(),
+    ).toBeVisible();
+  });
+
+test("laboratory playback never shows the future", async ({ page }) => {
+  await page.goto("features/sampling/tick-bars/");
+  const lab = page.locator("figure.lab");
+  await lab.getByRole("slider", { name: "Current event" }).fill("0");
+  await expect(lab.getByTestId("bars")).toHaveText("0");
+  await lab.getByRole("button", { name: "Step forward" }).click();
+  await expect(lab.getByText(/^#1 · /)).toBeVisible();
+});
+
+test("OFI demonstration separates the recovery boundary", async ({ page }) => {
+  await page.goto("features/order-flow/order-flow-imbalance/");
+  const corrected = page.getByTestId("ofi-corrected");
+  const contaminated = page.getByTestId("ofi-contaminated");
+  await expect(corrected).not.toHaveText(await contaminated.innerText());
+  await page.getByLabel("Feed interruption before quote").selectOption("0");
+  await expect(corrected).toHaveText(await contaminated.innerText());
 });

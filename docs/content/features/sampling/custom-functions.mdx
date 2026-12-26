@@ -1,0 +1,44 @@
+---
+status: exploratory
+nav: Custom functions
+description: User-defined contribution, accumulation and stopping functions, and the constraints they must satisfy.
+---
+# Custom mathematical sampling functions
+
+Many rules fit a small template: a per-event contribution, a way of accumulating it, and a predicate.
+
+$$
+x_i = f(e_i, m_i)
+\qquad
+a_i = g(a_{i-1}, x_i)
+\qquad
+c_i = \mathbf 1[h(a_i) \ge \theta_k]
+$$
+
+$m_i$ is the causally available market state.
+
+| $f$ | $g$ | $h$ | Gives |
+| --- | --- | --- | --- |
+| $v_i$ | sum | identity | Volume bars |
+| $s_i v_i$ | sum | absolute value | Volume imbalance |
+| $(\log p_i - \log p_{i-1})^2$ | sum | square root | A realised-volatility clock |
+| $p_i$ | running maximum and minimum | difference | Range bars |
+| $-\log \hat P(x_i)$ | sum | identity | A surprisal clock |
+
+Rules with phases, such as [spread recovery](spread-recovery-bars.mdx), do not fit this template and should use the general [operator](framework.mdx).
+
+<Definition title="Requirements on user functions" kind="constraint">
+
+- **Causal:** no argument from a later event, including normalisation constants fitted on later data.
+- **Deterministic:** no wall clock, unseeded randomness or iteration-order dependence.
+- **Total:** undefined inputs give an explicit undefined result, not zero.
+- **Bounded state**, or a stated limit and what happens on reaching it.
+- **Serialisable state**, so that checkpoints restore exactly.
+
+</Definition>
+
+A continuous estimator used by $f$ (a volatility scale, a model of $\hat P$) is state that survives boundaries, and it must be updated **after** the current event has been scored if the score is meant to measure surprise relative to the past.
+
+## Forms of extension
+
+A compiled Rust operator is the natural first form. An expression language or scripting hook would be more convenient and harder to keep deterministic and fast; neither is designed. On this site, a function is added as an [operator](custom-rules.mdx).

@@ -1,0 +1,145 @@
+---
+status: exploratory
+nav: Two-sided volume
+description: A bar closes when buy- and sell-initiated volume overlapping at identical prices reaches a threshold.
+---
+# Two-sided volume-at-price bars
+
+<Provenance op="two-sided-volume" />
+
+## Summary
+
+A bar closes when the volume that aggressive buyers and aggressive sellers have both traded **at the same prices** inside it reaches $Q$. The clock runs during repeated two-way trading in a narrow range and stops during one-sided movement. The research question is whether intervals defined by that activity differ usefully from intervals defined by total volume.
+
+## Parameters
+
+<ParameterTable op="two-sided-volume" />
+
+$Q$ counts matched units: overlap of $M$ requires at least $M$ bought and $M$ sold, so at least $2M$ units of signed volume. The level map starts empty. The demonstration default is chosen only so that the invented streams produce bars.
+
+## Research basis
+
+This is an experimental construction for discussion. No claim of originality or of predictive value is made. Related ideas:
+
+- Volume buckets and order-flow imbalance, as in VPIN (Easley, López de Prado and O'Hara, 2012), use signed volume. They measure the difference between sides, pooled over prices; this rule accumulates their price-matched minimum.
+- Footprint charts, a practitioner display, tabulate bought and sold volume per price. They show the quantities used here but are not usually a clock.
+- [Absorption imbalance bars](absorption-imbalance-bars.mdx) use depth to ask whether aggressive flow failed to move the book. This rule uses trades only and asks a weaker question.
+
+Open questions: whether the overlap should be taken over price bands instead of single ticks; whether to require a minimum contribution from several levels; whether very old volume at a price should still be matched.
+
+## Required inputs
+
+Ordered trades with integer price in ticks, integer size and aggressor side. No book. Side taken from an exchange flag and side inferred by a tick rule are different inputs and must be recorded in the configuration.
+
+## Notation
+
+| Symbol | Meaning |
+| --- | --- |
+| $i$, $p_i$, $v_i$ | Trade index, price in ticks, size |
+| $s_i \in \{+1,-1,0\}$ | Aggressor side; 0 is unknown |
+| $B_p$, $S_p$ | Buy and sell volume at price $p$ inside the open bar |
+| $M$ | Overlapping volume of the open bar |
+| $Q$ | Closing threshold |
+
+## Formulation
+
+$$
+B_p = \sum_{i \in \text{bar}:\, p_i=p,\ s_i=+1} v_i
+\qquad
+S_p = \sum_{i \in \text{bar}:\, p_i=p,\ s_i=-1} v_i
+$$
+
+$$
+M = \sum_p \min(B_p, S_p)
+$$
+
+The bar closes on the first trade after which $M \ge Q$. Only the level of the current trade changes, so the update is
+
+$$
+M \leftarrow M + \min(B_{p_i}', S_{p_i}') - \min(B_{p_i}, S_{p_i})
+$$
+
+with primes marking the values after adding $v_i$. The increment lies between 0 and $v_i$, so $M$ never decreases inside a bar. On closure the whole map and $M$ are cleared.
+
+## Initialization and warm-up
+
+The map is empty and $M=0$. There is no warm-up: $M$ is defined from the first event.
+
+## Algorithm
+
+```text
+on trade (p, v, s):
+    if s != 0:
+        old = min(B[p], S[p])
+        add v to B[p] if s = +1 else to S[p]
+        M = M + min(B[p], S[p]) - old
+    include the trade in the open bar
+    if M >= Q:
+        emit bar; clear B, S, M
+on feed gap:
+    discard the open bar; clear B, S, M
+```
+
+## Worked example
+
+<WorkedExample op="two-sided-volume" />
+
+Event 5 raises $\min(B_{101}, S_{101})$ from 2 to 4; with the 1 unit matched at 102, $M$ goes from 3 to exactly 5 and the bar closes. Event 9 takes $M$ from 4 to 12, an overshoot of 7. The footprint of the first bar at its close is:
+
+| Price | $B_p$ | $S_p$ | $\min$ |
+| --- | --- | --- | --- |
+| 102 | 3 | 1 | 1 |
+| 101 | 4 | 8 | 4 |
+
+## Interactive demonstration
+
+The open-bar table of prices, bought volume and sold volume is the footprint; the statistic is the sum of the smaller column.
+
+<SamplingLab op="two-sided-volume" />
+
+Scenarios worth comparing: persistent directional trading (little overlap per price, long bars), balanced flow, and repeated trading at one price.
+
+## Output
+
+The [common boundary fields](boundary-storage.mdx) with statistic $M$ and threshold $Q$. OHLCV and notional are meaningful. A research output may add the final per-price map as a footprint; its size is not bounded in advance. No book-derived field is available from this rule.
+
+## Computational characteristics
+
+One map lookup and $O(1)$ arithmetic per trade. Memory is $O(L)$ for $L$ distinct prices traded in the open bar. In a persistent trend $M$ grows slowly and $L$ keeps growing, so an implementation needs either a level limit with an explicit invalid flag or a sparse structure sized for the worst session. Instruments are independent; one stream is sequential.
+
+## Edge cases
+
+- **One-sided flow or a trend:** $M$ can stay near 0 indefinitely. Combine with a maximum duration if bounded bars are needed; see [composite rules](composite-rules.mdx).
+- **Large trade:** contributes at most the unmatched opposite volume at its price; the excess waits for future opposing trades within the same bar.
+- **Unknown side:** counted in the bar's volume, not in $M$. Report the unsigned share.
+- **Buys and sells on different prices:** with a one-tick spread, buys print at the ask and sells at the bid. Overlap then requires the quote to move and return. A wider tick relative to typical price movement therefore changes the behaviour strongly.
+- **Price bands:** bucketing prices increases $M$ and is a different construction with a different configuration identity.
+- **Exchange batching:** fragments of one order count separately but cannot change $M$ differently from one combined trade at the same price.
+- **Gap:** the map is discarded, so overlap is never matched across missing data.
+
+## Interpretation and limitations
+
+$M$ measures overlapping buy- and sell-initiated volume at identical prices. It does **not** identify counterparties, show that any order was absorbed, or imply that the price level will hold. It depends on the quality of the side flag and on the tick size.
+
+## Validation
+
+- One-sided streams never close.
+- $M$ equals a from-scratch recomputation of $\sum_p \min(B_p,S_p)$ after every trade.
+- $0 \le M \le \min(\text{buy volume}, \text{sell volume})$ within each bar.
+- No level survives a boundary or a gap.
+
+## Configuration example
+
+Proposed configuration, not implemented:
+
+```yaml
+sampling:
+  rule: two_sided_volume
+  Q: 20
+  price_key: exact_tick
+  side_source: exchange
+```
+
+## References
+
+- Easley, D., López de Prado, M. M. and O'Hara, M. (2012). Flow toxicity and liquidity in a high-frequency world. *Review of Financial Studies*, 25(5), 1457–1493. [doi:10.1093/rfs/hhs053](https://doi.org/10.1093/rfs/hhs053)

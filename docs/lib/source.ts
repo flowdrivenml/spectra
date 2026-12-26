@@ -42,6 +42,8 @@ export const pages = readdirSync("content", {
       description: meta.description,
       status: meta.status as Status | undefined,
       url: "/" + slug,
+      // Wide pages give diagrams the column used by the table of contents.
+      wide: meta.wide === "true",
     };
   });
 

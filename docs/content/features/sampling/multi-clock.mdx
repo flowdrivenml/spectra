@@ -1,0 +1,38 @@
+---
+status: proposed
+nav: Multi-clock
+description: Running several sampling rules over one event stream with shared market state and independent boundaries.
+---
+# Multi-clock computation
+
+One replay could produce 1-second bars, 100-tick bars, 100,000-dollar bars, tick imbalance bars, volume run bars, absorption bars and liquidity cost bars.
+
+```text
+decoded events ──► order book ──► shared features (mid, spread, depth sums)
+                                        │
+        ┌───────────────┬───────────────┼───────────────┐
+        ▼               ▼               ▼               ▼
+     1 s clock     100-tick clock   imbalance clock   cost clock
+        │               │               │               │
+     boundaries      boundaries      boundaries      boundaries
+        │               │               │               │
+     output 1        output 2        output 3        output 4
+```
+
+Decoding and book maintenance happen once. Each clock owns its accumulators, expectations and bar identifiers; one clock cannot change another.
+
+## What can be shared
+
+| Quantity | Shareable across clocks |
+| --- | --- |
+| Book, mid, spread, cumulative depth | Yes, they depend only on events |
+| Feature updated per event, such as an EWMA in event or physical time | Yes; each clock samples its value at its own boundaries |
+| Sum or extreme over a bar | No; it depends on the boundaries. Shared per-event inputs, separate accumulators |
+| Sum over a bar from prefix totals | The running total is shared; each clock stores its opening value |
+| Feature whose decay or window is counted in bars | No; it belongs to that sampling domain |
+
+Differences of floating-point prefix totals lose precision over long streams; use exact integers or periodic re-anchoring.
+
+## Scheduling
+
+Clocks of one instrument could run on one thread beside the shared state, or be split across threads at the cost of copying or synchronising that state. Which is faster is a [benchmarking](../../execution/benchmarking.mdx) question; see also [CPU scheduling](../../execution/cpu-scheduling.mdx). Aligning outputs of different clocks afterwards must use availability time and an as-of join.

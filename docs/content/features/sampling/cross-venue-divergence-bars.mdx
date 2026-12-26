@@ -1,0 +1,142 @@
+---
+status: exploratory
+nav: Cross-venue divergence
+description: A bar closes when the mid-prices of two comparable venues diverge beyond a trigger level after having agreed.
+---
+# Cross-venue divergence bars
+
+<Provenance op="cross-venue-divergence" />
+
+## Summary
+
+Two venues quote the same or a comparable instrument. A bar closes when their most recent valid mid-prices differ by at least $H$ basis points, provided they have agreed within $L$ since the previous boundary. Hysteresis gives one boundary per excursion instead of one per update.
+
+## Parameters
+
+<ParameterTable op="cross-venue-divergence" />
+
+$0 \le L < H$ is required; the demonstration enforces it with disjoint ranges. In the invented streams one tick is about 10 basis points, which is why the defaults are so large.
+
+## Research basis
+
+An experimental construction for discussion; no originality or predictive value is claimed. Related work concerns price discovery and arbitrage across markets rather than sampling: Hasbrouck (1995) studies how markets trading one security contribute to price discovery; Makarov and Schoar (2020) document large and persistent price differences between cryptocurrency exchanges; Hayashi and Yoshida (2005) show that naive synchronisation of asynchronous observations biases covariance estimates, a warning that applies to any as-of comparison.
+
+**Persistent basis.** Two venues can differ permanently because of quote currency, fees, funding, settlement or access. Then $d_t$ may never fall below $L$, or may sit above $H$ and arm never. A natural refinement subtracts a basis estimated **from past data only**, for example an exponentially weighted mean $\bar\beta$ of $\beta_t = m^A_t/m^B_t - 1$ taken before the current update:
+
+$$
+d_t = 10^4 \,\lvert \beta_t - \bar\beta_{t^-} \rvert .
+$$
+
+It introduces a half-life, a warm-up and a risk that the estimate absorbs the divergence being measured. It is not implemented in the demonstration.
+
+## Required inputs
+
+Best bid and ask from two venues, each with venue identity, on **one receipt clock** with a deterministic merge order. Before comparison: same underlying, same quote currency (or a causal conversion series), same contract multiplier and direction (linear or inverse), and known tick sizes. Exchange event timestamps from different venues are not directly comparable.
+
+## Notation
+
+| Symbol | Meaning |
+| --- | --- |
+| $m^A_t$, $m^B_t$ | Latest valid mid-price of each venue at or before $t$ |
+| $a^A_t$, $a^B_t$ | Age of that quote, $t$ minus its receipt time |
+| $a$ | Freshness limit |
+| $d_t$ | Divergence in basis points |
+| $L$, $H$ | Rearm and trigger levels |
+| $g$ | Armed flag |
+
+## Formulation
+
+Alignment is **causal as-of**: only the latest quote already received is used, never a nearer future one.
+
+$$
+d_t = 10^4 \left\lvert \frac{m^A_t}{m^B_t} - 1 \right\rvert
+$$
+
+defined only if both quotes exist, are two-sided and not crossed, and $\max(a^A_t, a^B_t) \le a$. On each quote update with $d_t$ defined:
+
+1. if $g = 1$ and $d_t \ge H$: close, and set $g = 0$;
+2. otherwise, if $d_t \le L$: set $g = 1$.
+
+Venue A supplies the reference for the bar's prices and traded activity; the choice of $B$ as denominator of $d_t$ is part of the definition.
+
+## Initialization and warm-up
+
+$g = 0$. Both venues must have quoted, and agreed within $L$, before the first boundary. A closure does not reset the latest quotes; only $g$ is cleared, by the trigger itself. A gap on either venue drops that venue's quote and clears $g$.
+
+## Algorithm
+
+```text
+on quote update from venue v:
+    store quote and receipt time for v
+    if a quote is missing or invalid, or older than the limit: undefined
+    else:
+        d = 1e4 * |mid_A - mid_B| / mid_B
+        if armed and d >= H: emit bar including this update; armed = false
+        else if d <= L: armed = true
+on feed gap of venue v:
+    drop v's quote; discard the open bar; armed = false
+```
+
+Timers are not needed: time passing can only make a quote stale, never satisfy the trigger.
+
+## Worked example
+
+<WorkedExample op="cross-venue-divergence" />
+
+Event 4 moves A's mid to 1002.5 against B's 1000.5, $d = 19.99$ bps, and closes the armed bar. Event 5 widens further but the operator is disarmed; event 6 restores agreement. At event 7, A's quote is 1400 ms old, so the difference is **not** evaluated. Event 8 refreshes A and closes the second bar.
+
+## Interactive demonstration
+
+Both venues' quotes are drawn on the price chart, with divergence and its levels below.
+
+<SamplingLab op="cross-venue-divergence" />
+
+## Output
+
+The [common boundary fields](boundary-storage.mdx) with statistic $d_t$, plus **one event offset range per venue**, both mids, both quote ages and the freshness limit. In the demonstration, OHLCV describes venue A only. A count of undefined (stale or missing) updates per bar is proposed.
+
+## Computational characteristics
+
+$O(1)$ time and memory per update. The cost lies in building the merged, deterministically ordered stream. Two instruments in one clock reduce the available parallelism: both streams must be processed together.
+
+## Edge cases
+
+- **Simultaneous updates:** rows with equal receipt time are processed in order, so after the first of two matching moves the venues appear to disagree until the second is read. Spurious boundaries of this kind grow with $1/H$. Evaluating once per receipt timestamp is a possible variant with a different configuration identity.
+- **Quote age is not latency:** an old but unchanged quote is indistinguishable from a silent feed without sequence numbers or heartbeats.
+- **Different update rates:** the slower venue lags mechanically, so divergence partly measures feed frequency.
+- **Persistent basis:** can stop all rearming, see above.
+- **Equality:** $d_t = H$ triggers and $d_t = L$ rearms.
+- **Halt or crossed quote on one venue:** undefined, state unchanged.
+
+## Interpretation and limitations
+
+The bar marks a disagreement between **displayed mid-prices as received**. It is not an executable arbitrage (spreads, depth, fees and transfer are ignored), and it does not show which venue leads.
+
+## Validation
+
+- Truncating the stream never changes earlier boundaries.
+- No boundary when either quote is older than $a$.
+- At most one boundary between two rearmings.
+- Swapping receipt order of the venues changes results only through the documented order dependence.
+
+## Configuration example
+
+Proposed configuration, not implemented:
+
+```yaml
+sampling:
+  rule: cross_venue_divergence
+  venues: [A, B]
+  price_venue: A
+  L_bps: 5
+  H_bps: 15
+  max_quote_age_ms: 1000
+  alignment: as_of_receipt_time
+  basis: none
+```
+
+## References
+
+- Hasbrouck, J. (1995). One security, many markets: determining the contributions to price discovery. *Journal of Finance*, 50(4), 1175–1199.
+- Hayashi, T. and Yoshida, N. (2005). On covariance estimation of non-synchronously observed diffusion processes. *Bernoulli*, 11(2), 359–379. [doi:10.3150/bj/1116340299](https://doi.org/10.3150/bj/1116340299)
+- Makarov, I. and Schoar, A. (2020). Trading and arbitrage in cryptocurrency markets. *Journal of Financial Economics*, 135(2), 293–319. [doi:10.1016/j.jfineco.2019.07.001](https://doi.org/10.1016/j.jfineco.2019.07.001)

@@ -1,0 +1,125 @@
+---
+status: proposed
+description: A bar closes when signed executed notional reaches the imbalance expected at bar open.
+---
+
+# Dollar imbalance bars
+
+<Provenance op="dollar-imbalance" />
+
+## Summary
+
+Each trade contributes its executed notional with the sign of its direction. The bar closes when net signed notional reaches its expectation. Use it to ask whether a clock in value traded behaves differently from [volume imbalance](volume-imbalance-bars.mdx) when the price level moves a lot over a sample.
+
+## Parameters
+
+<ParameterTable op="dollar-imbalance" />
+
+In the demonstration notional is price in integer ticks times quantity in integer units. Converting to quote currency requires the tick size and lot size. `initialMean` and `fixed` are in those same units.
+
+## Research basis
+
+The book obtains dollar imbalance bars by replacing volume with dollar value in the volume construction. The estimator, freeze and optional minimum volume are Spectra proposals, as for [volume imbalance](volume-imbalance-bars.mdx#research-basis).
+
+## Required inputs
+
+Ordered trades with price, quantity, and aggressor side if used; instrument metadata sufficient to define notional (quote currency, contract multiplier, linear or inverse). If notional is converted to another currency, the rate used must itself be available at decision time.
+
+## Notation
+
+$p_i$ and $v_i$ are price and quantity, $d_i = p_i v_i$ the notional of a linear contract with multiplier 1, $b_i$ the sign, $\theta_T$ signed notional, $\hat\mu$ its expected per-trade value, $\hat T_k$ expected signed trades and $\tau_k$ the threshold.
+
+## Formulation
+
+$$
+\theta_T = \sum_{i=1}^{T} b_i d_i
+\qquad
+\hat\mu_i = (1-\alpha_b)\,\hat\mu_{i-1} + \alpha_b\, b_i d_i
+\qquad
+\tau_k = \hat T_k\,\lvert\hat\mu^{\text{open}}_k\rvert
+$$
+
+$$
+T_k = \inf\{\, T \ge T_{\min} : \lvert\theta_T\rvert \ge \tau_k \;\land\; \theta_T \ne 0 \;\land\; \textstyle\sum_{i \le T} v_i \ge V_{\min} \,\}
+$$
+
+For a contract quoted otherwise, define $d_i$ first. A linear contract with multiplier $m$ has $d_i = m\,p_i v_i$. An inverse contract with fixed quote value $c$ per contract has quote notional $c\,v_i$, which does not depend on price.
+
+## Initialization and warm-up
+
+$\hat T_1 = T_0$, $\hat\mu_0 = \mu_0$. $\mu_0$ scales with both price and size, so it is specific to an instrument and a period.
+
+## Algorithm
+
+```text
+on trade i:
+    add the trade to the open bar
+    b <- sign(i);  if b is undefined: return
+    d <- notional(instrument, p, v)
+    T <- T + 1;  theta <- theta + b d;  V <- V + v
+    mu <- (1 - a_b) mu + a_b (b d)
+    if T >= T_min and V >= V_min and theta != 0 and |theta| >= tau:
+        emit the bar, including trade i, whole
+        T_hat <- (1 - a_T) T_hat + a_T T
+        reset T, theta, V
+        tau <- T_hat |mu|
+```
+
+## Worked example
+
+Aggressor signs, both half-lives 1, prices in ticks.
+
+<WorkedExample op="dollar-imbalance" />
+
+Event 3 adds 102 and takes $\theta$ to 605 against $\tau_1 = 600$. Event 4, a sell of 5 at 100, gives $\theta = -500$ and crosses $\tau_2 = 487.375$ by itself. Events 5 and 6 are needed together to reach the third threshold.
+
+## Interactive demonstration
+
+<SamplingLab op="dollar-imbalance" />
+
+## Output
+
+The [family output](imbalance-bars.mdx#output), with $\theta$ and $\tau$ in notional units. A published dataset must state the currency and scale.
+
+## Computational characteristics
+
+$O(1)$ per trade. Exact accumulation needs a wide integer: price times quantity in scaled units overflows 64 bits sooner than either factor, so a 128-bit accumulator is advisable. The demonstration uses JavaScript numbers, exact only up to $2^{53}$.
+
+## Edge cases
+
+- **Price level drift** changes notional per unit, which $\hat\mu$ follows with a lag.
+- **Large trade:** stays whole and dominates $\hat\mu$ for about $h_b$ trades.
+- **Currency conversion:** a stale or future rate changes boundaries; record the source and its availability time.
+- **Contract roll or multiplier change:** restart the estimates.
+- **Gap:** as for the family; the unfinished bar is discarded.
+
+## Interpretation and limitations
+
+The bar measures net aggressor value, not capital committed or position change. Using notional does not by itself make thresholds comparable across instruments or periods: liquidity and participation change too.
+
+## Validation
+
+- The worked example closes at events 3, 4 and 6.
+- Signed notional of a bar equals an independent exact-integer sum over its trades.
+- Multiplying all notionals and $\mu_0$ by one constant leaves boundaries unchanged, up to floating-point ties.
+- Appending trades never changes an emitted bar.
+
+## Configuration example
+
+Proposed syntax, not implemented. Values are placeholders for calibration.
+
+```yaml
+sampling:
+  dollar_imbalance:
+    sign_source: aggressor
+    notional: linear
+    half_life_bars: 20
+    half_life_trades: 10000
+    initial_trades: 1000
+    initial_mean: 25000 # quote currency per signed trade
+    min_trades: 10
+```
+
+## References
+
+- M. López de Prado, _Advances in Financial Machine Learning_, Wiley, 2018, chapter 2. ISBN 978-1-119-48208-6.

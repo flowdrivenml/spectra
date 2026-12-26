@@ -1,49 +1,93 @@
 ---
 status: proposed
 nav: Overview
-description: Time, activity, imbalance, run and custom clocks that decide when features are emitted.
+description: A catalogue of market clocks, their mathematics, and the infrastructure for defining new ones.
 ---
 # Sampling and segmentation
 
-A sampling rule decides **when** a row is emitted. It does not decide which events are processed: state should see every event regardless of the clock.
+A sampling rule decides **when** an observation is emitted. It does not decide which events are processed: market state should see every event regardless of the clock. Physical time is one possible domain; trade count, traded value, directional pressure, price movement and liquidity are others.
 
-<Definition title="Activity clock">
+Every construction below is specified on its own page with a hand-checked example and a demonstration. The demonstrations are website code. Spectra has no sampling engine yet.
 
-For a non-negative activity measure $f$ and threshold $\theta$, the next boundary is the first event at which the accumulated activity since the previous boundary reaches the threshold:
+## Foundations
 
-$$
-\tau_{k+1} = t_{j}, \quad j = \min \Big\{ j : \sum_{i:\, \tau_k < \text{event } i \le j} f(e_i) \ge \theta \Big\}
-$$
-
-</Definition>
-
-Compare the clocks on the same invented tape:
-
-<SamplingDemo />
+| Page | Content |
+| --- | --- |
+| [Market clocks](market-clocks.mdx) | Why alternative clocks, and the families of them |
+| [General framework](framework.mdx) | State, transition, predicate; proposed operator interface |
+| [Conventions](conventions.mdx) | Notation and the rules shared by all pages |
+| [Laboratory](laboratory.mdx) | Run any rule on deterministic streams |
+| [Comparing methods](comparing.mdx) | How a fair evaluation could be designed |
+| [Custom rules](custom-rules.mdx) | Add a new bar to this site, with a worked example |
 
 ## Catalogue
 
-| Clock | Closes when | Inputs | Status |
-| --- | --- | --- | --- |
-| Time | A fixed interval ends | Timestamps | Proposed |
-| Tick | $N$ trades have occurred | Trades | Proposed |
-| Volume | Base volume reaches $V$ | Trades | Proposed |
-| Dollar | Notional $\sum p_i v_i$ reaches $D$ | Trades | Proposed |
-| [Tick imbalance](tick-imbalance-bars.mdx) | Signed tick sum exceeds its expectation | Trades | Proposed |
-| Volume and dollar imbalance | Signed size exceeds its expectation | Trades | Proposed |
-| Absorption imbalance | A signed absorption score exceeds its expectation | Trades and depth | Exploratory |
-| Run | One side's accumulation exceeds its expectation | Trades | Proposed |
-| Adaptive | Threshold follows recent activity, causally | Varies | Exploratory |
-| Generalized | Accumulates price variation, flow imbalance, turnover or surprisal | Varies | Exploratory |
-| Custom | A user-defined causal predicate | Varies | Exploratory |
+### Standard
+
+| Construction | A bar closes when |
+| --- | --- |
+| [Time bars](time-bars.mdx) | A fixed interval ends |
+| [Tick bars](tick-bars.mdx) | A number of trades has occurred |
+| [Volume bars](volume-bars.mdx) | Traded size reaches a threshold |
+| [Dollar bars](dollar-bars.mdx) | Traded notional reaches a threshold |
 
 FinThesis has an exact-integer prototype of time, tick, volume, notional and fixed-threshold imbalance bars. <Status value="implemented" where="FinThesis" />
 
-## Conventions to fix
+### Imbalance and run
 
-- Does the crossing trade stay whole in the closing bar? (Proposed: yes.)
-- Is the unfinished last bar emitted? (Proposed: no.)
-- What happens at a feed gap: discard the open bar, or close it as invalid?
-- Which time is the bar's availability time? For time bars it is later than the last trade.
+Shared mathematics: [imbalance bars](imbalance-bars.mdx) and [run bars](run-bars.mdx).
 
-Thresholds calibrated from a whole dataset are not causal. Calibrate from earlier data only and record the calibration interval.
+| Construction | A bar closes when |
+| --- | --- |
+| [Tick imbalance](tick-imbalance-bars.mdx) | The signed trade count exceeds its expectation |
+| [Volume imbalance](volume-imbalance-bars.mdx) | Signed size exceeds its expectation |
+| [Dollar imbalance](dollar-imbalance-bars.mdx) | Signed notional exceeds its expectation |
+| [Tick run](tick-run-bars.mdx) | One side's trade count exceeds its expectation |
+| [Volume run](volume-run-bars.mdx) | One side's volume exceeds its expectation |
+| [Dollar run](dollar-run-bars.mdx) | One side's notional exceeds its expectation |
+
+### Price movement
+
+| Construction | A bar closes when |
+| --- | --- |
+| [Range](range-bars.mdx) | The price range of the bar reaches a size |
+| [Directional change](directional-change-bars.mdx) | Price reverses by a threshold from its extreme |
+| [CUSUM](cusum-bars.mdx) | Cumulative drift in either direction crosses a level |
+
+### Absorption
+
+Shared definition: [absorption impulse](absorption-impulse.mdx).
+
+| Construction | A bar closes when |
+| --- | --- |
+| [Absorption imbalance](absorption-imbalance-bars.mdx) | The signed absorption score exceeds its expectation |
+| [Absorption run](absorption-run-bars.mdx) | One side's absorption score exceeds its expectation |
+
+### Generalized clocks
+
+| Construction | A bar closes when |
+| --- | --- |
+| [Event count](event-count-bars.mdx) | A number of market events has been observed |
+| [Order flow imbalance](order-flow-imbalance-bars.mdx) | Accumulated best-quote flow reaches a threshold |
+| [Price variation](price-variation-bars.mdx) | Accumulated price variation reaches a threshold |
+| [Liquidity turnover](liquidity-turnover-bars.mdx) | Traded size reaches a multiple of displayed liquidity |
+| [Surprisal](surprisal-bars.mdx) | Accumulated information content reaches a threshold |
+
+### Experimental
+
+| Construction | A bar closes when |
+| --- | --- |
+| [Two-sided volume-at-price](two-sided-volume-bars.mdx) | Overlapping buy and sell volume at equal prices reaches a threshold |
+| [Spread recovery](spread-recovery-bars.mdx) | A widened spread returns to normal |
+| [Liquidity cost displacement](liquidity-cost-bars.mdx) | The displayed cost of a fixed quantity moves |
+| [Cross-venue divergence](cross-venue-divergence-bars.mdx) | Two venues' mid-prices diverge |
+
+## Extensions
+
+- [Fixed and adaptive thresholds](thresholds.mdx)
+- [Composite stopping conditions](composite-rules.mdx)
+- [Custom mathematical functions](custom-functions.mdx)
+- [Multi-clock computation](multi-clock.mdx)
+- [Boundary storage](boundary-storage.mdx)
+- [Historical and incremental consistency](consistency.mdx)
+- [Validation and diagnostics](validation.mdx)

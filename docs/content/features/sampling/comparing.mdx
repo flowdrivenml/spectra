@@ -1,0 +1,41 @@
+---
+status: proposed
+nav: Comparing methods
+description: How alternative sampling rules could be evaluated fairly, and what Spectra's role would be.
+---
+# Comparing sampling methodologies
+
+No clock is best in general. A comparison is meaningful only for a stated purpose and under a protocol that does not favour one rule by construction. Spectra's role would be to produce boundaries and features reproducibly. Choosing parameters and judging predictive performance belong to research environments downstream, such as FinThesis.
+
+<SamplingLab compare={["time","tick","volume"]} />
+
+The laboratory shows mechanics on invented data. It supports no conclusion about which rule is better.
+
+## Protocol
+
+| Issue | Requirement |
+| --- | --- |
+| Sampling frequency | Calibrate thresholds so that rules emit a similar number of bars; otherwise statistical differences mostly reflect bar count |
+| Calibration | On training data only, and record the interval; re-fit only forward in time |
+| Warm-up | The same warm-up span for every rule; exclude it from all of them |
+| Prediction horizon | Fix a common horizon in physical time, or state the horizon in bars and report the elapsed time it implies |
+| Validation | Chronological splits; embargo overlapping labels; no shuffling |
+| Selection | Count every configuration tried; the best of many is biased |
+| Execution | Measure outcomes from availability time, not closing time |
+
+## What to report
+
+- **Durations:** distribution, not only the mean, and the tail of very long and very short bars.
+- **Stability:** bar rate and overshoot by day and by regime. A threshold that was well scaled once can drift.
+- **Missing data:** bars discarded at gaps, undefined observations, incomplete final bars.
+- **Statistical properties** of bar returns, such as dependence and distribution shape, with the bar count beside them.
+- **Information preserved:** how well bar-level summaries reconstruct or predict quantities computed from the raw events.
+- **Cost:** processing time and memory on the same hardware and data, including depth requirements. See [benchmarking](../../execution/benchmarking.mdx).
+
+## Traps
+
+- Comparing activity clocks with time bars at different average frequencies.
+- Scaling thresholds with full-sample volume.
+- Pooling bars across assets with different activity without normalisation.
+- Treating irregularly spaced bars as equally spaced in annualisation.
+- Reading boundaries that react to a price move as forecasting it.

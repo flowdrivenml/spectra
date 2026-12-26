@@ -1,0 +1,121 @@
+---
+status: proposed
+description: A bar each time executed notional in the quote currency reaches D, with instrument-specific notional conversion.
+---
+# Dollar bars
+
+<Provenance op="dollar" />
+
+## Summary
+
+A bar closes when the value traded inside it reaches $D$. "Dollar bars" and "notional bars" are the same construction; the unit is the instrument's quote currency, or another declared reporting currency, and need not be dollars.
+
+## Parameters
+
+<ParameterTable op="dollar" />
+
+$D$ is required, and its currency is part of the configuration. The demonstration assumes a linear contract with multiplier 1 and measures notional in price ticks times quantity units. A real engine would derive the scale from instrument metadata.
+
+## Research basis
+
+López de Prado defines dollar bars in section 2.3.1.4, motivating them by the way price changes and changes in share count alter what a fixed quantity represents. The FinThesis prototype accumulates exact integer price times quantity. The original Spectra research draft writes $\sum p_i v_i \ge D$. Both of those formulas are correct only for linear instruments with a unit multiplier.
+
+## Required inputs
+
+Trades with price and quantity; instrument metadata (contract type, multiplier or face value, price and quantity scales, quote and settlement currency); and, when $D$ is in another currency, a timestamped conversion rate. Books are not used.
+
+## Notation
+
+$p_i$ is the trade price, $q_i$ the quantity in contracts or units, $m$ the contract multiplier, $F$ the face value of one inverse contract in quote currency, $x_i$ a conversion rate to the reporting currency, $n_i$ the notional of trade $i$, $s_i$ the notional in the open bar, and $D$ the threshold.
+
+## Formulation
+
+| Instrument | Notional of one trade $n_i$ |
+| --- | --- |
+| Spot and shares | $p_i \, q_i$ |
+| Linear contract with multiplier | $m \, p_i \, q_i$ |
+| Inverse contract, in quote currency | $F \, q_i$ (independent of price) |
+| Inverse contract, in base currency | $F \, q_i / p_i$ |
+| Contract with a fixed quanto multiplier $m_Q$ | $m_Q \, p_i \, q_i$ in the settlement currency |
+
+Price times raw quantity is therefore **not** a general notional: for an inverse contract it overstates the value by a factor that moves with the price. Instruments with other payoffs need their own definition; options in particular must say whether premium or underlying notional is meant.
+
+With a reporting currency different from the natural one, $n_i \leftarrow x_i n_i$, where $x_i$ is the last rate available at or before the trade. A later or daily-average rate leaks information.
+
+$$
+s_i = s_{i-1} + n_i, \qquad \tau_k = \min \{\, i > \tau_{k-1} : s_i \ge D \,\}
+$$
+
+As for [volume bars](volume-bars.mdx), the crossing trade stays whole, the overshoot $s_{\tau_k} - D$ is not carried forward, and splitting the trade is a separate variant with the same drawbacks.
+
+## Initialization and warm-up
+
+$s_0 = 0$. With currency conversion, a trade before the first available rate has no notional: the clock is not valid until a rate exists.
+
+## Algorithm
+
+```text
+on event e:
+    if e is not a trade: ignore
+    n = notional(e, instrument, rate_as_of(e.time))
+    add e to the open bar
+    s = s + n
+    if s >= D:
+        emit the bar including e, overshoot = s - D
+        s = 0
+```
+
+## Worked example
+
+<WorkedExample op="dollar" />
+
+With $D = 1000$: event 2 lifts the sum from 905 to 1007 and closes the first bar. Event 3 alone is $100 \times 10 = 1000$, closing on equality. Events 4 and 5 reach 689, and event 6 adds $97 \times 20 = 1940$, closing at 2629.
+
+## Interactive demonstration
+
+<SamplingLab op="dollar" />
+
+## Output
+
+The [common boundary record](boundary-storage.mdx). Record the notional currency and convention with the data. The record's notional field in the demonstration is $\sum p_i q_i$ in ticks; an engine must not reuse that expression for inverse or multiplied contracts.
+
+## Computational characteristics
+
+$O(1)$ time per trade and $O(1)$ state, plus an as-of join when a conversion rate is used. Boundaries are sequential for the same reason as volume bars.
+
+## Edge cases
+
+- **Numerical precision:** use scaled integers wide enough for price scale times quantity scale times long accumulations. The prototype uses 128-bit integers; the demonstration is exact only up to $2^{53}$. The inverse base-currency formula involves division, so its rounding rule must be fixed.
+- **Zero quantity:** contributes nothing.
+- **Missing conversion rate or stale rate:** mark the bar invalid instead of silently reusing an old rate beyond a declared age.
+- **Metadata changes:** a new multiplier or face value takes effect at its effective time, never retroactively.
+- **Large trades, feed gaps, final bar:** as for [volume bars](volume-bars.mdx#edge-cases).
+
+## Interpretation and limitations
+
+Dollar bars equalise value traded, so they are less affected than volume bars by large changes in price level. A fixed $D$ is still not stationary: overall turnover grows and shrinks over months. For an inverse contract measured in quote currency, dollar bars are volume bars with $V = \lceil D/F \rceil$ contracts.
+
+## Validation
+
+- Every completed bar has notional at least $D$, and less than $D$ before its last trade.
+- Scaling all prices by $c$ and $D$ by $c$ leaves linear-contract boundaries unchanged.
+- For inverse contracts in quote currency, changing prices alone leaves boundaries unchanged.
+- Fixtures for each supported contract type, checked against the venue's published contract specification.
+
+## Configuration example
+
+Proposed interface, not implemented:
+
+```text
+clock:
+  type: notional
+  threshold: "1000000"
+  currency: USD
+  contract: inverse         # linear | inverse | quanto
+  conversion: as_of_trade
+  crossing_trade: whole
+```
+
+## References
+
+- M. López de Prado, *Advances in Financial Machine Learning*, Wiley, 2018, chapter 2, section 2.3.1.4. ISBN 978-1-119-48208-6.

@@ -1,0 +1,239 @@
+/* Sampling laboratory. It may extend past the reading column. */
+.lab {
+  margin: 1.5rem 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--color-fd-card);
+  padding: 0.8rem 1rem;
+  font-size: 0.85rem;
+  container-type: inline-size;
+}
+.lab:fullscreen {
+  overflow: auto;
+}
+.lab figcaption,
+.lab-controls,
+.lab-params,
+.lab-playback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: end;
+  margin-bottom: 0.7rem;
+}
+.lab figcaption {
+  align-items: center;
+  justify-content: space-between;
+}
+.lab label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.75rem;
+}
+.lab select,
+.lab button {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--color-fd-background);
+  padding: 0.3rem 0.6rem;
+}
+.lab button {
+  cursor: pointer;
+}
+.lab-settings {
+  margin-bottom: 0.7rem;
+}
+.lab-settings summary {
+  cursor: pointer;
+  margin-bottom: 0.4rem;
+}
+.lab-scrub {
+  flex: 1;
+  min-width: 10rem;
+}
+.lab h4 {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  margin: 0.6rem 0 0.3rem;
+}
+.lab svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--color-fd-background);
+  border: 1px solid var(--line);
+  margin-bottom: 0.3rem;
+}
+.lab svg text {
+  fill: var(--color-fd-muted-foreground);
+  font-size: 11px;
+}
+.lab .shade {
+  fill: var(--primary);
+  opacity: 0.04;
+}
+.lab .shade.odd {
+  opacity: 0.11;
+}
+.lab .boundary {
+  stroke: var(--gold);
+  opacity: 0.7;
+}
+.lab .cursor {
+  stroke: var(--color-fd-foreground);
+  opacity: 0.6;
+}
+.lab .outage {
+  stroke: var(--coral);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+.lab path {
+  fill: none;
+  stroke-width: 1.4;
+}
+.lab .bid {
+  stroke: var(--mint);
+}
+.lab .ask {
+  stroke: var(--coral);
+}
+.lab .venue-b {
+  stroke: var(--blue);
+  stroke-dasharray: 3 3;
+}
+.lab circle.buy {
+  fill: var(--mint);
+}
+.lab circle.sell {
+  fill: var(--coral);
+}
+.lab circle.unknown,
+.lab circle.crossing {
+  fill: var(--gold);
+}
+.lab .statistic {
+  stroke: var(--cyan);
+  stroke-width: 1.8;
+}
+.lab .threshold {
+  stroke: var(--gold);
+  stroke-dasharray: 6 4;
+}
+.lab .positive {
+  stroke: var(--mint);
+  opacity: 0.6;
+}
+.lab .negative {
+  stroke: var(--coral);
+  opacity: 0.6;
+}
+.lab .zero {
+  stroke: var(--line);
+}
+.lab .candle line,
+.lab .candle rect {
+  stroke: var(--mint);
+  fill: var(--mint);
+}
+.lab .candle.down line,
+.lab .candle.down rect {
+  stroke: var(--coral);
+  fill: var(--coral);
+}
+.lab-lane {
+  position: relative;
+}
+.lab-lane button {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  padding: 0 0.4rem;
+}
+.lab-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+.lab-panels section {
+  min-width: 0;
+  overflow-x: auto;
+}
+.lab-panels table {
+  display: table;
+  min-width: 0;
+  margin: 0;
+}
+.lab-panels dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15rem 0.7rem;
+}
+.lab-panels dt {
+  color: var(--color-fd-muted-foreground);
+}
+.lab-panels dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.lab table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.lab td,
+.lab th {
+  border-bottom: 1px solid var(--line);
+  padding: 0.15rem 0.45rem;
+  text-align: right;
+  white-space: nowrap;
+}
+.lab .ladder .ask {
+  color: var(--coral);
+}
+.lab .ladder .bid {
+  color: var(--mint);
+}
+@media (max-width: 640px) {
+  .lab svg text {
+    font-size: 22px;
+  }
+}
+
+/* Generated specification blocks. */
+.provenance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+  border-block: 1px solid var(--line);
+  padding: 0.6rem 0;
+  font-size: 0.85rem;
+}
+.provenance dt {
+  color: var(--color-fd-muted-foreground);
+  font-size: 0.72rem;
+}
+.provenance dd {
+  margin: 0;
+}
+.worked tr[data-closes="true"] td {
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  font-weight: 600;
+}
+.worked {
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.example-param {
+  margin-right: 0.5rem;
+}
+
+.ofi-edit input {
+  width: 4.2rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--color-fd-background);
+  text-align: right;
+  padding: 0.1rem 0.25rem;
+}

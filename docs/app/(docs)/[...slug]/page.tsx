@@ -22,6 +22,7 @@ export default async function Page(props: Props) {
   return (
     <DocsPage
       toc={toc}
+      full={page.wide}
       breadcrumb={{ includePage: true, className: "path" }}
       footer={{ enabled: true, className: "adjacent" }}
     >

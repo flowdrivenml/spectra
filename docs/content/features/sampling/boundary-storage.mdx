@@ -1,0 +1,35 @@
+---
+status: proposed
+nav: Boundary storage
+description: A proposed dataset of bar boundaries that lets features be recomputed without rebuilding the clock.
+---
+# Sampling boundary datasets
+
+A boundary table records where one configuration of one rule closed its bars. It is a proposal; no format or schema is implemented.
+
+## Fields
+
+| Group | Fields |
+| --- | --- |
+| Identity | Dataset, instrument and venue, rule, configuration hash, implementation version |
+| Bar | Bar identifier, recovery segment |
+| Range | First and last included event sequence, per input stream |
+| Time | Opening, closing and availability time |
+| Closure | Triggering event, reason, threshold, realised statistic, overshoot |
+| Quality | Validity flags, undefined observations inside the bar |
+
+The website's demonstration runner records most of these, but no identities and no validity flags.
+
+**Per-stream offsets.** A rule that consumes trades and books, or two venues, needs a range in each independently ordered stream, plus the merge rule that ordered them. A single global sequence exists only if the dataset defines and stores one.
+
+**Excluded events.** Episode-only rules have ranges that do not cover the stream. The revealing event of a time boundary lies outside its bar's range.
+
+## Reuse
+
+With stored boundaries, many features can be computed against identical rows without rebuilding the clock, and ranges can be processed in parallel where feature state allows. Features with continuous state still have to see events before a range, from a checkpoint or a warm-up.
+
+## One pass or two
+
+A separate boundary pass helps when boundaries are reused by many runs, when knowing them in advance allows better partitioning, or when the clock is cheap and the features expensive. It costs a second decode of the inputs, storage, and a consistency obligation; for a clock that shares most of its state with the features, or for a single run, one pass is likely better. Neither should be assumed. See [offline execution](../../execution/offline.mdx).
+
+A table is valid only for the exact inputs, ordering, configuration and implementation that produced it.

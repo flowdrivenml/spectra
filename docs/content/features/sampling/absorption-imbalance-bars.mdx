@@ -1,0 +1,131 @@
+---
+status: exploratory
+nav: Absorption imbalance
+description: Bars that close when the signed sum of absorption impulses reaches its expected magnitude.
+note: Research proposal · not implemented in Spectra
+---
+# Absorption imbalance bars
+
+<Provenance op="absorption-imbalance" />
+
+## Summary
+
+A bar closes when the [absorption impulses](absorption-impulse.mdx) accumulated since it opened, with buy and sell absorption offsetting each other, become large relative to recent expectation. The clock is meant to advance when one side of the book repeatedly holds against aggression. Whether it captures anything useful is untested.
+
+## Parameters
+
+Defaults are illustrative values for the invented demonstration streams, not recommendations. The impulse parameters are defined on the [methodology page](absorption-impulse.mdx). $T_{\text{init}}$ and $\mu_{\text{init}}$ initialize the expectations.
+
+<ParameterTable op="absorption-imbalance" />
+
+## Research basis
+
+The stopping rule follows the imbalance-bar construction of López de Prado, applied to $a_k$ in place of trade signs (see [imbalance bar foundations](imbalance-bars.mdx)). The accumulated quantity is an original Spectra research draft. Relative to the draft, this specification adds a threshold floor, freezes the threshold at bar open and counts $T$ in scored trades.
+
+## Required inputs
+
+Trades with aggressor side and top-$L$ books, as for the impulse. Instrument metadata must give the price and size units.
+
+## Notation
+
+$a_t$ is the impulse of the $t$-th scored trade of bar $k$, $\Theta_{k,T}$ the sum after $T$ of them, $q_t$ the trade size, $\hat T_k$ the expected bar length and $\hat\mu_{a,k}$ the expected impulse, both as known when bar $k$ opens.
+
+## Formulation
+
+$$
+\Theta_{k,T} = \sum_{t=1}^{T} a_t
+$$
+
+$$
+\hat\mu_a \leftarrow \hat\mu_a + \alpha_a(a_t - \hat\mu_a)
+\qquad
+\hat T_{k+1} = \hat T_k + \alpha_T(T_k - \hat T_k)
+$$
+
+$$
+\tau_k = \max\big(\tau_{\min},\; \hat T_k\,\lvert\hat\mu_{a,k}\rvert\big)
+$$
+
+$$
+T_k = \inf\Big\{T : \lvert\Theta_{k,T}\rvert \ge \tau_k \;\land\; T \ge T_{\min} \;\land\; \textstyle\sum_{t=1}^{T} q_t \ge V_{\min}\Big\}
+$$
+
+The draft writes the threshold as $\hat T_0\lvert\hat\mu_{a,0}\rvert$. Without $\tau_{\min}$ a zero expectation would close a bar on every scored trade.
+
+## Initialization and warm-up
+
+$\hat T_1 = T_{\text{init}}$ and $\hat\mu_{a,1} = \mu_{\text{init}}$. The first $W$ impulses are not accumulated and do not update $\hat\mu_a$. Early bars depend on the initial values.
+
+## Algorithm
+
+```text
+on each event:
+    for each impulse a that becomes observable (see the impulse methodology):
+        Theta += a; T += 1; volume += q
+        mu += alpha_a * (a - mu)
+    if an impulse was added and |Theta| >= tau and T >= T_min and volume >= V_min:
+        close the bar including this event
+        T_hat += alpha_T * (T - T_hat)
+        Theta = 0; T = 0; volume = 0
+        tau = max(tau_min, T_hat * |mu|)
+```
+
+## Worked example
+
+<WorkedExample op="absorption-imbalance" />
+
+The threshold is $4 \times 3 = 12$. The first bar closes at event 12, the book that reveals the response to the buy of 20: the sum moves from −9.60 to −17.92. The sell scored at event 8 offset part of the earlier buy absorption.
+
+## Interactive demonstration
+
+<SamplingLab op="absorption-imbalance" />
+
+## Output
+
+The [common bar fields](conventions.mdx), with `statistic` = $\Theta$ (negative for net buy absorption) and `threshold` = $\tau_k$. The closing event is a book update, later than the last trade it scores, so availability time is that of the book. Trades without a later book are in the bar but not in $\Theta$.
+
+## Computational characteristics
+
+$O(L)$ time per book update plus $O(L)$ per pending trade. State is the reference book, the pending trades, $V^{\pm}$, $\sigma$, $\hat T$, $\hat\mu_a$ and three bar counters: $O(L + p)$ memory for $p$ pending trades. The impulse stream can be computed once and shared with [run bars](absorption-run-bars.mdx).
+
+## Edge cases
+
+- **Equal timestamps:** processing order decides which book is "after" a trade. A feed that does not order trades against books makes the score ambiguous.
+- **Unknown side:** the trade is not scored and does not advance $T$.
+- **Several trades between books:** all are added before the threshold is tested.
+- **Large trades:** one impulse can overshoot by any amount; the trade is not split.
+- **Empty book side:** pending trades are discarded unscored.
+- **Feed gap:** the open bar and all flow state are discarded; $\hat T$ and $\hat\mu_a$ are kept.
+- **Precision:** $\Theta$ is floating point, so a crossing near equality depends on evaluation order.
+
+## Interpretation and limitations
+
+The sum is net: strong absorption on both sides cancels, and such a market produces long bars. Every limitation of the [impulse](absorption-impulse.mdx#open-problems-in-the-drafted-formula) carries over, the direction of the depth gate in particular. Expected length and threshold feed back into each other, so bar lengths can drift very long or collapse to the floor; monitor their distribution.
+
+## Validation
+
+The hand-computed example; threshold equality; a single large impulse; prefix invariance; checkpoint resume; no bar across a gap; state kept at a boundary and cleared at a gap.
+
+## Configuration example
+
+Proposed syntax, not implemented.
+
+```toml
+[clock.absorption_imbalance]
+half_life_aggression = 20      # scored trades
+half_life_mid_change = 20
+depth_levels = 5
+depth_decay_per_tick = 0.5
+depth_gate = "draft"           # or "opposite_side"
+warmup = 10
+half_life_bars = 5
+half_life_impulse = 50
+initial_length = 10
+initial_impulse = 0.3          # size units
+threshold_floor = 3
+```
+
+## References
+
+- M. López de Prado, *Advances in Financial Machine Learning*, Wiley, 2018, chapter 2 (imbalance bars).
+- The absorption impulse is from an original Spectra research draft. No published source for it is claimed.

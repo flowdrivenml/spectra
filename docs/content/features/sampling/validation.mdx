@@ -1,0 +1,34 @@
+---
+status: proposed
+nav: Validation
+description: Tests and run-time diagnostics for sampling rules.
+---
+# Validation and diagnostics
+
+## Tests
+
+| Area | Cases |
+| --- | --- |
+| Boundary | Hand-computed closing events, equality with the threshold, overshoot, one very large event |
+| Ordering | Equal timestamps, determinism, prefix invariance |
+| Missing data | Empty intervals, unknown side, insufficient depth, stale or one-sided quotes |
+| State | Warm-up, bar-local reset against continuous state, gap recovery, checkpoint resume |
+| Data edges | Repeated prices, incomplete final bar, file and batch splits |
+| Configuration | Out-of-domain and non-finite parameters |
+| Numerics | Exact integers compared exactly; floating-point quantities with a tolerance chosen for that quantity |
+
+A reference implementation that recomputes each bar from scratch is a useful oracle for incremental code.
+
+On this site, every registered rule runs through shared conformance tests and its own cases. These verify the demonstrations against their definitions. They are not validation of a production engine or evidence that a rule is useful.
+
+## Run-time diagnostics
+
+Proposed per clock and per period:
+
+- Bars completed, discarded and left open.
+- Distribution of duration, events and overshoot.
+- Threshold in force over time.
+- Share of events with an undefined statistic, by cause.
+- Longest interval without a boundary.
+
+Sudden changes usually indicate a data problem or a threshold that no longer fits, and should be inspected before the bars are used.

@@ -1,3 +1,5 @@
+import { ofi } from "./flow";
+
 /** Level-one quote; `segment` increments when the book is rebuilt. */
 export type Touch = {
   time: number;
@@ -7,23 +9,6 @@ export type Touch = {
   askSize: number;
   segment: number;
 };
-
-/** Cont, Kukanov and Stoikov contribution of the change from p to q. */
-export function ofi(p: Touch, q: Touch) {
-  const bid =
-    q.bid > p.bid
-      ? q.bidSize
-      : q.bid < p.bid
-        ? -p.bidSize
-        : q.bidSize - p.bidSize;
-  const ask =
-    q.ask < p.ask
-      ? -q.askSize
-      : q.ask > p.ask
-        ? p.askSize
-        : p.askSize - q.askSize;
-  return bid + ask;
-}
 
 /** Without boundaries, the first quote after recovery is compared across the gap. */
 export const contributions = (quotes: Touch[], respectBoundaries: boolean) =>

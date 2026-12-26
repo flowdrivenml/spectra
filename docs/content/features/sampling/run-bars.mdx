@@ -1,0 +1,89 @@
+---
+status: proposed
+nav: Run family
+description: Dominant-side accumulation, how it differs from net imbalance, and the estimators shared by tick, volume and dollar run bars.
+---
+
+# Run bars
+
+A run bar closes when **one side's total** inside the bar, buys or sells, reaches the total expected of the dominant side. The other side is accumulated separately and never subtracts from it. The trades need not be consecutive.
+
+This page holds what [tick](tick-run-bars.mdx), [volume](volume-run-bars.mdx) and [dollar](dollar-run-bars.mdx) run bars share.
+
+## Three clocks on one sequence
+
+Take the signs below, one unit each, with illustrative fixed thresholds: 5 trades for a [tick bar](tick-bars.mdx), $\lvert\theta\rvert \ge 4$ for imbalance and $\max(S^+, S^-) \ge 4$ for runs.
+
+| Trade                          | 1   | 2   | 3   | 4   | 5     | 6     | 7   | 8     |
+| ------------------------------ | --- | --- | --- | --- | ----- | ----- | --- | ----- |
+| Sign                           | +   | −   | +   | −   | +     | +     | +   | +     |
+| Trade count                    | 1   | 2   | 3   | 4   | **5** |       |     |       |
+| Imbalance $\theta = S^+ - S^-$ | 1   | 0   | 1   | 0   | 1     | 2     | 3   | **4** |
+| Runs $\max(S^+, S^-)$          | 1   | 1   | 2   | 2   | 3     | **4** |     |       |
+
+The bold entry closes that clock's first bar. The tick bar ignores direction and closes at trade 5. The run bar counts four buys by trade 6 although no more than two were adjacent. The imbalance bar must first make up for the two sells, and closes at trade 8. Each row shows only its first bar; after closing, a clock starts again from zero.
+
+The same three rules, with adaptive thresholds, run on one stream here. Their defaults differ from the table.
+
+<SamplingLab compare={["tick", "tick-imbalance", "tick-run"]} />
+
+## Dominant-side accumulation
+
+With signs $b_i$ from the [tick rule or aggressor side](imbalance-bars.mdx#two-sign-sources) and weights $w_i$ (1, quantity or notional, as for imbalance bars):
+
+$$
+S^+_T = \sum_{i=1}^{T} \mathbf{1}[b_i{=}{+}1]\,w_i
+\qquad
+S^-_T = \sum_{i=1}^{T} \mathbf{1}[b_i{=}{-}1]\,w_i
+\qquad
+\theta_T = \max(S^+_T, S^-_T)
+$$
+
+Note that $\theta_T = \tfrac12\big(S^+_T + S^-_T + \lvert S^+_T - S^-_T\rvert\big)$: half of total activity plus half of the absolute imbalance. A run clock therefore advances even in perfectly balanced flow.
+
+## Expected dominant side
+
+Following the literature,
+
+$$
+\tau_k = \hat T_k \,\max\big\{\hat P_k\,\hat w^+_k,\; (1-\hat P_k)\,\hat w^-_k\big\}
+$$
+
+where $\hat P$ estimates $P[b{=}1]$ and $\hat w^\pm$ estimate the mean weight of a trade given its side ($\hat w^\pm = 1$ for ticks). Spectra proposes half-life EWMAs: $\hat P$ updates on every signed trade, $\hat w^+$ only on buys, $\hat w^-$ only on sells, all with half-life $h_b$; $\hat T$ updates once per bar with half-life $h_T$. The threshold is frozen at bar open, and
+
+$$
+T_k = \inf\{\, T \ge T_{\min} : \theta_T \ge \tau_k \;\land\; \textstyle\sum_{i \le T} v_i \ge V_{\min} \,\}
+$$
+
+With positive initial sizes and $\hat T \ge 1$ the threshold stays positive, so no floor is needed.
+
+## The expected length tends to shrink
+
+<Definition kind="derivation" title="Max of expectations is not expectation of max">
+
+The threshold takes the larger of two expected totals. The expected value of the larger total after $\hat T$ trades is at least as big, and usually bigger.
+
+For tick runs with independent signs, $P[b{=}1] = \tfrac12$ and $\hat T = 20$: $\tau = 10$, and the bar ends when either side reaches 10. The expected number of trades for that is $20\,\big(1 - \binom{20}{10}/4^{10}\big) \approx 16.5$, not 20. Feeding 16.5 back lowers the next threshold again.
+
+</Definition>
+
+This is a property of the recursion under those assumptions, not a measurement on market data. Candidate remedies are a lower bound on $\hat T$, a $T_{\min}$, estimating $E[\theta_T]$ directly from closed bars, or a fixed threshold (`fixed`). Estimating $E[\theta_T]$ from bars would be a different construction. None is chosen.
+
+## State, gaps and output
+
+State and gap treatment follow [imbalance bars](imbalance-bars.mdx#state-gaps-and-continuity), with $S^+$ and $S^-$ as bar-local state and $\hat P$, $\hat w^\pm$ and $\hat T$ as continuous estimates. Output is the [same record](imbalance-bars.mdx#output) with $\theta$ as defined here; the demonstration also plots $S^+$ and $S^-$. The closing reason names the dominant side. Causality is the same: the threshold uses only earlier trades.
+
+FinThesis has no run-bar prototype. Its [fixed-threshold bars](imbalance-bars.mdx#fixed-threshold-variant) cover imbalance only.
+
+## Variants and unresolved choices
+
+- The original Spectra research draft describes run bars in terms of streaks and persistence. Its formulas, like the book's, accumulate each side without requiring consecutive trades. A consecutive-run clock would be a different rule with a different name.
+- The draft writes one EWMA for each quantity without fixing whether $\hat P$ and $\hat w^\pm$ update per trade or per bar.
+- A trade adds to one side only, so both sides can meet the threshold at closure only when a minimum delayed it. If the totals are then equal, the demonstration labels the bar as a buy run.
+- Bounds on $\hat T$, the sign source, and the behaviour after long gaps are open, as for imbalance bars.
+
+[Absorption run bars](absorption-run-bars.mdx) apply the same accumulation to a depth-dependent score.
+
+## References
+
+- M. López de Prado, _Advances in Financial Machine Learning_, Wiley, 2018, chapter 2 (runs bars). ISBN 978-1-119-48208-6.

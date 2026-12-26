@@ -1,129 +1,124 @@
 ---
 status: proposed
-description: Specification of tick imbalance bars, with variants, causality rules and failure modes.
-note: Specification draft · not implemented in Spectra
+description: A bar closes when the net count of up-signed and down-signed trades reaches the value expected at bar open.
 ---
+
 # Tick imbalance bars
+
+<Provenance op="tick-imbalance" />
 
 ## Summary
 
-A bar closes when the cumulative tick direction inside it becomes large relative to what recent history led us to expect.
-
-## Motivation and interpretation
-
-A fixed-tick bar treats the sequences `+1 −1 +1 −1 +1 −1` and `+1 +1 +1 +1 +1 +1` alike. Their imbalances are 0 and 6. Imbalance bars sample faster during persistent one-directional movement. A short bar does not by itself show informed trading or predict direction.
-
-## Inputs
-
-Ordered trades: event time, price, quantity, and a deterministic sequence for equal timestamps. Quantity is reported per bar but does not affect closing.
-
-## Definitions
-
-The tick rule:
-
-$$
-b_t = \begin{cases} +1 & p_t > p_{t-1} \\ -1 & p_t < p_{t-1} \\ b_{t-1} & p_t = p_{t-1} \end{cases}
-$$
-
-Trades before the first non-zero price change have no sign and are excluded. The imbalance of bar $k$ after $T$ trades is $\theta_{k,T} = \sum_{j=1}^{T} b_{s_k + j - 1}$, where $s_k$ is its first trade.
-
-## Formulation
-
-With half-lives $h_b$ (ticks) and $h_T$ (bars):
-
-$$
-\hat\mu_{b,t} = (1-\alpha_b)\,\hat\mu_{b,t-1} + \alpha_b\, b_t
-\qquad
-\hat T_{k+1} = (1-\alpha_T)\,\hat T_k + \alpha_T\, T_k
-$$
-
-The threshold is frozen when the bar opens:
-
-$$
-\tau_k = \max\big(1,\; \hat T_k \,\lvert \hat\mu^{\text{open}}_{b,k} \rvert\big)
-$$
-
-$$
-T_k = \inf \{\, T : T \ge T_{\min} \;\land\; \lvert \theta_{k,T} \rvert \ge \tau_k \,\}
-$$
-
-## Algorithm
-
-1. For each trade, update the tick sign.
-2. Add the sign to $\theta$ and update $\hat\mu_b$.
-3. If $T \ge T_{\min}$ and $\lvert\theta\rvert \ge \tau_k$, close the bar including this trade.
-4. Update $\hat T$, set $\tau_{k+1}$ from the current estimates, and reset only the bar accumulators.
-
-## Initialization and warm-up
-
-$\hat T_1 = T_{\text{init}}$ and $\hat\mu_{b,0} = \mu_{\text{init}}$. Early bars depend strongly on these values. A validity flag based on the number of observed bars is proposed; the threshold for it is open.
+A bar closes when the cumulative trade direction inside it becomes large relative to what recent history led us to expect. A fixed-tick bar treats `+1 −1 +1 −1 +1 −1` and `+1 +1 +1 +1 +1 +1` alike; their imbalances are 0 and 6. This clock samples faster during persistent one-directional trading, which is the reason to study it.
 
 ## Parameters
 
-| Parameter | Domain | Unit | Effect |
-| --- | --- | --- | --- |
-| $h_T$ | $> 0$ | bars | How quickly expected length adapts |
-| $h_b$ | $> 0$ | ticks | How quickly expected direction adapts |
-| $T_{\text{init}}$ | $> 0$ | ticks | Starting scale |
-| $\mu_{\text{init}}$ | $[-1, 1]$ | none | Starting imbalance expectation |
-| $T_{\min}$ | $\ge 1$ | ticks | Shortest permitted bar |
+<ParameterTable op="tick-imbalance" />
 
-## State
+The threshold and $\hat\mu$ are in trades and dimensionless units. `initialTrades` and `initialMean` set the first threshold, $\max(1, T_0\lvert\mu_0\rvert)$. The defaults suit the short invented streams below and are not recommendations.
 
-Previous price, previous sign, $\hat\mu_b$, $\hat T$, and the open bar's $T$, $\theta$, threshold and OHLCV. $O(1)$ memory and $O(1)$ time per trade.
+## Research basis
 
-## Sampling behaviour and causality
+López de Prado defines the bar through the tick rule and the expectation $E_0[T]\,(2P[b{=}1]-1)$. Spectra's specification estimates $E[b]$ and $E[T]$ with half-life EWMAs, freezes the threshold at bar open and offers a minimum length. These choices come from the original Spectra research draft and are not attributed to the book. The [imbalance family page](imbalance-bars.mdx) lists the fixed-threshold FinThesis prototype, the draft variants and the open questions.
 
-<Definition kind="constraint" title="Causality">
+## Required inputs
 
-The threshold uses only information available at bar open, and the closing decision only trades up to the current one. The bar's availability time is the closing trade's receipt time.
+Trades in a deterministic order with price, and with aggressor side if `signSource` is 1. Quantity is reported per bar and does not affect closing. Event time and receipt time are recorded; neither enters the rule. No quotes or depth.
 
-</Definition>
+## Notation
 
-## Missing data and recovery
+$p_i$ is the price of trade $i$, $b_i$ its sign from the [tick rule or aggressor side](imbalance-bars.mdx#two-sign-sources), $T$ the number of signed trades in the open bar, $\theta_T$ their sum, $\hat\mu$ the expected sign, $\hat T_k$ the expected number of signed trades of bar $k$ and $\tau_k$ its threshold.
 
-A gap breaks the tick rule, because the previous price may be stale. Proposed: discard the open bar, clear the previous price and sign, keep the slow estimates, and flag the next bar. Open.
+## Formulation
 
-## Numerical considerations
+$$
+\theta_T = \sum_{i=1}^{T} b_i
+\qquad
+\tau_k = \max\big(1,\; \hat T_k\,\lvert\hat\mu^{\text{open}}_k\rvert\big)
+$$
 
-$\theta$ is an exact integer. The estimates are floating point, so a threshold crossing near equality can differ between implementations unless the update order is fixed.
+$$
+T_k = \inf\{\, T \ge T_{\min} : \lvert\theta_T\rvert \ge \tau_k \,\}
+$$
+
+The updates of $\hat\mu$ and $\hat T$ are those of the [family](imbalance-bars.mdx#expectation-and-threshold) with $x_i = b_i$. $\hat\mu$ stays between $-1$ and $1$.
+
+## Initialization and warm-up
+
+$\hat T_1 = T_0$ and $\hat\mu_0 = \mu_0$. Under the tick rule the first sign appears at the first price change. Early bars depend strongly on the initial values, whose weight halves every $h_T$ bars and every $h_b$ signed trades. A warm-up validity flag is proposed; its length is open.
+
+## Algorithm
+
+```text
+on trade i:
+    add the trade to the open bar
+    b <- sign(i)                       # tick rule or aggressor side
+    if b is undefined: return
+    T <- T + 1;  theta <- theta + b
+    mu <- (1 - a_b) mu + a_b b
+    if T >= T_min and theta != 0 and |theta| >= tau:
+        emit the bar, including trade i
+        T_hat <- (1 - a_T) T_hat + a_T T
+        T <- 0;  theta <- 0
+        tau <- max(1, T_hat |mu|)
+```
 
 ## Worked example
 
-With $\hat T_k = 20$ and $\hat\mu^{\text{open}} = 0.25$, $\tau_k = 5$. The signs `+1 +1 −1 +1 +1 +1 +1` give $\theta = 1,2,1,2,3,4,5$. The bar closes on the seventh trade with $T_k = 7$.
+Both half-lives are 1, so each update is a plain average of the old value and the new observation.
 
-## Interactive visualization
+<WorkedExample op="tick-imbalance" />
 
-<SamplingDemo initial="imbalance" />
+The first trade has no sign. Event 4 brings $\theta$ to 2, equal to $\tau_1 = 4 \times 0.5$, and closes bar 0; equality is enough. Bar 2 closes at event 11 on the negative side, $\theta = -4$. By then $\hat\mu$ has turned negative, yet the threshold remains the one computed when the bar opened.
+
+## Interactive demonstration
+
+<SamplingLab op="tick-imbalance" />
 
 ## Output
 
-`bar_id`, first and last event time, availability time, open, high, low, close, volume, tick count, final $\theta$, threshold, validity flags.
+The [family output](imbalance-bars.mdx#output), with $\theta$ and $\tau$ in trades. Volume and notional are descriptive only. Order-book fields are not produced.
 
-## Variants
+## Computational characteristics
 
-| Variant | Difference |
-| --- | --- |
-| López de Prado | Expected imbalance $E_0[T]\,(2\Pr[b=1]-1)$; this page estimates it as $E[b_t]$ by EWMA |
-| Early Spectra draft | Expectations without an explicit freeze at bar open; optional minimum volume |
-| Using aggressor side $s_t$ | Replaces the inferred $b_t$; a different feature that needs its own name |
-| Fixed threshold | No adaptation; the FinThesis prototype uses this form |
+$O(1)$ time and memory per trade. State: previous price and sign, $\hat\mu$, $\hat T$, and the bar's $T$, $\theta$, threshold and OHLCV. Each boundary depends on all earlier trades through the estimates, so one instrument cannot be split by time without replaying from a checkpoint. Separate instruments can run in parallel, and the signs can be shared with [tick run bars](tick-run-bars.mdx).
 
-## Limitations and failure modes
+## Edge cases
 
-- Results depend on tick size.
-- The threshold and bar length feed back into each other. Bar lengths can drift very short or very long; the floor and $T_{\min}$ bound only one side. Bar-length distributions should be monitored.
-- When $\hat\mu_b \approx 0$ the floor applies and bars become very short.
+- **Repeated prices** keep the previous sign, so a long run of trades at one price counts fully in one direction.
+- **Exchange batching:** a sweep reported as several executions counts several times; reported as one aggregate it counts once. Boundaries are not comparable across the two.
+- **Equal timestamps** are processed in stream order, and a bar may close between two trades with the same time.
+- **Gap:** the previous price is stale, so the tick rule restarts and the unfinished bar is discarded.
+- **Precision:** $\theta$ is an exact integer; $\hat T\lvert\hat\mu\rvert$ is floating point, so ties depend on a fixed update order.
+- **End of data:** the unfinished bar is not emitted.
+
+## Interpretation and limitations
+
+A short bar says that net direction reached its expected level quickly. It does not show informed trading, and it does not predict the next price move. Results depend on tick size, and bid-ask bounce feeds alternating signs into the tick rule. When $\hat\mu$ is near zero the threshold falls to 1 and bars become very short; see [the feedback analysis](imbalance-bars.mdx#a-feedback-that-needs-monitoring).
 
 ## Validation
 
-Hand-computed fixtures for the exact closing trade; invariance to batch size and file splits; prefix invariance (appending data never changes closed bars); comparison with a plain Python reference; parameter-grid invariants such as $\tau \ge 1$ and $T_k \ge T_{\min}$.
+- The worked example closes at events 4, 7 and 11.
+- $\tau_k \ge 1$ and $T_k \ge T_{\min}$ for every bar.
+- Appending trades never changes an emitted bar, and resuming from a checkpoint gives identical bars.
+- A gap leaves $\hat\mu$ and $\hat T$ unchanged and clears the previous price.
+
+## Configuration example
+
+Proposed syntax, not implemented:
+
+```yaml
+sampling:
+  tick_imbalance:
+    sign_source: tick_rule
+    half_life_bars: 20
+    half_life_trades: 10000
+    initial_trades: 1000
+    initial_mean: 0.05
+    min_trades: 1
+```
 
 ## References
 
-- M. López de Prado, *Advances in Financial Machine Learning*, Wiley, 2018, chapter 2.
-- C. Lee and M. Ready, "Inferring Trade Direction from Intraday Data", *Journal of Finance* 46(2), 1991.
-
-## Implementation status
-
-<Status value="proposed" />. The demonstration above is illustrative website code, not the engine.
+- M. López de Prado, _Advances in Financial Machine Learning_, Wiley, 2018, chapter 2. ISBN 978-1-119-48208-6.
+- C. M. C. Lee and M. J. Ready, "Inferring Trade Direction from Intraday Data", _The Journal of Finance_ 46(2), 733–746, 1991. [doi:10.1111/j.1540-6261.1991.tb02683.x](https://doi.org/10.1111/j.1540-6261.1991.tb02683.x).

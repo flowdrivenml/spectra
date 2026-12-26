@@ -27,7 +27,94 @@
       "features/structural-data",
       {
         "title": "Sampling and segmentation",
-        "pages": ["features/sampling", "features/sampling/tick-imbalance-bars"]
+        "pages": [
+          {
+            "title": "Sampling overview",
+            "pages": [
+              "features/sampling",
+              "features/sampling/market-clocks",
+              "features/sampling/framework",
+              "features/sampling/conventions",
+              "features/sampling/laboratory",
+              "features/sampling/comparing",
+              "features/sampling/custom-rules"
+            ]
+          },
+          {
+            "title": "Standard bars",
+            "pages": [
+              "features/sampling/time-bars",
+              "features/sampling/tick-bars",
+              "features/sampling/volume-bars",
+              "features/sampling/dollar-bars"
+            ]
+          },
+          {
+            "title": "Imbalance bars",
+            "pages": [
+              "features/sampling/imbalance-bars",
+              "features/sampling/tick-imbalance-bars",
+              "features/sampling/volume-imbalance-bars",
+              "features/sampling/dollar-imbalance-bars"
+            ]
+          },
+          {
+            "title": "Run bars",
+            "pages": [
+              "features/sampling/run-bars",
+              "features/sampling/tick-run-bars",
+              "features/sampling/volume-run-bars",
+              "features/sampling/dollar-run-bars"
+            ]
+          },
+          {
+            "title": "Price-movement bars",
+            "pages": [
+              "features/sampling/range-bars",
+              "features/sampling/directional-change-bars",
+              "features/sampling/cusum-bars"
+            ]
+          },
+          {
+            "title": "Absorption bars",
+            "pages": [
+              "features/sampling/absorption-impulse",
+              "features/sampling/absorption-imbalance-bars",
+              "features/sampling/absorption-run-bars"
+            ]
+          },
+          {
+            "title": "Generalized clocks",
+            "pages": [
+              "features/sampling/event-count-bars",
+              "features/sampling/order-flow-imbalance-bars",
+              "features/sampling/price-variation-bars",
+              "features/sampling/liquidity-turnover-bars",
+              "features/sampling/surprisal-bars"
+            ]
+          },
+          {
+            "title": "Experimental constructions",
+            "pages": [
+              "features/sampling/two-sided-volume-bars",
+              "features/sampling/spread-recovery-bars",
+              "features/sampling/liquidity-cost-bars",
+              "features/sampling/cross-venue-divergence-bars"
+            ]
+          },
+          {
+            "title": "Extensions and configuration",
+            "pages": [
+              "features/sampling/thresholds",
+              "features/sampling/composite-rules",
+              "features/sampling/custom-functions",
+              "features/sampling/multi-clock",
+              "features/sampling/boundary-storage",
+              "features/sampling/consistency",
+              "features/sampling/validation"
+            ]
+          }
+        ]
       },
       "features/spatial",
       {
@@ -74,6 +161,7 @@
   {
     "title": "Collaboration",
     "pages": [
+      "collaboration/start-here",
       "collaboration",
       "collaboration/responsibilities",
       "collaboration/governance",

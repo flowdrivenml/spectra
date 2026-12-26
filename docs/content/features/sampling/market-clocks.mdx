@@ -1,0 +1,46 @@
+---
+status: proposed
+description: Why observations can be indexed by activity, price movement or market state instead of physical time.
+---
+# Market clocks
+
+Market activity is uneven in physical time. A one-minute interval may hold a handful of trades or many thousands, so fixed-time rows carry very different amounts of information. A market clock replaces "one row per interval" with "one row per unit of something else".
+
+## Definition
+
+Let events $e_1, e_2, \dots$ arrive in order. A clock is an increasing sequence of event indices $\tau_1 < \tau_2 < \dots$ such that whether $i$ is a boundary depends only on $e_1, \dots, e_i$. Bar $k$ holds the events after $\tau_{k-1}$ up to $\tau_k$, unless the rule excludes some.
+
+<Definition title="Activity clock">
+
+For a non-negative activity measure $f$ and a threshold $\theta$,
+
+$$
+\tau_k = \min \Big\{ j > \tau_{k-1} : \sum_{i = \tau_{k-1}+1}^{j} f(e_i) \ge \theta \Big\}
+$$
+
+with $\tau_0 = 0$.
+
+</Definition>
+
+Taking $f = 1$ on trades gives tick bars, $f = v_i$ volume bars, $f = p_i v_i$ dollar bars. Not every clock has this form.
+
+## Families
+
+| Family | State | Examples |
+| --- | --- | --- |
+| Physical time | Current interval | [Time](time-bars.mdx) |
+| Monotone accumulation | One sum | [Volume](volume-bars.mdx), [event count](event-count-bars.mdx), [surprisal](surprisal-bars.mdx) |
+| Signed or dominant-side accumulation | Sums and expectations | [Imbalance](imbalance-bars.mdx), [run](run-bars.mdx), [CUSUM](cusum-bars.mdx) |
+| Path condition | Extremes or anchors | [Range](range-bars.mdx), [directional change](directional-change-bars.mdx), [liquidity cost](liquidity-cost-bars.mdx) |
+| State machine | Discrete phase | [Spread recovery](spread-recovery-bars.mdx), [cross-venue divergence](cross-venue-divergence-bars.mdx) |
+
+## Background
+
+Indexing prices by activity rather than time has a long history. Clark (1973) models speculative price changes as a process subordinated to trading volume. Ané and Geman (2000) find that the number of trades serves better than volume as the stochastic clock in their data. Easley, López de Prado and O'Hara (2012) argue for a volume clock in high-frequency markets, and López de Prado (2018) describes time, tick, volume, dollar, imbalance and run bars. These are findings about particular data and purposes; they do not establish that any clock is best in general. See [comparing methods](comparing.mdx).
+
+## References
+
+- Ané, T. and Geman, H. (2000). Order flow, transaction clock, and normality of asset returns. *Journal of Finance*, 55(5), 2259–2284. [doi:10.1111/0022-1082.00286](https://doi.org/10.1111/0022-1082.00286)
+- Clark, P. K. (1973). A subordinated stochastic process model with finite variance for speculative prices. *Econometrica*, 41(1), 135–155. [doi:10.2307/1913889](https://doi.org/10.2307/1913889)
+- Easley, D., López de Prado, M. M. and O'Hara, M. (2012). The volume clock: insights into the high-frequency paradigm. *Journal of Portfolio Management*, 39(1), 19–29.
+- López de Prado, M. (2018). *Advances in Financial Machine Learning*. Wiley.

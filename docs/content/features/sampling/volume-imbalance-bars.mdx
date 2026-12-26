@@ -1,0 +1,122 @@
+---
+status: proposed
+description: A bar closes when signed executed quantity reaches the imbalance expected at bar open.
+---
+
+# Volume imbalance bars
+
+<Provenance op="volume-imbalance" />
+
+## Summary
+
+Each trade contributes its quantity with the sign of its direction. The bar closes when the net signed quantity reaches its expectation. It separates a large one-sided transfer from many small alternating trades, which [tick imbalance bars](tick-imbalance-bars.mdx) weigh only by count.
+
+## Parameters
+
+<ParameterTable op="volume-imbalance" />
+
+`initialMean` is in base units per signed trade, so it must be set per instrument. The first threshold is $T_0\lvert\mu_0\rvert$. There is no floor: with $\mu_0 = 0$ the first non-zero imbalance closes the bar.
+
+## Research basis
+
+López de Prado extends tick imbalance bars by weighting each sign with volume, with expectation $E_0[T]\,\lvert 2v^+ - E_0[v]\rvert$, where $v^+ = P[b{=}1]\,E_0[v \mid b{=}1]$. Since $2v^+ - E_0[v] = E[b v]$, the single average used here estimates the same quantity. The half-life estimator, the frozen threshold and the optional minimum volume are Spectra proposals from the original research draft. See [shared variants](imbalance-bars.mdx#variants-in-the-drafts).
+
+## Required inputs
+
+Ordered trades with price, base quantity in one fixed unit, and aggressor side if used. Contract quantities must be converted, or declared as the unit. No quotes or depth.
+
+## Notation
+
+$v_i$ is the quantity of trade $i$, $b_i$ its sign, $\theta_T$ the signed quantity of the open bar, $\hat\mu$ the expected signed quantity per trade, $\hat T_k$ the expected signed trades per bar and $\tau_k$ the threshold in base units.
+
+## Formulation
+
+$$
+\theta_T = \sum_{i=1}^{T} b_i v_i
+\qquad
+\hat\mu_i = (1-\alpha_b)\,\hat\mu_{i-1} + \alpha_b\, b_i v_i
+\qquad
+\tau_k = \hat T_k\,\lvert\hat\mu^{\text{open}}_k\rvert
+$$
+
+$$
+T_k = \inf\{\, T \ge T_{\min} : \lvert\theta_T\rvert \ge \tau_k \;\land\; \theta_T \ne 0 \;\land\; \textstyle\sum_{i \le T} v_i \ge V_{\min} \,\}
+$$
+
+## Initialization and warm-up
+
+$\hat T_1 = T_0$, $\hat\mu_0 = \mu_0$. Because $\hat\mu$ carries units, a poor $\mu_0$ can be wrong by orders of magnitude; calibrate it from data that precedes the sample and record the interval.
+
+## Algorithm
+
+```text
+on trade i:
+    add the trade to the open bar
+    b <- sign(i);  if b is undefined: return
+    T <- T + 1;  theta <- theta + b v;  V <- V + v
+    mu <- (1 - a_b) mu + a_b (b v)
+    if T >= T_min and V >= V_min and theta != 0 and |theta| >= tau:
+        emit the bar, including trade i, whole
+        T_hat <- (1 - a_T) T_hat + a_T T
+        reset T, theta, V
+        tau <- T_hat |mu|
+```
+
+## Worked example
+
+Aggressor signs, both half-lives 1.
+
+<WorkedExample op="volume-imbalance" />
+
+Event 2 lifts $\theta$ from 2 to 8, crossing $\tau_1 = 6$ with overshoot 2. Event 6 is a single buy of 20 that exceeds $\tau = 5.90625$ and forms a bar alone. It also enters $\hat\mu$, so the following threshold rises to 18.03125: one block reshapes the clock after it.
+
+## Interactive demonstration
+
+<SamplingLab op="volume-imbalance" />
+
+## Output
+
+The [family output](imbalance-bars.mdx#output), with $\theta$ and $\tau$ in base units.
+
+## Computational characteristics
+
+$O(1)$ time and memory per trade. $\theta$ and $V$ are exact integers in scaled quantity units; $\hat\mu$, $\hat T$ and $\tau$ are floating point. Signs and buy and sell volume can be computed once and shared with other clocks.
+
+## Edge cases
+
+- **Large trade:** never split; it can close a bar alone, and its overshoot is not carried forward. A policy that splits trades would be a different bar.
+- **Zero quantity:** adds nothing to $\theta$ but still counts as a signed trade. An engine should reject such records upstream.
+- **Unit change** (contract size, lot size) invalidates $\hat\mu$ and needs a restart.
+- **Gap:** the unfinished bar is discarded; the estimates survive.
+- **Precision:** accumulate quantities as scaled integers, not floats.
+
+## Interpretation and limitations
+
+A bar measures how quickly net aggressor quantity accumulated relative to recent expectation. It does not measure price impact or intent. A few very large trades can dominate both $\theta$ and $\hat\mu$, so thresholds can be far noisier than for tick imbalance.
+
+## Validation
+
+- The worked example closes at events 2, 5 and 6.
+- Scaling every quantity and $\mu_0$ by the same factor leaves boundaries unchanged.
+- $V_{\min}$ never yields an emitted bar with less signed volume.
+- Appending trades never changes an emitted bar.
+
+## Configuration example
+
+Proposed syntax, not implemented. Values are placeholders for calibration.
+
+```yaml
+sampling:
+  volume_imbalance:
+    sign_source: aggressor
+    half_life_bars: 20
+    half_life_trades: 10000
+    initial_trades: 1000
+    initial_mean: 0.5 # base units per signed trade
+    min_trades: 10
+    min_volume: 0
+```
+
+## References
+
+- M. López de Prado, _Advances in Financial Machine Learning_, Wiley, 2018, chapter 2. ISBN 978-1-119-48208-6.

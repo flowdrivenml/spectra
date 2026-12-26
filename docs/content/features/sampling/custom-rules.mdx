@@ -1,0 +1,125 @@
+---
+status: proposed
+nav: Custom rules
+description: Contributor guide for adding a new bar construction to this website, with a complete example.
+---
+# Implementing custom sampling rules
+
+This guide adds a rule to the **website's demonstration code**. It is not a Spectra engine API; the engine interface is a separate [proposal](framework.mdx).
+
+## Steps
+
+1. **Define it on paper.** Inputs, state, contribution, stopping condition, what resets, what a gap does.
+2. **Write the operator** in a file under `docs/lib/sampling/operators/`, or add it to an existing array there.
+3. **Register it.** A new file's array must be spread into `docs/lib/sampling/registry.ts`. Nothing else is needed for the laboratory to list it.
+4. **Write its page** as `docs/content/features/sampling/<slug>.mdx`, matching the operator's `docs` path, and add it to `docs/navigation.json`. Use `<Provenance op="…" />`, `<ParameterTable op="…" />`, `<WorkedExample op="…" />` and `<SamplingLab op="…" />` with your identifier, so the page runs the same code as the demonstration.
+5. **Test it** in `docs/tests/`: exact boundary, equality, overshoot, unknown side, gap, reset.
+
+## The contract
+
+The authoritative types are in `docs/lib/sampling/types.ts`.
+
+| Member | Duty |
+| --- | --- |
+| `params` | Domain, unit and default for each parameter; values outside are rejected |
+| `init` | All state, as plain JSON so it can be checkpointed |
+| `before` | Optional. Close the bar **without** this event |
+| `step` | Update state; return statistic, threshold and, to close with this event, a reason |
+| `reset` | Clear bar-local state only |
+| `invalidate` | Drop state that may not cross a gap |
+| `example` | A small input whose closing event indices you computed by hand |
+
+The runner maintains the shared books, assembles OHLCV, discards the open bar at gaps, and never emits an unfinished one. Operators only decide.
+
+## Worked extension: side-flip bars
+
+Close after $N$ changes of aggressor side. The previous side is continuous state: the first trade of a bar can be a change relative to the last trade of the previous bar. The count is bar-local. Unknown sides are skipped.
+
+```ts
+import type { Operator } from "../types";
+
+export const sideFlips: Operator<{
+  /** Continuous: side of the previous signed trade. */
+  last: 1 | -1 | 0;
+  /** Bar-local: changes of aggressor side in the open bar. */
+  flips: number;
+}> = {
+  id: "side-flips",
+  name: "Side-flip bars",
+  category: "User defined",
+  summary: "Closes after N changes of aggressor side.",
+  inputs: ["trades"],
+  provenance: "User-defined methodology",
+  docs: "/features/sampling/side-flip-bars/",
+  statistic: "Side changes",
+  params: [
+    {
+      key: "N",
+      symbol: "N",
+      label: "Side changes per bar",
+      type: "integer",
+      min: 1,
+      max: 500,
+      step: 1,
+      default: 20,
+      unit: "changes",
+      meaning: "Changes of aggressor side that close a bar.",
+      raising: "Fewer, longer bars.",
+    },
+  ],
+  init: () => ({ last: 0, flips: 0 }),
+  step(state, event, { N }) {
+    if (event.kind === "trade" && event.venue !== "B" && event.side !== 0) {
+      if (state.last !== 0 && event.side !== state.last) state.flips += 1;
+      state.last = event.side;
+    }
+    return {
+      value: state.flips,
+      threshold: N,
+      close: state.flips >= N ? "N side changes" : undefined,
+      detail: { previousSide: state.last },
+    };
+  },
+  reset(state) {
+    state.flips = 0; // `last` survives the boundary
+  },
+  invalidate(state) {
+    state.flips = 0;
+    state.last = 0; // nothing is a predecessor across a gap
+  },
+  example: {
+    params: { N: 2 },
+    events: ([1, 1, -1, 0, -1, 1, -1, -1, 1] as const).map((side, i) => ({
+      kind: "trade" as const,
+      t: i * 100,
+      price: 100,
+      qty: 1,
+      side,
+    })),
+    closes: [5, 8],
+  },
+};
+```
+
+The example's hand calculation:
+
+| Event | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Side | +1 | +1 | −1 | 0 | −1 | +1 | −1 | −1 | +1 |
+| Count | 0 | 0 | 1 | 1 | 1 | 2 | 1 | 1 | 2 |
+| Closes | | | | | | yes | | | yes |
+
+Event 6 counts as a change because `last` survived the closure at event 5.
+
+## Checks every registered rule must pass
+
+`docs/tests/sampling-conformance.spec.ts` runs each registered operator through: the hand example, determinism and prefix invariance, resumption from a JSON checkpoint, no bar across a gap, finite values, at least one bar on some stream, and rejection of invalid parameters. Run it with:
+
+```bash
+cd docs
+npx playwright test -c playwright.unit.config.ts
+```
+
+## Limits of the contract
+
+One decision per event; no splitting of an event between bars; no validity flags on emitted bars; one open bar per operator. A rule needing more should start as a design discussion.
