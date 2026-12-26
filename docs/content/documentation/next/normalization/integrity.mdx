@@ -1,0 +1,63 @@
+---
+nav: Integrity and reconciliation
+status: implemented
+description: Violation categories, fail or degrade thresholds, timestamp regressions and overlapping sources.
+proposal: canonical/validation, multi-stream/quality
+source: src/runtime, src/normalize/metrics, src/normalize/policies.rs, src/normalize/reconcile.rs, src/validation
+---
+
+# Integrity and reconciliation
+
+## Categories
+
+| Category | Counted when |
+| --- | --- |
+| `parse_failure` | a row, line or workbook record cannot be decoded |
+| `invalid_record` | a decoded event breaks a canonical rule |
+| `sequence_gap` | an initialized sequenced book loses continuity |
+| `timestamp_regression` | time goes backwards within a source |
+| `missing_snapshot` | an update arrives before a snapshot |
+| `invalid_book` | a book invariant check fails |
+| `transformation_failure` | a quantity transformation fails |
+
+## Policy
+
+Each category has `action = "fail"` or `"degrade"`. All seven tables are required.
+
+- `fail` stops at the first violation.
+- `degrade` tolerates violations up to thresholds and marks the result degraded. At least one of `max_count`, `max_rate` or a window rule is required. `max_count` is enforced immediately; rates are evaluated as violations over eligible observations, subject to `minimum_samples`, overall and per file, stream, hour and day.
+
+The outcome is clean, degraded or failed, with at most 100 recorded violation details. With `enabled = false` thresholds are not applied and any violation marks the result degraded.
+
+## Canonical rules
+
+A trade needs a positive price, at least one quantity and only positive quantities. A depth level needs a positive price and at least one quantity, none negative. `spectra::validation` exposes `validate_trade`, `validate_l2_level_update` and `validate_canonical_event`.
+
+## Timestamp regressions
+
+| Feed | Policies | Default |
+| --- | --- | --- |
+| trades | `strict`, `preserve`, `reorder`, `discard` | `strict` |
+| depth | `strict`, `preserve`, `snapshot_recovery` | `strict` |
+
+`reorder` and `discard` require explicit positive bounds. Depth sequence validation and snapshot recovery cannot be disabled.
+
+## Several sources for one stream
+
+Overlap is strict by default. Trades are de-duplicated only when an identity is established: a profile's declared trade ID scope, or, without a declaration, Binance and OKX IDs and UUID-shaped Bybit IDs. Equal timestamps, prices and sizes are never treated as identity. Overlapping sources without reliable identity, or with conflicting contents under one ID, are errors.
+
+Depth sources are ordered as whole books. Independent overlapping books are refused rather than spliced.
+
+`prefer_source` (trades and depth) and `snapshot_recovery` (depth) let a run choose a source on overlap. Data loss needs `on_unique_data_loss = "mark_degraded"` and a positive `max_excluded_events`.
+
+## Limitations
+
+- Passing these checks does not show that a recording is complete.
+- The accepted identity domains are fixed in code; a new venue without a declared scope is treated as unreliable.
+
+## Verification
+
+```sh
+cargo test --lib normalize::reconcile
+cargo test --lib runtime::policies
+```

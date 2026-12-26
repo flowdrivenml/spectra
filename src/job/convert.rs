@@ -115,6 +115,7 @@ fn validate_digest(digest: &str) -> Result<()> {
     Ok(())
 }
 
+/// A prepared conversion job. Stream currencies are declared here and trusted.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ConvertJob {

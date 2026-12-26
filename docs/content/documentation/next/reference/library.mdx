@@ -1,0 +1,72 @@
+---
+nav: Library
+status: implemented
+description: The public modules of the crate, its error type and how to call it from Rust.
+proposal: proposal/architecture
+source: src/lib.rs, src/error, src/workspace.rs, src/io
+---
+
+# Library
+
+The package is `spectra`, not published to a registry, and adapted from FinThesis. There is no stable API: many items are public because the binaries and integration tests use them.
+
+| Module | Content |
+| --- | --- |
+| `config` | profile catalogue, job and batch documents |
+| `domain` | canonical events, instruments, order book |
+| `formats` | trade and depth parsing rules |
+| `io` | archive containers and record decoders |
+| `job` | job structures and loaders |
+| `normalize` | normalization execution, manifests, metrics |
+| `merge` | merge planning, execution, materialization |
+| `convert` | conversion planning, arithmetic, publication |
+| `persistence` | Parquet schemas and writers |
+| `runtime` | runtime configuration, policies, limits |
+| `validation` | canonical checks and integrity categories |
+| `workspace` | project root discovery |
+| `error` | `FinThesisError`, `ResourceLimitError`, `Result` |
+
+Generate the API documentation locally:
+
+```sh
+cargo doc --no-deps --open
+```
+
+Rustdoc coverage is partial: modules and main entry points are described, most fields and helpers are not.
+
+## Running a job from Rust
+
+```rust
+use spectra::{
+    config::{FormatCatalog, load_normalization_job},
+    normalize::{execute_processing_job, load_processing_config},
+};
+
+use std::path::Path;
+
+/// `profiles` is an absolute path to `data/.config/engine/normalize`.
+fn run(root: &Path, profiles: &Path) -> Result<(), Box<dyn std::error::Error>> {
+    let config = load_processing_config("data/.config/engine/normalize.toml", root)?;
+    let catalog = FormatCatalog::load(profiles)?;
+    let job = load_normalization_job("jobs/trades.json", &catalog, &config, root)?;
+    let result = execute_processing_job(&job, &config)?;
+    println!("{:?}: {} events", result.status, result.events_written);
+    Ok(())
+}
+```
+
+With the files of the [walkthrough](../getting-started.mdx), `run` normalizes the trades job. `execute_processing_job` can return `Ok` with a failed status; check `status`.
+
+## Extension points
+
+| Trait or function | Use |
+| --- | --- |
+| `normalize::worker::TradeSink`, `DepthSink` | receive normalized output |
+| `merge::MergeEventSource` | feed the k-way merge |
+| `io::source::with_source_reader` | read a source through its container |
+
+These are internal seams, not a plugin system.
+
+## Unsafe code and platforms
+
+The publication code uses Unix file metadata; Linux is what has been used. Other platforms are untested.

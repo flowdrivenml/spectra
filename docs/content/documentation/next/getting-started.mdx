@@ -1,0 +1,231 @@
+---
+nav: Getting started
+status: implemented
+description: Build the crate and run normalization, merge and currency conversion on a few invented records.
+proposal: canonical/index, configuration/index
+source: src/bin, src/config, src/job
+---
+
+# Getting started
+
+This walkthrough runs all three binaries on invented records: two BTCUSDT trades, one order book snapshot and one update, and two USDTEUR trades. It converts BTCUSDT prices into EUR. It was run exactly as written when the page was added. It needs Linux, a Rust toolchain with edition 2024 support and Python 3.
+
+## Build
+
+```sh
+cargo build --release --bins
+```
+
+Set `REPO` to the repository root and work in an empty directory:
+
+```sh
+export REPO="$PWD"
+export B="$REPO/target/release"
+export PROFILES="$REPO/data/.config/engine/normalize"
+mkdir -p /tmp/spectra-demo/data/raw /tmp/spectra-demo/data/.config/engine /tmp/spectra-demo/jobs
+cd /tmp/spectra-demo
+```
+
+The repository ships format profiles but **no runtime files**, so write them.
+
+## Runtime settings
+
+```toml title="data/.config/engine/normalize.toml"
+schema_version = 1
+
+[resources]
+workers = 1
+memory_budget_bytes = 1073741824
+scratch_path = "data/.work/normalize"
+scratch_budget_bytes = 1073741824
+
+[resources.normalization_limits]
+record_bytes = 65536
+metric_entries = 256
+depth_levels = 4096
+reconciliation_bytes = 8388608
+
+[resources.parquet]
+row_group_target_bytes = 67108864
+file_target_bytes = 268435456
+
+[integrity_policy.parse_failure]
+action = "fail"
+[integrity_policy.invalid_record]
+action = "fail"
+[integrity_policy.sequence_gap]
+action = "fail"
+[integrity_policy.timestamp_regression]
+action = "fail"
+[integrity_policy.missing_snapshot]
+action = "fail"
+[integrity_policy.invalid_book]
+action = "fail"
+[integrity_policy.transformation_failure]
+action = "fail"
+```
+
+The lowered `normalization_limits` keep the memory reservation of this tiny run small; see [configuration](reference/configuration.mdx) for defaults.
+
+```toml title="data/.config/engine/merge.toml"
+schema_version = 1
+[resources]
+workers = 1
+memory_limit_mb = 1024
+[parquet]
+row_group_target_mb = 64
+file_target_mb = 256
+```
+
+## Input records and jobs
+
+```sh
+printf 'id,timestamp,price,volume,side,rpi\n1,1750000000000,100.00,2,buy,0\n2,1750000001000,100.50,1,sell,0\n' | gzip -n > data/raw/trades.csv.gz
+printf 'id,timestamp,price,volume,side,rpi\n1,1749999999500,0.90,100,buy,0\n2,1750000000800,0.91,100,sell,0\n' | gzip -n > data/raw/fx.csv.gz
+```
+
+Save as `make_jobs.py` and run `python3 make_jobs.py`:
+
+```python title="make_jobs.py"
+import json, pathlib, zipfile
+
+def event(kind, ts, bids, asks, update, seq):
+    return json.dumps({"topic": "orderbook.200.BTCUSDT", "ts": ts, "type": kind, "cts": ts,
+                       "data": {"s": "BTCUSDT", "b": bids, "a": asks, "u": update, "seq": seq}})
+
+lines = [
+    event("snapshot", 1750000000000, [["99.99", "3"]], [["100.01", "4"]], 1, 10),
+    event("delta", 1750000000500, [["99.98", "1"]], [["100.01", "0"], ["100.02", "2"]], 2, 11),
+]
+with zipfile.ZipFile("data/raw/depth.zip", "w") as z:
+    z.writestr(zipfile.ZipInfo("depth.data", (2025, 6, 15, 0, 0, 0)), "\n".join(lines) + "\n")
+
+def job(job_id, dataset, content, symbol, instrument_id, path, compression):
+    stream = f"bybit.spot.spot.{symbol}.{content}"
+    return {
+        "protocol_version": 3, "job_id": job_id, "dataset_id": dataset, "operation": "normalize",
+        "tasks": [{
+            "task_id": 1, "stream_id": stream, "input_path": path,
+            "format_profile": f"bybit.spot.spot.{content}", "profile_fingerprint": None,
+            "exchange": "bybit", "instrument_id": instrument_id, "symbol": symbol,
+            "instrument": {"instrument_kind": "spot", "contract_kind": None, "tick_size": "0.01",
+                           "contract_value": None, "contract_value_asset": None},
+            "archive_member": None, "source_compression": compression}],
+        "streams": [{"stream_id": stream, "stream_rank": 0}],
+        "ordering": {"primary": "event_timestamp_ns", "tie_break": "stream_rank"},
+        "output": {"content_type": content,
+                   "staging_path": f"data/normalized/.{dataset}.staging",
+                   "dataset_path": f"data/normalized/{dataset}"},
+    }
+
+for name, spec in {
+    "trades": job(1001, 501, "trades", "BTCUSDT", 101, "data/raw/trades.csv.gz", "gzip"),
+    "depth": job(1002, 502, "depth", "BTCUSDT", 101, "data/raw/depth.zip", "zip"),
+    "fx": job(1003, 503, "trades", "USDTEUR", 102, "data/raw/fx.csv.gz", "gzip"),
+}.items():
+    pathlib.Path(f"jobs/{name}.json").write_text(json.dumps(spec, indent=2))
+```
+
+## Normalize
+
+```sh
+for job in trades depth fx; do
+  $B/spectra-normalize --project-root . --profiles-root "$PROFILES" --job jobs/$job.json
+done
+```
+
+Each run prints one JSON response with `"status":"complete"`. The trade datasets hold 2 rows each; the depth dataset holds 5 level rows from 2 source events. A dataset directory contains `manifest.json`, the effective job and runtime, `publication-checksums.json` and Parquet files under `streams/`.
+
+## Merge
+
+A merge job pins every input file and manifest by SHA-256. Save as `make_merge.py` and run it:
+
+```python title="make_merge.py"
+import hashlib, json, pathlib
+root = pathlib.Path.cwd()
+def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+inputs = []
+for rank, (ds, content, symbol) in enumerate([(501, "trades", "BTCUSDT"), (502, "depth", "BTCUSDT"),
+                                    (503, "trades", "USDTEUR")]):
+    base = root / f"data/normalized/{ds}"
+    manifest = base / "manifest.json"
+    primary = next(base.glob(f"streams/*/{content}/part-000000.parquet"))
+    inputs.append({
+        "dataset_id": ds,
+        "stream_id": f"bybit.spot.spot.{symbol}.{content}",
+        "stream_rank": rank,
+        "content_type": content,
+        "path": str(primary),
+        "sha256": sha(primary),
+        "publication": {"engine_dataset_id": str(ds), "manifest_path": str(manifest),
+                        "manifest_sha256": sha(manifest)},
+    })
+json.dump({"job_id": 2002, "operation": "merge", "inputs": inputs,
+           "time_range": {"start_ns": 1749999999000000000, "end_ns": 1750000002000000000},
+           "output": {"dataset_path": str(root / "data/merged/2002")}},
+          open("jobs/merge.json", "w"), indent=2)
+```
+
+```sh
+$B/spectra-merge --project-root . --validate-job jobs/merge.json
+$B/spectra-merge --project-root . --job jobs/merge.json
+$B/spectra-merge --validate-dataset "$PWD/data/merged/2002"
+```
+
+The summary reports mode `combined` with 6 events: 4 trades and 2 depth events.
+
+## Convert
+
+A conversion job pins the merge publication and declares each stream's currencies. FinThesis' orchestrator prepares such jobs; it is not part of this repository, so this script does it. Save as `make_convert.py` and run it:
+
+```python title="make_convert.py"
+import hashlib, json, pathlib
+root = pathlib.Path.cwd()
+merged = root / "data/merged/2002"
+def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+manifest = json.loads((merged / "manifest.json").read_text())
+currencies = {"BTCUSDT": ("BTC", "USDT"), "USDTEUR": ("USDT", "EUR")}
+inputs = []
+for d in manifest["input_datasets"]:
+    base = pathlib.Path(d["dataset_path"])
+    inputs.append({"dataset_id": d["dataset_id"], "manifest_sha256": sha(base / "manifest.json"),
+                   "processing_job_sha256": sha(base / "processing-job.json")})
+streams = []
+for s in manifest["streams"]:
+    base_ccy, quote_ccy = currencies[s["symbol"]]
+    streams.append({"dataset_id": s["dataset_id"], "stream_id": s["stream_id"],
+        "stream_rank": s["stream_rank"], "kind": s["kind"], "instrument_id": s["instrument_id"],
+        "instrument_namespace": "example",
+        "identity": {"exchange": s["exchange"], "symbol": s["symbol"],
+                     "instrument_kind": "spot", "contract_kind": None},
+        "base_currency": base_ccy, "quote_currency": quote_ccy})
+job = {
+    "schema_version": 1, "job_id": 3001, "operation": "convert",
+    "source": {"merge_job_id": manifest["job_id"], "manifest_sha256": sha(merged / "manifest.json"),
+               "publication_checksums_sha256": sha(merged / "publication-checksums.json"),
+               "normalized_inputs": inputs, "streams": streams},
+    "external_reference": None,
+    "catalog_sha256": "0" * 64,
+    "input_merge": str(merged),
+    "conversion": {"target_quote": "EUR", "price_source": "last_trade", "max_staleness_ns": 2_000_000_000,
+                   "references": [{"exchange": "bybit", "symbol": "USDTEUR",
+                                   "instrument_kind": "spot", "contract_kind": None}],
+                   "instrument_kinds": None, "max_hops": 2},
+    "parquet": {"row_group_target_mb": 64, "file_target_mb": 256, "compression_level": 3},
+    "resources": {"workers": 1, "memory_limit_mb": 1024, "max_open_files": 64},
+    "output": {"dataset_path": str(root / "data/converted/3001")},
+}
+json.dump(job, open("jobs/convert.json", "w"), indent=2)
+```
+
+```sh
+$B/spectra-convert --job jobs/convert.json --validate
+$B/spectra-convert --job jobs/convert.json --run
+$B/spectra-convert --verify-conversion jobs/convert.json index.json
+```
+
+`--run` reports 6 events written: 2 identity (the USDTEUR trades are already in EUR) and 4 converted. Reading `price_target` from the output Parquet gives 90 for the first BTCUSDT trade (100 x 0.90) and 91.455 for the second (100.50 x 0.91, using the later reference). The arithmetic is described under [currency conversion](conversion.mdx).
+
+## Cleaning up
+
+Every destination must be new. Remove the demonstration directory to run it again.

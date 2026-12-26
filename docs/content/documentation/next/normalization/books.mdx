@@ -1,0 +1,47 @@
+---
+nav: Order books
+status: implemented
+description: Snapshots, updates, sequence continuity, segments and the boundary state of normalized depth.
+proposal: canonical/order-books, execution/consistency
+source: src/domain/book, src/formats/depth, src/normalize/boundary, src/normalize/sequence_policy.rs
+---
+
+# Order books
+
+## State and updates
+
+`BookStore` keeps bids and asks as ordered maps from price to a level. It must be initialized by a snapshot before any update. Setting a level with all quantities zero removes it; setting an identical level changes nothing. Depth output consists of the resulting **absolute** level values of each source event.
+
+A level carries base, quote and contract quantities where the encoding provides them, and an order count if the source has one. One level cannot mix zero and positive representations.
+
+## Sequence continuity
+
+The policy is derived from the profile's fields:
+
+| Fields declared | Policy | Required of each update |
+| --- | --- | --- |
+| neither | unsequenced | a prior snapshot |
+| `sequence_start` | consecutive | $s_k = s_{k-1} + 1$ |
+| `sequence_start`, `sequence_count` | ranged | $s_k = e_{k-1} + 1$ where $e_k = s_k + n_k - 1$ and $n_k > 0$ |
+
+A snapshot may reset the sequence. All depth rules of a task must agree. An update before synchronization is a `missing_snapshot` violation; a discontinuity is a `sequence_gap` violation. What happens then is decided by the [integrity policy](integrity.mdx).
+
+## Segments and boundaries
+
+Each snapshot opens a segment, recorded with its first timestamp and the offset and number of its initial level rows (`segments.json`). `boundary.json` records the first and last timestamps and sequences and, where known, the initial and final book state, which [merge](../merging.mdx) uses to relate adjacent datasets.
+
+## Public interface
+
+`spectra::domain::book` exports `BookStore`, `BookLevel`, `SequenceTracker`, `SequencePolicy`, `SegmentTracker` and `emit_l2_changes`. `spectra::formats::depth` exports the depth processor, snapshot assembler and level extraction.
+
+## Limitations
+
+- Feeds that publish only the best levels say nothing about prices outside that window.
+- Unsequenced feeds cannot detect a lost update.
+- Book size is bounded by `normalization_limits.depth_levels`.
+
+## Verification
+
+```sh
+cargo test --test book_sequence --test book_store --test depth_processor
+```

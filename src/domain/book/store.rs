@@ -10,6 +10,7 @@ use super::{
     validation::{invalid, validate_level, validate_price},
 };
 
+/// Bid and ask levels of one instrument; updates require a prior snapshot.
 #[derive(Debug, Default)]
 pub struct BookStore {
     pub(super) bids: BTreeMap<Price, BookLevel>,

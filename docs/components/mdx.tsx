@@ -11,7 +11,7 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import Link from "next/link";
-import { pages, read, resolveLink } from "@/lib/source";
+import { counterparts, pages, read, resolveLink } from "@/lib/source";
 import { headingId } from "@/lib/heading-id";
 import { basePath } from "@/lib/site.mjs";
 import { graphs } from "@/data/graphs";
@@ -106,7 +106,14 @@ export async function renderPage(file: string) {
     remarkPlugins: [remarkGfm, remarkMath],
     rehypePlugins: [headings, rehypeKatex],
   });
-  const status = pages.find((p) => p.file === file)!.status;
+  const page = pages.find((p) => p.file === file)!;
+  const { status, section } = page;
+  const related = counterparts(page);
+  const note =
+    meta.note ??
+    (section === "documentation/next"
+      ? "Next · unreleased · no human review recorded"
+      : "Design proposal · Open for discussion");
   const components: MDXComponents = {
     ...defaults,
     h1: (props) => (
@@ -115,7 +122,19 @@ export async function renderPage(file: string) {
         {status && (
           <p className="page-status not-prose">
             <StatusBadge value={status} />
-            <span>{meta.note ?? "Design proposal · Open for discussion"}</span>
+            <span>{note}</span>
+          </p>
+        )}
+        {related.length > 0 && (
+          <p className="counterparts not-prose">
+            <span>
+              {section === "proposal" ? "Implementation:" : "Design proposal:"}
+            </span>
+            {related.map((p) => (
+              <Link key={p.url} href={p.url} prefetch={false}>
+                {p.title}
+              </Link>
+            ))}
           </p>
         )}
       </>

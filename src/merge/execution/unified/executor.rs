@@ -48,6 +48,7 @@ pub struct UnifiedMergeExecutionResult {
 // Production unified merge execution
 // -----------------------------------------------------------------------------
 
+/// Merge the job's trade and depth inputs, validate the output against them and publish it.
 pub fn execute_unified_merge_job(
     job: &MergeJob,
     project_root: &Path,

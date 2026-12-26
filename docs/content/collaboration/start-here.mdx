@@ -8,7 +8,7 @@ note: An invitation · nothing has been accepted
 
 ## What are we proposing to build together?
 
-An independent Rust engine for market microstructure computation: it reads trades and order book data, computes causal features under many parameter settings, and shares the work they have in common. It would be used by separate research projects, each keeping its own questions and conclusions. **The engine does not exist yet.**
+An independent Rust engine for market microstructure computation: it reads trades and order book data, computes causal features under many parameter settings, and shares the work they have in common. It would be used by separate research projects, each keeping its own questions and conclusions. **The engine does not exist yet.** The repository does hold [data preparation code](../documentation/next/index.mdx) (normalization, merge and currency conversion), unreleased.
 
 The first step is much smaller than that: one focused computational benchmark.
 
@@ -19,6 +19,7 @@ The first step is much smaller than that: one focused computational benchmark.
 | [Toxicflow](../foundations/toxicflow-indicators.mdx) | Indicators, causal replay, gap handling, verification method | Implemented by its maintainer |
 | [FinThesis](../foundations/finthesis.mdx) | Rust normalization, merge, order book and Parquet processing | Implemented in FinThesis |
 | [Legacy Spectra](../foundations/legacy.mdx) | Python feature toolkit | Kept as legacy |
+| Spectra data preparation | [Normalization, merge and conversion](../documentation/next/index.mdx) | Implemented, unreleased, not reviewed |
 | Spectra engine | Proposal and specifications | Not implemented |
 
 ## How could Toxicflow benefit?

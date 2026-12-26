@@ -48,6 +48,7 @@ pub struct PathSearchLimits {
     pub max_edges_examined: usize,
 }
 
+/// Currency graph whose edges are the direct and inverse rates of reference instruments.
 #[derive(Debug, Clone)]
 pub struct ConversionGraph {
     adjacency: HashMap<Currency, Vec<ConversionEdge>>,

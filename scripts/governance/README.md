@@ -12,6 +12,7 @@ scripts/governance/gov status --reviewer pavlo     # one maintainer's queue
 scripts/governance/gov status --component normalization
 scripts/governance/gov inventory                   # files and unclassified paths
 scripts/governance/gov validate                    # exit 1 on invalid configuration
+scripts/governance/gov docs --base main            # implementation documentation and drift
 scripts/governance/gov diff --base main            # add --enforce to fail on violations
 scripts/governance/gov report --format json        # or markdown
 scripts/governance/gov snapshot                    # docs/data/governance/snapshot.json

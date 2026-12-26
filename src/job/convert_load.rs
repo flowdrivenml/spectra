@@ -4,6 +4,7 @@ use crate::error::{FinThesisError, Result};
 
 use super::convert::ConvertJob;
 
+/// Read and validate a prepared conversion job.
 pub fn load_convert_job(path: impl AsRef<Path>) -> Result<ConvertJob> {
     let path = path.as_ref();
 

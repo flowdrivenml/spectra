@@ -1,3 +1,5 @@
+//! Order book snapshot and update processing.
+
 mod assembler;
 mod csv;
 mod json;

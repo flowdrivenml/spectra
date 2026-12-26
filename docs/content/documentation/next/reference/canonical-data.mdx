@@ -1,0 +1,43 @@
+---
+nav: Canonical data
+status: implemented
+description: The canonical types and Parquet columns produced today.
+proposal: canonical/trades, canonical/order-books, canonical/instruments
+source: src/domain, src/persistence, src/validation
+---
+
+# Canonical data
+
+This page describes the representation in the code. The [canonical data architecture](../../../canonical/index.mdx) proposes a different, more general one that is not implemented.
+
+## Types
+
+| Type (`spectra::domain`) | Content |
+| --- | --- |
+| `canonical::Trade` | envelope, side, price, base, quote and contract quantities, optional trade ID and venue fields |
+| `canonical::L2LevelUpdate` | envelope, side, price, resulting quantities, order count |
+| `canonical::EventEnvelope` | event and system time, exchange, instrument ID, symbol, stream ID |
+| `canonical::Exchange` | five built-in venues or a bounded custom code |
+| `instrument::InstrumentSpec` | kind, contract kind, tick size, contract value and its asset |
+
+## Trade columns
+
+`event_timestamp_ns` (required), `system_timestamp_ns`, `exchange`, `instrument_id`, `symbol`, `stream_id`, `trade_id`, `sequence`, `side`, `price`, `quantity_base`, `quantity_quote`, `quantity_contracts`, `is_rpi`, `trade_iv`, `mark_iv`, `index_price`, `mark_price`. Decimal columns are `Decimal256(76, 28)`.
+
+## Depth columns
+
+Level rows: event and system time, `exchange`, `instrument_id`, `symbol`, `stream_id`, `side`, `price`, the three quantities and `order_count`.
+
+The event index (`events.parquet`) has `event_ordinal`, `canonical_row_offset`, `canonical_row_count`, the timestamps, `sequence_start`, `sequence_end`, `event_boundary` and `source_operation`. Always group level rows by this index.
+
+## Merged and converted rows
+
+A merged timeline has one row per event with `event_kind`, `stream_rank`, `dataset_id`, `task_id`, ordinal and row offsets, and a nested `trade` or `depth` value (depth carries its `changes` list). Conversion adds `trade_target` or `depth_target`, `target_quote`, `conversion_status`, `conversion_rate`, `conversion_path`, `conversion_references` and `conversion_failure`.
+
+## Versions
+
+Dataset, merge and conversion manifests each carry their own version number. No compatibility promise is made: there is no release.
+
+## Reading the files
+
+Any Parquet reader that supports 256-bit decimals can read them; PyArrow does. `spectra::persistence::parquet` exports the schemas, `decimal_to_i256` and `i256_to_decimal`. The latter refuses values that `rust_decimal` cannot represent exactly.

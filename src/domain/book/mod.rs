@@ -1,3 +1,5 @@
+//! Order book state, sequence continuity and reconstruction segments.
+
 mod batch;
 mod emit;
 mod level;

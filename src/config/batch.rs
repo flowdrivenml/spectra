@@ -18,6 +18,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+/// A schema-version-4 prepared normalization batch.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(try_from = "family_contract::BatchDocument")]
 pub struct PreparedBatch {
@@ -188,6 +189,7 @@ pub struct ResolvedBatch {
     pub jobs: Vec<ProcessingJob>,
 }
 
+/// Read and validate a prepared batch document without opening archives.
 pub fn read_prepared_batch(
     path: impl AsRef<Path>,
     root: impl AsRef<Path>,

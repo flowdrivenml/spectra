@@ -1,6 +1,6 @@
 # Spectra documentation site
 
-The design proposal published at <https://flowdrivenml.github.io/spectra/>. Next.js, Fumadocs and MDX, exported as static files.
+The website published at <https://flowdrivenml.github.io/spectra/>. Next.js, Fumadocs and MDX, exported as static files.
 
 ## Run locally
 
@@ -26,10 +26,54 @@ This runs the type check, the production build, the link and anchor check and th
 | Path                          | Content                                    |
 | ----------------------------- | ------------------------------------------ |
 | `content/`                    | Pages (Markdown and MDX)                   |
-| `navigation.json`             | Sidebar order                              |
+| `navigation.json`             | Sidebar order, one tree per section        |
 | `data/graphs.ts`              | Graph definitions, separate from rendering |
 | `components/`, `lib/`, `app/` | Rendering and interactive demonstrations   |
 | `templates/`                  | Copyable page templates                    |
+
+## Sections
+
+| Section               | Content                      | Pages                            |
+| --------------------- | ---------------------------- | -------------------------------- |
+| Design Proposal       | Vision, research, ideas      | everything else under `content/` |
+| Documentation, Next   | What the code does today     | `content/documentation/next/`    |
+| Documentation, Stable | Approved releases (none yet) | `content/documentation/stable/`  |
+| Engineering           | Governance and progress      | `content/engineering/`           |
+
+Each section has its own sidebar and search scope. The header switches between
+them; Documentation opens Next until a release exists.
+
+## Document an implementation
+
+Required in the same task as the code ([`AGENTS.md`](../AGENTS.md)).
+
+1. Copy `templates/implementation-page.mdx` to a new file under
+   `content/documentation/next/`, or edit the existing page. It appears in the
+   sidebar (under "More") without further changes; list it in `navigation.json` only to choose
+   its position or group.
+2. Set the frontmatter:
+
+   | Key           | Value                                                          |
+   | ------------- | -------------------------------------------------------------- |
+   | `description` | One sentence, required                                         |
+   | `status`      | `prototype` or `implemented`; `verified` needs a signed review |
+   | `source`      | Comma-separated repository paths the page describes            |
+   | `proposal`    | Comma-separated design pages, such as `canonical/time`         |
+
+   `proposal` produces links in both directions; do not edit the design page.
+
+3. Add the page to `documentation` in the component definition under
+   `governance/components/`, then run `scripts/governance/gov snapshot`.
+4. Run `scripts/governance/gov docs --base main` from the repository root.
+
+The check reports: components with code under `src/`, `scripts/` or `examples/`
+and no page; missing files named by links, `source` or backticked paths; TOML and
+JSON examples that do not parse; shell examples naming a cargo target, feature,
+`spectra-*` option, npm script or file that does not exist; a block marked
+`file=path` that is no longer a verbatim part of that file; and, with `--base`,
+changed code whose pages did not change. Examples are not executed.
+
+Stable stays a single landing page until a release is approved and recorded.
 
 ## Add or edit a page
 
@@ -47,7 +91,7 @@ nav: Optional shorter sidebar label
 # Page title
 ```
 
-Then add its path without the extension to `navigation.json`. The build fails if a page is missing from navigation, if a navigation entry has no page, or if a relative link is broken. Link to other pages by file, for example `[VPIN](../toxicity/vpin.mdx)`.
+Then add its path without the extension to its section's tree in `navigation.json`. The build fails if a page is missing from navigation, if a navigation entry has no page, or if a relative link is broken. Link to other pages by file, for example `[VPIN](../toxicity/vpin.mdx)`.
 
 `status` is one of `exploratory`, `proposed`, `accepted`, `development`, `implemented` or `verified`. Use `accepted` only for a decision that maintainers actually agreed, and `implemented` or `verified` only for code that exists.
 

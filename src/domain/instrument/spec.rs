@@ -18,6 +18,7 @@ pub enum ContractKind {
     Inverse,
 }
 
+/// Instrument facts needed to interpret quantities.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InstrumentSpec {
     pub instrument_kind: InstrumentKind,

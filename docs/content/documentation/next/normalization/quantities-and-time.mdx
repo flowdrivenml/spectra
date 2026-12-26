@@ -1,0 +1,55 @@
+---
+nav: Numbers and time
+status: implemented
+description: Exact decimal parsing, timestamp encodings, trade side and the quantity formulas.
+proposal: canonical/numerical-representations, canonical/quantities, canonical/time
+source: src/normalize/schema, src/persistence/parquet
+---
+
+# Numbers and time
+
+## Decimals
+
+Prices and quantities are parsed into `rust_decimal::Decimal` exactly. A value that would have to be rounded is an error, so more than 28 fractional digits are rejected. Scientific notation is accepted under the same rule. In Parquet they are `Decimal256(76, 28)`.
+
+## Timestamps
+
+Canonical time is a signed 64-bit count of nanoseconds since the Unix epoch.
+
+| Encoding | Rule |
+| --- | --- |
+| seconds | decimal seconds, times $10^9$; an error if a fraction of a nanosecond remains |
+| milliseconds, microseconds, nanoseconds | integer, multiplied by $10^6$, $10^3$ or 1 with overflow checked |
+| ISO 8601 nanoseconds | RFC 3339 with an explicit offset and at most nine fractional digits |
+
+Nothing is truncated or assumed to be in local time.
+
+## Quantities
+
+Every record states which unit the source quantity $q$ is in. With price $p > 0$, $q > 0$ and contract value $v > 0$:
+
+| Encoding | Base | Quote | Contracts |
+| --- | --- | --- | --- |
+| `base` | $q$ | $qp$ | none |
+| `quote` | $q/p$ | $q$ | none |
+| `contracts`, linear | $qv$ | $qvp$ | $q$ |
+| `contracts`, inverse | $qv/p$ | $qv$ | $q$ |
+
+Contract quantities require `contract_kind`, a positive `contract_value` and a non-empty `contract_value_asset` in the instrument specification. The asset name is not checked against the instrument's currencies, so the specification must be right. Divisions are computed with `rust_decimal`, whose precision is finite; multiplication overflow is a transformation failure.
+
+A zero quantity is allowed only for depth, where it deletes the level.
+
+## Trade side
+
+The canonical side is the aggressor side, `buy` or `sell`, taken from the source field through the profile's transform. It is not inferred from prices.
+
+## Limitations
+
+- `tick_size` is recorded with the instrument; do not assume prices are validated as multiples of it.
+- Venue timestamps keep their source meaning (matching or publication time) as the profile maps them.
+
+## Verification
+
+```sh
+cargo test --lib normalize::schema
+```

@@ -1,0 +1,76 @@
+---
+nav: Currency conversion
+status: implemented
+description: Converting a merged timeline into one quote currency with causal reference prices and exact arithmetic.
+proposal: canonical/conversion, multi-venue/features/index
+source: src/convert, src/bin/spectra-convert.rs, src/job/convert.rs
+---
+
+# Currency conversion
+
+`spectra-convert` adds prices and quote quantities in a target currency to a merged dataset. Original values are kept; converted values are added beside them.
+
+## Reference graph
+
+Each reference instrument with base $B$, quote $Q$ and price $p$ gives two edges: $B \to Q$ with rate $p$ (direct) and $Q \to B$ with rate $1/p$ (inverse). For each stream the planner enumerates simple paths from its quote currency to the target with at most `max_hops` edges (1 to 4) and at most 32 paths, in a deterministic order. `path_policy = "all"` (default) tries them in order until one evaluates; `"primary"` keeps only the first.
+
+## Rate
+
+For a path with edges $e_1 \dots e_n$ the rate is
+
+$$
+r = \prod_{i=1}^{n} p_i^{\,\sigma_i}, \qquad \sigma_i \in \{+1, -1\}
+$$
+
+It is kept as a reduced rational $a/b$ and applied to the original values, $v' = v a / b$, rounded half to even at scale 28 (precision 76). The stored rate is rounded; the converted values are computed from the exact ratio, not from the rounded rate.
+
+## Which reference price
+
+The price is the reference stream's last trade **strictly before** the event in the ordering key. For a separate reference merge the comparison is on timestamp only, so a reference at the same nanosecond is not used. Its age $t - t_{ref}$ must be at most `max_staleness_ns`. References can be streams of the source merge or a separate trade-only merge (`reference_merge`). Depth-only datasets require the separate merge.
+
+## Row status
+
+| `conversion_status` | Meaning |
+| --- | --- |
+| 0 | identity: already quoted in the target |
+| 1 | converted |
+| 2 | unavailable |
+| 3 | skipped: instrument kind not selected |
+
+Unavailable rows carry `conversion_failure`: 1 missing, 2 stale, 3 future, 4 identity mismatch, 5 arithmetic, 6 no path. They are written with null targets, not dropped. A trade-only job fails if a selected stream has no path at all.
+
+## Job
+
+The job (`schema_version = 1`) pins the source publication (manifest and checksum inventory hashes), the normalization evidence and one binding per stream with its base and quote currency; then the conversion settings, Parquet and resource limits and absolute input and output paths. The [walkthrough](getting-started.mdx#convert) builds one.
+
+| Setting | Meaning |
+| --- | --- |
+| `target_quote` | uppercase letters and digits |
+| `price_source` | only `last_trade` |
+| `max_staleness_ns` | positive |
+| `references` | instruments used as price sources |
+| `instrument_kinds` | optional filter of converted instruments |
+| `path_policy`, `max_hops` | defaults `all`, 3 |
+
+Workers must satisfy: files $= 2w + 2$ (or $3w + 2$ with a separate reference) within `max_open_files`, and $w \times$ row group target within `memory_limit_mb`.
+
+## Stages
+
+`--validate` plans without writing; `--materialize` writes staging; `--publish` validates staging against the source and publishes; `--run` (materialize and publish) does both. Publishing with a different job or worker count than materializing is refused.
+
+## Limitations
+
+- The currencies in the job are trusted. Normalized and merged data do not carry them, so a wrong binding converts wrongly.
+- `catalog_sha256` is only checked for its form.
+- The reference price is a last trade: no mid, mark or fee-adjusted price, and no spread cost.
+- Exact conversion is a statement about arithmetic, not about achievable prices.
+
+## Extending
+
+A new price source means a new variant of `ConversionPriceSource` and a reference reader in `src/convert/reference`. The path graph and decimal arithmetic in `spectra::convert` are usable on their own (`ConversionGraph`, `ConversionDecimal`, `convert_trade_values`).
+
+## Verification
+
+```sh
+cargo test --test shared_conversion --test historical_convert
+```

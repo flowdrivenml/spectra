@@ -1,0 +1,36 @@
+---
+nav: Verification and benchmarks
+status: implemented
+description: How to run the tests, what they cover, and what has not been verified or measured.
+proposal: canonical/validation, execution/benchmarking
+source: tests, Cargo.toml
+---
+
+# Verification and benchmarks
+
+## Automated tests
+
+```sh
+cargo test
+python3 -m unittest discover -s scripts/acquisition/tests
+python3 -m unittest discover -s scripts/governance/tests
+cargo run --release --bin spectra-normalize -- --validate-profiles "$PWD/data/.config/engine/normalize"
+```
+
+A debug build of all Rust tests can use tens of GB. Setting `CARGO_PROFILE_DEV_DEBUG=0` and `CARGO_PROFILE_TEST_DEBUG=0` reduces it considerably.
+
+Tests that need recorded market data are behind the `historical-real-tests` and `historical-full-tests` features; the data is not in the repository.
+
+No continuous integration workflow runs the Rust or acquisition tests.
+
+## Status of verification
+
+No component has an authenticated human review. Passing tests are not verification. See the [engineering dashboard](../../engineering/transparency/index.mdx).
+
+The code was copied from FinThesis; algorithms and numerics were not rewritten in the copy (`PROVENANCE.md`). That is provenance, not evidence of correctness.
+
+## Benchmarks
+
+There is no benchmark harness: upstream's was not copied. No performance figure is claimed for Spectra. The throughput lines printed by the binaries are single-run wall-clock figures, not benchmarks.
+
+If you measure, record the commit, build profile, hardware, runtime file, input size and checksums, and repeat the run. The [benchmarking proposal](../../benchmarking/index.mdx) describes the intended method.

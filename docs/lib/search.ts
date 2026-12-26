@@ -1,4 +1,7 @@
+import type { Section as Scope } from "./sections";
+
 export type Section = {
+  section: Scope;
   title: string;
   trail: string[];
   heading: string;

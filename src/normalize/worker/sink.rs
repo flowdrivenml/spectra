@@ -4,6 +4,7 @@ use {
     crate::normalize::boundary::DepthBoundaryManifest,
 };
 
+/// Receiver of normalized trades.
 pub trait TradeSink {
     fn write_trade(&mut self, trade: Trade) -> Result<()>;
     fn write_trade_at(&mut self, trade: Trade, _source_ordinal: u64) -> Result<()> {
@@ -13,6 +14,7 @@ pub trait TradeSink {
     fn finish(&mut self) -> Result<()>;
 }
 
+/// Receiver of normalized depth events and boundary metadata.
 pub trait DepthSink {
     /// Bounded evidence hook; output sinks need not retain decoded source data.
     fn observe_source_record(&mut self, _record: &serde_json::Value) -> Result<()> {

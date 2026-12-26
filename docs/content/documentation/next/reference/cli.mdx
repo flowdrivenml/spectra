@@ -1,0 +1,57 @@
+---
+nav: Commands
+status: implemented
+description: Options and exit codes of spectra-normalize, spectra-merge and spectra-convert.
+source: src/bin
+---
+
+# Commands
+
+## spectra-normalize
+
+Exactly one input mode is required.
+
+| Option | Effect |
+| --- | --- |
+| `--job`, `--jobs-dir`, `--batch` | execute a job, a directory of jobs, or a prepared batch |
+| `--validate-batch`, `--resolve-batch` | check or resolve a batch without processing |
+| `--validate-profiles` | compile a profile root |
+| `--validate-dataset` | check a published dataset (batch-produced only) |
+| `--verify-sha256` | compare files with given fingerprints |
+| `--runtime-schema`, `--runtime-settings` | describe or show configuration |
+| `--protocol` | report supported protocol versions |
+| `--config`, `--profiles-root`, `--project-root`, `--output-root` | locations |
+| `--raw-pins`, `--raw-root` | verify raw archive digests |
+| `--registration-evidence`, `--primary-file` | evidence about committed outputs |
+| `--result-file`, `--managed-output` | write the response to a new file (with `--batch`) |
+
+Exit status: 0 complete, 1 failed, 130 interrupted.
+
+## spectra-merge
+
+| Option | Effect |
+| --- | --- |
+| `--job`, `--validate-job` | execute or check a merge job |
+| `--validate-dataset <DIR> [--registration-evidence]` | check a published merge |
+| `--runtime-schema`, `--runtime-settings` | configuration |
+| `--config`, `--project-root` | locations |
+| `--registered-inputs` | first check inputs against their committed checksums |
+| `--result-file` | write a JSON result to a new file |
+
+Exit status: 0 or 1.
+
+## spectra-convert
+
+| Option | Effect |
+| --- | --- |
+| `--job PATH` | the prepared job |
+| `--validate`, `--materialize`, `--publish`, `--run` | stage, see [conversion](../conversion.mdx#stages) |
+| `--workers N` | fewer workers than the job allows |
+| `--validation-plan PATH` | write the resolved paths (with `--validate`) |
+| `--registration-result PATH` | write the index of the published dataset |
+| `--verify-conversion JOB OUT` | re-check a published conversion and write its index |
+| `--runtime-schema`, `--runtime-settings` | configuration |
+
+Exit status: 0 success, 1 failure, 2 bad runtime arguments, 3 input validation failed during a run that records a registration result, 130 interrupted.
+
+`--tui` is accepted by the parsers of merge and convert only to report that the dashboard is not included.

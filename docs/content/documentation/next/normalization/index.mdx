@@ -1,0 +1,73 @@
+---
+nav: Running normalization
+status: implemented
+description: What spectra-normalize reads, the job it takes, how it executes and what it publishes.
+proposal: canonical/index, configuration/data-processing
+source: src/normalize, src/bin/spectra-normalize.rs, src/config, src/job
+---
+
+# Normalization
+
+Normalization turns recorded exchange archives into [canonical trades or order book levels](../reference/canonical-data.mdx) stored as Parquet. It is offline: it opens local files only.
+
+## Inputs
+
+- A [runtime TOML](../reference/configuration.mdx) with resources and the integrity policy.
+- A [format profile](formats.mdx) per source layout.
+- A job: one version-3 job (`--job`), a directory of them (`--jobs-dir`), or a schema-version-4 prepared batch (`--batch`).
+
+A version-3 job names a dataset, its tasks (input file, profile, instrument specification), the stream ranks, the ordering (`event_timestamp_ns`, tie broken by `stream_rank`) and the staging and dataset paths. The [walkthrough](../getting-started.mdx) has complete examples. Unknown keys are rejected. Resources and policies are not allowed in the job; they come from the runtime file.
+
+One job produces trades or depth, never both. A trade task has exactly one normalization; a depth task may have several (snapshot and update rules).
+
+## Command line
+
+```sh
+cargo run --release --bin spectra-normalize -- --runtime-schema
+cargo run --release --bin spectra-normalize -- --validate-profiles "$PWD/data/.config/engine/normalize"
+```
+
+Profile roots must be absolute paths. All options are listed in the [command reference](../reference/cli.mdx). The response is one JSON object on standard output; diagnostics go to standard error. `--output-root` redirects datasets and staging to a fresh directory, which is useful for trials.
+
+## Processing
+
+1. Validate job and configuration, and refuse an existing dataset path.
+2. Estimate each task's memory and open files and admit tasks within the budget.
+3. Decode each source (gzip, zip, tar.gz or plain; CSV, JSONL or XLSX), apply the profile and check [integrity](integrity.mdx).
+4. [Reconcile](integrity.mdx#several-sources-for-one-stream) multiple sources of one stream.
+5. Write Parquet into staging, record checksums and publish the dataset directory.
+
+A failed job writes a `failure.json` report and publishes nothing. Error codes are `invalid_job`, `missing_source`, `corrupt_source`, `decompression_failure`, `scratch_budget_exceeded`, `processing_failure` and `output_failure`.
+
+## Concurrency and memory
+
+`resources.workers` bounds worker threads. Memory is a **planned reservation**, not measured resident memory: per task it allows for decoder buffers (record limit times 64 plus 33 MiB), book state for depth, workbook buffers for XLSX, the Parquet writer and finalization. A job is refused when the reservation cannot fit, even if the files are tiny; lower `normalization_limits` or raise `memory_budget_bytes`. Limits such as `depth_levels` are also enforced during processing.
+
+## Output
+
+```text
+<dataset>/
+  manifest.json
+  processing-job.json  processing-runtime.json   (each with a .sha256)
+  publication-checksums.json
+  streams/<stream hash>/trades/part-000000.parquet
+  streams/<stream hash>/depth/{events.parquet, part-000000.parquet, segments.json, boundary.json}
+```
+
+Depth keeps a level-row file plus an event index (`events.parquet`) that records which rows form one source event, so consumers never split an event.
+
+## Limitations
+
+- Combined trade-and-depth output is not supported by normalization; [merge](../merging.mdx) produces it.
+- `--validate-dataset` and `--registration-evidence` require the instrument namespace that only prepared batches record. Datasets from `--job` report `Missing instrument namespace`.
+- Destinations are never overwritten.
+- Console and log names still say FinThesis.
+
+## Verification
+
+```sh
+cargo test --test historical_normalize
+cargo test --test normalization_progress
+```
+
+No benchmark of normalization exists in this repository.

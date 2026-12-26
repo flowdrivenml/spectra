@@ -3,6 +3,7 @@ use super::envelope::EventEnvelope;
 use super::numeric::{ImpliedVolatility, Price, Quantity};
 use serde::{Deserialize, Serialize};
 
+/// A canonical trade; `side` is the aggressor side.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Trade {
     pub envelope: EventEnvelope,

@@ -1,3 +1,5 @@
+//! Instrument identity, currencies and specifications.
+
 mod catalog;
 mod currency;
 mod identity;

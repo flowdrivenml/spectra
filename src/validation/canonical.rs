@@ -21,6 +21,7 @@ pub fn validate_canonical_event(event: &CanonicalEvent) -> Result<()> {
 // Trade validation
 // -----------------------------------------------------------------------------
 
+/// Require a valid envelope, a positive price and only positive quantities.
 pub fn validate_trade(trade: &Trade) -> Result<()> {
     validate_envelope(&trade.envelope)?;
 

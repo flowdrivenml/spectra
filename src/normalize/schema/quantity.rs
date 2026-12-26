@@ -31,6 +31,7 @@ impl NormalizedQuantity {
     }
 }
 
+/// Derive base, quote and contract quantities from a source quantity in the stated unit.
 pub fn normalize_quantity(
     raw_quantity: Decimal,
     price: Decimal,

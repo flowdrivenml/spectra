@@ -17,6 +17,10 @@ Component ids and proposed level (R0 to R3). `scripts/governance/gov diff --base
 
 Commands run and their results:
 
+## Documentation
+
+<!-- Pages added or updated (docs/content/documentation/next/), or why behaviour is unchanged. -->
+
 ## Computational changes
 
 <!-- Delete this section when behaviour is unchanged. Write "none" where nothing changes. -->
@@ -35,6 +39,7 @@ Commands run and their results:
 
 ## My own checks
 
-- [ ] I updated the affected documentation and component definitions.
+- [ ] I wrote or updated the implementation documentation in this change; without it the change is incomplete.
+- [ ] I updated the affected component definitions, including `documentation`.
 - [ ] I declared new or changed provenance.
 - [ ] I did not lower a review requirement (or I explain why below).

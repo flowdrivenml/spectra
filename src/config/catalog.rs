@@ -98,6 +98,7 @@ pub struct CompiledProfile {
     pub fingerprint: String,
     pub path: PathBuf,
 }
+/// Compiled set of format profiles, keyed by profile ID.
 #[derive(Debug)]
 pub struct FormatCatalog {
     profiles: BTreeMap<String, CompiledProfile>,

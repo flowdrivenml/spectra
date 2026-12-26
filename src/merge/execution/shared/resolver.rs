@@ -84,6 +84,7 @@ pub fn admit_registered_inputs(job: &MergeJob) -> Result<()> {
     Ok(())
 }
 
+/// Resolve and check the input publications of a merge job.
 pub fn resolve_merge_inputs(
     job: &MergeJob,
     project_root: &Path,

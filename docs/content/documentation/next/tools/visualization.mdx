@@ -1,0 +1,47 @@
+---
+nav: Visualization prototype
+status: prototype
+description: A wgpu and egui window drawing a historical liquidity field from generated data.
+proposal: visualization/engine/prototype, visualization/engine/architecture
+source: examples/visualization
+---
+
+# Visualization prototype
+
+`examples/visualization` draws price by time for a generated order book with a feed gap and a limited number of published levels. It is not the visualization engine and shows no market data. Its dependencies are compiled only with the `visualization` feature.
+
+```sh
+cargo run --release --features visualization --example visualization
+cargo run --release --features visualization --example visualization -- --png field.png --cursor 300
+```
+
+| Option | Effect |
+| --- | --- |
+| `--png PATH` | render off screen to an image |
+| `--bench N` | render N frames off screen |
+| `--cursor N` | start at sample N |
+| `--frames N` | open a window, draw N frames and close |
+
+Space plays or pauses; the left and right arrows step.
+
+## Computation
+
+For each price row, with half-life $h$ samples and $a = 2^{-1/h}$, over observed samples $d_k$:
+
+$$
+m_k = a\,m_{k-1} + (1-a)\,d_k, \qquad u_k = a\,u_{k-1} + (1-a)\,|d_k - d_{k-1}|
+$$
+
+$m$ is memory and $u$ is turnover. During a gap or outside the published levels both are held and the previous value is forgotten, because an unobserved level is not an empty one.
+
+The field is computed once on the CPU and drawn by `field.wgsl`. It needs a GPU adapter supported by wgpu.
+
+## Limitations
+
+Fixed synthetic data of 512 samples by 128 price rows, no input files, no saved state. The `--bench` timing is a local diagnostic; no result is published.
+
+## Verification
+
+```sh
+cargo test --features visualization --example visualization
+```

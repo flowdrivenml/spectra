@@ -51,7 +51,7 @@ description = "Proposal, collaboration and other prose. Escalate pages that chan
 criticality = "R2"
 implementation = "implemented"
 paths = ["docs/content/**", "docs/templates/**", "docs/README.md", "docs/NOTICE"]
-exclude = ["docs/content/features/**", "docs/content/canonical/**", "docs/content/execution/**", "docs/content/multi-venue/**", "docs/content/multi-stream/**", "docs/content/assets/**"]
+exclude = ["docs/content/features/**", "docs/content/canonical/**", "docs/content/execution/**", "docs/content/multi-venue/**", "docs/content/multi-stream/**", "docs/content/documentation/**", "docs/content/assets/**"]
 dimensions = ["functional"]
 provenance = { origin = "original", method = "unknown" }
 
@@ -75,3 +75,14 @@ implementation = "implemented"
 paths = ["docs/tests/**"]
 dimensions = ["testing"]
 provenance = { origin = "original", method = "unknown" }
+
+[[components]]
+id = "documentation.implementation"
+name = "Implementation documentation"
+parent = "documentation"
+description = "What the code does: the Next and Stable documentation pages."
+criticality = "R1"
+implementation = "partial"
+paths = ["docs/content/documentation/**"]
+dimensions = ["implementation", "mathematics"]
+provenance = { origin = "original", method = "ai-generated" }

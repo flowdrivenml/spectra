@@ -15,9 +15,13 @@ note: Advisory only · nothing is required or enforced
 
 No workflow runs the Rust or acquisition tests, and no run result is recorded per component. The dashboard shows results as unavailable, not as zero or passing.
 
+## Documentation checks
+
+`gov docs`, also part of `gov validate` and of the site's `npm run verify`, fails on a component without its [implementation page](../documentation/next/index.mdx), a broken reference or an invalid example. `gov diff`, and `gov docs --base main`, list code changed without its documentation. These are text checks: examples are not executed, and passing them does not show that a page is correct.
+
 ## Messages
 
-The summary separates information, outstanding technical review, invalid configuration and blocking policy violations. In advisory mode only invalid configuration fails the command.
+The summary separates information, documentation to update, outstanding technical review, invalid configuration and blocking policy violations. In advisory mode only invalid configuration fails the command.
 
 ## Progressive enforcement
 

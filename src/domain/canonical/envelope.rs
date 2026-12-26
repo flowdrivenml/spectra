@@ -2,6 +2,7 @@ use super::enums::Exchange;
 use super::numeric::TimestampNs;
 use serde::{Deserialize, Serialize};
 
+/// Time and identity fields shared by canonical events.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EventEnvelope {
     pub event_timestamp_ns: TimestampNs,

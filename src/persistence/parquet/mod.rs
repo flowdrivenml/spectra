@@ -1,3 +1,5 @@
+//! Canonical Parquet schemas; decimals are `Decimal256(76, 28)`.
+
 pub mod decimal;
 pub mod schema;
 pub mod trades;

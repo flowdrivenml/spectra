@@ -1,0 +1,33 @@
+---
+nav: Governance tooling
+status: implemented
+description: The gov command that keeps the component registry, review state and documentation checks.
+source: scripts/governance, governance
+---
+
+# Governance tooling
+
+`scripts/governance/gov` reads component definitions under `governance/components`, reports review state and generates the dashboard snapshot. It needs Python 3.11 or newer and git. It is advisory: nothing is enforced on GitHub.
+
+```sh
+scripts/governance/gov status
+scripts/governance/gov inventory
+scripts/governance/gov validate
+scripts/governance/gov docs
+scripts/governance/gov diff --base main
+scripts/governance/gov snapshot --check
+```
+
+`validate` exits 1 on invalid configuration or documentation problems. `docs` runs the static documentation checks: missing pages, broken references, examples that no longer match their file, and, with `--base`, code changed without documentation. It runs no example.
+
+The command reference is in the [tool's README](https://github.com/flowdrivenml/spectra/blob/main/scripts/governance/README.md); the rules and record formats are under [engineering governance](../../../engineering/index.mdx).
+
+## Extending
+
+Add a component with `governance/templates/component.toml`. Code lives in `scripts/governance/govlib`, with tests using temporary repositories.
+
+## Verification
+
+```sh
+python3 -m unittest discover -s scripts/governance/tests
+```

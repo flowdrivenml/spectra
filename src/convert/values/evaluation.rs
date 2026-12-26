@@ -38,6 +38,7 @@ pub enum ConversionUnavailable {
 // Evaluate conversion path
 // -----------------------------------------------------------------------------
 
+/// Compose a path's rates as an exact reduced ratio from reference prices strictly before the source event and no older than `max_staleness_ns`.
 pub fn evaluate_conversion_path(
     path: &ConversionPath,
     state: &ReferenceState,

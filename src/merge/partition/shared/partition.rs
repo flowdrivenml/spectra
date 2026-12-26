@@ -83,6 +83,7 @@ impl MergePartitionPlan {
 // Build partition plan
 // -----------------------------------------------------------------------------
 
+/// Split the job's half-open time range into contiguous pieces of equal duration.
 pub fn plan_merge_partitions(job: &MergeJob) -> Result<MergePartitionPlan> {
     job.validate()?;
 

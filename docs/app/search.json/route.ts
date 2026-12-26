@@ -6,7 +6,7 @@ import { visit } from "unist-util-visit";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import { headingId } from "@/lib/heading-id";
-import { pages, read, tree } from "@/lib/source";
+import { pages, read, trees } from "@/lib/source";
 import type { Section } from "@/lib/search";
 
 export const dynamic = "force-static";
@@ -23,13 +23,14 @@ export async function GET() {
       if (node.type === "page") trails.set(node.url, trail);
     }
   }
-  breadcrumbs(tree.children, []);
+  for (const tree of Object.values(trees)) breadcrumbs(tree.children, []);
 
-  for (const { title, url, file } of pages) {
+  for (const { title, url, file, section: scope } of pages) {
     const used = new Set<string>();
     function section(heading = "", anchor = ""): Section {
       const entry = {
         title,
+        section: scope,
         trail: trails.get(url) ?? [],
         url: url + "/" + anchor,
         heading,

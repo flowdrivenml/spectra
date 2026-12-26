@@ -147,6 +147,15 @@ its own workflow file, so a required check needs code owner review of
 `.github/` to mean anything. Requiring both maintainers needs a GitHub App or
 equivalent that evaluates reviews from trusted code.
 
+## Documentation
+
+`[documentation]` in the policy says which components need an implementation
+page: those with files under `src/`, `scripts/` or `examples/`. Their
+`documentation` lists it. `gov validate` and `gov docs` fail on a missing page,
+broken reference or invalid example; `gov diff` and `gov docs --base` report code
+changed without its documentation. The check is mechanical: a passing result says
+nothing about whether a page is right.
+
 ## Release readiness
 
 `planned`, `experimental` (review outstanding), `development` (partly

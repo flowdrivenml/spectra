@@ -233,6 +233,7 @@ fn bind(directory: &Path, prepared: &PreparedConversionPublication) -> Result<Bo
     })
 }
 
+/// Check a conversion job's publication pins and bindings and plan its paths.
 pub fn prepare_conversion_execution(job: &ConvertJob) -> Result<PreparedConversion> {
     job.validate()?;
     let source = bind(&job.input_merge, &job.source)?;

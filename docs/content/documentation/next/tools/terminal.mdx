@@ -1,0 +1,39 @@
+---
+nav: Terminal prototype
+status: prototype
+description: A Ratatui interface on invented state. It reads no data and calls no engine.
+proposal: terminal/index, terminal/architecture
+source: examples/terminal
+---
+
+# Terminal prototype
+
+`examples/terminal` demonstrates the proposed Spectra Terminal. Every number is derived from a tick counter and the chosen settings. It opens no file, socket or engine.
+
+```sh
+cargo run --example terminal
+```
+
+It needs an interactive terminal.
+
+| Key | Action |
+| --- | --- |
+| `1` to `9`, `0`, `-`, `=` | the twelve screens |
+| `j`, `k`, arrows, `g`, `G` | move |
+| `?` | help |
+| `:` or Ctrl+P | command palette |
+| `v`, `r` | validate, run the simulation |
+| `/` | search |
+| `q`, Ctrl+C | quit |
+
+The terminal is restored on exit, on an unwinding panic and on SIGINT, SIGTERM and SIGHUP; SIGKILL cannot be handled.
+
+## Structure
+
+`state.rs` holds plain state changed by keys and ticks, `view.rs` renders it, `guard.rs` restores the terminal. The same key sequence gives the same frames, which the tests use. To try an interface idea, add a screen to the `Screen` enum and `SCREENS`, render it in `view.rs` and add a test.
+
+## Verification
+
+```sh
+cargo test --example terminal
+```

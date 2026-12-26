@@ -1,0 +1,77 @@
+---
+nav: Runtime configuration
+status: implemented
+description: Every runtime setting the three binaries read today, with defaults and limits.
+proposal: configuration/index, configuration/execution
+source: src/runtime, src/job/merge.rs
+---
+
+# Runtime configuration
+
+This is what the crate reads now. The layered configuration in the [proposal](../../../configuration/index.mdx) is not implemented.
+
+Unknown keys are rejected. No runtime file ships with the repository; the default paths are `data/.config/engine/normalize.toml`, `merge.toml` and `convert.toml`. Each binary can print its schema with `--runtime-schema` and the effective values of a file with `--runtime-settings`.
+
+```sh
+cargo run --release --bin spectra-normalize -- --runtime-schema
+cargo run --release --bin spectra-merge -- --runtime-schema
+cargo run --release --bin spectra-convert -- --runtime-schema
+```
+
+## Normalization
+
+`schema_version = 1` is required.
+
+| Key | Default | Limits or meaning |
+| --- | --- | --- |
+| `resources.workers` | required | above 0 |
+| `resources.memory_budget_bytes` | required | above 0 |
+| `resources.scratch_path` | required | relative to the project root |
+| `resources.scratch_budget_bytes` | required | above 0 |
+| `resources.parquet.row_group_target_bytes` | required | at most the file target |
+| `resources.parquet.file_target_bytes` | required | above 0 |
+| `merge_fan_in` | 8 | 2 to 64 |
+| `scratch_format` | `json` | `json`, `typed_trades`, `typed_events` |
+| `scratch_codec` | `zlib` | `zlib`, `uncompressed` |
+| `diagnostics.mode` | `disabled` | `disabled`, `basic`, `detailed` |
+| `diagnostics.interval_ms` | 1000 | 100 to 60000 |
+
+### Limits
+
+Under `resources.normalization_limits`:
+
+| Key | Default |
+| --- | --- |
+| `record_bytes` | 1 MiB |
+| `depth_levels` | 25000 |
+| `metric_entries` | 4096 |
+| `open_files` | 64 |
+| `reconciliation_bytes` | 64 MiB |
+| `workbook_bytes` | 8 MiB |
+| `workbook_xml_bytes` | 16 MiB |
+| `workbook_rows` | 25000 |
+
+### Policies
+
+`integrity_policy` requires seven category tables, described under [integrity](../normalization/integrity.mdx#policy). `reconciliation` and `timestamp_regression` are optional and default to strict.
+
+## Merge
+
+| Key | Default | Limits |
+| --- | --- | --- |
+| `schema_version` | required | 1 |
+| `resources.workers` | required | above 0 |
+| `resources.memory_limit_mb` | required | above 0 |
+| `resources.max_open_files` | 64 | above 0 |
+| `parquet.row_group_target_mb` | required | at most the file target |
+| `parquet.file_target_mb` | required | |
+| `parquet.compression_level` | 3 | Zstandard 1 to 22 |
+| `partitioning.partitions_per_worker` | 4 | above 0 |
+
+## Conversion
+
+The same keys as merge without `partitioning`. A conversion **job** carries its own resources and Parquet settings, which are what execution uses; `--workers` may only lower the worker count.
+
+## Project root
+
+Relative paths are resolved against the project root: `--project-root`, else `FINTHESIS_PROJECT_ROOT` (which must contain `data/.config/engine`), else the nearest ancestor of the current directory containing it, else the current directory.

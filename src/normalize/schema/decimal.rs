@@ -5,6 +5,7 @@ use crate::{
     validation::IntegrityCategory,
 };
 
+/// Parse a decimal exactly; a value that would need rounding is an error.
 pub fn parse_decimal(value: &[u8], field: &str) -> Result<Decimal> {
     let value = std::str::from_utf8(value).map_err(|error| FinThesisError::RecordIntegrity {
         category: IntegrityCategory::InvalidRecord,

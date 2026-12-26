@@ -1,4 +1,5 @@
 //! Lexicographic nanosecond ordering; field order is part of the contract.
+/// Total order of merged events: timestamp, then stream rank, task rank and source ordinal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct MergeKey {
     pub timestamp_ns: i64,

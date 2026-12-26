@@ -11,9 +11,10 @@
     "typecheck": "next typegen && tsc --noEmit",
     "check": "node scripts/check.mjs",
     "coverage": "node scripts/coverage.mjs",
+    "check:docs": "python3 ../scripts/governance/gov docs",
     "serve": "node scripts/serve.mjs",
     "test": "playwright test",
-    "verify": "npm run format:check && npm run typecheck && npm run build && npm run check && npm test",
+    "verify": "npm run format:check && npm run check:docs && npm run typecheck && npm run build && npm run check && npm test",
     "format": "prettier --write app components lib data tests scripts/*.mjs *.mjs playwright.config.ts tsconfig.json package.json navigation.json",
     "format:check": "prettier --check app components lib data tests scripts/*.mjs *.mjs playwright.config.ts tsconfig.json package.json navigation.json"
   },

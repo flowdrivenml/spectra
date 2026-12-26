@@ -5,11 +5,39 @@
 - `src/`, `tests/`: the Rust crate (normalization, merge, currency conversion),
   adapted from FinThesis (`PROVENANCE.md`). Feature, sampling and execution
   engines are not implemented.
-- `docs/`: the documentation website; see `docs/README.md`.
+- `docs/`: the website (design proposal, implementation documentation and
+  engineering pages); see `docs/README.md`.
 - `governance/`, `scripts/governance/`: components, review policy and tooling.
 - `legacy/`: retired Python code. Leave it alone.
 
 A debug build of all Rust tests can use tens of GB.
+
+## Documentation is part of the implementation
+
+Permanent requirement, for every developer and coding agent: whoever implements
+or modifies functionality immediately writes or updates its documentation, as
+part of the same task. **An implementation is incomplete until its documentation
+is updated.**
+
+The page lives under `docs/content/documentation/next/`, starting from
+`docs/templates/implementation-page.mdx`, and covers whatever applies:
+
+- mathematical definitions and algorithms;
+- configuration parameters and defaults;
+- working usage examples;
+- public APIs and Rustdoc;
+- internal architecture and computational behaviour;
+- limitations and edge cases;
+- how to extend or replace the component;
+- how to verify and benchmark it.
+
+Describe what the code does, not what the proposal intends. Claim no
+verification or release that is not recorded. List the page in the component's
+`documentation`. Writing rules: `docs/README.md`. Checks:
+
+```sh
+scripts/governance/gov docs --base main
+```
 
 ## Working on a task
 
@@ -19,8 +47,9 @@ A debug build of all Rust tests can use tens of GB.
    (`governance/templates/component.toml`).
 3. Preserve mathematical contracts and the user's existing work. Keep the change
    small enough to review; no unrelated refactoring or mixed tasks.
-4. Add tests and update the documentation that describes the behaviour.
-5. Run `scripts/governance/gov diff --base main` and
+4. Add tests and write the documentation (above).
+5. Run `scripts/governance/gov diff --base main`,
+   `scripts/governance/gov docs --base main` and
    `scripts/governance/gov validate`.
 6. Report: substantial AI-generated code (set `provenance.method`), the
    criticality you recommend, commands run and their results, unresolved

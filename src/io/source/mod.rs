@@ -1,3 +1,5 @@
+//! Readers for plain, gzip, zip and tar.gz sources.
+
 mod gzip;
 mod jsonl;
 mod plain;

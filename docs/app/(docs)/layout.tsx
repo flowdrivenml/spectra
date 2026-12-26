@@ -1,16 +1,3 @@
-import { DocsLayout } from "fumadocs-ui/layouts/docs";
-import { tree } from "@/lib/source";
-import { options } from "@/lib/layout.shared";
+import { sectionRoute } from "@/components/shared/section";
 
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return (
-    <DocsLayout
-      tree={tree}
-      {...options}
-      // Hundreds of feature pages: do not prefetch every visible link.
-      sidebar={{ prefetch: false }}
-    >
-      {children}
-    </DocsLayout>
-  );
-}
+export default sectionRoute("proposal").Layout;

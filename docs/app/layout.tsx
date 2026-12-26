@@ -1,5 +1,6 @@
 import { RootProvider } from "fumadocs-ui/provider/next";
 import Search from "@/components/shared/search";
+import { SectionBar } from "@/components/shared/section-bar";
 import { basePath } from "@/lib/site.mjs";
 import "katex/dist/katex.min.css";
 import "@xyflow/react/dist/style.css";
@@ -17,6 +18,7 @@ import "./diagram.css";
 import "./canonical.css";
 import "./visualization.css";
 import "./governance.css";
+import "./sections.css";
 
 export const metadata = {
   title: { default: "Spectra", template: "%s · Spectra" },
@@ -30,6 +32,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           theme={{ defaultTheme: "dark", enableSystem: false }}
           search={{ SearchDialog: Search }}
         >
+          <SectionBar />
           {children}
         </RootProvider>
       </body>

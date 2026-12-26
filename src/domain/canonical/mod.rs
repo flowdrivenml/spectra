@@ -1,3 +1,5 @@
+//! Canonical trade and level-update types shared by all stages.
+
 mod enums;
 mod envelope;
 mod event;

@@ -9,6 +9,7 @@ pub struct ConvertedTradeValues {
     pub quantity_quote_target: Option<ConversionDecimal>,
 }
 
+/// Apply an evaluated conversion to a trade's price and quote quantity.
 pub fn convert_trade_values(
     price: ConversionDecimal,
     quantity_quote: Option<ConversionDecimal>,

@@ -1,1023 +1,1069 @@
-[
-  "proposal/executive-summary",
-  "proposal/motivation",
-  "proposal/vision-and-scope",
-  {
-    "title": "Existing foundations",
-    "pages": [
-      "proposal/existing-foundations",
-      "foundations/finthesis",
-      "foundations/finthesis-extraction-map",
-      "foundations/finthesis-normalization",
-      "foundations/finthesis-merge",
-      "foundations/finthesis-conversion-and-state",
-      "foundations/finthesis-integrity",
-      "foundations/finthesis-crates",
-      "foundations/toxicflow-indicators",
-      "foundations/toxicflow-state-and-causality",
-      "foundations/toxicflow-verification",
-      "foundations/legacy",
-      "foundations/component-matrix"
-    ]
-  },
-  "proposal/architecture",
-  {
-    "title": "Canonical data architecture",
-    "pages": [
-      "canonical",
-      "canonical/philosophy",
-      "canonical/foundations",
-      "canonical/semantic-contracts",
-      "canonical/numerical-representations",
-      "canonical/parameterized-types",
-      "canonical/trades",
-      "canonical/order-books",
-      "canonical/instruments",
-      "canonical/quantities",
-      "canonical/time",
-      "canonical/metadata",
-      "canonical/memory-layouts",
-      "canonical/ownership",
-      "canonical/capabilities",
-      "canonical/zero-copy",
-      "canonical/static-composition",
-      "canonical/runtime-composition",
-      "canonical/custom-representations",
-      "canonical/conversion",
-      "canonical/serialization",
-      "canonical/performance",
-      "canonical/validation",
-      "canonical/open-decisions"
-    ]
-  },
-  {
-    "title": "Configuration",
-    "pages": [
-      "configuration",
-      "configuration/project-structure",
-      "configuration/toml-conventions",
-      "configuration/schema",
-      "configuration/inputs-and-instruments",
-      "configuration/data-processing",
-      "configuration/analytics",
-      "configuration/execution",
-      "configuration/benchmarks-and-optimization",
-      "configuration/inheritance",
-      "configuration/validation",
-      "configuration/reproducibility",
-      "configuration/examples"
-    ]
-  },
-  {
-    "title": "Spectra Terminal",
-    "pages": [
-      "terminal",
-      "terminal/preview",
-      "terminal/navigation",
-      "terminal/configuration-editor",
-      "terminal/components-and-pipeline",
-      "terminal/data-setup",
-      "terminal/sampling-and-features",
-      "terminal/execution-control",
-      "terminal/monitoring",
-      "terminal/benchmarks-and-optimization",
-      "terminal/results",
-      "terminal/architecture",
-      "terminal/foundations",
-      "terminal/compatibility"
-    ]
-  },
-  {
-    "title": "Sampling and segmentation",
-    "pages": [
-      {
-        "title": "Sampling overview",
-        "pages": [
-          "features/sampling",
-          "features/sampling/market-clocks",
-          "features/sampling/framework",
-          "features/sampling/conventions",
-          "features/sampling/laboratory",
-          "features/sampling/comparing",
-          "features/sampling/custom-rules"
-        ]
-      },
-      {
-        "title": "Standard bars",
-        "pages": [
-          "features/sampling/time-bars",
-          "features/sampling/tick-bars",
-          "features/sampling/volume-bars",
-          "features/sampling/dollar-bars"
-        ]
-      },
-      {
-        "title": "Imbalance bars",
-        "pages": [
-          "features/sampling/imbalance-bars",
-          "features/sampling/tick-imbalance-bars",
-          "features/sampling/volume-imbalance-bars",
-          "features/sampling/dollar-imbalance-bars"
-        ]
-      },
-      {
-        "title": "Run bars",
-        "pages": [
-          "features/sampling/run-bars",
-          "features/sampling/tick-run-bars",
-          "features/sampling/volume-run-bars",
-          "features/sampling/dollar-run-bars"
-        ]
-      },
-      {
-        "title": "Price-movement bars",
-        "pages": [
-          "features/sampling/range-bars",
-          "features/sampling/directional-change-bars",
-          "features/sampling/cusum-bars"
-        ]
-      },
-      {
-        "title": "Absorption bars",
-        "pages": [
-          "features/sampling/absorption-impulse",
-          "features/sampling/absorption-imbalance-bars",
-          "features/sampling/absorption-run-bars"
-        ]
-      },
-      {
-        "title": "Generalized clocks",
-        "pages": [
-          "features/sampling/event-count-bars",
-          "features/sampling/order-flow-imbalance-bars",
-          "features/sampling/price-variation-bars",
-          "features/sampling/liquidity-turnover-bars",
-          "features/sampling/surprisal-bars"
-        ]
-      },
-      {
-        "title": "Experimental constructions",
-        "pages": [
-          "features/sampling/two-sided-volume-bars",
-          "features/sampling/spread-recovery-bars",
-          "features/sampling/liquidity-cost-bars",
-          "features/sampling/cross-venue-divergence-bars"
-        ]
-      },
-      {
-        "title": "Extensions and configuration",
-        "pages": [
-          "features/sampling/thresholds",
-          "features/sampling/composite-rules",
-          "features/sampling/custom-functions",
-          "features/sampling/multi-clock",
-          "features/sampling/boundary-storage",
-          "features/sampling/consistency",
-          "features/sampling/validation"
-        ]
-      }
-    ]
-  },
-  {
-    "title": "Features",
-    "pages": [
-      "features",
-      "features/laboratory",
-      "features/foundations/catalogue",
-      {
-        "title": "Foundations",
-        "family": "foundations",
-        "pages": ["features/specification-template"]
-      },
-      {
-        "title": "Structural market data",
-        "family": "structural",
-        "overview": "features/structural-data"
-      },
-      {
-        "title": "Order flow",
-        "family": "order-flow"
-      },
-      {
-        "title": "Event intensity",
-        "family": "intensity"
-      },
-      {
-        "title": "Spatial microstructure",
-        "family": "spatial",
-        "overview": "features/spatial"
-      },
-      {
-        "title": "Footprint analytics",
-        "family": "footprint",
-        "pages": [
-          "features/footprint/representation",
-          {
-            "title": "Order-Flow Imbalance & Pressure",
-            "pages": [
-              "features/footprint/total-delta",
-              "features/footprint/total-absolute-delta",
-              "features/footprint/net-imbalance-ratio",
-              "features/footprint/mean-level-imbalance",
-              "features/footprint/median-level-imbalance",
-              "features/footprint/max-level-imbalance-ratio",
-              "features/footprint/min-level-imbalance-ratio",
-              "features/footprint/count-of-ask-dominant-levels",
-              "features/footprint/count-of-bid-dominant-levels",
-              "features/footprint/fraction-of-ask-dominant-levels",
-              "features/footprint/fraction-of-bid-dominant-levels",
-              "features/footprint/delta-concentration",
-              "features/footprint/top-3-delta-concentration",
-              "features/footprint/delta-center-of-mass-signed",
-              "features/footprint/absolute-delta-center-of-mass",
-              "features/footprint/distance-between-volume-com-and-delta-com",
-              "features/footprint/delta-skew-across-levels",
-              "features/footprint/delta-kurtosis-across-levels",
-              "features/footprint/delta-dispersion-standard-deviation",
-              "features/footprint/delta-mad-robust-dispersion"
-            ]
-          },
-          {
-            "title": "Volume & Liquidity Geometry",
-            "pages": [
-              "features/footprint/total-volume",
-              "features/footprint/mean-per-level-volume",
-              "features/footprint/median-per-level-volume",
-              "features/footprint/max-per-level-volume-largest-footprint-node",
-              "features/footprint/volume-concentration",
-              "features/footprint/top-3-volume-concentration",
-              "features/footprint/volume-center-of-mass",
-              "features/footprint/volume-dispersion-variance",
-              "features/footprint/volume-skewness-across-levels",
-              "features/footprint/volume-kurtosis-across-levels",
-              "features/footprint/thin-air-fraction",
-              "features/footprint/liquidity-wall-level",
-              "features/footprint/distance-from-close-level-to-liquidity-wall",
-              "features/footprint/distance-from-extremes-to-liquidity-wall",
-              "features/footprint/volume-above-vs-below-close",
-              "features/footprint/volume-above-vs-below-vwap",
-              "features/footprint/volume-near-extremes-vs-mid"
-            ]
-          },
-          {
-            "title": "Absorption & Two-Sided Trade",
-            "pages": [
-              "features/footprint/absorption-per-level",
-              "features/footprint/total-absorption",
-              "features/footprint/absorption-ratio",
-              "features/footprint/absorption-concentration",
-              "features/footprint/absorption-center-of-mass",
-              "features/footprint/high-volume-but-low-delta-score",
-              "features/footprint/absorption-near-close",
-              "features/footprint/absorption-at-extremes",
-              "features/footprint/stop-zone-proximity",
-              "features/footprint/stop-zone-strength",
-              "features/footprint/absorption-asymmetry"
-            ]
-          },
-          {
-            "title": "Persistence, Structure, and Stacking",
-            "pages": [
-              "features/footprint/delta-sign-flip-count",
-              "features/footprint/longest-ask-dominant-run",
-              "features/footprint/longest-bid-dominant-run",
-              "features/footprint/mean-run-length",
-              "features/footprint/run-concentration",
-              "features/footprint/slope-of-delta-vs-level",
-              "features/footprint/curvature-of-delta-profile",
-              "features/footprint/max-delta-gradient",
-              "features/footprint/max-volume-gradient",
-              "features/footprint/local-smoothness-of-delta-profile",
-              "features/footprint/local-smoothness-of-volume-profile"
-            ]
-          },
-          {
-            "title": "Aggressiveness & Execution Style",
-            "pages": [
-              "features/footprint/total-tick-count",
-              "features/footprint/uptick-share",
-              "features/footprint/downtick-share",
-              "features/footprint/uptick-downtick-imbalance",
-              "features/footprint/aggression-concentration",
-              "features/footprint/aggression-center-of-mass",
-              "features/footprint/aggression-slope-vs-level",
-              "features/footprint/uptick-dominance-above-vs-below-close",
-              "features/footprint/downtick-dominance-above-vs-below-close",
-              "features/footprint/aggression-vs-volume-ratio",
-              "features/footprint/pressure-per-execution",
-              "features/footprint/efficiency-per-execution"
-            ]
-          },
-          {
-            "title": "Bar-Context Coupling",
-            "pages": [
-              "features/footprint/footprint-bar-agreement",
-              "features/footprint/contrarian-footprint",
-              "features/footprint/extreme-pressure-at-high",
-              "features/footprint/extreme-pressure-at-low",
-              "features/footprint/rejection-signature",
-              "features/footprint/acceptance-signature",
-              "features/footprint/close-location-vs-delta-center-of-mass",
-              "features/footprint/close-location-vs-volume-wall",
-              "features/footprint/pressure-near-close-vs-far-from-close",
-              "features/footprint/volume-near-close-vs-far-from-close",
-              "features/footprint/imbalance-near-close-vs-near-extremes"
-            ]
-          },
-          {
-            "title": "Distributional / Information-Style Summaries",
-            "pages": [
-              "features/footprint/entropy-of-volume-across-levels",
-              "features/footprint/entropy-of-absolute-delta-across-levels",
-              "features/footprint/entropy-of-delta-signs-across-levels",
-              "features/footprint/gini-coefficient-of-per-level-volume",
-              "features/footprint/gini-coefficient-of-absolute-delta",
-              "features/footprint/herfindahl-index-of-volume-shares",
-              "features/footprint/herfindahl-index-of-absolute-delta-shares",
-              "features/footprint/quantile-span-of-volume-profile-10-90",
-              "features/footprint/quantile-span-of-absolute-delta-profile",
-              "features/footprint/interquartile-width-of-activity-25-75",
-              "features/footprint/node-count-above-percentile-threshold"
-            ]
-          },
-          {
-            "title": "Similarity / Change vs Previous Bar",
-            "pages": [
-              "features/footprint/l1-distance-between-volume-profiles",
-              "features/footprint/l2-distance-between-volume-profiles",
-              "features/footprint/cosine-similarity-of-volume-profiles",
-              "features/footprint/cosine-similarity-of-delta-profiles",
-              "features/footprint/change-in-total-delta",
-              "features/footprint/change-in-delta-concentration",
-              "features/footprint/change-in-wall-location",
-              "features/footprint/change-in-wall-strength",
-              "features/footprint/change-in-absorption-ratio",
-              "features/footprint/profile-churn-score"
-            ]
-          },
-          {
-            "title": "Local window: indicators",
-            "pages": [
-              "features/footprint/local-window-state",
-              "features/footprint/local-total-ewma-volume",
-              "features/footprint/local-ewma-bid-volume",
-              "features/footprint/local-ewma-ask-volume",
-              "features/footprint/local-total-ewma-delta",
-              "features/footprint/local-total-ewma-absolute-delta",
-              "features/footprint/local-ewma-tick-count",
-              "features/footprint/local-ewma-uptick-count",
-              "features/footprint/local-ewma-downtick-count",
-              "features/footprint/local-ewma-ask-volume-above-close",
-              "features/footprint/local-ewma-bid-volume-below-close",
-              "features/footprint/local-resistance-support-mass-ratio",
-              "features/footprint/local-resistance-minus-support-mass",
-              "features/footprint/local-ewma-delta-above-close",
-              "features/footprint/local-ewma-delta-below-close",
-              "features/footprint/local-delta-asymmetry-above-below",
-              "features/footprint/local-fraction-of-buy-dominant-levels-above-close",
-              "features/footprint/local-fraction-of-sell-dominant-levels-below-close",
-              "features/footprint/local-nearest-ewma-liquidity-wall-distance-above-close",
-              "features/footprint/local-nearest-ewma-liquidity-wall-distance-below-close",
-              "features/footprint/local-strength-of-nearest-wall-above-close",
-              "features/footprint/local-strength-of-nearest-wall-below-close",
-              "features/footprint/local-difference-in-wall-strengths-above-below",
-              "features/footprint/local-distance-to-nearest-ask-dominant-wall-above-close",
-              "features/footprint/local-distance-to-nearest-bid-dominant-wall-below-close",
-              "features/footprint/local-wall-dominance-ratio",
-              "features/footprint/local-ewma-absorption",
-              "features/footprint/local-absorption-above-close",
-              "features/footprint/local-absorption-below-close",
-              "features/footprint/local-absorption-asymmetry-above-below",
-              "features/footprint/local-distance-to-nearest-high-absorption-level",
-              "features/footprint/local-strength-of-nearest-absorption-shelf",
-              "features/footprint/local-absorption-abs-delta-ratio",
-              "features/footprint/local-absorption-concentration"
-            ]
-          },
-          {
-            "title": "Local window: Geometry",
-            "pages": [
-              "features/footprint/local-volume-com",
-              "features/footprint/local-delta-com",
-              "features/footprint/local-com-distance",
-              "features/footprint/local-volume-slope",
-              "features/footprint/local-delta-slope",
-              "features/footprint/local-volume-curvature",
-              "features/footprint/local-delta-curvature",
-              "features/footprint/local-volume-dispersion",
-              "features/footprint/local-abs-delta-dispersion"
-            ]
-          },
-          {
-            "title": "Local window: Concentration, Gaps, and Clearance",
-            "pages": [
-              "features/footprint/local-volume-concentration",
-              "features/footprint/local-abs-delta-concentration",
-              "features/footprint/local-empty-level-count",
-              "features/footprint/local-largest-gap",
-              "features/footprint/local-first-liquidity-above",
-              "features/footprint/local-first-liquidity-below",
-              "features/footprint/local-clearance-above",
-              "features/footprint/local-clearance-below"
-            ]
-          },
-          {
-            "title": "Local window: Structural Stability & Memory",
-            "pages": [
-              "features/footprint/local-state-churn",
-              "features/footprint/local-volume-churn",
-              "features/footprint/local-delta-churn",
-              "features/footprint/local-nearest-wall-persistence",
-              "features/footprint/local-dominant-side-persistence",
-              "features/footprint/local-sign-stability",
-              "features/footprint/local-imbalance-magnitude"
-            ]
-          },
-          {
-            "title": "Local window: Bar-Context Coupling",
-            "pages": [
-              "features/footprint/local-delta-bar-agreement",
-              "features/footprint/local-resistance-up-bar",
-              "features/footprint/local-resistance-down-bar",
-              "features/footprint/local-support-down-bar",
-              "features/footprint/local-support-up-bar",
-              "features/footprint/local-close-vs-volume-com",
-              "features/footprint/local-close-vs-wall"
-            ]
-          },
-          {
-            "title": "Local window: Function-Fit Geometry",
-            "pages": [
-              "features/footprint/local-volume-polyfit",
-              "features/footprint/local-abs-delta-polyfit",
-              "features/footprint/local-delta-polyfit",
-              "features/footprint/local-slope-curvature-summary",
-              "features/footprint/local-volume-dct",
-              "features/footprint/local-abs-delta-dct",
-              "features/footprint/local-piecewise-slopes",
-              "features/footprint/local-slope-asymmetry"
-            ]
-          }
-        ]
-      },
-      {
-        "title": "Spatial support and resistance",
-        "family": "support-resistance"
-      },
-      {
-        "title": "Liquidity dynamics",
-        "family": "liquidity",
-        "overview": "features/liquidity-and-impact"
-      },
-      {
-        "title": "Market impact",
-        "family": "impact"
-      },
-      {
-        "title": "Flow toxicity",
-        "family": "toxicity"
-      },
-      {
-        "title": "Volatility",
-        "family": "volatility"
-      },
-      {
-        "title": "Execution patterns",
-        "family": "execution-patterns"
-      },
-      {
-        "title": "Information theory",
-        "family": "information"
-      },
-      {
-        "title": "Statistical diagnostics",
-        "family": "statistics"
-      },
-      {
-        "title": "State estimation",
-        "family": "estimation"
-      },
-      {
-        "title": "Regime detection",
-        "family": "regimes"
-      },
-      {
-        "title": "Market clock dynamics",
-        "family": "clocks"
-      },
-      {
-        "title": "Market state geometry",
-        "family": "geometry"
-      },
-      {
-        "title": "Cross-market features",
-        "family": "cross-market"
-      },
-      {
-        "title": "Derivatives",
-        "family": "derivatives"
-      },
-      {
-        "title": "Mathematical operators",
-        "family": "operators",
-        "overview": "features/statistical-operators"
-      },
-      {
-        "title": "Development and validation",
-        "family": "development"
-      }
-    ]
-  },
-  {
-    "title": "Execution engine",
-    "pages": [
-      "execution",
-      "execution/computational-graph",
-      "execution/offline",
-      "execution/incremental",
-      "execution/cpu-scheduling",
-      "execution/gpu",
-      "execution/memory",
-      "execution/parameter-sweeps",
-      "execution/consistency"
-    ]
-  },
-  {
-    "title": "Multi-stream computation",
-    "pages": [
-      "multi-stream",
-      "multi-stream/motivation",
-      "multi-stream/identity",
-      "multi-stream/groups",
-      "multi-stream/state",
-      "multi-stream/synchronization",
-      "multi-stream/comparability",
-      "multi-stream/consolidation",
-      "multi-stream/weighting",
-      "multi-stream/scopes",
-      "multi-stream/dependencies",
-      "multi-stream/quality",
-      "multi-stream/execution",
-      "multi-stream/configuration",
-      "multi-stream/visualization",
-      "multi-stream/benchmarking",
-      "multi-stream/validation",
-      "multi-stream/references"
-    ]
-  },
-  {
-    "title": "Multi-venue features",
-    "pages": [
-      "multi-venue/features",
-      "multi-venue/features/catalogue",
-      {
-        "title": "Price discovery",
-        "pages": [
-          "multi-venue/features/price-discovery",
-          "multi-venue/features/price-discovery/cross-venue-price-basis",
-          "multi-venue/features/price-discovery/relative-price-basis",
-          "multi-venue/features/price-discovery/basis-adjusted-price-divergence",
-          "multi-venue/features/price-discovery/consolidated-mid-price",
-          "multi-venue/features/price-discovery/consensus-mid-price",
-          "multi-venue/features/price-discovery/volume-weighted-consensus-price",
-          "multi-venue/features/price-discovery/liquidity-weighted-consensus-price",
-          "multi-venue/features/price-discovery/robust-reference-price",
-          "multi-venue/features/price-discovery/cross-venue-price-dispersion",
-          "multi-venue/features/price-discovery/maximum-price-divergence",
-          "multi-venue/features/price-discovery/venue-price-deviation",
-          "multi-venue/features/price-discovery/price-convergence-velocity",
-          "multi-venue/features/price-discovery/price-divergence-velocity",
-          "multi-venue/features/price-discovery/cross-venue-return-dispersion",
-          "multi-venue/features/price-discovery/lead-lag-score",
-          "multi-venue/features/price-discovery/price-leadership-frequency",
-          "multi-venue/features/price-discovery/price-discovery-contribution",
-          "multi-venue/features/price-discovery/information-share",
-          "multi-venue/features/price-discovery/component-share",
-          "multi-venue/features/price-discovery/leadership-persistence",
-          "multi-venue/features/price-discovery/leadership-transition-frequency"
-        ]
-      },
-      {
-        "title": "Order flow",
-        "pages": [
-          "multi-venue/features/order-flow",
-          "multi-venue/features/order-flow/consolidated-order-flow-imbalance",
-          "multi-venue/features/order-flow/consolidated-cumulative-volume-delta",
-          "multi-venue/features/order-flow/consolidated-aggressive-buy-volume",
-          "multi-venue/features/order-flow/consolidated-aggressive-sell-volume",
-          "multi-venue/features/order-flow/consolidated-signed-traded-notional",
-          "multi-venue/features/order-flow/relative-order-flow-imbalance",
-          "multi-venue/features/order-flow/external-order-flow-imbalance",
-          "multi-venue/features/order-flow/leave-one-out-cumulative-volume-delta",
-          "multi-venue/features/order-flow/cross-venue-flow-agreement",
-          "multi-venue/features/order-flow/cross-venue-flow-disagreement",
-          "multi-venue/features/order-flow/directional-participation-ratio",
-          "multi-venue/features/order-flow/order-flow-concentration",
-          "multi-venue/features/order-flow/order-flow-entropy",
-          "multi-venue/features/order-flow/venue-buying-pressure-contribution",
-          "multi-venue/features/order-flow/venue-selling-pressure-contribution",
-          "multi-venue/features/order-flow/order-flow-divergence",
-          "multi-venue/features/order-flow/order-flow-propagation",
-          "multi-venue/features/order-flow/order-flow-synchronization",
-          "multi-venue/features/order-flow/order-flow-reversal-agreement",
-          "multi-venue/features/order-flow/dominant-venue-flow-share"
-        ]
-      },
-      {
-        "title": "Liquidity and fragmentation",
-        "pages": [
-          "multi-venue/features/liquidity",
-          "multi-venue/features/liquidity/consolidated-displayed-depth",
-          "multi-venue/features/liquidity/consolidated-bid-depth",
-          "multi-venue/features/liquidity/consolidated-ask-depth",
-          "multi-venue/features/liquidity/consolidated-depth-imbalance",
-          "multi-venue/features/liquidity/consolidated-best-bid",
-          "multi-venue/features/liquidity/consolidated-best-ask",
-          "multi-venue/features/liquidity/consolidated-spread",
-          "multi-venue/features/liquidity/cross-venue-spread-dispersion",
-          "multi-venue/features/liquidity/liquidity-concentration",
-          "multi-venue/features/liquidity/liquidity-fragmentation",
-          "multi-venue/features/liquidity/liquidity-entropy",
-          "multi-venue/features/liquidity/venue-liquidity-share",
-          "multi-venue/features/liquidity/relative-liquidity-imbalance",
-          "multi-venue/features/liquidity/liquidity-redistribution",
-          "multi-venue/features/liquidity/liquidity-migration",
-          "multi-venue/features/liquidity/liquidity-withdrawal-synchronization",
-          "multi-venue/features/liquidity/cross-venue-liquidity-replenishment",
-          "multi-venue/features/liquidity/liquidity-recovery-dispersion",
-          "multi-venue/features/liquidity/depth-correlation",
-          "multi-venue/features/liquidity/cross-venue-liquidity-resilience",
-          "multi-venue/features/liquidity/consolidated-depth-weighted-execution-cost"
-        ]
-      },
-      {
-        "title": "Spatial microstructure",
-        "pages": [
-          "multi-venue/features/spatial",
-          "multi-venue/features/spatial/consolidated-spatial-liquidity-profile",
-          "multi-venue/features/spatial/consolidated-executed-volume-profile",
-          "multi-venue/features/spatial/consolidated-aggressive-buy-profile",
-          "multi-venue/features/spatial/consolidated-aggressive-sell-profile",
-          "multi-venue/features/spatial/consolidated-signed-volume-profile",
-          "multi-venue/features/spatial/cross-venue-spatial-order-flow-imbalance",
-          "multi-venue/features/spatial/spatial-liquidity-agreement",
-          "multi-venue/features/spatial/spatial-liquidity-disagreement",
-          "multi-venue/features/spatial/spatial-liquidity-concentration",
-          "multi-venue/features/spatial/cross-venue-liquidity-wall-detection",
-          "multi-venue/features/spatial/persistent-multi-venue-liquidity-walls",
-          "multi-venue/features/spatial/cross-venue-liquidity-depletion",
-          "multi-venue/features/spatial/cross-venue-liquidity-replenishment",
-          "multi-venue/features/spatial/spatial-liquidity-migration",
-          "multi-venue/features/spatial/cross-venue-absorption-zones",
-          "multi-venue/features/spatial/multi-venue-support-zones",
-          "multi-venue/features/spatial/multi-venue-resistance-zones",
-          "multi-venue/features/spatial/market-order-concentration-zones",
-          "multi-venue/features/spatial/spatial-fragmentation",
-          "multi-venue/features/spatial/relative-spatial-market-pressure"
-        ]
-      },
-      {
-        "title": "Support and resistance",
-        "pages": [
-          "multi-venue/features/support-resistance",
-          "multi-venue/features/support-resistance/consolidated-absorption-strength",
-          "multi-venue/features/support-resistance/absorption-venue-participation",
-          "multi-venue/features/support-resistance/absorption-cross-venue-agreement",
-          "multi-venue/features/support-resistance/support-confirmation-breadth",
-          "multi-venue/features/support-resistance/resistance-confirmation-breadth",
-          "multi-venue/features/support-resistance/absorption-persistence",
-          "multi-venue/features/support-resistance/absorption-exhaustion",
-          "multi-venue/features/support-resistance/absorption-zone-migration",
-          "multi-venue/features/support-resistance/distributed-aggressive-volume-concentration",
-          "multi-venue/features/support-resistance/support-resistance-fragmentation",
-          "multi-venue/features/support-resistance/cross-venue-breakout-confirmation",
-          "multi-venue/features/support-resistance/failed-breakout-agreement"
-        ]
-      },
-      {
-        "title": "Market impact",
-        "pages": [
-          "multi-venue/features/market-impact",
-          "multi-venue/features/market-impact/local-market-impact",
-          "multi-venue/features/market-impact/external-market-impact",
-          "multi-venue/features/market-impact/cross-venue-impact-response",
-          "multi-venue/features/market-impact/impact-propagation-delay",
-          "multi-venue/features/market-impact/impact-propagation-magnitude",
-          "multi-venue/features/market-impact/impact-persistence",
-          "multi-venue/features/market-impact/impact-decay",
-          "multi-venue/features/market-impact/cross-venue-absorption-efficiency",
-          "multi-venue/features/market-impact/price-recovery-synchronization",
-          "multi-venue/features/market-impact/relative-impact-asymmetry",
-          "multi-venue/features/market-impact/impact-response-dispersion",
-          "multi-venue/features/market-impact/cross-market-response-matrices"
-        ]
-      },
-      {
-        "title": "Statistical dependence",
-        "pages": [
-          "multi-venue/features/dependence",
-          "multi-venue/features/dependence/rolling-covariance",
-          "multi-venue/features/dependence/rolling-correlation",
-          "multi-venue/features/dependence/cross-correlation",
-          "multi-venue/features/dependence/lead-lag-correlation",
-          "multi-venue/features/dependence/asynchronous-covariance",
-          "multi-venue/features/dependence/hayashi-yoshida-covariance",
-          "multi-venue/features/dependence/partial-correlation",
-          "multi-venue/features/dependence/mutual-information",
-          "multi-venue/features/dependence/conditional-mutual-information",
-          "multi-venue/features/dependence/transfer-entropy",
-          "multi-venue/features/dependence/cointegration-residuals",
-          "multi-venue/features/dependence/dynamic-correlation-matrices",
-          "multi-venue/features/dependence/directional-dependency-matrices",
-          "multi-venue/features/dependence/cross-venue-return-synchronization"
-        ]
-      },
-      {
-        "title": "Network analysis",
-        "pages": [
-          "multi-venue/features/network",
-          "multi-venue/features/network/venue-centrality",
-          "multi-venue/features/network/network-concentration",
-          "multi-venue/features/network/leadership-centrality",
-          "multi-venue/features/network/influence-distribution",
-          "multi-venue/features/network/network-density",
-          "multi-venue/features/network/community-structure",
-          "multi-venue/features/network/relationship-persistence",
-          "multi-venue/features/network/leadership-transitions",
-          "multi-venue/features/network/market-fragmentation-regimes"
-        ]
-      }
-    ]
-  },
-  {
-    "title": "Multi-venue sampling",
-    "pages": [
-      "multi-venue/sampling",
-      "multi-venue/sampling/generalized-operators",
-      "multi-venue/sampling/compatibility-matrix",
-      "multi-venue/sampling/external-clock",
-      "multi-venue/sampling/output-semantics",
-      "multi-venue/sampling/composition",
-      "multi-venue/sampling/venue-consensus-bars",
-      "multi-venue/sampling/flow-disagreement-bars",
-      "multi-venue/sampling/price-convergence-bars",
-      "multi-venue/sampling/liquidity-migration-bars",
-      "multi-venue/sampling/cross-venue-propagation-bars",
-      "multi-venue/sampling/liquidity-withdrawal-bars",
-      "multi-venue/sampling/venue-dominance-bars",
-      "multi-venue/sampling/distributed-absorption-bars",
-      "multi-venue/sampling/market-participation-bars",
-      "multi-venue/sampling/consensus-breakout-bars",
-      "multi-venue/sampling/leadership-transition-bars",
-      "multi-venue/sampling/spatial-agreement-bars",
-      "multi-venue/sampling/multi-venue-divergence-bars",
-      "multi-venue/sampling/laboratory"
-    ]
-  },
-  {
-    "title": "Performance Engineering",
-    "pages": [
-      "performance",
-      "performance/design-philosophy",
-      "performance/data-oriented",
-      "performance/memory",
-      "performance/cache-aware",
-      "performance/thread-ownership",
-      "performance/communication",
-      "performance/run-to-completion",
-      "performance/partitioning",
-      "performance/sharing-replication",
-      "performance/specialization",
-      "performance/plan-optimization",
-      "performance/vectorization",
-      "performance/incremental-computation",
-      "performance/hardware",
-      "performance/offline-throughput",
-      "performance/incremental-latency",
-      "performance/isolation",
-      "performance/constraints",
-      "performance/correctness",
-      "performance/experimental-strategies",
-      "performance/experiments",
-      "performance/references"
-    ]
-  },
-  {
-    "title": "Benchmarking and autotuning",
-    "pages": [
-      "benchmarking",
-      "benchmarking/philosophy",
-      "benchmarking/existing-work",
-      {
-        "title": "Architecture",
-        "pages": [
-          "benchmarking/architecture",
-          "benchmarking/component-registry",
-          "benchmarking/storage",
-          "benchmarking/explorer"
-        ]
-      },
-      {
-        "title": "Benchmarks",
-        "pages": [
-          "benchmarking/workloads",
-          "benchmarking/microbenchmarks",
-          "benchmarking/component-benchmarks",
-          "benchmarking/pipeline-benchmarks",
-          "execution/benchmarking"
-        ]
-      },
-      {
-        "title": "Measurement",
-        "pages": [
-          "benchmarking/metrics",
-          "benchmarking/correctness",
-          "benchmarking/reproducibility",
-          "benchmarking/regression-testing",
-          "benchmarking/profiling"
-        ]
-      },
-      {
-        "title": "Optimization",
-        "pages": [
-          "benchmarking/parameter-spaces",
-          "benchmarking/optimization-strategies",
-          "benchmarking/multi-objective",
-          "benchmarking/profiles"
-        ]
-      },
-      {
-        "title": "Planning and hardware",
-        "pages": [
-          "benchmarking/cost-models",
-          "benchmarking/memory-and-data-structures",
-          "benchmarking/cpu-and-gpu"
-        ]
-      },
-      "benchmarking/roadmap",
-      "benchmarking/research-directions",
-      "benchmarking/open-questions"
-    ]
-  },
-  {
-    "title": "Visualization engine",
-    "pages": [
-      "visualization",
-      "visualization/philosophy",
-      "visualization/existing-research",
-      "visualization/engine/architecture",
-      "visualization/rendering",
-      "visualization/engine/primitives",
-      "visualization/engine/integrity",
-      "visualization/replay",
-      "visualization/realtime",
-      "visualization/engine/session",
-      "visualization/engine/annotations",
-      "visualization/engine/terminal",
-      "visualization/engine/configuration",
-      "visualization/engine/extensibility",
-      "visualization/engine/prototype",
-      "visualization/engine/benchmarks",
-      {
-        "title": "Conventional market views",
-        "pages": [
-          "visualization/market-views",
-          "visualization/conventional/candlesticks",
-          "visualization/conventional/ohlc-bars",
-          "visualization/conventional/alternative-bars",
-          "visualization/conventional/trade-scatter",
-          "visualization/conventional/trade-bubbles",
-          "visualization/conventional/time-and-sales",
-          "visualization/conventional/order-book-ladder",
-          "visualization/conventional/depth-curves",
-          "visualization/conventional/depth-heatmap",
-          "visualization/conventional/liquidity-distributions",
-          "visualization/conventional/volume-profile",
-          "visualization/conventional/market-profile",
-          "visualization/conventional/footprint",
-          "visualization/conventional/delta-footprint",
-          "visualization/conventional/cumulative-volume-delta",
-          "visualization/conventional/order-flow-imbalance",
-          "visualization/conventional/open-interest",
-          "visualization/conventional/funding-rates",
-          "visualization/conventional/liquidations",
-          "visualization/conventional/cross-market-spreads",
-          "visualization/conventional/feature-overlays"
-        ]
-      },
-      {
-        "title": "Scientific visual analytics",
-        "pages": [
-          "visualization/methods",
-          "visualization/methods/state-maps",
-          "visualization/methods/regimes",
-          "visualization/methods/feature-heatmaps",
-          "visualization/methods/fingerprints",
-          "visualization/methods/analogues",
-          "visualization/methods/motifs",
-          "visualization/methods/event-studies",
-          "visualization/methods/information-decay",
-          "visualization/methods/similarity-maps",
-          "visualization/methods/feature-networks",
-          "visualization/methods/parallel-coordinates",
-          "visualization/methods/interaction-surfaces",
-          "visualization/methods/parameter-optimization",
-          "visualization/methods/linked-views",
-          "visualization/methods/counterexamples",
-          "visualization/methods/distributions",
-          "visualization/methods/activation-raster"
-        ]
-      },
-      {
-        "title": "Experimental visualizations",
-        "pages": [
-          "visualization/experimental",
-          "visualization/experimental/liquidity-memory-field",
-          "visualization/experimental/liquidity-lifetimes",
-          "visualization/experimental/liquidity-flow",
-          "visualization/experimental/execution-pressure-field",
-          "visualization/experimental/absorption-response",
-          "visualization/experimental/pressure-response-phase-space",
-          "visualization/experimental/multi-clock",
-          "visualization/experimental/state-trajectories",
-          "visualization/experimental/recurrence",
-          "visualization/experimental/state-fingerprints",
-          "visualization/experimental/activation-raster",
-          "visualization/experimental/analogue-explorer",
-          "visualization/experimental/counterexample-explorer",
-          "visualization/experimental/three-dimensional",
-          "visualization/experimental/multi-scale-zones",
-          "visualization/experimental/refill-record-section",
-          "visualization/experimental/level-diagram",
-          "visualization/experimental/depth-barcode",
-          "visualization/experimental/cadence-spectrogram",
-          "visualization/experimental/depth-budget-river",
-          "visualization/experimental/impact-hysteresis",
-          "visualization/experimental/book-schlieren",
-          "visualization/experimental/age-pyramid",
-          "visualization/experimental/execution-isochrones",
-          "visualization/experimental/phase-folded-dial",
-          "visualization/experimental/trade-triggered-book",
-          "visualization/experimental/flow-response-correlogram",
-          "visualization/experimental/visual-language"
-        ]
-      },
-      "visualization/laboratory"
-    ]
-  },
-  {
-    "title": "Collaboration",
-    "pages": [
-      "collaboration/start-here",
-      "collaboration",
-      "collaboration/responsibilities",
-      "collaboration/governance",
-      "collaboration/repository-and-branching",
-      "collaboration/contribution-and-review",
-      "collaboration/licensing-and-independence",
-      "decisions/governance"
-    ]
-  },
-  {
-    "title": "Engineering",
-    "pages": [
-      {
-        "title": "Engineering governance",
-        "pages": [
-          "engineering",
-          "engineering/philosophy",
-          "engineering/ai-assisted",
-          "engineering/workflow",
-          "engineering/project-planning",
-          "engineering/criticality",
-          "engineering/verification-dimensions",
-          "engineering/human-review",
-          "engineering/authentication",
-          "engineering/review-freshness",
-          "engineering/component-registry",
-          "engineering/automated-verification",
-          "engineering/release-readiness",
-          "engineering/technical-debt",
-          "engineering/contributing"
-        ]
-      },
-      {
-        "title": "Engineering transparency",
-        "pages": [
-          "engineering/transparency",
-          "engineering/transparency/inventory",
-          "engineering/transparency/progress",
-          "engineering/transparency/verification",
-          "engineering/transparency/backlog",
-          "engineering/transparency/freshness",
-          "engineering/transparency/provenance",
-          "engineering/transparency/dependencies",
-          "engineering/transparency/history",
-          "engineering/transparency/release-readiness"
-        ]
-      }
-    ]
-  },
-  "decisions",
-  "branding/logos"
-]
+{
+  "proposal": [
+    "proposal/executive-summary",
+    "proposal/motivation",
+    "proposal/vision-and-scope",
+    {
+      "title": "Existing foundations",
+      "pages": [
+        "proposal/existing-foundations",
+        "foundations/finthesis",
+        "foundations/finthesis-extraction-map",
+        "foundations/finthesis-normalization",
+        "foundations/finthesis-merge",
+        "foundations/finthesis-conversion-and-state",
+        "foundations/finthesis-integrity",
+        "foundations/finthesis-crates",
+        "foundations/toxicflow-indicators",
+        "foundations/toxicflow-state-and-causality",
+        "foundations/toxicflow-verification",
+        "foundations/legacy",
+        "foundations/component-matrix"
+      ]
+    },
+    "proposal/architecture",
+    {
+      "title": "Canonical data architecture",
+      "pages": [
+        "canonical",
+        "canonical/philosophy",
+        "canonical/foundations",
+        "canonical/semantic-contracts",
+        "canonical/numerical-representations",
+        "canonical/parameterized-types",
+        "canonical/trades",
+        "canonical/order-books",
+        "canonical/instruments",
+        "canonical/quantities",
+        "canonical/time",
+        "canonical/metadata",
+        "canonical/memory-layouts",
+        "canonical/ownership",
+        "canonical/capabilities",
+        "canonical/zero-copy",
+        "canonical/static-composition",
+        "canonical/runtime-composition",
+        "canonical/custom-representations",
+        "canonical/conversion",
+        "canonical/serialization",
+        "canonical/performance",
+        "canonical/validation",
+        "canonical/open-decisions"
+      ]
+    },
+    {
+      "title": "Configuration",
+      "pages": [
+        "configuration",
+        "configuration/project-structure",
+        "configuration/toml-conventions",
+        "configuration/schema",
+        "configuration/inputs-and-instruments",
+        "configuration/data-processing",
+        "configuration/analytics",
+        "configuration/execution",
+        "configuration/benchmarks-and-optimization",
+        "configuration/inheritance",
+        "configuration/validation",
+        "configuration/reproducibility",
+        "configuration/examples"
+      ]
+    },
+    {
+      "title": "Spectra Terminal",
+      "pages": [
+        "terminal",
+        "terminal/preview",
+        "terminal/navigation",
+        "terminal/configuration-editor",
+        "terminal/components-and-pipeline",
+        "terminal/data-setup",
+        "terminal/sampling-and-features",
+        "terminal/execution-control",
+        "terminal/monitoring",
+        "terminal/benchmarks-and-optimization",
+        "terminal/results",
+        "terminal/architecture",
+        "terminal/foundations",
+        "terminal/compatibility"
+      ]
+    },
+    {
+      "title": "Sampling and segmentation",
+      "pages": [
+        {
+          "title": "Sampling overview",
+          "pages": [
+            "features/sampling",
+            "features/sampling/market-clocks",
+            "features/sampling/framework",
+            "features/sampling/conventions",
+            "features/sampling/laboratory",
+            "features/sampling/comparing",
+            "features/sampling/custom-rules"
+          ]
+        },
+        {
+          "title": "Standard bars",
+          "pages": [
+            "features/sampling/time-bars",
+            "features/sampling/tick-bars",
+            "features/sampling/volume-bars",
+            "features/sampling/dollar-bars"
+          ]
+        },
+        {
+          "title": "Imbalance bars",
+          "pages": [
+            "features/sampling/imbalance-bars",
+            "features/sampling/tick-imbalance-bars",
+            "features/sampling/volume-imbalance-bars",
+            "features/sampling/dollar-imbalance-bars"
+          ]
+        },
+        {
+          "title": "Run bars",
+          "pages": [
+            "features/sampling/run-bars",
+            "features/sampling/tick-run-bars",
+            "features/sampling/volume-run-bars",
+            "features/sampling/dollar-run-bars"
+          ]
+        },
+        {
+          "title": "Price-movement bars",
+          "pages": [
+            "features/sampling/range-bars",
+            "features/sampling/directional-change-bars",
+            "features/sampling/cusum-bars"
+          ]
+        },
+        {
+          "title": "Absorption bars",
+          "pages": [
+            "features/sampling/absorption-impulse",
+            "features/sampling/absorption-imbalance-bars",
+            "features/sampling/absorption-run-bars"
+          ]
+        },
+        {
+          "title": "Generalized clocks",
+          "pages": [
+            "features/sampling/event-count-bars",
+            "features/sampling/order-flow-imbalance-bars",
+            "features/sampling/price-variation-bars",
+            "features/sampling/liquidity-turnover-bars",
+            "features/sampling/surprisal-bars"
+          ]
+        },
+        {
+          "title": "Experimental constructions",
+          "pages": [
+            "features/sampling/two-sided-volume-bars",
+            "features/sampling/spread-recovery-bars",
+            "features/sampling/liquidity-cost-bars",
+            "features/sampling/cross-venue-divergence-bars"
+          ]
+        },
+        {
+          "title": "Extensions and configuration",
+          "pages": [
+            "features/sampling/thresholds",
+            "features/sampling/composite-rules",
+            "features/sampling/custom-functions",
+            "features/sampling/multi-clock",
+            "features/sampling/boundary-storage",
+            "features/sampling/consistency",
+            "features/sampling/validation"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Features",
+      "pages": [
+        "features",
+        "features/laboratory",
+        "features/foundations/catalogue",
+        {
+          "title": "Foundations",
+          "family": "foundations",
+          "pages": ["features/specification-template"]
+        },
+        {
+          "title": "Structural market data",
+          "family": "structural",
+          "overview": "features/structural-data"
+        },
+        {
+          "title": "Order flow",
+          "family": "order-flow"
+        },
+        {
+          "title": "Event intensity",
+          "family": "intensity"
+        },
+        {
+          "title": "Spatial microstructure",
+          "family": "spatial",
+          "overview": "features/spatial"
+        },
+        {
+          "title": "Footprint analytics",
+          "family": "footprint",
+          "pages": [
+            "features/footprint/representation",
+            {
+              "title": "Order-Flow Imbalance & Pressure",
+              "pages": [
+                "features/footprint/total-delta",
+                "features/footprint/total-absolute-delta",
+                "features/footprint/net-imbalance-ratio",
+                "features/footprint/mean-level-imbalance",
+                "features/footprint/median-level-imbalance",
+                "features/footprint/max-level-imbalance-ratio",
+                "features/footprint/min-level-imbalance-ratio",
+                "features/footprint/count-of-ask-dominant-levels",
+                "features/footprint/count-of-bid-dominant-levels",
+                "features/footprint/fraction-of-ask-dominant-levels",
+                "features/footprint/fraction-of-bid-dominant-levels",
+                "features/footprint/delta-concentration",
+                "features/footprint/top-3-delta-concentration",
+                "features/footprint/delta-center-of-mass-signed",
+                "features/footprint/absolute-delta-center-of-mass",
+                "features/footprint/distance-between-volume-com-and-delta-com",
+                "features/footprint/delta-skew-across-levels",
+                "features/footprint/delta-kurtosis-across-levels",
+                "features/footprint/delta-dispersion-standard-deviation",
+                "features/footprint/delta-mad-robust-dispersion"
+              ]
+            },
+            {
+              "title": "Volume & Liquidity Geometry",
+              "pages": [
+                "features/footprint/total-volume",
+                "features/footprint/mean-per-level-volume",
+                "features/footprint/median-per-level-volume",
+                "features/footprint/max-per-level-volume-largest-footprint-node",
+                "features/footprint/volume-concentration",
+                "features/footprint/top-3-volume-concentration",
+                "features/footprint/volume-center-of-mass",
+                "features/footprint/volume-dispersion-variance",
+                "features/footprint/volume-skewness-across-levels",
+                "features/footprint/volume-kurtosis-across-levels",
+                "features/footprint/thin-air-fraction",
+                "features/footprint/liquidity-wall-level",
+                "features/footprint/distance-from-close-level-to-liquidity-wall",
+                "features/footprint/distance-from-extremes-to-liquidity-wall",
+                "features/footprint/volume-above-vs-below-close",
+                "features/footprint/volume-above-vs-below-vwap",
+                "features/footprint/volume-near-extremes-vs-mid"
+              ]
+            },
+            {
+              "title": "Absorption & Two-Sided Trade",
+              "pages": [
+                "features/footprint/absorption-per-level",
+                "features/footprint/total-absorption",
+                "features/footprint/absorption-ratio",
+                "features/footprint/absorption-concentration",
+                "features/footprint/absorption-center-of-mass",
+                "features/footprint/high-volume-but-low-delta-score",
+                "features/footprint/absorption-near-close",
+                "features/footprint/absorption-at-extremes",
+                "features/footprint/stop-zone-proximity",
+                "features/footprint/stop-zone-strength",
+                "features/footprint/absorption-asymmetry"
+              ]
+            },
+            {
+              "title": "Persistence, Structure, and Stacking",
+              "pages": [
+                "features/footprint/delta-sign-flip-count",
+                "features/footprint/longest-ask-dominant-run",
+                "features/footprint/longest-bid-dominant-run",
+                "features/footprint/mean-run-length",
+                "features/footprint/run-concentration",
+                "features/footprint/slope-of-delta-vs-level",
+                "features/footprint/curvature-of-delta-profile",
+                "features/footprint/max-delta-gradient",
+                "features/footprint/max-volume-gradient",
+                "features/footprint/local-smoothness-of-delta-profile",
+                "features/footprint/local-smoothness-of-volume-profile"
+              ]
+            },
+            {
+              "title": "Aggressiveness & Execution Style",
+              "pages": [
+                "features/footprint/total-tick-count",
+                "features/footprint/uptick-share",
+                "features/footprint/downtick-share",
+                "features/footprint/uptick-downtick-imbalance",
+                "features/footprint/aggression-concentration",
+                "features/footprint/aggression-center-of-mass",
+                "features/footprint/aggression-slope-vs-level",
+                "features/footprint/uptick-dominance-above-vs-below-close",
+                "features/footprint/downtick-dominance-above-vs-below-close",
+                "features/footprint/aggression-vs-volume-ratio",
+                "features/footprint/pressure-per-execution",
+                "features/footprint/efficiency-per-execution"
+              ]
+            },
+            {
+              "title": "Bar-Context Coupling",
+              "pages": [
+                "features/footprint/footprint-bar-agreement",
+                "features/footprint/contrarian-footprint",
+                "features/footprint/extreme-pressure-at-high",
+                "features/footprint/extreme-pressure-at-low",
+                "features/footprint/rejection-signature",
+                "features/footprint/acceptance-signature",
+                "features/footprint/close-location-vs-delta-center-of-mass",
+                "features/footprint/close-location-vs-volume-wall",
+                "features/footprint/pressure-near-close-vs-far-from-close",
+                "features/footprint/volume-near-close-vs-far-from-close",
+                "features/footprint/imbalance-near-close-vs-near-extremes"
+              ]
+            },
+            {
+              "title": "Distributional / Information-Style Summaries",
+              "pages": [
+                "features/footprint/entropy-of-volume-across-levels",
+                "features/footprint/entropy-of-absolute-delta-across-levels",
+                "features/footprint/entropy-of-delta-signs-across-levels",
+                "features/footprint/gini-coefficient-of-per-level-volume",
+                "features/footprint/gini-coefficient-of-absolute-delta",
+                "features/footprint/herfindahl-index-of-volume-shares",
+                "features/footprint/herfindahl-index-of-absolute-delta-shares",
+                "features/footprint/quantile-span-of-volume-profile-10-90",
+                "features/footprint/quantile-span-of-absolute-delta-profile",
+                "features/footprint/interquartile-width-of-activity-25-75",
+                "features/footprint/node-count-above-percentile-threshold"
+              ]
+            },
+            {
+              "title": "Similarity / Change vs Previous Bar",
+              "pages": [
+                "features/footprint/l1-distance-between-volume-profiles",
+                "features/footprint/l2-distance-between-volume-profiles",
+                "features/footprint/cosine-similarity-of-volume-profiles",
+                "features/footprint/cosine-similarity-of-delta-profiles",
+                "features/footprint/change-in-total-delta",
+                "features/footprint/change-in-delta-concentration",
+                "features/footprint/change-in-wall-location",
+                "features/footprint/change-in-wall-strength",
+                "features/footprint/change-in-absorption-ratio",
+                "features/footprint/profile-churn-score"
+              ]
+            },
+            {
+              "title": "Local window: indicators",
+              "pages": [
+                "features/footprint/local-window-state",
+                "features/footprint/local-total-ewma-volume",
+                "features/footprint/local-ewma-bid-volume",
+                "features/footprint/local-ewma-ask-volume",
+                "features/footprint/local-total-ewma-delta",
+                "features/footprint/local-total-ewma-absolute-delta",
+                "features/footprint/local-ewma-tick-count",
+                "features/footprint/local-ewma-uptick-count",
+                "features/footprint/local-ewma-downtick-count",
+                "features/footprint/local-ewma-ask-volume-above-close",
+                "features/footprint/local-ewma-bid-volume-below-close",
+                "features/footprint/local-resistance-support-mass-ratio",
+                "features/footprint/local-resistance-minus-support-mass",
+                "features/footprint/local-ewma-delta-above-close",
+                "features/footprint/local-ewma-delta-below-close",
+                "features/footprint/local-delta-asymmetry-above-below",
+                "features/footprint/local-fraction-of-buy-dominant-levels-above-close",
+                "features/footprint/local-fraction-of-sell-dominant-levels-below-close",
+                "features/footprint/local-nearest-ewma-liquidity-wall-distance-above-close",
+                "features/footprint/local-nearest-ewma-liquidity-wall-distance-below-close",
+                "features/footprint/local-strength-of-nearest-wall-above-close",
+                "features/footprint/local-strength-of-nearest-wall-below-close",
+                "features/footprint/local-difference-in-wall-strengths-above-below",
+                "features/footprint/local-distance-to-nearest-ask-dominant-wall-above-close",
+                "features/footprint/local-distance-to-nearest-bid-dominant-wall-below-close",
+                "features/footprint/local-wall-dominance-ratio",
+                "features/footprint/local-ewma-absorption",
+                "features/footprint/local-absorption-above-close",
+                "features/footprint/local-absorption-below-close",
+                "features/footprint/local-absorption-asymmetry-above-below",
+                "features/footprint/local-distance-to-nearest-high-absorption-level",
+                "features/footprint/local-strength-of-nearest-absorption-shelf",
+                "features/footprint/local-absorption-abs-delta-ratio",
+                "features/footprint/local-absorption-concentration"
+              ]
+            },
+            {
+              "title": "Local window: Geometry",
+              "pages": [
+                "features/footprint/local-volume-com",
+                "features/footprint/local-delta-com",
+                "features/footprint/local-com-distance",
+                "features/footprint/local-volume-slope",
+                "features/footprint/local-delta-slope",
+                "features/footprint/local-volume-curvature",
+                "features/footprint/local-delta-curvature",
+                "features/footprint/local-volume-dispersion",
+                "features/footprint/local-abs-delta-dispersion"
+              ]
+            },
+            {
+              "title": "Local window: Concentration, Gaps, and Clearance",
+              "pages": [
+                "features/footprint/local-volume-concentration",
+                "features/footprint/local-abs-delta-concentration",
+                "features/footprint/local-empty-level-count",
+                "features/footprint/local-largest-gap",
+                "features/footprint/local-first-liquidity-above",
+                "features/footprint/local-first-liquidity-below",
+                "features/footprint/local-clearance-above",
+                "features/footprint/local-clearance-below"
+              ]
+            },
+            {
+              "title": "Local window: Structural Stability & Memory",
+              "pages": [
+                "features/footprint/local-state-churn",
+                "features/footprint/local-volume-churn",
+                "features/footprint/local-delta-churn",
+                "features/footprint/local-nearest-wall-persistence",
+                "features/footprint/local-dominant-side-persistence",
+                "features/footprint/local-sign-stability",
+                "features/footprint/local-imbalance-magnitude"
+              ]
+            },
+            {
+              "title": "Local window: Bar-Context Coupling",
+              "pages": [
+                "features/footprint/local-delta-bar-agreement",
+                "features/footprint/local-resistance-up-bar",
+                "features/footprint/local-resistance-down-bar",
+                "features/footprint/local-support-down-bar",
+                "features/footprint/local-support-up-bar",
+                "features/footprint/local-close-vs-volume-com",
+                "features/footprint/local-close-vs-wall"
+              ]
+            },
+            {
+              "title": "Local window: Function-Fit Geometry",
+              "pages": [
+                "features/footprint/local-volume-polyfit",
+                "features/footprint/local-abs-delta-polyfit",
+                "features/footprint/local-delta-polyfit",
+                "features/footprint/local-slope-curvature-summary",
+                "features/footprint/local-volume-dct",
+                "features/footprint/local-abs-delta-dct",
+                "features/footprint/local-piecewise-slopes",
+                "features/footprint/local-slope-asymmetry"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Spatial support and resistance",
+          "family": "support-resistance"
+        },
+        {
+          "title": "Liquidity dynamics",
+          "family": "liquidity",
+          "overview": "features/liquidity-and-impact"
+        },
+        {
+          "title": "Market impact",
+          "family": "impact"
+        },
+        {
+          "title": "Flow toxicity",
+          "family": "toxicity"
+        },
+        {
+          "title": "Volatility",
+          "family": "volatility"
+        },
+        {
+          "title": "Execution patterns",
+          "family": "execution-patterns"
+        },
+        {
+          "title": "Information theory",
+          "family": "information"
+        },
+        {
+          "title": "Statistical diagnostics",
+          "family": "statistics"
+        },
+        {
+          "title": "State estimation",
+          "family": "estimation"
+        },
+        {
+          "title": "Regime detection",
+          "family": "regimes"
+        },
+        {
+          "title": "Market clock dynamics",
+          "family": "clocks"
+        },
+        {
+          "title": "Market state geometry",
+          "family": "geometry"
+        },
+        {
+          "title": "Cross-market features",
+          "family": "cross-market"
+        },
+        {
+          "title": "Derivatives",
+          "family": "derivatives"
+        },
+        {
+          "title": "Mathematical operators",
+          "family": "operators",
+          "overview": "features/statistical-operators"
+        },
+        {
+          "title": "Development and validation",
+          "family": "development"
+        }
+      ]
+    },
+    {
+      "title": "Execution engine",
+      "pages": [
+        "execution",
+        "execution/computational-graph",
+        "execution/offline",
+        "execution/incremental",
+        "execution/cpu-scheduling",
+        "execution/gpu",
+        "execution/memory",
+        "execution/parameter-sweeps",
+        "execution/consistency"
+      ]
+    },
+    {
+      "title": "Multi-stream computation",
+      "pages": [
+        "multi-stream",
+        "multi-stream/motivation",
+        "multi-stream/identity",
+        "multi-stream/groups",
+        "multi-stream/state",
+        "multi-stream/synchronization",
+        "multi-stream/comparability",
+        "multi-stream/consolidation",
+        "multi-stream/weighting",
+        "multi-stream/scopes",
+        "multi-stream/dependencies",
+        "multi-stream/quality",
+        "multi-stream/execution",
+        "multi-stream/configuration",
+        "multi-stream/visualization",
+        "multi-stream/benchmarking",
+        "multi-stream/validation",
+        "multi-stream/references"
+      ]
+    },
+    {
+      "title": "Multi-venue features",
+      "pages": [
+        "multi-venue/features",
+        "multi-venue/features/catalogue",
+        {
+          "title": "Price discovery",
+          "pages": [
+            "multi-venue/features/price-discovery",
+            "multi-venue/features/price-discovery/cross-venue-price-basis",
+            "multi-venue/features/price-discovery/relative-price-basis",
+            "multi-venue/features/price-discovery/basis-adjusted-price-divergence",
+            "multi-venue/features/price-discovery/consolidated-mid-price",
+            "multi-venue/features/price-discovery/consensus-mid-price",
+            "multi-venue/features/price-discovery/volume-weighted-consensus-price",
+            "multi-venue/features/price-discovery/liquidity-weighted-consensus-price",
+            "multi-venue/features/price-discovery/robust-reference-price",
+            "multi-venue/features/price-discovery/cross-venue-price-dispersion",
+            "multi-venue/features/price-discovery/maximum-price-divergence",
+            "multi-venue/features/price-discovery/venue-price-deviation",
+            "multi-venue/features/price-discovery/price-convergence-velocity",
+            "multi-venue/features/price-discovery/price-divergence-velocity",
+            "multi-venue/features/price-discovery/cross-venue-return-dispersion",
+            "multi-venue/features/price-discovery/lead-lag-score",
+            "multi-venue/features/price-discovery/price-leadership-frequency",
+            "multi-venue/features/price-discovery/price-discovery-contribution",
+            "multi-venue/features/price-discovery/information-share",
+            "multi-venue/features/price-discovery/component-share",
+            "multi-venue/features/price-discovery/leadership-persistence",
+            "multi-venue/features/price-discovery/leadership-transition-frequency"
+          ]
+        },
+        {
+          "title": "Order flow",
+          "pages": [
+            "multi-venue/features/order-flow",
+            "multi-venue/features/order-flow/consolidated-order-flow-imbalance",
+            "multi-venue/features/order-flow/consolidated-cumulative-volume-delta",
+            "multi-venue/features/order-flow/consolidated-aggressive-buy-volume",
+            "multi-venue/features/order-flow/consolidated-aggressive-sell-volume",
+            "multi-venue/features/order-flow/consolidated-signed-traded-notional",
+            "multi-venue/features/order-flow/relative-order-flow-imbalance",
+            "multi-venue/features/order-flow/external-order-flow-imbalance",
+            "multi-venue/features/order-flow/leave-one-out-cumulative-volume-delta",
+            "multi-venue/features/order-flow/cross-venue-flow-agreement",
+            "multi-venue/features/order-flow/cross-venue-flow-disagreement",
+            "multi-venue/features/order-flow/directional-participation-ratio",
+            "multi-venue/features/order-flow/order-flow-concentration",
+            "multi-venue/features/order-flow/order-flow-entropy",
+            "multi-venue/features/order-flow/venue-buying-pressure-contribution",
+            "multi-venue/features/order-flow/venue-selling-pressure-contribution",
+            "multi-venue/features/order-flow/order-flow-divergence",
+            "multi-venue/features/order-flow/order-flow-propagation",
+            "multi-venue/features/order-flow/order-flow-synchronization",
+            "multi-venue/features/order-flow/order-flow-reversal-agreement",
+            "multi-venue/features/order-flow/dominant-venue-flow-share"
+          ]
+        },
+        {
+          "title": "Liquidity and fragmentation",
+          "pages": [
+            "multi-venue/features/liquidity",
+            "multi-venue/features/liquidity/consolidated-displayed-depth",
+            "multi-venue/features/liquidity/consolidated-bid-depth",
+            "multi-venue/features/liquidity/consolidated-ask-depth",
+            "multi-venue/features/liquidity/consolidated-depth-imbalance",
+            "multi-venue/features/liquidity/consolidated-best-bid",
+            "multi-venue/features/liquidity/consolidated-best-ask",
+            "multi-venue/features/liquidity/consolidated-spread",
+            "multi-venue/features/liquidity/cross-venue-spread-dispersion",
+            "multi-venue/features/liquidity/liquidity-concentration",
+            "multi-venue/features/liquidity/liquidity-fragmentation",
+            "multi-venue/features/liquidity/liquidity-entropy",
+            "multi-venue/features/liquidity/venue-liquidity-share",
+            "multi-venue/features/liquidity/relative-liquidity-imbalance",
+            "multi-venue/features/liquidity/liquidity-redistribution",
+            "multi-venue/features/liquidity/liquidity-migration",
+            "multi-venue/features/liquidity/liquidity-withdrawal-synchronization",
+            "multi-venue/features/liquidity/cross-venue-liquidity-replenishment",
+            "multi-venue/features/liquidity/liquidity-recovery-dispersion",
+            "multi-venue/features/liquidity/depth-correlation",
+            "multi-venue/features/liquidity/cross-venue-liquidity-resilience",
+            "multi-venue/features/liquidity/consolidated-depth-weighted-execution-cost"
+          ]
+        },
+        {
+          "title": "Spatial microstructure",
+          "pages": [
+            "multi-venue/features/spatial",
+            "multi-venue/features/spatial/consolidated-spatial-liquidity-profile",
+            "multi-venue/features/spatial/consolidated-executed-volume-profile",
+            "multi-venue/features/spatial/consolidated-aggressive-buy-profile",
+            "multi-venue/features/spatial/consolidated-aggressive-sell-profile",
+            "multi-venue/features/spatial/consolidated-signed-volume-profile",
+            "multi-venue/features/spatial/cross-venue-spatial-order-flow-imbalance",
+            "multi-venue/features/spatial/spatial-liquidity-agreement",
+            "multi-venue/features/spatial/spatial-liquidity-disagreement",
+            "multi-venue/features/spatial/spatial-liquidity-concentration",
+            "multi-venue/features/spatial/cross-venue-liquidity-wall-detection",
+            "multi-venue/features/spatial/persistent-multi-venue-liquidity-walls",
+            "multi-venue/features/spatial/cross-venue-liquidity-depletion",
+            "multi-venue/features/spatial/cross-venue-liquidity-replenishment",
+            "multi-venue/features/spatial/spatial-liquidity-migration",
+            "multi-venue/features/spatial/cross-venue-absorption-zones",
+            "multi-venue/features/spatial/multi-venue-support-zones",
+            "multi-venue/features/spatial/multi-venue-resistance-zones",
+            "multi-venue/features/spatial/market-order-concentration-zones",
+            "multi-venue/features/spatial/spatial-fragmentation",
+            "multi-venue/features/spatial/relative-spatial-market-pressure"
+          ]
+        },
+        {
+          "title": "Support and resistance",
+          "pages": [
+            "multi-venue/features/support-resistance",
+            "multi-venue/features/support-resistance/consolidated-absorption-strength",
+            "multi-venue/features/support-resistance/absorption-venue-participation",
+            "multi-venue/features/support-resistance/absorption-cross-venue-agreement",
+            "multi-venue/features/support-resistance/support-confirmation-breadth",
+            "multi-venue/features/support-resistance/resistance-confirmation-breadth",
+            "multi-venue/features/support-resistance/absorption-persistence",
+            "multi-venue/features/support-resistance/absorption-exhaustion",
+            "multi-venue/features/support-resistance/absorption-zone-migration",
+            "multi-venue/features/support-resistance/distributed-aggressive-volume-concentration",
+            "multi-venue/features/support-resistance/support-resistance-fragmentation",
+            "multi-venue/features/support-resistance/cross-venue-breakout-confirmation",
+            "multi-venue/features/support-resistance/failed-breakout-agreement"
+          ]
+        },
+        {
+          "title": "Market impact",
+          "pages": [
+            "multi-venue/features/market-impact",
+            "multi-venue/features/market-impact/local-market-impact",
+            "multi-venue/features/market-impact/external-market-impact",
+            "multi-venue/features/market-impact/cross-venue-impact-response",
+            "multi-venue/features/market-impact/impact-propagation-delay",
+            "multi-venue/features/market-impact/impact-propagation-magnitude",
+            "multi-venue/features/market-impact/impact-persistence",
+            "multi-venue/features/market-impact/impact-decay",
+            "multi-venue/features/market-impact/cross-venue-absorption-efficiency",
+            "multi-venue/features/market-impact/price-recovery-synchronization",
+            "multi-venue/features/market-impact/relative-impact-asymmetry",
+            "multi-venue/features/market-impact/impact-response-dispersion",
+            "multi-venue/features/market-impact/cross-market-response-matrices"
+          ]
+        },
+        {
+          "title": "Statistical dependence",
+          "pages": [
+            "multi-venue/features/dependence",
+            "multi-venue/features/dependence/rolling-covariance",
+            "multi-venue/features/dependence/rolling-correlation",
+            "multi-venue/features/dependence/cross-correlation",
+            "multi-venue/features/dependence/lead-lag-correlation",
+            "multi-venue/features/dependence/asynchronous-covariance",
+            "multi-venue/features/dependence/hayashi-yoshida-covariance",
+            "multi-venue/features/dependence/partial-correlation",
+            "multi-venue/features/dependence/mutual-information",
+            "multi-venue/features/dependence/conditional-mutual-information",
+            "multi-venue/features/dependence/transfer-entropy",
+            "multi-venue/features/dependence/cointegration-residuals",
+            "multi-venue/features/dependence/dynamic-correlation-matrices",
+            "multi-venue/features/dependence/directional-dependency-matrices",
+            "multi-venue/features/dependence/cross-venue-return-synchronization"
+          ]
+        },
+        {
+          "title": "Network analysis",
+          "pages": [
+            "multi-venue/features/network",
+            "multi-venue/features/network/venue-centrality",
+            "multi-venue/features/network/network-concentration",
+            "multi-venue/features/network/leadership-centrality",
+            "multi-venue/features/network/influence-distribution",
+            "multi-venue/features/network/network-density",
+            "multi-venue/features/network/community-structure",
+            "multi-venue/features/network/relationship-persistence",
+            "multi-venue/features/network/leadership-transitions",
+            "multi-venue/features/network/market-fragmentation-regimes"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Multi-venue sampling",
+      "pages": [
+        "multi-venue/sampling",
+        "multi-venue/sampling/generalized-operators",
+        "multi-venue/sampling/compatibility-matrix",
+        "multi-venue/sampling/external-clock",
+        "multi-venue/sampling/output-semantics",
+        "multi-venue/sampling/composition",
+        "multi-venue/sampling/venue-consensus-bars",
+        "multi-venue/sampling/flow-disagreement-bars",
+        "multi-venue/sampling/price-convergence-bars",
+        "multi-venue/sampling/liquidity-migration-bars",
+        "multi-venue/sampling/cross-venue-propagation-bars",
+        "multi-venue/sampling/liquidity-withdrawal-bars",
+        "multi-venue/sampling/venue-dominance-bars",
+        "multi-venue/sampling/distributed-absorption-bars",
+        "multi-venue/sampling/market-participation-bars",
+        "multi-venue/sampling/consensus-breakout-bars",
+        "multi-venue/sampling/leadership-transition-bars",
+        "multi-venue/sampling/spatial-agreement-bars",
+        "multi-venue/sampling/multi-venue-divergence-bars",
+        "multi-venue/sampling/laboratory"
+      ]
+    },
+    {
+      "title": "Performance Engineering",
+      "pages": [
+        "performance",
+        "performance/design-philosophy",
+        "performance/data-oriented",
+        "performance/memory",
+        "performance/cache-aware",
+        "performance/thread-ownership",
+        "performance/communication",
+        "performance/run-to-completion",
+        "performance/partitioning",
+        "performance/sharing-replication",
+        "performance/specialization",
+        "performance/plan-optimization",
+        "performance/vectorization",
+        "performance/incremental-computation",
+        "performance/hardware",
+        "performance/offline-throughput",
+        "performance/incremental-latency",
+        "performance/isolation",
+        "performance/constraints",
+        "performance/correctness",
+        "performance/experimental-strategies",
+        "performance/experiments",
+        "performance/references"
+      ]
+    },
+    {
+      "title": "Benchmarking and autotuning",
+      "pages": [
+        "benchmarking",
+        "benchmarking/philosophy",
+        "benchmarking/existing-work",
+        {
+          "title": "Architecture",
+          "pages": [
+            "benchmarking/architecture",
+            "benchmarking/component-registry",
+            "benchmarking/storage",
+            "benchmarking/explorer"
+          ]
+        },
+        {
+          "title": "Benchmarks",
+          "pages": [
+            "benchmarking/workloads",
+            "benchmarking/microbenchmarks",
+            "benchmarking/component-benchmarks",
+            "benchmarking/pipeline-benchmarks",
+            "execution/benchmarking"
+          ]
+        },
+        {
+          "title": "Measurement",
+          "pages": [
+            "benchmarking/metrics",
+            "benchmarking/correctness",
+            "benchmarking/reproducibility",
+            "benchmarking/regression-testing",
+            "benchmarking/profiling"
+          ]
+        },
+        {
+          "title": "Optimization",
+          "pages": [
+            "benchmarking/parameter-spaces",
+            "benchmarking/optimization-strategies",
+            "benchmarking/multi-objective",
+            "benchmarking/profiles"
+          ]
+        },
+        {
+          "title": "Planning and hardware",
+          "pages": [
+            "benchmarking/cost-models",
+            "benchmarking/memory-and-data-structures",
+            "benchmarking/cpu-and-gpu"
+          ]
+        },
+        "benchmarking/roadmap",
+        "benchmarking/research-directions",
+        "benchmarking/open-questions"
+      ]
+    },
+    {
+      "title": "Visualization engine",
+      "pages": [
+        "visualization",
+        "visualization/philosophy",
+        "visualization/existing-research",
+        "visualization/engine/architecture",
+        "visualization/rendering",
+        "visualization/engine/primitives",
+        "visualization/engine/integrity",
+        "visualization/replay",
+        "visualization/realtime",
+        "visualization/engine/session",
+        "visualization/engine/annotations",
+        "visualization/engine/terminal",
+        "visualization/engine/configuration",
+        "visualization/engine/extensibility",
+        "visualization/engine/prototype",
+        "visualization/engine/benchmarks",
+        {
+          "title": "Conventional market views",
+          "pages": [
+            "visualization/market-views",
+            "visualization/conventional/candlesticks",
+            "visualization/conventional/ohlc-bars",
+            "visualization/conventional/alternative-bars",
+            "visualization/conventional/trade-scatter",
+            "visualization/conventional/trade-bubbles",
+            "visualization/conventional/time-and-sales",
+            "visualization/conventional/order-book-ladder",
+            "visualization/conventional/depth-curves",
+            "visualization/conventional/depth-heatmap",
+            "visualization/conventional/liquidity-distributions",
+            "visualization/conventional/volume-profile",
+            "visualization/conventional/market-profile",
+            "visualization/conventional/footprint",
+            "visualization/conventional/delta-footprint",
+            "visualization/conventional/cumulative-volume-delta",
+            "visualization/conventional/order-flow-imbalance",
+            "visualization/conventional/open-interest",
+            "visualization/conventional/funding-rates",
+            "visualization/conventional/liquidations",
+            "visualization/conventional/cross-market-spreads",
+            "visualization/conventional/feature-overlays"
+          ]
+        },
+        {
+          "title": "Scientific visual analytics",
+          "pages": [
+            "visualization/methods",
+            "visualization/methods/state-maps",
+            "visualization/methods/regimes",
+            "visualization/methods/feature-heatmaps",
+            "visualization/methods/fingerprints",
+            "visualization/methods/analogues",
+            "visualization/methods/motifs",
+            "visualization/methods/event-studies",
+            "visualization/methods/information-decay",
+            "visualization/methods/similarity-maps",
+            "visualization/methods/feature-networks",
+            "visualization/methods/parallel-coordinates",
+            "visualization/methods/interaction-surfaces",
+            "visualization/methods/parameter-optimization",
+            "visualization/methods/linked-views",
+            "visualization/methods/counterexamples",
+            "visualization/methods/distributions",
+            "visualization/methods/activation-raster"
+          ]
+        },
+        {
+          "title": "Experimental visualizations",
+          "pages": [
+            "visualization/experimental",
+            "visualization/experimental/liquidity-memory-field",
+            "visualization/experimental/liquidity-lifetimes",
+            "visualization/experimental/liquidity-flow",
+            "visualization/experimental/execution-pressure-field",
+            "visualization/experimental/absorption-response",
+            "visualization/experimental/pressure-response-phase-space",
+            "visualization/experimental/multi-clock",
+            "visualization/experimental/state-trajectories",
+            "visualization/experimental/recurrence",
+            "visualization/experimental/state-fingerprints",
+            "visualization/experimental/activation-raster",
+            "visualization/experimental/analogue-explorer",
+            "visualization/experimental/counterexample-explorer",
+            "visualization/experimental/three-dimensional",
+            "visualization/experimental/multi-scale-zones",
+            "visualization/experimental/refill-record-section",
+            "visualization/experimental/level-diagram",
+            "visualization/experimental/depth-barcode",
+            "visualization/experimental/cadence-spectrogram",
+            "visualization/experimental/depth-budget-river",
+            "visualization/experimental/impact-hysteresis",
+            "visualization/experimental/book-schlieren",
+            "visualization/experimental/age-pyramid",
+            "visualization/experimental/execution-isochrones",
+            "visualization/experimental/phase-folded-dial",
+            "visualization/experimental/trade-triggered-book",
+            "visualization/experimental/flow-response-correlogram",
+            "visualization/experimental/visual-language"
+          ]
+        },
+        "visualization/laboratory"
+      ]
+    },
+    {
+      "title": "Collaboration",
+      "pages": [
+        "collaboration/start-here",
+        "collaboration",
+        "collaboration/responsibilities",
+        "collaboration/governance",
+        "collaboration/repository-and-branching",
+        "collaboration/contribution-and-review",
+        "collaboration/licensing-and-independence",
+        "decisions/governance"
+      ]
+    },
+    "decisions",
+    "branding/logos"
+  ],
+  "documentation/next": [
+    "documentation/next",
+    "documentation/next/getting-started",
+    {
+      "title": "Normalization",
+      "open": true,
+      "pages": [
+        "documentation/next/normalization",
+        "documentation/next/normalization/formats",
+        "documentation/next/normalization/quantities-and-time",
+        "documentation/next/normalization/books",
+        "documentation/next/normalization/integrity"
+      ]
+    },
+    {
+      "title": "Merge and conversion",
+      "open": true,
+      "pages": ["documentation/next/merging", "documentation/next/conversion"]
+    },
+    {
+      "title": "Reference",
+      "open": true,
+      "pages": [
+        "documentation/next/reference/canonical-data",
+        "documentation/next/reference/configuration",
+        "documentation/next/reference/cli",
+        "documentation/next/reference/library"
+      ]
+    },
+    {
+      "title": "Tools",
+      "pages": [
+        "documentation/next/tools/terminal",
+        "documentation/next/tools/visualization",
+        "documentation/next/tools/acquisition",
+        "documentation/next/tools/governance"
+      ]
+    },
+    "documentation/next/verification",
+    {
+      "title": "More",
+      "directory": "documentation/next"
+    }
+  ],
+  "documentation/stable": ["documentation/stable"],
+  "engineering": [
+    {
+      "title": "Engineering governance",
+      "pages": [
+        "engineering",
+        "engineering/philosophy",
+        "engineering/ai-assisted",
+        "engineering/workflow",
+        "engineering/project-planning",
+        "engineering/criticality",
+        "engineering/verification-dimensions",
+        "engineering/human-review",
+        "engineering/authentication",
+        "engineering/review-freshness",
+        "engineering/component-registry",
+        "engineering/automated-verification",
+        "engineering/release-readiness",
+        "engineering/technical-debt",
+        "engineering/contributing"
+      ],
+      "open": true
+    },
+    {
+      "title": "Engineering transparency",
+      "pages": [
+        "engineering/transparency",
+        "engineering/transparency/inventory",
+        "engineering/transparency/progress",
+        "engineering/transparency/verification",
+        "engineering/transparency/backlog",
+        "engineering/transparency/freshness",
+        "engineering/transparency/provenance",
+        "engineering/transparency/dependencies",
+        "engineering/transparency/history",
+        "engineering/transparency/release-readiness"
+      ],
+      "open": true
+    }
+  ]
+}

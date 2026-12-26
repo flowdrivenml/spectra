@@ -7,6 +7,7 @@ use crate::{
     runtime::{IntegrityPolicy, ResourceConfig},
 };
 
+/// Effective normalization settings: resources, integrity policy and processing policies.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ProcessingConfig {
@@ -365,6 +366,7 @@ pub fn resolve_path(root: &Path, path: &Path) -> std::path::PathBuf {
     }
 }
 
+/// Load the normalization runtime TOML. Relative paths are resolved under `root`; unknown keys are rejected.
 pub fn load_processing_config(
     path: impl AsRef<Path>,
     root: impl AsRef<Path>,

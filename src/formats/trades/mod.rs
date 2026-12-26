@@ -1,3 +1,5 @@
+//! Trade field mapping, transforms and source trade identity.
+
 mod policy;
 mod spec;
 mod transforms;

@@ -1,3 +1,5 @@
+//! Conversion of a merged dataset into one quote currency using causal reference prices.
+
 mod depth;
 mod planning;
 mod shared;

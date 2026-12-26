@@ -1,3 +1,5 @@
+//! Offline normalization of recorded trades and L2 books into Parquet datasets.
+
 pub mod boundary;
 pub mod config;
 pub(crate) mod executor;

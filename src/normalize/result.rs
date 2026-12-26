@@ -27,6 +27,7 @@ pub struct ProcessingFailure {
     pub message: String,
 }
 
+/// Outcome of one normalization job.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProcessingResult {
     pub protocol_version: u32,

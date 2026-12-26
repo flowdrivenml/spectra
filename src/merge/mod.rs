@@ -1,3 +1,5 @@
+//! Deterministic merge of normalized publications into one physical timeline.
+
 mod core;
 mod depth;
 mod execution;

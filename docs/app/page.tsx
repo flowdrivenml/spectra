@@ -80,7 +80,8 @@ export default function Home() {
               <StatusBadge value="proposed" />
               <span>
                 A proposed architecture, open for discussion. The engine is not
-                implemented yet.
+                implemented yet; normalization, merging and conversion code
+                exists, unreleased.
               </span>
             </p>
             <div className="actions">
@@ -91,6 +92,7 @@ export default function Home() {
               <Link href="/features/sampling/laboratory/">
                 Explore sampling
               </Link>
+              <Link href="/documentation/next/">What exists today</Link>
             </div>
           </div>
           <div className="hero-art">
@@ -152,9 +154,12 @@ export default function Home() {
           <div>
             <dt>In the repository today</dt>
             <dd>
-              This proposal and an earlier Python implementation, kept as
-              legacy, in <a href={repository}>flowdrivenml/spectra</a>. To take
-              part, read the{" "}
+              This proposal, a Rust crate that normalizes, merges and converts
+              recordings (
+              <Link href="/documentation/next/">documented here</Link>,
+              unreleased) and an earlier Python implementation, kept as legacy,
+              in <a href={repository}>flowdrivenml/spectra</a>. To take part,
+              read the{" "}
               <Link href="/collaboration/start-here/">
                 collaboration proposal
               </Link>{" "}

@@ -10,7 +10,7 @@
 
 <p align="center">
   <strong>A high-performance Rust engine for market microstructure computation, feature engineering and market visualization.</strong><br>
-  Proposed architecture: the engine is not implemented yet.
+  Proposed architecture: the engine is not implemented yet. Data preparation code exists, unreleased.
 </p>
 
 <p align="center">
@@ -23,12 +23,13 @@
 
 ## Status
 
-| Part                               | State                                                                                                  |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Design proposal and specifications | Published on the [documentation website](https://flowdrivenml.github.io/spectra/), open for discussion |
-| Rust engine                        | **Not implemented**                                                                                    |
-| Sampling demonstrations            | Reference code in [`docs/`](docs/) for the website only, not the engine                                |
-| Earlier Python toolkit             | Kept as legacy in [`legacy/python-v1/`](legacy/python-v1/)                                             |
+| Part                               | State                                                                                                       |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Design proposal and specifications | Published on the [documentation website](https://flowdrivenml.github.io/spectra/), open for discussion      |
+| Normalization, merge, conversion   | Rust crate, unreleased; see the [documentation](https://flowdrivenml.github.io/spectra/documentation/next/) |
+| Proposed computation engine        | **Not implemented**                                                                                         |
+| Sampling demonstrations            | Reference code in [`docs/`](docs/) for the website only, not the engine                                     |
+| Earlier Python toolkit             | Kept as legacy in [`legacy/python-v1/`](legacy/python-v1/)                                                  |
 
 No performance figure is claimed: nothing has been benchmarked. No license has been adopted for the repository yet; [Apache-2.0 is proposed](https://flowdrivenml.github.io/spectra/collaboration/licensing-and-independence/).
 

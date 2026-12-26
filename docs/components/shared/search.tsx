@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import {
   SearchDialog,
   SearchDialogContent,
+  SearchDialogFooter,
   SearchDialogOverlay,
   SearchDialogHeader,
   SearchDialogIcon,
@@ -12,6 +14,7 @@ import {
 } from "fumadocs-ui/components/dialog/search";
 import type { SharedProps } from "fumadocs-ui/contexts/search";
 import { rank, type Section } from "@/lib/search";
+import { sectionOf, sections } from "@/lib/sections";
 import { basePath } from "@/lib/site.mjs";
 
 export default function Search(props: SharedProps) {
@@ -33,9 +36,12 @@ export default function Search(props: SharedProps) {
       });
     return () => request.abort();
   }, [props.open, index]);
+  // Results come from the section being read, never from another one.
+  const scope = sectionOf(usePathname() ?? "/");
   const items = useMemo(() => {
     if (!index || !query.trim()) return null;
-    return rank(index, query).map(({ entry, snippet }) => {
+    const own = index.filter((entry) => entry.section === scope);
+    return rank(own, query).map(({ entry, snippet }) => {
       return {
         type: "page" as const,
         id: entry.url,
@@ -49,7 +55,7 @@ export default function Search(props: SharedProps) {
         ),
       };
     });
-  }, [index, query]);
+  }, [index, query, scope]);
   return (
     <SearchDialog
       {...props}
@@ -67,6 +73,9 @@ export default function Search(props: SharedProps) {
           <SearchDialogClose />
         </SearchDialogHeader>
         <SearchDialogList items={items} />
+        <SearchDialogFooter className="text-xs text-fd-muted-foreground">
+          Searching {sections[scope].scope}
+        </SearchDialogFooter>
       </SearchDialogContent>
     </SearchDialog>
   );

@@ -6,6 +6,7 @@ use crate::{
 };
 use rust_decimal::prelude::ToPrimitive;
 
+/// Parse a source timestamp into Unix nanoseconds without truncation.
 pub fn parse_timestamp_ns(value: &[u8], encoding: TimestampEncoding) -> Result<TimestampNs> {
     let value = std::str::from_utf8(value).map_err(|error| {
         FinThesisError::InvalidCanonical(format!("invalid UTF-8 timestamp: {error}",))

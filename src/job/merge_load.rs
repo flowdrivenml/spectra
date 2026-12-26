@@ -4,6 +4,7 @@ use crate::error::{FinThesisError, Result};
 
 use super::merge::MergeJobDocument;
 
+/// Read and validate a merge job document.
 pub fn load_merge_job(path: impl AsRef<Path>) -> Result<MergeJobDocument> {
     let path = path.as_ref();
 

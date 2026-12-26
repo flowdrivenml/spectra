@@ -18,6 +18,7 @@ static DECIMAL_PRECISION_LIMIT: LazyLock<i256> = LazyLock::new(|| {
     i256::from_be_bytes(buffer)
 });
 
+/// Fixed-point value with 28 decimal places and at most 76 digits; arithmetic rounds half to even.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ConversionDecimal {
     mantissa: i256,

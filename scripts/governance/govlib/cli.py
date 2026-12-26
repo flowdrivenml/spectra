@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import changes, project, snapshot
+from . import changes, docs, project, snapshot
 from .registry import Registry, load_schema
 from .reviews import NAMESPACE, Records
 from .schema import check
@@ -25,7 +25,9 @@ def parser():
     status.add_argument("--reviewer", help="that maintainer's queue")
     status.add_argument("--component", help="details of a component or a whole group")
     sub.add_parser("inventory", help="components, files and unclassified paths")
-    sub.add_parser("validate", help="check the registry and records")
+    sub.add_parser("validate", help="check the registry, records and documentation")
+    documentation = sub.add_parser("docs", help="check implementation documentation")
+    documentation.add_argument("--base", help="also fail on code changed without documentation since this revision")
     diff = sub.add_parser("diff", help="what a change requires")
     diff.add_argument("--base", default="main")
     diff.add_argument("--format", choices=["markdown", "json"], default="markdown")
@@ -83,6 +85,8 @@ def run(args, root, verifier):
         return project.setup(root, args.owner, args.apply)
     if command == "validate":
         return validate(root, verifier)
+    if command == "docs":
+        return documentation(root, args, verifier)
     if command == "prepare-review":
         return prepare(root, args)
     data = snapshot.build(root, verifier)
@@ -203,6 +207,7 @@ def validate(root, verifier):
     registry = Registry.load(root)
     records = Records(registry, verifier=verifier)
     errors = registry.errors + records.errors
+    errors += docs.check(registry, records)
     if not errors:
         errors += [f"snapshot {e}" for e in check(snapshot.build(root, verifier), load_schema("snapshot"))]
     warnings = list(registry.warnings)
@@ -213,6 +218,18 @@ def validate(root, verifier):
     for text in errors:
         print(f"invalid: {text}")
     print(f"{len(errors)} errors, {len(warnings)} warnings")
+    return 1 if errors else 0
+
+
+def documentation(root, args, verifier):
+    registry = Registry.load(root)
+    errors = docs.check(registry, Records(registry, verifier=verifier))
+    if args.base:
+        changed = changes.changed_files(registry.tree.root, args.base, registry.policy["inventory"]["roots"])[1]
+        errors += docs.drift(registry, changed)
+    for text in errors:
+        print(f"documentation: {text}")
+    print(f"{len(errors)} documentation problems")
     return 1 if errors else 0
 
 

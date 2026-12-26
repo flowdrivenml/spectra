@@ -9,15 +9,31 @@ enforced by repository settings.
 
 1. Open an issue using the closest form.
 2. Work on a short-lived branch.
-3. Add tests and update documentation.
+3. Add tests, and write or update the documentation in the same change (below).
 4. Check what your change requires:
 
    ```sh
    scripts/governance/gov diff --base main
+   scripts/governance/gov docs --base main
    scripts/governance/gov validate
    ```
 
 5. Open a pull request and fill in the template.
+
+## Documentation is required
+
+Every developer and coding agent implementing or modifying functionality must
+immediately write or update its documentation, as part of the same task. **An
+implementation is incomplete until its documentation is updated.** The required
+content is listed in [`AGENTS.md`](AGENTS.md#documentation-is-part-of-the-implementation)
+and the writing rules in
+[`docs/README.md`](docs/README.md#document-an-implementation).
+
+`gov docs` reports components without a page, broken references, invalid
+examples and, with `--base`, code changed without its documentation. It cannot
+tell whether a page is correct or complete; that is for the reviewer. A change
+that alters no behaviour may leave the drift report unanswered: say so in the
+pull request.
 
 ## Two separate agreements
 

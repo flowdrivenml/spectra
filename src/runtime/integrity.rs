@@ -63,6 +63,7 @@ pub struct IntegrityRule {
 // Global integrity policy
 // -----------------------------------------------------------------------------
 
+/// Fail or degrade rule for each violation category.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct IntegrityPolicy {

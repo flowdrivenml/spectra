@@ -1,0 +1,53 @@
+---
+nav: Overview
+description: Documentation of what Spectra implements today, including functionality that is still unverified. Nothing here is a release.
+---
+
+# Spectra documentation: Next
+
+This version describes functionality that exists in the repository, implemented or undergoing verification. **No release has been approved**, and no component has a recorded human review.
+
+Ideas and target designs belong to the [design proposal](../../proposal/executive-summary.mdx). Review and verification status is computed on the [engineering pages](../../engineering/transparency/index.mdx), not asserted here.
+
+## What exists
+
+One Rust crate, `spectra`, adapted from the FinThesis engine (`PROVENANCE.md`), prepares recorded market data offline:
+
+```mermaid Data preparation implemented today
+flowchart LR
+  raw["Recorded archives"] --> norm["spectra-normalize"]
+  norm --> ds["Normalized datasets"]
+  ds --> merge["spectra-merge"]
+  merge --> merged["Merged timeline"]
+  merged --> conv["spectra-convert"]
+  conv --> out["Quote-converted dataset"]
+```
+
+| Area | Status | Page |
+| --- | --- | --- |
+| Normalization of trades and L2 order books | Implemented | [Normalization](normalization/index.mdx) |
+| Deterministic merge of datasets | Implemented | [Merging](merging.mdx) |
+| Quote-currency conversion | Implemented | [Currency conversion](conversion.mdx) |
+| Terminal interface | Prototype on invented data | [Terminal prototype](tools/terminal.mdx) |
+| GPU liquidity field | Prototype on generated data | [Visualization prototype](tools/visualization.mdx) |
+| Raw data download (through FinThesis) | Implemented | [Acquisition](tools/acquisition.mdx) |
+| Governance tooling | Implemented | [Governance tooling](tools/governance.mdx) |
+
+Sampling, feature computation, execution planning and the visualization engine are **not implemented**. The browser demonstrations on this site are website code, not the engine.
+
+Start with the [end-to-end walkthrough](getting-started.mdx).
+
+## Status words
+
+| Word | Meaning |
+| --- | --- |
+| Prototype | Code that explores an idea; it makes no contract |
+| Implemented | The code exists and behaves as described; not independently checked |
+| Verified | Implemented and independently checked, with an authenticated record |
+| Released | Part of an approved release, described under [Stable](../stable/index.mdx) |
+
+Every page here is currently Implemented or Prototype. Automated tests existing is not verification.
+
+## Writing a page
+
+Put it in this directory and keep it with the code it describes. The rule, the required content and the checks are in [`AGENTS.md`](https://github.com/flowdrivenml/spectra/blob/main/AGENTS.md) and the [documentation guide](https://github.com/flowdrivenml/spectra/blob/main/docs/README.md#document-an-implementation).

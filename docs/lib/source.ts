@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { posix } from "node:path";
 import type { Node, Root } from "fumadocs-core/page-tree";
 import navigation from "../navigation.json" with { type: "json" };
+import { sectionOf, type Section } from "./sections";
 import { isStatus, type Status } from "./status";
 import { basePath } from "./site.mjs";
 
@@ -42,10 +43,31 @@ export const pages = readdirSync("content", {
       description: meta.description,
       status: meta.status as Status | undefined,
       url: "/" + slug,
+      section: sectionOf("/" + slug),
+      /** Design pages that a documentation page implements. */
+      proposal: (meta.proposal ?? "")
+        .split(",")
+        .flatMap((p) => route(p.trim()) || []),
       // Wide pages give diagrams the column used by the table of contents.
       wide: meta.wide === "true",
     };
   });
+
+export type Page = (typeof pages)[number];
+
+/** Implementation pages link to the proposal; the reverse is derived here. */
+export function counterparts(page: Page): Page[] {
+  if (page.section.startsWith("documentation/"))
+    return page.proposal.map((slug) => {
+      const found = pages.find(
+        (p) => p.slug === slug && p.section === "proposal",
+      );
+      if (!found)
+        throw Error(page.file + " names a missing proposal page: " + slug);
+      return found;
+    });
+  return pages.filter((p) => p.proposal.includes(page.slug));
+}
 
 export function resolveLink(file: string, href: string) {
   if (!href || /^[a-z]+:|^#|^\//i.test(href)) return href;
@@ -69,6 +91,8 @@ type Item =
       pages?: Item[];
       family?: string;
       overview?: string;
+      /** After the listed pages, every other page below this route. */
+      directory?: string;
     };
 
 const listed = new Set<string>();
@@ -87,25 +111,64 @@ function familyPages({
     .sort((a, b) => a.label.localeCompare(b.label));
   return [head, ...first, ...rest.map((p) => p.slug)];
 }
-function nodes(items: Item[]): Node[] {
-  return items.map((item): Node => {
-    if (typeof item !== "string")
-      return {
-        type: "folder",
-        name: item.title,
-        defaultOpen: item.open ?? false,
-        children: nodes(item.family ? familyPages(item) : (item.pages ?? [])),
-      };
+const inside = (items: Item[]): string[] =>
+  items.flatMap((p) => (typeof p === "string" ? [p] : inside(p.pages ?? [])));
+/** Pages that navigation.json places by name. */
+const placed = new Set(
+  Object.values(navigation as Record<Section, Item[]>).flatMap(inside),
+);
+
+/** Pages nobody has placed follow, without editing navigation.json. */
+function directoryPages({
+  directory,
+  pages: first = [],
+}: Exclude<Item, string>): Item[] {
+  const rest = pages
+    .filter((p) => p.slug.startsWith(directory + "/") && !placed.has(p.slug))
+    .sort((a, b) => a.label.localeCompare(b.label));
+  return [...first, ...rest.map((p) => p.slug)];
+}
+function nodes(items: Item[], section: Section): Node[] {
+  return items.flatMap((item): Node[] => {
+    if (typeof item !== "string") {
+      const children = nodes(
+        item.family
+          ? familyPages(item)
+          : item.directory
+            ? directoryPages(item)
+            : (item.pages ?? []),
+        section,
+      );
+      if (!children.length) return [];
+      return [
+        {
+          type: "folder",
+          name: item.title,
+          defaultOpen: item.open ?? false,
+          children,
+        },
+      ];
+    }
     const page = pages.find((p) => p.slug === item);
     if (!page) throw Error("navigation.json names a missing page: " + item);
+    if (page.section !== section)
+      throw Error(item + " does not belong to the " + section + " tree");
     listed.add(item);
-    return { type: "page", name: page.label, url: page.url };
+    return [{ type: "page", name: page.label, url: page.url }];
   });
 }
-export const tree: Root = {
-  name: "Spectra",
-  children: nodes(navigation as Item[]),
-};
+
+/** One independent sidebar per section. */
+export const trees = Object.fromEntries(
+  Object.entries(navigation as Record<Section, Item[]>).map(
+    ([section, items]) => [
+      section,
+      { name: "Spectra", children: nodes(items, section as Section) },
+    ],
+  ),
+) as Record<Section, Root>;
+
+pages.forEach(counterparts);
 
 const orphans = pages.filter((p) => !listed.has(p.slug));
 if (orphans.length)

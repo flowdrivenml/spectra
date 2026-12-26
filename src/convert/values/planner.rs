@@ -44,6 +44,7 @@ pub struct ConversionPlan {
     pub skipped_streams: usize,
 }
 
+/// Enumerate conversion paths from each stream's quote currency to the target.
 pub fn plan_conversion(
     target: Currency,
     sources: &[ResolvedConversionInstrument],

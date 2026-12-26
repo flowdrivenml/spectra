@@ -4,6 +4,7 @@ use thiserror::Error;
 
 use crate::validation::IntegrityCategory;
 
+/// Errors of the crate. The name is retained from the upstream engine.
 #[derive(Debug, Error)]
 pub enum FinThesisError {
     #[error("conversion interrupted")]

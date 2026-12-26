@@ -1,0 +1,58 @@
+---
+nav: Merging
+status: implemented
+description: The merge job, the deterministic ordering key, partitioning, causal ordering and published output.
+proposal: multi-stream/synchronization, multi-stream/consolidation, canonical/time
+source: src/merge, src/bin/spectra-merge.rs, src/job/merge.rs
+---
+
+# Merging
+
+`spectra-merge` combines normalized publications into one physical timeline. Inputs may be trade datasets, depth datasets or both; the output mode is `trades`, `depth` or `combined` accordingly.
+
+## Ordering
+
+Each event has the key
+
+$$
+k = (\text{event\_timestamp\_ns},\ \text{stream\_rank},\ \text{task\_rank},\ \text{event\_ordinal})
+$$
+
+compared lexicographically. Timestamp ties are decided by the rank you assign, then by the source's own order, so the same inputs give the same timeline. A depth event is one unit and is never split. The queue holds one pending event per source: $O(n)$ memory and $O(\log n)$ per selection for $n$ sources.
+
+Timestamps from different venues come from different clocks. Ordering by them does not show which event happened first in reality.
+
+## Job
+
+The job is JSON: `job_id`, `operation = "merge"`, optional `timeline_ordering`, `inputs`, a half-open `time_range` $[start, end)$ in nanoseconds and an absolute `output.dataset_path`. Every input names the dataset ID, stream ID and rank, content type, absolute Parquet path, its SHA-256, and the publication's ID, manifest path and manifest SHA-256. IDs and paths must be unique. See the [walkthrough](getting-started.mdx#merge).
+
+Resources, Parquet settings and partitioning come from the [merge runtime file](reference/configuration.mdx).
+
+## Partitioning
+
+The interval is cut into $P = \min(\text{workers} \times \text{partitions\_per\_worker},\ end - start)$ contiguous half-open pieces of equal length in nanoseconds; the remainder gives the first pieces one extra nanosecond. Pieces are merged in parallel and then materialized with full event payloads. Equal durations do not mean equal work.
+
+## Chronological and causal ordering
+
+- `chronological` (default) orders events by the key above. Depth books that start inside the range are recorded as initial reconstruction information or skipped initializations in the manifest.
+- `causal` replays each depth stream in its committed event order, so a later event with an earlier timestamp stays after its dependencies. It needs a committed initialization before every selected event and may include earlier events that the selection depends on. Materialization is partitioned by sequence, not by time.
+
+## Output and checks
+
+The dataset holds `manifest.json`, the submitted job, runtime settings, input checksums, `publication-checksums.json` and `timeline/partition-*/part-*.parquet`. Output is validated against the inputs before publication. `--validate-job` checks a job without merging; `--validate-dataset` checks a published directory (pass the absolute path used when it was written).
+
+## Library
+
+`spectra::merge` exports `execute_unified_merge_job`, `resolve_merge_inputs`, `plan_merge_partitions`, `MergeKey` and the `MergeEventSource` trait. `spectra::merge::heads::HeadQueue` is the k-way selection structure. To merge a new kind of source, implement `MergeEventSource` for it; keys must not decrease within one source.
+
+## Limitations
+
+- Jobs are normally prepared by FinThesis' orchestrator; without it you write them yourself.
+- There is no live or watermark-based merging: inputs are complete files.
+- The terminal dashboard (`--tui`) is not included.
+
+## Verification
+
+```sh
+cargo test --test shared_merge --test historical_merge
+```

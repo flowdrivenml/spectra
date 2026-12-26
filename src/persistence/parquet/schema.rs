@@ -13,6 +13,7 @@ fn decimal_field(name: &str, nullable: bool) -> Field {
     )
 }
 
+/// Arrow schema of canonical trade datasets.
 pub fn trade_schema() -> SchemaRef {
     Arc::new(Schema::new(vec![
         Field::new("event_timestamp_ns", DataType::Int64, false),
@@ -36,6 +37,7 @@ pub fn trade_schema() -> SchemaRef {
     ]))
 }
 
+/// Arrow schema of the index that groups level rows into source events.
 pub fn depth_event_schema() -> SchemaRef {
     Arc::new(Schema::new(vec![
         Field::new("event_ordinal", DataType::UInt64, false),
@@ -50,6 +52,7 @@ pub fn depth_event_schema() -> SchemaRef {
     ]))
 }
 
+/// Arrow schema of depth level rows.
 pub fn depth_schema() -> SchemaRef {
     Arc::new(Schema::new(vec![
         Field::new("event_timestamp_ns", DataType::Int64, false),

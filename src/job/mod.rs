@@ -1,3 +1,5 @@
+//! Job documents for normalization, merge and conversion, with validation.
+
 mod convert;
 mod convert_load;
 mod ids;

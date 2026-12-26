@@ -3,6 +3,7 @@ import json
 import re
 import tomllib
 
+from . import docs
 from .evaluate import evaluate
 from .registry import LEVELS, Registry, highest, unsafe_occurrences
 from .reviews import Records
@@ -50,7 +51,7 @@ def reductions(old, new):
             found.append(f"policy: {level} requirement lowered")
         if set(before["dimensions"]) - set(after.get("dimensions", [])):
             found.append(f"policy: {level} dimensions removed")
-    for key in ("floors", "invalidation", "rules", "inventory"):
+    for key in ("floors", "invalidation", "rules", "inventory", "documentation"):
         if old.policy.get(key) != new.policy.get(key):
             found.append(f"policy: [{key}] changed; confirm nothing is weakened")
     if old.policy["mode"] == "enforcing" and new.policy["mode"] != "enforcing":
@@ -77,7 +78,7 @@ def new_dependencies(root, merge_base, changed):
 def analyse(root, base, verifier=None):
     head = Registry.load(root)
     merge_base, changed = changed_files(head.tree.root, base, head.policy["inventory"]["roots"])
-    messages = {k: [] for k in ("invalid_configuration", "blocking_violation", "outstanding_review", "info")}
+    messages = {k: [] for k in ("invalid_configuration", "blocking_violation", "outstanding_review", "documentation", "info")}
     trusted = None
     if Tree(root, merge_base).exists("governance/policy.toml"):
         trusted = Registry.load(root, merge_base)
@@ -87,6 +88,8 @@ def analyse(root, base, verifier=None):
     records = Records(head, trusted=trusted, verifier=verifier)
     result = evaluate(head, records)
     messages["invalid_configuration"] += head.errors + records.errors
+
+    messages["documentation"] += docs.drift(head, changed) + docs.check(head, records)
 
     touched = {}
     for registry in filter(None, (trusted, head)):  # base ownership still applies
@@ -156,7 +159,8 @@ def markdown(report):
     if report["downstream"]:
         lines += ["", "Downstream components: " + ", ".join(report["downstream"])]
     titles = {"invalid_configuration": "Invalid configuration", "blocking_violation": "Blocking policy violations",
-              "outstanding_review": "Outstanding technical review", "info": "Information"}
+              "outstanding_review": "Outstanding technical review",
+              "documentation": "Documentation to update", "info": "Information"}
     for key, title in titles.items():
         if report["messages"][key]:
             lines += ["", f"### {title}", ""] + [f"- {m}" for m in report["messages"][key]]

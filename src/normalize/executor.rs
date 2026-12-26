@@ -30,6 +30,7 @@ pub(crate) struct ExecutionContext {
     _report_reservations: Option<super::session::ReportReservations>,
 }
 
+/// Run one normalization job and publish its dataset. A processing failure can be returned as `Ok` with a failed status, so check the result status.
 pub fn execute_processing_job(
     job: &ProcessingJob,
     config: &ProcessingConfig,

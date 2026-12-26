@@ -1,0 +1,31 @@
+---
+nav: Acquisition scripts
+status: implemented
+description: Download original exchange archives through FinThesis for experiments. No conversion of any kind.
+source: scripts/acquisition
+---
+
+# Acquisition scripts
+
+`scripts/acquisition/spectra_acquire.py` writes a FinThesis acquisition recipe and calls its `ft` command. FinThesis does discovery, download and verification. The script is a development utility, separate from the crate. It needs Python 3.11 or newer; `map` and `download` need a FinThesis installation and network access.
+
+```sh
+python3 scripts/acquisition/spectra_acquire.py list
+python3 scripts/acquisition/spectra_acquire.py show bybit --period 1d
+```
+
+`list` and `show` change nothing and work without FinThesis. `check` saves and validates a recipe, `map` discovers archives without downloading, `download` fetches them.
+
+Presets, periods (`1d`, `1w` default, `1m`, `3m`, ending on the fixed date 2026-10-01 unless `--end` is given), configuration, the acquisition index, known provider limitations and troubleshooting are in the [script's README](https://github.com/flowdrivenml/spectra/blob/main/scripts/acquisition/README.md). Launchers for common cases are in `scripts/acquisition/scripts`.
+
+A checksum shows that a file is the one downloaded, not that a recording is complete. Downloaded layouts are not automatically matched to [format profiles](../normalization/formats.mdx); you write the job.
+
+## Extending
+
+Presets are defined in the script. Add one and cover it in `scripts/acquisition/tests`.
+
+## Verification
+
+```sh
+python3 -m unittest discover -s scripts/acquisition/tests
+```

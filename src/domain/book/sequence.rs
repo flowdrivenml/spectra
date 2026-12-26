@@ -7,6 +7,7 @@ use crate::{
 // Sequence policy
 // -----------------------------------------------------------------------------
 
+/// How a depth feed numbers its updates.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SequencePolicy {
     Consecutive,
@@ -18,6 +19,7 @@ pub enum SequencePolicy {
 // Sequence tracker
 // -----------------------------------------------------------------------------
 
+/// Checks sequence continuity of depth updates after a snapshot.
 #[derive(Debug, Clone)]
 pub struct SequenceTracker {
     policy: SequencePolicy,

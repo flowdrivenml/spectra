@@ -1,7 +1,7 @@
 # Review policy. Changing this file is an R0 change.
 # Lowering any requirement needs both maintainers and a written justification.
 schema_version = 1
-policy_version = "2026.12.1"
+policy_version = "2026.12.2"
 # "advisory" reports; "enforcing" also fails on blocking violations.
 mode = "advisory"
 record_schema_version = 1
@@ -55,6 +55,12 @@ dependency = "*"
 build = "*"
 specifications = ["mathematics", "implementation", "temporal", "numerical", "data_integrity", "architecture", "testing", "functional", "reproducibility"]
 tests = ["testing", "reproducibility"]
+
+# Components with files matching required_for need a page under root, listed in
+# their `documentation`. Checked by `gov docs` and `gov validate`.
+[documentation]
+root = "docs/content/documentation/next/"
+required_for = ["src/**", "scripts/**", "examples/**"]
 
 # Minimum levels by path. A component can be higher, never lower.
 [[floors]]

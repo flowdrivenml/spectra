@@ -12,6 +12,7 @@ use {
 // Generic merge event source
 // -----------------------------------------------------------------------------
 
+/// A source of merge events. Keys from one source must not decrease.
 pub trait MergeEventSource {
     fn next_event(&mut self) -> Result<Option<MergeEventRef>>;
 
