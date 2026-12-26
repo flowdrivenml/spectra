@@ -3,7 +3,7 @@ use serde_json::Value;
 
 use crate::{
     domain::canonical::TradeSide,
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     normalize::schema::{parse_buy_sell, parse_decimal},
     validation::IntegrityCategory,
 };
@@ -22,7 +22,7 @@ pub fn transform_side(raw: &[u8], spec: &SideSpec) -> Result<TradeSide> {
             let mapped = spec
                 .values
                 .get(&key)
-                .ok_or_else(|| FinThesisError::RecordIntegrity {
+                .ok_or_else(|| SpectraError::RecordIntegrity {
                     category: IntegrityCategory::InvalidRecord,
                     message: format!("side mapping does not contain value: {key}"),
                 })?;
@@ -46,9 +46,7 @@ pub fn transform_side(raw: &[u8], spec: &SideSpec) -> Result<TradeSide> {
             };
 
             let mapped = mapped.ok_or_else(|| {
-                FinThesisError::InvalidConfiguration(
-                    "sign_to_side mapping is incomplete".to_owned(),
-                )
+                SpectraError::InvalidConfiguration("sign_to_side mapping is incomplete".to_owned())
             })?;
 
             parse_buy_sell(mapped.as_bytes())
@@ -81,7 +79,7 @@ pub fn transform_bool(raw: &[u8], spec: &BoolSpec) -> Result<bool> {
 
         BoolTransform::Equals => {
             let expected = spec.value.as_ref().ok_or_else(|| {
-                FinThesisError::InvalidConfiguration(
+                SpectraError::InvalidConfiguration(
                     "equals transform requires a comparison value".to_owned(),
                 )
             })?;
@@ -118,14 +116,14 @@ fn value_equals(actual: &str, expected: &Value) -> bool {
 }
 
 fn parse_utf8<'a>(raw: &'a [u8], field: &str) -> Result<&'a str> {
-    std::str::from_utf8(raw).map_err(|error| FinThesisError::RecordIntegrity {
+    std::str::from_utf8(raw).map_err(|error| SpectraError::RecordIntegrity {
         category: IntegrityCategory::InvalidRecord,
         message: format!("invalid UTF-8 in {field}: {error}"),
     })
 }
 
 fn invalid_record<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::RecordIntegrity {
+    Err(SpectraError::RecordIntegrity {
         category: IntegrityCategory::InvalidRecord,
         message: message.into(),
     })

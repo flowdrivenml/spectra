@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: book update
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -23,7 +23,7 @@ preview: x=\gamma x+(1-\gamma)\mathrm{Spr}_{prev}
 
 ## Summary
 
-A continuous state of the spread on the depth clock, from the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_spread_depth_ewma.md). Despite its draft name (spread and depth state) it uses only the best quotes.
+A continuous state of the spread on the depth clock. Despite its working name (spread and depth state) it uses only the best quotes.
 
 ## Original formulation
 
@@ -47,15 +47,15 @@ $$
 3. The pass-through rule makes the behaviour jump between $h = 1$ and $h = 1.001$ seconds and depends on the time unit. Use any $h > 0$.
 4. With $\kappa = 1$ the scaled spread is a fraction; bps need $\kappa = 10^4$.
 
-The draft form is a **smoothed observation** that reacts at once; the corrected form is a **time-integrated state**. See [time EWMA](../operators/time-ewma.mdx).
+The basic formulation form is a **smoothed observation** that reacts at once; the corrected form is a **time-integrated state**. See [time EWMA](../operators/time-ewma.mdx).
 
 ## Availability and recovery
 
-At a bar close the state is read, not reset. To include the time since the last quote, decay towards the last spread up to the boundary without mutating the state. A one-sided or crossed book or a gap clears it; warm-up of about $3h$ is the draft's suggestion, not a justified default.
+At a bar close the state is read, not reset. To include the time since the last quote, decay towards the last spread up to the boundary without mutating the state. A one-sided or crossed book or a gap clears it; warm-up of about $3h$ is the basic formulation's suggestion, not a justified default.
 
 ## Worked example
 
-Spread 1 at 0 s, 5 at 1 s, 1 at 2 s, $h = 1$ s. Draft: 1, 3, 2. Corrected: 1, 1 (the 5 has not yet lasted), 3.
+Spread 1 at 0 s, 5 at 1 s, 1 at 2 s, $h = 1$ s. Basic form: 1, 3, 2. Corrected: 1, 1 (the 5 has not yet lasted), 3.
 
 ## Demonstration
 

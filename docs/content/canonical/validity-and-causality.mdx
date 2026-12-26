@@ -1,0 +1,43 @@
+---
+status: proposed
+nav: Validity and causality
+description: Why a value can be computable and still invalid, the causality rules the engine should enforce, and the order flow case across a feed gap.
+---
+# State, validity and causality
+
+A formula only needs numbers. A research result needs the numbers to stand in the relation the formula assumes: two consecutive observations of one book, a window without a hole, information that existed at the time. Spectra should let every operator declare such assumptions and have the engine enforce them.
+
+## Concepts
+
+| Concept | Meaning for the engine |
+| --- | --- |
+| Availability | Every value states when it could first be known |
+| Recovery boundary | State before an outage is not the predecessor of state after it |
+| Invalid windows | A rolling window containing a break restarts or is marked |
+| Missing is not zero | An unobserved bar differs from a bar with no flow |
+| Prefix invariance | Appending future data never changes past outputs |
+| Replay consistency | Live and batch produce the same values from the same events |
+| Feature and target separation | Labels look forward and are released only once mature |
+
+## Book synchronization
+
+A live order book is valid only while its updates are continuous:
+
+- buffer updates, take a snapshot, discard stale updates, check continuity, then apply;
+- a sequence gap forces a new snapshot;
+- a failed snapshot merge leaves the committed book untouched;
+- invalid input is rejected whole, never read as zero.
+
+While the book is invalid, no feature is emitted from it and the invalid interval is recorded.
+
+## The order flow case
+
+[Order flow imbalance](../features/order-flow/order-flow-imbalance.mdx) compares each quote with the previous one. After a feed outage, the previous quote belongs to a book that no longer exists, so the whole move during the outage appears as one large flow event. The number is arithmetically correct and does not measure what it claims.
+
+<GapTimeline />
+
+The checkbox applies the segment rule: continuity comes from an identifier that changes whenever the data layer loses it, not from guessing from silence.
+
+## Related
+
+[Time](time.mdx) · [Validation](validation.mdx) · [Consistency](../execution/consistency.mdx) · [Testing and verification](../engineering/testing.mdx)

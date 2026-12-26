@@ -1,6 +1,6 @@
 use crate::merge::partition::shared::partition_input::PartitionInputPlan;
 use {
-    crate::error::FinThesisError, crate::error::Result, crate::job::MergeParquetConfig,
+    crate::error::Result, crate::error::SpectraError, crate::job::MergeParquetConfig,
     crate::runtime::budget::ResourceRequirements,
 };
 // -----------------------------------------------------------------------------
@@ -129,8 +129,8 @@ pub fn estimate_merge_partition_resources(
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

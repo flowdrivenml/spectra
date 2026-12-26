@@ -9,7 +9,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(K)
 clock: trades, reported at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -24,8 +24,6 @@ preview: x_B=[H_B,SH_B,VH_B]
 A representation of the whole size distribution, instead of a test for round numbers only.
 
 ## Provenance
-
-[original Spectra draft `round size bias.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/round%20size%20bias.md).
 
 ## Formulation
 
@@ -45,7 +43,7 @@ $\sum_bH_B[b]=\lvert B\rvert$ and $\sum_bVH_B[b]$ equals bar volume. An empty ba
 
 ## Downstream use
 
-The draft proposes $x_B$ as input to autoencoders, clustering and anomaly detection. Training such a model is outside Spectra.
+The basic formulation proposes $x_B$ as input to autoencoders, clustering and anomaly detection. Training such a model is outside Spectra.
 
 ## Worked example
 

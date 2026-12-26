@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(1)
 clock: final at bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: \operatorname{sgn}(D)\,\operatorname{sgn}(C-O)
 
 Whether net aggression and the bar moved in the same direction.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Footprint–Bar Agreement*, written there as $\operatorname{sgn}(\sum\delta_i)\cdot\operatorname{sgn}(\Delta p_{bar})$.
+Also written as $\operatorname{sgn}(\sum\delta_i)\cdot\operatorname{sgn}(\Delta p_{bar})$.
 
 ## Formulation
 
@@ -61,7 +61,7 @@ The continuous product $(D/\sum V_i)\cdot\operatorname{sgn}(C-O)$ keeps the stre
 
 ## Limitations
 
-Agreement is the common case because aggressive trades move prices within the same bar; it is a contemporaneous description. The draft's readings (continuation, absorption, late pressure) are untested.
+Agreement is the common case because aggressive trades move prices within the same bar; it is a contemporaneous description. The basic formulation's readings (continuation, absorption, late pressure) are untested.
 
 ## Related
 

@@ -10,7 +10,7 @@ incremental: yes
 time: O(P) per evaluation
 memory: O(P)
 clock: evaluation
-provenance: new-extension
+basis: extension
 review: verified
 fitted: no
 implementation: demonstration
@@ -37,7 +37,7 @@ $$
 
 $H$ is the sum of squared per-price shares of the weighted mass on one side, and $d_U,d_R$ are the positive distances to the nearest support and resistance zones. A component is undefined when a quantity it needs is missing or its denominator is zero. They are a vector; no weighting into one score is proposed.
 
-$\alpha_{strength}$ is [directional spatial asymmetry](spatial-asymmetry.mdx) applied to side-specific fields with distance weights, and for $U\gt0$, $\rho=R/U$ it equals $(1-\rho)/(1+\rho)$, a bounded transform of the draft's [resistance to support ratio](../footprint/local-resistance-support-mass-ratio.mdx) without its $\varepsilon$. It adds no information to that ratio. The demonstration computes the strength component.
+$\alpha_{strength}$ is [directional spatial asymmetry](spatial-asymmetry.mdx) applied to side-specific fields with distance weights, and for $U\gt0$, $\rho=R/U$ it equals $(1-\rho)/(1+\rho)$, a bounded transform of the basic formulation's [resistance to support ratio](../footprint/local-resistance-support-mass-ratio.mdx) without its $\varepsilon$. It adds no information to that ratio. The demonstration computes the strength component.
 
 ## Required observations
 
@@ -79,7 +79,7 @@ Regress next-interval returns on $\alpha$ with past returns included; the questi
 
 ## Origin and literature
 
-The masses and their ratio are original Spectra draft definitions. The bounded form restates them; the concentration and proximity components are proposed here.
+The masses and their ratio are basic formulation definitions. The bounded form restates them; the concentration and proximity components are proposed here.
 
 No publication establishing this ratio for support or resistance has been identified.
 

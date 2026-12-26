@@ -1,6 +1,6 @@
 //! Fixed-size provenance frames are validated as a stream before publication.
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     normalize::{metrics::TaskMetricsReport, streams::StreamOutput},
 };
 use std::{
@@ -21,7 +21,7 @@ pub(super) fn validate(
     reports: &HashMap<u64, &TaskMetricsReport>,
 ) -> Result<()> {
     let invalid = |s: &str| {
-        FinThesisError::InvalidConfiguration(format!(
+        SpectraError::InvalidConfiguration(format!(
             "trade source-position validation: {}: {s}",
             path.display()
         ))

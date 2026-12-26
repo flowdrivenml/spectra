@@ -11,7 +11,7 @@ use super::{
 use crate::config::wire;
 use crate::{
     domain::canonical::Trade,
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::{ProcessingJob, WorkTask},
     normalize::schema::TargetSchema,
 };
@@ -67,8 +67,8 @@ pub(crate) struct StreamUnit<'a> {
     /// Frozen with the resource estimate before scheduling.
     pub preparations: usize,
 }
-fn invalid(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 fn fingerprint(value: &impl Serialize) -> Result<String> {
     use sha2::{Digest, Sha256};
@@ -388,7 +388,7 @@ pub(crate) fn execute(
                     task_id: task.task_id.0,
                     output_paths: vec![],
                     metrics: Default::default(),
-                    error: Some(FinThesisError::NotAttempted {
+                    error: Some(SpectraError::NotAttempted {
                         reason: "source not attempted: preceding stream failure".into(),
                     }),
                 },
@@ -467,7 +467,7 @@ pub(crate) fn execute(
             }
         });
         if let Err(error) = result {
-            executions.last_mut().unwrap().1.error = Some(FinThesisError::StreamFailure {
+            executions.last_mut().unwrap().1.error = Some(SpectraError::StreamFailure {
                 stream: unit.key.clone(),
                 stage: "writer finalization",
                 source: Box::new(error),
@@ -479,7 +479,7 @@ pub(crate) fn execute(
                 sources,
             };
             if let Err(error) = write_output(&path, &output) {
-                executions.last_mut().unwrap().1.error = Some(FinThesisError::StreamFailure {
+                executions.last_mut().unwrap().1.error = Some(SpectraError::StreamFailure {
                     stream: unit.key.clone(),
                     stage: "writer finalization",
                     source: Box::new(error),

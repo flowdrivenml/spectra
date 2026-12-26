@@ -230,7 +230,7 @@ fn text<'a>(batch: &'a arrow_array::RecordBatch, name: &str, row: usize) -> Opti
     (!a.is_null(row)).then(|| a.value(row))
 }
 /// Every output row and the compiled fingerprint of each built-in definition,
-/// compared with a recorded golden file. Regenerate with FINTHESIS_BLESS_BASELINE=1
+/// compared with a recorded golden file. Regenerate with SPECTRA_BLESS_BASELINE=1
 /// only when a change to built-in output is intended.
 fn builtin_baseline(
     id: &str,
@@ -278,7 +278,7 @@ fn builtin_baseline(
         .map(|bytes| serde_json::from_slice(&bytes).map_err(|e| e.to_string()))
         .transpose()?
         .unwrap_or_default();
-    if std::env::var_os("FINTHESIS_BLESS_BASELINE").is_some() {
+    if std::env::var_os("SPECTRA_BLESS_BASELINE").is_some() {
         recorded.insert(id.into(), current);
         let mut bytes = serde_json::to_vec_pretty(&recorded).map_err(|e| e.to_string())?;
         bytes.push(b'\n');
@@ -311,7 +311,7 @@ pub fn synthetic(id: &str, units: Units) -> TestResult<()> {
                 json!({"feed":if *kind=="spot"{"incremental"}else{"snapshot"}});
         }
         let entry = json!({"instrument_id":instrument_id,"exchange":exchange,"instrument_type":kind,"market_category":category,"symbol":symbol,"base_asset":task["base_asset"],"quote_asset":task["quote_asset"],"instrument":task["instrument"]});
-        let b:PreparedBatch=serde_json::from_value(json!({"schema_version":4,"kind":"normalization_batch","status":"prepared","run_id":"synthetic-profile-case","run_directory":"unit-run","batch_path":"unit-batch","ranking_policy":"turnover","ranking_snapshot":null,"requested_interval":{"start":"1970-01-01T00:00:00Z","end":"1970-01-02T00:00:00Z"},"instrument_namespace":"finthesis-profile-unit-v1","instruments":[entry],"jobs":[{"operation":"normalize","job_id":1,"dataset_id":1,"tasks":[task],"ordering":{"primary":"event_timestamp_ns","tie_break":"stream_rank"},"output":{"content_type":data_type,"staging_path":"unit-staging","dataset_path":"unit-dataset"}}]})).map_err(|e|e.to_string())?;
+        let b:PreparedBatch=serde_json::from_value(json!({"schema_version":4,"kind":"normalization_batch","status":"prepared","run_id":"synthetic-profile-case","run_directory":"unit-run","batch_path":"unit-batch","ranking_policy":"turnover","ranking_snapshot":null,"requested_interval":{"start":"1970-01-01T00:00:00Z","end":"1970-01-02T00:00:00Z"},"instrument_namespace":"spectra-profile-unit-v1","instruments":[entry],"jobs":[{"operation":"normalize","job_id":1,"dataset_id":1,"tasks":[task],"ordering":{"primary":"event_timestamp_ns","tie_break":"stream_rank"},"output":{"content_type":data_type,"staging_path":"unit-staging","dataset_path":"unit-dataset"}}]})).map_err(|e|e.to_string())?;
         let c = run.runtime(Default::default())?;
         let resolved = run.prepare(&b, &c)?;
         let job = &resolved.jobs[0];
@@ -629,7 +629,7 @@ pub fn authoring_examples() -> TestResult<()> {
                 "run_id": "authoring-example", "run_directory": "fixture", "batch_path": "fixture",
                 "ranking_policy": "turnover", "ranking_snapshot": null,
                 "requested_interval": {"start": "2024-10-28T00:00:00Z", "end": "2024-10-29T00:00:00Z"},
-                "instrument_namespace": "finthesis-profile-example", "instruments": [instrument],
+                "instrument_namespace": "spectra-profile-example", "instruments": [instrument],
                 "jobs": [{"operation": "normalize", "job_id": number, "dataset_id": number,
                     "tasks": [task], "ordering": {"primary": "event_timestamp_ns", "tie_break": "stream_rank"},
                     "output": {"content_type": kind, "staging_path": "fixture", "dataset_path": "fixture"}}]

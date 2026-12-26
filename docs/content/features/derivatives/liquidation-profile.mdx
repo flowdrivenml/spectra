@@ -10,10 +10,10 @@ incremental: yes
 time: O(1) per record
 memory: O(occupied bins)
 clock: liquidation publications
-provenance: legacy
+basis: adaptation
 review: corrected
 fitted: no
-implementation: legacy
+implementation: none
 preview: Z[b]=\sum_{p_i\in b}q_i
 ---
 
@@ -21,7 +21,7 @@ preview: Z[b]=\sum_{p_i\in b}q_i
 
 ## Summary
 
-Where in price forced closures were reported. Legacy Spectra kept these per-level maps for both sides.
+Where in price forced closures were reported. The Python prototype kept these per-level maps for both sides.
 
 ## Formulation
 
@@ -59,4 +59,4 @@ Bin totals equal record totals per side.
 
 ## Implementation status
 
-Implemented in legacy Spectra (Python) as `perp_liquidations_longs` and `perp_liquidations_shorts`, subject to the side convention described under liquidation volume. Proposed for Spectra; website demonstration only.
+Implemented in the Python prototype as `perp_liquidations_longs` and `perp_liquidations_shorts`, subject to the side convention described under liquidation volume. Proposed for Spectra; website demonstration only.

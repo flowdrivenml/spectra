@@ -1,7 +1,7 @@
 use std::{collections::HashSet, path::Path};
 
 use {
-    crate::error::FinThesisError, crate::error::Result, crate::job::MergeJob,
+    crate::error::Result, crate::error::SpectraError, crate::job::MergeJob,
     crate::normalize::scheduler::execute_parallel_budgeted, crate::runtime::budget::ResourceBudget,
 };
 
@@ -18,7 +18,7 @@ use {
 // Parallel partition execution
 // -----------------------------------------------------------------------------
 
-/// Execute independently planned merge partitions using FinThesis's
+/// Execute independently planned merge partitions using the crate's
 /// existing resource-aware worker pool.
 ///
 /// Results are returned in deterministic partition order.
@@ -291,8 +291,8 @@ pub fn validate_partition_results(results: &[MergePartitionResult], job: &MergeJ
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

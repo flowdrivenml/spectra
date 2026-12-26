@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: refill events
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -27,8 +27,6 @@ How often consumed or withdrawn state is rebuilt.
 
 ## Provenance
 
-[original Spectra draft `lC_intensity_referesh_rate_ewma.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_intensity_referesh_rate_ewma.md) (the file name spells "referesh").
-
 ## Formulation
 
 With $t^R_i$ the times of refresh events, the original is the [reciprocal-gap recursion](event-arrival-rate.mdx) applied to them:
@@ -39,11 +37,11 @@ $$
 
 The clamp and correction described on that page apply.
 
-The feature index of the original drafts instead defines the rate as a window count, $(N_t-N_{t-\tau})/\tau$, over refresh events: the [windowed arrival rate](windowed-arrival-rate.mdx) applied to them.
+The feature index of the basic formulation instead defines the rate as a window count, $(N_t-N_{t-\tau})/\tau$, over refresh events: the [windowed arrival rate](windowed-arrival-rate.mdx) applied to them.
 
 ## Defining a refresh event
 
-The draft requires the event to be defined upstream and gives examples (replenishment, level refill, position rebuild). The number means nothing until the rule is fixed. A **proposed rule** for the best level, with price unchanged:
+The basic formulation requires the event to be defined upstream and gives examples (replenishment, level refill, position rebuild). The number means nothing until the rule is fixed. A **proposed rule** for the best level, with price unchanged:
 
 1. Depletion at $t_0$: size falls to at most $(1-\delta)Q$ from its previous value $Q$.
 2. Refresh: size at that price returns to at least $\rho Q$ by $t_0+\tau$.

@@ -98,7 +98,7 @@ pub(crate) fn filename_symbol(exchange: Exchange, name: &str) -> Option<String> 
     family_of(exchange, InstrumentKind::Future, symbol)?;
     Some(symbol.into())
 }
-fn csv_error(path: &Path, error: csv::Error) -> crate::error::FinThesisError {
+fn csv_error(path: &Path, error: csv::Error) -> crate::error::SpectraError {
     match error.into_kind() {
         csv::ErrorKind::Io(error) => limits::source_error(path.into(), error),
         error => invalid(format!(

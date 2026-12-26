@@ -15,7 +15,7 @@ fn temp_directory() -> PathBuf {
     let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
 
     let path = std::env::temp_dir().join(format!(
-        "finthesis-depth-segments-{}-{id}",
+        "spectra-depth-segments-{}-{id}",
         std::process::id()
     ));
 

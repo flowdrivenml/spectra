@@ -4,7 +4,7 @@ description: A bar each time executed notional in the quote currency reaches D, 
 ---
 # Dollar bars
 
-<Provenance op="dollar" />
+<Basis op="dollar" />
 
 ## Summary
 
@@ -18,7 +18,7 @@ $D$ is required, and its currency is part of the configuration. The demonstratio
 
 ## Research basis
 
-López de Prado defines dollar bars in section 2.3.1.4, motivating them by the way price changes and changes in share count alter what a fixed quantity represents. The FinThesis prototype accumulates exact integer price times quantity. The original Spectra research draft writes $\sum p_i v_i \ge D$. Both of those formulas are correct only for linear instruments with a unit multiplier.
+López de Prado defines dollar bars in section 2.3.1.4, motivating them by the way price changes and changes in share count alter what a fixed quantity represents. Accumulate exact integer price times quantity. The basic formulation writes $\sum p_i v_i \ge D$. Both of those formulas are correct only for linear instruments with a unit multiplier.
 
 ## Required inputs
 

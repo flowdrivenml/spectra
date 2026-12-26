@@ -6,7 +6,7 @@ use crate::{
         canonical::BookSide,
         instrument::InstrumentSpec,
     },
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     normalize::schema::{QuantityEncoding, normalize_quantity},
     validation::IntegrityCategory,
 };
@@ -142,8 +142,8 @@ pub(super) fn apply_relative_update_observed(
     result
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::RecordIntegrity {
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::RecordIntegrity {
         category: IntegrityCategory::InvalidRecord,
         message: message.into(),
     }

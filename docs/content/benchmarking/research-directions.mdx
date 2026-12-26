@@ -28,7 +28,7 @@ These ideas go beyond the rest of the proposal. The underlying techniques are mo
 
 **Idea.** Run a component at several input sizes, fit how cost grows, and fail when the growth law changes, not only when one timing moves. [Goldsmith, Aiken and Wilkerson](https://doi.org/10.1145/1287624.1287681) fit such models from repeated executions.
 
-**Speculative part.** Each descriptor's complexity claim becomes a checked test over events, book depth, windows and parameter count. A [quadratic lineage growth](existing-work.mdx#toxicflow) fixed in Toxicflow is the kind of defect this targets.
+**Speculative part.** Each descriptor's complexity claim becomes a checked test over events, book depth, windows and parameter count. Quadratic growth of retained lineage is the kind of defect this targets.
 
 **Difficulty.** Cache levels create steps that look like changes of exponent; fits over small ranges are unreliable. Counting operations or allocations is steadier than timing.
 
@@ -74,4 +74,4 @@ These ideas go beyond the rest of the proposal. The underlying techniques are mo
 
 ## How an idea graduates
 
-It moves into the roadmap when it has a small experiment with a stated refutation criterion, a result on held-out workloads that includes its own overhead, and a maintainer willing to keep it.
+It moves into the roadmap when it has a small experiment with a stated refutation criterion, a result on held-out workloads that includes its own overhead, and is worth maintaining.

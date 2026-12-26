@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: established-indicator
+basis: established-indicator
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ The quantity traded at the single most active level.
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Max Per-Level Volume (Largest Footprint Node)”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{MaxLevelVolume} = \max_i v_i
@@ -73,7 +73,7 @@ Maximum over a window of adjacent levels measures a band rather than a single bu
 
 ## Limitations
 
-The draft links large nodes to absorption or price acceptance. Both are hypotheses: a footprint records executions, not how quotes or depth responded to them.
+The basic formulation links large nodes to absorption or price acceptance. Both are hypotheses: a footprint records executions, not how quotes or depth responded to them.
 
 ## Validation
 

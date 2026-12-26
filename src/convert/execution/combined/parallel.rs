@@ -14,7 +14,7 @@ use std::{
     thread,
 };
 use {
-    crate::convert::ConversionPlan, crate::error::FinThesisError, crate::error::Result,
+    crate::convert::ConversionPlan, crate::error::Result, crate::error::SpectraError,
     crate::job::ConvertJob, crate::job::MergeParquetConfig, crate::merge::PhysicalMergeManifest,
     crate::merge::UnifiedMergeMode,
 };
@@ -267,7 +267,7 @@ pub fn execute_parallel_combined_conversion_with_progress(
 
                 Ok(Err(error)) => {
                     if first_error.as_ref().is_none_or(|current| {
-                        matches!(current, FinThesisError::ConversionInterrupted)
+                        matches!(current, SpectraError::ConversionInterrupted)
                     }) {
                         first_error = Some(error);
                     }
@@ -275,7 +275,7 @@ pub fn execute_parallel_combined_conversion_with_progress(
 
                 Err(_) => {
                     if first_error.as_ref().is_none_or(|current| {
-                        matches!(current, FinThesisError::ConversionInterrupted)
+                        matches!(current, SpectraError::ConversionInterrupted)
                     }) {
                         first_error = Some(invalid_error("parallel combined worker panicked"));
                     }
@@ -443,8 +443,8 @@ pub fn execute_parallel_combined_conversion_with_progress(
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

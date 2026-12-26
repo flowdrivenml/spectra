@@ -1,0 +1,17 @@
+# Ids are permanent. Fields: docs/content/documentation/next/tools/review.mdx
+
+[[components]]
+id = "visualization.data"
+name = "Visualization data transformations"
+description = "Aggregation and alignment behind views."
+criticality = "R1"
+implementation = "planned"
+dependencies = ["core.canonical"]
+
+[[components]]
+id = "visualization.rendering"
+name = "Rendering and interaction"
+description = "Views and controls."
+criticality = "R2"
+implementation = "planned"
+dependencies = ["visualization.data"]

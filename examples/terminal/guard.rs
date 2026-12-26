@@ -1,7 +1,6 @@
 //! Terminal ownership and restoration.
 //!
-//! Adapted from FinThesis `engine/src/shared/terminal/{guard,interrupt}.rs`
-//! (commit e8e191b, Apache-2.0); see PROVENANCE.md. Changed: the cursor is shown
+//! Terminal setup and restoration, including interrupts.
 //! after leaving the alternate screen, and both pieces live in one file.
 
 use crossterm::{

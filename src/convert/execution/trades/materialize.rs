@@ -6,8 +6,8 @@ use std::path::Path;
 
 use {
     crate::convert::ConversionPlan, crate::convert::output::ConvertedParquetWriter,
-    crate::convert::output::ConvertedTradeBatchBuilder, crate::error::FinThesisError,
-    crate::error::Result, crate::job::ConvertJob, crate::job::MergeParquetConfig,
+    crate::convert::output::ConvertedTradeBatchBuilder, crate::error::Result,
+    crate::error::SpectraError, crate::job::ConvertJob, crate::job::MergeParquetConfig,
     crate::merge::PhysicalMergeManifest,
 };
 
@@ -197,8 +197,8 @@ pub fn materialize_trade_conversion_with_progress(
     result
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

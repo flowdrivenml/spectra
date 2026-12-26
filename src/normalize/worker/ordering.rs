@@ -1,7 +1,7 @@
 //! Task/member-local concrete-stream checks. Cross-archive ordering is not inferred.
 use super::integrity::enforce_integrity;
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::{IntegrityPolicy, SourceOrdering, WorkTask},
     normalize::metrics::{
         IntegrityCategory, IntegrityDiagnostic, IntegrityScope, ScopedIntegrityMetrics, TaskMetrics,
@@ -11,7 +11,7 @@ pub(super) fn supported(task: &WorkTask) -> Result<()> {
     if task.source_ordering == SourceOrdering::TimestampSortable
         && task.raw_schema.get("workbook_sheets").is_none()
     {
-        return Err(FinThesisError::InvalidConfiguration(format!(
+        return Err(SpectraError::InvalidConfiguration(format!(
             "task {} timestamp_sortable source has no supported sorting path; stateful depth is never reordered by timestamps",
             task.task_id.0
         )));
@@ -69,7 +69,7 @@ impl<'a> TimestampOrder<'a> {
                     .raw_timestamp_regressions
                     .checked_add(1)
                     .ok_or_else(|| {
-                        FinThesisError::InvalidConfiguration(
+                        SpectraError::InvalidConfiguration(
                             "raw timestamp anomaly count overflow".into(),
                         )
                     })?;
@@ -101,7 +101,7 @@ impl<'a> TimestampOrder<'a> {
             .filter(|p| timestamp < *p)
             .map(|p| {
                 p.checked_sub(timestamp).ok_or_else(|| {
-                    FinThesisError::InvalidConfiguration(
+                    SpectraError::InvalidConfiguration(
                         "timestamp regression subtraction overflow".into(),
                     )
                 })
@@ -121,7 +121,7 @@ impl<'a> TimestampOrder<'a> {
                 self.processing.timestamp.depth.policy == DepthTimestamp::Strict
             };
             if strict || amount > permitted {
-                return Err(FinThesisError::RecordIntegrity {
+                return Err(SpectraError::RecordIntegrity {
                     category: IntegrityCategory::TimestampRegression,
                     message: format!(
                         "processing timestamp regression: high-water={:?}, current={timestamp}, regression_ns={amount}, permitted_ns={permitted}, strict={strict}",

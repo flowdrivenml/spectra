@@ -13,7 +13,7 @@ This page describes **future infrastructure**. No benchmark workflow is added by
 | --- | --- | --- |
 | Pull request | [Correctness](correctness.mdx) checks, compilation of benchmark targets, small deterministic fixtures, instruction or allocation counts for selected hot paths | Correctness yes; counts only on large changes |
 | Nightly | Representative component and [pipeline](pipeline-benchmarks.mdx) benchmarks, comparison with history, a report | No |
-| Dedicated hardware | Controlled timing, long runs, hardware-specific baselines, [optimization](optimization-strategies.mdx) studies | By maintainer decision |
+| Dedicated hardware | Controlled timing, long runs, hardware-specific baselines, [optimization](optimization-strategies.mdx) studies | Not planned yet |
 
 ## Shared hosted runners
 
@@ -47,9 +47,9 @@ $\delta$ is chosen per benchmark from repeated runs of an unchanged binary. With
 
 History is kept as described under [results storage](storage.mdx).
 
-## Existing starting points
+## Scaling-law tests
 
-The Toxicflow [continuous integration workflow](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/.github/workflows/ci.yml) runs formatting, tests and lints, with no timing step. Its [lineage scaling test](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/tests/replay_lineage_scaling.rs) is a useful pattern: it pins the structural property behind a past quadratic cost, using a long deterministic journal and exact assertions instead of a timer.
+A structural property, such as memory that must grow linearly with a long deterministic journal, can be pinned with exact assertions instead of a timer. Such a test catches a quadratic regression on any machine.
 
 ## Cost
 

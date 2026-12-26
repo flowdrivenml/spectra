@@ -3,7 +3,7 @@ use std::{
     path::PathBuf,
 };
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 use {
     crate::merge::materialize::planning::row_groups::CanonicalRowGroupIndex,
@@ -216,8 +216,8 @@ impl CanonicalReadPlanner {
     }
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

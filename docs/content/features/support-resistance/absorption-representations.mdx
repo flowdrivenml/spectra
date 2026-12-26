@@ -1,6 +1,6 @@
 ---
 status: proposed
-description: Recovered and generalized absorption constructions, their availability time and the ambiguity between book updates.
+description: Absorption constructions and their generalizations, their availability time and the ambiguity between book updates.
 nav: Absorption overview
 kind: method
 inputs: trades,l2
@@ -10,7 +10,7 @@ incremental: delayed
 time: O(1) per event
 memory: O(1)
 clock: book update
-provenance: new-extension
+basis: extension
 review: verified
 fitted: no
 implementation: none
@@ -38,16 +38,16 @@ Price regions where aggressive executions coincided with little price movement. 
 | Has the input stopped arriving, or the state faded? | [absorption persistence](../liquidity/absorption-persistence.mdx), [absorption exhaustion](../liquidity/absorption-exhaustion.mdx), [level exhaustion](level-exhaustion.mdx) |
 | Has price gone through the region? | [absorption breakdown](absorption-breakdown.mdx) |
 
-## The original Spectra formulas
+## Basic formulas
 
 | Original | Status here |
 | --- | --- |
-| Flow-absorption score $\mathcal A_{s,k}$ ([draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_absorption_ewma.md)) | Kept with corrections on [flow-absorption intensity](../liquidity/flow-absorption-intensity.mdx) |
-| Price map $A_s[b]$ of those scores ([draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid_absorption.md)) | Kept on [spatial absorption](../spatial/spatial-absorption.mdx) |
+| Flow-absorption score $\mathcal A_{s,k}$ | Kept with corrections on [flow-absorption intensity](../liquidity/flow-absorption-intensity.mdx) |
+| Price map $A_s[b]$ of those scores | Kept on [spatial absorption](../spatial/spatial-absorption.mdx) |
 | Absorption impulse $a_k$ | Maintained on the [sampling methodology](../sampling/absorption-impulse.mdx) |
 | Footprint overlap $a_i=\min(B_i,S_i)$ | Two-sided traded volume, not passive absorption: [absorption per level](../footprint/absorption-per-level.mdx) |
 
-The sign conventions differ: the spatial draft's net $A_+-A_-$ is positive for absorption at the **ask**, the impulse $a_k$ is positive for a sell absorbed by **bids**.
+The sign conventions differ: the spatial formulation's net $A_+-A_-$ is positive for absorption at the **ask**, the impulse $a_k$ is positive for a sell absorbed by **bids**.
 
 ## Generalized form
 

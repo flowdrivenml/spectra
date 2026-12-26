@@ -4,7 +4,7 @@ use std::{
 };
 
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::ContentType,
 };
 
@@ -362,8 +362,8 @@ fn parse_trade_path(path: &str) -> Result<(u64, u64)> {
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

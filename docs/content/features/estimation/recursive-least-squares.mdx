@@ -11,7 +11,7 @@ incremental: yes
 time: O(p²) per observation
 memory: O(p²)
 clock: aligned observation of x and y
-provenance: established-math
+basis: established-math
 review: verified
 fitted: no
 implementation: demonstration
@@ -73,7 +73,7 @@ on (x, y):
 
 ## Initialization and warm-up
 
-Either a prior $(\beta_0, P_0 = \gamma I)$ with large $\gamma$, or a batch fit on $k \ge p$ observations with $P_k = (X' \Lambda X)^{-1}$, which requires full rank. The original draft offers $P_k = \gamma I$ *after* a $k$-observation warm-up: that discards the information in the warm-up unless the coefficients were fitted on it and $\gamma$ is chosen to match. Its rule $k \ge 5p$ is a heuristic.
+Either a prior $(\beta_0, P_0 = \gamma I)$ with large $\gamma$, or a batch fit on $k \ge p$ observations with $P_k = (X' \Lambda X)^{-1}$, which requires full rank. The basic formulation offers $P_k = \gamma I$ *after* a $k$-observation warm-up: that discards the information in the warm-up unless the coefficients were fitted on it and $\gamma$ is chosen to match. Its rule $k \ge 5p$ is a heuristic.
 
 ## Parameters
 
@@ -146,8 +146,6 @@ Website demonstration with one regressor.
 ## References
 
 - R. L. Plackett, "Some theorems in least squares", *Biometrika* 37(1–2), 149–157, 1950. [doi:10.1093/biomet/37.1-2.149](https://doi.org/10.1093/biomet/37.1-2.149)
-- Original Spectra draft, [lC.regime.cusum.bde.rls](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_cusum_bde.md), section 1.3.
-
 ## Related
 
 [Exponentially weighted estimation](exponentially-weighted-estimation.mdx), [Kalman filter](kalman-filter.mdx).

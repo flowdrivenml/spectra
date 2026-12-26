@@ -1,51 +1,29 @@
 ---
-status: proposed
+status: accepted
 nav: AI-assisted development
-description: Spectra permits substantial AI-generated code, records its provenance and never counts AI review as human review.
-note: Proposed policy · open for discussion
+description: What coding agents do, what they never do, and how provenance is recorded.
 ---
 # AI-assisted development
 
-Spectra explicitly permits substantial AI-assisted implementation and says so. The same correctness requirements apply to it as to any other code.
+Spectra permits substantial AI-assisted and AI-generated implementation, and says so. The correctness requirements are the same as for any code.
 
-```mermaid An agent's contribution
-flowchart TB
-  task["Engineering task"] --> read["Read specifications and components"]
-  read --> build["Implement and add tests"]
-  build --> report["Declare provenance and criticality"]
-  report --> checks["Automated checks"]
-  checks --> ai["Optional AI review"]
-  checks --> human["Human judgement"]
-  ai -. findings only .-> human
+## The loop
+
+```mermaid From task to personal review
+flowchart LR
+  a["Agent implements"] --> b["Writes documentation"]
+  b --> c["Adds and runs tests"]
+  c --> d["Appears in the review queue"]
+  d --> e["Read and marked"]
+  e -. "code changes" .-> d
 ```
 
-## Provenance
+Agents follow [`AGENTS.md`](https://github.com/flowdrivenml/spectra/blob/main/AGENTS.md): identify components, keep definitions current, document, test, and report assumptions and what needs attention. They never record a personal review, change the private record or lower a priority to shorten the queue. This is a convention, not an access control.
 
-Provenance has two independent dimensions, so imported code can also be AI-generated.
+AI review can be useful advice. It is never personal review or verification.
 
-| Dimension | Values |
-| --- | --- |
-| Origin: where it came from | `original`, `imported`, `unknown` |
-| Method: how it was written | `human`, `ai-assisted`, `ai-generated`, `mixed`, `unknown` |
+## Implementation method
 
-An imported component also records its source repository and revision; a responsible maintainer and a note are optional. History that is not known stays `unknown`: it is not guessed. Code imported from FinThesis is marked imported with an unknown method, as recorded in `PROVENANCE.md`.
+A component definition may record how it was written: `provenance = { method = "ai-generated" }`, with `human`, `ai-assisted`, `ai-generated`, `mixed` or `unknown` as values. Unrecorded means unknown. Prompts, credentials and personal data are never recorded.
 
-Meaningful implementation provenance is recorded, not every interaction with an assistant. Never record prompts, credentials, private conversations or personal information. The full policy is [`governance/ai-policy.md`](https://github.com/flowdrivenml/spectra/blob/main/governance/ai-policy.md).
-
-## Coding agents
-
-The binding instructions are in [`AGENTS.md`](https://github.com/flowdrivenml/spectra/blob/main/AGENTS.md). In short, an agent identifies the task and affected components, preserves mathematical contracts, adds tests and documentation, declares what it generated, recommends a level, reports commands and results, and names what needs human judgement.
-
-An agent never:
-
-- claims a person reviewed something without an authenticated record;
-- signs or writes a maintainer's review, runs a signing command, or enrols a key;
-- uses a maintainer's account to approve or merge;
-- treats a build, a test or another AI's opinion as human verification;
-- lowers a requirement, narrows component paths or changes policy to make a check pass;
-- deletes review history, or changes verification tooling to hide a failure;
-- invents benchmark results or marks incomplete work as verified.
-
-## AI review
-
-Independent AI review is welcome as a supplement. Its notes are kept in `governance/reviews/ai/`, shown separately in the dashboard, and never change a human review state.
+Copyright and licence notices are kept separately, in [`PROVENANCE.md`](https://github.com/flowdrivenml/spectra/blob/main/PROVENANCE.md).

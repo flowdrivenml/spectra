@@ -8,7 +8,7 @@ incremental: yes
 time: O(open events) per update
 memory: O(events in window)
 clock: completed intervals
-provenance: established-indicator
+basis: established-indicator
 review: unreviewed
 fitted: no
 implementation: none
@@ -33,7 +33,7 @@ $$
 \lambda_{v,k}=\frac{r_{v,k}}{F_{v,k}},\qquad r_{v,k}=10^4\ln\frac{m_{v,t_k}}{m_{v,t_{k-1}}}
 $$
 
-**Notation.** $F_{v,k}$ signed aggressive notional in millions. A regression slope over many intervals (as in [Kyle lambda](../../../features/impact/kyle-lambda.mdx)) is the stable form. **Availability: current.** Computed from a completed window ending at or before $t$. Future returns as labels are research targets and belong to FinThesis, not to this feature.
+**Notation.** $F_{v,k}$ signed aggressive notional in millions. A regression slope over many intervals (as in [Kyle lambda](../../../features/impact/kyle-lambda.mdx)) is the stable form. **Availability: current.** Computed from a completed window ending at or before $t$. Future returns as labels are research targets and are outside this feature.
 
 ## Requirements
 

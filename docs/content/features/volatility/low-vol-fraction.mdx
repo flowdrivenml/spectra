@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per bar
 memory: O(w)
 clock: completed bar
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,8 +26,6 @@ Persistence of compressed volatility, relative to the rank window.
 
 ## Provenance
 
-`low_vol_fraction` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “low_vol_fraction (window w)”.
-
 ## Formulation
 
 $$L_t=\mathbf{1}[s_t=0], \qquad \ell_t = \frac1w\sum_{i=0}^{w-1}L_{t-i}\in[0,1].$$
@@ -40,7 +38,7 @@ A ring of the last $w$ low-state indicators with a running count. Needs $w$ defi
 
 ## Edge cases and limitations
 
-The rank and fraction windows are separate parameters; the draft writes one $w$ only for the fraction and leaves the rank window implicit. Because states are relative to a moving window, a sustained high level stops counting as high.
+The rank and fraction windows are separate parameters; the basic formulation writes one $w$ only for the fraction and leaves the rank window implicit. Because states are relative to a moving window, a sustained high level stops counting as high.
 
 ## Worked example
 
@@ -60,7 +58,7 @@ Low, neutral and high fractions sum to 1.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## Related
 

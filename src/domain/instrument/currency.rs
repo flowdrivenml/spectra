@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
@@ -15,7 +15,7 @@ impl Currency {
                 .bytes()
                 .all(|byte| byte.is_ascii_uppercase() || byte.is_ascii_digit())
         {
-            return Err(FinThesisError::InvalidConfiguration(format!(
+            return Err(SpectraError::InvalidConfiguration(format!(
                 "invalid currency code: {value}"
             )));
         }

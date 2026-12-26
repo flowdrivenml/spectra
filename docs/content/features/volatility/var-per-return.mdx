@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per bar
 memory: O(1)
 clock: completed bar
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,8 +25,6 @@ preview: RV_t/N_t
 Realized variance normalized by activity: the bar's own per-return variance, and therefore the quantity that **is** comparable with a per-return [EWMA variance](ewma-variance.mdx).
 
 ## Provenance
-
-`var_per_return` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “var_per_return”.
 
 ## Formulation
 
@@ -60,7 +58,7 @@ Times $N_t$ gives back RV.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## Related
 

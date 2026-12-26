@@ -1,0 +1,61 @@
+# Ids are permanent. Fields: docs/content/documentation/next/tools/review.mdx
+
+[[components]]
+id = "tooling.acquisition"
+name = "Data acquisition scripts"
+description = "Python and shell utilities downloading exchange archives."
+criticality = "R1"
+implementation = "implemented"
+paths = ["scripts/acquisition/**", "scripts/README.md"]
+tests = ["scripts/acquisition/tests/**"]
+documentation = ["docs/content/documentation/next/tools/acquisition.mdx"]
+
+[[components]]
+id = "tooling.ci"
+name = "GitHub Actions workflows"
+description = "Documentation deployment and repository checks."
+criticality = "R1"
+implementation = "implemented"
+paths = [".github/workflows/**"]
+
+[[components]]
+id = "tooling.contribution"
+name = "Agent rules and issue forms"
+description = "AGENTS.md, DEVELOPMENT.md, issue forms and the pull request template."
+criticality = "R1"
+implementation = "implemented"
+paths = [".github/ISSUE_TEMPLATE/**", ".github/pull_request_template.md", "AGENTS.md", "DEVELOPMENT.md"]
+provenance = { method = "ai-generated" }
+
+[[components]]
+id = "tooling.review"
+name = "Personal review tracker"
+description = "Component inventory, change detection and the private review record."
+criticality = "R1"
+implementation = "implemented"
+paths = ["scripts/review/review", "scripts/review/reviewlib/**", "scripts/review/README.md"]
+tests = ["scripts/review/tests/**"]
+documentation = ["docs/content/documentation/next/tools/review.mdx"]
+provenance = { method = "ai-generated" }
+
+[[components]]
+id = "tooling.registry"
+name = "Component definitions"
+description = "Boundaries and priorities of every component. A change here can move work out of the queue."
+criticality = "R1"
+implementation = "implemented"
+paths = ["scripts/review/components/**", "scripts/review/inventory.toml"]
+documentation = ["docs/content/documentation/next/tools/review.mdx"]
+provenance = { method = "ai-generated" }
+
+[[components]]
+id = "tooling.docs_check"
+name = "Documentation checks and public inventory"
+description = "Drift, link and example checks, and the inventory shown on the website."
+criticality = "R1"
+implementation = "implemented"
+paths = ["scripts/docs/**"]
+exclude = ["scripts/docs/tests/**"]
+tests = ["scripts/docs/tests/**"]
+documentation = ["docs/content/documentation/next/tools/documentation-checks.mdx"]
+provenance = { method = "ai-generated" }

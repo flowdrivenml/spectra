@@ -11,7 +11,7 @@ incremental: yes
 time: O(k + log W) per bar with an ordered window
 memory: O(P) remembered price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -27,21 +27,21 @@ Flag for an unusually large sell volume memory below the close coinciding with a
 
 ## Provenance
 
-Heading "Local Support Below + Up-Bar (Rejection Likelihood)" of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), local-window indicators around the close. Rolling quantile restricted to past bars; the heading names a hypothesis, not a measured likelihood.
+A local-window indicator around the close. Rolling quantile restricted to past bars; the heading names a hypothesis, not a measured likelihood.
 
 ## Inputs and notation
 
-Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume (the draft's $\tilde v^{ask}$, $\tilde v^{bid}$), $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
+Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume, $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
 
 ## Formulation
 
 $$F_t=\mathbf 1\big(U_t\gt Q_q(U_{t-W},\dots,U_{t-1})\big)\cdot\mathbf 1(C_t>O_t),\qquad U_t=\sum_{i\in\mathcal I_k^-}\tilde S_i^{(t)}$$
 
-The draft names $U$ "support mass"; it is seller-initiated volume remembered below the close, at executed prices.
+The basic formulation names $U$ "support mass"; it is seller-initiated volume remembered below the close, at executed prices.
 
-**Causality made explicit.** The draft's rolling quantile $q_{hi}$ must exclude the current bar and use no later bar. The quantile here is over the previous $W$ values with linear interpolation, and the flag is undefined until $W$ values exist. Ties do not fire.
+**Causality made explicit.** The basic formulation's rolling quantile $q_{hi}$ must exclude the current bar and use no later bar. The quantile here is over the previous $W$ values with linear interpolation, and the flag is undefined until $W$ values exist. Ties do not fire.
 
-"Rejection likelihood" in the draft heading is a hypothesis about a defended base below price. The output is a 0/1 condition, not a probability or likelihood.
+"Rejection likelihood" in the basic formulation heading is a hypothesis about a defended base below price. The output is a 0/1 condition, not a probability or likelihood.
 
 The up and down flags on this side sum to $\mathbf 1(U_t\gt Q_q)\cdot\mathbf 1(C_t\ne O_t)$, so the two flags and the strength indicator are dependent.
 
@@ -60,7 +60,7 @@ at each bar close:
 | $k$ | window half-width in grid levels | integer, at least 1 unless stated |
 | $h$ | half-life of the per-price memory, in bars | positive; $\lambda=1-2^{-1/h}$ |
 | $W$ | number of past bars for the quantile | integer, at least 1 |
-| $q$ | strength quantile; the draft mentions 0.8 or 0.9 as examples | $(0,1)$ |
+| $q$ | strength quantile; the basic formulation mentions 0.8 or 0.9 as examples | $(0,1)$ |
 
 No empirical default is proposed; demonstration values are illustrative.
 

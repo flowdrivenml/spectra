@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per coefficient per bar
 memory: O(P) remembered price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -27,19 +27,19 @@ First two cosine-transform coefficients of the local volume profile.
 
 ## Provenance
 
-Heading "DCT Low-Frequency Coefficients (Volume Profile)" of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), local-window indicators around the close.
+A local-window indicator around the close.
 
 ## Inputs and notation
 
-Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume (the draft's $\tilde v^{ask}$, $\tilde v^{bid}$), $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
+Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume, $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
 
 ## Formulation
 
-With $L=n=2k+1$ levels indexed $j=1..L$ from the lowest price, the draft defines
+With $L=n=2k+1$ levels indexed $j=1..L$ from the lowest price, the basic formulation defines
 
 $$C_m=\sum_{j=1}^{L} y_j\cos\Big(\frac{\pi m\,(j-1/2)}{L}\Big),\qquad y=\tilde V,\quad m\in\{1,2\}.$$
 
-This is the unnormalized DCT-II. The index is written $m$ here to avoid confusion with the window half-width $k$ (the draft uses $k$ for both). $m=0$, the total volume, is not retained, so the coefficients scale with activity; $C_m/C_0$ (proposed) is scale-free with magnitude below 1.
+This is the unnormalized DCT-II. The index is written $m$ here to avoid confusion with the window half-width $k$ (the basic formulation uses $k$ for both). $m=0$, the total volume, is not retained, so the coefficients scale with activity; $C_m/C_0$ (proposed) is scale-free with magnitude below 1.
 
 **Sign convention.** The $m=1$ cosine is positive at low prices and negative at high prices, so $C_1\gt0$ means more volume **below** the close. $C_2\gt0$ means the edges outweigh the middle. A mirror-symmetric profile has $C_1=0$.
 

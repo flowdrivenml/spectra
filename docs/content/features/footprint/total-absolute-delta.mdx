@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ Adds the size of each level's imbalance, so buying at one price does not cancel 
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Total Absolute Delta”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{AbsTotalDelta} = \sum_{i \in \mathcal I} \lvert\delta_i\rvert
@@ -48,7 +48,7 @@ $$
 A = V-2\sum_{i=1}^{L}\min(B_i,S_i).
 $$
 
-**Correction to the original description.** The draft calls this the total amount of aggressive trading activity. Every trade in a footprint is aggressive on one side, so that amount is [total volume](total-volume.mdx) $V$. This quantity is volume left unmatched by opposite aggression at the same level. Its values measure one-sidedness, not intensity or conflict; conflict is the removed term $\min(B_i,S_i)$.
+**Correction to the original description.** The basic formulation calls this the total amount of aggressive trading activity. Every trade in a footprint is aggressive on one side, so that amount is [total volume](total-volume.mdx) $V$. This quantity is volume left unmatched by opposite aggression at the same level. Its values measure one-sidedness, not intensity or conflict; conflict is the removed term $\min(B_i,S_i)$.
 
 The value depends on the grid. Merging two levels can only lower it or leave it unchanged (triangle inequality), so bars with different bucket widths are not comparable.
 

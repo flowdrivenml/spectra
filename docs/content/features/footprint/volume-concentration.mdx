@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ How much of the bar happened at one price.
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Volume Concentration”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{VolumeConcentration} = \frac{\max_i v_i}{\sum_i v_i}
@@ -42,7 +42,7 @@ $$
 
 The minimum is reached when all traded levels have equal volume. It bounds the Herfindahl index $H=\sum_i(V_i/V)^2$ of the same profile: $C_V^2\le H\le C_V$.
 
-**Wording.** The draft speaks of localization of liquidity and walls. A footprint holds executed volume; a resting wall is a property of the order book and is not observed here.
+**Wording.** The basic formulation speaks of localization of liquidity and walls. A footprint holds executed volume; a resting wall is a property of the order book and is not observed here.
 
 ## Algorithm
 

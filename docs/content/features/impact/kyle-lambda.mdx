@@ -11,10 +11,10 @@ incremental: yes
 time: O(1) per trade, O(1) per bar
 memory: O(1) sufficient statistics
 clock: completed bar
-provenance: established-math
+basis: established-math
 review: verified
 fitted: yes
-implementation: toxicflow
+implementation: demonstration
 aliases: Impact Coefficient (Kyle-type λ); price impact coefficient
 preview: \Delta m_k = \alpha + \lambda x_k + \varepsilon_k
 ---
@@ -47,7 +47,7 @@ $$
 \hat\lambda = \frac{\sum (x_k - \bar x)(y_k - \bar y)}{\sum (x_k - \bar x)^2}, \qquad \hat\alpha = \bar y - \hat\lambda \bar x
 $$
 
-**Through the origin** $y_k = \lambda x_k + \varepsilon_k$, which the original Spectra draft uses:
+**Through the origin** $y_k = \lambda x_k + \varepsilon_k$, which the basic formulation uses:
 
 $$
 \hat\lambda_0 = \frac{\sum x_k y_k}{\sum x_k^2}
@@ -81,12 +81,11 @@ Observations $(x, y) = (10, 2), (-5, -1), (5, 2)$. With intercept: $\bar x = 10/
 
 ## Limitations
 
-The slope is contemporaneous: price and flow are measured over the same bar, so it includes price changes that caused orders. It assumes linearity, while impact of large executions is commonly found to be concave. It depends on the bar rule. A rising $\hat\lambda$ is often read as fragility; the original draft's statement that it "often precedes volatility spikes" has no supporting test here.
+The slope is contemporaneous: price and flow are measured over the same bar, so it includes price changes that caused orders. It assumes linearity, while impact of large executions is commonly found to be concave. It depends on the bar rule. A rising $\hat\lambda$ is often read as fragility; the basic formulation's statement that it "often precedes volatility spikes" has no supporting test here.
 
 ## References
 
 - A. S. Kyle, "Continuous Auctions and Insider Trading", *Econometrica* 53(6), 1985. [doi:10.2307/1913210](https://doi.org/10.2307/1913210)
-- [Original Spectra draft: Kyle lambda](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_impact_kyle_lambda.md)
 
 ## Related
 

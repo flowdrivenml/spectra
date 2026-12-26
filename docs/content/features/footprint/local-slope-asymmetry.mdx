@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) remembered price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -27,11 +27,11 @@ Difference of the fitted price-direction slopes above and below the close.
 
 ## Provenance
 
-Heading "Asymmetry Between Left/Right Slopes" of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), local-window indicators around the close. The original difference is non-zero for a symmetric profile; outward asymmetry is the sum.
+A local-window indicator around the close. The original difference is non-zero for a symmetric profile; outward asymmetry is the sum.
 
 ## Inputs and notation
 
-Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume (the draft's $\tilde v^{ask}$, $\tilde v^{bid}$), $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
+Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume, $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
 
 ## Formulation
 
@@ -39,9 +39,9 @@ $$\mathrm{SA}=\beta_+-\beta_-$$
 
 with $\beta_\pm$ from the [piecewise slopes](local-piecewise-slopes.mdx).
 
-**Correction.** The draft says positive values indicate stronger buildup above the close and negative values below. That does not hold, because both slopes are measured in the direction of rising price. A perfectly mirror-symmetric profile, $y_x=y_{-x}$, has $\beta_-=-\beta_+$ and therefore $\mathrm{SA}=2\beta_+$, not zero. The quantity is a change of slope across the close (a V shape is positive, a peak negative).
+**Correction.** The basic formulation says positive values indicate stronger buildup above the close and negative values below. That does not hold, because both slopes are measured in the direction of rising price. A perfectly mirror-symmetric profile, $y_x=y_{-x}$, has $\beta_-=-\beta_+$ and therefore $\mathrm{SA}=2\beta_+$, not zero. The quantity is a change of slope across the close (a V shape is positive, a peak negative).
 
-The comparison the draft describes is between outward slopes, $\beta_+$ and $-\beta_-$, so the proposed corrected asymmetry is
+The comparison the basic formulation describes is between outward slopes, $\beta_+$ and $-\beta_-$, so the proposed corrected asymmetry is
 
 $$\mathrm{SA}_{\mathrm{out}}=\beta_+-(-\beta_-)=\beta_++\beta_-,$$
 

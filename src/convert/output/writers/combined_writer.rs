@@ -5,8 +5,8 @@ use arrow_buffer::{OffsetBuffer, i256};
 use arrow_schema::{DataType, SchemaRef};
 use std::sync::Arc;
 use {
-    crate::convert::execution::CombinedConversionRow, crate::error::FinThesisError,
-    crate::error::Result,
+    crate::convert::execution::CombinedConversionRow, crate::error::Result,
+    crate::error::SpectraError,
 };
 use {
     crate::convert::output::publication::provenance::build_conversion_paths,
@@ -305,8 +305,8 @@ fn decimal_array(values: Vec<Option<i256>>) -> Result<ArrayRef> {
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

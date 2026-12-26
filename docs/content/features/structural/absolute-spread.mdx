@@ -9,7 +9,7 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: each book update
-provenance: established-math
+basis: established-math
 review: verified
 fitted: no
 implementation: demonstration
@@ -28,7 +28,7 @@ $$
 S_n = P^a_n - P^b_n > 0
 $$
 
-The other spread forms are deterministic transforms of this one: [relative](relative-spread.mdx), [basis points](spread-bps.mdx) and [ticks](spread-ticks.mdx). A locked ($S=0$) or crossed ($S<0$) book is invalid data for a continuous order book and is reported as such, **not** clipped to zero. The [original structural draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/l0_structural_base.md) proposed clipping; that hides a reconstruction fault.
+The other spread forms are deterministic transforms of this one: [relative](relative-spread.mdx), [basis points](spread-bps.mdx) and [ticks](spread-ticks.mdx). A locked ($S=0$) or crossed ($S<0$) book is invalid data for a continuous order book and is reported as such, **not** clipped to zero. Clipping would hide a reconstruction fault.
 
 ## Temporal behaviour and missing data
 

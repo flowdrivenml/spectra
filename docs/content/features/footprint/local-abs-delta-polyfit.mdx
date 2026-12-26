@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) remembered price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -26,11 +26,11 @@ Low-degree fit of delta magnitude against price offset near the close.
 
 ## Provenance
 
-Heading "Low-Order Polynomial Fit (|Delta| Profile)" of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), local-window indicators around the close.
+A local-window indicator around the close.
 
 ## Inputs and notation
 
-Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume (the draft's $\tilde v^{ask}$, $\tilde v^{bid}$), $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
+Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume, $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
 
 ## Formulation
 
@@ -38,7 +38,7 @@ Fit $y_x=a+bx+cx^2+e_x$ by least squares over $x=-k..k$, with $y=\lvert\tilde\De
 
 $$b=\frac{\sum x\,y_x}{\sum x^2},\qquad c=\frac{\sum P_2(x)\,y_x}{\sum P_2(x)^2},\qquad a=\bar y-c\,\frac{k(k+1)}{3}.$$
 
-For $d=1$, $b$ is unchanged and $a=\bar y$. For $d=2$, $b$ is the slope of the parabola at the close. Degree $d$ needs $k\ge1$. Unlike the volume and signed-delta fits, these coefficients are not listed elsewhere in the draft. The absolute value is taken before fitting and the operation is not linear in the buy and sell profiles.
+For $d=1$, $b$ is unchanged and $a=\bar y$. For $d=2$, $b$ is the slope of the parabola at the close. Degree $d$ needs $k\ge1$. Unlike the volume and signed-delta fits, these coefficients are not listed elsewhere in the basic formulation. The absolute value is taken before fitting and the operation is not linear in the buy and sell profiles.
 
 ## Computation
 

@@ -22,7 +22,7 @@ const twoSidedVolume: Operator<{
   summary:
     "Closes when buy- and sell-initiated volume overlapping at identical prices reaches Q.",
   inputs: ["trades"],
-  provenance: "Experimental Spectra construction",
+  basis: "Experimental Spectra construction",
   docs: "/features/sampling/two-sided-volume-bars/",
   statistic: "Overlapping volume M",
   params: [
@@ -139,7 +139,7 @@ const spreadRecovery: Operator<Episode> = {
   summary:
     "One bar per episode in which the spread widens to H or more and then recovers to L or less.",
   inputs: ["book"],
-  provenance: "Experimental Spectra construction",
+  basis: "Experimental Spectra construction",
   docs: "/features/sampling/spread-recovery-bars/",
   statistic: "Spread in ticks",
   // The two ranges do not overlap, which enforces L < H.
@@ -268,7 +268,7 @@ const liquidityCost: Operator<{
   summary:
     "Closes when the displayed cost of taking Q units moves K ticks from its value at the bar's opening.",
   inputs: ["book"],
-  provenance: "Experimental Spectra construction",
+  basis: "Experimental Spectra construction",
   docs: "/features/sampling/liquidity-cost-bars/",
   statistic: "Cost displacement in ticks",
   params: [
@@ -415,7 +415,7 @@ const crossVenueDivergence: Operator<{
   summary:
     "Closes when the mid-prices of two venues diverge to H basis points, after having agreed within L.",
   inputs: ["book", "two venues"],
-  provenance: "Experimental Spectra construction",
+  basis: "Experimental Spectra construction",
   docs: "/features/sampling/cross-venue-divergence-bars/",
   statistic: "Mid divergence in bps",
   // The two ranges do not overlap, which enforces L < H.

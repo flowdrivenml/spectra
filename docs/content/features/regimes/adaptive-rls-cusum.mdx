@@ -1,6 +1,6 @@
 ---
 status: exploratory
-description: The original Spectra construction, a CUSUM of one-step errors from a forgetting regression, with corrections to its standardization and interpretation.
+description: A CUSUM construction: a CUSUM of one-step errors from a forgetting regression, with corrections to its standardization and interpretation.
 nav: Forgetting-factor CUSUM
 kind: feature
 inputs: features
@@ -11,7 +11,7 @@ incremental: yes
 time: O(p²) per observation
 memory: O(p²)
 clock: observation; snapshot at bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: yes
 implementation: demonstration
@@ -22,7 +22,7 @@ preview: S_t = S_{t-1} + \omega_t,\; \lvert S_t\rvert \gt c
 
 ## Summary
 
-Track whether a relationship $y_t \approx x_t'\beta_t$ is failing by accumulating the one-step errors of a [recursive least squares](../estimation/recursive-least-squares.mdx) fit that is itself allowed to drift. The idea and its structural motivation come from the original Spectra draft.
+Track whether a relationship $y_t \approx x_t'\beta_t$ is failing by accumulating the one-step errors of a [recursive least squares](../estimation/recursive-least-squares.mdx) fit that is itself allowed to drift. The idea and its structural motivation come from the basic formulation.
 
 ## Original definition
 
@@ -54,7 +54,7 @@ $$
 
 The sum measures how far the coefficient has moved from its starting value. Under stability it does not wander like a random walk: with independent errors it is stationary with variance tending to $\sigma^2/(1-\lambda^2)$ around its level. A threshold $c$ therefore has a false-alarm rate that depends on $\lambda$ and on the starting estimate, and Gaussian noise still crosses any finite $c$ eventually. The identity is specific to a constant regressor; no general statement is made for other regressors. Declare the threshold together with $\lambda$, or use the reset two-sided sums with $k_c \gt 0$, and obtain the false-alarm rate by replay or simulation.
 
-**5. Adaptation hides breaks.** With a constant regressor in steady state, after a mean shift $\delta$ the $j$-th later error is $\delta \lambda^j$, so the total unstandardized drift is at most $\delta/(1-\lambda)$. The draft notes this qualitatively. A short half-life can make a real break undetectable at a given $c$.
+**5. Adaptation hides breaks.** With a constant regressor in steady state, after a mean shift $\delta$ the $j$-th later error is $\delta \lambda^j$, so the total unstandardized drift is at most $\delta/(1-\lambda)$. The basic formulation notes this qualitatively. A short half-life can make a real break undetectable at a given $c$.
 
 ## Inputs
 
@@ -106,7 +106,7 @@ So $S_4 = 3.481$ with the corrected standardization and 3.349 with the original 
 
 ## Output
 
-As in the draft: $\hat\beta_t$, the standardized error, $S_t$ and the two one-sided sums. $S^+$ rising means the model under-predicts.
+As in the basic formulation: $\hat\beta_t$, the standardized error, $S_t$ and the two one-sided sums. $S^+$ rising means the model under-predicts.
 
 ## Limitations
 
@@ -122,9 +122,8 @@ $O(p^2)$ per observation for $P$; maintaining $M$ is $O(p^2)$, and the quadratic
 
 ## Implementation status
 
-Website demonstration with a constant regressor. No implementation in Spectra, FinThesis or Toxicflow was found.
+Website demonstration with a constant regressor. No engine implementation exists.
 
 ## References
 
-- Original Spectra draft, [lC.regime.cusum.bde.rls](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_cusum_bde.md).
 - R. L. Brown, J. Durbin and J. M. Evans, *Journal of the Royal Statistical Society, Series B* 37(2), 149–163, 1975. [doi:10.1111/j.2517-6161.1975.tb01532.x](https://doi.org/10.1111/j.2517-6161.1975.tb01532.x), for the residual it adapts.

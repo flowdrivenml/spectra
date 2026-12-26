@@ -63,7 +63,7 @@ impl BookStore {
                 .len()
                 .checked_add(self.asks.len())
                 .ok_or_else(|| {
-                    crate::error::FinThesisError::InvalidConfiguration("book size overflow".into())
+                    crate::error::SpectraError::InvalidConfiguration("book size overflow".into())
                 })?;
             let present = match side {
                 BookSide::Bid => self.bids.contains_key(&price),
@@ -72,7 +72,7 @@ impl BookStore {
             if !level.is_zero() && !present {
                 crate::runtime::limits::depth(
                     total.checked_add(1).ok_or_else(|| {
-                        crate::error::FinThesisError::InvalidConfiguration(
+                        crate::error::SpectraError::InvalidConfiguration(
                             "book size overflow".into(),
                         )
                     })?,

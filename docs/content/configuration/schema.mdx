@@ -40,9 +40,9 @@ Mutability, restart and compilation requirements are one property with five valu
 
 TOML cannot create a Rust type that was not compiled in. `implementation` fields choose among variants present in the build; a choice the build lacks is rejected at preparation. A user-written component or representation needs `compilation`, and no built-in field does. `change` describes the proposed engine's contract; which fields can really be altered during a run depends on the execution environment.
 
-## Reuse of the FinThesis metadata
+## Existing field metadata
 
-FinThesis already publishes field metadata for its runtime files, and the copy lives in `src/runtime/config/schema.rs` (from `engine/src/shared/historical/config/schema.rs`). Each entry has `path`, `kind`, `risk`, `purpose`, `constraint`, `required`, `required_when`, `default`, `choices`, `dependencies` and `mutable`, and the binaries print it with `--runtime-schema`.
+The crate publishes field metadata for its runtime files in `src/runtime/config/schema.rs`. Each entry has `path`, `kind`, `risk`, `purpose`, `constraint`, `required`, `required_when`, `default`, `choices`, `dependencies` and `mutable`, and the binaries print it with `--runtime-schema`.
 
 | Decision taken over | Why |
 | --- | --- |
@@ -54,4 +54,4 @@ FinThesis already publishes field metadata for its runtime files, and the copy l
 
 Added by this proposal: machine-readable ranges and units, change classes, search spaces and applicability conditions.
 
-**Open decision.** An implementation should generate the schema from Rust types, as FinThesis does, instead of maintaining JSON by hand. The checked-in file then becomes generated output with the same shape.
+**Open decision.** An implementation should generate the schema from Rust types, instead of maintaining JSON by hand. The checked-in file then becomes generated output with the same shape.

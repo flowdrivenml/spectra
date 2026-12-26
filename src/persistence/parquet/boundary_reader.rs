@@ -9,7 +9,7 @@ use crate::{
         },
         canonical::Exchange,
     },
-    error::{FinThesisError, ResourceLimitError, Result},
+    error::{ResourceLimitError, Result, SpectraError},
     runtime::limits::{self, LimitScope, NormalizationLimits},
 };
 use serde::{
@@ -99,8 +99,8 @@ pub struct BoundaryReadSummary {
     pub peak_source_bytes: u64,
     pub peak_source_levels: usize,
 }
-fn invalid(s: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(s.into())
+fn invalid(s: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(s.into())
 }
 struct Control {
     remaining: Cell<u64>,
@@ -346,7 +346,7 @@ struct Sources<'a, F> {
     control: Rc<Control>,
     callback: &'a mut F,
     summary: &'a mut BoundaryReadSummary,
-    callback_error: &'a mut Option<FinThesisError>,
+    callback_error: &'a mut Option<SpectraError>,
 }
 impl<'de, F: FnMut(DepthSourceBoundary) -> Result<()>> DeserializeSeed<'de> for Sources<'_, F> {
     type Value = ();
@@ -431,7 +431,7 @@ struct Document<'a, F> {
     control: Rc<Control>,
     callback: &'a mut F,
     summary: &'a mut BoundaryReadSummary,
-    callback_error: &'a mut Option<FinThesisError>,
+    callback_error: &'a mut Option<SpectraError>,
 }
 impl<'de, F: FnMut(DepthSourceBoundary) -> Result<()>> DeserializeSeed<'de> for Document<'_, F> {
     type Value = ();

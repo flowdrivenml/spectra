@@ -4,7 +4,7 @@ import { sectionOf, sections } from "../lib/sections";
 
 test("every address belongs to one section", () => {
   expect(sectionOf("/")).toBe("proposal");
-  expect(sectionOf("/collaboration/governance/")).toBe("proposal");
+  expect(sectionOf("/decisions/")).toBe("proposal");
   expect(sectionOf("/engineering")).toBe("engineering");
   expect(sectionOf("/documentation/next/#x")).toBe("documentation/next");
   expect(sectionOf("/documentation/stable/")).toBe("documentation/stable");

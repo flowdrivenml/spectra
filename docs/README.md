@@ -38,7 +38,7 @@ This runs the type check, the production build, the link and anchor check and th
 | Design Proposal       | Vision, research, ideas      | everything else under `content/` |
 | Documentation, Next   | What the code does today     | `content/documentation/next/`    |
 | Documentation, Stable | Approved releases (none yet) | `content/documentation/stable/`  |
-| Engineering           | Governance and progress      | `content/engineering/`           |
+| Engineering           | How it is built and checked  | `content/engineering/`           |
 
 Each section has its own sidebar and search scope. The header switches between
 them; Documentation opens Next until a release exists.
@@ -56,15 +56,15 @@ Required in the same task as the code ([`AGENTS.md`](../AGENTS.md)).
    | Key           | Value                                                          |
    | ------------- | -------------------------------------------------------------- |
    | `description` | One sentence, required                                         |
-   | `status`      | `prototype` or `implemented`; `verified` needs a signed review |
+   | `status`      | `prototype` or `implemented`; `verified` needs `evidence`      |
    | `source`      | Comma-separated repository paths the page describes            |
    | `proposal`    | Comma-separated design pages, such as `canonical/time`         |
 
    `proposal` produces links in both directions; do not edit the design page.
 
 3. Add the page to `documentation` in the component definition under
-   `governance/components/`, then run `scripts/governance/gov snapshot`.
-4. Run `scripts/governance/gov docs --base main` from the repository root.
+   `scripts/review/components/`, then run `python3 scripts/docs/inventory`.
+4. Run `python3 scripts/docs/check --base main` from the repository root.
 
 The check reports: components with code under `src/`, `scripts/` or `examples/`
 and no page; missing files named by links, `source` or backticked paths; TOML and
@@ -73,7 +73,7 @@ JSON examples that do not parse; shell examples naming a cargo target, feature,
 `file=path` that is no longer a verbatim part of that file; and, with `--base`,
 changed code whose pages did not change. Examples are not executed.
 
-Stable stays a single landing page until a release is approved and recorded.
+Stable stays a single landing page until a release exists.
 
 ## Add or edit a page
 
@@ -93,7 +93,7 @@ nav: Optional shorter sidebar label
 
 Then add its path without the extension to its section's tree in `navigation.json`. The build fails if a page is missing from navigation, if a navigation entry has no page, or if a relative link is broken. Link to other pages by file, for example `[VPIN](../toxicity/vpin.mdx)`.
 
-`status` is one of `exploratory`, `proposed`, `accepted`, `development`, `implemented` or `verified`. Use `accepted` only for a decision that maintainers actually agreed, and `implemented` or `verified` only for code that exists.
+`status` is one of `exploratory`, `proposed`, `accepted`, `development`, `implemented` or `verified`. Use `accepted` only for a decision actually taken, and `implemented` or `verified` only for code that exists.
 
 ## Mathematics
 

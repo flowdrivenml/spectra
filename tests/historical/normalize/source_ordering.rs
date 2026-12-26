@@ -5,7 +5,7 @@ use super::{
 use spectra::{
     config::*,
     domain::canonical::{L2LevelUpdate, Trade},
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     formats::depth::DepthProcessingOutcome,
     io::source::with_validated_source_reader,
     job::*,
@@ -385,7 +385,7 @@ fn corrupt_jsonl_gzip_terminates_instead_of_becoming_repeated_parse_errors() {
         &Default::default(),
         normalize::resolve_sequence_policy(t).unwrap(),
     );
-    assert!(matches!(result, Err(FinThesisError::SourceRead { .. })));
+    assert!(matches!(result, Err(SpectraError::SourceRead { .. })));
     assert_eq!(m.scoped_integrity.global.parse_failure.violations, 0);
     assert!(m.counters.records_read <= 1);
     run.finish(&Ok(())).unwrap();
@@ -408,7 +408,7 @@ fn tar_gzip_footer_and_missing_members_are_fatal() {
     tar.into_inner().unwrap().finish().unwrap();
     assert!(matches!(
         with_validated_source_reader(&path, SourceContainer::TarGzip, Some("absent"), |_| Ok(())),
-        Err(FinThesisError::ArchiveMemberNotFound { .. })
+        Err(SpectraError::ArchiveMemberNotFound { .. })
     ));
     let mut bytes = fs::read(&path).unwrap();
     bytes.truncate(bytes.len() - 5);
@@ -421,14 +421,14 @@ fn tar_gzip_footer_and_missing_members_are_fatal() {
             let mut text = String::new();
             reader
                 .read_to_string(&mut text)
-                .map_err(|source| FinThesisError::SourceRead {
+                .map_err(|source| SpectraError::SourceRead {
                     path: path.clone(),
                     source,
                 })?;
             Ok(text)
         },
     );
-    assert!(matches!(result, Err(FinThesisError::SourceRead { .. })));
+    assert!(matches!(result, Err(SpectraError::SourceRead { .. })));
     run.finish(&Ok(())).unwrap();
 }
 #[test]
@@ -643,7 +643,7 @@ fn unsupported_stateful_sorting_is_rejected_explicitly() {
         normalize::resolve_sequence_policy(t).unwrap(),
     )
     .unwrap_err();
-    assert!(matches!(error, FinThesisError::InvalidConfiguration(_)));
+    assert!(matches!(error, SpectraError::InvalidConfiguration(_)));
     assert!(error.to_string().contains("no supported sorting path"));
     run.finish(&Ok(())).unwrap();
 }
@@ -672,13 +672,13 @@ fn zip_member_crc_failure_and_damaged_workbook_are_terminal() {
         let mut bytes = vec![];
         reader
             .read_to_end(&mut bytes)
-            .map_err(|source| FinThesisError::SourceRead {
+            .map_err(|source| SpectraError::SourceRead {
                 path: path.clone(),
                 source,
             })?;
         Ok(())
     });
-    assert!(matches!(result, Err(FinThesisError::SourceRead { .. })));
+    assert!(matches!(result, Err(SpectraError::SourceRead { .. })));
     run.finish(&Ok(())).unwrap();
     use super::support::fixtures::*;
     use spectra::domain::canonical::Exchange;

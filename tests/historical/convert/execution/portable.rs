@@ -647,7 +647,7 @@ fn cancellation_prevents_publication_of_staged_output() {
     let result = publish_combined_conversion_with_progress(&job, &source, &stage, 1, &reporter);
     assert!(matches!(
         result,
-        Err(spectra::error::FinThesisError::ConversionInterrupted)
+        Err(spectra::error::SpectraError::ConversionInterrupted)
     ));
     assert!(stage.join("execution.json").is_file());
     assert!(!stage.join("manifest.json").exists());
@@ -916,9 +916,9 @@ fn standalone_cli_uses_only_the_declared_external_trade_publication() {
 #[test]
 #[ignore = "explicitly exports a tiny prepared job for local conversion checks"]
 fn export_conversion_fixture() {
-    let parent = std::env::var_os("FINTHESIS_CONVERSION_PREVIEW_DIR")
+    let parent = std::env::var_os("SPECTRA_CONVERSION_PREVIEW_DIR")
         .map(std::path::PathBuf::from)
-        .expect("set FINTHESIS_CONVERSION_PREVIEW_DIR to an empty temporary directory");
+        .expect("set SPECTRA_CONVERSION_PREVIEW_DIR to an empty temporary directory");
     assert!(parent.is_absolute());
     assert!(fs::read_dir(&parent).unwrap().next().is_none());
     let root = tempfile::Builder::new()

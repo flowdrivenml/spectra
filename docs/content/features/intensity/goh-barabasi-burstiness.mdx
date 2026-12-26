@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per event
 memory: O(n) for a window, O(1) recursively
 clock: events
-provenance: established-math
+basis: established-math
 review: verified
 fitted: no
 implementation: demonstration
@@ -22,7 +22,7 @@ preview: B=\frac{\sigma-\mu}{\sigma+\mu}
 
 ## Summary
 
-The feature index of the original Spectra drafts defines burstiness as $B=(\sigma_\tau-\mu_\tau)/(\sigma_\tau+\mu_\tau)$ over gaps $\tau$. This is the parameter of Goh and Barabási (2008). The dedicated draft instead uses the [coefficient of variation](burstiness.mdx) $r=\sigma/\mu$; both are kept, and $B=(r-1)/(r+1)$ is an increasing function of it.
+One definition takes burstiness as $B=(\sigma_\tau-\mu_\tau)/(\sigma_\tau+\mu_\tau)$ over gaps $\tau$. This is the parameter of Goh and Barabási (2008). The other uses the [coefficient of variation](burstiness.mdx) $r=\sigma/\mu$; both are kept, and $B=(r-1)/(r+1)$ is an increasing function of it.
 
 ## Formulation
 

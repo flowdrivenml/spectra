@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per return
 memory: O(1) per open bar
 clock: accumulates per return; published at bar close
-provenance: established-math
+basis: established-math
 review: verified
 fitted: no
 implementation: demonstration
@@ -62,7 +62,7 @@ Returns $3, -4, 12, -5$ bp: $RV = 9+16+144+25 = 194$ bp², $N = 4$.
 
 ## Limitations
 
-One return of 12 bp supplies 74% of the value above. RV does not separate jumps from diffusion ([bipower variation](bipower-variation.mdx) helps). The legacy Python implementation reports a standard deviation of trade **prices** per snapshot, which is a different quantity in price units.
+One return of 12 bp supplies 74% of the value above. RV does not separate jumps from diffusion ([bipower variation](bipower-variation.mdx) helps). The Python prototype reports a standard deviation of trade **prices** per snapshot, which is a different quantity in price units.
 
 ## Validation
 
@@ -74,7 +74,7 @@ Additivity: RV of two adjacent bars equals RV of their union. Invariant to reord
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## References
 

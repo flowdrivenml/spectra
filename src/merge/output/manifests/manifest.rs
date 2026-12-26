@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::merge::depth::checkpoint::InitialMergeCheckpoint;
 use crate::merge::depth::checkpoint::MergeCheckpoint;
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::MergeTimeRange,
 };
 use {
@@ -264,7 +264,7 @@ pub fn build_merge_streams(
             .iter()
             .find(|task| task.dataset_id == dataset_id)
             .ok_or_else(|| {
-                FinThesisError::InvalidConfiguration(format!(
+                SpectraError::InvalidConfiguration(format!(
                     "dataset {dataset_id}: missing depth inventory"
                 ))
             })?;
@@ -273,7 +273,7 @@ pub fn build_merge_streams(
 
         streams.push(MergeStream {
             stream_rank: u32::try_from(rank).map_err(|_| {
-                FinThesisError::InvalidConfiguration("merge stream rank overflow".to_owned())
+                SpectraError::InvalidConfiguration("merge stream rank overflow".to_owned())
             })?,
             dataset_id,
 
@@ -301,14 +301,14 @@ pub fn write_merge_manifest(directory: &Path, manifest: &MergeManifest) -> Resul
     }
 
     let file = File::create(&path).map_err(|error| {
-        FinThesisError::InvalidConfiguration(format!(
+        SpectraError::InvalidConfiguration(format!(
             "failed to create merge manifest {}: {error}",
             path.display()
         ))
     })?;
 
     serde_json::to_writer_pretty(BufWriter::new(file), manifest).map_err(|error| {
-        FinThesisError::InvalidConfiguration(format!("failed to serialize merge manifest: {error}"))
+        SpectraError::InvalidConfiguration(format!("failed to serialize merge manifest: {error}"))
     })?;
 
     Ok(())
@@ -319,5 +319,5 @@ pub fn write_merge_manifest(directory: &Path, manifest: &MergeManifest) -> Resul
 // -----------------------------------------------------------------------------
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.into()))
+    Err(SpectraError::InvalidConfiguration(message.into()))
 }

@@ -32,7 +32,7 @@ impl TestDirectory {
             .as_nanos();
 
         let path = std::env::temp_dir().join(format!(
-            "finthesis-unified-writer-{}-{timestamp}",
+            "spectra-unified-writer-{}-{timestamp}",
             std::process::id()
         ));
 
@@ -318,7 +318,7 @@ fn writes_and_reads_unified_timeline() {
     assert_eq!(trade_rows, 3);
     assert_eq!(depth_rows, 4);
 
-    println!("\nFINTHESIS — UNIFIED PARQUET ROUND TRIP");
+    println!("\nSPECTRA — UNIFIED PARQUET ROUND TRIP");
     println!("{}", "=".repeat(80));
     println!("Trade events : {trade_rows}");
     println!("Depth events : {depth_rows}");

@@ -8,7 +8,7 @@ use parquet::file::{
     statistics::Statistics,
 };
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 use super::models::DatasetFile;
 
@@ -22,7 +22,7 @@ pub(crate) fn inspect_parquet_file(dataset_root: &Path, path: &Path) -> Result<D
     // -------------------------------------------------------------------------
 
     let metadata = fs::metadata(path).map_err(|error| {
-        FinThesisError::InvalidConfiguration(format!(
+        SpectraError::InvalidConfiguration(format!(
             "failed to inspect Parquet file {}: {error}",
             path.display()
         ))
@@ -33,14 +33,14 @@ pub(crate) fn inspect_parquet_file(dataset_root: &Path, path: &Path) -> Result<D
     // -------------------------------------------------------------------------
 
     let file = File::open(path).map_err(|error| {
-        FinThesisError::InvalidConfiguration(format!(
+        SpectraError::InvalidConfiguration(format!(
             "failed to open Parquet file {}: {error}",
             path.display()
         ))
     })?;
 
     let reader = SerializedFileReader::new(file).map_err(|error| {
-        FinThesisError::InvalidConfiguration(format!(
+        SpectraError::InvalidConfiguration(format!(
             "invalid Parquet file {}: {error}",
             path.display()
         ))
@@ -52,9 +52,8 @@ pub(crate) fn inspect_parquet_file(dataset_root: &Path, path: &Path) -> Result<D
     // Canonical row count
     // -------------------------------------------------------------------------
 
-    let rows = u64::try_from(parquet_metadata.file_metadata().num_rows()).map_err(|_| {
-        FinThesisError::InvalidConfiguration("negative Parquet row count".to_owned())
-    })?;
+    let rows = u64::try_from(parquet_metadata.file_metadata().num_rows())
+        .map_err(|_| SpectraError::InvalidConfiguration("negative Parquet row count".to_owned()))?;
 
     // -------------------------------------------------------------------------
     // Timestamp statistics
@@ -69,7 +68,7 @@ pub(crate) fn inspect_parquet_file(dataset_root: &Path, path: &Path) -> Result<D
             .iter()
             .find(|column| column.column_path().string() == "event_timestamp_ns")
             .ok_or_else(|| {
-                FinThesisError::InvalidConfiguration(format!(
+                SpectraError::InvalidConfiguration(format!(
                     "Parquet file missing event_timestamp_ns column: {}",
                     path.display()
                 ))
@@ -93,7 +92,7 @@ pub(crate) fn inspect_parquet_file(dataset_root: &Path, path: &Path) -> Result<D
     // -------------------------------------------------------------------------
 
     if rows > 0 && (start_timestamp_ns.is_none() || end_timestamp_ns.is_none()) {
-        return Err(FinThesisError::InvalidConfiguration(format!(
+        return Err(SpectraError::InvalidConfiguration(format!(
             "Parquet file {} contains {} rows but has incomplete timestamp statistics",
             path.display(),
             rows,
@@ -103,7 +102,7 @@ pub(crate) fn inspect_parquet_file(dataset_root: &Path, path: &Path) -> Result<D
     if let (Some(start), Some(end)) = (start_timestamp_ns, end_timestamp_ns)
         && start > end
     {
-        return Err(FinThesisError::InvalidConfiguration(format!(
+        return Err(SpectraError::InvalidConfiguration(format!(
             "Parquet file {} has invalid timestamp boundaries",
             path.display(),
         )));
@@ -116,7 +115,7 @@ pub(crate) fn inspect_parquet_file(dataset_root: &Path, path: &Path) -> Result<D
     let relative_path = path
         .strip_prefix(dataset_root)
         .map_err(|error| {
-            FinThesisError::InvalidConfiguration(format!("invalid dataset file path: {error}"))
+            SpectraError::InvalidConfiguration(format!("invalid dataset file path: {error}"))
         })?
         .to_string_lossy()
         .replace('\\', "/");

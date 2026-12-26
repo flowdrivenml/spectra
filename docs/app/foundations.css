@@ -1,4 +1,4 @@
-/* Inventory, composition, scenario and gap views. */
+/* Scenario and gap views. */
 .inventory,
 .composition,
 .scenarios,
@@ -9,13 +9,7 @@
   padding: 1rem;
   background: var(--color-fd-card);
 }
-.inventory-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: end;
-}
-.inventory-filters label,
+
 .scenarios label {
   display: flex;
   flex-direction: column;
@@ -35,20 +29,6 @@
   list-style: none;
   padding: 0;
 }
-.inventory-totals {
-  font-size: 0.85rem;
-  color: var(--color-fd-muted-foreground);
-  margin: 0.6rem 0 0.3rem;
-}
-.inventory-more {
-  font-size: 0.85rem;
-}
-.inventory-more > summary {
-  cursor: pointer;
-}
-.inventory-more .inventory-filters {
-  margin-top: 0.6rem;
-}
 .inventory li {
   border-top: 1px solid var(--line);
   padding: 0.55rem 0;
@@ -65,24 +45,6 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 0 0.55rem;
-}
-[data-origin="finthesis"] {
-  border-color: var(--cyan);
-}
-[data-origin="toxicflow"] {
-  border-color: var(--lavender);
-}
-[data-origin="legacy"] {
-  border-color: var(--orange);
-}
-[data-origin="draft"] {
-  border-color: var(--blue);
-  border-style: dashed;
-}
-.maturity {
-  font-size: 0.75rem;
-  color: var(--color-fd-muted-foreground);
-  margin-left: auto;
 }
 .inventory dl {
   display: grid;
@@ -113,40 +75,8 @@
 .composition button {
   cursor: pointer;
 }
-.composition-sources {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-  gap: 0.5rem;
-  margin: 0.75rem 0;
-}
-.composition-sources button {
-  border: 2px solid var(--line);
-  border-radius: 4px;
-  padding: 0.55rem;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-}
 .composition figcaption button {
   margin-left: 0.8rem;
-}
-.composition-pick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: end;
-  font-size: 0.8rem;
-}
-.composition-pick label {
-  display: flex;
-  flex-direction: column;
-}
-.composition-pick select,
-.composition-pick button {
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 0.3rem 0.6rem;
-  background: var(--color-fd-background);
 }
 .composition:fullscreen {
   overflow: auto;
@@ -154,26 +84,6 @@
 .composition button[aria-pressed="true"],
 .scenarios button[aria-pressed="true"] {
   box-shadow: 0 0 0 2px var(--primary);
-}
-.composition .rel-extract path.react-flow__edge-path {
-  stroke: var(--mint);
-}
-.composition .rel-adapt path.react-flow__edge-path {
-  stroke: var(--orange);
-  stroke-dasharray: 8 5;
-}
-.composition .rel-reference path.react-flow__edge-path {
-  stroke: var(--lavender);
-  stroke-dasharray: 2 4;
-}
-.composition .rel-new path.react-flow__edge-path {
-  stroke: var(--blue);
-  stroke-width: 3.5;
-  stroke-dasharray: 12 3 2 3;
-}
-.composition .rel-consume path.react-flow__edge-path {
-  stroke: var(--line);
-  stroke-width: 1;
 }
 .composition i {
   display: flex;
@@ -193,12 +103,6 @@ b[data-relation="reference"] {
 }
 b[data-relation="new"] {
   border-top: 3px double var(--blue);
-}
-.composition-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  font-size: 0.8rem;
 }
 .composition-detail {
   font-size: 0.88rem;

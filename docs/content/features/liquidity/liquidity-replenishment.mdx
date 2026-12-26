@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: book update
-provenance: new-extension
+basis: extension
 review: verified
 fitted: no
 implementation: demonstration
@@ -40,9 +40,9 @@ $$
 
 Since $\sum r_n = \sum E_n - F_n$ and $F_n \ge 0$, the bound holds. Net additions beyond the deficit are ordinary provision. Replenishment time is the time from an execution until the deficit it created is cleared (a first-in, first-out assignment if tracked per execution), right censored while open.
 
-## The draft's refresh ratio
+## The basic formulation's refresh ratio
 
-The [flow-absorption draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_absorption_ewma.md) uses $R = V/(D + \varepsilon)$, decayed aggressive volume over decayed depletion. It has no upper bound, is near $V/\varepsilon$ when no depletion was seen, and counts cancellations as depletion. It is kept as part of [flow-absorption intensity](flow-absorption-intensity.mdx).
+The basic formulation uses $R = V/(D + \varepsilon)$, decayed aggressive volume over decayed depletion. It has no upper bound, is near $V/\varepsilon$ when no depletion was seen, and counts cancellations as depletion. It is kept as part of [flow-absorption intensity](flow-absorption-intensity.mdx).
 
 ## Interpretation
 

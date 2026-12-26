@@ -10,10 +10,10 @@ incremental: yes
 time: O(contracts) per sample
 memory: O(contracts)
 clock: sample times
-provenance: legacy
+basis: adaptation
 review: corrected
 fitted: no
-implementation: legacy
+implementation: none
 aliases: oi_option_puts; oi_option_calls
 preview: m=(K-S)/S
 ---
@@ -32,7 +32,7 @@ $$
 
 and the share within $\pm x$: $\sum_{\lvert m_i\rvert\le x}\kappa_in_i/\sum_i\kappa_in_i$. Log-moneyness $\ln(K/F)$ against the forward of the same expiry is the usual alternative.
 
-**Correction.** Legacy `getpcd` computed $100(K-S)/\big((K+S)/2\big)$, a difference relative to the midpoint of strike and price. For $K=110$, $S=100$ it gives $9.52\%$, not $10\%$, and equal positive and negative bin edges correspond to unequal price distances. Preserve it only as a named variant.
+**Correction.** The prototype's `getpcd` computed $100(K-S)/\big((K+S)/2\big)$, a difference relative to the midpoint of strike and price. For $K=110$, $S=100$ it gives $9.52\%$, not $10\%$, and equal positive and negative bin edges correspond to unequal price distances. Preserve it only as a named variant.
 
 ## Algorithm, state and complexity
 
@@ -60,4 +60,4 @@ Bins partition all contracts.
 
 ## Implementation status
 
-A midpoint-relative version is implemented in legacy Spectra (Python). Proposed for Spectra; website demonstration only.
+A midpoint-relative version is implemented in the Python prototype. Proposed for Spectra; website demonstration only.

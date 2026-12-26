@@ -1,5 +1,5 @@
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     formats::depth::DepthEventBoundary,
 };
 
@@ -74,7 +74,7 @@ pub(crate) fn visit_depth_events(
         expected_offset = expected_offset
             .checked_add(event.canonical_row_count)
             .ok_or_else(|| {
-                FinThesisError::InvalidConfiguration(
+                SpectraError::InvalidConfiguration(
                     "depth event canonical offset overflow".to_owned(),
                 )
             })?;
@@ -110,7 +110,7 @@ pub(crate) fn visit_depth_events(
 
         if event.event_boundary == DepthEventBoundary::Initialization {
             let segment = task.segments.segments.get(segment_index).ok_or_else(|| {
-                FinThesisError::InvalidConfiguration(format!(
+                SpectraError::InvalidConfiguration(format!(
                     "dataset {} task {}: initialization without segment",
                     task.dataset_id, task.task_id
                 ))
@@ -140,7 +140,7 @@ pub(crate) fn visit_depth_events(
 
         visit(report.events, &event)?;
         report.events = report.events.checked_add(1).ok_or_else(|| {
-            FinThesisError::InvalidConfiguration("depth event count overflow".into())
+            SpectraError::InvalidConfiguration("depth event count overflow".into())
         })?;
     }
 
@@ -168,5 +168,5 @@ pub(crate) fn visit_depth_events(
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.into()))
+    Err(SpectraError::InvalidConfiguration(message.into()))
 }

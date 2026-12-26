@@ -33,7 +33,7 @@ const time: Operator<TimeState> = {
   category: "Standard",
   summary: "Fixed chronological intervals; empty intervals emit no bar.",
   inputs: ["trades", "timer"],
-  provenance: "Established methodology",
+  basis: "Established methodology",
   docs: "/features/sampling/time-bars/",
   statistic: "time elapsed in the interval (ms)",
   params: [
@@ -132,7 +132,7 @@ function activity(spec: {
     category: "Standard",
     summary: spec.summary,
     inputs: ["trades"],
-    provenance: "Established methodology",
+    basis: "Established methodology",
     docs: spec.docs,
     statistic: spec.statistic,
     params: [spec.param],

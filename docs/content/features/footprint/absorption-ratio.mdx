@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -23,9 +23,9 @@ preview: R=\frac{\sum_i \min(B_i,S_i)}{\sum_i V_i}
 
 ## Summary
 
-The fraction of bar volume counted as two-sided. It is also the canonical page of the draft's volume–delta mismatch score, which is exactly twice this ratio.
+The fraction of bar volume counted as two-sided. It is also the canonical page of the basic formulation's volume–delta mismatch score, which is exactly twice this ratio.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Absorption Ratio*, written there as $\sum_i a_i/\sum_i v_i$.
+Also written as $\sum_i a_i/\sum_i v_i$.
 
 ## Formulation
 
@@ -52,11 +52,11 @@ $R=22/74\approx0.2973$ and $M=44/74\approx0.5946$.
 
 ## Variants
 
-**Volume–delta mismatch score** (draft heading, same information): $M = 1-\sum_i\lvert\Delta_i\rvert/\sum_i V_i$. The draft describes it as smoother than the absorption ratio; it is not, since it is the same series multiplied by two.
+**Volume–delta mismatch score** (named quantity, same information): $M = 1-\sum_i\lvert\Delta_i\rvert/\sum_i V_i$. The basic formulation describes it as smoother than the absorption ratio; it is not, since it is the same series multiplied by two.
 
 ## Limitations
 
-The draft's statement that high ratios imply resistance to price movement is untested. A bar oscillating between two ticks can have a high ratio with no resting liquidity of note. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
+The basic formulation's statement that high ratios imply resistance to price movement is untested. A bar oscillating between two ticks can have a high ratio with no resting liquidity of note. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
 
 ## Related
 

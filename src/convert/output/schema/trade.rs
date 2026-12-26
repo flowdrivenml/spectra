@@ -6,7 +6,7 @@ use arrow_schema::SchemaRef;
 
 use {
     crate::convert::ConversionDecimal, crate::convert::reference::EvaluatedReference,
-    crate::error::FinThesisError, crate::error::Result,
+    crate::error::Result, crate::error::SpectraError,
 };
 
 use {
@@ -242,8 +242,8 @@ where
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

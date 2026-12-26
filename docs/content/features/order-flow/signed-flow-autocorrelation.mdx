@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(k)
 clock: each trade
-provenance: adaptation
+basis: adaptation
 review: verified
 fitted: no
 implementation: demonstration
@@ -24,8 +24,6 @@ preview: \hat\rho(k) = \mathrm{corr}_w(x_t, x_{t-k})
 The correlation between signed flow now and $k$ trades ago.
 
 ## Provenance
-
-Original Spectra draft [`lC.diag.flow.serial_corr.ewma`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_serial_corr_ewma.md).
 
 ## Notation
 
@@ -57,7 +55,7 @@ A ring buffer of the last $k$ values (the general estimator is [autocorrelation]
 
 ## Initialization, warm-up and recovery
 
-No value before two pairs. The draft also asks for at least a multiple of $h$ observations. A gap clears the buffer and sums: a lag that spans an outage is not $k$ trades.
+No value before two pairs. The basic formulation also asks for at least a multiple of $h$ observations. A gap clears the buffer and sums: a lag that spans an outage is not $k$ trades.
 
 ## Parameters
 

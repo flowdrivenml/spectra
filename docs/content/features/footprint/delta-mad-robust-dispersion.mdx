@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L log L) at close
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: adaptation
+basis: adaptation
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ A spread measure for level deltas that ignores the most extreme half of the leve
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Delta MAD (Robust Dispersion)”. The statistic itself is standard; applying it across footprint levels is the draft's choice. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+The statistic itself is standard; applying it across footprint levels is the basic formulation's choice. The basic formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{DeltaMAD} = \text{median}(\lvert\delta_i-\text{median}(\delta)\rvert)
@@ -42,7 +42,7 @@ $$
 
 over all $L$ ladder levels, in quantity units. Even counts average the two middle order statistics, in both medians. The factor 1.4826, often applied to estimate a normal standard deviation, is **not** applied.
 
-**Caution on the draft's recommendation.** The draft prefers MAD to standard deviation in sparse footprints. When more than half the levels share one value, which in a sparse ladder is often zero, MAD is exactly 0 however large the other levels are.
+**Caution on the basic formulation's recommendation.** The basic formulation prefers MAD to standard deviation in sparse footprints. When more than half the levels share one value, which in a sparse ladder is often zero, MAD is exactly 0 however large the other levels are.
 
 ## Algorithm
 

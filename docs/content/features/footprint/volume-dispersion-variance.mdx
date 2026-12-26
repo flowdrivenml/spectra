@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L) at close
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: adaptation
+basis: adaptation
 review: corrected
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ How unequal the traded volumes of the levels are.
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Volume Dispersion (Variance)”. The statistic itself is standard; applying it across footprint levels is the draft's choice. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+The statistic itself is standard; applying it across footprint levels is the basic formulation's choice. The basic formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{VolumeVar} = \tfrac1L\sum_i(v_i-\mu_v)^2
@@ -42,7 +42,7 @@ $$
 
 in squared quantity units. With the coefficient of variation $c=\sigma_V/\bar V$, the Herfindahl index of the level shares is $H=(1+c^2)/L$.
 
-**Clarification.** The draft says it captures spread effects. If that means spread across price, it does not: the value is unchanged by any reordering of levels, so it cannot see where volume is in price. Spread of volume in price is the separate quantity under Variants.
+**Clarification.** The basic formulation says it captures spread effects. If that means spread across price, it does not: the value is unchanged by any reordering of levels, so it cannot see where volume is in price. Spread of volume in price is the separate quantity under Variants.
 
 ## Algorithm
 

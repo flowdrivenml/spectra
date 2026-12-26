@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per bar
 memory: O(1)
 clock: completed bar
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,25 +26,23 @@ Intended to show how large the bar's variance is relative to expectation, with 1
 
 ## Provenance
 
-`shock_ratio_var` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “shock_ratio_var — Realized vs EWMA Variance Shock”.
-
 ## Formulation
 
-**Draft (preserved):**
+**Basic form:**
 
 $$Q_t = \frac{RV_t}{\sigma_t^2+\varepsilon}$$
 
-**The reading of 1 as expected is wrong under the draft's own definitions.** $RV_t$ is a sum of $N_t$ squared returns and $\sigma_t^2$ estimates one squared return, so $Q_t$ is near $N_t$ in an ordinary bar. It mostly counts trades. The corrected form is [realized to expected variance](realized-to-expected-variance.mdx):
+**The reading of 1 as expected is wrong under the basic formulation's own definitions.** $RV_t$ is a sum of $N_t$ squared returns and $\sigma_t^2$ estimates one squared return, so $Q_t$ is near $N_t$ in an ordinary bar. It mostly counts trades. The corrected form is [realized to expected variance](realized-to-expected-variance.mdx):
 
 $$\frac{RV_t}{N_t\,\sigma_{t-1}^2}$$
 
-Including the bar in $\sigma_t^2$ also bounds the draft ratio: if $\sigma_t^2$ holds weight at least $w_{min}>0$ on each of the bar's squared returns, then $Q_t \le 1/w_{min}$: a large return raises its own denominator.
+Including the bar in $\sigma_t^2$ also bounds the basic formulation ratio: if $\sigma_t^2$ holds weight at least $w_{min}>0$ on each of the bar's squared returns, then $Q_t \le 1/w_{min}$: a large return raises its own denominator.
 
-The demonstration takes $RV_t$, a per-return variance and the count $N$; parameter `matched` switches between the draft (0) and the horizon-matched form (1).
+The demonstration takes $RV_t$, a per-return variance and the count $N$; parameter `matched` switches between the basic formulation (0) and the horizon-matched form (1).
 
 ## State, timing and missing data
 
-Uses $RV_t$ and $\sigma$ at bar close. The draft's $\sigma_t$ includes the bar's own returns; the baseline that could have been known in advance is $\sigma_{t-1}$, the state before the bar. Null until both exist.
+Uses $RV_t$ and $\sigma$ at bar close. The basic formulation's $\sigma_t$ includes the bar's own returns; the baseline that could have been known in advance is $\sigma_{t-1}$, the state before the bar. Null until both exist.
 
 ## Edge cases and limitations
 
@@ -52,7 +50,7 @@ A variance near zero after a quiet period makes the ratio very large. With the t
 
 ## Worked example
 
-$RV=112$, $\sigma^2=16$, $N=4$: draft $7$, horizon-matched $112/64 = 1.75$.
+$RV=112$, $\sigma^2=16$, $N=4$: basic form $7$, horizon-matched $112/64 = 1.75$.
 
 ## Demonstration
 
@@ -64,11 +62,11 @@ $RV=112$, $\sigma^2=16$, $N=4$: draft $7$, horizon-matched $112/64 = 1.75$.
 
 ## Validation
 
-Under i.i.d. returns and a past-only baseline, the matched ratio averages about 1 and the draft ratio about $N$.
+Under i.i.d. returns and a past-only baseline, the matched ratio averages about 1 and the basic formulation ratio about $N$.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## Related
 

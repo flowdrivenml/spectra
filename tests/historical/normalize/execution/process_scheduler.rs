@@ -7,7 +7,7 @@ use std::{
     time::Duration,
 };
 
-use spectra::{error::FinThesisError, normalize::scheduler::execute_parallel};
+use spectra::{error::SpectraError, normalize::scheduler::execute_parallel};
 
 #[test]
 fn preserves_input_order() {
@@ -59,7 +59,7 @@ fn respects_worker_limit() {
 fn preserves_individual_task_errors() {
     let results = execute_parallel(vec![0, 1, 2, 3], 2, |task| {
         if task == 2 {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "synthetic task failure".to_owned(),
             ));
         }

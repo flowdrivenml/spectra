@@ -5,7 +5,7 @@ use std::{
 
 use arrow_array::RecordBatch;
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 // -----------------------------------------------------------------------------
 // Cache identity
@@ -62,7 +62,7 @@ pub struct CanonicalRowGroupCache {
 impl CanonicalRowGroupCache {
     pub fn new(max_bytes: u64) -> Result<Self> {
         if max_bytes == 0 {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "canonical cache budget must be greater than zero".to_owned(),
             ));
         }
@@ -233,6 +233,6 @@ impl CanonicalRowGroupCache {
     }
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }

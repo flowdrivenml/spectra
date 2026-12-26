@@ -1,7 +1,7 @@
 use std::{collections::HashSet, fs, path::Path};
 
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::MergeParquetConfig,
 };
 
@@ -211,8 +211,8 @@ pub fn execute_merge_partition(
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

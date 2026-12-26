@@ -43,7 +43,7 @@ impl TestDirectory {
             .as_nanos();
 
         let path = std::env::temp_dir().join(format!(
-            "finthesis-unified-parallel-{}-{timestamp}",
+            "spectra-unified-parallel-{}-{timestamp}",
             std::process::id()
         ));
 

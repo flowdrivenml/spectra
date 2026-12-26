@@ -12,7 +12,7 @@ This guide adds a rule to the **website's demonstration code**. It is not a Spec
 1. **Define it on paper.** Inputs, state, contribution, stopping condition, what resets, what a gap does.
 2. **Write the operator** in a file under `docs/lib/sampling/operators/`, or add it to an existing array there.
 3. **Register it.** A new file's array must be spread into `docs/lib/sampling/registry.ts`. Nothing else is needed for the laboratory to list it.
-4. **Write its page** as `docs/content/features/sampling/<slug>.mdx`, matching the operator's `docs` path, and add it to `docs/navigation.json`. Use `<Provenance op="…" />`, `<ParameterTable op="…" />`, `<WorkedExample op="…" />` and `<SamplingLab op="…" />` with your identifier, so the page runs the same code as the demonstration.
+4. **Write its page** as `docs/content/features/sampling/<slug>.mdx`, matching the operator's `docs` path, and add it to `docs/navigation.json`. Use `<Basis op="…" />`, `<ParameterTable op="…" />`, `<WorkedExample op="…" />` and `<SamplingLab op="…" />` with your identifier, so the page runs the same code as the demonstration.
 5. **Test it** in `docs/tests/`: exact boundary, equality, overshoot, unknown side, gap, reset.
 
 ## The contract

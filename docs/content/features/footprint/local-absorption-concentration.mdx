@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Share of local two-sided smoothed volume held by the largest level.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Absorption Concentration”. Drafted formula:
+Formula:
 
 $$
 \frac{\max_{i\in\mathcal I_k}\tilde a_i}{\sum_{i\in\mathcal I_k}\tilde a_i}
@@ -39,7 +39,7 @@ $$K_a=\frac{\max_{i\in\mathcal I_k}\tilde a_i}{\sum_{i\in\mathcal I_k}\tilde a_i
 
 ## Corrections, alternatives and interpretation
 
-This is the windowed EWMA counterpart of the per-bar [absorption concentration](absorption-concentration.mdx) in section C of the draft; they share a heading but not inputs. The drafted formula has no guard: it is undefined when the window holds no two-sided volume. It equals [shelf strength](local-strength-of-nearest-absorption-shelf.mdx) over [local absorption](local-ewma-absorption.mdx).
+This is the windowed EWMA counterpart of the per-bar [absorption concentration](absorption-concentration.mdx) in section C of the basic formulation; they share a heading but not inputs. The Formula has no guard: it is undefined when the window holds no two-sided volume. It equals [shelf strength](local-strength-of-nearest-absorption-shelf.mdx) over [local absorption](local-ewma-absorption.mdx).
 
 ## Parameters
 

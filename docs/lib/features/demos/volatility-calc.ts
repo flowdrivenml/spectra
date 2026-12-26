@@ -32,7 +32,7 @@ export function jumpParts(r: number[], c = 1, correct = 0) {
 
 /**
  * Rank of the last value among the last w values.
- * ties 0: share ≤ current, current included (the draft).
+ * ties 0: share ≤ current, current included (basic form).
  * ties 1: mid-rank, equal values count one half.
  * ties 2: share of the w previous values that are strictly smaller.
  */

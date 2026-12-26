@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L) at close
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ Whether the bar's per-level imbalance sits at one price or is spread over many.
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Delta Concentration”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{DeltaConcentration} = \frac{\max_i \lvert\delta_i\rvert}{\sum_i \lvert\delta_i\rvert}
@@ -75,7 +75,7 @@ Herfindahl and entropy measures of the same shares use the whole distribution ra
 
 ## Limitations
 
-A large level delta shows one-sided aggression at a price. It does not show absorption, which needs a statement about how price or displayed depth responded; the draft's mention of absorption zones is a hypothesis.
+A large level delta shows one-sided aggression at a price. It does not show absorption, which needs a statement about how price or displayed depth responded; the basic formulation's mention of absorption zones is a hypothesis.
 
 ## Validation
 

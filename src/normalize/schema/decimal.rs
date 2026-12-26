@@ -1,13 +1,13 @@
 use rust_decimal::Decimal;
 
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     validation::IntegrityCategory,
 };
 
 /// Parse a decimal exactly; a value that would need rounding is an error.
 pub fn parse_decimal(value: &[u8], field: &str) -> Result<Decimal> {
-    let value = std::str::from_utf8(value).map_err(|error| FinThesisError::RecordIntegrity {
+    let value = std::str::from_utf8(value).map_err(|error| SpectraError::RecordIntegrity {
         category: IntegrityCategory::InvalidRecord,
         message: format!("invalid UTF-8 in {field}: {error}"),
     })?;
@@ -17,7 +17,7 @@ pub fn parse_decimal(value: &[u8], field: &str) -> Result<Decimal> {
     } else {
         Decimal::from_str_exact(value)
     };
-    parsed.map_err(|error| FinThesisError::RecordIntegrity {
+    parsed.map_err(|error| SpectraError::RecordIntegrity {
         category: IntegrityCategory::InvalidRecord,
         message: format!("invalid decimal in {field}: {value}: {error}"),
     })

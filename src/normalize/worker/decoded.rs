@@ -70,9 +70,9 @@ pub(crate) fn take_csv() -> Option<(Option<ByteRecord>, CsvRows)> {
         }
     })
 }
-fn csv_error(error: crate::error::FinThesisError) -> csv::Error {
+fn csv_error(error: crate::error::SpectraError) -> csv::Error {
     let io = match error {
-        crate::error::FinThesisError::ResourceLimit(e) => std::io::Error::other(e),
+        crate::error::SpectraError::ResourceLimit(e) => std::io::Error::other(e),
         e => std::io::Error::other(e),
     };
     io.into()
@@ -99,7 +99,7 @@ pub(crate) fn take_json() -> Option<JsonRows> {
 
 pub(crate) fn ensure_routed(task: &crate::job::WorkTask) -> Result<()> {
     if crate::normalize::streams::is_family(task) && !INPUT.with(|v| v.borrow().is_some()) {
-        return Err(crate::error::FinThesisError::InvalidConfiguration("family selection requires prepared-batch stream routing; isolated concrete worker calls cannot establish the complete selected population".into()));
+        return Err(crate::error::SpectraError::InvalidConfiguration("family selection requires prepared-batch stream routing; isolated concrete worker calls cannot establish the complete selected population".into()));
     }
     Ok(())
 }
@@ -112,12 +112,12 @@ mod tests {
         let job = crate::config::selection_test_support::resolved(
             &crate::config::selection_test_support::batch(),
         );
-        let error = csv_error(crate::error::FinThesisError::InvalidConfiguration(
+        let error = csv_error(crate::error::SpectraError::InvalidConfiguration(
             "reconciliation scratch I/O: injected failure".into(),
         ));
         let error = super::super::integrity::csv_source_error(&job.tasks[0], error);
         assert!(
-            matches!(error,crate::error::FinThesisError::InvalidConfiguration(ref message) if message.contains("scratch I/O"))
+            matches!(error,crate::error::SpectraError::InvalidConfiguration(ref message) if message.contains("scratch I/O"))
         );
     }
     #[test]

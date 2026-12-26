@@ -9,8 +9,8 @@ use std::path::{Path, PathBuf};
 use {
     crate::convert::ConversionPlan, crate::convert::output::ConvertedCombinedBatchBuilder,
     crate::convert::output::ConvertedParquetWriter,
-    crate::convert::reference::ExternalReferenceCursor, crate::error::FinThesisError,
-    crate::error::Result, crate::job::ConvertJob, crate::job::MergeParquetConfig,
+    crate::convert::reference::ExternalReferenceCursor, crate::error::Result,
+    crate::error::SpectraError, crate::job::ConvertJob, crate::job::MergeParquetConfig,
     crate::merge::PhysicalMergeManifest, crate::merge::UnifiedMergeMode,
 };
 
@@ -311,8 +311,8 @@ fn execute_combined_partition_impl(
     })
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

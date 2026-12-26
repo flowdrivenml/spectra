@@ -49,7 +49,7 @@ const range: Operator<RangeState> = {
   category: "Price movement",
   summary: "The bar's high minus low reaches a fixed number of ticks.",
   inputs: ["trades"],
-  provenance: "Established methodology",
+  basis: "Established methodology",
   docs: "/features/sampling/range-bars/",
   statistic: "high − low (ticks)",
   params: [
@@ -99,7 +99,7 @@ const directional: Operator<DirectionalState> = {
   category: "Price movement",
   summary: "Price reverses by a fixed amount from the running extremum.",
   inputs: ["trades"],
-  provenance: "Literature-based adaptation",
+  basis: "Literature-based adaptation",
   docs: "/features/sampling/directional-change-bars/",
   statistic: "reversal from the extremum (ticks)",
   params: [
@@ -174,7 +174,7 @@ const cusum: Operator<CusumState> = {
   category: "Price movement",
   summary: "Bars between events of a symmetric CUSUM filter on price changes.",
   inputs: ["trades"],
-  provenance: "Literature-based adaptation",
+  basis: "Literature-based adaptation",
   docs: "/features/sampling/cusum-bars/",
   statistic: "dominant cumulative sum (ticks)",
   params: [

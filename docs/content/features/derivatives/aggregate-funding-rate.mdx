@@ -10,10 +10,10 @@ incremental: yes
 time: O(venues) per update
 memory: O(venues)
 clock: funding and open interest publications
-provenance: legacy
+basis: adaptation
 review: corrected
 fitted: no
-implementation: legacy
+implementation: none
 aliases: weighted funding
 preview: \sum_v OI_v r^{(8)}_v/\sum_v OI_v
 ---
@@ -52,7 +52,7 @@ $0.01\%$ per 8 h with weight 300 and $0.002\%$ per 1 h (that is $0.016\%$ per 8 
 
 <FeatureDemo id="derivatives/aggregate-funding-rate" />
 
-## Behaviour of the legacy implementation
+## Python prototype behaviour
 
 `oiomnifier` took the open-interest-weighted average of the venues' fields without converting intervals. Among them were Deribit's `funding_8h`, an eight-hour figure rather than a scheduled settlement rate, and for MEXC the ticker field `riseFallRate`. MEXC's [ticker documentation](https://www.mexc.com/api-docs/futures/websocket-api/get-a-single-ticker), as read in December 2026, describes `riseFallRate` only as "Change rate" and lists `fundingRate` separately as "Funding rate", so that input was **not a funding rate**.
 
@@ -73,4 +73,4 @@ Both works concern how funding ties a perpetual to spot. Neither defines this cr
 
 ## Implementation status
 
-A version without interval conversion is implemented in legacy Spectra as `perp_weighted_funding`. Proposed for Spectra; website demonstration only.
+A version without interval conversion is implemented in the Python prototype as `perp_weighted_funding`. Proposed for Spectra; website demonstration only.

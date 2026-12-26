@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L) at close
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ How much of the bar's price range was crossed with little trading.
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Thin-Air Fraction”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{ThinAirFrac} = \tfrac1L\sum_i \mathbf 1(v_i<\varepsilon_v)
@@ -48,7 +48,7 @@ $$
 
 which makes $\phi$ invariant to the quantity unit and gives $\phi=0$ for $\kappa=0$.
 
-**Correction to the suggested threshold.** The draft proposes a percentile threshold. A percentile taken **within the same bar** fixes the fraction of levels below it by construction (up to ties), so the feature would carry almost no information. A percentile must come from earlier bars.
+**Correction to the suggested threshold.** The basic formulation proposes a percentile threshold. A percentile taken **within the same bar** fixes the fraction of levels below it by construction (up to ties), so the feature would carry almost no information. A percentile must come from earlier bars.
 
 ## Parameters
 
@@ -89,7 +89,7 @@ Edit the level volumes to see the value change.
 
 ## Limitations
 
-The draft reads high values as poor liquidity continuity. Untraded or lightly traded prices do not show that no orders rested there.
+The basic formulation reads high values as poor liquidity continuity. Untraded or lightly traded prices do not show that no orders rested there.
 
 ## Validation
 

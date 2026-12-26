@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Share of the k levels above the close whose smoothed delta is positive.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Fraction of Buy-Dominant Levels Above Close”. Drafted formula:
+Formula:
 
 $$
 \frac{1}{\lvert\mathcal I_k^+\rvert}\sum_{i\in\mathcal I_k^+}\mathbf 1(\tilde\delta_i>0)

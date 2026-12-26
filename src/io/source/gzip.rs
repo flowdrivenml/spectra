@@ -6,12 +6,12 @@ use std::{
 
 use flate2::read::MultiGzDecoder;
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 pub fn open_gzip(path: impl AsRef<Path>) -> Result<MultiGzDecoder<BufReader<File>>> {
     let path = path.as_ref();
 
-    let file = File::open(path).map_err(|source| FinThesisError::SourceOpen {
+    let file = File::open(path).map_err(|source| SpectraError::SourceOpen {
         path: path.to_path_buf(),
         source,
     })?;
@@ -41,7 +41,7 @@ mod tests {
 
     #[test]
     fn streams_gzip_source() {
-        let path = std::env::temp_dir().join("finthesis-test-source.csv.gz");
+        let path = std::env::temp_dir().join("spectra-test-source.csv.gz");
 
         let file = File::create(&path).expect("create gzip fixture");
 

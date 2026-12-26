@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade, O((1+L)^2) per bar
 memory: O((1+L)^2)
 clock: completed bar
-provenance: adaptation
+basis: adaptation
 review: verified
 fitted: yes
 implementation: demonstration
@@ -26,12 +26,12 @@ A recursive regression of the bar's log mid return on signed square-root notiona
 
 ## Provenance
 
-This is the original Spectra draft. It combines two ideas and reproduces neither paper:
+This is the basic formulation. It combines two ideas and reproduces neither paper:
 
 - the regressor $\sum \text{sign}\,\sqrt{\text{dollar volume}}$ is the form used for the intraday $\lambda$ in Hasbrouck (2009) and Goyenko, Holden and Trzcinka (2009), who use five-minute intervals and no return lags;
 - lagged returns echo the vector autoregression of Hasbrouck (1991), which also has lagged trades, a trade equation and an impulse response. That measure is [documented separately](var-price-impact.mdx).
 
-The draft calls itself "VAR-style"; it is a single equation, not a VAR.
+The basic formulation calls itself "VAR-style"; it is a single equation, not a VAR.
 
 ## Notation and formulation
 
@@ -66,11 +66,11 @@ $\hat\lambda_k$ is the first element of $\beta_k$. There is no intercept. Keep $
 | $h$ | $> 0$ bars | Adaptation speed |
 | $L$ | integer $\ge 0$ | Return controls |
 | $\gamma$ | $> 0$, $P_0 = \gamma I$ | Weight of the zero prior |
-| Warm-up | bars | Draft: at least $5(1+L)$ |
+| Warm-up | bars | Basic form: at least $5(1+L)$ |
 
 ## Numerical behaviour
 
-The draft's single scalar $\gamma$ is **not scale free**: $Q$ is of order $\sqrt{\text{currency}}$ and $r$ of order $10^{-4}$, so the same prior variance shrinks $\lambda$ and $\phi$ by very different amounts. Use a diagonal $P_0$ matched to each regressor's scale, or standardize with trailing (never whole-sample) scales. Covariance windup occurs as for the [recursive Kyle estimator](recursive-kyle-lambda.mdx).
+The basic formulation's single scalar $\gamma$ is **not scale free**: $Q$ is of order $\sqrt{\text{currency}}$ and $r$ of order $10^{-4}$, so the same prior variance shrinks $\lambda$ and $\phi$ by very different amounts. Use a diagonal $P_0$ matched to each regressor's scale, or standardize with trailing (never whole-sample) scales. Covariance windup occurs as for the [recursive Kyle estimator](recursive-kyle-lambda.mdx).
 
 ## Missing data
 
@@ -96,7 +96,6 @@ Contemporaneous association; $Q_k$ is endogenous to the return in the same bar. 
 
 - J. Hasbrouck, "Trading Costs and Returns for U.S. Equities: Estimating Effective Costs from Daily Data", *Journal of Finance* 64(3), 2009. [doi:10.1111/j.1540-6261.2009.01469.x](https://doi.org/10.1111/j.1540-6261.2009.01469.x)
 - R. Goyenko, C. Holden and C. Trzcinka, "Do liquidity measures measure liquidity?", *Journal of Financial Economics* 92(2), 2009. [doi:10.1016/j.jfineco.2008.06.002](https://doi.org/10.1016/j.jfineco.2008.06.002)
-- [Original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_impact_hasbrouck_lambda_var_rls.md)
 
 ## Related
 

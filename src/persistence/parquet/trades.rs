@@ -7,7 +7,7 @@ use arrow_buffer::i256;
 
 use crate::{
     domain::canonical::{Exchange, Trade, TradeSide},
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
 };
 
 use crate::persistence::parquet::{
@@ -173,7 +173,7 @@ impl TradeBatchBuilder {
         ];
 
         RecordBatch::try_new(trade_schema(), columns).map_err(|error| {
-            FinThesisError::InvalidCanonical(format!(
+            SpectraError::InvalidCanonical(format!(
                 "failed to construct canonical trade RecordBatch: {error}"
             ))
         })
@@ -192,9 +192,7 @@ where
     Decimal256Array::from(values)
         .with_precision_and_scale(DECIMAL_PRECISION, DECIMAL_SCALE)
         .map_err(|error| {
-            FinThesisError::InvalidCanonical(format!(
-                "failed to construct Decimal256 array: {error}"
-            ))
+            SpectraError::InvalidCanonical(format!("failed to construct Decimal256 array: {error}"))
         })
 }
 

@@ -55,7 +55,7 @@ fn merges_generated_depth_events_chronologically() {
 
     assert_eq!(events, 8);
 
-    println!("\nFINTHESIS — K-WAY DEPTH MERGE");
+    println!("\nSPECTRA — K-WAY DEPTH MERGE");
     println!("Streams       : {}", job.inputs.len());
     println!("Merged events : {}", events);
     println!("Ordering      : VERIFIED");

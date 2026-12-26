@@ -53,7 +53,7 @@ pub(super) fn seal(root: &Path, manifest: &ConversionManifest) -> crate::error::
         return Ok(Seal::default());
     }
     manifest::seal(root, artifacts(manifest)).map_err(|err| {
-        crate::error::FinThesisError::InvalidConfiguration(format!(
+        crate::error::SpectraError::InvalidConfiguration(format!(
             "Cannot seal converted output: {err}"
         ))
     })

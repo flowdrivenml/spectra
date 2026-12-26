@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) remembered price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -27,19 +27,19 @@ Whether the price holding the most remembered volume in the window is the same a
 
 ## Provenance
 
-Heading "Persistence of Nearest Wall" of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), local-window indicators around the close. The level is the maximum-volume one, not the nearest; absolute prices and tie rule added.
+A local-window indicator around the close. The level is the maximum-volume one, not the nearest; absolute prices and tie rule added.
 
 ## Inputs and notation
 
-Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume (the draft's $\tilde v^{ask}$, $\tilde v^{bid}$), $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
+Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume, $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
 
 ## Formulation
 
 $$i^\star_t=\arg\max_{i\in\mathcal I_k(t)}\tilde V^{(t)}_i,\qquad P_t=\mathbf 1(i^\star_t=i^\star_{t-1})$$
 
-**Naming.** The level is the largest in the window, not the nearest; the draft's heading is kept.
+**Naming.** The level is the largest in the window, not the nearest; the basic formulation's heading is kept.
 
-**Choices the draft leaves open.** Indices are absolute prices, so an unmoved level stays identified when the close moves. Ties go to the smallest distance from the close, then the lower price. With no volume in the window the wall is undefined. Each $i^\star$ uses its own bar's window, so a wall that drops out of the current window counts as not persisting even if it still exists.
+**Choices the basic formulation leaves open.** Indices are absolute prices, so an unmoved level stays identified when the close moves. Ties go to the smallest distance from the close, then the lower price. With no volume in the window the wall is undefined. Each $i^\star$ uses its own bar's window, so a wall that drops out of the current window counts as not persisting even if it still exists.
 
 Proposed extensions: the run length $R_t=P_t(R_{t-1}+1)$, or a tolerance $\lvert i^\star_t-i^\star_{t-1}\rvert\le m$.
 

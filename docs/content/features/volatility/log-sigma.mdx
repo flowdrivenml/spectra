@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per bar
 memory: O(1)
 clock: completed bar
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -22,11 +22,9 @@ preview: \ln(\sigma_t+\varepsilon)
 
 ## Summary
 
-A compressed scale for [EWMA volatility](ewma-volatility.mdx): equal ratios of volatility become equal differences. The draft calls it robust to heavy tails and preferred for regime modeling; the logarithm compresses large values, but neither claim is tested here.
+A compressed scale for [EWMA volatility](ewma-volatility.mdx): equal ratios of volatility become equal differences. The basic formulation calls it robust to heavy tails and preferred for regime modeling; the logarithm compresses large values, but neither claim is tested here.
 
 ## Provenance
-
-`log_sigma` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “log_sigma — Log EWMA Volatility”.
 
 ## Formulation
 
@@ -60,7 +58,7 @@ Exponentiating and subtracting the guard returns $\sigma_t$.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## Related
 

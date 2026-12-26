@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::{fs, path::Path};
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 use {
     crate::merge::materialize::publication::manifest::PhysicalMergeManifest,
@@ -59,8 +59,8 @@ pub fn prepare_physical_publication(
     Ok(())
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

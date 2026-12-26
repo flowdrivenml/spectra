@@ -100,7 +100,7 @@ Adopting more than one optimizer is not proposed. Autotuning also has systems pr
 
 ## Existing work to reuse
 
-**Existing implementation, FinThesis.** Its lab layer runs sequential local Optuna studies ([`sessions.py`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/forge/lab/optimization/sessions.py), [`baselines.py`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/forge/lab/optimization/baselines.py)). Ideas that transfer:
+Ideas a study runner needs:
 
 - an immutable study definition identified by a digest, checked again on resume;
 - the optimizer version stored in the study identity, so an upgrade is not silently mixed in;
@@ -108,8 +108,6 @@ Adopting more than one optimizer is not proposed. Autotuning also has systems pr
 - trials left running by an interruption must be reconciled before continuing;
 - an exclusive file lock while a study is written, and read-only paged inspection;
 - named, versioned sampler and pruner policies, with a new seed stream after each restart.
-
-What does not transfer: it optimizes research objectives in Python functions, not isolated native processes under exclusive measurement; it is bound to FinThesis project layout and uses a Linux-specific database path. Its dependency constraint is `optuna>=4.9,<5`, so code reuse would need a 5.x migration. This would be extraction of ideas, not a dependency.
 
 ## Proposed architecture
 
@@ -148,7 +146,7 @@ Two trials on one machine share last-level cache, memory bandwidth, frequency he
 
 If process start-up and data loading become a large share of trial time, [PyO3](https://pyo3.rs/) bindings could keep a loaded dataset in memory and evaluate configurations in process. That trades isolation for speed: a crash takes the orchestrator with it, peak memory is no longer per trial, warm allocators and caches carry over, and compile-time variants cannot be swapped. It suits microsecond-scale component screening, with finalists confirmed in separate processes. It is a possible later step, not part of the initial design.
 
-## Questions for maintainers
+## Open questions
 
 - Is Python acceptable as an engineering-only dependency, and is Optuna 5.x the starting version?
 - Which compile-time choices become build variants?

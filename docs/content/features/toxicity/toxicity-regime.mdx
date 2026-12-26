@@ -11,7 +11,7 @@ incremental: yes
 time: O(H) per value, or O(log H) with an order statistic tree
 memory: O(H)
 clock: completed volume bucket
-provenance: adaptation
+basis: adaptation
 review: verified
 fitted: yes
 implementation: demonstration
@@ -37,7 +37,7 @@ Easley et al. (2012) also read VPIN through its cumulative distribution. A distr
 
 ## Parameters and warm-up
 
-$H$, $\theta_{on}$, $\theta_{off}$. No value until $H$ earlier values exist. A static threshold is the alternative; Toxicflow's [robustness study](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/experiments/e5/README.md) found that a percentile threshold calibrated on one bucket construction did not transfer to another. Thresholds belong to one exact definition of the input.
+$H$, $\theta_{on}$, $\theta_{off}$. No value until $H$ earlier values exist. A static threshold is the alternative; A percentile threshold calibrated on one bucket construction need not transfer to another: thresholds belong to one exact definition of the input.
 
 ## Gaps
 

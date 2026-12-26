@@ -108,7 +108,7 @@ fn executes_trade_task_into_isolated_output() {
     );
 
     println!("\n{}", "=".repeat(80));
-    println!("FINTHESIS — FIXTURE-DRIVEN REAL TRADE TEST");
+    println!("SPECTRA — FIXTURE-DRIVEN REAL TRADE TEST");
     println!("{}", "=".repeat(80));
 
     println!("Exchange        : {:?}", task.exchange);
@@ -174,7 +174,7 @@ fn failed_task_preserves_metrics() {
 
     assert!(execution.error.is_some());
 
-    println!("\nFINTHESIS — FAILED ISOLATED TASK");
+    println!("\nSPECTRA — FAILED ISOLATED TASK");
     println!("Task ID : {}", execution.task_id);
     println!("Error   : {:?}", execution.error);
     println!("RESULT  : PASS");

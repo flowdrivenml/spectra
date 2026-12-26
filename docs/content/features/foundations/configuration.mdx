@@ -8,7 +8,7 @@ review: verified
 
 ## Scope
 
-Configuration states **which instances** to compute and with **which parameters**. The meaning of a feature lives in its operator definition and specification, not in configuration. This section keeps the research-facing part of the original configuration draft; file locations, formats and the command line are engine concerns outside it. No syntax here is implemented or final.
+Configuration states **which instances** to compute and with **which parameters**. The meaning of a feature lives in its operator definition and specification, not in configuration. This section keeps the research-facing part of the basic configuration formulation; file locations, formats and the command line are engine concerns outside it. No syntax here is implemented or final.
 
 ## Declaring instances
 
@@ -27,7 +27,7 @@ features:
         - {h: 800, w: 5}
 ```
 
-## Rules from the original draft
+## Rules from the basic formulation
 
 | Rule | Reason |
 | --- | --- |
@@ -42,7 +42,7 @@ features:
 
 Resolution order: documented defaults, then fixed overrides, then one value per sweep dimension or one case, then validation.
 
-One parser detail matters for the draft's examples: under YAML 1.1 rules, a number written `1e-10` without a decimal point is read by some parsers as a string. Strict type checking turns that into an error instead of a silent surprise.
+One parser detail matters for the basic formulation's examples: under YAML 1.1 rules, a number written `1e-10` without a decimal point is read by some parsers as a string. Strict type checking turns that into an error instead of a silent surprise.
 
 ## Identity
 
@@ -50,4 +50,4 @@ An instance identity covers the feature name, all resolved parameters including 
 
 ## Choices the proposal leaves open
 
-The original draft fixes one grid for all features, forbids user-defined features and declares no dependencies in configuration. Spectra's aim of [custom feature development](../sampling/custom-functions.mdx) and multi-resolution research conflicts with the first two. Dependencies should follow from definitions in all cases. Sweeps and shared computation are discussed under [parameter sweeps](../../execution/parameter-sweeps.mdx).
+The basic formulation fixes one grid for all features, forbids user-defined features and declares no dependencies in configuration. Spectra's aim of [custom feature development](../sampling/custom-functions.mdx) and multi-resolution research conflicts with the first two. Dependencies should follow from definitions in all cases. Sweeps and shared computation are discussed under [parameter sweeps](../../execution/parameter-sweeps.mdx).

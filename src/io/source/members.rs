@@ -1,7 +1,7 @@
 //! Forward, fully validated member traversal for family sources. No extraction and
 //! no member payload inventory: callers consume each bounded decoder in place.
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     io::container::SourceContainer,
     runtime::limits,
 };
@@ -12,8 +12,8 @@ use std::{
     path::{Component, Path},
 };
 
-fn archive(path: &Path, message: impl ToString) -> FinThesisError {
-    FinThesisError::ArchiveOpen {
+fn archive(path: &Path, message: impl ToString) -> SpectraError {
+    SpectraError::ArchiveOpen {
         path: path.into(),
         message: message.to_string(),
     }
@@ -121,7 +121,7 @@ pub fn with_validated_source_members_accounted(
             })
         }
         SourceContainer::TarGzip => {
-            let file = File::open(path).map_err(|source| FinThesisError::SourceOpen {
+            let file = File::open(path).map_err(|source| SpectraError::SourceOpen {
                 path: path.into(),
                 source,
             })?;
@@ -152,7 +152,7 @@ pub fn with_validated_source_members_accounted(
             drain(path, &mut tar.into_inner())
         }
         SourceContainer::Zip => {
-            let file = File::open(path).map_err(|source| FinThesisError::SourceOpen {
+            let file = File::open(path).map_err(|source| SpectraError::SourceOpen {
                 path: path.into(),
                 source,
             })?;
@@ -241,7 +241,7 @@ mod tests {
         let error = inventory
             .add(Path::new("synthetic.tar.gz"), "b.data")
             .unwrap_err();
-        assert!(matches!(error, FinThesisError::ResourceLimit(_)));
+        assert!(matches!(error, SpectraError::ResourceLimit(_)));
     }
     #[test]
     fn skipping_payload_does_not_bypass_unsupported_tar_entry_validation() {

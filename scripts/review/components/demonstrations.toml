@@ -1,0 +1,30 @@
+# Ids are permanent. Fields: docs/content/documentation/next/tools/review.mdx
+
+[[components]]
+id = "demonstrations.terminal"
+name = "Terminal demonstration"
+description = "Ratatui prototype on simulated data."
+criticality = "R2"
+implementation = "prototype"
+paths = ["examples/terminal/main.rs", "examples/terminal/palette.rs", "examples/terminal/state.rs", "examples/terminal/view.rs", "examples/terminal/tests.rs"]
+tests = ["examples/terminal/tests.rs"]
+documentation = ["docs/content/documentation/next/tools/terminal.mdx"]
+
+[[components]]
+id = "demonstrations.terminal_guard"
+name = "Terminal guard"
+description = "Terminal restore and interrupt handling. Contains unsafe code."
+criticality = "R2"
+implementation = "prototype"
+paths = ["examples/terminal/guard.rs"]
+documentation = ["docs/content/documentation/next/tools/terminal.mdx"]
+
+[[components]]
+id = "demonstrations.visualization"
+name = "Visualization prototype"
+description = "wgpu liquidity field on generated data."
+criticality = "R2"
+implementation = "prototype"
+paths = ["examples/visualization/**"]
+tests = ["examples/visualization/tests.rs"]
+documentation = ["docs/content/documentation/next/tools/visualization.mdx"]

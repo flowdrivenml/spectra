@@ -39,7 +39,7 @@ export function ewmaDemo(
       {
         key: "mode",
         symbol: "mode",
-        label: "Form (0 draft, 1 event count, 2 rate)",
+        label: "Form (0 basic, 1 event count, 2 rate)",
         type: "integer",
         min: 0,
         max: 2,

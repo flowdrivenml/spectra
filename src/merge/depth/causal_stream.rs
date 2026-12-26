@@ -7,7 +7,7 @@ use super::{
     stream::DepthEventRef,
 };
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     formats::depth::DepthEventBoundary,
     job::MergeTimeRange,
     merge::core::{event::MergeEventRef, event_source::MergeEventSource},
@@ -70,7 +70,7 @@ fn selected_event_ranges(
     let mut eligible_end = None;
     visit_depth_events(task, |position, event| {
         let position = base.checked_add(position).ok_or_else(|| {
-            FinThesisError::InvalidConfiguration("depth event index position overflow".into())
+            SpectraError::InvalidConfiguration("depth event index position overflow".into())
         })?;
         if event.event_boundary == DepthEventBoundary::Initialization {
             if let (Some(start), Some(end)) = (initialization, eligible_end.take()) {
@@ -80,13 +80,13 @@ fn selected_event_ranges(
         }
         if (time.start_ns..time.end_ns).contains(&event.event_timestamp_ns) {
             if initialization.is_none() {
-                return Err(FinThesisError::InvalidConfiguration(format!(
+                return Err(SpectraError::InvalidConfiguration(format!(
                     "depth publication {} task {} needs a committed initialization before event {}",
                     task.dataset_id, task.task_id, event.event_ordinal
                 )));
             }
             eligible_end = Some(position.checked_add(1).ok_or_else(|| {
-                FinThesisError::InvalidConfiguration("depth event index position overflow".into())
+                SpectraError::InvalidConfiguration("depth event index position overflow".into())
             })?);
         }
         Ok(())

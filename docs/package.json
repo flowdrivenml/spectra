@@ -11,7 +11,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "check": "node scripts/check.mjs",
     "coverage": "node scripts/coverage.mjs",
-    "check:docs": "python3 ../scripts/governance/gov docs",
+    "check:docs": "python3 ../scripts/docs/check",
     "serve": "node scripts/serve.mjs",
     "test": "playwright test",
     "verify": "npm run format:check && npm run check:docs && npm run typecheck && npm run build && npm run check && npm test",

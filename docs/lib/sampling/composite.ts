@@ -33,7 +33,7 @@ export function anyOf<A, B>(
     category: "User defined",
     summary: "Closes when either child rule closes.",
     inputs: [...new Set([...a.inputs, ...b.inputs])],
-    provenance: "User-defined methodology",
+    basis: "User-defined methodology",
     docs: "/features/sampling/composite-rules/",
     statistic: "Progress to the nearer threshold",
     params: [...prefixed(a, "a_"), ...prefixed(b, "b_")],

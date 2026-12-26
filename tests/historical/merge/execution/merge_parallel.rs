@@ -48,7 +48,7 @@ fn executes_parallel_merge_partitions() {
 
     assert!(total_files > 0);
 
-    println!("\nFINTHESIS — PARALLEL MERGE");
+    println!("\nSPECTRA — PARALLEL MERGE");
     println!("{}", "=".repeat(80));
 
     for result in &results {

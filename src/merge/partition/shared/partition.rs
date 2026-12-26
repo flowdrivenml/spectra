@@ -1,5 +1,5 @@
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::MergeJob,
 };
 
@@ -161,8 +161,8 @@ pub fn plan_merge_partitions(job: &MergeJob) -> Result<MergePartitionPlan> {
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
@@ -203,7 +203,7 @@ mod tests {
             },
 
             "output": {
-                "dataset_path": "/tmp/finthesis/merged/200"
+                "dataset_path": "/tmp/spectra/merged/200"
             }
         }))
         .unwrap()

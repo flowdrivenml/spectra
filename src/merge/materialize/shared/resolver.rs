@@ -4,7 +4,7 @@ use arrow_array::{Array, Int64Array, RecordBatch};
 use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
 
 use {
-    crate::error::FinThesisError, crate::error::Result, crate::persistence::parquet::depth_schema,
+    crate::error::Result, crate::error::SpectraError, crate::persistence::parquet::depth_schema,
     crate::persistence::parquet::trade_schema,
 };
 
@@ -274,8 +274,8 @@ impl CanonicalReferenceResolver {
     }
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 #[cfg(target_os = "linux")]
 pub fn atomic_publish_directory(staging: &Path, final_path: &Path) -> Result<()> {
@@ -15,7 +15,7 @@ pub fn atomic_publish_directory(staging: &Path, final_path: &Path) -> Result<()>
     }
 
     renameat_with(CWD, staging, CWD, final_path, RenameFlags::NOREPLACE).map_err(|error| {
-        FinThesisError::InvalidConfiguration(format!(
+        SpectraError::InvalidConfiguration(format!(
             "atomic conversion publication failed: \
              {} -> {}: {error}",
             staging.display(),
@@ -32,5 +32,5 @@ pub fn atomic_publish_directory(_staging: &Path, _final_path: &Path) -> Result<(
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.into()))
+    Err(SpectraError::InvalidConfiguration(message.into()))
 }

@@ -11,7 +11,7 @@ incremental: yes
 time: O(L) at close
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: \max\lvert S\rvert:\ \Delta_i>0\ \forall i\in S
 
 The tallest unbroken stack of levels on which buyer-initiated volume exceeds the opposite side.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Longest Contiguous Run of $\delta > 0$ (Ask-Dominant Stacking)*, written there as $\max\lvert S\rvert,\ S\ \text{contiguous},\ \delta_i>0$.
+Also written as $\max\lvert S\rvert,\ S\ \text{contiguous},\ \delta_i>0$.
 
 ## Formulation
 
@@ -55,7 +55,7 @@ Require a minimum imbalance, for example $\lvert\Delta_i\rvert\ge\theta V_i$, so
 
 ## Limitations
 
-Run length counts levels, not quantity, and halves or doubles with bucket width. Level-by-level comparison also differs from the diagonal comparison (buy at one tick against sell at the tick below) used by many footprint charts. The draft's association with continuation is untested.
+Run length counts levels, not quantity, and halves or doubles with bucket width. Level-by-level comparison also differs from the diagonal comparison (buy at one tick against sell at the tick below) used by many footprint charts. The basic formulation's association with continuation is untested.
 
 ## Related
 

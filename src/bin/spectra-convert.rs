@@ -188,7 +188,7 @@ fn execute_conversion_with_progress(
             .check_interrupted()
             .map_err(|error| error.to_string())?;
         reporter.phase_started(ConversionPhase::SourceValidation);
-        let input_error = |error: spectra::error::FinThesisError| {
+        let input_error = |error: spectra::error::SpectraError| {
             let message = error.to_string();
             if mode == ExecutionMode::Run
                 && report_path.is_some()
@@ -366,7 +366,7 @@ fn run() -> Result<(), String> {
     }
     conversion_println!();
     conversion_println!("{}", "=".repeat(80));
-    conversion_println!("FINTHESIS — PHYSICAL CONVERSION");
+    conversion_println!("SPECTRA — PHYSICAL CONVERSION");
     conversion_println!("{}", "=".repeat(80));
 
     conversion_println!("Job             : {}", job_path.display());
@@ -800,7 +800,7 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
         match argument.as_str() {
             "--project-root" | "--config" | "--catalog" | "--normalization-root" => {
                 return Err(format!(
-                    "{argument} is obsolete for prepared conversion jobs; re-prepare with Forge"
+                    "{argument} is obsolete for prepared conversion jobs; re-prepare the job"
                 ));
             }
             "--registration-result" => {

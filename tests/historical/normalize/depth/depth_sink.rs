@@ -3,7 +3,7 @@ use spectra::{
         book::SegmentTracker,
         canonical::{BookSide, EventEnvelope, Exchange, L2LevelUpdate},
     },
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     formats::depth::{DepthEventBoundary, DepthProcessingOutcome},
     normalize::worker::DepthSink,
 };
@@ -25,7 +25,7 @@ struct TestDepthSink {
 impl DepthSink for TestDepthSink {
     fn write_outcome(&mut self, outcome: DepthProcessingOutcome) -> Result<()> {
         if self.finished || self.failed {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "cannot write to finished or failed depth sink".to_owned(),
             ));
         }
@@ -39,7 +39,7 @@ impl DepthSink for TestDepthSink {
         match outcome.boundary {
             DepthEventBoundary::Initialization => {
                 if count == 0 {
-                    return Err(FinThesisError::InvalidConfiguration(
+                    return Err(SpectraError::InvalidConfiguration(
                         "empty depth initialization".to_owned(),
                     ));
                 }
@@ -47,7 +47,7 @@ impl DepthSink for TestDepthSink {
 
             DepthEventBoundary::Changes => {
                 if self.segments.segments().is_empty() {
-                    return Err(FinThesisError::InvalidConfiguration(
+                    return Err(SpectraError::InvalidConfiguration(
                         "depth changes before initialization".to_owned(),
                     ));
                 }
@@ -61,7 +61,7 @@ impl DepthSink for TestDepthSink {
                 .iter()
                 .any(|event| event.envelope.event_timestamp_ns != first.envelope.event_timestamp_ns)
         {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "depth outcome contains multiple event timestamps".to_owned(),
             ));
         }
@@ -103,7 +103,7 @@ impl DepthSink for TestDepthSink {
     }
     fn finish(&mut self) -> Result<()> {
         if self.failed {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "cannot finish failed depth sink".to_owned(),
             ));
         }

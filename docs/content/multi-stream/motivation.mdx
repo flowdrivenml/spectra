@@ -20,15 +20,15 @@ The same asset trades in many places at once. A study of one venue cannot say wh
 | Does fragmentation change market impact | Per-venue and consolidated depth |
 | Is a price movement isolated | A reference that excludes the venue studied |
 
-These are research questions, not claims. Spectra would compute the quantities; [FinThesis](../foundations/finthesis.mdx) would judge whether they are useful.
+These are research questions, not claims. Judging whether they are useful is research outside the engine.
 
 ## What exists to build on
 
 | Existing | What it gives | What it lacks |
 | --- | --- | --- |
-| [Normalization](../foundations/finthesis-normalization.mdx), copied to `src/normalize/` | Canonical trades and depth with venue and instrument fields | Nothing multi-stream |
-| [Merge](../foundations/finthesis-merge.mdx), copied to `src/merge/` | Deterministic ordering of several streams by exchange time | Receipt-time ordering, lateness, clock differences |
-| [Conversion](../foundations/finthesis-conversion-and-state.mdx), copied to `src/convert/` | Conversion with reference rates taken strictly before each event | A multi-venue reference price |
+| [Normalization](../documentation/next/normalization/index.mdx), `src/normalize/` | Canonical trades and depth with venue and instrument fields | Nothing multi-stream |
+| [Merge](../documentation/next/merging.mdx), `src/merge/` | Deterministic ordering of several streams by exchange time | Receipt-time ordering, lateness, clock differences |
+| [Conversion](../documentation/next/conversion.mdx), `src/convert/` | Conversion with reference rates taken strictly before each event | A multi-venue reference price |
 | [Cross-market pages](../features/cross-market/index.mdx) | Definitions of basis, lead-lag and consolidated profiles | A general scope and alignment model |
 
 The objective is an architecture that admits combinations nobody has listed yet: a new relationship should be a new operator over declared streams, not a new engine.

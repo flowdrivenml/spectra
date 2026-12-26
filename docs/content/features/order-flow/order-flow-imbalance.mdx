@@ -1,7 +1,7 @@
 ---
 status: proposed
 description: Specification of order flow imbalance from best-quote changes, including gap and recovery behaviour.
-note: Specification draft · not implemented in Spectra
+note: Specification · not implemented in Spectra
 kind: feature
 inputs: quotes, l2
 operators: differencing, sum
@@ -11,10 +11,10 @@ incremental: yes
 time: O(1) per update
 memory: O(1)
 clock: each best-quote update
-provenance: established-math
+basis: established-math
 review: corrected
 fitted: no
-implementation: toxicflow
+implementation: demonstration
 aliases: OFI; best-level order flow imbalance
 preview: \mathrm{OFI} = \sum_n e_n
 ---
@@ -53,15 +53,15 @@ Keep the previous quote. For each new quote compute $e_n$, add it to the open sa
 
 The first quote of a session or segment has no predecessor, so it contributes nothing. After an outage, comparing the new quote with the old one would book the whole missing interval as one event.
 
-Toxicflow changed its handling in two releases, and they should not be merged into one:
+There are three ways to detect the break, in increasing reliability:
 
-| Version | What resets the contribution | How a break is known |
+| Rule | Resets the contribution | Misses |
 | --- | --- | --- |
-| Before 1.4.0 | Nothing in OFI itself | Kyle's lambda already excluded bars next to an empty bar |
-| 1.4.0 | `ofi_bars` zeroes the first quote after one or more empty bars; `ofi_events` is unchanged | Inferred from silence on the bar grid |
-| 1.5.0 | Also zeroes a quote whose segment differs from the previous one, in both `ofi_events` and `ofi_bars` | A segment identifier carried from recorder and replay, in addition to empty bars |
+| None | never | every outage |
+| Silence | on the first quote after one or more empty bars | an outage shorter than a bar |
+| Segment identity | when the segment id of the quote differs from the previous one | nothing the data layer records |
 
-Version 1.4.0 was the fix for the [reported cross-gap case](https://github.com/FaiyazEnayet/toxicflow/issues/120). Segment identity and the wider recovery changes came with the 1.5.0 audit fixes ([changelog](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/CHANGELOG.md)). Proposed for Spectra: continuity comes from the data layer's segment signal, not from guessing from silence, with an optional staleness limit.
+Proposed for Spectra: continuity comes from the data layer's segment signal, not from guessing from silence, with an optional staleness limit.
 
 ## Empty intervals and invalid books
 
@@ -72,7 +72,7 @@ Version 1.4.0 was the fix for the [reported cross-gap case](https://github.com/F
 | Locked, crossed or one-sided book | no contribution from it; the next usable book has no predecessor |
 | First book after recovery | stored as predecessor only |
 
-Toxicflow's `ofi_events` compares whatever consecutive quotes it receives within a segment, so rejecting unusable books is the responsibility of the layer that builds them.
+The operator compares whatever consecutive quotes it receives within a segment, so rejecting unusable books is the responsibility of the layer that builds them.
 
 Extensions: [multi-level](multi-level-order-flow-imbalance.mdx), [integrated](integrated-order-flow-imbalance.mdx) and [generalized](generalized-order-flow-imbalance.mdx) order flow imbalance.
 
@@ -124,13 +124,12 @@ A step-by-step view of the same recursion:
 
 ## Validation
 
-Hand-computed tables like the one above; synthetic outage fixtures; batch and file-split invariance; parity with Toxicflow's `ofi_events` and `ofi_bars` on identical inputs and segment conventions.
+Hand-computed tables like the one above; synthetic outage fixtures; batch and file-split invariance; parity with a separately written reference on identical inputs and segment conventions.
 
 ## References
 
 - R. Cont, A. Kukanov and S. Stoikov, "The Price Impact of Order Book Events", *Journal of Financial Econometrics* 12(1), 2014, 47–88. [doi:10.1093/jjfinec/nbt003](https://doi.org/10.1093/jjfinec/nbt003)
-- Toxicflow [`src/metrics.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/metrics.rs), inspected at commit `19b5ce2`.
 
 ## Implementation status
 
-<Status value="implemented" where="Toxicflow" /> · <Status value="proposed" /> for Spectra.
+<Status value="proposed" /> for Spectra.

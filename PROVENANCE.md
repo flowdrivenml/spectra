@@ -79,11 +79,11 @@ Its palette module, panel helper and dictionary encoding of exported cells follo
 ideas of `palette.rs`, `widgets.rs` and `engine/src/tui/frames.rs`; that code was
 written for Spectra.
 
-## Retained upstream names
+## Names
 
-Environment variables (`FINTHESIS_PROJECT_ROOT`, `FINTHESIS_HISTORICAL_CONFIG`,
-`FINTHESIS_HISTORICAL_FORMATS`, `FINTHESIS_PROFILE` and test controls), the
-`finthesis_one_instrument` job field, the `FinThesisError` type, default paths
-under `data/`, log file names and console headings are unchanged.
+The error type is `SpectraError`, and environment variables, console headings and
+temporary names use the `spectra` prefix. The `finthesis_one_instrument` job field,
+the `marketforge_*` fields and identity strings in `src/config/wire.rs`, and the
+depth book fingerprint version are kept: they are part of the persisted format.
 
 The upstream licence text is reproduced in `LICENSES/FinThesis-Apache-2.0.txt`. It covers the code copied from FinThesis. It does not decide the licence of Spectra as a whole.

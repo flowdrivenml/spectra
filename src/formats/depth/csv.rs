@@ -2,7 +2,7 @@ use csv::ByteRecord;
 use serde_json::{Map, Value};
 
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     validation::IntegrityCategory,
 };
 
@@ -96,8 +96,8 @@ impl DepthCsvAdapter {
     }
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::RecordIntegrity {
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::RecordIntegrity {
         category: IntegrityCategory::InvalidRecord,
         message: message.into(),
     }

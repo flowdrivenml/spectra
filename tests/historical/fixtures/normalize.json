@@ -7003,7 +7003,7 @@
       }
     }
   ],
-  "instrument_namespace": "finthesis-historical-fixture-v1",
+  "instrument_namespace": "spectra-historical-fixture-v1",
   "instruments": [
     {
       "instrument_id": 2,

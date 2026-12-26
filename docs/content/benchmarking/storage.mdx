@@ -19,7 +19,7 @@ Results must outlive the process that made them, remain interpretable a year lat
 
 SQLite locking is unreliable on many network filesystems, and one writer at a time holds the database ([SQLite on networks](https://sqlite.org/useovernet.html)). Distributed studies would need a different study backend; Optuna also offers a journal file storage and server databases.
 
-**Engineering draft.** An original engineering draft already proposed keeping benchmark history as a small Parquet dataset with commit, toolchain, hardware, dataset identity, configuration hash, worker and batch settings, timings, peak memory and output size, with notebook analysis. The design here adds correctness status, failures, studies and comparability rules. What FinThesis implements today is listed in [existing work](existing-work.mdx).
+**Proposed.** Keep benchmark history as a small Parquet dataset with commit, toolchain, hardware, dataset identity, configuration hash, worker and batch settings, timings, peak memory and output size, with notebook analysis. The design here adds correctness status, failures, studies and comparability rules.
 
 ## Record
 

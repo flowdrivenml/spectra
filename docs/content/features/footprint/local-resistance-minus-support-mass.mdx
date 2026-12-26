@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Difference between resistance mass and support mass in volume units.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Resistance Minus Support Mass (Signed)”. Drafted formula:
+Formula:
 
 $$
 \text{ResistMass}-\text{SupportMass}
@@ -39,7 +39,7 @@ $$N=R-U$$
 
 ## Corrections, alternatives and interpretation
 
-Positive values mean more remembered aggressive buying above the close than aggressive selling below it. The draft reads that as "overhead pressure"; note the sign convention is opposite to the usual bid-minus-ask. Note also $N$ is **not** local delta: it mixes buys on one side with sells on the other and omits the remaining four side-by-price sums. $N$, $R$ and $U$ span two dimensions, so keep at most two.
+Positive values mean more remembered aggressive buying above the close than aggressive selling below it. The basic formulation reads that as "overhead pressure"; note the sign convention is opposite to the usual bid-minus-ask. Note also $N$ is **not** local delta: it mixes buys on one side with sells on the other and omits the remaining four side-by-price sums. $N$, $R$ and $U$ span two dimensions, so keep at most two.
 
 ## Parameters
 

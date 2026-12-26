@@ -1,5 +1,5 @@
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     validation::IntegrityCategory,
 };
 
@@ -169,8 +169,8 @@ impl SequenceTracker {
 // Errors
 // -----------------------------------------------------------------------------
 
-fn integrity_error(category: IntegrityCategory, message: impl Into<String>) -> FinThesisError {
-    FinThesisError::RecordIntegrity {
+fn integrity_error(category: IntegrityCategory, message: impl Into<String>) -> SpectraError {
+    SpectraError::RecordIntegrity {
         category,
         message: message.into(),
     }

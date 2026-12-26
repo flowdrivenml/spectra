@@ -6,7 +6,7 @@ use csv::ByteRecord;
 
 use spectra::{
     domain::canonical::Trade,
-    error::FinThesisError,
+    error::SpectraError,
     formats::trades::{
         IdentityDecision, InstrumentMatcher, TradeContext, TradeProcessor, resolve_trade_headers,
     },
@@ -157,7 +157,7 @@ fn normalize_real_trade_archives() {
     let expected_configurations = tasks.len();
 
     println!("\n{}", "=".repeat(100));
-    println!("FINTHESIS — REAL TRADE ARCHIVE NORMALIZATION");
+    println!("SPECTRA — REAL TRADE ARCHIVE NORMALIZATION");
     println!("{}", "=".repeat(100));
 
     println!("Configurations discovered : {}", tasks.len());
@@ -333,7 +333,7 @@ fn process_sample(task: &WorkTask) -> Result<usize, String> {
             // Read actual CSV headers when present.
             let actual_headers = if has_headers {
                 Some(decoder.headers().map_err(|error| {
-                    FinThesisError::InvalidConfiguration(format!("CSV header error: {error}"))
+                    SpectraError::InvalidConfiguration(format!("CSV header error: {error}"))
                 })?)
             } else {
                 None
@@ -357,7 +357,7 @@ fn process_sample(task: &WorkTask) -> Result<usize, String> {
 
             for record in decoder.records().take(MAX_PREFIX_RECORDS) {
                 let record = record.map_err(|error| {
-                    FinThesisError::InvalidCanonical(format!("CSV record error: {error}"))
+                    SpectraError::InvalidCanonical(format!("CSV record error: {error}"))
                 })?;
 
                 // Check instrument identity before normalization.

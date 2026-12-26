@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ Smoothed seller-initiated volume at up to k levels below the close, hypothesised
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “EWMA Bid Volume Below Close (Support Mass)”. Drafted formula:
+Formula:
 
 $$
 \text{SupportMass}=\sum_{i\in\mathcal I_k^{-}}\tilde v_i^{bid}
@@ -40,7 +40,7 @@ $$U_t=\sum_{i\in\mathcal I_k^{-}}\tilde S_{i,t},\qquad\mathcal I_k^{-}=\{i:1\le 
 
 ## Corrections, alternatives and interpretation
 
-The draft describes "persistent buy-side liquidity". The data are aggressive **sells** that executed below the current close. That buyers took that volume and price is now higher is observable; that buyers remain there is not. It is the mirror image of [resistance mass](local-ewma-ask-volume-above-close.mdx), not its negation.
+The basic formulation describes "persistent buy-side liquidity". The data are aggressive **sells** that executed below the current close. That buyers took that volume and price is now higher is observable; that buyers remain there is not. It is the mirror image of [resistance mass](local-ewma-ask-volume-above-close.mdx), not its negation.
 
 ## Parameters
 

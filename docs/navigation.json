@@ -3,31 +3,13 @@
     "proposal/executive-summary",
     "proposal/motivation",
     "proposal/vision-and-scope",
-    {
-      "title": "Existing foundations",
-      "pages": [
-        "proposal/existing-foundations",
-        "foundations/finthesis",
-        "foundations/finthesis-extraction-map",
-        "foundations/finthesis-normalization",
-        "foundations/finthesis-merge",
-        "foundations/finthesis-conversion-and-state",
-        "foundations/finthesis-integrity",
-        "foundations/finthesis-crates",
-        "foundations/toxicflow-indicators",
-        "foundations/toxicflow-state-and-causality",
-        "foundations/toxicflow-verification",
-        "foundations/legacy",
-        "foundations/component-matrix"
-      ]
-    },
+    "proposal/capabilities",
     "proposal/architecture",
     {
       "title": "Canonical data architecture",
       "pages": [
         "canonical",
         "canonical/philosophy",
-        "canonical/foundations",
         "canonical/semantic-contracts",
         "canonical/numerical-representations",
         "canonical/parameterized-types",
@@ -48,6 +30,7 @@
         "canonical/serialization",
         "canonical/performance",
         "canonical/validation",
+        "canonical/validity-and-causality",
         "canonical/open-decisions"
       ]
     },
@@ -84,7 +67,6 @@
         "terminal/benchmarks-and-optimization",
         "terminal/results",
         "terminal/architecture",
-        "terminal/foundations",
         "terminal/compatibility"
       ]
     },
@@ -808,7 +790,6 @@
       "pages": [
         "benchmarking",
         "benchmarking/philosophy",
-        "benchmarking/existing-work",
         {
           "title": "Architecture",
           "pages": [
@@ -865,7 +846,6 @@
       "pages": [
         "visualization",
         "visualization/philosophy",
-        "visualization/existing-research",
         "visualization/engine/architecture",
         "visualization/rendering",
         "visualization/engine/primitives",
@@ -966,19 +946,6 @@
         "visualization/laboratory"
       ]
     },
-    {
-      "title": "Collaboration",
-      "pages": [
-        "collaboration/start-here",
-        "collaboration",
-        "collaboration/responsibilities",
-        "collaboration/governance",
-        "collaboration/repository-and-branching",
-        "collaboration/contribution-and-review",
-        "collaboration/licensing-and-independence",
-        "decisions/governance"
-      ]
-    },
     "decisions",
     "branding/logos"
   ],
@@ -1016,8 +983,10 @@
       "pages": [
         "documentation/next/tools/terminal",
         "documentation/next/tools/visualization",
+        "documentation/next/tools/market-data",
         "documentation/next/tools/acquisition",
-        "documentation/next/tools/governance"
+        "documentation/next/tools/review",
+        "documentation/next/tools/documentation-checks"
       ]
     },
     "documentation/next/verification",
@@ -1028,42 +997,17 @@
   ],
   "documentation/stable": ["documentation/stable"],
   "engineering": [
-    {
-      "title": "Engineering governance",
-      "pages": [
-        "engineering",
-        "engineering/philosophy",
-        "engineering/ai-assisted",
-        "engineering/workflow",
-        "engineering/project-planning",
-        "engineering/criticality",
-        "engineering/verification-dimensions",
-        "engineering/human-review",
-        "engineering/authentication",
-        "engineering/review-freshness",
-        "engineering/component-registry",
-        "engineering/automated-verification",
-        "engineering/release-readiness",
-        "engineering/technical-debt",
-        "engineering/contributing"
-      ],
-      "open": true
-    },
-    {
-      "title": "Engineering transparency",
-      "pages": [
-        "engineering/transparency",
-        "engineering/transparency/inventory",
-        "engineering/transparency/progress",
-        "engineering/transparency/verification",
-        "engineering/transparency/backlog",
-        "engineering/transparency/freshness",
-        "engineering/transparency/provenance",
-        "engineering/transparency/dependencies",
-        "engineering/transparency/history",
-        "engineering/transparency/release-readiness"
-      ],
-      "open": true
-    }
+    "engineering",
+    "engineering/philosophy",
+    "engineering/architecture",
+    "engineering/ai-assisted",
+    "engineering/inventory",
+    "engineering/code-review",
+    "engineering/testing",
+    "engineering/benchmarking",
+    "engineering/documentation",
+    "engineering/technical-debt",
+    "engineering/roadmap",
+    "engineering/release-readiness"
   ]
 }

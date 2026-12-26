@@ -17,7 +17,7 @@ use crate::convert::output::schema::{
 use crate::convert::progress::ConversionProgressReporter;
 use {
     crate::convert::ConversionDecimal, crate::convert::reference::ReferenceKey,
-    crate::error::FinThesisError, crate::error::Result,
+    crate::error::Result, crate::error::SpectraError,
 };
 
 pub const CONVERSION_VALIDATION_BATCH_SIZE: usize = 65_536;
@@ -340,8 +340,8 @@ fn column_struct<'a, T: Array + 'static>(
         .ok_or_else(|| invalid_error(format!("invalid reference field: {name}")))
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

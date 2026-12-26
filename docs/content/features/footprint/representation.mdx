@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ A footprint records, for one sampled bar, how much volume buyers and sellers ini
 
 ## Provenance
 
-Original Spectra drafts: the notation of the [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md) and the [spatial footprint construction](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spacial_grid_footprints.md) (lB.spatial.footprint).
+basic formulation: the notation of the footprint feature definitions and the spatial footprint construction (lB.spatial.footprint).
 
 ## Inputs
 
@@ -34,14 +34,14 @@ Trades $(t_k,p_k,q_k,s_k)$ in one processing order, with price $p_k$, quantity $
 
 ## Direction convention
 
-| Name here | Original footprint draft | lB draft | Meaning |
+| Name here | Footprint notation | Spatial notation | Meaning |
 | --- | --- | --- | --- |
 | $B_i$ | $v_i^{ask}$ | $V_{+}[b]$ | Buyer-initiated volume: the aggressor bought, at the ask |
 | $S_i$ | $v_i^{bid}$ | $V_{-}[b]$ | Seller-initiated volume: the aggressor sold, at the bid |
 | $\Delta_i=B_i-S_i$ | $\delta_i$ | $V[b]$ | Signed delta |
 | $V_i=B_i+S_i$ | $v_i$ | $V_{tot}[b]$ | Total classified volume |
 
-*Bid volume* and *ask volume* name the quote that was executed against, not resting bid or ask depth. Note that the lB draft uses $V[b]$ for **net** volume, whereas $V_i$ here and in the feature draft is **total** volume.
+*Bid volume* and *ask volume* name the quote that was executed against, not resting bid or ask depth. Note that the lB formulation uses $V[b]$ for **net** volume, whereas $V_i$ here and in the feature formulation is **total** volume.
 
 How $s_k$ is obtained, from an exchange flag or an inference rule, belongs to [trade direction](../structural/trade-direction.mdx). Inferred signs are a different input from reported ones and must be recorded as such. Volume with $s_k=0$ is accumulated as unknown volume $U_i$ and is not split between the sides.
 
@@ -60,7 +60,7 @@ The **ladder** of a bar is the contiguous run of buckets from the lowest to the 
 - the traded levels $\mathcal A=\{i:V_i>0\}$, over which level ratios $\Delta_i/V_i$ exist;
 - the close level $i_c$, the bucket of the bar's last trade price.
 
-The original draft says only that there are $L$ levels indexed $1,\dots,L$. Including interior empty levels is a choice made here, and it affects every per-level mean, fraction and moment. Pages state when they use $\mathcal A$ instead.
+The basic formulation says only that there are $L$ levels indexed $1,\dots,L$. Including interior empty levels is a choice made here, and it affects every per-level mean, fraction and moment. Pages state when they use $\mathcal A$ instead.
 
 ## Formulation
 
@@ -113,7 +113,7 @@ Trades in a bar with one-tick buckets: buy 2 and sell 8 at 100; buy 12 and sell 
 
 ## Implementation status
 
-The FinThesis prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) accumulates **net** signed quantity into a fixed number of left-closed buckets above a fixed origin, rejects trades outside them and clears on close. Net volume alone cannot reconstruct $B_i$, $S_i$ or $V_i$, so it cannot supply the features in this catalogue that need them. It stores no counts and no unknown volume.
+A footprint that accumulates only **net** signed quantity cannot recover the two sides. Net volume alone cannot reconstruct $B_i$, $S_i$ or $V_i$, so it cannot supply the features in this catalogue that need them. It stores no counts and no unknown volume.
 
 The representation specified above is not implemented in Spectra. The website demonstrations use a small profile of $(B_i,S_i)$ with one-tick buckets.
 
@@ -121,7 +121,7 @@ The representation specified above is not implemented in Spectra. The website de
 
 - Values depend on bucket width and origin; features from different grids are different features.
 - Offsetting within a bucket makes $\lvert\Delta_i\rvert$ smaller as buckets widen.
-- Very fine buckets fragment the ladder and very wide ones blur structure, as the lB draft notes.
+- Very fine buckets fragment the ladder and very wide ones blur structure, as the lB formulation notes.
 - Executed volume does not reveal how much liquidity was displayed or how it changed.
 
 ## References

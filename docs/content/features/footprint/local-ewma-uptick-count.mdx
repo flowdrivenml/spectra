@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Smoothed count of executions on upticks within k levels of the close.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Local EWMA Uptick Count (±k)”. Drafted formula:
+Formula:
 
 $$
 \sum_{i\in\mathcal I_k}\tilde t_i^{up}
@@ -41,7 +41,7 @@ The predecessor $p_{n-1}$ is the previous trade in processing order, even if it 
 
 ## Corrections, alternatives and interpretation
 
-An uptick is a trade at a higher price than the previous trade; it is a **price-direction** classification, not the aggressor side. The draft calls it "buy-side execution activity", which holds only as far as the tick rule agrees with true sides (it is one classifier, evaluated by Lee and Ready). Trades at an unchanged price are zero ticks: the draft's formulas do not assign them, so either drop them or carry the last nonzero direction, and record which. With dropping, $\tilde t^{up}_i+\tilde t^{down}_i\le\tilde t_i$.
+An uptick is a trade at a higher price than the previous trade; it is a **price-direction** classification, not the aggressor side. The basic formulation calls it "buy-side execution activity", which holds only as far as the tick rule agrees with true sides (it is one classifier, evaluated by Lee and Ready). Trades at an unchanged price are zero ticks: the basic formulation's formulas do not assign them, so either drop them or carry the last nonzero direction, and record which. With dropping, $\tilde t^{up}_i+\tilde t^{down}_i\le\tilde t_i$.
 
 ## Parameters
 

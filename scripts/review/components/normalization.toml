@@ -1,0 +1,168 @@
+# Ids are permanent. Fields: docs/content/documentation/next/tools/review.mdx
+
+[[components]]
+id = "normalization.trade_parsing"
+name = "Trade parsing"
+description = "Trade format specifications, headers, identity and transforms."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/formats/trades/**", "src/formats/mod.rs"]
+tests = ["tests/historical/normalize/trades/**", "tests/historical/normalize/exchanges/**"]
+documentation = ["docs/content/documentation/next/normalization/formats.mdx"]
+dependencies = ["core.canonical", "normalization.numeric_decoding", "normalization.timestamp_decoding"]
+
+[[components]]
+id = "normalization.depth_parsing"
+name = "L2 parsing"
+description = "Depth CSV and JSON processing into updates."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/formats/depth/mod.rs", "src/formats/depth/csv.rs", "src/formats/depth/json.rs", "src/formats/depth/processor.rs", "src/formats/depth/spec.rs", "src/formats/depth/relative.rs", "src/formats/depth/scalar.rs", "src/formats/depth/outcome.rs", "src/formats/depth/update.rs"]
+tests = ["tests/shared/contracts/depth/**", "tests/historical/normalize/depth/**"]
+documentation = ["docs/content/documentation/next/normalization/formats.mdx"]
+dependencies = ["core.canonical", "normalization.numeric_decoding", "normalization.timestamp_decoding"]
+
+[[components]]
+id = "normalization.snapshots"
+name = "Snapshot handling"
+description = "Snapshot assembly, differencing and transforms."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/formats/depth/snapshot.rs", "src/formats/depth/assembler.rs", "src/formats/depth/transforms.rs"]
+tests = ["tests/shared/contracts/depth/depth_snapshot_*.rs", "tests/shared/contracts/depth/depth_transforms.rs"]
+documentation = ["docs/content/documentation/next/normalization/books.mdx"]
+dependencies = ["core.order_book", "normalization.depth_parsing"]
+
+[[components]]
+id = "normalization.timestamp_decoding"
+name = "Timestamp decoding"
+description = "Source timestamp units and decoding."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/normalize/schema/timestamp.rs"]
+tests = ["tests/historical/normalize/source_ordering.rs"]
+documentation = ["docs/content/documentation/next/normalization/quantities-and-time.mdx"]
+
+[[components]]
+id = "normalization.numeric_decoding"
+name = "Numerical decoding"
+description = "Exact decimal, quantity and side decoding."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/normalize/schema/decimal.rs", "src/normalize/schema/quantity.rs", "src/normalize/schema/side.rs"]
+tests = ["tests/shared/contracts/depth/depth_scalar.rs"]
+documentation = ["docs/content/documentation/next/normalization/quantities-and-time.mdx"]
+dependencies = ["core.canonical"]
+external = ["rust_decimal", "num-bigint", "num-integer", "num-traits"]
+
+[[components]]
+id = "normalization.schema_config"
+name = "Canonical schema configuration"
+description = "How source columns map to the canonical schema."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/normalize/schema/mod.rs", "src/normalize/schema/config.rs"]
+tests = ["tests/historical/normalize/configuration.rs"]
+documentation = ["docs/content/documentation/next/normalization/index.mdx"]
+dependencies = ["normalization.numeric_decoding", "normalization.timestamp_decoding"]
+
+[[components]]
+id = "normalization.profiles"
+name = "Source format profiles"
+description = "Per-venue TOML profiles: columns, units, timestamp and side semantics."
+criticality = "R0"
+implementation = "implemented"
+paths = ["data/.config/engine/normalize/profiles/**"]
+tests = ["tests/historical/normalize/profiles.rs", "tests/historical/normalize/exchanges/**"]
+dependencies = ["normalization.trade_parsing", "normalization.depth_parsing"]
+
+[[components]]
+id = "normalization.sequence_gaps"
+name = "Sequence, gap and boundary handling"
+description = "Sequence policy, coverage intervals, boundaries and processing policies."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/normalize/sequence_policy.rs", "src/normalize/coverage.rs", "src/normalize/boundary/**", "src/normalize/policies.rs"]
+tests = ["tests/shared/contracts/book/book_sequence.rs"]
+documentation = ["docs/content/documentation/next/normalization/books.mdx"]
+dependencies = ["core.canonical", "core.runtime_policies"]
+
+[[components]]
+id = "normalization.reconciliation"
+name = "Source reconciliation"
+description = "Bounded disk-backed reconciliation of overlapping sources."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/normalize/reconcile.rs", "src/normalize/reconcile/**", "src/normalize/reconciled.rs", "src/normalize/reconciled_depth.rs", "src/normalize/reconcile_tests.rs"]
+tests = ["tests/historical/normalize/execution/**"]
+documentation = ["docs/content/documentation/next/normalization/integrity.mdx"]
+dependencies = ["core.order_book", "normalization.sequence_gaps", "normalization.scheduling"]
+external = ["flate2", "serde_json", "sha2"]
+
+[[components]]
+id = "normalization.integrity"
+name = "Integrity accounting"
+description = "Counters, windows, policy evaluation and reports."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/normalize/metrics/**"]
+tests = ["tests/historical/normalize/integrity_accounting.rs"]
+documentation = ["docs/content/documentation/next/normalization/integrity.mdx"]
+dependencies = ["core.validation", "core.runtime_policies"]
+
+[[components]]
+id = "normalization.workers"
+name = "Workers and stream units"
+description = "Trade and depth workers, family routing, streams and partitions."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/normalize/worker/**", "src/normalize/streams.rs", "src/normalize/streams_depth.rs", "src/normalize/family.rs", "src/normalize/family_tests.rs", "src/normalize/depth_partitions.rs"]
+tests = ["tests/historical/normalize/trades/**", "tests/historical/normalize/depth/**", "tests/historical/normalize/execution/**"]
+documentation = ["docs/content/documentation/next/normalization/index.mdx"]
+dependencies = ["normalization.trade_parsing", "normalization.depth_parsing", "normalization.snapshots", "normalization.sequence_gaps", "normalization.integrity", "normalization.scheduling"]
+
+[[components]]
+id = "normalization.output"
+name = "Canonical output and manifests"
+description = "Parquet sinks, manifests, checksums and publication registration."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/normalize/parquet/**", "src/normalize/manifest/**"]
+tests = ["tests/historical/normalize/dataset_manifest.rs", "tests/historical/normalize/parquet/**"]
+documentation = ["docs/content/documentation/next/normalization/index.mdx"]
+dependencies = ["core.persistence", "normalization.integrity"]
+external = ["sha2"]
+
+[[components]]
+id = "normalization.scheduling"
+name = "Scheduling and admission"
+description = "Executor, scheduler, sessions, preparation and compute and memory admission."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/normalize/executor.rs", "src/normalize/scheduler.rs", "src/normalize/session.rs", "src/normalize/task.rs", "src/normalize/preparation.rs", "src/normalize/resources/**"]
+tests = ["tests/historical/normalize/resources/**", "tests/historical/normalize/execution/**", "tests/normalization_retained_memory.rs"]
+documentation = ["docs/content/documentation/next/normalization/index.mdx"]
+dependencies = ["core.runtime_limits"]
+
+[[components]]
+id = "normalization.reporting"
+name = "Progress and responses"
+description = "Progress telemetry, logs and the CLI response boundary."
+criticality = "R1"
+implementation = "implemented"
+paths = ["src/normalize/progress/**", "src/normalize/response.rs", "src/normalize/result.rs", "src/normalize/failure.rs", "src/normalize/mod.rs", "src/normalize/config.rs"]
+tests = ["tests/normalization_progress.rs"]
+documentation = ["docs/content/documentation/next/normalization/index.mdx"]
+dependencies = ["core.job"]
+
+[[components]]
+id = "normalization.cli"
+name = "spectra-normalize"
+description = "Normalization command line."
+criticality = "R1"
+implementation = "implemented"
+paths = ["src/bin/spectra-normalize.rs"]
+tests = ["tests/historical/normalize/cli_contract.rs"]
+documentation = ["docs/content/documentation/next/normalization/index.mdx"]
+dependencies = ["normalization.workers", "normalization.output", "normalization.reporting"]
+external = ["clap"]

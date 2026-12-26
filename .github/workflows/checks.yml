@@ -1,0 +1,29 @@
+name: Repository checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Component inventory
+        run: python3 scripts/review/review inventory
+      - name: Documentation
+        if: ${{ !cancelled() }}
+        run: python3 scripts/docs/check
+      - name: Tool tests
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -m unittest discover -s scripts/review/tests
+          python3 -m unittest discover -s scripts/docs/tests

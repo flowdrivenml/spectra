@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Smoothed seller-initiated volume executed within k levels of the close.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Local EWMA Bid Volume (±k)”. Drafted formula:
+Formula:
 
 $$
 \sum_{i\in\mathcal I_k}\tilde v_i^{bid}
@@ -41,7 +41,7 @@ $S_i$ is volume of trades whose aggressor **sold**, executing against resting bi
 
 ## Corrections, alternatives and interpretation
 
-The draft says this measures "persistent sell-side liquidity near the close" and also that high values below the close "often indicate support". The quantity is past aggressive selling that hit bids, not liquidity of either side. Reading it as evidence that buyers absorbed that selling is a hypothesis that needs the subsequent price path.
+The basic formulation says this measures "persistent sell-side liquidity near the close" and also that high values below the close "often indicate support". The quantity is past aggressive selling that hit bids, not liquidity of either side. Reading it as evidence that buyers absorbed that selling is a hypothesis that needs the subsequent price path.
 
 ## Parameters
 

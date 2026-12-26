@@ -7,7 +7,7 @@ use std::{
 use flate2::read::MultiGzDecoder;
 use tar::Archive;
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 pub fn open_tar_gzip_buffered(
     path: impl AsRef<Path>,
@@ -15,7 +15,7 @@ pub fn open_tar_gzip_buffered(
 ) -> Result<Cursor<Vec<u8>>> {
     let path = path.as_ref();
 
-    let file = File::open(path).map_err(|source| FinThesisError::SourceOpen {
+    let file = File::open(path).map_err(|source| SpectraError::SourceOpen {
         path: path.to_path_buf(),
         source,
     })?;
@@ -26,7 +26,7 @@ pub fn open_tar_gzip_buffered(
 
     let entries = archive
         .entries()
-        .map_err(|error| FinThesisError::ArchiveOpen {
+        .map_err(|error| SpectraError::ArchiveOpen {
             path: path.to_path_buf(),
             message: error.to_string(),
         })?;
@@ -34,7 +34,7 @@ pub fn open_tar_gzip_buffered(
     let mut selected = None;
 
     for entry in entries {
-        let mut entry = entry.map_err(|error| FinThesisError::ArchiveOpen {
+        let mut entry = entry.map_err(|error| SpectraError::ArchiveOpen {
             path: path.to_path_buf(),
             message: error.to_string(),
         })?;
@@ -43,7 +43,7 @@ pub fn open_tar_gzip_buffered(
             continue;
         }
 
-        let member_path = entry.path().map_err(|error| FinThesisError::ArchiveOpen {
+        let member_path = entry.path().map_err(|error| SpectraError::ArchiveOpen {
             path: path.to_path_buf(),
             message: error.to_string(),
         })?;
@@ -59,7 +59,7 @@ pub fn open_tar_gzip_buffered(
 
             entry
                 .read_to_end(&mut bytes)
-                .map_err(|source| FinThesisError::SourceRead {
+                .map_err(|source| SpectraError::SourceRead {
                     path: path.to_path_buf(),
                     source,
                 })?;
@@ -68,7 +68,7 @@ pub fn open_tar_gzip_buffered(
         }
 
         if selected.is_some() {
-            return Err(FinThesisError::AmbiguousArchiveMembers {
+            return Err(SpectraError::AmbiguousArchiveMembers {
                 path: path.to_path_buf(),
             });
         }
@@ -77,7 +77,7 @@ pub fn open_tar_gzip_buffered(
 
         entry
             .read_to_end(&mut bytes)
-            .map_err(|source| FinThesisError::SourceRead {
+            .map_err(|source| SpectraError::SourceRead {
                 path: path.to_path_buf(),
                 source,
             })?;
@@ -86,7 +86,7 @@ pub fn open_tar_gzip_buffered(
     }
 
     if let Some(member) = requested_member {
-        return Err(FinThesisError::ArchiveMemberNotFound {
+        return Err(SpectraError::ArchiveMemberNotFound {
             path: path.to_path_buf(),
             member: member.to_owned(),
         });
@@ -94,7 +94,7 @@ pub fn open_tar_gzip_buffered(
 
     selected
         .map(Cursor::new)
-        .ok_or_else(|| FinThesisError::AmbiguousArchiveMembers {
+        .ok_or_else(|| SpectraError::AmbiguousArchiveMembers {
             path: path.to_path_buf(),
         })
 }
@@ -132,7 +132,7 @@ where
 
     let selected_member = resolve_tar_gzip_member(path, requested_member)?;
 
-    let file = File::open(path).map_err(|source| FinThesisError::SourceOpen {
+    let file = File::open(path).map_err(|source| SpectraError::SourceOpen {
         path: path.to_path_buf(),
         source,
     })?;
@@ -143,13 +143,13 @@ where
 
     let mut entries = archive
         .entries()
-        .map_err(|error| FinThesisError::ArchiveOpen {
+        .map_err(|error| SpectraError::ArchiveOpen {
             path: path.to_path_buf(),
             message: error.to_string(),
         })?;
 
     while let Some(entry) = entries.next() {
-        let mut entry = entry.map_err(|error| FinThesisError::ArchiveOpen {
+        let mut entry = entry.map_err(|error| SpectraError::ArchiveOpen {
             path: path.to_path_buf(),
             message: error.to_string(),
         })?;
@@ -158,7 +158,7 @@ where
             continue;
         }
 
-        let member_path = entry.path().map_err(|error| FinThesisError::ArchiveOpen {
+        let member_path = entry.path().map_err(|error| SpectraError::ArchiveOpen {
             path: path.to_path_buf(),
             message: error.to_string(),
         })?;
@@ -167,7 +167,7 @@ where
             let result = callback(&mut entry)?;
             if validate {
                 std::io::copy(&mut entry, &mut std::io::sink()).map_err(|source| {
-                    FinThesisError::SourceRead {
+                    SpectraError::SourceRead {
                         path: path.to_path_buf(),
                         source,
                     }
@@ -176,7 +176,7 @@ where
                 drop(entries);
                 let mut decoder = archive.into_inner();
                 std::io::copy(&mut decoder, &mut std::io::sink()).map_err(|source| {
-                    FinThesisError::SourceRead {
+                    SpectraError::SourceRead {
                         path: path.to_path_buf(),
                         source,
                     }
@@ -186,14 +186,14 @@ where
         }
     }
 
-    Err(FinThesisError::ArchiveMemberNotFound {
+    Err(SpectraError::ArchiveMemberNotFound {
         path: path.to_path_buf(),
         member: selected_member,
     })
 }
 
 fn resolve_tar_gzip_member(path: &Path, requested_member: Option<&str>) -> Result<String> {
-    let file = File::open(path).map_err(|source| FinThesisError::SourceOpen {
+    let file = File::open(path).map_err(|source| SpectraError::SourceOpen {
         path: path.to_path_buf(),
         source,
     })?;
@@ -204,7 +204,7 @@ fn resolve_tar_gzip_member(path: &Path, requested_member: Option<&str>) -> Resul
 
     let entries = archive
         .entries()
-        .map_err(|error| FinThesisError::ArchiveOpen {
+        .map_err(|error| SpectraError::ArchiveOpen {
             path: path.to_path_buf(),
             message: error.to_string(),
         })?;
@@ -212,7 +212,7 @@ fn resolve_tar_gzip_member(path: &Path, requested_member: Option<&str>) -> Resul
     let mut selected = None;
 
     for entry in entries {
-        let entry = entry.map_err(|error| FinThesisError::ArchiveOpen {
+        let entry = entry.map_err(|error| SpectraError::ArchiveOpen {
             path: path.to_path_buf(),
             message: error.to_string(),
         })?;
@@ -221,7 +221,7 @@ fn resolve_tar_gzip_member(path: &Path, requested_member: Option<&str>) -> Resul
             continue;
         }
 
-        let member_path = entry.path().map_err(|error| FinThesisError::ArchiveOpen {
+        let member_path = entry.path().map_err(|error| SpectraError::ArchiveOpen {
             path: path.to_path_buf(),
             message: error.to_string(),
         })?;
@@ -237,7 +237,7 @@ fn resolve_tar_gzip_member(path: &Path, requested_member: Option<&str>) -> Resul
         }
 
         if selected.is_some() {
-            return Err(FinThesisError::AmbiguousArchiveMembers {
+            return Err(SpectraError::AmbiguousArchiveMembers {
                 path: path.to_path_buf(),
             });
         }
@@ -246,13 +246,13 @@ fn resolve_tar_gzip_member(path: &Path, requested_member: Option<&str>) -> Resul
     }
 
     if let Some(requested) = requested_member {
-        return Err(FinThesisError::ArchiveMemberNotFound {
+        return Err(SpectraError::ArchiveMemberNotFound {
             path: path.to_path_buf(),
             member: requested.to_owned(),
         });
     }
 
-    selected.ok_or_else(|| FinThesisError::AmbiguousArchiveMembers {
+    selected.ok_or_else(|| SpectraError::AmbiguousArchiveMembers {
         path: path.to_path_buf(),
     })
 }
@@ -271,7 +271,7 @@ mod tests {
 
     #[test]
     fn opens_single_member_tar_gzip() {
-        let path = std::env::temp_dir().join("finthesis-test-source.tar.gz");
+        let path = std::env::temp_dir().join("spectra-test-source.tar.gz");
 
         let file = File::create(&path).expect("create TAR.GZ");
 

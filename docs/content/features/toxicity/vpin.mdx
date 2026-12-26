@@ -1,7 +1,7 @@
 ---
 status: proposed
 description: Specification of VPIN, separating causal from whole-session bucket sizing.
-note: Specification draft · not implemented in Spectra
+note: Specification · not implemented in Spectra
 kind: feature
 inputs: trades
 operators: rolling-sum, absolute-value
@@ -11,10 +11,10 @@ incremental: yes
 time: amortized O(1) per trade plus O(1) per bucket
 memory: O(n)
 clock: completed volume bucket
-provenance: established-indicator
+basis: established-indicator
 review: corrected
 fitted: no
-implementation: toxicflow
+implementation: demonstration
 aliases: volume-synchronized probability of informed trading; VPIN (Volume-Synchronized Toxicity)
 preview: \frac{1}{nV}\sum_{j} \lvert V^B_j - V^S_j \rvert
 ---
@@ -32,7 +32,7 @@ This page holds the shared definition. The classification variants have their ow
 
 ## Inputs
 
-Ordered trades with quantity $v_i$ and aggressor sign $s_i$, plus a bucket volume $V$. The original paper classifies volume in bulk from price changes; using the exchange's aggressor flag, as here and in Toxicflow, is a **variant**.
+Ordered trades with quantity $v_i$ and aggressor sign $s_i$, plus a bucket volume $V$. The original paper classifies volume in bulk from price changes; using the exchange's aggressor flag, as here, is a **variant**.
 
 ## Formulation
 
@@ -51,7 +51,7 @@ $$
 | Prior period | Previous days' volume | Yes |
 | Constant | Configuration | Yes |
 
-Toxicflow computes the whole-session form for its analysis and grid statistics, and a calibration-frozen form in its market-making simulation and live estimator. Its E5 report notes that the two give quite different levels, so a gate calibrated on one does not transfer to the other. **A Spectra output must record which form produced it.**
+The whole-session and calibration-frozen forms can give quite different levels, so a gate calibrated on one does not transfer to the other. **A Spectra output must record which form produced it.**
 
 ## Algorithm
 
@@ -59,7 +59,7 @@ Accumulate into the open bucket. While a trade overflows it, assign the part tha
 
 ## Initialization, warm-up and recovery
 
-Undefined until $n$ buckets are complete. Toxicflow instead averages the buckets available so far, which is a convention to choose explicitly. The unfinished last bucket is not emitted. After a gap, discard the open bucket; whether the window also restarts is open.
+Undefined until $n$ buckets are complete. Averaging the buckets available so far is another convention, to be chosen explicitly. The unfinished last bucket is not emitted. After a gap, discard the open bucket; whether the window also restarts is open.
 
 ## Parameters
 
@@ -96,7 +96,7 @@ Reading VPIN on a different output clock therefore reuses the raw series. It is 
 
 The aligned value is invalid when no bucket has completed, when the window is not full (under a strict warm-up), when a gap lies between the window and $B_k$, or when the age exceeds a declared limit.
 
-Toxicflow aligns in both of its consumers with a strict inequality. Its [market-making simulation](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/strategy.rs) reads only VPIN completed before the second being quoted. Its conditional-toxicity frame in [`predict.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/predict.rs) also buckets each uninterrupted run separately, so that neither a partial bucket nor a window crosses an outage. The plain bucketing functions take trades only and apply no gap rule.
+Proposed: a consumer reads only buckets completed strictly before the instant it acts for, and each uninterrupted run is bucketed separately, so that neither a partial bucket nor a window crosses an outage.
 
 ## Numerical considerations
 
@@ -132,7 +132,7 @@ $V$, $n$, the classifier and any threshold are calibrated on data that ends befo
 | Chakrabarty, Pascual, Shkilko (2015), equities | Tick rule and Lee-Ready classify significantly better than bulk volume classification and give more accurate VPIN estimates; bulk order imbalances are comparable in explaining returns, liquidity and trading costs |
 | Pöppe, Moos, Schiereck (2016) | VPIN and the identification of toxic periods differ substantially between classification schemes |
 
-These studies use particular markets, periods and constructions. They do not settle the question for crypto perpetuals with exchange-reported aggressor flags, where classification error is largely absent but the other objections, especially the link to volume and volatility, still need testing. Toxicflow's [conditional-toxicity pilot](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/experiments/p3/README.md) was designed to test incremental value against controls; its README reports no stable contribution, in results the repository marks as archived and not reproducible.
+These studies use particular markets, periods and constructions. They do not settle the question for crypto perpetuals with exchange-reported aggressor flags, where classification error is largely absent but the other objections, especially the link to volume and volatility, still need testing.
 
 ## Limitations
 
@@ -140,7 +140,7 @@ Depends heavily on $V$, $n$ and classification. Measures imbalance, not informat
 
 ## Validation
 
-Exact fixtures including split trades; prefix invariance for causal forms; parity with Toxicflow's `volume_buckets_sized` and `vpin` under the same conventions.
+Exact fixtures including split trades; prefix invariance for causal forms; parity with a separately written reference under the same conventions.
 
 ## References
 
@@ -154,4 +154,4 @@ Exact fixtures including split trades; prefix invariance for causal forms; parit
 
 ## Implementation status
 
-<Status value="implemented" where="Toxicflow" /> · <Status value="proposed" /> for Spectra.
+<Status value="proposed" /> for Spectra.

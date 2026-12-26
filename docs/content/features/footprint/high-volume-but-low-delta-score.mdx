@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -23,9 +23,9 @@ preview: \sum_i V_i\,1[\lvert\Delta_i\rvert<\varepsilon]/\sum_i V_i
 
 ## Summary
 
-The share of volume at levels with little net aggression. Despite the draft's name, the formula applies **no volume condition**: a level with one tiny trade qualifies.
+The share of volume at levels with little net aggression. Despite the basic formulation's name, the formula applies **no volume condition**: a level with one tiny trade qualifies.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *High-Volume but Low-Delta Score (Absorption Proxy)*, written there as $\sum_i v_i 1(|\delta_i|<\varepsilon_\delta)/\sum_i v_i$.
+Also written as $\sum_i v_i 1(|\delta_i|<\varepsilon_\delta)/\sum_i v_i$.
 
 ## Formulation
 
@@ -41,7 +41,7 @@ With the strict inequality, $\varepsilon=0$ always gives 0, even for perfectly b
 
 ## Availability and numerical behaviour
 
-A trade changes one level: subtract its old contribution and add the new one. $H$ is not monotone within a bar. Undefined without volume. The draft asks that $\varepsilon$ scale with typical per-level delta; if estimated, use completed bars only. Available at bar close.
+A trade changes one level: subtract its old contribution and add the new one. $H$ is not monotone within a bar. Undefined without volume. The basic formulation asks that $\varepsilon$ scale with typical per-level delta; if estimated, use completed bars only. Available at bar close.
 
 ## Worked example
 
@@ -53,14 +53,14 @@ With $\varepsilon=5$ the levels 100, 101 and 105 qualify ($\lvert\Delta\rvert = 
 
 ## Variants
 
-Proposed corrections, neither in the draft:
+Proposed corrections, neither in the basic formulation:
 
 - **Relative tolerance:** replace the condition by $\lvert\Delta_i\rvert\le\theta V_i$ with $\theta\in[0,1]$, which is scale-free.
 - **High-volume condition:** additionally require $V_i\ge Q$, with $Q$ a quantile of level volumes, so the score matches its name.
 
 ## Limitations
 
-The draft calls it a strong proxy for hidden absorption. Nothing here observes hidden orders, and no test of that claim exists. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
+The basic formulation calls it a strong proxy for hidden absorption. Nothing here observes hidden orders, and no test of that claim exists. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
 
 ## Related
 

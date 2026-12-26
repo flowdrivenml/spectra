@@ -11,7 +11,7 @@ incremental: yes
 time: O(L) at close
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: \max_j\lvert R_j\rvert/L
 
 The share of the bar's height covered by its longest same-sign stretch.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Run Concentration*, written there as $\max|R_j|/L$.
+Also written as $\max|R_j|/L$.
 
 ## Formulation
 
@@ -53,7 +53,7 @@ The longest run (102, 103) has two of seven levels: $2/7\approx0.2857$.
 
 ## Limitations
 
-The draft reads values near 1 as near-monolithic pressure. A run of balanced or empty levels also produces that value under the original definition. Short bars are biased towards 1.
+The basic formulation reads values near 1 as near-monolithic pressure. A run of balanced or empty levels also produces that value under the original definition. Short bars are biased towards 1.
 
 ## Related
 

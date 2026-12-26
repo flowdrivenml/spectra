@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use {
     crate::convert::reference::ReferenceObservation, crate::convert::reference::ReferenceState,
-    crate::error::FinThesisError, crate::error::Result,
+    crate::error::Result, crate::error::SpectraError,
 };
 
 #[derive(Debug, Clone)]
@@ -65,6 +65,6 @@ impl ConversionCheckpointBuilder {
     }
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }

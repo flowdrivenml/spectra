@@ -11,7 +11,7 @@ incremental: yes
 time: O(L log L) per bar close
 memory: O(L) per open bar
 clock: bar close
-provenance: adaptation
+basis: adaptation
 review: corrected
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Zero when every level traded the same volume; larger when a few prices hold most
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section G, heading “Gini Coefficient of Per-Level Volume”. Drafted formula:
+Formula:
 
 $$
 \text{VolumeGini}=\frac{\sum_{i=1}^L(2i-L-1)v_{(i)}}{L\sum_i v_i}
@@ -33,7 +33,7 @@ $$
 
 ## Formulation
 
-Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$, seller-initiated volume $S_i$, $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
 
 $$
 G(x)=\frac{\sum_{i=1}^{L}(2i-L-1)\,x_{(i)}}{L\sum_i x_i},\qquad x_{(1)}\le\dots\le x_{(L)}
@@ -43,7 +43,7 @@ This equals $\sum_{i,j}\lvert x_i-x_j\rvert\,/\,(2L\sum_i x_i)$.
 
 ## Corrections, alternatives and interpretation
 
-The draft says values near 1 indicate extreme concentration. The maximum of this estimator is $(L-1)/L$: with all volume at one of five levels it is $0.8$, and with one level it is $0$. To compare bars with different $L$, the rescaled form $G^*=\tfrac{L}{L-1}G\in[0,1]$ ($L\ge2$) is a labelled alternative. Empty levels count in $L$ and raise $G$, so the level-set convention is part of the definition.
+The basic formulation says values near 1 indicate extreme concentration. The maximum of this estimator is $(L-1)/L$: with all volume at one of five levels it is $0.8$, and with one level it is $0$. To compare bars with different $L$, the rescaled form $G^*=\tfrac{L}{L-1}G\in[0,1]$ ($L\ge2$) is a labelled alternative. Empty levels count in $L$ and raise $G$, so the level-set convention is part of the definition.
 
 ## State, timing and missing data
 
@@ -79,7 +79,7 @@ Order-free: it cannot tell one cluster of adjacent heavy prices from scattered o
 
 ## Implementation status
 
-Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) keeps only signed net volume per bucket, which is not enough for this feature.
+Specification and website demonstration only; Spectra has no engine implementation.
 
 ## References
 

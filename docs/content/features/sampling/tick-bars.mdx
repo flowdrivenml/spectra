@@ -4,7 +4,7 @@ description: A bar for every N trade records, with a precise statement of what c
 ---
 # Tick bars
 
-<Provenance op="tick" />
+<Basis op="tick" />
 
 ## Summary
 
@@ -20,7 +20,7 @@ $N$ is required and has no warm-up value. It is instrument- and venue-specific, 
 
 Sampling by number of transactions goes back at least to Mandelbrot and Taylor (1967). Ané and Geman (2000) study the number of trades as a stochastic clock for returns. López de Prado defines tick bars in section 2.3.1.2 and notes that how a venue reports fills affects the count. None of this establishes that tick bars have better statistical properties on a given instrument; that has to be measured.
 
-The FinThesis prototype counts normalized trade ticks with an integer threshold and keeps the closing trade whole, which is the convention used here.
+This page counts normalized trade ticks with an integer threshold and keeps the closing trade whole.
 
 ## Required inputs
 

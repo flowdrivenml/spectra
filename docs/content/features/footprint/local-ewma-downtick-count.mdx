@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Smoothed count of executions on downticks within k levels of the close.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Local EWMA Downtick Count (±k)”. Drafted formula:
+Formula:
 
 $$
 \sum_{i\in\mathcal I_k}\tilde t_i^{down}
@@ -39,7 +39,7 @@ $$\mathrm{LDn}_t=\sum_{i\in\mathcal I_k}\tilde t^{down}_{i,t},\qquad t^{down}_{i
 
 ## Corrections, alternatives and interpretation
 
-A downtick is a trade at a lower price than the previous trade; it is a **price-direction** classification, not the aggressor side. The draft calls it "sell-side execution activity", which holds only as far as the tick rule agrees with true sides (it is one classifier, evaluated by Lee and Ready). Trades at an unchanged price are zero ticks: the draft's formulas do not assign them, so either drop them or carry the last nonzero direction, and record which. With dropping, $\tilde t^{up}_i+\tilde t^{down}_i\le\tilde t_i$. The draft suggests reading it relative to upticks; $(\mathrm{LU}-\mathrm{LDn})/(\mathrm{LU}+\mathrm{LDn})\in[-1,1]$ is that comparison.
+A downtick is a trade at a lower price than the previous trade; it is a **price-direction** classification, not the aggressor side. The basic formulation calls it "sell-side execution activity", which holds only as far as the tick rule agrees with true sides (it is one classifier, evaluated by Lee and Ready). Trades at an unchanged price are zero ticks: the basic formulation's formulas do not assign them, so either drop them or carry the last nonzero direction, and record which. With dropping, $\tilde t^{up}_i+\tilde t^{down}_i\le\tilde t_i$. The basic formulation suggests reading it relative to upticks; $(\mathrm{LU}-\mathrm{LDn})/(\mathrm{LU}+\mathrm{LDn})\in[-1,1]$ is that comparison.
 
 ## Parameters
 

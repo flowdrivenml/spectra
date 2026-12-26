@@ -11,7 +11,7 @@ incremental: yes
 time: O(L log L) per bar close
 memory: O(L) per open bar
 clock: bar close
-provenance: adaptation
+basis: adaptation
 review: corrected
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Large when the imbalance magnitude sits at few prices, zero when every level has
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section G, heading “Gini Coefficient of Absolute Delta”. Drafted formula:
+Formula:
 
 $$
 \text{AbsDeltaGini}=\frac{\sum_{i=1}^L(2i-L-1)\lvert\delta\rvert_{(i)}}{L\sum_i\lvert\delta_i\rvert}
@@ -33,7 +33,7 @@ $$
 
 ## Formulation
 
-Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$, seller-initiated volume $S_i$, $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
 
 $$
 G(x)=\frac{\sum_{i=1}^{L}(2i-L-1)\,x_{(i)}}{L\sum_i x_i},\qquad x_{(1)}\le\dots\le x_{(L)}
@@ -43,7 +43,7 @@ This equals $\sum_{i,j}\lvert x_i-x_j\rvert\,/\,(2L\sum_i x_i)$. Here $x_i=\lver
 
 ## Corrections, alternatives and interpretation
 
-Undefined when $\sum\lvert\delta_i\rvert=0$. The bound is $(L-1)/L$, not 1. Absolute values are taken before sorting; sorting signed deltas and then taking magnitudes gives a wrong result. The draft calls it complementary to entropy: both are functions of the same shares, so they are strongly dependent though neither determines the other.
+Undefined when $\sum\lvert\delta_i\rvert=0$. The bound is $(L-1)/L$, not 1. Absolute values are taken before sorting; sorting signed deltas and then taking magnitudes gives a wrong result. The basic formulation calls it complementary to entropy: both are functions of the same shares, so they are strongly dependent though neither determines the other.
 
 ## State, timing and missing data
 
@@ -79,7 +79,7 @@ A bar with one small imbalance and nothing else scores the maximum; publish $\su
 
 ## Implementation status
 
-Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) stores signed net volume per price bucket, which is enough to derive this input, but it does not compute the feature.
+Specification and website demonstration only; Spectra has no engine implementation.
 
 ## References
 

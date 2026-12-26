@@ -106,7 +106,7 @@ struct Args {
     #[arg(long, requires = "batch")]
     result_file: Option<PathBuf>,
 
-    /// Leave final presentation to Forge and retain the result-file protocol.
+    /// Leave final presentation to the caller and retain the result-file protocol.
     #[arg(long, requires = "result_file")]
     managed_output: bool,
 

@@ -10,7 +10,7 @@ use {
     crate::convert::ConversionDecimal, crate::convert::reference::ExternalReferenceCursor,
     crate::convert::reference::ExternalReferencePosition, crate::convert::reference::ReferenceKey,
     crate::convert::reference::ReferenceObservation, crate::convert::reference::ReferenceState,
-    crate::error::FinThesisError, crate::error::Result, crate::merge::PhysicalMergeManifest,
+    crate::error::Result, crate::error::SpectraError, crate::merge::PhysicalMergeManifest,
     crate::merge::UnifiedMergeMode,
 };
 
@@ -310,8 +310,8 @@ fn column<'a, T: Array + 'static>(batch: &'a RecordBatch, name: &str) -> Result<
         })
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

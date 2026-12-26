@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per quote and per bar
 memory: O(W)
 clock: completed bar
-provenance: established-math
+basis: established-math
 review: verified
 fitted: yes
 implementation: demonstration
@@ -34,7 +34,7 @@ Cont, Kukanov and Stoikov (2014) report an approximately linear relation at shor
 
 ## Contemporaneous, not predictive
 
-Both sides come from the same quote updates, and a quote change that moves the mid also produces OFI. Regressing $\Delta m_{k+h}$ on $\text{OFI}_k$ for $h \ge 1$ is a different, forward-timed question whose target is a label. Toxicflow's [robustness study](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/experiments/e5/README.md) reports a much larger response at lag 0 than at later lags on its recorded sessions; those results are marked there as archived and not reproducible from the repository.
+Both sides come from the same quote updates, and a quote change that moves the mid also produces OFI. Regressing $\Delta m_{k+h}$ on $\text{OFI}_k$ for $h \ge 1$ is a different, forward-timed question whose target is a label. A larger response at lag 0 than at later lags is therefore no evidence of predictive content.
 
 ## Gaps and parameters
 

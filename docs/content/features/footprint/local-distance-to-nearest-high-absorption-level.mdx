@@ -11,7 +11,7 @@ incremental: yes
 time: O(k log k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Distance from the close to the nearest level whose two-sided smoothed volume rea
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Distance to Nearest High-Absorption Level”. Drafted formula:
+Formula:
 
 $$
 \min_{i\in\mathcal I_k^a}\lvert i-i_c\rvert,\ \ \mathcal I_k^a=\{i\in\mathcal I_k:\tilde a_i>\tau_a\}
@@ -41,7 +41,7 @@ with $Q_q$ the nearest-rank quantile. This is the corrected form.
 
 ## Corrections, alternatives and interpretation
 
-The draft uses the strict test $\tilde a_i \gt \tau_a$ and suggests the window's 90th percentile. Under nearest rank, a window of fewer than ten levels has $Q_{0.9}$ equal to its maximum, so the strict set is **always empty** for $k\le4$. The test $\ge\tau_a$ together with $\tilde a_i \gt 0$ fixes that. An interpolated percentile avoids emptiness in some cases but not under ties. A threshold taken from past bars is another option and needs a warm-up. Distance 0, the close level itself, is allowed.
+The basic formulation uses the strict test $\tilde a_i \gt \tau_a$ and suggests the window's 90th percentile. Under nearest rank, a window of fewer than ten levels has $Q_{0.9}$ equal to its maximum, so the strict set is **always empty** for $k\le4$. The test $\ge\tau_a$ together with $\tilde a_i \gt 0$ fixes that. An interpolated percentile avoids emptiness in some cases but not under ties. A threshold taken from past bars is another option and needs a warm-up. Distance 0, the close level itself, is allowed.
 
 ## Parameters
 

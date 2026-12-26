@@ -1,5 +1,5 @@
 use {
-    crate::error::FinThesisError, crate::error::Result, crate::job::IntegrityPolicy,
+    crate::error::Result, crate::error::SpectraError, crate::job::IntegrityPolicy,
     crate::normalize::metrics::IntegrityCategory, crate::normalize::metrics::IntegrityDiagnostic,
     crate::normalize::metrics::IntegrityScope, crate::normalize::metrics::ScopedIntegrityMetrics,
     crate::normalize::metrics::TaskMetrics, crate::normalize::metrics::enforce_immediate_integrity,
@@ -19,7 +19,7 @@ pub fn record_integrity_error(
         .records_rejected
         .checked_add(1)
         .ok_or_else(|| {
-            FinThesisError::InvalidConfiguration("records_rejected counter overflow".to_owned())
+            SpectraError::InvalidConfiguration("records_rejected counter overflow".to_owned())
         })?;
 
     metrics.integrity.record(IntegrityDiagnostic {
@@ -56,7 +56,7 @@ pub fn enforce_integrity(
     let evaluation = enforce_immediate_integrity(policy, &combined, category)?;
 
     if evaluation.is_failed() {
-        return Err(FinThesisError::RecordIntegrity {
+        return Err(SpectraError::RecordIntegrity {
             category,
             message: format!("immediate integrity policy violation: {message}"),
         });
@@ -70,10 +70,10 @@ pub(super) fn record_trace(
     metrics: &mut TaskMetrics,
     scope: &IntegrityScope,
     trace: &crate::validation::IntegrityObservationTrace,
-    error: Option<&FinThesisError>,
+    error: Option<&SpectraError>,
 ) -> Result<()> {
     let failed = match error {
-        Some(FinThesisError::RecordIntegrity { category, .. }) => Some(*category),
+        Some(SpectraError::RecordIntegrity { category, .. }) => Some(*category),
         _ => None,
     };
     metrics.scoped_integrity.record_successes(
@@ -83,22 +83,22 @@ pub(super) fn record_trace(
     )
 }
 
-pub(crate) fn csv_source_error(task: &crate::job::WorkTask, error: csv::Error) -> FinThesisError {
+pub(crate) fn csv_source_error(task: &crate::job::WorkTask, error: csv::Error) -> SpectraError {
     let message = error.to_string();
     match error.into_kind() {
         csv::ErrorKind::Io(source) => {
             // Routed scratch iterators carry their original engine error through
             // csv::Error. Do not relabel a scratch failure as source corruption.
-            if source.get_ref().is_some_and(|e| e.is::<FinThesisError>()) {
+            if source.get_ref().is_some_and(|e| e.is::<SpectraError>()) {
                 return *source
                     .into_inner()
                     .unwrap()
-                    .downcast::<FinThesisError>()
+                    .downcast::<SpectraError>()
                     .unwrap();
             }
             crate::runtime::limits::source_error(task.input_path.clone(), source)
         }
-        _ => FinThesisError::RecordIntegrity {
+        _ => SpectraError::RecordIntegrity {
             category: IntegrityCategory::ParseFailure,
             message,
         },

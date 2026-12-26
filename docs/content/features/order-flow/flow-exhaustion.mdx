@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: each flow update
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -24,8 +24,6 @@ preview: K_t = \min(1, \max(0, 1 - u_t/\lvert\Phi_{t-1}\rvert))
 How much of the previously dominant pressure has gone.
 
 ## Provenance
-
-Original Spectra draft [`lC.flow.exhaustion.ewma`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_exhaustion_ewma.md).
 
 ## Notation
 
@@ -76,7 +74,7 @@ $$
 X_t = 1 - \frac{\Phi_t}{M_t} \in [0, 1]
 $$
 
-This accumulates gradual fading that one-step contraction misses. It is a new Spectra construction, not part of the draft.
+This accumulates gradual fading that one-step contraction misses. It is a new Spectra construction, not part of the basic formulation.
 
 ## Inputs
 
@@ -84,7 +82,7 @@ Any signed flow with a stated unit: [signed volume](../structural/signed-volume.
 
 ## Initialization, warm-up and recovery
 
-$\Phi_0 = 0$. The draft requires $3h$ to $5h$ updates before validity. A gap resets state and peak.
+$\Phi_0 = 0$. The basic formulation requires $3h$ to $5h$ updates before validity. A gap resets state and peak.
 
 ## Temporal behaviour
 
@@ -99,7 +97,7 @@ Updated on every flow event. A bar close samples the latest one-step values, whi
 
 ## Worked example
 
-Flow $-8, -8, 0$ with $h = 1$: $\Phi = -4, -6, -3$. The last update halves sell pressure, so $K = 0.5$, $R = 0$, $X = 0.5$. The original formula returns $0$.
+Flow $-8, -8, 0$ with $h = 1$: $\Phi = -4, -6, -3$. The last update halves sell pressure, so $K = 0.5$, $R = 0$, $X = 0.5$. The basic formula returns $0$.
 
 ## Demonstration
 
@@ -111,7 +109,7 @@ Flow $-8, -8, 0$ with $h = 1$: $\Phi = -4, -6, -3$. The last update halves sell 
 
 ## Limitations
 
-Fading flow may be a pause. No relation to later price moves has been measured; the draft's reading of exhaustion as a reversal signal is a hypothesis.
+Fading flow may be a pause. No relation to later price moves has been measured; the basic formulation's reading of exhaustion as a reversal signal is a hypothesis.
 
 ## Validation
 

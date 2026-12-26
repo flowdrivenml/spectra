@@ -11,7 +11,7 @@ incremental: yes
 time: O(L) per bar close
 memory: O(L) per open bar
 clock: bar close
-provenance: adaptation
+basis: adaptation
 review: corrected
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Concentration of imbalance magnitude: 1 when a single price carries all of it.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section G, heading “Herfindahl Index of Absolute Delta Shares”. Drafted formula:
+Formula:
 
 $$
 \text{AbsDeltaHHI}=\sum_i\left(s_i^{(\lvert\delta\rvert)}\right)^2
@@ -33,7 +33,7 @@ $$
 
 ## Formulation
 
-Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$, seller-initiated volume $S_i$, $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
 
 $$
 \mathrm{HHI}_{\lvert\delta\rvert}=\frac{\sum_i\delta_i^2}{D^2},\qquad D=\sum_i\lvert\delta_i\rvert>0,\qquad \mathrm{HHI}_{\lvert\delta\rvert}\in[1/L,1]
@@ -41,7 +41,7 @@ $$
 
 ## Corrections, alternatives and interpretation
 
-It brackets [delta concentration](delta-concentration.mdx) $c=\max_i\lvert\delta_i\rvert/D$: $c^2\le\mathrm{HHI}\le c$. The two are dependent but not interchangeable. The draft's phrase "strong signal of focused attack or defense" is an untested interpretation; undefined when $D=0$.
+It brackets [delta concentration](delta-concentration.mdx) $c=\max_i\lvert\delta_i\rvert/D$: $c^2\le\mathrm{HHI}\le c$. The two are dependent but not interchangeable. The basic formulation's phrase "strong signal of focused attack or defense" is an untested interpretation; undefined when $D=0$.
 
 ## State, timing and missing data
 
@@ -73,7 +73,7 @@ One unit of imbalance in an otherwise balanced bar gives 1.
 
 ## Implementation status
 
-Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) stores signed net volume per price bucket, which is enough to derive this input, but it does not compute the feature.
+Specification and website demonstration only; Spectra has no engine implementation.
 
 ## References
 

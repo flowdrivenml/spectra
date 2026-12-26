@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) remembered price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -26,11 +26,11 @@ Level, tilt and curvature of signed delta memory against price offset near the c
 
 ## Provenance
 
-Heading "Low-Order Polynomial Fit (Signed Delta Profile)" of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), local-window indicators around the close. Design denominators are data-independent; the draft zero-denominator warning does not apply on the full window.
+A local-window indicator around the close. Design denominators are data-independent; the basic formulation zero-denominator warning does not apply on the full window.
 
 ## Inputs and notation
 
-Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume (the draft's $\tilde v^{ask}$, $\tilde v^{bid}$), $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
+Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume, $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
 
 ## Formulation
 
@@ -40,7 +40,7 @@ $$b=\frac{\sum x\,y_x}{\sum x^2},\qquad c=\frac{\sum P_2(x)\,y_x}{\sum P_2(x)^2}
 
 For $d=1$, $b$ is unchanged and $a=\bar y$. For $d=2$, $b$ is the slope of the parabola at the close. Degree $d$ needs $k\ge1$.
 
-$b$ and $c$ are exactly [local delta slope](local-delta-slope.mdx) and [local delta curvature](local-delta-curvature.mdx). The draft warns about near-zero denominators; the denominators here are fixed by $k$ and do not depend on the data, so none can vanish for $k\ge1$.
+$b$ and $c$ are exactly [local delta slope](local-delta-slope.mdx) and [local delta curvature](local-delta-curvature.mdx). The basic formulation warns about near-zero denominators; the denominators here are fixed by $k$ and do not depend on the data, so none can vanish for $k\ge1$.
 
 ## Computation
 
@@ -76,7 +76,7 @@ The edited profile is read as the memory state $(\tilde B,\tilde S)$ at a bar cl
 
 ## Limitations and validation
 
-Signed profiles are noisy; a small parabola fit may describe one large print. The draft rates this feature as secondary.
+Signed profiles are noisy; a small parabola fit may describe one large print. The basic formulation rates this feature as secondary.
 
 An automated test reproduces the worked example on the demonstration.
 

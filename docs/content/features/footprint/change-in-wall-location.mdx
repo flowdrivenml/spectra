@@ -11,7 +11,7 @@ incremental: yes
 time: O(L) per bar close
 memory: O(L) for the previous bar
 clock: bar close
-provenance: adaptation
+basis: adaptation
 review: corrected
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ How many levels the price with the most traded volume moved since the previous b
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section H, heading “Change in Wall Location”. Drafted formula:
+Formula:
 
 $$
 i_\star^{(t)}-i_\star^{(t-1)}
@@ -34,7 +34,7 @@ $$
 
 ## Formulation
 
-Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$, seller-initiated volume $S_i$, $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
 
 $$
 \Delta i^\star_t=i^\star_t-i^\star_{t-1},\qquad i^\star_t\in\arg\max_i v_i^{(t)}
@@ -48,7 +48,7 @@ Levels are matched by **absolute price bucket** on the same grid; $\mathcal I$ i
 
 ## Corrections, alternatives and interpretation
 
-The draft does not define ties. The rule is that of the [liquidity wall level](liquidity-wall-level.mdx): the tied level nearest that bar's close, then the lower price. The index must be absolute: an index counted from each bar's own low would report the movement of the low. Despite the name, the wall is executed volume, not displayed liquidity.
+The basic formulation does not define ties. The rule is that of the [liquidity wall level](liquidity-wall-level.mdx): the tied level nearest that bar's close, then the lower price. The index must be absolute: an index counted from each bar's own low would report the movement of the low. Despite the name, the wall is executed volume, not displayed liquidity.
 
 ## State, timing and missing data
 
@@ -80,7 +80,7 @@ The argmax is discontinuous: a few units can move it across the whole bar.
 
 ## Implementation status
 
-Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) keeps only signed net volume per bucket, which is not enough for this feature.
+Specification and website demonstration only; Spectra has no engine implementation.
 
 ## Related
 

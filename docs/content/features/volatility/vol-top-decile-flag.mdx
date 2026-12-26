@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) after the rank
 memory: O(w) shared with the rank
 clock: completed bar
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -22,17 +22,15 @@ preview: \mathbf{1}[q_t>0.9]
 
 ## Summary
 
-Marks bars whose volatility is high relative to the window. The uses the draft lists (de-leveraging, crisis detection) are hypotheses.
+Marks bars whose volatility is high relative to the window. The uses the basic formulation lists (de-leveraging, crisis detection) are hypotheses.
 
 ## Provenance
-
-`vol_top_decile_flag` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “vol_top_decile_flag”.
 
 ## Formulation
 
 $$\mathbf{1}[q_t > 0.9]$$
 
-with the [volatility rank](vol-quantile-rank.mdx). Under the draft convention and no ties, it fires when the current value beats more than $0.9w$ of the window including itself: for $w\le 10$ only at the window maximum. Over i.i.d. continuous data the firing frequency is $(w - \lfloor 0.9w\rfloor)/w$, which is 10% only for some $w$.
+with the [volatility rank](vol-quantile-rank.mdx). Under the basic formulation convention and no ties, it fires when the current value beats more than $0.9w$ of the window including itself: for $w\le 10$ only at the window maximum. Over i.i.d. continuous data the firing frequency is $(w - \lfloor 0.9w\rfloor)/w$, which is 10% only for some $w$.
 
 ## State, timing and missing data
 
@@ -60,7 +58,7 @@ Never fires when the current value is the window minimum and $w \ge 2$ without t
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## Related
 

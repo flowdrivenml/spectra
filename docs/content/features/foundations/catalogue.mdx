@@ -19,8 +19,8 @@ Every entry is generated at build time from the metadata at the top of its speci
 | Time, memory | As declared by the page. The filters group the first big-O term: constant, logarithmic, log-linear, superlinear, or growing with a size such as a window or a number of levels |
 | Update clock | Grouped from the declared clock text; read the page for the exact clock |
 | Incremental | `yes`, `delayed` (the value for a time is known only later) or `no` |
-| Provenance | `established-math`, `established-indicator`, `adaptation`, `spectra-research` (original Spectra drafts), `legacy`, `finthesis`, `toxicflow`, or `new-extension` |
-| Implementation | `none`, `demonstration` (website code only), `finthesis`, `toxicflow` or `legacy` |
+| Basis | `established-math`, `established-indicator`, `adaptation`, `research`, or `extension` |
+| Implementation | `none` or `demonstration` (website code only) |
 | Review | Whether an independent mathematical review has been recorded |
 
 Operators are reusable estimators; features are named compositions of inputs, operators and parameters. The dependency view shows both, so that two features built on the same intermediate calculation can be found. Such sharing is an opportunity for one computation to serve both, not a measured saving: see [benchmarking features](../development/benchmarking.mdx).

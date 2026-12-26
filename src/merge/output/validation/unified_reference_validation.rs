@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 use {
     crate::merge::depth::inventory::DepthTaskInventory,
@@ -182,8 +182,8 @@ impl UnifiedReferenceValidator {
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

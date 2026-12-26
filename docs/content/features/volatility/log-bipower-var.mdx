@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per bar
 memory: O(1)
 clock: completed bar
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -22,11 +22,9 @@ preview: \ln(BV_t+\varepsilon)
 
 ## Summary
 
-The jump-robust variance of the bar on a log scale. Note that it logs a **variance**, while the two volatility logs above it in the draft log standard deviations: the scales differ by a factor of 2.
+The jump-robust variance of the bar on a log scale. Note that it logs a **variance**, while the two volatility logs above it in the basic formulation log standard deviations: the scales differ by a factor of 2.
 
 ## Provenance
-
-`log_bipower_var` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “log_bipower_var — Log Bipower Variation”.
 
 ## Formulation
 
@@ -60,7 +58,7 @@ Monotone in BV; differences across bars equal log ratios of BV.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## Related
 

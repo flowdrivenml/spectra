@@ -4,7 +4,7 @@ use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::{IntegrityAction, IntegrityPolicy, IntegrityRule, IntegrityWindowRule},
 };
 
@@ -149,7 +149,7 @@ impl IntegrityEvaluation {
     pub fn record_violation(&mut self, violation: IntegrityPolicyViolation) -> Result<()> {
         self.total_policy_violations =
             self.total_policy_violations.checked_add(1).ok_or_else(|| {
-                FinThesisError::InvalidConfiguration("policy violation counter overflow".to_owned())
+                SpectraError::InvalidConfiguration("policy violation counter overflow".to_owned())
             })?;
 
         self.status = IntegrityStatus::Failed;
@@ -412,13 +412,13 @@ fn rate_exceeded(
     }
 
     if !max_rate.is_finite() || !(0.0..=1.0).contains(&max_rate) {
-        return Err(FinThesisError::InvalidConfiguration(format!(
+        return Err(SpectraError::InvalidConfiguration(format!(
             "invalid integrity rate threshold: {max_rate}"
         )));
     }
 
     let threshold = Decimal::from_str_exact(&max_rate.to_string()).map_err(|error| {
-        FinThesisError::InvalidConfiguration(format!(
+        SpectraError::InvalidConfiguration(format!(
             "invalid integrity threshold {max_rate}: {error}"
         ))
     })?;
@@ -427,7 +427,7 @@ fn rate_exceeded(
     let eligible = Decimal::from(observation.eligible);
 
     let limit = eligible.checked_mul(threshold).ok_or_else(|| {
-        FinThesisError::InvalidConfiguration("integrity rate comparison overflow".to_owned())
+        SpectraError::InvalidConfiguration("integrity rate comparison overflow".to_owned())
     })?;
 
     Ok(violations > limit)

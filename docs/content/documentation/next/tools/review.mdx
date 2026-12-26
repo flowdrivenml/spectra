@@ -1,0 +1,140 @@
+---
+nav: Personal code review
+status: implemented
+description: The local tool that tracks which components have been read, which have not and which changed since.
+source: scripts/review
+---
+
+# Personal code review tool
+
+`scripts/review/review` tracks which parts of the repository have been read by the person running it. It needs Python 3.11 and git, has no dependencies, works offline and writes only one local file. It authenticates nobody, gates nothing and is not evidence that code is correct.
+
+## Everyday use
+
+```sh
+./scripts/review/review status | cpout
+./scripts/review/review pending | cpout
+./scripts/review/review pending --critical | cpout
+./scripts/review/review changed | cpout
+./scripts/review/review reviewed | cpout
+./scripts/review/review show merging.ordering | cpout
+./scripts/review/review mark merging.ordering | cpout
+./scripts/review/review diff merging.ordering | cpout
+```
+
+`cpout` is a local clipboard alias; drop it if you do not have one.
+
+| Command | Effect |
+| --- | --- |
+| `status` | Counts and completion percentage |
+| `pending`, `pending --critical` | Unreviewed, changed and partial components, R0 first |
+| `changed` | Each changed component with the previous and current revision, file and line counts |
+| `reviewed` | Reviews that are still current |
+| `list --category normalization` | All components; also `--criticality` and `--state` |
+| `show <id>` | Files, tests, documentation, dependencies, last review, changes and notes |
+| `mark <id>…` | Reviewed, as the files are now. `--note` adds a note |
+| `mark <id> --partial` | Partly reviewed; optional `--file` and `--aspect`, both repeatable |
+| `note <id> "…"` | Add a note; notes are never removed by the tool |
+| `unmark <id>` | Put back in the queue, also for a component exempt by default |
+| `exempt <id>` | No manual review needed |
+| `diff <id>` | `git diff` from the reviewed contents to the current ones; `--stat`, `--only` |
+| `open <id>` | Open source files in nvim; `--changed`, `--previous`, `--tests`, `--spec`, `--docs`, `--list` |
+| `inventory` | Registry errors and unclassified files; fails on errors |
+| `export [file]`, `import <file>` | Back up and restore |
+
+`REVIEW_EDITOR` replaces `nvim`. `--help` works on every command.
+
+## States
+
+| State | Meaning |
+| --- | --- |
+| Unreviewed | Implemented, not examined |
+| Reviewed | Examined, and nothing covered has changed since |
+| Changed | Reviewed or partly reviewed, then something covered changed |
+| Partial | Selected files or aspects examined |
+| Exempt | No manual review needed |
+| Planned | Not implemented; never counted |
+
+The state is computed each time from the record and the files; it is never stored as "changed", so restoring the reviewed contents restores the review. Test results play no part. Completion is reviewed components divided by all components that are neither planned nor exempt; partial and changed ones do not count.
+
+## Priority
+
+| Level | Meaning | Default |
+| --- | --- | --- |
+| R0 | Errors could silently invalidate results: mathematics, ordering, data integrity, numerics, concurrency, unsafe code | In the queue |
+| R1 | Important: configuration, serialization, tooling, acquisition | In the queue |
+| R2 | Standard: interface, demonstrations, site | Exempt |
+| R3 | Cosmetic | Exempt |
+
+A component with `unsafe` Rust is raised to R0. Set `review = "required"` or `review = "exempt"` in a definition to change the default, or use `unmark` and `exempt` for your own preference.
+
+## What invalidates a review
+
+`mark` records a git blob id for every file covered. A component changes when any of these differ:
+
+- its source files, including files added, removed or renamed;
+- its test files;
+- the files listed in `specifications`;
+- the source and specifications of every direct and transitive dependency;
+- the declared requirement or locked versions of crates named in `external` by it or its dependencies.
+
+Commits that touch none of these, documentation pages and criticality changes do not. With `--partial --file`, only the named files, the dependencies and crates count. Adding more files to a partial review keeps the old baseline for the files already covered, so a change to them stays visible until you name them again or mark the whole component.
+
+## Committed and uncommitted work
+
+`mark` covers the working tree as it is. It stores the covered contents in git's object database, records `HEAD`, and says when something was not committed. Such a review detects later changes exactly, but git eventually deletes unreferenced objects (by default after about two weeks), after which `diff` reports that the old contents cannot be reconstructed. The same happens after a shallow clone or an import into another clone. The component still shows as changed; it is never assumed unchanged. Prefer reviewing committed work.
+
+## The record, backup and restore
+
+The record is `.spectra/reviews.json` at the repository root, ignored by git. It is plain JSON with repository-relative paths and your notes.
+
+- Writes are atomic and locked; the previous version is kept as `.spectra/reviews.json.bak`.
+- A malformed or unrecognised file stops every command and is left untouched.
+- `git clean -x` would delete it. Keep a copy outside the clone.
+- Each clone and each git worktree has its own record.
+
+```sh
+./scripts/review/review export ~/spectra-reviews.json | cpout
+./scripts/review/review import ~/spectra-reviews.json | cpout
+```
+
+`import` adds missing entries and keeps differing ones unless `--replace` is given.
+
+## Component definitions
+
+Definitions are TOML files in `scripts/review/components/`:
+
+```toml
+[[components]]
+id = "area.name"                   # permanent
+name = "Human name"
+description = "What it is responsible for."
+criticality = "R0"                 # decided by behaviour and consequences
+implementation = "implemented"     # planned | prototype | partial | implemented
+paths = ["src/area/name/**"]
+tests = ["tests/area/**"]
+dependencies = ["core.canonical"]
+documentation = ["docs/content/documentation/next/area.mdx"]
+# optional: exclude, specifications, external, limitations, review, provenance
+```
+
+The category is the part of the id before the first dot. `scripts/review/inventory.toml` lists the roots where untracked files are considered, ignored paths and what CI runs. A file no component claims is reported as unclassified and blocks nothing.
+
+## Architecture and extension
+
+`reviewlib/inventory.py` reads definitions and hashes files; it never reads the record, so the public inventory can be built from it. `reviewlib/state.py` stores the record, `reviewlib/tracker.py` derives states and diffs, `reviewlib/cli.py` is the command line. A new command is a subparser and a `cmd_<name>` function.
+
+`status` hashes every covered file on each run; there is no cache. This has not been benchmarked.
+
+## Limitations
+
+- It cannot know that you actually read anything.
+- `unsafe` detection is a text scan.
+- Dependency invalidation is deliberately broad: a change to a widely used component returns many others to the queue.
+- `open` passes all files to one editor session; there is no picker.
+
+## Tests
+
+```sh
+python3 -m unittest discover -s scripts/review/tests
+```

@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per bar
 memory: O(1)
 clock: completed bar
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,21 +26,19 @@ Excess variance in absolute units. As drafted it subtracts a one-return variance
 
 ## Provenance
 
-`var_residual` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “var_residual — Variance Residual”.
-
 ## Formulation
 
-**Draft:** $RV_t - \sigma_t^2$. **Corrected (proposed):**
+**Basic form:** $RV_t - \sigma_t^2$. **Corrected (proposed):**
 
 $$e_t = RV_t - N_t\,\sigma_{t-1}^2$$
 
 which has mean zero if the per-return forecast is unbiased. It is in bp², not scale-free, and is not comparable across instruments or bar sizes.
 
-The demonstration takes $RV_t$, a per-return variance and the count $N$; parameter `matched` switches between the draft (0) and the horizon-matched form (1).
+The demonstration takes $RV_t$, a per-return variance and the count $N$; parameter `matched` switches between the basic formulation (0) and the horizon-matched form (1).
 
 ## State, timing and missing data
 
-Uses $RV_t$ and $\sigma$ at bar close. The draft's $\sigma_t$ includes the bar's own returns; the baseline that could have been known in advance is $\sigma_{t-1}$, the state before the bar. Null until both exist.
+Uses $RV_t$ and $\sigma$ at bar close. The basic formulation's $\sigma_t$ includes the bar's own returns; the baseline that could have been known in advance is $\sigma_{t-1}$, the state before the bar. Null until both exist.
 
 ## Edge cases and limitations
 
@@ -48,7 +46,7 @@ Heavy-tailed: one jump bar dominates sums of squared residuals.
 
 ## Worked example
 
-$RV=112$, $\sigma^2=16$, $N=4$: draft $96$; matched $48$ bp².
+$RV=112$, $\sigma^2=16$, $N=4$: basic form $96$; matched $48$ bp².
 
 ## Demonstration
 
@@ -64,7 +62,7 @@ Adding the baseline back returns RV.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## Related
 

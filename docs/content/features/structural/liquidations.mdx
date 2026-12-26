@@ -8,7 +8,7 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: each report
-provenance: legacy
+basis: adaptation
 review: verified
 fitted: no
 implementation: demonstration
@@ -41,7 +41,7 @@ A liquidation stream need not be complete. Binance's USDⓈ-M [liquidation strea
 
 ## Relation to the trade stream
 
-The original Spectra draft wrote liquidation trades as trade ticks with a flag. Public feeds commonly deliver liquidations as a separate stream without the matching trade identifier, so joining them to trades is an inference; adding their size to traded volume would count it twice.
+The basic formulation wrote liquidation trades as trade ticks with a flag. Public feeds commonly deliver liquidations as a separate stream without the matching trade identifier, so joining them to trades is an inference; adding their size to traded volume would count it twice.
 
 ## Temporal behaviour and missing data
 
@@ -61,4 +61,4 @@ Signed by closed position (positive for longs), reports $5, 2, -3$ give 7 liquid
 
 ## Implementation status
 
-Demonstration on this page. The [legacy Python Spectra](../../proposal/existing-foundations.mdx) collects liquidations from several venues. In its shared handler the order side "sell" is filed under a container named for shorts, which reads inversely under the order-side convention above; verify per venue before reusing that labelling.
+Demonstration on this page. Feeds report liquidation sides differently. A common fault is that the order side "sell" is filed under a container named for shorts, which reads inversely under the order-side convention above; verify per venue before reusing that labelling.

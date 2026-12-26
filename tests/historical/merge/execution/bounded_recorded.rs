@@ -267,7 +267,7 @@ fn verify_recorded_causal(combined: bool) {
     let source_size = |path: &Path| {
         path.metadata()
             .unwrap_or_else(|error| panic!(
-                "required recorded merge input {}: {error}. Set FINTHESIS_MERGE_FIXTURE_FROM and FINTHESIS_MERGE_FIXTURE_TO if the publications were relocated",
+                "required recorded merge input {}: {error}. Set SPECTRA_MERGE_FIXTURE_FROM and SPECTRA_MERGE_FIXTURE_TO if the publications were relocated",
                 path.display()
             ))
             .len()

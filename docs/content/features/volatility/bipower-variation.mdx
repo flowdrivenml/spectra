@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per return
 memory: O(1)
 clock: accumulates per return; published at bar close
-provenance: established-math
+basis: established-math
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,9 +26,9 @@ $$
 BV_t = \frac{\pi}{2}\sum_{i=2}^{M_t} \lvert r_i\rvert\,\lvert r_{i-1}\rvert, \qquad \frac{\pi}{2} = \big(\mathbb{E}\lvert Z\rvert\big)^{-2},\ Z\sim N(0,1).
 $$
 
-An isolated large return is multiplied by two ordinary neighbours, so its influence vanishes as sampling becomes finer. Barndorff-Nielsen and Shephard (2004) show that BV then estimates the integrated (continuous) variance. The formula appears in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_volatility_ewma.md) as a per-bar diagnostic.
+An isolated large return is multiplied by two ordinary neighbours, so its influence vanishes as sampling becomes finer. Barndorff-Nielsen and Shephard (2004) show that BV then estimates the integrated (continuous) variance. The formula appears in the basic formulation as a per-bar diagnostic.
 
-## Conventions the draft leaves open
+## Conventions the basic formulation leaves open
 
 - **Boundary.** Here both returns of a product lie inside the bar, so there are $M_t-1$ products. Carrying the previous bar's last return is a variant with $M_t$ products; it must still reset at a gap.
 - **Small sample.** With $M_t-1$ products against $M_t$ squares, BV is biased low by the factor $(M_t-1)/M_t$ under constant variance. Multiplying by $M_t/(M_t-1)$ is a labelled correction.
@@ -64,7 +64,7 @@ Zero whenever nonzero returns are never adjacent. With the correction and consta
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## References
 

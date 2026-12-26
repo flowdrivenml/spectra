@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use {
-    crate::error::FinThesisError, crate::error::Result, crate::normalize::executor::commit_dataset,
+    crate::error::Result, crate::error::SpectraError, crate::normalize::executor::commit_dataset,
     crate::normalize::executor::prepare_staging_path,
 };
 
@@ -22,13 +22,13 @@ impl MergeCommitPaths {
         }
 
         let parent = dataset_path.parent().ok_or_else(|| {
-            FinThesisError::InvalidConfiguration(
+            SpectraError::InvalidConfiguration(
                 "merge dataset path has no parent directory".to_owned(),
             )
         })?;
 
         let name = dataset_path.file_name().ok_or_else(|| {
-            FinThesisError::InvalidConfiguration("merge dataset path has no filename".to_owned())
+            SpectraError::InvalidConfiguration("merge dataset path has no filename".to_owned())
         })?;
 
         let staging_path = parent.join(format!(".{}.staging-{job_id}", name.to_string_lossy(),));
@@ -60,5 +60,5 @@ impl MergeCommitPaths {
 // -----------------------------------------------------------------------------
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.into()))
+    Err(SpectraError::InvalidConfiguration(message.into()))
 }

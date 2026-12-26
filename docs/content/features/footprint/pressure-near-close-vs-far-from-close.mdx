@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L) at close
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: \sum_{\lvert i-i_c\rvert\le k}\lvert\Delta_i\rvert
 
 Splits the bar's absolute delta into a window around the close and everything else.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Pressure Near Close vs Far from Close*, written there as $\sum_{I_k}|\delta_i|,\ \sum_{i\notin I_k}|\delta_i|$.
+Also written as $\sum_{I_k}|\delta_i|,\ \sum_{i\notin I_k}|\delta_i|$.
 
 ## Formulation
 
@@ -55,7 +55,7 @@ The near share $P_{near}/(P_{near}+P_{far})\in[0,1]$, undefined when the total i
 
 ## Limitations
 
-Absolute values discard direction, so near pressure can be buying or selling. The draft's claims that near pressure is more actionable and far pressure reflects failed attempts are untested.
+Absolute values discard direction, so near pressure can be buying or selling. The basic formulation's claims that near pressure is more actionable and far pressure reflects failed attempts are untested.
 
 ## Related
 

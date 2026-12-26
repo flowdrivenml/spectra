@@ -10,8 +10,8 @@ use std::{
     path::Path,
 };
 use {
-    crate::convert::execution::PhysicalConversionMetrics, crate::error::FinThesisError,
-    crate::error::Result,
+    crate::convert::execution::PhysicalConversionMetrics, crate::error::Result,
+    crate::error::SpectraError,
 };
 
 pub const CONVERSION_RECEIPT_FILENAME: &str = "execution.json";
@@ -323,8 +323,8 @@ impl ConversionExecutionReceipt {
     }
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

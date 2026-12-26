@@ -1,6 +1,6 @@
 ---
 status: proposed
-description: The draft name for volume churn, kept as the home of a multi-channel state-change extension.
+description: A working name for volume churn, kept as the home of a multi-channel state-change extension.
 nav: State churn
 kind: feature
 inputs: trades
@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) remembered price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: none
@@ -23,19 +23,19 @@ preview: \sum_{\mathcal I_k}\lvert\tilde V^{t}_i-\tilde V^{t-1}_i\rvert
 
 ## Summary
 
-The draft name for volume churn, kept as the home of a multi-channel state-change extension.
+A working name for volume churn, kept as the home of a multi-channel state-change extension.
 
 ## Provenance
 
-Heading "Local-Window State Churn (Volume Vector L1)" of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), local-window indicators around the close. Identical to Local-Window Volume Churn.
+A local-window indicator around the close. Identical to Local-Window Volume Churn.
 
 ## Inputs and notation
 
-Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume (the draft's $\tilde v^{ask}$, $\tilde v^{bid}$), $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
+Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume, $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
 
 ## Formulation
 
-The original formula is $\sum_{\mathcal I_k}\lvert\tilde V_i^{(t)}-\tilde V_i^{(t-1)}\rvert$, character for character the same as [local volume churn](local-volume-churn.mdx), which is the canonical page. The draft says so itself and intends the state to gain further channels.
+The basic formula is $\sum_{\mathcal I_k}\lvert\tilde V_i^{(t)}-\tilde V_i^{(t-1)}\rvert$, character for character the same as [local volume churn](local-volume-churn.mdx), which is the canonical page. The basic formulation says so itself and intends the state to gain further channels.
 
 Proposed extension, not in the original: for channels $q\in Q$ with fixed, declared scales $s_q\gt0$,
 
@@ -66,7 +66,7 @@ No empirical default is proposed; demonstration values are illustrative.
 
 ## Worked example
 
-Demonstration with $k=2$, $h=1$ (so $\lambda=1/2$). The memory starts at zero. Bar 1 (opens 99, closes 100) sells 4 at 99 and buys 8 at 102 and 2 at 100, so over prices 98 to 102 it becomes $\tilde B=(0,0,1,0,4)$, $\tilde S=(0,2,0,0,0)$. Bar 2 buys 6 at 101 and sells 2 at 99 and 2 at 100 (opens 101, closes 100), giving $\tilde B=(0,0,0.5,3,2)$, $\tilde S=(0,2,1,0,0)$. The original formula gives 5.5, as on the canonical page. For the two-channel extension with unit scales, buy changes are 0.5, 3, 2 and the only sell change is 1, giving 6.5.
+Demonstration with $k=2$, $h=1$ (so $\lambda=1/2$). The memory starts at zero. Bar 1 (opens 99, closes 100) sells 4 at 99 and buys 8 at 102 and 2 at 100, so over prices 98 to 102 it becomes $\tilde B=(0,0,1,0,4)$, $\tilde S=(0,2,0,0,0)$. Bar 2 buys 6 at 101 and sells 2 at 99 and 2 at 100 (opens 101, closes 100), giving $\tilde B=(0,0,0.5,3,2)$, $\tilde S=(0,2,1,0,0)$. The basic formula gives 5.5, as on the canonical page. For the two-channel extension with unit scales, buy changes are 0.5, 3, 2 and the only sell change is 1, giving 6.5.
 
 ## Limitations and validation
 

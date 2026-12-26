@@ -6,7 +6,7 @@ note: Research proposal · not implemented in Spectra
 ---
 # Absorption imbalance bars
 
-<Provenance op="absorption-imbalance" />
+<Basis op="absorption-imbalance" />
 
 ## Summary
 
@@ -20,7 +20,7 @@ Defaults are illustrative values for the invented demonstration streams, not rec
 
 ## Research basis
 
-The stopping rule follows the imbalance-bar construction of López de Prado, applied to $a_k$ in place of trade signs (see [imbalance bar foundations](imbalance-bars.mdx)). The accumulated quantity is an original Spectra research draft. Relative to the draft, this specification adds a threshold floor, freezes the threshold at bar open and counts $T$ in scored trades.
+The stopping rule follows the imbalance-bar construction of López de Prado, applied to $a_k$ in place of trade signs (see [imbalance bar foundations](imbalance-bars.mdx)). The accumulated quantity is an Spectra research definition. Relative to the basic formulation, this specification adds a threshold floor, freezes the threshold at bar open and counts $T$ in scored trades.
 
 ## Required inputs
 
@@ -50,7 +50,7 @@ $$
 T_k = \inf\Big\{T : \lvert\Theta_{k,T}\rvert \ge \tau_k \;\land\; T \ge T_{\min} \;\land\; \textstyle\sum_{t=1}^{T} q_t \ge V_{\min}\Big\}
 $$
 
-The draft writes the threshold as $\hat T_0\lvert\hat\mu_{a,0}\rvert$. Without $\tau_{\min}$ a zero expectation would close a bar on every scored trade.
+The basic formulation writes the threshold as $\hat T_0\lvert\hat\mu_{a,0}\rvert$. Without $\tau_{\min}$ a zero expectation would close a bar on every scored trade.
 
 ## Initialization and warm-up
 
@@ -100,7 +100,7 @@ $O(L)$ time per book update plus $O(L)$ per pending trade. State is the referenc
 
 ## Interpretation and limitations
 
-The sum is net: strong absorption on both sides cancels, and such a market produces long bars. Every limitation of the [impulse](absorption-impulse.mdx#open-problems-in-the-drafted-formula) carries over, the direction of the depth gate in particular. Expected length and threshold feed back into each other, so bar lengths can drift very long or collapse to the floor; monitor their distribution.
+The sum is net: strong absorption on both sides cancels, and such a market produces long bars. Every limitation of the [impulse](absorption-impulse.mdx#open-problems-in-the-formula) carries over, the direction of the depth gate in particular. Expected length and threshold feed back into each other, so bar lengths can drift very long or collapse to the floor; monitor their distribution.
 
 ## Validation
 
@@ -128,4 +128,4 @@ threshold_floor = 3
 ## References
 
 - M. López de Prado, *Advances in Financial Machine Learning*, Wiley, 2018, chapter 2 (imbalance bars).
-- The absorption impulse is from an original Spectra research draft. No published source for it is claimed.
+- The absorption impulse is from an Spectra research definition. No published source for it is claimed.

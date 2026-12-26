@@ -20,7 +20,7 @@ fn plans_generated_partition_inputs() {
 
     assert_eq!(plans.len(), 1);
 
-    println!("\nFINTHESIS — PARTITION INPUT PLANNING");
+    println!("\nSPECTRA — PARTITION INPUT PLANNING");
 
     for plan in &plans {
         println!(

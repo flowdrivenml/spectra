@@ -31,7 +31,7 @@ memory_budget_bytes = 8589934592 # 8 GiB
 batch_size = 65536
 ```
 
-The assignment's draft used `metadata = "minimal"`. With incremental depth that removes the sequence numbers that gap detection needs, so the combination is rejected:
+With incremental depth, `metadata = "minimal"` removes the sequence numbers that gap detection needs, so the combination is rejected:
 
 ```toml
 # invalid: gap_detection_needs_sequence

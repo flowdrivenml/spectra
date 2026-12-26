@@ -1,6 +1,6 @@
 use super::DatasetManifest;
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::ContentType,
 };
 use std::collections::HashSet;
@@ -16,11 +16,11 @@ impl<M: std::borrow::Borrow<crate::normalize::metrics::ProcessingMetricsReport>>
             .map(|task| (task.task_id, task))
             .collect();
         if reports.len() != processing_metrics.tasks.len() {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "duplicate source metrics".into(),
             ));
         }
-        let invalid = |s: &str| FinThesisError::InvalidConfiguration(s.into());
+        let invalid = |s: &str| SpectraError::InvalidConfiguration(s.into());
         if self.streams.is_empty() {
             if self.files.iter().any(|f| f.path.starts_with("streams/")) {
                 return Err(invalid("stream files require ownership metadata"));

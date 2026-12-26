@@ -11,7 +11,7 @@ incremental: yes
 time: O(L) per bar close
 memory: O(L) for the previous bar
 clock: bar close
-provenance: adaptation
+basis: adaptation
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Whether this bar's imbalance sat more or less at a single price than the previou
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section H, heading “Change in Delta Concentration”. Drafted formula:
+Formula:
 
 $$
 \text{DeltaConcentration}^{(t)}-\text{DeltaConcentration}^{(t-1)}
@@ -33,7 +33,7 @@ $$
 
 ## Formulation
 
-Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$, seller-initiated volume $S_i$, $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
 
 $$
 \Delta c_t=c_t-c_{t-1},\qquad c_t=\frac{\max_i\lvert\delta_i^{(t)}\rvert}{\sum_i\lvert\delta_i^{(t)}\rvert}\in[0,1]
@@ -43,7 +43,7 @@ with $c_t$ from [delta concentration](delta-concentration.mdx). Each bar is redu
 
 ## Corrections, alternatives and interpretation
 
-Undefined if either bar has zero absolute delta; do not substitute $c=0$. Since $c_t\ge1/L_t$, the floor moves with the number of levels, so part of a change can come from bar range alone. The draft's "rising concentration often precedes breakouts or defenses" is a hypothesis with no evidence attached.
+Undefined if either bar has zero absolute delta; do not substitute $c=0$. Since $c_t\ge1/L_t$, the floor moves with the number of levels, so part of a change can come from bar range alone. The basic formulation's "rising concentration often precedes breakouts or defenses" is a hypothesis with no evidence attached.
 
 ## State, timing and missing data
 
@@ -74,7 +74,7 @@ The largest level may be a different price in each bar; the number does not show
 
 ## Implementation status
 
-Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) stores signed net volume per price bucket, which is enough to derive this input, but it does not compute the feature.
+Specification and website demonstration only; Spectra has no engine implementation.
 
 ## Related
 

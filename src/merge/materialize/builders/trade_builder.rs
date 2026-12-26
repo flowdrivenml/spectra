@@ -3,9 +3,7 @@ use std::sync::Arc;
 use arrow_array::{Array, ArrayRef, RecordBatch, UInt32Array, UInt64Array};
 use arrow_select::concat::concat;
 
-use {
-    crate::error::FinThesisError, crate::error::Result, crate::persistence::parquet::trade_schema,
-};
+use {crate::error::Result, crate::error::SpectraError, crate::persistence::parquet::trade_schema};
 
 use {
     crate::merge::materialize::builders::schema::physical_trade_schema,
@@ -169,8 +167,8 @@ impl PhysicalTradeBatchBuilder {
     }
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

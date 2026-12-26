@@ -5,13 +5,13 @@ import { operator, run, type MarketEvent } from "@/lib/sampling";
 const number = (v: number | null | undefined) =>
   v === null || v === undefined ? "—" : String(Number(v.toFixed(4)));
 
-export function Provenance({ op }: { op: string }) {
+export function Basis({ op }: { op: string }) {
   const o = operator(op);
   return (
     <dl className="provenance not-prose">
       <div>
         <dt>Methodology origin</dt>
-        <dd>{o.provenance}</dd>
+        <dd>{o.basis}</dd>
       </div>
       <div>
         <dt>Implementation</dt>

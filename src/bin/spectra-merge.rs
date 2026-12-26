@@ -240,7 +240,7 @@ fn run(args: CliArgs) -> Result<serde_json::Value, String> {
     }
     println!();
     println!("{}", "=".repeat(80));
-    println!("FINTHESIS — PARALLEL MERGE");
+    println!("SPECTRA — PARALLEL MERGE");
     println!("{}", "=".repeat(80));
 
     println!("Job ID          : {}", job.job_id);
@@ -323,7 +323,7 @@ fn run(args: CliArgs) -> Result<serde_json::Value, String> {
 
     println!();
     println!("{}", "=".repeat(80));
-    println!("FINTHESIS — MERGE SUMMARY");
+    println!("SPECTRA — MERGE SUMMARY");
     println!("{}", "=".repeat(80));
 
     println!("Job ID          : {}", result.job_id);

@@ -2,13 +2,13 @@
 //! participating source has been observed and precedence can no longer change.
 use crate::{
     domain::canonical::Trade,
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     runtime::limits,
 };
 use serde::{Deserialize, Serialize};
 use std::{cell::Cell, collections::BTreeMap, rc::Rc};
-fn invalid(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 #[derive(Clone)]
 pub(crate) struct Quota {

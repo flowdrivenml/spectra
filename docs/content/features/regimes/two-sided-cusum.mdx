@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per observation
 memory: O(1)
 clock: observation
-provenance: established-math
+basis: established-math
 review: verified
 fitted: yes
 implementation: demonstration
@@ -34,9 +34,9 @@ Alarm up when $S^+_n \ge h$, down when $S^-_n \le -h$; the signalling sum is the
 
 The two-sided run length is approximately given by $1/\mathrm{ARL} = 1/\mathrm{ARL}^+ + 1/\mathrm{ARL}^-$, so the symmetric Gaussian case with $k = 0.5$, $h = 4$ alarms falsely about twice as often as one side: roughly every 169 observations.
 
-## Original Spectra usage
+## Usage
 
-The original draft applies these sums, with $k_c \gt 0$, to standardized recursive residuals as an option beside its unreset sum. The residual series is defined on the [forgetting-factor CUSUM](adaptive-rls-cusum.mdx) page; the recursion is this one.
+The basic formulation applies these sums, with $k_c \gt 0$, to standardized recursive residuals as an option beside its unreset sum. The residual series is defined on the [forgetting-factor CUSUM](adaptive-rls-cusum.mdx) page; the recursion is this one.
 
 ## Inputs and availability
 

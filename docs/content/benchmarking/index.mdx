@@ -1,14 +1,14 @@
 ---
 status: proposed
 nav: Overview
-description: What the benchmarking and autotuning framework would measure, how it relates to the execution engine, and where it ends and FinThesis research optimization begins.
+description: What the benchmarking and autotuning framework would measure, how it relates to the execution engine, and where it ends and research optimization begins.
 note: Design proposal · no framework is implemented in Spectra
 ---
 # Benchmarking and autotuning
 
 Spectra is proposed as a set of interchangeable computational components whose behaviour can be **checked, measured and compared**. This section describes the machinery for that: how implementations are registered, which workloads they run on, what is measured, how results are verified and how a search over configurations would work.
 
-Nothing here is implemented in Spectra. The Rust engine does not exist in this repository yet. Related code exists in FinThesis and Toxicflow and is described, with its limits, under [existing work](existing-work.mdx).
+Nothing here is implemented in Spectra. The Rust engine does not exist in this repository yet.
 
 ## The order of questions
 
@@ -48,13 +48,13 @@ A faster candidate with different results is a different computation, not an opt
 
 The [execution engine](../execution/index.mdx) section describes *how features could be computed*: the computational graph, scheduling candidates, memory and parity rules. It selects no scheduler, layout or backend. This section supplies the evidence for such selections. The engine would consume a chosen profile; it would not depend on the optimizer at run time.
 
-The [Toxicflow E5 benchmark proposal](../execution/benchmarking.mdx) is the concrete first case study. It stays where it is, and its procedure and parity requirement apply to that experiment.
+The [parameter grid case study](../execution/benchmarking.mdx) is the concrete first case study. It stays where it is, and its procedure and parity requirement apply to that experiment.
 
-## Boundary with FinThesis research optimization
+## Boundary with research optimization
 
-Spectra optimizes **how** a specified computation runs. FinThesis research optimizes **what** should be computed.
+Engine optimization concerns **how** a specified computation runs. Research optimization concerns **what** should be computed.
 
-| Spectra engineering optimization | FinThesis research optimization |
+| Engine optimization | Research optimization |
 | --- | --- |
 | Which order book implementation is faster? | Which bar representation is more informative? |
 | Which scheduler and batch size minimize processing time? | Which imbalance threshold produces useful observations? |
@@ -66,7 +66,7 @@ In Spectra's framework a bar threshold or a half-life is part of the **definitio
 
 ```mermaid A future research experiment using a Spectra execution profile (proposed)
 flowchart TD
-    subgraph FinThesis
+    subgraph Research
       R[Research study: searches scientific parameters] --> S[Statistical evaluation on held-out data]
     end
     subgraph Spectra
@@ -81,4 +81,4 @@ flowchart TD
 - Run cost flows back as information. An informative feature can be expensive, and a cheap one uninformative; a study may treat cost as a constraint, but the two objectives are reported separately.
 - Both sides could share optimization abstractions, storage conventions and orchestration patterns, for example Optuna studies with pinned definitions. They would not share study databases or objectives.
 
-Whether any code is shared is a decision for the maintainers of both projects. See [open questions](open-questions.mdx).
+What is shared is still undecided. See [open questions](open-questions.mdx).

@@ -5,7 +5,7 @@ use std::{
 };
 
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::{ContentType, load_committed_processing_job},
 };
 
@@ -350,8 +350,8 @@ pub fn resolve_ranked_merge_streams(
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

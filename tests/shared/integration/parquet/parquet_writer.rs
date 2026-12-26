@@ -47,10 +47,8 @@ fn sample_trade(index: i64) -> Trade {
 fn test_dir() -> std::path::PathBuf {
     let id = NEXT_TEST_ID.fetch_add(1, Ordering::Relaxed);
 
-    let path = std::env::temp_dir().join(format!(
-        "finthesis-parquet-test-{}-{id}",
-        std::process::id()
-    ));
+    let path =
+        std::env::temp_dir().join(format!("spectra-parquet-test-{}-{id}", std::process::id()));
 
     std::fs::create_dir_all(&path).unwrap();
 

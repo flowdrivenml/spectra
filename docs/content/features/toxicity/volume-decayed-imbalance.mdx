@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(1)
 clock: trade
-provenance: new-extension
+basis: extension
 review: corrected
 fitted: no
 implementation: demonstration
@@ -37,7 +37,7 @@ For two same-side pieces $a$ and $b$, $2^{-a/\tau} 2^{-b/\tau} = 2^{-(a+b)/\tau}
 
 ## Relation to other definitions
 
-- [Flow asymmetry](../order-flow/flow-asymmetry.mdx), from the original flow-synchronized draft, applies the same recursion to $(A-B)/(A+B)$ with gain $1 - 2^{-(A+B)/\tau}$. For trades its state is exactly $M_t$, so this feature is the absolute value of its bias-corrected variant $M_t/W_t$. Compute the state once, there.
+- [Flow asymmetry](../order-flow/flow-asymmetry.mdx), the flow-synchronized form, applies the same recursion to $(A-B)/(A+B)$ with gain $1 - 2^{-(A+B)/\tau}$. For trades its state is exactly $M_t$, so this feature is the absolute value of its bias-corrected variant $M_t/W_t$. Compute the state once, there.
 - It is **not** VPIN: opposite trades cancel before the absolute value however far apart they are within the memory.
 - To keep bucket-level order, smooth the completed [bucket](equal-volume-buckets.mdx) magnitudes $\lvert V^B - V^S \rvert / V$ with an EWMA per bucket. That is VPIN with an exponential window in place of the last $n$ buckets, a further variant.
 

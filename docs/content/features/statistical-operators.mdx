@@ -24,7 +24,7 @@ An **operator** is a computation with a declared state and update rule that says
 
 ## One operator, many features
 
-The original dataflow draft states the principle: separate *what stream is consumed* from *what transformation is applied*, so that there is one rolling mean rather than one per stream.
+the basic dataflow formulation states the principle: separate *what stream is consumed* from *what transformation is applied*, so that there is one rolling mean rather than one per stream.
 
 ```mermaid One EWMA implementation, instantiated on different streams
 flowchart LR

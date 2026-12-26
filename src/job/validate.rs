@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use super::{ContentType, PROCESSING_PROTOCOL_VERSION, ProcessingJob, TargetSchema};
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 // -----------------------------------------------------------------------------
 // Public validation
@@ -183,5 +183,5 @@ fn validate_processing_job_inner(
 // -----------------------------------------------------------------------------
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.into()))
+    Err(SpectraError::InvalidConfiguration(message.into()))
 }

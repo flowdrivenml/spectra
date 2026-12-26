@@ -10,7 +10,7 @@ incremental: yes
 time: O(1)
 memory: two latest values
 clock: either input update
-provenance: established-math
+basis: established-math
 review: verified
 fitted: no
 implementation: demonstration
@@ -35,7 +35,7 @@ Three policies exist and they define different features:
 | Additive guard | $a/(b+\epsilon)$ | Always defined, but the value depends on $\epsilon$ and on the unit of $b$ |
 | Floor | $a/\max(b, b_{\min})$ | Bounded for small $b$; $b_{\min}$ needs a unit and a justification |
 
-The original drafts often write $b+\epsilon$. With $\epsilon > 0$ and $a = b = 0$ this returns $0$, which reads as "balanced" although nothing was observed.
+The basic formulation often write $b+\epsilon$. With $\epsilon > 0$ and $a = b = 0$ this returns $0$, which reads as "balanced" although nothing was observed.
 
 ## Bounded imbalance
 

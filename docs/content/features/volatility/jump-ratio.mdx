@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per bar
 memory: O(1)
 clock: completed bar
-provenance: adaptation
+basis: adaptation
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,8 +26,6 @@ The canonical page for $R_t$, the jump share used by the flag, rolling and quant
 
 ## Provenance
 
-`jump_ratio` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “jump_ratio — Jump Share of Variance”.
-
 ## Formulation
 
 $$R_t = \frac{J_t}{RV_t+\varepsilon} = \max\Big(1 - \frac{c\,BV_t}{RV_t},\,0\Big)\quad(\varepsilon=0),\qquad R_t\in[0,1].$$
@@ -40,7 +38,7 @@ Computed at bar close from the bar's $RV_t$ and $BV_t$. Null when the bar has fe
 
 ## Edge cases and limitations
 
-$R_t = 1$ whenever $BV_t = 0$ and $RV_t > 0$, which tick data produces when nonzero returns are never adjacent. The draft interprets high values as jump-driven; on such data they mean sparse price changes.
+$R_t = 1$ whenever $BV_t = 0$ and $RV_t > 0$, which tick data produces when nonzero returns are never adjacent. The basic formulation interprets high values as jump-driven; on such data they mean sparse price changes.
 
 ## Worked example
 
@@ -60,7 +58,7 @@ Within [0,1]; non-increasing in $c$.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## References
 

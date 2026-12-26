@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) remembered price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: none
@@ -26,17 +26,17 @@ The pair of linear and quadratic coefficients of a local profile fit; a grouping
 
 ## Provenance
 
-Heading "Slope / Curvature Summary (Tilt + Bowl/Peak)" of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), local-window indicators around the close. Grouping of slope and curvature; no new computation.
+A local-window indicator around the close. Grouping of slope and curvature; no new computation.
 
 ## Inputs and notation
 
-Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume (the draft's $\tilde v^{ask}$, $\tilde v^{bid}$), $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
+Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume, $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
 
 ## Formulation
 
 $$\mathrm{Tilt}=b,\qquad\mathrm{Curvature}=c$$
 
-from the quadratic fit of a chosen profile. The draft does not say which profile. For $\tilde V$ these are [volume slope](local-volume-slope.mdx) and [volume curvature](local-volume-curvature.mdx); for $\tilde\Delta$, the [delta slope](local-delta-slope.mdx) and [delta curvature](local-delta-curvature.mdx). Output schema: two columns named by profile, never a bare "tilt".
+from the quadratic fit of a chosen profile. The basic formulation does not say which profile. For $\tilde V$ these are [volume slope](local-volume-slope.mdx) and [volume curvature](local-volume-curvature.mdx); for $\tilde\Delta$, the [delta slope](local-delta-slope.mdx) and [delta curvature](local-delta-curvature.mdx). Output schema: two columns named by profile, never a bare "tilt".
 
 ## Computation
 
@@ -65,7 +65,7 @@ Window memory at offsets $x=-2,\dots,2$ around close 100 (tick 1): $\tilde B=(2,
 
 ## Limitations and validation
 
-Adds no information beyond the columns it groups. The draft notes empirical overlap with centre-of-mass and concentration; tilt of volume is in fact an exact rescaling of the centre of mass by mass.
+Adds no information beyond the columns it groups. The basic formulation notes empirical overlap with centre-of-mass and concentration; tilt of volume is in fact an exact rescaling of the centre of mass by mass.
 
 ## Implementation status
 

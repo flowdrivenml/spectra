@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L) at close
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: adaptation
+basis: adaptation
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ How much of the variation in level volume is due to rare extreme levels.
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Volume Kurtosis Across Levels”. The statistic itself is standard; applying it across footprint levels is the draft's choice. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+The statistic itself is standard; applying it across footprint levels is the basic formulation's choice. The basic formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{VolumeKurtosis} = \frac{\mathbb E[(v_i-\mu_v)^4]}{\sigma_v^4}
@@ -74,7 +74,7 @@ Excess kurtosis subtracts 3 and must be named as such.
 
 ## Limitations
 
-The draft says it is rarely predictive on its own; no experiment is reported either way.
+The basic formulation says it is rarely predictive on its own; no experiment is reported either way.
 
 ## Validation
 

@@ -10,7 +10,7 @@
 
 <p align="center">
   <strong>A high-performance Rust engine for market microstructure computation, feature engineering and market visualization.</strong><br>
-  Proposed architecture: the engine is not implemented yet. Data preparation code exists, unreleased.
+  Data preparation is implemented, unreleased. The computation engine is not implemented yet.
 </p>
 
 <p align="center">
@@ -18,22 +18,40 @@
   <a href="https://flowdrivenml.github.io/spectra/proposal/executive-summary/">Proposal</a> ·
   <a href="https://flowdrivenml.github.io/spectra/features/sampling/laboratory/">Sampling laboratory</a> ·
   <a href="https://flowdrivenml.github.io/spectra/benchmarking/">Benchmarking</a> ·
-  <a href="https://flowdrivenml.github.io/spectra/collaboration/start-here/">Start here to collaborate</a>
+  <a href="https://flowdrivenml.github.io/spectra/documentation/next/">Implementation documentation</a>
 </p>
+
+Spectra computes market microstructure quantities from recorded trades and order book updates. Its design rests on three rules: every value has a stated availability time, missing or unreliable data is never silently bridged, and shared intermediate work is computed once.
 
 ## Status
 
-| Part                               | State                                                                                                       |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Design proposal and specifications | Published on the [documentation website](https://flowdrivenml.github.io/spectra/), open for discussion      |
-| Normalization, merge, conversion   | Rust crate, unreleased; see the [documentation](https://flowdrivenml.github.io/spectra/documentation/next/) |
-| Proposed computation engine        | **Not implemented**                                                                                         |
-| Sampling demonstrations            | Reference code in [`docs/`](docs/) for the website only, not the engine                                     |
-| Earlier Python toolkit             | Kept as legacy in [`legacy/python-v1/`](legacy/python-v1/)                                                  |
+| Part | State |
+| --- | --- |
+| Historical data preparation: normalization, merging, currency conversion | Implemented in the `spectra` Rust crate, unreleased |
+| Computation engine: sampling, features, graph execution | **Not implemented** |
+| Specifications and design proposal | Published on the [documentation website](https://flowdrivenml.github.io/spectra/) |
+| Sampling and feature demonstrations | Reference code in [`docs/`](docs/) for the website, not the engine |
+| Terminal and visualization | Prototypes on invented data |
 
-No performance figure is claimed: nothing has been benchmarked. No license has been adopted for the repository yet; [Apache-2.0 is proposed](https://flowdrivenml.github.io/spectra/collaboration/licensing-and-independence/).
+Nothing has been released, benchmarked or independently verified, so no performance figure is claimed. No licence has been adopted for the repository yet; see the [open decisions](https://flowdrivenml.github.io/spectra/decisions/).
 
-## Proposed architecture
+## What the crate does
+
+| Stage | Behaviour | Documentation |
+| --- | --- | --- |
+| Normalization | Turns exchange-specific trade and depth recordings into canonical Parquet, driven by format profiles | [Normalization](https://flowdrivenml.github.io/spectra/documentation/next/normalization/) |
+| Merging | Places several streams on one deterministic chronological or causal timeline | [Merging](https://flowdrivenml.github.io/spectra/documentation/next/merging/) |
+| Conversion | Values events in a common quote currency using only strictly earlier reference trades | [Conversion](https://flowdrivenml.github.io/spectra/documentation/next/conversion/) |
+| Integrity | Validates records and sequences, records violations, publishes manifests and checksums | [Integrity](https://flowdrivenml.github.io/spectra/documentation/next/normalization/integrity/) |
+
+```sh
+cargo build
+cargo test   # a debug build of all tests can use tens of GB
+```
+
+The binaries are `spectra-normalize`, `spectra-merge` and `spectra-convert`. Start with [getting started](https://flowdrivenml.github.io/spectra/documentation/next/getting-started/). What needs rework and what is missing is listed under [current capabilities](https://flowdrivenml.github.io/spectra/proposal/capabilities/).
+
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -46,19 +64,7 @@ flowchart LR
     E --> G[Visualization]
 ```
 
-Acquisition, statistical selection, models and trading stay outside the engine. See the [proposed architecture](https://flowdrivenml.github.io/spectra/proposal/architecture/).
-
-## Existing engineering foundations
-
-Spectra would not start from nothing, and most of it does not exist yet. Normalization, merge and conversion have been copied from FinThesis into the crate at the repository root ([provenance](PROVENANCE.md)).
-
-| Source                                                                         | What it offers                                               | Proposed relationship   |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------ | ----------------------- |
-| [FinThesis](https://github.com/flowdrivenml/finthesis)                         | Rust normalization, merge, order book and Parquet processing | Extract and adapt       |
-| [Toxicflow](https://github.com/FaiyazEnayet/toxicflow), an independent project | Indicators, causal replay, gap handling, verification method | Reference and benchmark |
-| [Legacy Spectra](legacy/python-v1/)                                            | Python feature experience and architecture lessons           | Redesign                |
-
-Details: [component matrix](https://flowdrivenml.github.io/spectra/foundations/component-matrix/).
+Acquisition, statistical selection, models and trading stay outside the engine. See the [proposed architecture](https://flowdrivenml.github.io/spectra/proposal/architecture/) and [canonical data design](https://flowdrivenml.github.io/spectra/canonical/).
 
 ## Sampling methodologies
 
@@ -76,21 +82,32 @@ A sampling rule decides when a row is emitted. The catalogue specifies 24 constr
 
 Absorption bars build on the [absorption impulse](https://flowdrivenml.github.io/spectra/features/sampling/absorption-impulse/). Start with the [overview](https://flowdrivenml.github.io/spectra/features/sampling/), or [define your own rule](https://flowdrivenml.github.io/spectra/features/sampling/custom-rules/).
 
-## Feature engineering
+## Features
 
-Features are specified before they are coded: inputs, state, parameters, availability time and validity. Planned families are [structural data](https://flowdrivenml.github.io/spectra/features/structural-data/), [spatial representations](https://flowdrivenml.github.io/spectra/features/spatial/), [order flow](https://flowdrivenml.github.io/spectra/features/order-flow/), [liquidity and market impact](https://flowdrivenml.github.io/spectra/features/liquidity-and-impact/), [toxicity](https://flowdrivenml.github.io/spectra/features/toxicity/) and [statistical operators](https://flowdrivenml.github.io/spectra/features/statistical-operators/).
+Features are specified before they are coded: inputs, state, parameters, availability time and validity. The [features section](https://flowdrivenml.github.io/spectra/features/) covers [structural data](https://flowdrivenml.github.io/spectra/features/structural-data/), [spatial representations](https://flowdrivenml.github.io/spectra/features/spatial/), [order flow](https://flowdrivenml.github.io/spectra/features/order-flow/), [liquidity and market impact](https://flowdrivenml.github.io/spectra/features/liquidity-and-impact/), [toxicity](https://flowdrivenml.github.io/spectra/features/toxicity/) and [statistical operators](https://flowdrivenml.github.io/spectra/features/statistical-operators/), with formulas, worked examples and a [searchable catalogue](https://flowdrivenml.github.io/spectra/features/foundations/catalogue/). None of it is an engine implementation.
 
-## Execution engine
+## Execution and performance
 
-A proposed [computation graph](https://flowdrivenml.github.io/spectra/execution/computational-graph/) calculates shared upstream work once, for historical and incrementally supplied events, within a memory budget. Scheduler and hardware backend are [undecided](https://flowdrivenml.github.io/spectra/execution/). The first experiment is a [benchmark on Toxicflow's parameter grid](https://flowdrivenml.github.io/spectra/execution/benchmarking/).
+A proposed [computation graph](https://flowdrivenml.github.io/spectra/execution/computational-graph/) calculates shared upstream work once, for historical and incrementally supplied events, within a memory budget. Implementations of one contract are to be interchangeable, checked for correctness first and compared on measured performance second. See [execution](https://flowdrivenml.github.io/spectra/execution/), [performance engineering](https://flowdrivenml.github.io/spectra/performance/) and [benchmarking](https://flowdrivenml.github.io/spectra/benchmarking/). Nothing in them has been measured.
 
-## Visualization engine
+Computation across instruments and venues is described under [multi-stream architecture](https://flowdrivenml.github.io/spectra/multi-stream/) and [multi-venue features](https://flowdrivenml.github.io/spectra/multi-venue/features/).
 
-A later, exploratory component for [replay and market views](https://flowdrivenml.github.io/spectra/visualization/) over events, book state, boundaries and features.
+## Terminal and visualization
 
-## Development roadmap
+```sh
+cargo run --example terminal
+cargo run --release --features visualization --example visualization
+```
 
-Proposed order, without dates. Each step depends on the [open decisions](https://flowdrivenml.github.io/spectra/decisions/).
+Both run on invented data with no engine behind them. The terminal screens can also be tried in the [web preview](https://flowdrivenml.github.io/spectra/terminal/preview/), and the proposed views in the [browser laboratory](https://flowdrivenml.github.io/spectra/visualization/laboratory/).
+
+## Historical market data
+
+The [acquisition scripts](scripts/acquisition/README.md) download original exchange archives of trades and L2 order book updates. A dataset is identified by exchange, instrument, event type, interval and file checksum; see [market data](https://flowdrivenml.github.io/spectra/documentation/next/tools/market-data/).
+
+## Roadmap
+
+Proposed order, without dates.
 
 1. Review specifications and record decisions.
 2. Run the first benchmark: shared intermediates with exact output parity.
@@ -99,71 +116,13 @@ Proposed order, without dates. Each step depends on the [open decisions](https:/
 5. Build the execution engine: graph, scheduling, memory limits, incremental parity.
 6. Add replay and visualization.
 
-## Collaboration
+## Development
 
-Contributions to mathematics, data engineering, Rust performance, verification and visualization are welcome, as is disagreement with the proposal.
-
-- [Start here](https://flowdrivenml.github.io/spectra/collaboration/start-here/): the immediate proposal on one page.
-- [Open questions](https://flowdrivenml.github.io/spectra/decisions/): the decision register.
-- [Collaboration and governance](https://flowdrivenml.github.io/spectra/collaboration/): a proposal, not an agreement.
-
-## Legacy Python implementation
-
-[`legacy/python-v1/`](legacy/python-v1/) holds the original market data aggregation toolkit: exchange adapters, price-level aggregation and cross-exchange synthesis. Its [README](legacy/python-v1/README.md) includes a postmortem of its fixed one-minute bars. It is separate from the proposed engine.
-
-## Benchmarking and autotuning (proposed)
-
-Implementations of one contract should be interchangeable, verified for correctness first and compared on measured performance second. The [proposal](https://flowdrivenml.github.io/spectra/benchmarking/) covers the component registry, workloads, optimization and an [explorer on illustrative data](https://flowdrivenml.github.io/spectra/benchmarking/explorer/). Nothing in it has been implemented or measured.
-
-## Feature catalogue (specifications)
-
-The [features section](https://flowdrivenml.github.io/spectra/features/) specifies several hundred features and operators with formulas, worked examples and browser demonstrations on illustrative data, a [searchable catalogue](https://flowdrivenml.github.io/spectra/features/foundations/catalogue/) and a [mathematical review](https://flowdrivenml.github.io/spectra/features/development/mathematical-review/) of the original drafts. None of it is an engine implementation.
-
-The catalogue includes [spatial support and resistance](https://flowdrivenml.github.io/spectra/features/support-resistance/) with a causal [replay laboratory](https://flowdrivenml.github.io/spectra/features/support-resistance/laboratory/). Its readings are labelled hypotheses; none has been shown to predict anything.
-
-Diagrams on the site share one style, drawn by `docs/components/diagrams/spectra.tsx`.
-
-## The crate
-
-The repository root holds one Rust crate, `spectra`, with the normalization, merge and conversion code copied from [FinThesis](https://github.com/flowdrivenml/finthesis) (see [PROVENANCE.md](PROVENANCE.md)). It is not the computation engine described by the proposal: features, sampling and execution planning are not implemented.
+[DEVELOPMENT.md](DEVELOPMENT.md) describes the working loop and [`docs/`](docs/README.md) the website. A local tool tracks which components have been read, which have not and which changed since:
 
 ```sh
-cargo build
-cargo test   # a debug build of all tests can use tens of GB
+./scripts/review/review status
+./scripts/review/review pending --critical
 ```
 
-The binaries are `spectra-normalize`, `spectra-merge` and `spectra-convert`.
-
-## Terminal demonstration
-
-A Ratatui prototype of the proposed Spectra Terminal, running on simulated data with no engine behind it:
-
-```sh
-cargo run --example terminal
-```
-
-The same screens can be tried in the [web preview](https://flowdrivenml.github.io/spectra/terminal/preview/). The proposed [canonical data architecture](https://flowdrivenml.github.io/spectra/canonical/) and [TOML configuration](https://flowdrivenml.github.io/spectra/configuration/) are design documents; the crate does not read that configuration yet.
-
-## Visualization
-
-The [visualization section](https://flowdrivenml.github.io/spectra/visualization/) proposes conventional and experimental views of market data, with a [browser laboratory](https://flowdrivenml.github.io/spectra/visualization/laboratory/) on invented data. A small native prototype draws a historical liquidity field with wgpu; its dependencies are only built when asked for:
-
-```sh
-cargo run --release --features visualization --example visualization
-```
-
-## Performance engineering (proposed)
-
-The [performance engineering section](https://flowdrivenml.github.io/spectra/performance/) sets out how the engine should reach high throughput and low latency, and which experiments would test each choice. No measurements exist yet.
-
-## Multi-stream and multi-venue (proposed)
-
-The [multi-stream architecture](https://flowdrivenml.github.io/spectra/multi-stream/), [multi-venue features](https://flowdrivenml.github.io/spectra/multi-venue/features/) and [multi-venue sampling](https://flowdrivenml.github.io/spectra/multi-venue/sampling/) sections describe computation across instruments and venues, with causal alignment. Their examples use invented data.
-
-## Experimental market data
-
-You can already download real historical trades and order book updates with the [acquisition scripts](scripts/acquisition/README.md), which use FinThesis. They are working utilities, separate from the proposed Spectra engine.
-
-## Working on the documentation
-
-The website is in [`docs/`](docs/); see the [contributor guide](docs/README.md).
+It is a personal record, not proof of correctness; see the [review tool](https://flowdrivenml.github.io/spectra/documentation/next/tools/review/).

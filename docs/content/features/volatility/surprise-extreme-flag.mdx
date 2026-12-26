@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) after the rank
 memory: O(w) shared with the rank
 clock: completed bar
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,8 +26,6 @@ A relative shock event. It is one-sided: unusually low surprise is not flagged.
 
 ## Provenance
 
-`surprise_extreme_flag` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “surprise_extreme_flag”.
-
 ## Formulation
 
 $$\mathbf{1}[q^{(S)}_t>0.9]$$
@@ -40,7 +38,7 @@ A stateless comparison on the current rank; its warm-up, window memory and gap r
 
 ## Edge cases and limitations
 
-The draft suggests using it as a structural reset trigger. If it resets the estimator that produced it, the feedback must be specified and the flag applied only to later events.
+The basic formulation suggests using it as a structural reset trigger. If it resets the estimator that produced it, the feedback must be specified and the flag applied only to later events.
 
 ## Worked example
 
@@ -60,7 +58,7 @@ Same events as the top-decile flag of the variance shock ratio.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## Related
 

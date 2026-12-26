@@ -5,7 +5,7 @@ use crate::{
         canonical::Quantity,
         instrument::{ContractKind, InstrumentSpec},
     },
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     normalize::schema::QuantityEncoding,
     validation::IntegrityCategory,
 };
@@ -77,11 +77,11 @@ fn normalize_contracts(
     instrument: &InstrumentSpec,
 ) -> Result<NormalizedQuantity> {
     let contract_kind = instrument.contract_kind.ok_or_else(|| {
-        FinThesisError::InvalidConfiguration("contract quantity requires contract_kind".to_owned())
+        SpectraError::InvalidConfiguration("contract quantity requires contract_kind".to_owned())
     })?;
 
     let contract_value = instrument.contract_value.ok_or_else(|| {
-        FinThesisError::InvalidConfiguration("contract quantity requires contract_value".to_owned())
+        SpectraError::InvalidConfiguration("contract quantity requires contract_value".to_owned())
     })?;
 
     if contract_value <= Decimal::ZERO {
@@ -123,7 +123,7 @@ fn normalize_contracts(
 
 fn checked_mul(left: Decimal, right: Decimal) -> Result<Decimal> {
     left.checked_mul(right)
-        .ok_or_else(|| FinThesisError::RecordIntegrity {
+        .ok_or_else(|| SpectraError::RecordIntegrity {
             category: IntegrityCategory::TransformationFailure,
             message: "decimal multiplication overflow during quantity normalization".to_owned(),
         })
@@ -131,21 +131,21 @@ fn checked_mul(left: Decimal, right: Decimal) -> Result<Decimal> {
 
 fn checked_div(left: Decimal, right: Decimal) -> Result<Decimal> {
     left.checked_div(right)
-        .ok_or_else(|| FinThesisError::RecordIntegrity {
+        .ok_or_else(|| SpectraError::RecordIntegrity {
             category: IntegrityCategory::TransformationFailure,
             message: "decimal division failed during quantity normalization".to_owned(),
         })
 }
 
 fn invalid_record<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::RecordIntegrity {
+    Err(SpectraError::RecordIntegrity {
         category: IntegrityCategory::InvalidRecord,
         message: message.into(),
     })
 }
 
 fn invalid_configuration<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.into()))
+    Err(SpectraError::InvalidConfiguration(message.into()))
 }
 
 #[cfg(test)]

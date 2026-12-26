@@ -11,7 +11,7 @@ incremental: delayed
 time: O(k) at close
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: \sum_{\lvert i-i_c\rvert\le k} a_i
 
 Matched volume in a window of price levels centred on the closing level.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Absorption Near Close*, written there as $\sum_{|i-i_c|\le k} a_i$.
+Also written as $\sum_{|i-i_c|\le k} a_i$.
 
 ## Formulation
 
@@ -53,11 +53,11 @@ With the close level at 102 and $k=1$: $5+4+3=12$.
 
 ## Variants
 
-Divide by $\sum V_i$ over the same window for a ratio in $[0,0.5]$. The draft's local-window section defines an EWMA version over several bars.
+Divide by $\sum V_i$ over the same window for a ratio in $[0,0.5]$. The basic formulation's local-window section defines an EWMA version over several bars.
 
 ## Limitations
 
-The draft says high values often signal short-term resistance. The quantity is symmetric in side and direction, and the claim is untested. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
+The basic formulation says high values often signal short-term resistance. The quantity is symmetric in side and direction, and the claim is untested. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
 
 ## Related
 

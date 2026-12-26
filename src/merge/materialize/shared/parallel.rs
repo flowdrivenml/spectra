@@ -6,7 +6,7 @@ use std::{
     path::{Path, PathBuf},
 };
 use {
-    crate::error::FinThesisError, crate::error::Result, crate::job::MergeJob,
+    crate::error::Result, crate::error::SpectraError, crate::job::MergeJob,
     crate::normalize::scheduler::execute_parallel_budgeted, crate::runtime::budget::ResourceBudget,
 };
 use {
@@ -305,8 +305,8 @@ fn validate_results(results: &[MaterializationPartitionResult], causal: bool) ->
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

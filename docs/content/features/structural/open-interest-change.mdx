@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: each publication
-provenance: legacy
+basis: adaptation
 review: verified
 fitted: no
 implementation: demonstration
@@ -30,7 +30,7 @@ $$
 
 in the unit of [open interest](open-interest.mdx), taken in **contracts or base units**. Differencing quote notional mixes position changes with price changes.
 
-A positive change means net new contracts; a negative one, net closing. It does **not** split into new longs versus new shorts, because each new contract creates one of each. The [original asymmetry draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_assymetry_flow_synced.md) listed "new longs vs new shorts" from open interest change as paired inputs; the data cannot provide that pair. Combining $\Delta OI$ with price direction or aggressor flow to guess is an inference and must be labelled.
+A positive change means net new contracts; a negative one, net closing. It does **not** split into new longs versus new shorts, because each new contract creates one of each. The basic formulation listed "new longs vs new shorts" from open interest change as paired inputs; the data cannot provide that pair. Combining $\Delta OI$ with price direction or aggressor flow to guess is an inference and must be labelled.
 
 ## Temporal behaviour and missing data
 
@@ -54,4 +54,4 @@ Trading that opens and closes within one interval is invisible.
 
 ## Implementation status
 
-Demonstration on this page. The legacy Python Spectra differences successive values and allocates the change to a price bucket.
+Demonstration on this page. The Python prototype differences successive values and allocates the change to a price bucket.

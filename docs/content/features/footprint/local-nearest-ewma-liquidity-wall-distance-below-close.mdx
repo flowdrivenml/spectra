@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Distance in levels from the close to the largest smoothed volume below it.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Nearest EWMA Liquidity Wall Distance Below Close”. Drafted formula:
+Formula:
 
 $$
 \min_{i\in\mathcal I_k^-}\lvert i-i_c\rvert\ \text{s.t.}\ i=\arg\max_{j\in\mathcal I_k^-}\tilde v_j
@@ -39,7 +39,7 @@ $$d^-=\min\{\,i_c-i:\; i\in\mathcal I_k^{-},\ \tilde v_i=M^-\,\},\qquad M^->0$$
 
 ## Corrections, alternatives and interpretation
 
-Write $M^\pm=\max_{i\in\mathcal I_k^\pm}\tilde v_i$. If $M^\pm=0$ the side has no wall and the value is undefined. The value is a positive distance, not a signed offset. The draft's claim that it is often more stable than single-bar wall metrics is plausible from smoothing but unmeasured. The wall is executed volume of both sides, not resting support.
+Write $M^\pm=\max_{i\in\mathcal I_k^\pm}\tilde v_i$. If $M^\pm=0$ the side has no wall and the value is undefined. The value is a positive distance, not a signed offset. The basic formulation's claim that it is often more stable than single-bar wall metrics is plausible from smoothing but unmeasured. The wall is executed volume of both sides, not resting support.
 
 ## Parameters
 

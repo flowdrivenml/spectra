@@ -41,7 +41,7 @@ const eventCount: Operator<{ count: number }> = {
   category: "Generalized",
   summary: "Closes after a fixed number of venue messages, trades and books.",
   inputs: ["trades", "book"],
-  provenance: "Literature-based adaptation",
+  basis: "Literature-based adaptation",
   docs: "/features/sampling/event-count-bars/",
   statistic: "Events",
   params: [
@@ -97,7 +97,7 @@ const ofiBars: Operator<Ofi> = {
   category: "Generalized",
   summary: "Closes when net best-quote order flow reaches a fixed magnitude.",
   inputs: ["book"],
-  provenance: "Literature-based adaptation",
+  basis: "Literature-based adaptation",
   docs: "/features/sampling/order-flow-imbalance-bars/",
   statistic: "Order flow imbalance",
   params: [
@@ -171,7 +171,7 @@ const priceVariation: Operator<Variation> = {
   category: "Generalized",
   summary: "Closes when the summed mid-price movement reaches a threshold.",
   inputs: ["book"],
-  provenance: "Literature-based adaptation",
+  basis: "Literature-based adaptation",
   docs: "/features/sampling/price-variation-bars/",
   statistic: "Accumulated variation",
   params: [
@@ -246,7 +246,7 @@ const liquidityTurnover: Operator<Turnover> = {
   summary:
     "Closes when executed size, measured against displayed depth, adds up.",
   inputs: ["trades", "book"],
-  provenance: "Spectra research proposal",
+  basis: "Spectra research proposal",
   docs: "/features/sampling/liquidity-turnover-bars/",
   statistic: "Depth turnovers",
   params: [
@@ -329,7 +329,7 @@ const surprisal: Operator<Surprisal> = {
   summary:
     "Closes when the trade-direction sequence has delivered enough bits of surprise.",
   inputs: ["trades"],
-  provenance: "Spectra research proposal",
+  basis: "Spectra research proposal",
   docs: "/features/sampling/surprisal-bars/",
   statistic: "Accumulated surprisal (bits)",
   params: [

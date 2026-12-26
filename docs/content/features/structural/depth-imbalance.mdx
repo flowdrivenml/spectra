@@ -9,7 +9,7 @@ incremental: yes
 time: O(L) per update
 memory: O(L)
 clock: each book update
-provenance: established-math
+basis: established-math
 review: verified
 fitted: no
 implementation: demonstration
@@ -60,7 +60,7 @@ Gould and Bonart find best-level queue imbalance informative about the direction
 
 ## Implementation status
 
-Demonstration on this page. Toxicflow's `Quote::imbalance` is the $L=1$ case and returns $0$ for an empty touch; Spectra proposes an undefined value instead, so that no data is not read as balance.
+Demonstration on this page. For an empty touch Spectra proposes an undefined value rather than $0$, so that no data is not read as balance.
 
 ## References
 

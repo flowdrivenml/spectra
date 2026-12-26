@@ -492,7 +492,7 @@ fn filtering_members_preserves_physical_rows_and_archive_inventory_limits() {
         .unwrap_err();
     assert!(matches!(
         error.processing_cause(),
-        crate::error::FinThesisError::ResourceLimit(_)
+        crate::error::SpectraError::ResourceLimit(_)
     ));
 }
 

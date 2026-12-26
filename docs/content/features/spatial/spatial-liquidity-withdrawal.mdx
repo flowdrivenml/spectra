@@ -11,7 +11,7 @@ incremental: yes
 time: O(changed levels) per book
 memory: O(P)
 clock: book update
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: none
@@ -27,11 +27,11 @@ $$
 \mathcal W_I[p] = \sum_{n \in I} \max(-N_n(p), 0), \qquad \mathcal W_I[b] = \sum_{p\in b} \mathcal W_I[p], \qquad N_n = \Delta D_n + E_n
 $$
 
-A lower bound on cancelled size in the bucket. Executions are already removed, so this is not depth [depletion](../liquidity/liquidity-depletion.mdx). The draft's "estimated net withdrawal" is the cumulative form.
+A lower bound on cancelled size in the bucket. Executions are already removed, so this is not depth [depletion](../liquidity/liquidity-depletion.mdx). The basic formulation's "estimated net withdrawal" is the cumulative form.
 
 ## Original formulation
 
-$\bar W_B[b] = \sum_{t\in B}\max(-\Delta(D_t[b] - T_t[b]), 0)$ in the [original draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid.md) and in the FinThesis prototype ([source](https://github.com/flowdrivenml/finthesis/blob/e8e191bb/engine/src/research/spectra/src/spatial.rs)). With 10 displayed, unchanged, and 5 executed in the second interval only, it reports 5 withdrawn although the identity implies 5 **added**. Details and numbers are on [provision and withdrawal](../liquidity/liquidity-provision-withdrawal.mdx).
+The basic form is $\bar W_B[b] = \sum_{t\in B}\max(-\Delta(D_t[b] - T_t[b]), 0)$. With 10 displayed, unchanged, and 5 executed in the second interval only, it reports 5 withdrawn although the identity implies 5 **added**. Details and numbers are on [provision and withdrawal](../liquidity/liquidity-provision-withdrawal.mdx).
 
 ## Failure modes
 

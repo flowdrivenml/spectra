@@ -1,6 +1,6 @@
 use crate::config::wire;
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::WorkTask,
 };
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -27,7 +27,7 @@ pub fn source_format(task: &WorkTask) -> Result<SourceFormat> {
         .get("fields")
         .and_then(|value| value.as_array())
         .ok_or_else(|| {
-            FinThesisError::InvalidConfiguration("depth raw schema missing fields".to_owned())
+            SpectraError::InvalidConfiguration("depth raw schema missing fields".to_owned())
         })?;
 
     // XLSX workbooks must be identified explicitly.
@@ -37,7 +37,7 @@ pub fn source_format(task: &WorkTask) -> Result<SourceFormat> {
     let is_xlsx = match task.raw_schema.get("workbook_sheets") {
         Some(value) if value.as_u64().is_some_and(|n| n > 0) => true,
         Some(_) => {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "workbook_sheets must be a positive integer".into(),
             ));
         }
@@ -61,7 +61,7 @@ pub fn source_format(task: &WorkTask) -> Result<SourceFormat> {
         return Ok(SourceFormat::Jsonl);
     }
 
-    Err(FinThesisError::InvalidConfiguration(
+    Err(SpectraError::InvalidConfiguration(
         "depth raw schema mixes positional and non-positional fields".to_owned(),
     ))
 }

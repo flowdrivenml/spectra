@@ -8,7 +8,7 @@ incremental: no
 time: O(W (V p)^2 + (V p)^3) per refit
 memory: O(W V)
 clock: refit schedule
-provenance: established-math
+basis: established-math
 review: unreviewed
 fitted: yes
 implementation: none
@@ -54,7 +54,7 @@ $$
 
 **Incremental.** Not incremental in general: refit on a schedule over past data and publish the estimate with its fit window. Recursive least squares for fixed lags is an approximation to be checked against refits.
 
-**Offline.** Estimate the VECM per window in FinThesis or a reference implementation, then apply the formula; keep the estimates as a parameter series.
+**Offline.** Estimate the VECM per window in a reference implementation, then apply the formula; keep the estimates as a parameter series.
 
 ```text
 fit VECM on window ending at t

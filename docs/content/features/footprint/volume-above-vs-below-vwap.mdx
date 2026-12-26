@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L) at close
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ How much volume traded on each side of the bar's average price.
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Volume Above vs Below VWAP”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{VolAboveVWAP}=\sum_{p_i>p_{VWAP}}v_i,\quad\text{VolBelowVWAP}=\sum_{p_i<p_{VWAP}}v_i
@@ -73,7 +73,7 @@ The bar's VWAP may be supplied by the sampling layer; a session VWAP is a differ
 
 ## Limitations
 
-The draft mentions value area. This split is not the market-profile value area, which is a band containing a chosen share of volume.
+The basic formulation mentions value area. This split is not the market-profile value area, which is a band containing a chosen share of volume.
 
 ## Validation
 

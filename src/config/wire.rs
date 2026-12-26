@@ -1,4 +1,4 @@
-//! Persistent job fields used by Forge and by the Engine when reopening evidence.
+//! Persistent job fields used by job preparation and by the engine when reopening evidence.
 //!
 //! The spellings are part of the serialized, fingerprinted format. Renaming a
 //! field would change how existing jobs are verified or grouped into streams.

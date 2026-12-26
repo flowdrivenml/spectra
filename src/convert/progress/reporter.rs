@@ -413,7 +413,7 @@ impl ConversionOutcome {
 impl ConversionProgressReporter {
     pub fn check_interrupted(&self) -> crate::error::Result<()> {
         if self.state.is_interrupted() {
-            return Err(crate::error::FinThesisError::ConversionInterrupted);
+            return Err(crate::error::SpectraError::ConversionInterrupted);
         }
         Ok(())
     }

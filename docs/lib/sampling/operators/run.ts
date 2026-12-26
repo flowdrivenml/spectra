@@ -94,7 +94,7 @@ function runBars(
     category: "Run",
     summary: `Closes when the larger one-sided total of ${units[weight]} reaches its expectation at bar open.`,
     inputs: ["trades"],
-    provenance: "Literature-based adaptation",
+    basis: "Literature-based adaptation",
     docs: `/features/sampling/${weight}-run-bars/`,
     statistic: `Dominant-side ${weight === "tick" ? "count" : weight === "volume" ? "volume" : "notional"} θ`,
     params: [

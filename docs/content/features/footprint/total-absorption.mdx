@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: A=\sum_i \min(B_i,S_i)
 
 The traded quantity that is matched, level by level, between buyer- and seller-initiated volume.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Total Absorption*, written there as $\sum_i a_i$.
+Also written as $\sum_i a_i$.
 
 ## Formulation
 
@@ -51,7 +51,7 @@ $2+5+4+3+1+6+1=22$, and $(74-30)/2=22$ confirms the identity.
 
 ## Limitations
 
-$A$ scales with activity, so it mostly tracks volume unless divided by it ([overlap ratio](absorption-ratio.mdx)). The draft's association with range-bound or defended regimes is not established. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
+$A$ scales with activity, so it mostly tracks volume unless divided by it ([overlap ratio](absorption-ratio.mdx)). The basic formulation's association with range-bound or defended regimes is not established. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
 
 ## Related
 

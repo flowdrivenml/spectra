@@ -11,7 +11,7 @@ incremental: yes
 time: O(1)
 memory: O(1): state, last time, last value
 clock: each observation
-provenance: established-math
+basis: established-math
 review: verified
 fitted: no
 implementation: demonstration
@@ -34,7 +34,7 @@ The recursion smooths an assumed continuous signal between observations, and thr
 
 | Assumption over $(t_{i-1}, t_i]$ | Update |
 | --- | --- |
-| Current value $x_i$ (original Spectra drafts) | $m_i = m_{i-1} + \alpha_i (x_i - m_{i-1})$ |
+| Current value $x_i$ | $m_i = m_{i-1} + \alpha_i (x_i - m_{i-1})$ |
 | Previous value $x_{i-1}$ (piecewise-constant state) | $m_i = m_{i-1} + \alpha_i (x_{i-1} - m_{i-1})$ |
 | Linear between the two | a weighted mix of both |
 
@@ -46,7 +46,7 @@ When $\Delta t_i = 0$, $\alpha_i = 0$. Under the current-value form the second e
 
 If the inputs are event **quantities** (trade sizes, cancelled volume) rather than observations of a state, smoothing is the wrong operator: accumulate decayed mass with the [weighted accumulator](weighted-accumulator.mdx), where simultaneous events both add. If each event should count equally, use [event EWMA](event-ewma.mdx).
 
-The draft guard $\Delta t = \max(\Delta t, \epsilon_t)$ does not fix this: it assigns a negligible weight that depends on $\epsilon_t$.
+The basic formulation guard $\Delta t = \max(\Delta t, \epsilon_t)$ does not fix this: it assigns a negligible weight that depends on $\epsilon_t$.
 
 ## State and algorithm
 

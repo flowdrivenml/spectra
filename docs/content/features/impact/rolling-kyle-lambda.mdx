@@ -1,7 +1,7 @@
 ---
 status: proposed
 nav: Rolling Kyle
-description: Kyle-type slope over a sliding window of completed bars, with the Toxicflow conventions.
+description: Kyle-type slope over a sliding window of completed bars, with its guards and gap rule.
 kind: feature
 inputs: trades, quotes, bars
 operators: rolling-sum, regression
@@ -11,10 +11,10 @@ incremental: yes
 time: O(1) per bar
 memory: O(W)
 clock: completed bar
-provenance: toxicflow
+basis: adaptation
 review: verified
 fitted: yes
-implementation: toxicflow
+implementation: demonstration
 preview: \hat\lambda_k = S_{xy}^{W}(k) / S_{xx}^{W}(k)
 ---
 # Rolling Kyle's lambda
@@ -37,24 +37,22 @@ on bar close (x, y, gap_before):
 
 The value for bar $k$ includes bar $k$, so it is available when bar $k$ closes, never during it.
 
-## The Toxicflow reference
+## Conventions
 
-[`kyle_lambda`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/metrics.rs) <Status value="implemented" where="Toxicflow" />:
+- The fit has an intercept, on fixed-time bars, $x$ signed base quantity, $y$ change of mid.
+- No value with fewer than 10 points.
+- No value unless $S_{xx} > 10^{-12} \max(\lvert \sum x^2 \rvert, (\sum x)^2/n)$, and the same for $y$. A flat price window therefore has no value, although its slope would be zero.
+- A bar flagged `gap_before` is excluded and the window restarts after it.
+- $R^2 = S_{xy}^2 / (S_{xx} S_{yy})$ is returned with the slope.
 
-- fits with an intercept, on fixed-time bars, $x$ signed base quantity, $y$ change of mid;
-- gives no value with fewer than 10 points;
-- gives no value unless $S_{xx} > 10^{-12} \max(\lvert \sum x^2 \rvert, (\sum x)^2/n)$, and the same for $y$. A flat price window therefore has no value, although its slope would be zero;
-- excludes a bar flagged `gap_before` and restarts the window after it;
-- also returns $R^2 = S_{xy}^2 / (S_{xx} S_{yy})$.
-
-Its [robustness module](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/robustness.rs) adds a tail flag (more than ten scaled median absolute deviations from the median λ) and a 1%/99% winsorized series. **Both thresholds are computed from the whole series**, so they are research diagnostics, not causal outputs. A causal variant would use trailing quantiles and would be a different feature.
+A tail flag on λ or a winsorized series whose thresholds are computed from the whole series is a research diagnostic, not a causal output. A causal variant would use trailing quantiles and would be a different feature.
 
 ## Parameters
 
 | Parameter | Domain | Effect |
 | --- | --- | --- |
 | $W$ | integer $\ge 2$ | Larger is smoother and slower |
-| $n_{\min}$ | $2 \le n_{\min} \le W$ | First valid value; Toxicflow uses 10 |
+| $n_{\min}$ | $2 \le n_{\min} \le W$ | First valid value; the convention above uses 10 |
 | Intercept | on, off | Different estimators, see [Kyle's lambda](kyle-lambda.mdx) |
 | Bar rule | [any](../sampling/index.mdx) | Changes the meaning of one observation |
 
@@ -75,6 +73,9 @@ With $W = 3$ and bars $(10, 2), (-5, -1), (5, 2)$: after two bars $\hat\lambda =
 ## Output and validation
 
 `lambda`, `r2`, `n_valid`, `valid`, `available_time`. Test: equality with a direct fit per window, restart at gaps, prefix invariance, no value on constant flow.
+
+## Attribution
+
 
 ## Related
 

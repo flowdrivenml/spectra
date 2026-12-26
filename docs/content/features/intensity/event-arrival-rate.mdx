@@ -11,10 +11,10 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: accepted events of one declared stream
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
-implementation: finthesis
+implementation: demonstration
 aliases: lC.intensity.event_arrival.ewma; Event Arrival Intensity
 preview: \lambda_i=\phi_i\lambda_{i-1}+(1-\phi_i)/\Delta t_i
 ---
@@ -31,8 +31,6 @@ It tracks how fast a stream is currently firing: trade prints, liquidations, on-
 
 ## Provenance
 
-[original Spectra draft `lC_flow_event_arrival_ewma.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_event_arrival_ewma.md). A FinThesis prototype exists: [`intensity.rs`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/intensity.rs).
-
 ## Inputs and notation
 
 Non-decreasing event times $t_i$ of one stream, in seconds here. $\Delta t_i=t_i-t_{i-1}$, $h$ is the half-life, $\phi_i=2^{-\Delta t_i/h}$.
@@ -47,7 +45,7 @@ $$
 
 Unrolled, $\lambda_i$ is the exponentially time-weighted average of the step function that equals $1/\Delta t_j$ on $(t_{j-1},t_j]$. That function integrates to exactly one over each gap, so each event is spread uniformly over the gap before it.
 
-**Correction.** The draft says the gap must be clamped to $\varepsilon_t>0$ to stop $1/\Delta t$ from blowing up. The product that enters the state is bounded:
+**Correction.** The basic formulation says the gap must be clamped to $\varepsilon_t>0$ to stop $1/\Delta t$ from blowing up. The product that enters the state is bounded:
 
 $$
 0\le\frac{1-2^{-\Delta t/h}}{\Delta t}\le\frac{\ln 2}{h},\qquad \lim_{\Delta t\to0}=\frac{\ln2}{h}
@@ -55,7 +53,7 @@ $$
 
 So the exact value at a tie is $\lambda_i=\lambda_{i-1}+\ln2/h$: no clamp and no division by zero. Evaluate $1-\phi_i$ with `expm1`.
 
-The **clamped variant** replaces $\Delta t_i$ by $\max(\Delta t_i,\varepsilon_t)$ in both factors, as the draft and the FinThesis prototype do. A tie then also decays the old state as if $\varepsilon_t$ had passed. The two agree when $\varepsilon_t\ll h$.
+The **clamped variant** replaces $\Delta t_i$ by $\max(\Delta t_i,\varepsilon_t)$ in both factors, as the basic formulation does. A tie then also decays the old state as if $\varepsilon_t$ had passed. The two agree when $\varepsilon_t\ll h$.
 
 ## Algorithm
 
@@ -63,7 +61,7 @@ Keep the last time and $\lambda$. On the first event store the time only. On eac
 
 ## Initialization, warm-up and recovery
 
-The first event gives no gap. The draft gates validity at $t_i-t_1\ge kh$ with default $k=5$, when the weight of the zero seed is $2^{-5}\approx3\%$. Between events the state is held, so a reader at time $t$ sees the value from $t_i$ whatever $t-t_i$ is; publish the age with it. After a feed gap, restart and warm up again.
+The first event gives no gap. The basic formulation gates validity at $t_i-t_1\ge kh$ with default $k=5$, when the weight of the zero seed is $2^{-5}\approx3\%$. Between events the state is held, so a reader at time $t$ sees the value from $t_i$ whatever $t-t_i$ is; publish the age with it. After a feed gap, restart and warm up again.
 
 ## Parameters
 
@@ -111,7 +109,7 @@ Evenly spaced events converge to $1/\Delta$; an arbitrarily small gap changes th
 
 ## Implementation status
 
-Website demonstration; FinThesis prototype (clamped variant, five half-life gate). Not implemented in Spectra.
+Website demonstration. Not implemented in Spectra.
 
 ## Related
 

@@ -22,7 +22,7 @@ impl TestDirectory {
         let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
 
         let path = std::env::temp_dir().join(format!(
-            "finthesis-timeline-writer-{}-{id}",
+            "spectra-timeline-writer-{}-{id}",
             std::process::id()
         ));
 
@@ -113,7 +113,7 @@ fn writes_and_reads_timeline_parquet() {
 
     assert_eq!(total_rows, 10_000);
 
-    println!("\nFINTHESIS — TIMELINE WRITER");
+    println!("\nSPECTRA — TIMELINE WRITER");
     println!("Records : {}", total_rows);
     println!("Files   : {}", writer.metrics().files_written);
     println!("Parquet : VERIFIED");

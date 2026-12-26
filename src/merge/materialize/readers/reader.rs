@@ -6,7 +6,7 @@ use std::{
 use arrow_array::RecordBatch;
 use parquet::arrow::arrow_reader::{ParquetRecordBatchReader, ParquetRecordBatchReaderBuilder};
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 use {
     crate::merge::materialize::readers::cache::CanonicalRowGroupCache,
@@ -659,8 +659,8 @@ impl CanonicalForwardCursor {
     }
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

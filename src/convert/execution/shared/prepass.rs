@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use {
     crate::convert::ConversionDecimal, crate::convert::ConversionPlan,
     crate::convert::reference::ReferenceKey, crate::convert::reference::ReferenceObservation,
-    crate::error::FinThesisError, crate::error::Result, crate::merge::PhysicalMergeManifest,
+    crate::error::Result, crate::error::SpectraError, crate::merge::PhysicalMergeManifest,
 };
 use {
     crate::convert::execution::shared::checkpoints::ConversionCheckpointBuilder,
@@ -219,8 +219,8 @@ fn column<'a, T: Array + 'static>(
         .ok_or_else(|| invalid_error(format!("missing or invalid prepass column: {name}")))
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

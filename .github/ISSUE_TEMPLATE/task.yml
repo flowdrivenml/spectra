@@ -1,0 +1,13 @@
+name: "Task, idea or technical debt"
+description: "Planned work, a research question or a deferred improvement."
+body:
+  - type: input
+    id: components
+    attributes:
+      label: "Components"
+  - type: textarea
+    id: outcome
+    attributes:
+      label: "What and why"
+    validations:
+      required: true

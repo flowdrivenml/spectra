@@ -7,8 +7,8 @@ use arrow_buffer::{NullBuffer, OffsetBuffer, ScalarBuffer};
 use arrow_schema::{DataType, SchemaRef};
 use std::sync::Arc;
 use {
-    crate::convert::ConversionDecimal, crate::convert::ConvertedDepthLevel,
-    crate::error::FinThesisError, crate::error::Result,
+    crate::convert::ConversionDecimal, crate::convert::ConvertedDepthLevel, crate::error::Result,
+    crate::error::SpectraError,
 };
 use {
     crate::convert::output::publication::provenance::build_conversion_paths,
@@ -485,8 +485,8 @@ where
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

@@ -4,7 +4,7 @@
 //! share a process-local pool across concurrent executions using the same root.
 use super::{MemoryLease, Quota};
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     runtime::limits,
 };
 use flate2::{Compression, bufread::ZlibDecoder, write::ZlibEncoder};
@@ -24,22 +24,22 @@ use std::{
 const MAGIC: &[u8; 8] = b"MFSP0002";
 const END: u64 = u64::MAX;
 const OFFSET: u64 = 0xcbf29ce484222325;
-fn invalid(s: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(s.into())
+fn invalid(s: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(s.into())
 }
-fn io_error(e: io::Error) -> FinThesisError {
+fn io_error(e: io::Error) -> SpectraError {
     // Preserve typed limit errors that passed through compression/serialization.
     if let Some(limit) = e
         .get_ref()
         .and_then(|e| e.downcast_ref::<crate::error::ResourceLimitError>())
     {
-        return FinThesisError::ResourceLimit(limit.clone());
+        return SpectraError::ResourceLimit(limit.clone());
     }
     invalid(format!("reconciliation scratch I/O: {e}"))
 }
-fn scratch_io(error: FinThesisError) -> io::Error {
+fn scratch_io(error: SpectraError) -> io::Error {
     match error {
-        FinThesisError::ResourceLimit(limit) => io::Error::other(limit),
+        SpectraError::ResourceLimit(limit) => io::Error::other(limit),
         other => io::Error::other(other),
     }
 }
@@ -1265,7 +1265,7 @@ mod tests {
         let mut writer = spool.writer().unwrap();
         assert!(matches!(
             writer.push(&"x".repeat(17000)),
-            Err(FinThesisError::ResourceLimit(_))
+            Err(SpectraError::ResourceLimit(_))
         ));
         writer.push(&"valid").unwrap();
         writer.finish().unwrap();
@@ -1325,7 +1325,7 @@ mod tests {
         let b = w.handle().unwrap();
         let c = w.handle().unwrap();
         assert!(
-            matches!(w.handle(),Err(FinThesisError::ResourceLimit(ref e)) if e.resource=="scratch open files")
+            matches!(w.handle(),Err(SpectraError::ResourceLimit(ref e)) if e.resource=="scratch open files")
         );
         drop((a, b, c));
         let spool = w.create().unwrap();
@@ -1345,7 +1345,7 @@ mod tests {
         g.finish().unwrap();
         let mut reader = spool.reader::<String>().unwrap();
         assert!(
-            matches!(reader.next(),Err(FinThesisError::ResourceLimit(ref e)) if e.stage=="scratch frame read")
+            matches!(reader.next(),Err(SpectraError::ResourceLimit(ref e)) if e.stage=="scratch frame read")
         );
         assert!(reader.next().unwrap().is_none());
     }
@@ -1379,7 +1379,7 @@ mod tests {
         writer.push(&"data").unwrap();
         assert!(matches!(
             writer.finish(),
-            Err(FinThesisError::ResourceLimit(_))
+            Err(SpectraError::ResourceLimit(_))
         ));
         spool.delete().unwrap();
         assert_eq!(*b.0.pool.used.lock().unwrap(), 0);

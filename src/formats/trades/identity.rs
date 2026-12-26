@@ -1,7 +1,7 @@
 use csv::ByteRecord;
 
 use super::policy::{IdentityDecision, IdentityMetrics, IdentityPolicy};
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 pub struct InstrumentMatcher {
     policy: IdentityPolicy,
@@ -30,7 +30,7 @@ impl InstrumentMatcher {
         let expected_symbol = expected_symbol.into();
 
         if expected_symbol.trim().is_empty() {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "expected instrument symbol cannot be empty".to_owned(),
             ));
         }
@@ -43,7 +43,7 @@ impl InstrumentMatcher {
                     .iter()
                     .position(|header| header == name.as_bytes())
                     .ok_or_else(|| {
-                        FinThesisError::InvalidConfiguration(format!(
+                        SpectraError::InvalidConfiguration(format!(
                             "missing trade identity field {name}"
                         ))
                     })?
@@ -56,7 +56,7 @@ impl InstrumentMatcher {
             Some(
                 okx_futures_family(&expected_symbol)
                     .ok_or_else(|| {
-                        FinThesisError::InvalidConfiguration(format!(
+                        SpectraError::InvalidConfiguration(format!(
                             "invalid OKX futures instrument: {expected_symbol}"
                         ))
                     })?
@@ -94,25 +94,21 @@ impl InstrumentMatcher {
         }
 
         let index = self.column_index.ok_or_else(|| {
-            FinThesisError::InvalidConfiguration(
+            SpectraError::InvalidConfiguration(
                 "instrument identity column was not resolved".to_owned(),
             )
         })?;
 
         let raw = record.get(index).ok_or_else(|| {
-            FinThesisError::InvalidCanonical(
-                "missing instrument identity field in record".to_owned(),
-            )
+            SpectraError::InvalidCanonical("missing instrument identity field in record".to_owned())
         })?;
 
         let symbol = std::str::from_utf8(raw).map_err(|error| {
-            FinThesisError::InvalidCanonical(format!(
-                "invalid UTF-8 in instrument identity: {error}"
-            ))
+            SpectraError::InvalidCanonical(format!("invalid UTF-8 in instrument identity: {error}"))
         })?;
 
         if symbol.is_empty() {
-            return Err(FinThesisError::InvalidCanonical(
+            return Err(SpectraError::InvalidCanonical(
                 "empty instrument identity in source record".to_owned(),
             ));
         }
@@ -122,7 +118,7 @@ impl InstrumentMatcher {
             .as_ref()
             .is_some_and(|symbols| !symbols.contains(symbol))
         {
-            return Err(FinThesisError::InvalidConfiguration(format!(
+            return Err(SpectraError::InvalidConfiguration(format!(
                 "source instrument {symbol} is missing from the offline family authority"
             )));
         }
@@ -133,26 +129,24 @@ impl InstrumentMatcher {
         }
 
         match self.policy {
-            IdentityPolicy::Strict => Err(FinThesisError::InvalidCanonical(format!(
+            IdentityPolicy::Strict => Err(SpectraError::InvalidCanonical(format!(
                 "instrument mismatch: expected {}, received {}",
                 self.expected_symbol, symbol,
             ))),
 
             IdentityPolicy::Filter => {
                 let expected_family = self.expected_family.as_deref().ok_or_else(|| {
-                    FinThesisError::InvalidConfiguration(
-                        "missing expected futures family".to_owned(),
-                    )
+                    SpectraError::InvalidConfiguration("missing expected futures family".to_owned())
                 })?;
 
                 let actual_family = okx_futures_family(symbol).ok_or_else(|| {
-                    FinThesisError::InvalidCanonical(format!(
+                    SpectraError::InvalidCanonical(format!(
                         "invalid futures instrument in source: {symbol}"
                     ))
                 })?;
 
                 if actual_family != expected_family {
-                    return Err(FinThesisError::InvalidCanonical(format!(
+                    return Err(SpectraError::InvalidCanonical(format!(
                         "futures family mismatch: expected {expected_family}, received {actual_family}"
                     )));
                 }
@@ -202,7 +196,7 @@ pub(crate) fn resolve_identity_column(headers: &ByteRecord) -> Result<usize> {
         }
     }
 
-    Err(FinThesisError::InvalidConfiguration(
+    Err(SpectraError::InvalidConfiguration(
         "instrument identity policy requires an instrument_name or symbol column".to_owned(),
     ))
 }

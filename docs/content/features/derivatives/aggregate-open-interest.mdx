@@ -10,10 +10,10 @@ incremental: yes
 time: O(1) per publication
 memory: O(venues)
 clock: open interest publications
-provenance: legacy
+basis: adaptation
 review: verified
 fitted: no
-implementation: legacy
+implementation: none
 aliases: total open interest; open interest level
 preview: \sum_v\kappa_v n_v
 ---
@@ -48,7 +48,7 @@ Publications arrive at different rates. Use each as of receipt with its age. Whe
 
 <FeatureDemo id="derivatives/aggregate-open-interest" />
 
-## Behaviour of the legacy implementation
+## Python prototype behaviour
 
 `oiomnifier` summed the last value of each venue's minute into `total_oi` after per-venue conversions such as `value * 100 / price` for Binance inverse contracts. Some multipliers were, in the code's own comments, deduced from third-party aggregators rather than specifications. They must be verified before reuse.
 
@@ -62,4 +62,4 @@ Removing a venue removes exactly its converted value.
 
 ## Implementation status
 
-Implemented in legacy Spectra (Python) as `perp_total_oi`. Proposed for Spectra; website demonstration only.
+Implemented in the Python prototype as `perp_total_oi`. Proposed for Spectra; website demonstration only.

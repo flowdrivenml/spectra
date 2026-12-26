@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade, O(1) per bar
 memory: O(1)
 clock: completed bar
-provenance: spectra-research
+basis: research
 review: verified
 fitted: yes
 implementation: demonstration
@@ -22,7 +22,7 @@ preview: \hat\lambda_k = \hat\lambda_{k-1} + K_k (\Delta m_k - \hat\lambda_{k-1}
 
 ## Summary
 
-The original Spectra draft `lC.impact.kyle_lambda.rls`: signed volume accumulates per trade, and the slope of price change on it is updated once per bar with exponentially decaying weight.
+The basic formulation `lC.impact.kyle_lambda.rls`: signed volume accumulates per trade, and the slope of price change on it is updated once per bar with exponentially decaying weight.
 
 ## Formulation
 
@@ -37,7 +37,7 @@ $$
 P_k = \frac{P_{k-1} - K_k x_k P_{k-1}}{\rho} = \frac{P_{k-1}}{\rho + P_{k-1} x_k^2}
 $$
 
-The second form of $P_k$ is algebraically identical, visibly positive and free of subtraction. The draft writes the forgetting factor $\lambda_f$; it is renamed to $\rho$ here to avoid confusion with $\hat\lambda$.
+The second form of $P_k$ is algebraically identical, visibly positive and free of subtraction. The basic formulation writes the forgetting factor $\lambda_f$; it is renamed to $\rho$ here to avoid confusion with $\hat\lambda$.
 
 ## What it computes
 
@@ -49,19 +49,19 @@ $$
 
 This is a weighted **no-intercept** slope with a ridge term that fades. As $\gamma \to \infty$ it equals the [universal response ratio](universal-response.mdx) on bar data: the same number computed two ways.
 
-## Corrections to the draft
+## Corrections to the basic formulation
 
 - $\gamma$ is not unitless. $P$ has units of $1/x^2$, so a $\gamma$ that is negligible for flows in contracts may dominate for flows in small units.
-- The draft initializes $\hat\lambda_k$ at bar $k$ without saying to what. Starting at zero from the first bar, as above, is defined; a batch fit on the first $k$ bars is an alternative.
+- The basic formulation initializes $\hat\lambda_k$ at bar $k$ without saying to what. Starting at zero from the first bar, as above, is defined; a batch fit on the first $k$ bars is an alternative.
 - "Instantaneous price sensitivity" means contemporaneous over one bar.
 
 ## Initialization, warm-up and gaps
 
-The draft asks for at least 5 bars and prefers $5h$; these are draft settings, not tested values. Effective sample size under forgetting tends to $(1+\rho)/(1-\rho)$. A bar whose price change spans a gap is not used; whether $\hat\lambda$ and $P$ survive the gap is a declared policy (the demonstration keeps them).
+The basic formulation asks for at least 5 bars and prefers $5h$; these are initial settings, not tested values. Effective sample size under forgetting tends to $(1+\rho)/(1-\rho)$. A bar whose price change spans a gap is not used; whether $\hat\lambda$ and $P$ survive the gap is a declared policy (the demonstration keeps them).
 
 ## Numerical behaviour
 
-A run of bars with $x_k = 0$ gives $P_k = P_{k-1}/\rho$, which grows without limit (covariance windup). The next non-zero bar then moves $\hat\lambda$ almost to $y/x$. Bound $P$ or freeze it below a flow floor, and record which. Capping $\lvert x_k \rvert$, which the draft allows, changes the estimator and must be declared.
+A run of bars with $x_k = 0$ gives $P_k = P_{k-1}/\rho$, which grows without limit (covariance windup). The next non-zero bar then moves $\hat\lambda$ almost to $y/x$. Bound $P$ or freeze it below a flow floor, and record which. Capping $\lvert x_k \rvert$, which the basic formulation allows, changes the estimator and must be declared.
 
 ## Worked example
 
@@ -74,10 +74,6 @@ $h = 1$, $\gamma = 1$, bars $(10,2), (-5,-1), (5,2)$. Then $J = 0.5 + 100 = 100.
 ## Output and validation
 
 `lambda`, `P`, prediction error, bar flow, bar price change. Test against the weighted ridge closed form, positivity of $P$, prefix invariance.
-
-## References
-
-- [Original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_impact_kyle_lambda.md)
 
 ## Related
 

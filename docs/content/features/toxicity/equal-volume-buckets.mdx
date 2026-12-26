@@ -11,10 +11,10 @@ incremental: yes
 time: O(1) per trade plus O(1) per completed bucket
 memory: O(1)
 clock: completed volume bucket
-provenance: established-indicator
+basis: established-indicator
 review: verified
 fitted: no
-implementation: toxicflow
+implementation: demonstration
 preview: V^B_\tau + V^S_\tau = V
 ---
 # Equal-volume buckets
@@ -43,7 +43,7 @@ while rest > 0:
   if filled == V: emit (buy, sell, end_time); clear
 ```
 
-A bucket's availability time is that of the trade that completes it. One trade can complete many buckets; bound the number and reject the whole trade beyond it, as Toxicflow does at one million.
+A bucket's availability time is that of the trade that completes it. One trade can complete many buckets; bound the number and reject the whole trade beyond it (for example at one million).
 
 ## Properties
 
@@ -65,6 +65,9 @@ $V = 10$, trades $+6, -7, +2, +9$. Bucket 1: buy 6, sell 4. Bucket 2: sell 3, bu
 
 <FeatureDemo id="toxicity/equal-volume-buckets" />
 
+## Attribution
+
+
 ## Related
 
-[VPIN](vpin.mdx) · [Volume bars](../sampling/volume-bars.mdx) · [Toxicflow bucketing](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/metrics.rs)
+[VPIN](vpin.mdx) · [Volume bars](../sampling/volume-bars.mdx)

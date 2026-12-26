@@ -75,7 +75,7 @@ const ties = param(
   "integer",
   [0, 2, 1, 0],
   "code",
-  "0 draft (≤, includes current), 1 mid-rank, 2 strictly smaller past values",
+  "0 basic (≤, includes current), 1 mid-rank, 2 strictly smaller past values",
   "Changes how equal values are counted",
 );
 const lo = param(
@@ -102,7 +102,7 @@ const horizon = (def: number) =>
   param(
     "matched",
     "h",
-    "Horizon (0 draft, 1 matched)",
+    "Horizon (0 basic, 1 matched)",
     "integer",
     [0, 1, 1, def],
     "flag",

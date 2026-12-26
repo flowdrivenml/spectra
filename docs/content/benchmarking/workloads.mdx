@@ -9,7 +9,7 @@ A performance number describes an implementation **on a workload**. Change the e
 
 ## Sources
 
-Real recorded market data comes first. FinThesis stays responsible for acquiring and downloading it. Spectra takes any input that satisfies its [canonical event contract](../proposal/architecture.mdx), so it remains usable without FinThesis.
+Real recorded market data comes first; see [market data](../documentation/next/tools/market-data.mdx). Spectra takes any input that satisfies its [canonical event contract](../proposal/architecture.mdx).
 
 | Kind | Purpose | Limitation |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ A manifest is immutable. Any change to the bytes or to their interpretation crea
 id = "l2-volatile-example"
 version = 1
 kind = "real_recording"          # or "fixture", "generated"
-source = "recorded via FinThesis (example)"
+source = "recorded exchange archive (example)"
 exchange = "example-venue"
 instrument = "EXAMPLE-PERP"
 interval_utc = ["2026-01-05T00:00:00Z", "2026-01-05T01:00:00Z"]
@@ -84,4 +84,4 @@ A portfolio of several workloads is reported per workload. One weighted score hi
 ## Open issues
 
 - Exchange data may not be redistributable. A public manifest can then only describe how to record an equivalent input, which gives a new identity and not a reproduction.
-- Which recordings become the first reference set is for maintainers to decide ([open questions](open-questions.mdx)). The [E5 case study](../execution/benchmarking.mdx) shows the problem with unavailable inputs.
+- Which recordings become the first reference set is undecided ([open questions](open-questions.mdx)). The [E5 case study](../execution/benchmarking.mdx) needs recordings with recorded identities.

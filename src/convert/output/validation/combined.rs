@@ -10,7 +10,7 @@ use arrow_array::{
 
 use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
 
-use {crate::convert::reference::ReferenceKey, crate::error::FinThesisError, crate::error::Result};
+use {crate::convert::reference::ReferenceKey, crate::error::Result, crate::error::SpectraError};
 
 use {
     crate::convert::output::schema::CONVERSION_FAILURE_ARITHMETIC,
@@ -527,8 +527,8 @@ fn struct_column<'a, T: Array + 'static>(array: &'a StructArray, name: &str) -> 
         .ok_or_else(|| invalid_error(format!("missing combined reference field: {name}")))
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

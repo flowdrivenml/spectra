@@ -33,7 +33,7 @@ fn load_config() -> spectra::normalize::ProcessingConfig {
 fn rejects_identical_staging_and_dataset_paths() {
     let mut job = load_job();
 
-    job.output.staging_path = PathBuf::from("/tmp/finthesis-identical-output");
+    job.output.staging_path = PathBuf::from("/tmp/spectra-identical-output");
 
     job.output.dataset_path = job.output.staging_path.clone();
 
@@ -47,13 +47,13 @@ fn rejects_overlapping_job_paths() {
     let mut first = load_job();
     let mut second = load_job();
 
-    first.output.staging_path = PathBuf::from("/tmp/finthesis-session-overlap/staging");
+    first.output.staging_path = PathBuf::from("/tmp/spectra-session-overlap/staging");
 
-    first.output.dataset_path = PathBuf::from("/tmp/finthesis-session-overlap/dataset");
+    first.output.dataset_path = PathBuf::from("/tmp/spectra-session-overlap/dataset");
 
     second.output.staging_path = first.output.staging_path.join("nested");
 
-    second.output.dataset_path = PathBuf::from("/tmp/finthesis-session-overlap/second-dataset");
+    second.output.dataset_path = PathBuf::from("/tmp/spectra-session-overlap/second-dataset");
 
     let result = execute_session_tasks(&[first, second], &load_config());
 

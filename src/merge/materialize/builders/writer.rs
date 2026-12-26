@@ -14,7 +14,7 @@ use parquet::{
 };
 
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::MergeParquetConfig,
 };
 
@@ -512,8 +512,8 @@ fn count_event_kinds(batch: &RecordBatch, mode: UnifiedMergeMode) -> Result<(u64
     }
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

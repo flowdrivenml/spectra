@@ -5,13 +5,13 @@ description: Documentation of what Spectra implements today, including functiona
 
 # Spectra documentation: Next
 
-This version describes functionality that exists in the repository, implemented or undergoing verification. **No release has been approved**, and no component has a recorded human review.
+This version describes functionality that exists in the repository, implemented or undergoing verification. **No release has been approved**, and no component is independently verified.
 
-Ideas and target designs belong to the [design proposal](../../proposal/executive-summary.mdx). Review and verification status is computed on the [engineering pages](../../engineering/transparency/index.mdx), not asserted here.
+Ideas and target designs belong to the [design proposal](../../proposal/executive-summary.mdx). Implementation maturity is listed in the [component inventory](../../engineering/inventory.mdx).
 
 ## What exists
 
-One Rust crate, `spectra`, adapted from the FinThesis engine (`PROVENANCE.md`), prepares recorded market data offline:
+One Rust crate, `spectra`, prepares recorded market data offline:
 
 ```mermaid Data preparation implemented today
 flowchart LR
@@ -30,8 +30,9 @@ flowchart LR
 | Quote-currency conversion | Implemented | [Currency conversion](conversion.mdx) |
 | Terminal interface | Prototype on invented data | [Terminal prototype](tools/terminal.mdx) |
 | GPU liquidity field | Prototype on generated data | [Visualization prototype](tools/visualization.mdx) |
-| Raw data download (through FinThesis) | Implemented | [Acquisition](tools/acquisition.mdx) |
-| Governance tooling | Implemented | [Governance tooling](tools/governance.mdx) |
+| Raw data download | Implemented | [Acquisition](tools/acquisition.mdx) |
+| Personal code review tool | Implemented | [Review tool](tools/review.mdx) |
+| Documentation checks and public inventory | Implemented | [Documentation checks](tools/documentation-checks.mdx) |
 
 Sampling, feature computation, execution planning and the visualization engine are **not implemented**. The browser demonstrations on this site are website code, not the engine.
 
@@ -43,7 +44,7 @@ Start with the [end-to-end walkthrough](getting-started.mdx).
 | --- | --- |
 | Prototype | Code that explores an idea; it makes no contract |
 | Implemented | The code exists and behaves as described; not independently checked |
-| Verified | Implemented and independently checked, with an authenticated record |
+| Verified | Implemented and independently checked, with named evidence |
 | Released | Part of an approved release, described under [Stable](../stable/index.mdx) |
 
 Every page here is currently Implemented or Prototype. Automated tests existing is not verification.

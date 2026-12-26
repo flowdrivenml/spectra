@@ -14,7 +14,7 @@ review: verified
 | Post-bar estimator | completed bars | update once, then read | persists |
 | Boundary-defining quantity | source events | decides the boundary | per the sampling rule |
 
-The first two correspond to the original dataflow draft's continuous transforms and bar-window reducers. Completed bars form a new ordered stream to which operators apply again.
+The first two correspond to the basic dataflow formulation continuous transforms and bar-window reducers. Completed bars form a new ordered stream to which operators apply again.
 
 ## Which events belong to a bar
 
@@ -26,7 +26,7 @@ A feature read at bar close uses state at the last included event, but becomes a
 
 Imbalance, run and absorption bars compute a running quantity and close on it. The same quantity may also be published as a feature; it is one node with two consumers. See [absorption impulse](../sampling/absorption-impulse.mdx) and the [sampling overview](../sampling/index.mdx).
 
-The original calculation-flow draft computes boundaries in a first pass and features in a second. That works when the boundary rule needs only source data or states computed in the first pass. A rule depending on a feature brings that feature into the first pass. Two passes are a historical optimization; event-by-event execution must give the same rows ([consistency](../../execution/consistency.mdx)).
+A two-pass design computes boundaries in a first pass and features in a second. That works when the boundary rule needs only source data or states computed in the first pass. A rule depending on a feature brings that feature into the first pass. Two passes are a historical optimization; event-by-event execution must give the same rows ([consistency](../../execution/consistency.mdx)).
 
 ## One state, many clocks
 

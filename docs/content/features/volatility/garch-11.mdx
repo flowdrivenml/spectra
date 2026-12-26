@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per return
 memory: O(1)
 clock: each return of the declared series
-provenance: established-math
+basis: established-math
 review: verified
 fitted: yes
 implementation: demonstration
@@ -22,7 +22,7 @@ preview: h_{t+1}=\omega+\alpha r_t^2+\beta h_t
 
 ## Summary
 
-The [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_volatility_garch11.md) runs Bollerslev's (1986) GARCH(1,1) on per-trade log returns.
+The basic formulation runs Bollerslev's (1986) GARCH(1,1) on per-trade log returns.
 
 ## Formulation
 
@@ -32,11 +32,11 @@ $$
 
 $h_t$ is the variance forecast for return $t$, known before it occurs. The standardized innovation $z_t = r_t/\sqrt{h_t}$ is therefore causal. With $\alpha+\beta<1$ the unconditional variance is $\omega/(1-\alpha-\beta)$ and the forecast $k$ steps ahead is $\bar h + (\alpha+\beta)^{k-1}(h_{t+1}-\bar h)$.
 
-## Corrections to the draft
+## Corrections to the basic formulation
 
 - It says $\alpha+\beta\ge1$ makes variance diverge. $\alpha+\beta<1$ is the condition for a finite unconditional variance. The process can still be strictly stationary at or above 1 (Nelson 1990), and the recursive filter on observed returns stays stable whenever $\beta<1$.
 - The step is one **trade**, so the same coefficients mean different memory in busy and quiet periods. Coefficients fitted on time bars do not transfer.
-- The suggested ranges for $\omega$, $\alpha$, $\beta$ are the draft's, not evidence. With EWMA $\omega=0$ and $\alpha+\beta=1$ this recursion becomes the [event-count EWMA](ewma-variance.mdx).
+- The suggested ranges for $\omega$, $\alpha$, $\beta$ are the basic formulation's, not evidence. With EWMA $\omega=0$ and $\alpha+\beta=1$ this recursion becomes the [event-count EWMA](ewma-variance.mdx).
 
 ## Algorithm
 
@@ -47,7 +47,7 @@ on return r:  z = r / sqrt(h) ; h = omega + alpha*r*r + beta*h
 
 ## State, initialization and recovery
 
-One number. $h_1$ is declared (for example the training-sample variance). The draft applies a floor $\epsilon$ to the volatility; with $\omega>0$ the variance is already bounded below by $\omega$. After a gap, do not feed the cross-gap return; keeping or resetting $h$ is a declared policy.
+One number. $h_1$ is declared (for example the training-sample variance). The basic formulation applies a floor $\epsilon$ to the volatility; with $\omega>0$ the variance is already bounded below by $\omega$. After a gap, do not feed the cross-gap return; keeping or resetting $h$ is a declared policy.
 
 ## Parameters
 
@@ -79,7 +79,7 @@ Compare the recursion with a direct batch evaluation; check the fixed point unde
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## References
 

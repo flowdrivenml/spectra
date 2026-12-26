@@ -60,7 +60,7 @@ const provision = streamDemo<Flow>(
     let drafted: number | null = null;
     if (event.kind === "gap") next = { ...noFlow, p: state.p, w: state.w };
     else if (event.kind === "book") {
-      // The draft differences (depth - volume traded in the interval).
+      // The basic form differences (depth - volume traded in the interval).
       const current = level.d === null ? null : level.d - (x?.executed ?? 0);
       drafted =
         current === null || state.draft === null ? null : current - state.draft;
@@ -397,7 +397,7 @@ const flowAbsorption = streamDemo<Absorb>(
       0,
       1,
       1,
-      "0 drafted weights, 1 decayed event mass",
+      "0 basiced weights, 1 decayed event mass",
     ),
     option(
       "h",
@@ -584,7 +584,7 @@ const spreadState = streamDemo<{ t: number | null; spread: number; x: number }>(
       0,
       1,
       1,
-      "0 drafted, 1 hold the previous quote",
+      "0 basiced, 1 hold the previous quote",
     ),
     option("h", "Half-life", 1, 0.25, 10, 0.25, "Memory half-life", "s"),
   ],

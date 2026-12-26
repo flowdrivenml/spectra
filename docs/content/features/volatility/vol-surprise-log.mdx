@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per bar
 memory: O(1)
 clock: completed bar
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -22,11 +22,9 @@ preview: \ln\sqrt{RV_t}-\ln\sigma_t
 
 ## Summary
 
-A symmetric log-scale deviation from baseline, denoted $S_t$ and reused by the instability and quantile features. The draft calls it a strong signal for state transitions; no evidence is offered.
+A symmetric log-scale deviation from baseline, denoted $S_t$ and reused by the instability and quantile features. The basic formulation calls it a strong signal for state transitions; no evidence is offered.
 
 ## Provenance
-
-`vol_surprise_log` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “vol_surprise_log — Log Volatility Surprise”.
 
 ## Formulation
 
@@ -34,11 +32,11 @@ $$S_t = \ln(\sqrt{RV_t}+\varepsilon) - \ln(\sigma_t+\varepsilon) = \tfrac12 \ln 
 
 It equals [log realized volatility](log-realized-vol.mdx) minus [log sigma](log-sigma.mdx) exactly. As drafted it centres near $\tfrac12\ln N_t$, so it rises with activity. Matched form: $S_t = \tfrac12\ln\big(RV_t/(N_t\sigma_{t-1}^2)\big)$. Even matched, the mean of a log ratio is below zero by Jensen's inequality.
 
-The demonstration takes $RV_t$, a per-return variance and the count $N$; parameter `matched` switches between the draft (0) and the horizon-matched form (1).
+The demonstration takes $RV_t$, a per-return variance and the count $N$; parameter `matched` switches between the basic formulation (0) and the horizon-matched form (1).
 
 ## State, timing and missing data
 
-Uses $RV_t$ and $\sigma$ at bar close. The draft's $\sigma_t$ includes the bar's own returns; the baseline that could have been known in advance is $\sigma_{t-1}$, the state before the bar. Null until both exist.
+Uses $RV_t$ and $\sigma$ at bar close. The basic formulation's $\sigma_t$ includes the bar's own returns; the baseline that could have been known in advance is $\sigma_{t-1}$, the state before the bar. Null until both exist.
 
 ## Edge cases and limitations
 
@@ -46,7 +44,7 @@ $RV_t = 0$ sends the value to the guard floor.
 
 ## Worked example
 
-$RV=112$, $\sigma^2=16$: draft $\ln(10.583/4) = 0.9730$; with $N=4$ matched $0.2798$.
+$RV=112$, $\sigma^2=16$: basic form $\ln(10.583/4) = 0.9730$; with $N=4$ matched $0.2798$.
 
 ## Demonstration
 
@@ -62,7 +60,7 @@ Half the log of the variance ratio.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## References
 

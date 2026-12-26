@@ -3,7 +3,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 use super::models::{DATASET_MANIFEST_FILENAME, DatasetManifest};
 
@@ -26,7 +26,7 @@ impl<M: serde::Serialize> DatasetManifest<M> {
         // ---------------------------------------------------------------------
 
         if path.exists() {
-            return Err(FinThesisError::InvalidConfiguration(format!(
+            return Err(SpectraError::InvalidConfiguration(format!(
                 "dataset manifest already exists: {}",
                 path.display(),
             )));
@@ -41,20 +41,20 @@ impl<M: serde::Serialize> DatasetManifest<M> {
             .create_new(true)
             .open(&path)
             .map_err(|error| {
-                FinThesisError::InvalidConfiguration(format!(
+                SpectraError::InvalidConfiguration(format!(
                     "failed to create report {}: {error}",
                     path.display()
                 ))
             })?;
         let mut writer = std::io::BufWriter::new(file);
         serde_json::to_writer_pretty(&mut writer, self).map_err(|error| {
-            FinThesisError::InvalidConfiguration(format!(
+            SpectraError::InvalidConfiguration(format!(
                 "failed to persist report {}: {error}",
                 path.display()
             ))
         })?;
         std::io::Write::flush(&mut writer).map_err(|error| {
-            FinThesisError::InvalidConfiguration(format!(
+            SpectraError::InvalidConfiguration(format!(
                 "failed to flush report {}: {error}",
                 path.display()
             ))

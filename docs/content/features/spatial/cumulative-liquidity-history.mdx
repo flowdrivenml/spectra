@@ -11,7 +11,7 @@ incremental: yes
 time: O(changed levels) per book
 memory: O(P)
 clock: book update
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -23,7 +23,7 @@ preview: X_t[p]=(D,P,W,E,\ldots)
 
 ## Summary
 
-Aggregate depth can stay flat while individual prices churn. This record keeps, for every observed price, what was displayed, added, removed, executed and for how long. It follows the [original Spectra note](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/Cumulative%20Spatial%20Liquidity%20History.md): process every message, decouple processing from sampling, keep depleted levels.
+Aggregate depth can stay flat while individual prices churn. This record keeps, for every observed price, what was displayed, added, removed, executed and for how long. The method: process every message, decouple processing from sampling, keep depleted levels.
 
 ## Three things that are not the same
 
@@ -54,7 +54,7 @@ Aggregate depth can stay flat while individual prices churn. This record keeps, 
 - Batched publications hide intermediate changes; an unchanged size does not mean no activity.
 - Feeds with different publication intervals give different churn for the same market.
 
-A complete recording of a feed is not a complete recording of market activity ([original resolution note](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/Depth%20feed%20resolution%20and%20microstructure%20statistics.md)). That note cites Binance Spot diff-depth intervals of 100 ms or 1,000 ms for JSON and 20 ms for SBE as checked on 2026-11-27. The [SBE stream documentation](https://github.com/binance/binance-spot-api-docs/blob/master/sbe-market-data-streams.md) listed 10 ms for that stream when checked on 2026-12-26; verify the product and period that apply to a dataset.
+A complete recording of a feed is not a complete recording of market activity. That note cites Binance Spot diff-depth intervals of 100 ms or 1,000 ms for JSON and 20 ms for SBE as checked on 2026-11-27. The [SBE stream documentation](https://github.com/binance/binance-spot-api-docs/blob/master/sbe-market-data-streams.md) listed 10 ms for that stream when checked on 2026-12-26; verify the product and period that apply to a dataset.
 
 ## Same final book, different history
 

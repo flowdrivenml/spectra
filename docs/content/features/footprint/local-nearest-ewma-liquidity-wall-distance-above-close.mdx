@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Distance in levels from the close to the largest smoothed volume above it.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Nearest EWMA Liquidity Wall Distance Above Close”. Drafted formula:
+Formula:
 
 $$
 \min_{i\in\mathcal I_k^+}\lvert i-i_c\rvert\ \text{s.t.}\ i=\arg\max_{j\in\mathcal I_k^+}\tilde v_j
@@ -39,7 +39,7 @@ $$d^+=\min\{\,i-i_c:\; i\in\mathcal I_k^{+},\ \tilde v_i=M^+\,\},\qquad M^+>0$$
 
 ## Corrections, alternatives and interpretation
 
-Write $M^\pm=\max_{i\in\mathcal I_k^\pm}\tilde v_i$. If $M^\pm=0$ the side has no wall and the value is undefined. The draft's notation does not say what happens when all volumes are zero; a literal argmax then returns every level and reports distance 1. "Nearest" resolves ties only: it is the distance to the **largest** level, not to the closest level that qualifies as a wall. Distance in price is $d^+$ times the bucket width.
+Write $M^\pm=\max_{i\in\mathcal I_k^\pm}\tilde v_i$. If $M^\pm=0$ the side has no wall and the value is undefined. The basic formulation's notation does not say what happens when all volumes are zero; a literal argmax then returns every level and reports distance 1. "Nearest" resolves ties only: it is the distance to the **largest** level, not to the closest level that qualifies as a wall. Distance in price is $d^+$ times the bucket width.
 
 ## Parameters
 

@@ -10,7 +10,7 @@ incremental: yes
 time: amortized O(1) per event
 memory: O(events in window)
 clock: events and timer reads
-provenance: established-math
+basis: established-math
 review: verified
 fitted: no
 implementation: demonstration
@@ -21,7 +21,7 @@ preview: \lambda_t^E=\frac{N^E_t-N^E_{t-\tau}}{\tau}
 
 ## Summary
 
-The definition in the feature index of the original Spectra drafts, $\lambda^E_t=(N^E_t-N^E_{t-\tau})/\tau$, where $N^E_t$ counts events of type $E$ up to and including $t$. The window is therefore $(t-\tau,t]$: an event exactly $\tau$ old has left.
+The definition in the feature index of the basic formulation, $\lambda^E_t=(N^E_t-N^E_{t-\tau})/\tau$, where $N^E_t$ counts events of type $E$ up to and including $t$. The window is therefore $(t-\tau,t]$: an event exactly $\tau$ old has left.
 
 ## Algorithm
 

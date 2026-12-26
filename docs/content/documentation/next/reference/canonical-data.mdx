@@ -41,3 +41,5 @@ Dataset, merge and conversion manifests each carry their own version number. No 
 ## Reading the files
 
 Any Parquet reader that supports 256-bit decimals can read them; PyArrow does. `spectra::persistence::parquet` exports the schemas, `decimal_to_i256` and `i256_to_decimal`. The latter refuses values that `rust_decimal` cannot represent exactly.
+
+Errors from the crate are values of `SpectraError`.

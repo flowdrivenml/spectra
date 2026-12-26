@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: events of one declared stream
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -27,8 +27,6 @@ Like the [arrival rate](event-arrival-rate.mdx), with each event weighted by a m
 
 ## Provenance
 
-[original Spectra draft `lC_intensity_event_volume_ewma.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_intensity_event_volume_ewma.md).
-
 ## Inputs
 
 Event times and a magnitude with one declared unit: base quantity, quote notional, contracts, or the absolute change in open interest. Signed magnitudes must be split or made absolute upstream.
@@ -43,9 +41,9 @@ $$
 
 A **decayed-volume** alternative, $\hat v(t)=\frac{\ln2}{h}\sum_{t_i\le t}q_i2^{-(t-t_i)/h}$, falls during silence and needs no gap.
 
-The feature index of the original drafts instead defines a windowed form, $(V_t-V_{t-\tau})/\tau$ with $V_t$ the cumulative magnitude. It follows the conventions of the [windowed arrival rate](windowed-arrival-rate.mdx) and is a different estimator from the recursion above.
+The feature index of the basic formulation instead defines a windowed form, $(V_t-V_{t-\tau})/\tau$ with $V_t$ the cumulative magnitude. It follows the conventions of the [windowed arrival rate](windowed-arrival-rate.mdx) and is a different estimator from the recursion above.
 
-## Modes from the draft
+## Modes from the basic formulation
 
 - **Scalar**: one field per event.
 - **Reduced**: a depth vector reduced over a declared set of buckets first.
@@ -53,7 +51,7 @@ The feature index of the original drafts instead defines a windowed form, $(V_t-
 
 ## Initialization, warm-up, recovery
 
-The first event supplies no gap, so its quantity does not enter. Validity after about $5h$, as the draft recommends. Held between events. Restart after a feed gap.
+The first event supplies no gap, so its quantity does not enter. Validity after about $5h$, as the basic formulation recommends. Held between events. Restart after a feed gap.
 
 ## Parameters
 

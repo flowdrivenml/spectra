@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: book update
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: none
@@ -29,9 +29,9 @@ $$
 
 per fixed price, then summed. This is exactly the structural [observed liquidity reductions](../structural/liquidity-reduction.mdx) $R_n$ accumulated over the interval; that page is canonical for the coverage rule. It needs depth only and counts executions and cancellations together. Since $D_{n-1} - D_n = E_n - N_n$ and $E_n \ge 0$, each term is at least the [withdrawal](liquidity-withdrawal.mdx) term $\max(-N_n, 0)$; the two can differ only when something executed (they are still equal, both 0, if additions exceed executions).
 
-## The draft's version at the touch
+## The basic formulation's version at the touch
 
-The [flow-absorption draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_absorption_ewma.md) uses $\max(0, -\Delta Q_{s,k})$ with $Q$ the size at the best quote, smoothed by a half-life. When the best price changes, that difference compares two different prices: a new better bid of size 1 over a bid of 20 reads as depletion 19 with nothing removed. Correction: difference sizes at a fixed price, or define the price-change case explicitly (quote moved away: the whole previous size; quote improved: 0).
+The basic formulation uses $\max(0, -\Delta Q_{s,k})$ with $Q$ the size at the best quote, smoothed by a half-life. When the best price changes, that difference compares two different prices: a new better bid of size 1 over a bid of 20 reads as depletion 19 with nothing removed. Correction: difference sizes at a fixed price, or define the price-change case explicitly (quote moved away: the whole previous size; quote improved: 0).
 
 ## Example
 

@@ -179,7 +179,7 @@ fn partition_concatenation_matches_sequential_merge() {
     let mut total_events = 0_u64;
     let mut previous_timestamp = None;
 
-    println!("\nFINTHESIS — PARTITION COVERAGE VALIDATION");
+    println!("\nSPECTRA — PARTITION COVERAGE VALIDATION");
     println!("{}", "=".repeat(90));
 
     // -------------------------------------------------------------------------

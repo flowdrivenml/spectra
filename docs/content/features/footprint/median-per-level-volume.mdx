@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L log L) at close
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ The volume of a typical price step, little affected by a few very large nodes.
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Median Per-Level Volume”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{MedianLevelVolume} = \text{median}(\{v_i\})
@@ -73,7 +73,7 @@ Median over traded levels only is strictly positive and is a labelled variant.
 
 ## Limitations
 
-Depends on the grid; the draft's stability claim against the mean is empirical.
+Depends on the grid; the basic formulation's stability claim against the mean is empirical.
 
 ## Validation
 

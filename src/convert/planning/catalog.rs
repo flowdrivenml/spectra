@@ -7,7 +7,7 @@ use std::{
 
 use crate::{
     domain::instrument::{InstrumentCatalog, InstrumentIdentity, InstrumentMetadata},
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::{
         ContentType, ConvertJob, ProcessingJob, WorkTask, load_committed_processing_job,
         load_processing_job,
@@ -381,8 +381,8 @@ fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T> {
         .map_err(|error| invalid_error(format!("invalid {}: {error}", path.display())))
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

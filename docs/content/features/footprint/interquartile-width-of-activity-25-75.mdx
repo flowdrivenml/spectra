@@ -11,7 +11,7 @@ incremental: yes
 time: O(L log L) per bar close
 memory: O(L) per open bar
 clock: bar close
-provenance: adaptation
+basis: adaptation
 review: corrected
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Width of the central band of the bar's volume, between the 25% and 75% volume-we
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section G, heading “Interquartile Width of Activity (25–75%)”. Drafted formula:
+Formula:
 
 $$
 \text{IQRWidth}=p_{75}-p_{25}
@@ -33,7 +33,7 @@ $$
 
 ## Formulation
 
-Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$, seller-initiated volume $S_i$, $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
 
 Order levels by price. With mass $m_i\ge0$ and $F(p)=\sum_{p_i\le p}m_i/\sum_i m_i$, define the quantile as the first level price reaching the share:
 
@@ -45,7 +45,7 @@ Here $m_i=v_i$, $\mathrm{IQR}=p_{0.75}-p_{0.25}$. It is the [volume quantile spa
 
 ## Corrections, alternatives and interpretation
 
-For the same quantile rule, $\mathrm{IQR}\le$ the 10–90 span always. The draft's "often more stable across regimes" is an empirical expectation that has not been measured here.
+For the same quantile rule, $\mathrm{IQR}\le$ the 10–90 span always. The basic formulation's "often more stable across regimes" is an empirical expectation that has not been measured here.
 
 ## Parameters
 
@@ -83,7 +83,7 @@ With a bimodal profile the band can cover the empty middle between two clusters.
 
 ## Implementation status
 
-Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) keeps only signed net volume per bucket, which is not enough for this feature.
+Specification and website demonstration only; Spectra has no engine implementation.
 
 ## References
 

@@ -1,7 +1,7 @@
 use crate::config::wire;
 use crate::{
     domain::instrument::{ContractKind, InstrumentKind},
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     formats::{depth::DepthSpec, trades::TradeSpec},
     job::{SourceContainer, SourceOrdering, WorkTask},
     normalize::schema::{NormalizationConfig, QuantityEncoding, TargetSchema, TimestampEncoding},
@@ -423,8 +423,8 @@ pub fn default_catalog() -> Result<&'static FormatCatalog> {
     CATALOG
         .get_or_init(|| {
             let root = catalog_root(
-                std::env::var_os("FINTHESIS_HISTORICAL_CONFIG").map(PathBuf::from),
-                std::env::var_os("FINTHESIS_HISTORICAL_FORMATS").map(PathBuf::from),
+                std::env::var_os("SPECTRA_HISTORICAL_CONFIG").map(PathBuf::from),
+                std::env::var_os("SPECTRA_HISTORICAL_FORMATS").map(PathBuf::from),
             )
             .map_err(|e| e.to_string())?;
             FormatCatalog::load(root).map_err(|e| e.to_string())
@@ -447,7 +447,7 @@ fn catalog_root(explicit: Option<PathBuf>, legacy: Option<PathBuf>) -> Result<Pa
         && a != b
     {
         return Err(invalid(
-            "conflicting FINTHESIS_HISTORICAL_CONFIG and FINTHESIS_HISTORICAL_FORMATS roots",
+            "conflicting SPECTRA_HISTORICAL_CONFIG and SPECTRA_HISTORICAL_FORMATS roots",
         ));
     }
     let root = explicit.or(legacy).unwrap_or_else(|| {
@@ -707,11 +707,11 @@ fn name(value: &impl Serialize) -> Result<String> {
         .map(str::to_owned)
         .ok_or_else(|| invalid("invalid identity"))
 }
-fn context(path: &Path, id: &str, e: FinThesisError) -> FinThesisError {
+fn context(path: &Path, id: &str, e: SpectraError) -> SpectraError {
     invalid(format!("profile {id} ({}): {e}", path.display()))
 }
-pub(crate) fn invalid(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+pub(crate) fn invalid(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn validate_sources(rules: &Value, schema: &Value) -> Result<()> {

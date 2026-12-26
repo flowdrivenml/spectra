@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(1)
 clock: trade updates, published at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ A first moment of signed delta. It behaves like a price location only when all l
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Delta Center of Mass (Signed)”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{DeltaCOM} = \frac{\sum_i p_i\delta_i}{\sum_i\delta_i}
@@ -40,7 +40,7 @@ $$
 \mu_\Delta=\frac{\sum_i p_i\,\Delta_i}{\sum_i\Delta_i},\qquad \sum_i\Delta_i\ne0
 $$
 
-**Correction.** The draft calls this the price where directional pressure is centered and warns only that it is undefined near zero total delta. The problem is larger. With mixed signs the weights are not a distribution, and $\mu_\Delta$ can lie far outside the bar: deltas $+10$ at price 1 and $-9$ at price 2 give $\mu_\Delta=(10-18)/1=-8$. As total delta approaches zero the value is unbounded.
+**Correction.** The basic formulation calls this the price where directional pressure is centered and warns only that it is undefined near zero total delta. The problem is larger. With mixed signs the weights are not a distribution, and $\mu_\Delta$ can lie far outside the bar: deltas $+10$ at price 1 and $-9$ at price 2 give $\mu_\Delta=(10-18)/1=-8$. As total delta approaches zero the value is unbounded.
 
 It does not indicate direction either: flipping every aggressor side leaves $\mu_\Delta$ unchanged.
 

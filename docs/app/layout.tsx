@@ -17,7 +17,7 @@ import "./features.css";
 import "./diagram.css";
 import "./canonical.css";
 import "./visualization.css";
-import "./governance.css";
+import "./engineering.css";
 import "./sections.css";
 
 export const metadata = {

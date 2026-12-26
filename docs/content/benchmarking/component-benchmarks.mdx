@@ -35,7 +35,7 @@ A builder that allocates lazily moves cost into processing; one that preallocate
 
 ## Isolation
 
-The proposal is one process per trial: a fresh allocator, no state left from the previous candidate, and a peak resident memory that belongs to that candidate alone. FinThesis already does this for normalization. Its existing [benchmark runner](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/lab/normalize/benchmark/runner.rs) executes planned trials with warm-ups and repetitions, writes each result as it finishes, keeps failed trials, and records the [environment](reproducibility.mdx). It is tied to normalization jobs; the pattern is reusable, the code would need a generic workload and execution interface.
+The proposal is one process per trial: a fresh allocator, no state left from the previous candidate, and a peak resident memory that belongs to that candidate alone. The runner should execute planned trials with warm-ups and repetitions, write each result as it finishes, keep failed trials and record the [environment](reproducibility.mdx). It needs a generic workload and execution interface.
 
 Process startup is not part of the component's time: the timer starts inside the trial process.
 

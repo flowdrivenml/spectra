@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ Local two-sided smoothed volume divided by local absolute delta.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Absorption / |Delta| Ratio (±k)”. Drafted formula:
+Formula:
 
 $$
 \frac{\sum_{i\in\mathcal I_k}\tilde a_i}{\sum_{i\in\mathcal I_k}\lvert\tilde\delta_i\rvert+\varepsilon}
@@ -40,7 +40,7 @@ $$X=\frac{\mathrm{LA}}{\mathrm{LAD}+\varepsilon}\;\overset{\varepsilon=0}{=}\;\f
 
 ## Corrections, alternatives and interpretation
 
-**Redundancy.** At $\varepsilon=0$ this is a strictly decreasing function of $\mathrm{LAD}/\mathrm{LV}$, the local gross imbalance share; it also carries the same information as $\mathrm{LA}/\mathrm{LV}=\tfrac12(1-\mathrm{LAD}/\mathrm{LV})\in[0,\tfrac12]$, which is bounded and preferable. The ratio is unbounded as delta vanishes. The draft's "range versus trend" reading is a hypothesis.
+**Redundancy.** At $\varepsilon=0$ this is a strictly decreasing function of $\mathrm{LAD}/\mathrm{LV}$, the local gross imbalance share; it also carries the same information as $\mathrm{LA}/\mathrm{LV}=\tfrac12(1-\mathrm{LAD}/\mathrm{LV})\in[0,\tfrac12]$, which is bounded and preferable. The ratio is unbounded as delta vanishes. The basic formulation's "range versus trend" reading is a hypothesis.
 
 ## Parameters
 

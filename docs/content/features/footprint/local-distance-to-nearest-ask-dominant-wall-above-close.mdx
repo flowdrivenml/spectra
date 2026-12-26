@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Distance to the closest level above the close with positive smoothed delta.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Distance to Nearest Ask-Dominant Wall Above Close”. Drafted formula:
+Formula:
 
 $$
 \min_{i\in\mathcal I_k^{+,ask}}\lvert i-i_c\rvert,\ \ \mathcal I_k^{+,ask}=\{i\in\mathcal I_k^+:\tilde\delta_i>0\}
@@ -41,7 +41,7 @@ Undefined when the set is empty.
 
 ## Corrections, alternatives and interpretation
 
-Two problems with the name. No wall condition appears: any level with the right sign qualifies, including one holding a tiny residue of old volume. And the sign describes which side was aggressive in executed trades, not resting orders. A proposed variant adds $\tilde v_i\ge\tau\max_{\mathcal I_k}\tilde v$ to obtain an actual wall. "Ask-dominant" means buyer-initiated volume exceeds seller-initiated volume; the draft's "liquidity dominated by buy-side executions" is executed flow.
+Two problems with the name. No wall condition appears: any level with the right sign qualifies, including one holding a tiny residue of old volume. And the sign describes which side was aggressive in executed trades, not resting orders. A proposed variant adds $\tilde v_i\ge\tau\max_{\mathcal I_k}\tilde v$ to obtain an actual wall. "Ask-dominant" means buyer-initiated volume exceeds seller-initiated volume; the basic formulation's "liquidity dominated by buy-side executions" is executed flow.
 
 ## Parameters
 

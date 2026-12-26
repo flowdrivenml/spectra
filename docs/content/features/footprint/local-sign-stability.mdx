@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) remembered price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -27,17 +27,17 @@ Smoothed fraction of window prices whose delta memory kept its sign over one bar
 
 ## Provenance
 
-Heading "EWMA of Local Sign Stability" of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), local-window indicators around the close. Empty levels and quiet bars inflate stability.
+A local-window indicator around the close. Empty levels and quiet bars inflate stability.
 
 ## Inputs and notation
 
-Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume (the draft's $\tilde v^{ask}$, $\tilde v^{bid}$), $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
+Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume, $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
 
 ## Formulation
 
 $$s_t=\frac1n\sum_{i\in\mathcal I_k(t)}\mathbf 1\left(\operatorname{sgn}\tilde\Delta_i^{(t)}=\operatorname{sgn}\tilde\Delta_i^{(t-1)}\right),\qquad \bar s_t=\bar s_{t-1}+\lambda_s(s_t-\bar s_{t-1})$$
 
-$\operatorname{sgn}0=0$. Values lie in $[0,1]$; prices are absolute, as for [churn](local-volume-churn.mdx). The draft does not give the outer smoothing constant $\lambda_s$; the demonstration reuses $\lambda$ and seeds $\bar s$ with the first $s$.
+$\operatorname{sgn}0=0$. Values lie in $[0,1]$; prices are absolute, as for [churn](local-volume-churn.mdx). The basic formulation does not give the outer smoothing constant $\lambda_s$; the demonstration reuses $\lambda$ and seeds $\bar s$ with the first $s$.
 
 **Two biases.** Empty levels match as $0=0$, so sparse windows look very stable. EWMA decay never changes a sign, so a bar with no trades gives $s_t=1$; a level flips only when the new delta opposes memory with $\lvert\Delta^t\rvert\gt\lvert\tilde\Delta^{t-1}\rvert(1-\lambda)/\lambda$. Proposed alternative: average only over levels where either sign is non-zero, undefined if there are none.
 
@@ -54,7 +54,7 @@ at each bar close:
 | --- | --- | --- |
 | $k$ | window half-width in grid levels | integer, at least 1 unless stated |
 | $h$ | half-life of the per-price memory, in bars | positive; $\lambda=1-2^{-1/h}$ |
-| $\lambda_s$ | outer smoothing weight (unspecified in the draft) | $(0,1]$ |
+| $\lambda_s$ | outer smoothing weight (unspecified in the basic formulation) | $(0,1]$ |
 
 No empirical default is proposed; demonstration values are illustrative.
 

@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L) at close
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ The weight of the three largest nodes in the bar.
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Top-3 Volume Concentration”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \frac{v_{(1)}+v_{(2)}+v_{(3)}}{\sum_i v_i}
@@ -43,7 +43,7 @@ $$
 
 where $V_{(k)}$ is the $k$-th largest level volume and $m$ the number of traded levels.
 
-**Clarification.** The draft's description mentions clustering across a small band of prices. The definition selects by size only; three distant nodes score the same as three neighbours.
+**Clarification.** The basic formulation's description mentions clustering across a small band of prices. The definition selects by size only; three distant nodes score the same as three neighbours.
 
 ## Algorithm
 
@@ -72,11 +72,11 @@ Edit the level volumes to see the value change.
 
 ## Variants
 
-**Band variant** (not in the draft): the largest share held by three adjacent levels measures clustering. A general top-$k$ parameter is also possible.
+**Band variant** (not in the basic formulation): the largest share held by three adjacent levels measures clustering. A general top-$k$ parameter is also possible.
 
 ## Limitations
 
-The draft's remarks about stability and surviving feature selection are not backed by reported results.
+The basic formulation's remarks about stability and surviving feature selection are not backed by reported results.
 
 ## Validation
 

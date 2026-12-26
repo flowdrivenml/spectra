@@ -1,17 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-test("selecting a FinThesis component shows where it goes", async ({
-  page,
-}) => {
-  await page.goto("foundations/finthesis-extraction-map/");
-  await page
-    .getByRole("combobox", { name: "FinThesis component" })
-    .selectOption("merge");
-  await expect(page.getByTestId("extraction-target")).toContainText(
-    "Event merging",
-  );
-});
-
 test("representation diagram and memory visualizer respond", async ({
   page,
 }) => {

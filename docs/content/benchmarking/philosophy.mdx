@@ -37,7 +37,7 @@ A contract fixes more than a function signature:
 - the error behaviour: which inputs are rejected, and that rejection leaves state unchanged;
 - a conformance suite and a reference implementation.
 
-FinThesis already applies this idea to order book storage. Its research crates define depth traits that distinguish present, absent and unknown liquidity, and implement them with [tree, sorted-vector and dense stores](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/books/src). Spectra could learn from, or adapt, that design.
+Order book storage is one example: a depth interface can distinguish present, absent and unknown liquidity and be implemented by tree, sorted-vector and dense stores.
 
 Two implementations that differ in what they can represent are not interchangeable everywhere. A bounded ladder satisfies the contract only on workloads that respect its bounds, and it must say so.
 

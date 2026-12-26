@@ -266,7 +266,7 @@ fn verify_parquet_replay(directory: &Path, boundary: &DepthBoundaryManifest, exp
     );
 
     println!("\n{}", "=".repeat(90));
-    println!("FINTHESIS — PARQUET REPLAY EQUIVALENCE");
+    println!("SPECTRA — PARQUET REPLAY EQUIVALENCE");
     println!("{}", "=".repeat(90));
 
     println!("Rows replayed     : {replayed_rows}");

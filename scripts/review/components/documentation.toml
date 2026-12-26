@@ -1,0 +1,60 @@
+# Ids are permanent. Fields: docs/content/documentation/next/tools/review.mdx
+
+[[components]]
+id = "documentation.specifications"
+name = "Mathematical and data specifications"
+description = "Feature, sampling and canonical data definitions. Not an engine implementation."
+criticality = "R1"
+implementation = "implemented"
+paths = ["docs/content/features/**", "docs/content/canonical/**", "docs/content/execution/**", "docs/content/multi-venue/**", "docs/content/multi-stream/**"]
+
+[[components]]
+id = "documentation.reference_logic"
+name = "Browser reference implementations"
+description = "TypeScript used by demonstrations, including reference sampling operators. Not the engine."
+criticality = "R1"
+implementation = "prototype"
+paths = ["docs/lib/**", "docs/data/**"]
+tests = ["docs/tests/**"]
+
+[[components]]
+id = "documentation.site"
+name = "Site components"
+description = "Next.js application, components and build scripts."
+criticality = "R2"
+implementation = "implemented"
+paths = ["docs/app/**/*.ts", "docs/app/**/*.tsx", "docs/components/**", "docs/scripts/**", "docs/*.ts", "docs/*.mjs", "docs/*.json", "docs/.gitignore", "docs/.prettierignore"]
+
+[[components]]
+id = "documentation.pages"
+name = "Narrative pages"
+description = "Proposal and other prose. Escalate pages that change a technical specification."
+criticality = "R2"
+implementation = "implemented"
+paths = ["docs/content/**", "docs/templates/**", "docs/README.md", "docs/NOTICE"]
+exclude = ["docs/content/features/**", "docs/content/canonical/**", "docs/content/execution/**", "docs/content/multi-venue/**", "docs/content/multi-stream/**", "docs/content/documentation/**", "docs/content/assets/**"]
+
+[[components]]
+id = "documentation.style"
+name = "Styling and brand assets"
+description = "Stylesheets, logos and images."
+criticality = "R3"
+implementation = "implemented"
+paths = ["docs/app/**/*.css", "docs/content/assets/**", "assets/**"]
+
+[[components]]
+id = "documentation.tests"
+name = "Documentation site tests"
+description = "Playwright logic and browser tests for the site and its reference implementations."
+criticality = "R2"
+implementation = "implemented"
+paths = ["docs/tests/**"]
+
+[[components]]
+id = "documentation.implementation"
+name = "Implementation documentation"
+description = "What the code does: the Next and Stable documentation pages."
+criticality = "R1"
+implementation = "partial"
+paths = ["docs/content/documentation/**"]
+provenance = { method = "ai-generated" }

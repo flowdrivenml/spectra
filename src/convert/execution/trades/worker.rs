@@ -7,8 +7,8 @@ use crate::convert::progress::ConversionWorkerProgress;
 use std::path::{Path, PathBuf};
 use {
     crate::convert::ConversionPlan, crate::convert::output::ConvertedParquetWriter,
-    crate::convert::output::ConvertedTradeBatchBuilder, crate::error::FinThesisError,
-    crate::error::Result, crate::job::ConvertJob, crate::job::MergeParquetConfig,
+    crate::convert::output::ConvertedTradeBatchBuilder, crate::error::Result,
+    crate::error::SpectraError, crate::job::ConvertJob, crate::job::MergeParquetConfig,
     crate::merge::PhysicalMergeManifest, crate::merge::UnifiedMergeMode,
 };
 
@@ -286,8 +286,8 @@ fn execute_conversion_partition_impl(
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

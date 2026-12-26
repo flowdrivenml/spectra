@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per scored trade
 memory: O(B)
 clock: trade
-provenance: spectra-research
+basis: research
 review: open
 fitted: no
 implementation: none
@@ -27,7 +27,7 @@ A projection of a per-event absorption quantity onto price. It inherits every li
 
 ## Original formulation
 
-The [original Spectra spatial draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid_absorption.md) takes the intensity $\mathcal A_{s,k}$ and the defended price $p^\star_{s,k}$ (the quote hit by aggressor side $s$) from the [flow-absorption intensity](../liquidity/flow-absorption-intensity.mdx) and forms
+The basic formulation takes the intensity $\mathcal A_{s,k}$ and the defended price $p^\star_{s,k}$ (the quote hit by aggressor side $s$) from the [flow-absorption intensity](../liquidity/flow-absorption-intensity.mdx) and forms
 
 $$
 A_s[b] = \sum_k \mathcal A_{s,k}\,\mathbf 1[p^\star_{s,k} \in b]
@@ -35,13 +35,13 @@ A_s[b] = \sum_k \mathcal A_{s,k}\,\mathbf 1[p^\star_{s,k} \in b]
 A_{s,k}[b] = \gamma_k A_{s,k-1}[b] + \mathbf 1[b = \pi(p^\star_{s,k})]\,\mathcal A_{s,k}
 $$
 
-with $A_{net} = A_+ - A_-$ and $A_{tot} = A_+ + A_-$. The [grid draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid.md) lists the shorter $A_B[b] = \sum_{i\in B} \text{score}_i$.
+with $A_{net} = A_+ - A_-$ and $A_{tot} = A_+ + A_-$. The basic formulation lists the shorter $A_B[b] = \sum_{i\in B} \text{score}_i$.
 
 ## Corrections
 
 - **Sign.** $s = +1$ is aggressive buying, hitting the ask, so $A_{net} > 0$ means absorption at the **ask**. The [absorption impulse](../liquidity/absorption-impulse.mdx) uses the opposite convention ($a_k > 0$ is a sell absorbed by bids). Never combine the two without flipping one.
 - **Event-rate dependence.** $\mathcal A_{s,k}$ is computed from decayed memories on every trade or depth event. Summing it on every event makes the field grow with message rate. Accumulating it on trades of side $s$ only removes the dependence on depth messages, but not on how an order is split into prints (two prints of 5 can add 15 where one print of 10 adds 10). Scoring once per side and timestamp, available when a later timestamp or watermark arrives, removes splitting at equal timestamps only; time-integrating the held value is a different feature. Which to adopt is open.
-- The draft calls stored mass "defensive effort" and "defended liquidity". What is stored is a score; nothing shows that any participant defended a price.
+- The basic formulation calls stored mass "defensive effort" and "defended liquidity". What is stored is a score; nothing shows that any participant defended a price.
 
 ## Alternative observable input
 
@@ -51,7 +51,7 @@ $$
 M_c[b] \leftarrow \gamma M_c[b] + \sum_{p\in b} r_{c}(p)
 $$
 
-See [absorption state](../liquidity/absorption-state.mdx). It is a proposal, not an equivalent of the draft.
+See [absorption state](../liquidity/absorption-state.mdx). It is a proposal, not an equivalent of the basic formulation.
 
 ## Worked example
 

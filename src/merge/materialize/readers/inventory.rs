@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CanonicalFileRange {
@@ -149,8 +149,8 @@ impl CanonicalRowIndex {
     }
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

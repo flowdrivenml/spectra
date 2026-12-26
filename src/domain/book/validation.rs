@@ -2,7 +2,7 @@ use rust_decimal::Decimal;
 
 use crate::{
     domain::canonical::Price,
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     validation::IntegrityCategory,
 };
 
@@ -50,7 +50,7 @@ pub(super) fn validate_level(level: &BookLevel) -> Result<()> {
 }
 
 pub(super) fn invalid<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::RecordIntegrity {
+    Err(SpectraError::RecordIntegrity {
         category: IntegrityCategory::InvalidRecord,
         message: message.into(),
     })

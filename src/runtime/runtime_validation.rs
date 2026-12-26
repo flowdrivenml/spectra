@@ -1,6 +1,6 @@
 //! Shared legacy/runtime checks; no I/O or normalization dependencies.
 use super::{IntegrityAction, IntegrityPolicy, IntegrityRule, IntegrityWindowRule, ResourceConfig};
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 // -----------------------------------------------------------------------------
 // Resource validation
@@ -98,5 +98,5 @@ fn validate_rate(name: &str, rate: f64) -> Result<()> {
 }
 
 fn invalid<T>(message: &str) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.to_owned()))
+    Err(SpectraError::InvalidConfiguration(message.to_owned()))
 }

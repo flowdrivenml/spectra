@@ -175,7 +175,7 @@ fn one_mixed_decode_and_bounded_queues_replace_per_symbol_archive_reads() {
     let limited = route(&group, &Quota::new(1), &support::runtime_in(temp.path()));
     assert!(matches!(
         limited.failure,
-        Some((_, FinThesisError::ResourceLimit(_)))
+        Some((_, SpectraError::ResourceLimit(_)))
     ));
     assert!(limited.inputs.is_empty());
 }

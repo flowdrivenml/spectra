@@ -6,12 +6,12 @@ description: Period against time for execution flow, exposing schedules that rep
 # Cadence spectrogram
 
 <Callout type="research" title="New concept">
-Introduced by this proposal. It does not come from the original research notes. The technique it borrows from signal processing is established; its use on market data here is untested.
+Introduced by this proposal. The technique it borrows from signal processing is established; its use on market data here is untested.
 </Callout>
 
 ## Market phenomenon
 
-Executions repeating on a schedule, such as sliced orders, hidden inside a busy tape. Periodic execution detection is raised in the original draft on TWAP detection; the spectral view is new here.
+Executions repeating on a schedule, such as sliced orders, hidden inside a busy tape. The spectral view complements [periodic execution detection](../../features/execution-patterns/twap-regularity.mdx).
 
 ## Required observations
 
@@ -61,4 +61,4 @@ Inject schedules of known period and size into recorded flow and measure the det
 
 ## References
 
-Welch, *The use of fast Fourier transform for the estimation of power spectra*, IEEE Transactions on Audio and Electroacoustics 15 (1967). Original draft: `engineering/draft/spectra/features/twap periodic execution detection.md`.
+Welch, *The use of fast Fourier transform for the estimation of power spectra*, IEEE Transactions on Audio and Electroacoustics 15 (1967).

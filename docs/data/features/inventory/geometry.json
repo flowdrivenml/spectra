@@ -729,7 +729,7 @@
     "canonical": "",
     "disposition": "deferred",
     "route": "features/geometry/index",
-    "note": "Concerns strategy research, not a market feature; left to FinThesis."
+    "note": "Concerns strategy research, not a market feature; outside the engine."
   },
   {
     "id": "clocks-doc/engineering",

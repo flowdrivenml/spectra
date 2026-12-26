@@ -8,9 +8,7 @@ use arrow_buffer::OffsetBuffer;
 use arrow_schema::DataType;
 use arrow_select::concat::concat;
 
-use {
-    crate::error::FinThesisError, crate::error::Result, crate::persistence::parquet::depth_schema,
-};
+use {crate::error::Result, crate::error::SpectraError, crate::persistence::parquet::depth_schema};
 
 use {
     crate::merge::materialize::builders::depth_metadata::ResolvedDepthMetadata,
@@ -390,8 +388,8 @@ fn validate_canonical_identity(batch: &RecordBatch, input: &PhysicalDepthEvent<'
     Ok(())
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

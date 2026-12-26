@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per bar
 memory: O(1)
 clock: completed bar
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -22,11 +22,9 @@ preview: \ln(\sqrt{RV_t}+\varepsilon)
 
 ## Summary
 
-Within-bar movement on a log scale. The draft says it is directly comparable to [log sigma](log-sigma.mdx). **It is not**: $\sqrt{RV_t}$ covers $N_t$ returns, $\sigma_t$ one. They differ by about $\tfrac12\ln N_t$ even when nothing unusual happens.
+Within-bar movement on a log scale. The basic formulation says it is directly comparable to [log sigma](log-sigma.mdx). **It is not**: $\sqrt{RV_t}$ covers $N_t$ returns, $\sigma_t$ one. They differ by about $\tfrac12\ln N_t$ even when nothing unusual happens.
 
 ## Provenance
-
-`log_realized_vol` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “log_realized_vol — Log Realized Volatility”.
 
 ## Formulation
 
@@ -60,7 +58,7 @@ Twice the value equals $\ln RV_t$ when $\varepsilon=0$.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## Related
 

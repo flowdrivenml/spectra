@@ -11,7 +11,7 @@ use crate::{
         execution::{CombinedReferenceSelection, validate_conversion_input},
         plan_conversion,
     },
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::{ConversionStreamKind, ConvertJob, PreparedConversionPublication},
     merge::{PhysicalMergeManifest, UnifiedMergeMode, UnifiedMergeStreamKind},
 };
@@ -82,8 +82,8 @@ fn hash(bytes: &[u8]) -> String {
     crate::normalize::hex_digest(Sha256::digest(bytes))
 }
 
-fn invalid(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 struct BoundPublication {

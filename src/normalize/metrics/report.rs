@@ -4,7 +4,7 @@ use super::{
     counters::ProcessingCounters, integrity::IntegrityMetrics, windows::ScopedIntegrityMetrics,
 };
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::WorkTask,
 };
 // -----------------------------------------------------------------------------
@@ -114,7 +114,7 @@ impl ProcessingMetricsReport {
             .iter()
             .any(|existing| existing.task_id == task.task_id)
         {
-            return Err(FinThesisError::InvalidConfiguration(format!(
+            return Err(SpectraError::InvalidConfiguration(format!(
                 "duplicate task metrics report: {}",
                 task.task_id
             )));

@@ -1,102 +1,75 @@
 ---
 status: proposed
-nav: E5 case study
-description: A first case study for the benchmarking framework using Toxicflow's E5 parameter grid on a new recording, with exact parity and counted repeated work.
+nav: Parameter grid case study
+description: A first case study for the benchmarking framework on a small volume-bucket, VPIN and Kyle's lambda grid, with exact parity and counted repeated work.
 note: Benchmark proposal · nothing has been measured
 ---
-# Case study: the Toxicflow E5 grid
+# Case study: a shared-intermediate parameter grid
 
-A first benchmark should be small, already defined by someone else and easy to check. The parameter grid of Toxicflow's E5 robustness run is such a candidate. It is proposed as a possible first collaborative engineering experiment of the [benchmarking framework](../benchmarking/index.mdx), **subject to agreement between the maintainers**. **No measurements have been made for this page.**
+A first benchmark should be small, fully defined and easy to check. A grid over volume buckets, VPIN, flow bars and Kyle's lambda is such a candidate for the [benchmarking framework](../benchmarking/index.mdx). **No measurements have been made for this page.**
 
-## Status of the original data
+## The grid
 
-E5 ran on recorded BTCUSDT sessions that are not in the repository. Toxicflow's [archive register](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/experiments/evidence/archive.json) and [README](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/README.md) class `e5-robustness`, with the campaign it reuses, as **archived, not reproducible from the repository**. The [grid](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/experiments/e5/grid.json), [runner](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/examples/e5_robustness.rs) and [results packet](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/experiments/e5/results.json) are committed; the inputs are not.
+| Parameter | Values |
+| --- | --- |
+| Buckets per session | 25, 50, 100 |
+| VPIN window, buckets | 25, 50, 100 |
+| Flow bar length | 1 s, 5 s, 30 s |
+| Lambda window, bars | 60, 300 |
 
-The benchmark therefore needs either the original recordings, obtained explicitly from the maintainer, or a new recording. **A new recording makes a new engineering experiment.** It is not a reproduction of the archived findings, and its numbers are not compared with them. The frozen study stays as it is.
+The product is 54 configurations. Each configuration reports [VPIN](../features/toxicity/vpin.mdx) and a [rolling Kyle's lambda](../features/impact/rolling-kyle-lambda.mdx).
 
 ## Proposed procedure
 
-1. Keep the 15 configurations of the E5 grid unchanged.
-2. Record a suitable new real market session set, or obtain the original recordings.
+1. Fix the grid before running anything.
+2. Record real market sessions.
 3. Record immutable dataset identities: a SHA-256 of every input file, with venue, symbol and time range.
-4. Run the reference implementation, Toxicflow at commit `19b5ce2`, unmodified. Run it twice and confirm identical output.
+4. Write a plain sequential reference. Run it twice and confirm identical output.
 5. Run each candidate implementation on the identical input files.
-6. Require **exact** parity with the reference in the agreed environment (hardware architecture, operating system, toolchain, dependency lock, build flags). Any difference is a failure to be explained, not a tolerance to be widened. The general workflow is under [correctness](../benchmarking/correctness.mdx).
+6. Require **exact** parity with the reference in one declared environment (hardware architecture, operating system, toolchain, dependency lock, build flags). Any difference is a failure to be explained, not a tolerance to be widened. The general workflow is under [correctness](../benchmarking/correctness.mdx).
 7. Measure run time and memory as described under [reproducibility](../benchmarking/reproducibility.mdx).
 8. Publish the method, the dataset identities and the results.
 
-The runner accepts only a grid file whose configurations equal the grid compiled into the library, and only sessions named in that file. A new recording thus needs a copy of the grid file, outside the frozen study, with the same configurations and the new session names. The split into 4 training and 6 test sessions can be kept: the VPIN gate is then calibrated on the new training sessions.
-
 ## Requested and unique computations
 
-A grid **requests** one calculation per configuration. The number of **unique** calculations is the number of distinct inputs each one depends on. Read from the [runner](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/examples/e5_robustness.rs) and [`robustness.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/robustness.rs) at commit `19b5ce2`.
-
-### Main grid
-
-Calls per session inside the grid loop, against distinct inputs:
+A grid **requests** one calculation per configuration. The number of **unique** calculations is the number of distinct inputs each one depends on.
 
 | Computation | Depends on | Requested | Unique |
 | --- | --- | ---: | ---: |
-| `volume_buckets` | bucket count | 15 | 3 |
-| `vpin` | bucket count, window | 15 | 9 |
-| `flow_bars` | bar length | 15 | 3 |
-| `kyle_lambda_robust` | bar length, lambda window | 15 | 5 |
-| `run_mm` | bucket count, window, gate | 15 | 11 |
-| Total calls | | 75 | 31 |
+| Volume buckets | bucket count | 54 | 3 |
+| VPIN | bucket count, window | 54 | 9 |
+| Flow bars | bar length | 54 | 3 |
+| Kyle's lambda | bar length, lambda window | 54 | 6 |
+| Total calls | | 216 | 21 |
 
-The total adds calls of very different cost and is no estimate of work or time.
+The total adds calls of very different cost and is no estimate of work or time. Fewer unique computations is an analytical opportunity, not a measured runtime improvement: reading and hashing files may dominate short sessions.
 
-`run_mm` does not read bar length or lambda window, so four configurations repeat the default simulation. It builds its own buckets from a frozen calibration volume, so it cannot share the whole-session buckets above.
+The dependencies form a small [computational graph](computational-graph.mdx):
 
-### Calibration and diagnostics
-
-These run in addition to the grid and are not part of the 15 configurations:
-
-| Calculation | When | What it does |
-| --- | --- | --- |
-| Gate calibration | Each training session, once | Default buckets and VPIN, pooled for the 90th percentile |
-| Bar diagnostics | Each session, for 3 bar lengths | Flow bars, lambda, OFI, lead-lag, ablation |
-| Timestamp and bar shift controls | Each session, for 3 bar lengths | Lambda on deliberately misaligned data |
-| Calibrated-gate simulation | Each test session, once | One extra `run_mm` on the default configuration |
-| Walk-forward check | Each test session, once | A separate dataset and model |
-
-The diagnostics call `ofi_events` once per bar length although it does not depend on it, and build unshifted flow bars that the grid builds again.
-
-Counting the grid and diagnostics together, one session requests flow bars from the unshifted trades 18 times for 3 unique inputs, and a robust lambda on those bars 18 times for 5.
-
-These are **counts of calls** derived from the source. Fewer unique computations is an analytical opportunity, not a measured runtime improvement: the calls differ in cost, and reading and hashing files may dominate short sessions.
-
-The dependencies form a small [computational graph](computational-graph.mdx), shown for the grid loop:
-
-```mermaid Unique computations per session in the E5 grid loop, by dependency. The market maker builds its own buckets.
+```mermaid Unique computations per session, by dependency
 flowchart LR
   T[Trades] --> B[Volume buckets: 3] --> V[VPIN: 9]
-  T --> F[Flow bars: 3] --> L[Robust lambda: 5]
+  T --> F[Flow bars: 3] --> L[Rolling lambda: 6]
   Q[Quotes] --> F
-  T --> M[run_mm: 11]
-  Q --> M
 ```
 
 ## Possible experiments
 
-Each is a separate candidate compared with the unmodified reference.
+Each is a separate candidate compared with the reference.
 
 | Experiment | Idea | Condition for parity |
 | --- | --- | --- |
-| Repeated independent evaluation | Every configuration computes everything, as today | This is the baseline |
+| Repeated independent evaluation | Every configuration computes everything | This is the baseline |
 | Shared intermediates | Compute each unique node once | Same call, same inputs |
-| Reusable volume buckets | One bucket table per bucket count for VPIN | Not shared with `run_mm`, which uses a frozen calibration volume |
-| Reusable flow bars | One bar table per bar length, for grid and diagnostics | Shifted controls stay separate inputs |
-| Reusable feature calculations | One VPIN series per count and window; one lambda series per bar length and window; one `ofi_events` pass | Each window keeps its own summation order |
 | Dependency-aware execution | Schedule nodes when their inputs are ready | Output assembled in grid order |
 | Parameter grouping | Group configurations that share upstream nodes on one worker | No change to any calculation |
-| Parallel parameter evaluation | Run independent nodes or configurations on several cores | Deterministic assembly; no parallel reductions inside an estimator |
+| Parallel parameter evaluation | Run independent nodes on several cores | Deterministic assembly; no parallel reductions inside an estimator |
 
-Levels of reuse and cache identity are described under [parameter sweeps](parameter-sweeps.mdx). Sharing results adds memory and lifetime management, and with only 15 configurations may not repay it.
+Levels of reuse and cache identity are described under [parameter sweeps](parameter-sweeps.mdx). Sharing results adds memory and lifetime management, and on a grid this small may not repay it.
 
 ## Comparisons and measurements
 
-1. The reference implementation, unmodified.
+1. The sequential reference.
 2. Sequential execution with shared intermediates, which isolates the effect of reuse.
 3. Parallel execution with shared intermediates.
 4. Alternative [scheduling strategies](cpu-scheduling.mdx).
@@ -104,16 +77,12 @@ Levels of reuse and cache identity are described under [parameter sweeps](parame
 
 The [standard metrics](../benchmarking/metrics.mdx) apply. Specific to this case: trades and quotes per second are reported separately, traversals of each dataset are counted, requested and unique computations and reuse hits are reported, and scaling is examined with both workers and parameter count.
 
-Toxicflow already has a small release benchmark, [`p9_bench.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/examples/p9_bench.rs), which times replay stages on a captured session, reports the minimum over repetitions and reads peak resident memory. It does not run the E5 grid, but shows measurement choices to discuss with its maintainer.
-
 ## Rules
 
-- The frozen study, its grid and its published results are **not modified**. Benchmark work happens in a separate copy.
-- The reference output is produced by running the reference on the benchmark's own input. The archived `results.json` is not a parity target.
 - Shared computation must preserve the order of floating-point operations, or parity fails.
 - State hardware, toolchain, build flags and dataset identity with every number.
 - Do not turn a reduction in computation counts into a speedup claim.
-- A larger, synthetic or concatenated workload may be needed to measure scaling. It is labelled as such and not mixed with research results.
+- A larger, synthetic or concatenated workload may be needed to measure scaling. It is labelled as such.
 - Publish results that show no improvement.
 
 General floating-point tolerances are a [separate question](consistency.mdx). See [D015](../decisions/index.mdx#d015-initial-benchmark-selection).

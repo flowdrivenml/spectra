@@ -1,7 +1,7 @@
 ---
 status: exploratory
 nav: Absorption impulse
-description: The per-trade absorption score from the original Spectra research draft, its alignment rules, open problems and labelled variants.
+description: The per-trade absorption score from the basic formulation, its alignment rules, open problems and labelled variants.
 note: Research proposal · not implemented in Spectra
 ---
 # Absorption impulse methodology
@@ -10,7 +10,7 @@ note: Research proposal · not implemented in Spectra
 
 The absorption impulse $a_k$ scores one aggressive trade by how much the market failed to give way to it. It is large when flow is one-sided, the mid does not move and displayed depth on the consumed side does not shrink. It is the shared input of [absorption imbalance bars](absorption-imbalance-bars.mdx) and [absorption run bars](absorption-run-bars.mdx).
 
-The formula comes from an original Spectra research draft. No predictive value is claimed, and several of its terms do not measure what their names suggest (see [open problems](#open-problems-in-the-drafted-formula)).
+The formula comes from an Spectra research definition. No predictive value is claimed, and several of its terms do not measure what their names suggest (see [open problems](#open-problems-in-the-formula)).
 
 ## Required inputs
 
@@ -46,7 +46,7 @@ V^{\pm}_k = (1-\alpha_V)V^{\pm}_{k-1} + \alpha_V\, q_k\,\mathbf{1}[s_k = \pm1],
 \mathrm{Dom}_k = \frac{\lvert V^+_k - V^-_k\rvert}{V^+_k + V^-_k + \varepsilon}
 $$
 
-**Stickiness** of the mid, scaled by its recent mean absolute change (the draft calls this volatility):
+**Stickiness** of the mid, scaled by its recent mean absolute change (the basic formulation calls this volatility):
 
 $$
 \sigma_k = (1-\alpha_\sigma)\sigma_{k-1} + \alpha_\sigma\lvert\Delta m_k\rvert,
@@ -68,7 +68,7 @@ $$
 G^{depth}_k = \frac{1}{1+\exp(-g\,\beta\, s_k\, \mathrm{Imb}^D_k)}
 $$
 
-$g = 1$ is the draft. $g = -1$ is a [labelled variant](#variants).
+$g = 1$ is the basic formulation. $g = -1$ is a [labelled variant](#variants).
 
 **Refill gate.** $D^{opp}$ is the ask sum for a buy and the bid sum for a sell. Both observations use the side consumed by trade $k$:
 
@@ -82,7 +82,7 @@ With $\lambda_D = 0$, one level and one trade between the books, $r_k = 1 - n_k/
 
 ## Temporal alignment
 
-The draft indexes books and trades with the same $k$ and does not say whether book $k$ precedes or follows trade $k$. This specification reads $k-1$ as the last book before the trade and $k$ as the first book after it, so that price response and depletion belong to the trade being scored. Consequences:
+The basic formulation indexes books and trades with the same $k$ and does not say whether book $k$ precedes or follows trade $k$. This specification reads $k-1$ as the last book before the trade and $k$ as the first book after it, so that price response and depletion belong to the trade being scored. Consequences:
 
 - $a_k$ is **not available at the trade**. It becomes available when the next book arrives.
 - Trades that share one pair of books (exchange batching) are each scored against the whole change. Depletion is then counted more than once.
@@ -92,7 +92,7 @@ The alternative reading, the book in force when the trade is processed, is avail
 
 ## Initialization and warm-up
 
-$V^{\pm}_0 = 0$ and $\sigma_0 = 0$. The first scored trade therefore has $\mathrm{Dom} \approx 1$ whatever the market is doing. The draft gives no warm-up rule. The demonstration adds one: the first $W$ scored trades update $V$ and $\sigma$ but are not accumulated. After a feed gap $V$, $\sigma$, the warm-up count and the reference book are cleared.
+$V^{\pm}_0 = 0$ and $\sigma_0 = 0$. The first scored trade therefore has $\mathrm{Dom} \approx 1$ whatever the market is doing. The basic formulation gives no warm-up rule. The demonstration adds one: the first $W$ scored trades update $V$ and $\sigma$ but are not accumulated. After a feed gap $V$, $\sigma$, the warm-up count and the reference book are cleared.
 
 ## Algorithm
 
@@ -115,7 +115,7 @@ on book with an empty side:
 
 A buy of 10 follows the book `20@99 / 20@101`. The same flow state applies in every row ($\mathrm{Dom} \approx 1$, $\sigma_0 = 0$, $h_V = h_\sigma = 1$, $L = 1$, $\lambda_D = 0$, $\beta = 2$, $\gamma = 1$). Only the next book changes.
 
-| Next book | $G^{stick}$ | $r$ | $G^{refill}$ | $G^{depth}$ ($g=1$) | $a$, draft | $a$, variant $g=-1$ |
+| Next book | $G^{stick}$ | $r$ | $G^{refill}$ | $G^{depth}$ ($g=1$) | $a$, basic | $a$, variant $g=-1$ |
 | --- | --- | --- | --- | --- | --- | --- |
 | `20@99 / 20@101` (held, restored) | 1 | 0 | 1 | 0.500 | −5.000 | −5.000 |
 | `20@99 / 10@101` (ask depleted) | 1 | 1.0 | 0.368 | 0.661 | −2.431 | −1.248 |
@@ -131,7 +131,7 @@ The first scenario is the worked example of the two bar pages. The liquidity sce
 
 <SamplingLab op="absorption-imbalance" />
 
-## Open problems in the drafted formula
+## Open problems in the Formula
 
 1. **Depth gate direction.** With $g = 1$ a buy scores higher when bids are heavy, that is, when the side behind the aggressor is deep and the absorbing side is thin. This is support for the aggressor, not absorption by resting orders.
 2. **Stickiness ignores direction.** It uses $\lvert\Delta m_k\rvert$.
@@ -143,7 +143,7 @@ The first scenario is the worked example of the two bar pages. The liquidity sce
 8. **Guards hide invalid books.** With $\varepsilon$ alone an empty book would yield a gate of 0.5. The demonstration treats an empty side as unobservable instead.
 9. **Units.** $a_k$ is in size units and is not comparable across instruments.
 
-The draft's parameter tables also list items that no formula uses (a time-based volatility half-life, a variance floor, a bipower-variation switch and a jump coefficient), and use $\lambda$ for a refill weight where the formula uses $\gamma$. They are omitted here.
+The basic formulation's parameter tables also list items that no formula uses (a time-based volatility half-life, a variance floor, a bipower-variation switch and a jump coefficient), and use $\lambda$ for a refill weight where the formula uses $\gamma$. They are omitted here.
 
 ## Variants
 
@@ -155,7 +155,7 @@ Each variant is a different feature and needs its own name. None replaces the dr
 | Directional stickiness | Penalise only $\max(s_k\Delta m_k, 0)$ | No |
 | Aligned dominance | Use $\max\big(0, s_k(V^+_k - V^-_k)\big)$ in the numerator | No |
 | Conservation-based refill | Estimate replenishment from depth change plus executions at each price level, see [D010](../../decisions/index.mdx#d010-liquidity-provision-and-withdrawal) | No |
-| Flow-absorption field | An earlier formulation in the same research drafts, below | No |
+| Flow-absorption field | An earlier formulation in the same research formulation, below | No |
 
 The flow-absorption formulation is non-negative, keeps the two sides separate, decays in clock time and works on the best quote only:
 

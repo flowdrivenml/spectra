@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L) at close
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ How one-sided the most buyer-dominated traded price was.
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Max Level Imbalance Ratio”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{MaxLevelImbalance} = \max_{i\in\mathcal I} r_i
@@ -71,11 +71,11 @@ Edit the level volumes to see the value change.
 
 ## Variants
 
-**Volume-floored variant**, following the draft's advice to combine with a volume filter: maximize over $V_i\ge v_{min}$ only; undefined when no level passes.
+**Volume-floored variant**, following the basic formulation's advice to combine with a volume filter: maximize over $V_i\ge v_{min}$ only; undefined when no level passes.
 
 ## Limitations
 
-An order statistic over ratios with very unequal sample sizes. Diagonal footprint imbalance (ask volume at one price against bid volume one level below) is a different construction and is not defined in the original draft.
+An order statistic over ratios with very unequal sample sizes. Diagonal footprint imbalance (ask volume at one price against bid volume one level below) is a different construction and is not defined in the basic formulation.
 
 ## Validation
 

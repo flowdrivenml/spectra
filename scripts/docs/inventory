@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Write the public component inventory shown on the website.
+
+Built from the repository only. It never reads the private review record.
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "review"))
+
+from reviewlib.inventory import IMPLEMENTATION, Inventory, git, matches  # noqa: E402
+
+OUTPUT = "docs/data/inventory.json"
+
+
+def component(inventory, cid):
+    c, files = inventory.components[cid], inventory.source[cid]
+    notes = [a["note"] for a in inventory.config.get("automation", []) if any(matches(p, a["patterns"]) for p in files)]
+    checks = "ci" if notes else "tests_present" if inventory.tests[cid] else "none"
+    provenance = c.get("provenance", {})
+    return {
+        "id": cid,
+        "name": c["name"],
+        "description": c.get("description", ""),
+        "criticality": inventory.criticality(cid),
+        "implementation": c["implementation"],
+        "paths": c.get("paths", []),
+        "files": len(files),
+        "lines": sum(data.count(b"\n") for data in ((inventory.root / p).read_bytes() for p in files) if b"\0" not in data),
+        "tests": c.get("tests", []),
+        "testFiles": len(inventory.tests[cid]),
+        "specifications": c.get("specifications", []),
+        "documentation": c.get("documentation", []),
+        "dependencies": sorted(c.get("dependencies", [])),
+        "dependents": inventory.dependents(cid),
+        "method": provenance.get("method", "unknown"),
+        "checks": checks,
+        "checksNote": " ".join(notes),
+        "limitations": c.get("limitations", []),
+    }
+
+
+def build(inventory):
+    head = git(inventory.root, "log", "-1", "--format=%H%x00%cs", check=False)
+    revision, date = head.decode().strip().split("\0") if head else (None, None)
+    components = [component(inventory, cid) for cid in sorted(inventory.components)]
+    built = [c for c in components if c["implementation"] != "planned"]
+    return {
+        "revision": revision,
+        "date": date,
+        "components": components,
+        "metrics": {
+            "registered": len(components),
+            **{k: sum(c["implementation"] == k for c in components) for k in IMPLEMENTATION},
+            "checkedInCi": sum(c["checks"] == "ci" for c in built),
+            "testsNotInCi": sum(c["checks"] == "tests_present" for c in built),
+            "withoutTests": sum(c["checks"] == "none" for c in built),
+            "documented": sum(bool(c["documentation"]) for c in built),
+            "unclassified": len(inventory.unclassified),
+        },
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--root", type=Path, default=Path.cwd())
+    args = parser.parse_args()
+    inventory = Inventory(git(args.root, "rev-parse", "--show-toplevel").decode().strip())
+    if inventory.errors:
+        print("\n".join(inventory.errors), file=sys.stderr)
+        return 1
+    target = inventory.root / OUTPUT
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(build(inventory), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"Wrote {OUTPUT}: {len(inventory.components)} components.")
+    return 0
+
+
+sys.exit(main())

@@ -1,7 +1,6 @@
 //! Spectra colours (the documentation site's dark theme) and fallbacks.
 //!
-//! The idea of one palette module shared by every screen comes from FinThesis
-//! `engine/src/shared/terminal/palette.rs`; the colours are Spectra's own.
+//! One palette module shared by every screen.
 
 use ratatui::{buffer::Buffer, style::Color};
 

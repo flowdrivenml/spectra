@@ -10,7 +10,7 @@ incremental: yes
 time: O(changed levels) per book
 memory: O(P)
 clock: book update
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -58,13 +58,13 @@ The bounds $P_n \le A_n$ and $W_n \le C_n$ hold only under these assumptions. Wi
 
 ## The drafted and prototyped difference
 
-The [original Spectra grid draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid.md) and the FinThesis prototype ([`LiquidityState::advance`](https://github.com/flowdrivenml/finthesis/blob/e8e191bb/engine/src/research/spectra/src/spatial.rs)) difference $D - T$. The draft does not define $T$; the prototype takes it as the volume traded in the interval ending at each snapshot, which gives
+The basic formulation differences $D - T$ without defining $T$; one choice is the volume traded in the interval ending at each snapshot. The basic formulation does not define $T$; the prototype takes it as the volume traded in the interval ending at each snapshot, which gives
 
 $$
 \Delta(D_n - T_n) = \Delta D_n - (T_n - T_{n-1}) \;\ne\; \Delta D_n + T_n = N_n
 $$
 
-The sign of the current executions is reversed and the previous interval's executions enter. (Reading the draft's $T$ as a running total instead gives $\Delta D_n - E_n$, which also has the wrong sign.) The two agree only when $2T_n = T_{n-1}$. The prototype's own test fixture shows it: a bucket goes from 10 to 8 displayed with 3 executed in the interval. Conservation gives $N = -2 + 3 = +1$ (at least 1 added); the prototype, with 2 executed in the previous interval, reports 3 withdrawn.
+The sign of the current executions is reversed and the previous interval's executions enter. (Reading the basic formulation's $T$ as a running total instead gives $\Delta D_n - E_n$, which also has the wrong sign.) The two agree only when $2T_n = T_{n-1}$. The prototype's own test fixture shows it: a bucket goes from 10 to 8 displayed with 3 executed in the interval. Conservation gives $N = -2 + 3 = +1$ (at least 1 added); the prototype, with 2 executed in the previous interval, reports 3 withdrawn.
 
 The difference is preserved here as a labelled historical variant (output 3 of the demonstration). It has no conservation interpretation. Decision [D010](../../decisions/index.mdx#d010-liquidity-provision-and-withdrawal) records the open choice.
 

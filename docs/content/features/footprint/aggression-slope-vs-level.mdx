@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L) at close
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: \beta_t=\frac{\sum_i (p_i-\bar p)t_i}{\sum_i (p_i-\bar p)^2}
 
 Whether executions are more frequent towards the top or the bottom of the bar.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Aggression Slope vs Level*, written there as $t_i=\alpha+\beta p_i+\varepsilon_i$.
+Also written as $t_i=\alpha+\beta p_i+\varepsilon_i$.
 
 ## Formulation
 
@@ -61,7 +61,7 @@ Fit shares $t_i/T$ on a height-normalized coordinate to compare bars (proposed).
 
 ## Limitations
 
-It measures frequency, not urgency as the draft words it, and a bell-shaped count profile has slope near zero. No significance is implied.
+It measures frequency, not urgency as the basic formulation words it, and a bell-shaped count profile has slope near zero. No significance is implied.
 
 ## Related
 

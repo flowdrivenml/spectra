@@ -11,7 +11,7 @@ incremental: delayed
 time: O(1) at close
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: C-\sum_i p_i\Delta_i/\sum_i\Delta_i
 
 Where the close lies relative to the price around which net delta is weighted.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Close Location vs Delta Center of Mass*, written there as $\text{close}-\text{DeltaCOM}$.
+Also written as $\text{close}-\text{DeltaCOM}$.
 
 ## Formulation
 
@@ -55,7 +55,7 @@ $\sum p_i\Delta_i = 1046$ and $D=10$ give a center of $104.6$, so $y=102-104.6=-
 
 ## Limitations
 
-The sign flips with the sign of $D$ in ways unrelated to where trading occurred. The draft's rejection and acceptance readings are untested.
+The sign flips with the sign of $D$ in ways unrelated to where trading occurred. The basic formulation's rejection and acceptance readings are untested.
 
 ## Related
 

@@ -1,0 +1,34 @@
+---
+status: implemented
+nav: Current capabilities
+description: What Spectra can do today, what needs rework and what remains to be built.
+---
+# Current capabilities
+
+One Rust crate prepares historical market data: it normalizes exchange recordings, merges streams and values them in a common currency. The computation engine described by this proposal is not built. Nothing is released or independently verified.
+
+| Capability | State | Needs rework | Details |
+| --- | --- | --- | --- |
+| Historical data acquisition | Utility script for original exchange archives | — | [Market data](../documentation/next/tools/market-data.mdx) |
+| Exchange-specific adapters | Profiles for Bybit, Binance, OKX, Bitget and Gate.io | The exchange list is closed in code | [Formats](../documentation/next/normalization/formats.mdx) |
+| Normalization | Implemented, with automated tests | Batch oriented; live input is new work | [Normalization](../documentation/next/normalization/index.mdx) |
+| Canonical event representations | Exact decimal trades and depth updates | A compact form for computation is undecided | [Canonical data](../documentation/next/reference/canonical-data.mdx) |
+| Multi-stream merging | Deterministic chronological and causal layouts | No lateness rule or clock correction | [Merging](../documentation/next/merging.mdx) |
+| Data conversion | Currency valuation from strictly earlier trades | Typed results without text round trips | [Conversion](../documentation/next/conversion.mdx) |
+| Data integrity | Validation, sequence policies, manifests and checksums | Validity does not yet reach feature values | [Integrity](../documentation/next/normalization/integrity.mdx) |
+| State reconstruction | Sequence tracking and a book store used during normalization | A replayable state layer | [Books](../documentation/next/normalization/books.mdx) |
+| Mathematical foundations | Feature and sampling specifications with browser reference implementations | No engine implementation | [Features](../features/index.mdx) |
+| Terminal and visualization | Prototypes on invented data | Connection to real results | [Terminal](../documentation/next/tools/terminal.mdx), [visualization](../documentation/next/tools/visualization.mdx) |
+| Sampling, computational graph, execution, intermediate storage, Python interface | Proposed | — | [Architecture](architecture.mdx) |
+
+## Which stages run
+
+Merging and conversion are optional. Trade-only work needs no depth, depth-only work needs no trades, and unrelated instruments never need combining.
+
+<PipelineScenarios />
+
+## Limits of the preparation code
+
+- A committed publication shows that the recorded contract was met, not that the exchange feed was complete.
+- Persisted manifests and job fields are tied to the current job handling.
+- The resource model admits work by estimate; it is not an operating system limit.

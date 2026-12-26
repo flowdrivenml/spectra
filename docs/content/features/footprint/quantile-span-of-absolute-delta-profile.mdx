@@ -11,7 +11,7 @@ incremental: yes
 time: O(L log L) per bar close
 memory: O(L) per open bar
 clock: bar close
-provenance: adaptation
+basis: adaptation
 review: corrected
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ How far apart, in price, the bulk of the per-level imbalance magnitude lies.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section G, heading “Quantile Span of Absolute Delta Profile”. Drafted formula:
+Formula:
 
 $$
 p_{90}^{(\lvert\delta\rvert)}-p_{10}^{(\lvert\delta\rvert)}
@@ -33,7 +33,7 @@ $$
 
 ## Formulation
 
-Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$, seller-initiated volume $S_i$, $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
 
 Order levels by price. With mass $m_i\ge0$ and $F(p)=\sum_{p_i\le p}m_i/\sum_i m_i$, define the quantile as the first level price reaching the share:
 
@@ -45,7 +45,7 @@ Here $m_i=\lvert\delta_i\rvert$.
 
 ## Corrections, alternatives and interpretation
 
-The draft asks for $F(p_{10})=0.10$ exactly. On discrete levels no such price usually exists, so the inverse-CDF rule above is made explicit; it returns a traded level. Interpolating inside price buckets is a different, continuous convention (Hyndman and Fan catalogue several sample-quantile rules) and gives different numbers. The draft says it measures "where" pressure is distributed: a span is a width and carries no location. Publish $p_{0.1}$ or the [absolute-delta center of mass](absolute-delta-center-of-mass.mdx) for location. Undefined when every level is balanced.
+The basic formulation asks for $F(p_{10})=0.10$ exactly. On discrete levels no such price usually exists, so the inverse-CDF rule above is made explicit; it returns a traded level. Interpolating inside price buckets is a different, continuous convention (Hyndman and Fan catalogue several sample-quantile rules) and gives different numbers. The basic formulation says it measures "where" pressure is distributed: a span is a width and carries no location. Publish $p_{0.1}$ or the [absolute-delta center of mass](absolute-delta-center-of-mass.mdx) for location. Undefined when every level is balanced.
 
 ## Parameters
 
@@ -83,7 +83,7 @@ A small imbalance at an extreme price can move the upper quantile across the who
 
 ## Implementation status
 
-Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) stores signed net volume per price bucket, which is enough to derive this input, but it does not compute the feature.
+Specification and website demonstration only; Spectra has no engine implementation.
 
 ## References
 

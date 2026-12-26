@@ -2,7 +2,7 @@ use arrow_array::{Array, Decimal256Array, ListArray, RecordBatch, StructArray, U
 use num_bigint::BigInt;
 use num_traits::One;
 
-use {crate::convert::ConversionDecimal, crate::error::FinThesisError, crate::error::Result};
+use {crate::convert::ConversionDecimal, crate::error::Result, crate::error::SpectraError};
 
 use {
     crate::convert::output::schema::CONVERSION_STATUS_CONVERTED,
@@ -341,8 +341,8 @@ fn struct_column<'a, T: Array + 'static>(array: &'a StructArray, name: &str) -> 
         .ok_or_else(|| invalid_error(format!("missing combined struct field: {name}")))
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

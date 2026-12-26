@@ -10,10 +10,10 @@ incremental: yes
 time: O(1) per contract update
 memory: O(contracts)
 clock: options publications
-provenance: legacy
+basis: adaptation
 review: verified
 fitted: no
-implementation: legacy
+implementation: none
 preview: OI(K)=\sum_{K_i=K}\kappa_i n_i
 ---
 
@@ -29,7 +29,7 @@ $$
 OI^{c}(K)=\sum_{i:\,K_i=K,\ type_i=c} \kappa_i n_i
 $$
 
-separately for calls $c$ and puts, in underlying units. Legacy `oiflowOption` grouped call and put open interest by distance of the strike from the current price and by expiry window, and `OOImerger` added venues.
+separately for calls $c$ and puts, in underlying units. The prototype's `oiflowOption` grouped call and put open interest by distance of the strike from the current price and by expiry window, and `OOImerger` added venues.
 
 ## Inputs
 
@@ -61,4 +61,4 @@ Sum over strikes equals the total per type.
 
 ## Implementation status
 
-Grouped by distance range in legacy Spectra (Python). Proposed for Spectra; website demonstration only.
+Grouped by distance range in the Python prototype. Proposed for Spectra; website demonstration only.

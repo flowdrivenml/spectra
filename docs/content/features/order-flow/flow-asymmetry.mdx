@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: each classified trade
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,8 +25,6 @@ A recursive measure of which of two opposing flows dominates. Memory is measured
 
 ## Provenance
 
-Original Spectra draft [`lC.flow.asymmetry.flow_synced`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_assymetry_flow_synced.md).
-
 ## Inputs and notation
 
 Updates $t$ with $A_t \ge 0$ and $B_t \ge 0$ in the same unit, $\Delta F_t = A_t + B_t$, flow half-life $\tau_F > 0$ in that unit. For trades, $A_t = v_t$ for a buy and $B_t = v_t$ for a sell.
@@ -39,13 +37,13 @@ $$
 
 defined for $\Delta F_t > 0$; an update with $\Delta F_t = 0$ is skipped. With $\mathrm{AI}_0 = 0$, $\mathrm{AI}_t \in (-1, 1)$.
 
-**Correction to the original.** The draft divides by $A + B + \varepsilon$. The guard is unnecessary once zero-flow updates are skipped, biases small updates towards zero, and breaks the property below.
+**Correction to the original.** The basic formulation divides by $A + B + \varepsilon$. The guard is unnecessary once zero-flow updates are skipped, biases small updates towards zero, and breaks the property below.
 
 **Split invariance.** Cutting an update into pieces with the same $i$ leaves the result unchanged, because the retention factors multiply: $2^{-F_1/\tau_F}\, 2^{-F_2/\tau_F} = 2^{-(F_1+F_2)/\tau_F}$. A 10-lot buy and two 5-lot buys give the same state.
 
 ## Initialization and warm-up
 
-After cumulative flow $F$ the weight still on the zero seed is $2^{-F/\tau_F}$; at $F = 5\tau_F$, as the draft suggests, about 3 percent. A bias-corrected variant divides by $1 - 2^{-F/\tau_F}$.
+After cumulative flow $F$ the weight still on the zero seed is $2^{-F/\tau_F}$; at $F = 5\tau_F$, as the basic formulation suggests, about 3 percent. A bias-corrected variant divides by $1 - 2^{-F/\tau_F}$.
 
 ## Parameters
 
@@ -81,7 +79,7 @@ The example tape is (price in ticks, size, side): (100, 4, +1), (101, 2, +1), (1
 
 ## Limitations
 
-The draft links extreme values to toxic flow and adverse selection. That is a hypothesis with no measurement behind it in Spectra.
+The basic formulation links extreme values to toxic flow and adverse selection. That is a hypothesis with no measurement behind it in Spectra.
 
 ## Validation
 
@@ -93,4 +91,4 @@ Demonstration on this page.
 
 ## References
 
-The flow-clocked recursion is an original Spectra construction built on the [EWMA operator](../operators/ewma.mdx).
+The flow-clocked recursion is a Spectra construction built on the [EWMA operator](../operators/ewma.mdx).

@@ -1,39 +1,40 @@
 ---
 status: development
 nav: Overview
-description: Engineering governance of Spectra, covering planning, review criticality, AI provenance, human review and release readiness.
-note: Repository tooling exists · policy proposed · nothing enforced on GitHub
+description: How Spectra is built, documented, verified and reviewed, and what exists today.
+note: A practical engineering reference
 ---
-# Engineering governance
+# Engineering
 
-This section describes how work on Spectra is planned, verified and recorded, so that either maintainer can see what exists, what has been checked and by whom, and what is still unexamined.
+Spectra is developed with extensive help from coding agents. This section records how the work is kept correct and understandable: what exists, how it is tested, and how far it can be trusted.
 
-## What exists today
+## Maturity words
 
-| Part | Status |
+| Word | Meaning |
 | --- | --- |
-| [Component registry](component-registry.mdx) and local `gov` command | In the repository |
-| Snapshot behind the [transparency dashboard](transparency/index.mdx) | Generated from the registry |
-| Issue forms, pull request template, agent instructions | In the repository |
-| [Advisory workflow](automated-verification.mdx) | In the repository; runs once pushed, blocks nothing |
-| [Human review records](human-review.mdx) | None. No review key is enrolled, so none can yet be counted |
-| [GitHub project](project-planning.mdx) | Not created |
-| Branch rules or rulesets | Not configured |
-| Second maintainer | Proposed; the collaboration has not been accepted |
+| Proposed | Described, not built |
+| In development | Being built; incomplete |
+| Implemented | The code exists and behaves as documented |
+| Automatically tested | Tests exist; where they run is stated |
+| Experimentally evaluated | Measured, with a recorded method |
+| Verified | Supported by named, inspectable evidence |
+| Released | Part of a release |
+
+No component is currently verified or released. Reading code personally is part of the work, but it is not independent verification and never raises the public maturity of a component.
+
+## What exists
+
+<InventoryMetrics />
 
 ## Read next
 
 | Question | Page |
 | --- | --- |
-| Why are tests not enough? | [Development philosophy](philosophy.mdx) |
-| How are agents expected to work? | [AI-assisted development](ai-assisted.mdx) |
-| How does a task move? | [Engineering workflow](workflow.mdx) |
-| Which code needs a person? | [Review criticality](criticality.mdx) and [dimensions](verification-dimensions.mdx) |
-| How is a review recorded and trusted? | [Human review](human-review.mdx) and [authentication](authentication.mdx) |
-| When does a review stop applying? | [Review freshness](review-freshness.mdx) |
-| What is releasable? | [Release readiness](release-readiness.mdx) |
-| How do I contribute? | [Contributing](contributing.mdx) |
-
-## Relation to the collaboration proposal
-
-[Collaboration](../collaboration/index.mdx), [governance and maintainership](../collaboration/governance.mdx), [repository and branching](../collaboration/repository-and-branching.mdx) and [contribution and review](../collaboration/contribution-and-review.mdx) remain the proposal about people: equal maintainership and mutual consent for `main`. This section is about evidence that code is correct.
+| What principles apply? | [Development philosophy](philosophy.mdx) |
+| How is the repository organized? | [Architecture and implementation](architecture.mdx) |
+| How are agents used? | [AI-assisted development](ai-assisted.mdx) |
+| What components are there? | [Component inventory](inventory.mdx) |
+| How is personal reading tracked? | [Personal code review](code-review.mdx) |
+| What is tested and measured? | [Testing and verification](testing.mdx), [benchmarking](benchmarking.mdx) |
+| How is documentation kept current? | [Documentation workflow](documentation.mdx) |
+| What is outstanding? | [Technical debt](technical-debt.mdx), [roadmap](roadmap.mdx), [release readiness](release-readiness.mdx) |

@@ -3,7 +3,7 @@ use serde_json::Value;
 
 use crate::{
     domain::canonical::BookSide,
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     validation::IntegrityCategory,
 };
 
@@ -108,8 +108,8 @@ fn parse_side(value: &str) -> Result<BookSide> {
     }
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::RecordIntegrity {
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::RecordIntegrity {
         category: IntegrityCategory::InvalidRecord,
         message: message.into(),
     }

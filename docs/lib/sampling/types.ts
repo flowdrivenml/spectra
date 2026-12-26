@@ -88,10 +88,10 @@ export type Operator<S = any> = {
     | "User defined";
   summary: string;
   inputs: ("trades" | "book" | "timer" | "two venues")[];
-  provenance:
+  basis:
     | "Established methodology"
     | "Literature-based adaptation"
-    | "Existing FinThesis prototype"
+    | "Fixed-threshold prototype"
     | "Spectra research proposal"
     | "Experimental Spectra construction"
     | "User-defined methodology";

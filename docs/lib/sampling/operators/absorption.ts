@@ -1,9 +1,9 @@
-// Absorption bars from the original Spectra research draft. One impulse per
+// Absorption bars from the basic formulation. One impulse per
 // trade, scored when the first book after that trade arrives, then accumulated
 // as a signed imbalance or as two dominant-side sums.
 import type { Level, MarketEvent, Operator, ParamSpec, Params } from "../types";
 
-/** Guard added to every denominator, as in the draft. */
+/** Guard added to every denominator, as in the basic form. */
 const EPSILON = 1e-8;
 
 type Quotes = { bids: Level[]; asks: Level[] };
@@ -214,7 +214,7 @@ const impulseParams: ParamSpec[] = [
     "integer",
     [-1, 1, 2, 1],
     "none",
-    "1 is the draft's gate; -1 is the opposite-side variant; 0 is constant 0.5",
+    "1 is the basic form's gate; -1 is the opposite-side variant; 0 is constant 0.5",
     "1 rewards depth behind the aggressor, -1 depth in front of it",
   ),
   param(
@@ -267,7 +267,7 @@ const barParams = (floor: number): ParamSpec[] => [
     "number",
     [0.000001, 1000000, 0.5, floor],
     "size units",
-    "Lower bound on the threshold (not in the draft)",
+    "Lower bound on the threshold (not in the basic form)",
     "Fewer very short bars when the expectation is near zero",
   ),
   param(
@@ -301,7 +301,7 @@ type Imbalance = Flow & Bar & { theta: number; expectedT: number; mu: number };
 const imbalanceThreshold = (s: Imbalance, p: Params) =>
   Math.max(p.floor, s.expectedT * Math.abs(s.mu));
 
-/** Draft-shaped example: the same events drive both constructions. */
+/** Example: the same events drive both constructions. */
 const bids: Level[] = [[99, 20]];
 const touch: Level[] = [[101, 20]];
 const b = (t: number, bid = bids, ask = touch): MarketEvent => ({
@@ -355,7 +355,7 @@ const absorptionImbalance: Operator<Imbalance> = {
   summary:
     "Closes when the signed absorption sum reaches its expected magnitude.",
   inputs: ["trades", "book"],
-  provenance: "Spectra research proposal",
+  basis: "Spectra research proposal",
   docs: "/features/sampling/absorption-imbalance-bars/",
   statistic: "Signed absorption sum Θ",
   params: [
@@ -447,7 +447,7 @@ const absorptionRun: Operator<Run> = {
   summary:
     "Closes when absorption accumulated on one side reaches its expectation.",
   inputs: ["trades", "book"],
-  provenance: "Spectra research proposal",
+  basis: "Spectra research proposal",
   docs: "/features/sampling/absorption-run-bars/",
   statistic: "Dominant-side absorption θ",
   params: [

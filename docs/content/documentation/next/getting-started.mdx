@@ -176,7 +176,7 @@ The summary reports mode `combined` with 6 events: 4 trades and 2 depth events.
 
 ## Convert
 
-A conversion job pins the merge publication and declares each stream's currencies. FinThesis' orchestrator prepares such jobs; it is not part of this repository, so this script does it. Save as `make_convert.py` and run it:
+A conversion job pins the merge publication and declares each stream's currencies. Spectra has no job generator, so this script writes one. Save as `make_convert.py` and run it:
 
 ```python title="make_convert.py"
 import hashlib, json, pathlib

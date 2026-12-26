@@ -1,0 +1,41 @@
+# Ids are permanent. Fields: docs/content/documentation/next/tools/review.mdx
+
+[[components]]
+id = "features.order_flow"
+name = "Order flow features"
+description = "Engine implementation of the specified features."
+criticality = "R0"
+implementation = "planned"
+dependencies = ["core.canonical", "core.order_book", "execution.graph"]
+
+[[components]]
+id = "features.liquidity"
+name = "Liquidity and impact features"
+description = "Engine implementation of the specified features."
+criticality = "R0"
+implementation = "planned"
+dependencies = ["core.canonical", "core.order_book", "execution.graph"]
+
+[[components]]
+id = "features.spatial"
+name = "Spatial features"
+description = "Engine implementation of the specified features."
+criticality = "R0"
+implementation = "planned"
+dependencies = ["core.canonical", "core.order_book", "execution.graph"]
+
+[[components]]
+id = "features.statistical"
+name = "Statistical operators"
+description = "Engine implementation of the specified features."
+criticality = "R0"
+implementation = "planned"
+dependencies = ["core.canonical", "core.order_book", "execution.graph"]
+
+[[components]]
+id = "features.cross_venue"
+name = "Cross-venue alignment and features"
+description = "Engine implementation of the specified features."
+criticality = "R0"
+implementation = "planned"
+dependencies = ["core.canonical", "core.order_book", "execution.graph"]

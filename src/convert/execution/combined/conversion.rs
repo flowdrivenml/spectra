@@ -11,7 +11,7 @@ use {
     crate::convert::ConversionDecimal, crate::convert::ConversionPlan,
     crate::convert::output::DepthConversionRow, crate::convert::output::TradeConversionRow,
     crate::convert::reference::ReferenceKey, crate::convert::reference::ReferenceObservation,
-    crate::error::FinThesisError, crate::error::Result, crate::job::ConvertJob,
+    crate::error::Result, crate::error::SpectraError, crate::job::ConvertJob,
 };
 
 // -----------------------------------------------------------------------------
@@ -356,8 +356,8 @@ fn column<'a, T: Array + 'static>(batch: &'a RecordBatch, name: &str) -> Result<
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L) at close
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ Splits the bar's executed volume around where it ended.
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Volume Above vs Below Close”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{VolAbove}=\sum_{i>i_c}v_i,\quad\text{VolBelow}=\sum_{i<i_c}v_i
@@ -74,7 +74,7 @@ Bid and ask volumes split the same way give support and resistance mass in the l
 
 ## Limitations
 
-The draft uses this to infer support versus resistance. Volume above a close is history of executions, not orders waiting there; the reading is a hypothesis.
+The basic formulation uses this to infer support versus resistance. Volume above a close is history of executions, not orders waiting there; the reading is a hypothesis.
 
 ## Validation
 

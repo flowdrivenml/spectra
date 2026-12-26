@@ -4,7 +4,7 @@ description: Bars formed between events of a symmetric CUSUM filter on trade-pri
 ---
 # CUSUM event bars
 
-<Provenance op="cusum" />
+<Basis op="cusum" />
 
 ## Summary
 
@@ -20,9 +20,9 @@ $h$ is required, in integer price ticks, the unit of the changes being summed. F
 
 ## Research basis
 
-Page (1954) introduced cumulative-sum schemes for detecting a change in a process. López de Prado (section 2.5.2.1) describes a symmetric two-sided CUSUM filter for sampling events from a financial series, applied to deviations from the previous value. The original Spectra research drafts list CUSUM among price-movement clocks.
+Page (1954) introduced cumulative-sum schemes for detecting a change in a process. López de Prado (section 2.5.2.1) describes a symmetric two-sided CUSUM filter for sampling events from a financial series, applied to deviations from the previous value. The Spectra research definition list CUSUM among price-movement clocks.
 
-Those drafts also describe a CUSUM test on recursive regression residuals for structural breaks. It shares the name but is a different statistic with a different purpose, and is not a bar rule on this page.
+A related construction is a CUSUM test on recursive regression residuals for structural breaks. It shares the name but is a different statistic with a different purpose, and is not a bar rule on this page.
 
 ## Required inputs
 

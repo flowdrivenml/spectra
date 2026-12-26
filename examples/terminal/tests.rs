@@ -4,8 +4,7 @@
 //! `SPECTRA_WRITE_FRAMES=1 cargo test --example terminal` rewrites
 //! `docs/data/terminal/`; without the variable the test fails if they are stale.
 //!
-//! The dictionary encoding of cells follows the idea of FinThesis
-//! `engine/src/tui/frames.rs`; the format and code are Spectra's.
+//! Cells are compared through a dictionary encoding.
 
 use crate::{palette, state::*, view};
 use ratatui::{Terminal, backend::TestBackend, buffer::Buffer, style::Color, style::Modifier};

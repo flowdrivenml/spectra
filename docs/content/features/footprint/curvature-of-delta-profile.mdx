@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L) at close
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: \Delta_i=a+bp_i+cp_i^2+e_i
 
 Whether the delta profile bends upwards or downwards across the bar's price range.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Curvature of Delta Profile (2nd-Order Shape)*, written there as $\delta_i=a+bp_i+cp_i^2+\varepsilon_i$.
+Also written as $\delta_i=a+bp_i+cp_i^2+\varepsilon_i$.
 
 ## Formulation
 
@@ -51,11 +51,11 @@ $P_2 = (5,0,-3,-4,-3,0,5)$, $\sum P_2\Delta=-20$, $\sum P_2^2=84$: $c=-20/84\app
 
 ## Variants
 
-Chebyshev or cosine coefficients of the profile are bounded-basis alternatives; the draft defines those in its function-fit section.
+Chebyshev or cosine coefficients of the profile are bounded-basis alternatives; the basic formulation defines those in its function-fit section.
 
 ## Limitations
 
-$c>0$ says the signed profile is convex: delta at the ends is high relative to the middle. It does not say that pressure in absolute size is away from the centre, as the draft suggests, since strongly negative ends give $c<0$. Sensitive to single levels.
+$c>0$ says the signed profile is convex: delta at the ends is high relative to the middle. It does not say that pressure in absolute size is away from the centre, as the basic formulation suggests, since strongly negative ends give $c<0$. Sensitive to single levels.
 
 ## Related
 

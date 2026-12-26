@@ -1,6 +1,6 @@
 use crate::merge::heads::{HeadQueue, MergeError, MergePoll};
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 use crate::merge::output::manifests::manifest::MergeSkippedInitialization;
 use {
@@ -52,7 +52,7 @@ impl KWayDepthMerger {
             total
                 .checked_add(stream.timestamp_regressions_dropped())
                 .ok_or_else(|| {
-                    FinThesisError::InvalidConfiguration(
+                    SpectraError::InvalidConfiguration(
                         "timestamp regression counter overflow".to_owned(),
                     )
                 })
@@ -97,15 +97,15 @@ impl KWayDepthMerger {
 // -----------------------------------------------------------------------------
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.into()))
+    Err(SpectraError::InvalidConfiguration(message.into()))
 }
 
-fn merge_error(error: MergeError) -> FinThesisError {
+fn merge_error(error: MergeError) -> SpectraError {
     let message = match error {
         MergeError::EmptySources => "K-way merger requires at least one stream".to_owned(),
         MergeError::TooManySources => "too many merge streams".to_owned(),
         MergeError::MissingHead(index) => format!("missing pending merge event for stream {index}"),
         other => other.to_string(),
     };
-    FinThesisError::InvalidConfiguration(message)
+    SpectraError::InvalidConfiguration(message)
 }

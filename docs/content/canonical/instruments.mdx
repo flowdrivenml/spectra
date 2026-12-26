@@ -32,7 +32,7 @@ Exchanges change tick sizes and contract terms. A change starts a new revision w
 - end the current context and start a new one, resetting or explicitly rescaling state, or
 - use a quantum fine enough for every revision in the run, and record that choice.
 
-Comparing tick indices across revisions without conversion is an error. FinThesis depth `Context::compare` already returns nothing when contexts differ.
+Comparing tick indices across revisions without conversion is an error. A comparison across contexts should return nothing.
 
 ## Initialization-time checks
 

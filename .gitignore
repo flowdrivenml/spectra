@@ -6,3 +6,6 @@
 /indexes/
 *.acquisition.json
 __pycache__/
+
+# private review record (scripts/review)
+/.spectra/

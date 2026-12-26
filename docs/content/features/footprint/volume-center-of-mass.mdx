@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(1)
 clock: trade updates, published at bar close
-provenance: established-indicator
+basis: established-indicator
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ The average price at which the bar's volume traded, computed from the footprint.
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Volume Center of Mass”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{VolumeCOM} = \frac{\sum_i p_iv_i}{\sum_i v_i}
@@ -40,7 +40,7 @@ $$
 \mu_V=\frac{\sum_ip_iV_i}{\sum_iV_i}\in[p_{low},p_{high}]
 $$
 
-The draft calls it a VWAP proxy. The relation can be stated exactly. If every trade is at its bucket's representative price (bucket width equal to the price tick), $\mu_V$ **is** the VWAP of the classified trades. With bucket width $w$ and the bucket midpoint as $p_i$, the error is at most $w/2$. With the left edge as $p_i$, $\mu_V$ is biased downward by less than $w$.
+The basic formulation calls it a VWAP proxy. The relation can be stated exactly. If every trade is at its bucket's representative price (bucket width equal to the price tick), $\mu_V$ **is** the VWAP of the classified trades. With bucket width $w$ and the bucket midpoint as $p_i$, the error is at most $w/2$. With the left edge as $p_i$, $\mu_V$ is biased downward by less than $w$.
 
 ## Algorithm
 

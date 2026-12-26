@@ -10,7 +10,7 @@ incremental: no
 time: O(T) per likelihood evaluation
 memory: O(1) beyond the sample
 clock: scheduled refit on a past window
-provenance: established-math
+basis: established-math
 review: verified
 fitted: yes
 implementation: none
@@ -46,7 +46,7 @@ It is maximized under the model's positivity and stationarity constraints. Under
 2. Freeze, evaluate, record parameters, window and convergence status with the output.
 3. Refit on a declared schedule. Do not backfill earlier values with later parameters.
 
-The draft's "calibrated offline" fits this protocol only if the calibration data precede the evaluated data.
+The basic formulation's "calibrated offline" fits this protocol only if the calibration data precede the evaluated data.
 
 ## Initialization, failures and recovery
 
@@ -70,7 +70,7 @@ Parameter vector with estimation window, objective value and convergence flag.
 
 ## Implementation status
 
-Documentation only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## References
 

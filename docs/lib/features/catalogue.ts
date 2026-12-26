@@ -19,18 +19,15 @@ export const allowed = {
   kind: ["feature", "operator", "method"],
   output: ["scalar", "vector", "field", "series", "event"],
   incremental: ["yes", "delayed", "no"],
-  provenance: [
+  basis: [
     "established-math",
     "established-indicator",
     "adaptation",
-    "spectra-research",
-    "legacy",
-    "finthesis",
-    "toxicflow",
-    "new-extension",
+    "research",
+    "extension",
   ],
   fitted: ["yes", "no"],
-  implementation: ["none", "demonstration", "finthesis", "toxicflow", "legacy"],
+  implementation: ["none", "demonstration"],
 } as const;
 
 export type Entry = {
@@ -48,7 +45,7 @@ export type Entry = {
   time: string;
   memory: string;
   clock: string;
-  provenance: string;
+  basis: string;
   review: string;
   fitted: string;
   implementation: string;
@@ -84,7 +81,7 @@ export function entry(
     time: meta.time ?? "",
     memory: meta.memory ?? "",
     clock: meta.clock ?? "",
-    provenance: meta.provenance ?? "",
+    basis: meta.basis ?? "",
     review: meta.review ?? "unreviewed",
     fitted: meta.fitted ?? "",
     implementation: meta.implementation ?? "none",
@@ -184,7 +181,7 @@ export type Filters = {
   output: string;
   incremental: string;
   clock: string;
-  provenance: string;
+  basis: string;
   implementation: string;
   review: string;
   fitted: string;
@@ -203,7 +200,7 @@ export const noFilters: Filters = {
   output: "",
   incremental: "",
   clock: "",
-  provenance: "",
+  basis: "",
   implementation: "",
   review: "",
   fitted: "",
@@ -216,7 +213,7 @@ export function filter(all: Index, f: Filters): Entry[] {
     "kind",
     "output",
     "incremental",
-    "provenance",
+    "basis",
     "implementation",
     "review",
     "fitted",

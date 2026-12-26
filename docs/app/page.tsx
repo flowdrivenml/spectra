@@ -16,31 +16,31 @@ export const metadata = sharing("Spectra", "Proposed: " + description);
 const layers = [
   {
     name: "Preparation",
-    href: "/proposal/existing-foundations/",
+    href: "/proposal/capabilities/",
     does: "Parse, normalize, validate and optionally merge recordings into ordered events.",
     problem: "Each source has its own format, ordering and gaps.",
-    start: "FinThesis Rust code, to extract and adapt",
+    start: "Normalization, merge and conversion, implemented",
   },
   {
     name: "Market state",
     href: "/features/structural-data/",
     does: "Rebuild the order book and track where it is valid.",
     problem: "A value computed across a feed outage looks normal and is wrong.",
-    start: "FinThesis book stores; Toxicflow recovery as reference",
+    start: "Sequence tracking and a book store",
   },
   {
     name: "Sampling",
     href: "/features/sampling/",
     does: "Decide when rows are emitted, using activity, imbalance, price or custom clocks.",
     problem: "Fixed time intervals hold very different amounts of activity.",
-    start: "24 specified constructions; a fixed-threshold FinThesis prototype",
+    start: "24 specified constructions",
   },
   {
     name: "Features",
     href: "/features/",
     does: "Stateful operators with declared inputs, parameters, availability and validity.",
     problem: "Batch and incremental code drift apart or use future data.",
-    start: "Toxicflow estimators as reference; new specifications",
+    start: "Written specifications and browser demonstrations",
   },
   {
     name: "Execution",
@@ -79,9 +79,8 @@ export default function Home() {
             <p className="page-status">
               <StatusBadge value="proposed" />
               <span>
-                A proposed architecture, open for discussion. The engine is not
-                implemented yet; normalization, merging and conversion code
-                exists, unreleased.
+                A proposed architecture. The engine is not implemented yet;
+                normalization, merging and conversion code exists, unreleased.
               </span>
             </p>
             <div className="actions">
@@ -142,28 +141,14 @@ export default function Home() {
             </dd>
           </div>
           <div>
-            <dt>Related projects</dt>
-            <dd>
-              <a href="https://github.com/flowdrivenml/finthesis">FinThesis</a>{" "}
-              stays the research environment and would consume Spectra.{" "}
-              <a href="https://github.com/FaiyazEnayet/toxicflow">Toxicflow</a>{" "}
-              is an independent project and a reference. Your own data and tools
-              need neither.
-            </dd>
-          </div>
-          <div>
             <dt>In the repository today</dt>
             <dd>
               This proposal, a Rust crate that normalizes, merges and converts
               recordings (
               <Link href="/documentation/next/">documented here</Link>,
-              unreleased) and an earlier Python implementation, kept as legacy,
-              in <a href={repository}>flowdrivenml/spectra</a>. To take part,
-              read the{" "}
-              <Link href="/collaboration/start-here/">
-                collaboration proposal
-              </Link>{" "}
-              or the <Link href="/decisions/">open questions</Link>.
+              unreleased), in <a href={repository}>flowdrivenml/spectra</a>.
+              What is undecided is listed under{" "}
+              <Link href="/decisions/">open questions</Link>.
             </dd>
           </div>
         </dl>

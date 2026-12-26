@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 use crate::{
     domain::instrument::Currency,
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
 };
 
 use super::planner::ResolvedConversionInstrument;
@@ -248,5 +248,5 @@ impl ConversionGraph {
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.into()))
+    Err(SpectraError::InvalidConfiguration(message.into()))
 }

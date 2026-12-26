@@ -76,7 +76,7 @@ Stateful operations need this care: an update applied a million times to the sam
 - [Divan](https://github.com/nvzqz/divan), a smaller wall-clock harness. An alternative, not a second required tool.
 - [Gungraun](https://github.com/gungraun/gungraun), formerly Iai-Callgrind, which counts instructions and related events under Valgrind. See [regression testing](regression-testing.mdx).
 
-The [numerical decoding benchmark](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/numerical/benches/decode.rs) in FinThesis is an existing, hand-written harness with a warm-up loop, `black_box` and three repetitions. It does no statistical analysis, and a move to a library would add that.
+A first microbenchmark needs a warm-up loop, `black_box`, repetitions and statistical analysis, which a benchmarking library provides.
 
 ## Limits
 

@@ -51,7 +51,7 @@ A trial proceeds as follows:
 7. Write measurements, then verify outputs in a separate step whose time is recorded separately.
 8. Restore anything changed on the host, and persist the record.
 
-Process isolation keeps allocator state, thread pools and peak memory of one candidate out of the next. It adds start-up cost, which is why [microbenchmarks](microbenchmarks.mdx) use an in-process harness instead. The child-process design follows the FinThesis [existing harness](existing-work.mdx#finthesis-normalization-benchmark-harness).
+Process isolation keeps allocator state, thread pools and peak memory of one candidate out of the next. It adds start-up cost, which is why [microbenchmarks](microbenchmarks.mdx) use an in-process harness instead.
 
 ## Process boundary
 

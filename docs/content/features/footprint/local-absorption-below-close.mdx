@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Two-sided smoothed volume at up to k levels below the close.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Absorption Below Close”. Drafted formula:
+Formula:
 
 $$
 \sum_{i\in\mathcal I_k^-}\tilde a_i
@@ -39,7 +39,7 @@ $$A^-=\sum_{i\in\mathcal I_k^{-}}\tilde a_i$$
 
 ## Corrections, alternatives and interpretation
 
-The per-level quantity is $\tilde a_i=\min(\tilde S_i,\tilde B_i)=\tfrac12(\tilde v_i-\lvert\tilde\delta_i\rvert)$. It is the two-sided part of **smoothed** volume. Smoothing the per-bar [absorption](absorption-per-level.mdx) $a_i=\min(S_i,B_i)$ is a different feature: $\mathrm{EWMA}(a_i)\le\tilde a_i$, because $\min$ is concave. One bar of $10/0$ and one of $0/10$ give $\tilde a\gt0$ although no bar traded two-sided. The draft suggests combining it with downside pressure to detect "selling into support". That combination needs an explicit definition of pressure and a subsequent observation window; neither is part of this feature.
+The per-level quantity is $\tilde a_i=\min(\tilde S_i,\tilde B_i)=\tfrac12(\tilde v_i-\lvert\tilde\delta_i\rvert)$. It is the two-sided part of **smoothed** volume. Smoothing the per-bar [absorption](absorption-per-level.mdx) $a_i=\min(S_i,B_i)$ is a different feature: $\mathrm{EWMA}(a_i)\le\tilde a_i$, because $\min$ is concave. One bar of $10/0$ and one of $0/10$ give $\tilde a\gt0$ although no bar traded two-sided. The basic formulation suggests combining it with downside pressure to detect "selling into support". That combination needs an explicit definition of pressure and a subsequent observation window; neither is part of this feature.
 
 ## Parameters
 

@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L) at close
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ Gives each traded price one vote on direction, regardless of how much traded the
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Mean Level Imbalance”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 r_i = \delta_i / v_i,\quad \text{MeanLevelImbalance} = \tfrac1L \sum_i r_i
@@ -44,7 +44,7 @@ r_i=\frac{\Delta_i}{V_i}\in[-1,1]\ \ (V_i>0),
 \mathcal A=\{i: V_i>0\}
 $$
 
-**Correction.** The draft divides by $L$ over all levels, but $r_i$ is $0/0$ on an empty level of a contiguous ladder. The canonical definition averages over traded levels only. Setting empty ratios to zero and dividing by $L$ is a different, labelled variant equal to $\bar r\,\lvert\mathcal A\rvert/L$.
+**Correction.** The basic formulation divides by $L$ over all levels, but $r_i$ is $0/0$ on an empty level of a contiguous ladder. The canonical definition averages over traded levels only. Setting empty ratios to zero and dividing by $L$ is a different, labelled variant equal to $\bar r\,\lvert\mathcal A\rvert/L$.
 
 ## Algorithm
 
@@ -73,7 +73,7 @@ Edit the level volumes to see the value change.
 
 ## Variants
 
-**Masked variant** (suggested by the draft): average only levels with $V_i\ge v_{min}$. The floor $v_{min}$ is a parameter with quantity units and must be recorded; no default is justified. The volume-weighted average is exactly [net imbalance ratio](net-imbalance-ratio.mdx).
+**Masked variant** (suggested by the basic formulation): average only levels with $V_i\ge v_{min}$. The floor $v_{min}$ is a parameter with quantity units and must be recorded; no default is justified. The volume-weighted average is exactly [net imbalance ratio](net-imbalance-ratio.mdx).
 
 ## Limitations
 

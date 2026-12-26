@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Sum of the magnitudes of smoothed per-price delta around the close.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Local Total EWMA Absolute Delta (±k)”. Drafted formula:
+Formula:
 
 $$
 \sum_{i\in\mathcal I_k}\lvert\tilde\delta_i\rvert
@@ -39,7 +39,7 @@ $$\mathrm{LAD}_t=\sum_{i\in\mathcal I_k}\lvert\tilde\delta_{i,t}\rvert$$
 
 ## Corrections, alternatives and interpretation
 
-This is the magnitude of the **smoothed** delta. It is not the smoothed magnitude $\widetilde{\lvert\delta\rvert}$: $\lvert\tilde\delta_i\rvert\le\widetilde{\lvert\delta_i\rvert}$, with equality only if the level's delta never changed sign within memory. A level with $+10$ then $-10$ keeps little here although it saw large one-sided flow twice. The draft reads high values as "sustained conflict"; alternating conflict is exactly what this form cancels. Use the alternative state if that is wanted.
+This is the magnitude of the **smoothed** delta. It is not the smoothed magnitude $\widetilde{\lvert\delta\rvert}$: $\lvert\tilde\delta_i\rvert\le\widetilde{\lvert\delta_i\rvert}$, with equality only if the level's delta never changed sign within memory. A level with $+10$ then $-10$ keeps little here although it saw large one-sided flow twice. The basic formulation reads high values as "sustained conflict"; alternating conflict is exactly what this form cancels. Use the alternative state if that is wanted.
 
 ## Parameters
 

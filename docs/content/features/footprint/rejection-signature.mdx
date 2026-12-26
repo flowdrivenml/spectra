@@ -11,7 +11,7 @@ incremental: delayed
 time: O(k) at close
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -23,9 +23,9 @@ preview: 1[\lvert P_e\rvert>\tau\wedge\lvert C-p_e\rvert>\varepsilon_p]
 
 ## Summary
 
-The draft leaves *ExtremePressure* and *p_extreme* undefined. This page applies the condition to each end of the bar separately, giving two indicators.
+The basic formulation leaves *ExtremePressure* and *p_extreme* undefined. This page applies the condition to each end of the bar separately, giving two indicators.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Rejection Signature*, written there as $1(|\text{ExtremePressure}|>\tau \land |\text{close}-p_{extreme}|>\varepsilon_p)$.
+Also written as $1(|\text{ExtremePressure}|>\tau \land |\text{close}-p_{extreme}|>\varepsilon_p)$.
 
 ## Formulation
 
@@ -39,7 +39,7 @@ For the same parameters, $R_e+A_e=\mathbf 1[\lvert P_e\rvert>\tau]$: rejection a
 
 ## Availability and numerical behaviour
 
-Undefined if $P_e$ is undefined. The draft asks for a percentile-based $\tau$; if used, estimate it from completed bars only. Both comparisons are sharp switches, so state the inequality convention. Final at bar close.
+Undefined if $P_e$ is undefined. The basic formulation asks for a percentile-based $\tau$; if used, estimate it from completed bars only. Both comparisons are sharp switches, so state the inequality convention. Final at bar close.
 
 ## Worked example
 

@@ -10,7 +10,7 @@ incremental: yes
 time: O(levels) per trade
 memory: O(1)
 clock: each trade
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -24,8 +24,6 @@ preview: R = \tfrac1N \sum \chi(x_j)
 How much activity sits at or near preferred sizes such as multiples of 100.
 
 ## Provenance
-
-Original Spectra draft [`lC.diag.order_size_distribution.profile`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_order_size_distribution_profile.md): tolerance-aware "round" and "heaping" measures. Exact membership in a listed set of sizes is the separate [round-size share](../execution-patterns/round-size-share.mdx).
 
 ## Formulation
 
@@ -42,18 +40,18 @@ $$
 | Round count, round notional | $\sum \chi(x_j)$, $\sum d_j \chi(x_j)$ |
 | Directional imbalance $I^{rnd}$ | $(D^{rnd}_{buy} - D^{rnd}_{sell}) / D^{rnd}$, classified trades only |
 
-The draft's **heaping** shares $H^{count}$ and $H^{dollar}$ are the same four formulas with a second level set and tolerance. They are one operator with two configurations, not two features.
+The basic formulation's **heaping** shares $H^{count}$ and $H^{dollar}$ are the same four formulas with a second level set and tolerance. They are one operator with two configurations, not two features.
 
 ## Corrections
 
-The draft divides by $\max(1, N)$ and $\max(\epsilon, D)$, which reports 0 for an empty window although it also requires no value during warm-up. Here every ratio with an empty denominator is undefined. A relative tolerance widens with the level: $\tau = 0.02$ accepts $\pm 20$ around 1000, and neighbouring bands overlap once $\tau$ exceeds half the relative spacing. With integer quantities, compare $\lvert x - L \rvert \le \tau L$ so that boundary cases are reproducible.
+The basic formulation divides by $\max(1, N)$ and $\max(\epsilon, D)$, which reports 0 for an empty window although it also requires no value during warm-up. Here every ratio with an empty denominator is undefined. A relative tolerance widens with the level: $\tau = 0.02$ accepts $\pm 20$ around 1000, and neighbouring bands overlap once $\tau$ exceeds half the relative spacing. With integer quantities, compare $\lvert x - L \rvert \le \tau L$ so that boundary cases are reproducible.
 
 ## Parameters
 
 | Symbol | Meaning | Domain |
 | --- | --- | --- |
 | $\mathcal L$ | Level set; multiples of a base $L$ in the demonstration | positive values |
-| $\tau$ | Relative tolerance; the draft suggests 0.0005 to 0.02 | nonnegative |
+| $\tau$ | Relative tolerance; the basic formulation suggests 0.0005 to 0.02 | nonnegative |
 
 ## Algorithm, state and complexity
 
@@ -77,7 +75,7 @@ Sizes $100, 99.5, 250, 200, 37$ with multiples of 100 and $\tau = 0.005$: 100, 9
 
 ## Limitations
 
-Alexander and Peterson find trades on US equity markets clustering on round sizes and interpret part of it as consistent with stealth trading. The draft's reading as human behaviour is not established here; contract sizes, lot rules and fees create heaping on their own.
+Alexander and Peterson find trades on US equity markets clustering on round sizes and interpret part of it as consistent with stealth trading. The basic formulation's reading as human behaviour is not established here; contract sizes, lot rules and fees create heaping on their own.
 
 ## Implementation status
 

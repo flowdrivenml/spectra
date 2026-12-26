@@ -1,5 +1,5 @@
 // Local-window geometry, concentration, memory and fit demonstrations
-// (original Spectra footprint draft, local-window parts E-H and J).
+// (basic footprint formulation, local-window parts E-H and J).
 import type { Demo, Output, Params, Profile, SpatialDemo } from "../types";
 import type { MarketEvent, ParamSpec } from "../../sampling/types";
 

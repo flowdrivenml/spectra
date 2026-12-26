@@ -1,0 +1,79 @@
+# Ids are permanent. Fields: docs/content/documentation/next/tools/review.mdx
+
+[[components]]
+id = "merging.ordering"
+name = "Temporal ordering and k-way merge"
+description = "Ordering keys, head selection and trade cursors."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/merge/core/**", "src/merge/heads/**", "src/merge/trades/**"]
+tests = ["tests/shared/merge/**", "tests/historical/merge/core/**", "tests/historical/merge/trades/**"]
+documentation = ["docs/content/documentation/next/merging.mdx"]
+dependencies = ["core.persistence"]
+
+[[components]]
+id = "merging.depth"
+name = "Depth stream merging"
+description = "Reconstruction-segment replay, boundaries and checkpoints."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/merge/depth/**"]
+tests = ["tests/historical/merge/depth/**"]
+documentation = ["docs/content/documentation/next/merging.mdx"]
+dependencies = ["core.order_book", "core.persistence", "merging.ordering"]
+
+[[components]]
+id = "merging.materialization"
+name = "Materialization"
+description = "Planning, readers, builders, validation and publication of merged data."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/merge/materialize/**"]
+tests = ["tests/historical/merge/materialize/**"]
+documentation = ["docs/content/documentation/next/merging.mdx"]
+dependencies = ["merging.ordering", "merging.depth"]
+external = ["arrow-array", "arrow-schema", "parquet"]
+
+[[components]]
+id = "merging.execution"
+name = "Merge execution and partitioning"
+description = "Serial and parallel executors and partition planning."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/merge/execution/**", "src/merge/partition/**"]
+tests = ["tests/historical/merge/execution/**", "tests/historical/merge/partition/**"]
+documentation = ["docs/content/documentation/next/merging.mdx"]
+dependencies = ["merging.ordering", "merging.depth", "core.runtime_limits"]
+
+[[components]]
+id = "merging.output"
+name = "Merge output and validation"
+description = "Timeline writers, manifests and output validation."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/merge/output/**"]
+tests = ["tests/historical/merge/output/**", "tests/historical/merge/combined/**"]
+documentation = ["docs/content/documentation/next/merging.mdx"]
+dependencies = ["merging.ordering", "core.persistence"]
+external = ["arrow-array", "arrow-schema", "parquet", "sha2"]
+
+[[components]]
+id = "merging.reporting"
+name = "Merge progress and module root"
+description = "Progress reporting and module entry."
+criticality = "R1"
+implementation = "implemented"
+paths = ["src/merge/progress/**", "src/merge/mod.rs"]
+documentation = ["docs/content/documentation/next/merging.mdx"]
+
+[[components]]
+id = "merging.cli"
+name = "spectra-merge"
+description = "Merge command line."
+criticality = "R1"
+implementation = "implemented"
+paths = ["src/bin/spectra-merge.rs"]
+tests = ["tests/historical/merge/main.rs"]
+documentation = ["docs/content/documentation/next/merging.mdx"]
+dependencies = ["merging.execution", "merging.materialization", "merging.output"]
+external = ["clap"]

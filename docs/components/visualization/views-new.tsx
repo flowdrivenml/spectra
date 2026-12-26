@@ -1,5 +1,5 @@
 "use client";
-// Concepts introduced by this proposal. None comes from the original notes.
+// Concepts introduced by this proposal.
 import { useMemo, useState } from "react";
 import { LOW, STEPS } from "@/lib/visualization";
 import * as m from "@/lib/visualization-measures";

@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L) at close
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: \sum_{i>i_c}t_i^{down},\ \sum_{i<i_c}t_i^{down}
 
 Where in the bar, relative to the close, the downticks occurred. Upticks and downticks are price-change classes, defined under [execution counts and price-tick classes](total-tick-count.mdx), not aggressor sides.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Downtick Dominance Above vs Below Close*, written there as $\sum_{i>i_c}t_i^{down},\ \sum_{i<i_c}t_i^{down}$.
+Also written as $\sum_{i>i_c}t_i^{down},\ \sum_{i<i_c}t_i^{down}$.
 
 ## Formulation
 
@@ -61,7 +61,7 @@ Normalize by $T$ to remove activity, or by the number of levels on each side to 
 
 ## Limitations
 
-The draft says downticks below the close often reinforce downside pressure, and that interpretation is context-dependent; it is unmeasured. The close position alone largely determines which side has room for counts.
+The basic formulation says downticks below the close often reinforce downside pressure, and that interpretation is context-dependent; it is unmeasured. The close position alone largely determines which side has room for counts.
 
 ## References
 

@@ -3,7 +3,7 @@ use super::{
 };
 use crate::merge::{UnifiedMergeMode, UnifiedMergeStreamKind};
 use std::{collections::HashSet, path::Path};
-use {crate::error::FinThesisError, crate::error::Result, crate::merge::PhysicalMergeManifest};
+use {crate::error::Result, crate::error::SpectraError, crate::merge::PhysicalMergeManifest};
 
 // -----------------------------------------------------------------------------
 // External reference cursor
@@ -257,8 +257,8 @@ impl ExternalReferenceCursor {
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

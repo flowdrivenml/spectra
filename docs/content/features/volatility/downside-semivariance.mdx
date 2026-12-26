@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per return
 memory: O(1)
 clock: accumulates per return; published at bar close
-provenance: established-math
+basis: established-math
 review: verified
 fitted: no
 implementation: demonstration
@@ -30,7 +30,7 @@ Introduced as realized semivariance by Barndorff-Nielsen, Kinnebrock and Shephar
 
 ## Motivation and interpretation
 
-Splitting variance by sign shows whether the bar's movement was mainly downward steps. It is not the net price change: a bar can rise while most squared movement is negative. It is a new addition to the Spectra catalogue; the original draft has no signed variance.
+Splitting variance by sign shows whether the bar's movement was mainly downward steps. It is not the net price change: a bar can rise while most squared movement is negative. It is a new addition to the Spectra catalogue; the basic formulation has no signed variance.
 
 ## State, timing and missing data
 
@@ -58,7 +58,7 @@ $0 \le RS^- \le RV$, and the two semivariances sum to RV exactly.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## References
 

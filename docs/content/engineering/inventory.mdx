@@ -1,0 +1,19 @@
+---
+status: implemented
+nav: Component inventory
+description: Every registered component with its priority, implementation state, tests, documentation and dependencies.
+wide: true
+---
+# Component inventory
+
+Generated from the definitions in `scripts/review/components/`. Criticality says what goes wrong if a component is incorrect: R0 could silently invalidate results, R1 is important, R2 standard, R3 cosmetic.
+
+<ComponentInventory />
+
+## Progress by area
+
+<ImplementationProgress />
+
+## Dependencies
+
+<DependencyView />

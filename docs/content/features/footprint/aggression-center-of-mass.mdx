@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: \sum_i p_i t_i/T
 
 The price around which executions, counted one each, are centred.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Aggression Center of Mass*, written there as $\sum p_i t_i/\sum t_i$.
+Also written as $\sum p_i t_i/\sum t_i$.
 
 ## Formulation
 
@@ -61,7 +61,7 @@ Comparing with the volume center of mass shows whether large trades sat higher o
 
 ## Limitations
 
-Feed aggregation changes the weights. The draft contrasts trade placement with liquidity; volume COM is traded volume, not displayed liquidity.
+Feed aggregation changes the weights. The basic formulation contrasts trade placement with liquidity; volume COM is traded volume, not displayed liquidity.
 
 ## Related
 

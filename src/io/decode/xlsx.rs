@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use zip::ZipArchive;
 
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     validation::IntegrityCategory,
 };
 
@@ -25,7 +25,7 @@ impl XlsxDepthDecoder {
     }
     pub fn decode_observed<R: Read + Seek>(
         reader: R,
-        mut observe: impl FnMut(u64, Option<i64>, Option<&FinThesisError>) -> Result<()>,
+        mut observe: impl FnMut(u64, Option<i64>, Option<&SpectraError>) -> Result<()>,
     ) -> Result<Vec<XlsxDepthRecord>> {
         let mut workbook = ZipArchive::new(reader)
             .map_err(|error| invalid_error(format!("cannot open XLSX workbook: {error}")))?;
@@ -82,7 +82,7 @@ impl XlsxDepthDecoder {
                     }),
                 })
             })();
-            if matches!(result, Err(FinThesisError::ResourceLimit(_))) {
+            if matches!(result, Err(SpectraError::ResourceLimit(_))) {
                 return result.map(|_| records);
             }
             observe(source_ordinal, timestamp_ns, result.as_ref().err())?;
@@ -421,8 +421,8 @@ fn numeric_text(value: &Value) -> Result<String> {
     }
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::RecordIntegrity {
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::RecordIntegrity {
         category: IntegrityCategory::InvalidRecord,
         message: message.into(),
     }
@@ -491,7 +491,7 @@ fn read_xml(reader: &mut impl Read, xml: &mut Vec<u8>, stage: &'static str) -> R
     if let Some(limit) = limits::current() {
         *xml = crate::io::bounded::read_bounded(reader, limit.workbook_xml_bytes, stage).map_err(
             |e| match crate::io::bounded::resource_error(&e) {
-                Some(limit) => FinThesisError::ResourceLimit(limit),
+                Some(limit) => SpectraError::ResourceLimit(limit),
                 None => invalid_error(format!("cannot read {stage}: {e}")),
             },
         )?;
@@ -571,7 +571,7 @@ mod resource_tests {
         {
             let _scope = limits::LimitScope::enter(limit, "tiny workbook".into());
             assert!(
-                matches!(XlsxDepthDecoder::decode(workbook(xml)), Err(FinThesisError::ResourceLimit(ref e)) if e.stage == "worksheet XML")
+                matches!(XlsxDepthDecoder::decode(workbook(xml)), Err(SpectraError::ResourceLimit(ref e)) if e.stage == "worksheet XML")
             );
         }
         limit = limits::NormalizationLimits::default();
@@ -581,7 +581,7 @@ mod resource_tests {
         // The cells themselves share the item limit; no oversized structure grows.
         assert!(matches!(
             parse_worksheet(rows, &[]),
-            Err(FinThesisError::ResourceLimit(_))
+            Err(SpectraError::ResourceLimit(_))
         ));
     }
 }
@@ -610,7 +610,7 @@ mod observation_resource_tests {
             Ok(())
         });
         assert!(
-            matches!(result, Err(FinThesisError::ResourceLimit(ref e)) if e.stage == "workbook level normalization" && e.scope.contains("task=9"))
+            matches!(result, Err(SpectraError::ResourceLimit(ref e)) if e.stage == "workbook level normalization" && e.scope.contains("task=9"))
         );
         assert_eq!(observations, 0);
     }

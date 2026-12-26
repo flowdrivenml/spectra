@@ -1,11 +1,11 @@
 ---
 status: proposed
 nav: Mathematical review
-description: The main mathematical findings from the audit of the original feature drafts and prototypes, and the questions still open.
+description: The main mathematical findings from the audit of the basic feature formulation and prototypes, and the questions still open.
 ---
 # Mathematical review and open questions
 
-The drafts were checked before being written up. Original definitions are preserved on their pages; corrections and alternatives are labelled there. This page summarises the findings that affect more than one feature and links to the page that carries each argument in full. A correction fixes a calculation or its stated properties. It says nothing about whether a feature is useful.
+The basic formulations were checked before being written up. Original definitions are preserved on their pages; corrections and alternatives are labelled there. This page summarises the findings that affect more than one feature and links to the page that carries each argument in full. A correction fixes a calculation or its stated properties. It says nothing about whether a feature is useful.
 
 ## Liquidity provision and withdrawal
 
@@ -27,7 +27,7 @@ The drafted match length reads symbols after $t$ and stamps the result at $t$. T
 
 ## Flow exhaustion
 
-The drafted formula differences signed pressure. It misses contracting sell pressure, reports strengthening sell pressure as exhaustion and exceeds its declared bound of 1 on reversal. The correction separates contraction of magnitude, bounded in $[0,1]$, from reversal size. See [flow exhaustion](../order-flow/flow-exhaustion.mdx).
+The Formula differences signed pressure. It misses contracting sell pressure, reports strengthening sell pressure as exhaustion and exceeds its declared bound of 1 on reversal. The correction separates contraction of magnitude, bounded in $[0,1]$, from reversal size. See [flow exhaustion](../order-flow/flow-exhaustion.mdx).
 
 ## Simultaneous events
 
@@ -101,7 +101,7 @@ The complete record, one entry per original definition with its disposition and 
 | How large is the error of net-change bounds on real feeds? | Recordings with order-level ground truth, or two publication rates of one book |
 | Which guard should replace fixed $\varepsilon$ and zero-inflated ranks? | A per-instrument scale rule and a declared treatment of ties and zeros |
 | What are the states and thresholds of [jump quantile states](../volatility/jump-quantile-state.mdx) when most bars have no jump? | A decision on conditioning on non-zero jumps |
-| Which refresh event does the [refresh rate](../intensity/liquidity-refresh-rate.mdx) count? | The draft defers it upstream; the page proposes a rule |
-| Can the [consolidation and breakout idea](../geometry/state-recurrence.mdx) be defined? | The draft gives an application hypothesis but no detector |
+| Which refresh event does the [refresh rate](../intensity/liquidity-refresh-rate.mdx) count? | The basic formulation defers it upstream; the page proposes a rule |
+| Can the [consolidation and breakout idea](../geometry/state-recurrence.mdx) be defined? | The basic formulation gives an application hypothesis but no detector |
 
-New ideas that go beyond the drafts are on [research extensions](research-extensions.mdx).
+New ideas that go beyond the basic formulations are on [research extensions](research-extensions.mdx).

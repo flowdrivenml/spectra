@@ -492,7 +492,7 @@ const spreadByPrice = streamDemo<ByPrice>(
       0,
       1,
       1,
-      "0 original draft, 1 ratio of decayed sums",
+      "0 basic formulation, 1 ratio of decayed sums",
     ),
     option("h", "Half-life", 1, 1, 20, 1, "In samples", "samples"),
     option("w", "Bucket width", 4, 1, 10, 1, "Ticks per bucket", "ticks"),

@@ -393,7 +393,7 @@ fn verify_boundary_replay(directory: &Path, replayed_book: &BookStore, reference
     // -------------------------------------------------------------------------
 
     println!("\n{}", "=".repeat(90));
-    println!("FINTHESIS — BOUNDARY REPLAY EQUIVALENCE");
+    println!("SPECTRA — BOUNDARY REPLAY EQUIVALENCE");
     println!("{}", "=".repeat(90));
 
     println!("\nBOOK STATES");
@@ -510,7 +510,7 @@ fn parquet_replay_matches_reference_book() {
     let previous = ScopedIntegrityMetrics::default();
 
     println!("\n{}", "=".repeat(90));
-    println!("FINTHESIS — DEPTH PARQUET REPLAY EQUIVALENCE");
+    println!("SPECTRA — DEPTH PARQUET REPLAY EQUIVALENCE");
     println!("{}", "=".repeat(90));
 
     println!("Archive : {}", task.input_path.display());

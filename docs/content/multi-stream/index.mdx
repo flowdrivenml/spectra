@@ -8,7 +8,7 @@ description: Computing over several market streams at once, with explicit identi
 
 A **stream** is one ordered source of observations, such as the trades of one instrument on one venue. Multi-stream computation is any computation that reads more than one. Multi-venue microstructure is the first application, not the only one.
 
-This is a design proposal. No engine exists in Spectra. The crate in the repository holds normalization, merging and conversion code copied from FinThesis; that code can order several streams by exchange time, and nothing else described here is implemented.
+This is a design proposal. No engine exists in Spectra. The crate in the repository holds normalization, merging and conversion code, which can order several streams by exchange time. Nothing else described here is implemented.
 
 ```mermaid Proposed path from recorded messages to outputs
 flowchart TD

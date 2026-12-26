@@ -10,10 +10,10 @@ incremental: yes
 time: O(1) per publication
 memory: O(1)
 clock: open interest publications
-provenance: legacy
+basis: adaptation
 review: corrected
 fitted: no
-implementation: legacy
+implementation: none
 aliases: oi_increases; oi_decreases; oi_turnover
 preview: \Theta=\sum_i\lvert\delta_i\rvert
 ---
@@ -52,7 +52,7 @@ $100,104,101,106$: net $+6$, increases 9, decreases 3, turnover 12.
 
 <FeatureDemo id="derivatives/open-interest-flow" />
 
-## Behaviour of the legacy implementation
+## Python prototype behaviour
 
 It produced `oi_increases`, `oi_decreases`, `oi_turnover`, their standard deviations and `oi_change` per price level of the reference price. Its `oi_volatility` is one standard deviation over every (second, price level) cell of the minute, zeros included, so it depends on feed frequency and on how many levels the price visited. The per-level `_std` outputs also include the zeros of seconds without a publication.
 
@@ -66,4 +66,4 @@ The two identities above on any series.
 
 ## Implementation status
 
-Implemented in legacy Spectra (Python). Proposed for Spectra; website demonstration only.
+Implemented in the Python prototype. Proposed for Spectra; website demonstration only.

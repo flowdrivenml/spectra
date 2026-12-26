@@ -3,7 +3,7 @@ use serde_json::Value;
 
 use crate::{
     domain::canonical::{Price, Quantity},
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     normalize::schema::{TimestampEncoding, parse_decimal},
     validation::IntegrityCategory,
 };
@@ -188,8 +188,8 @@ pub fn extract_optional_sequence(record: &Value, path: Option<&str>) -> Result<O
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::RecordIntegrity {
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::RecordIntegrity {
         category: IntegrityCategory::InvalidRecord,
         message: message.into(),
     }

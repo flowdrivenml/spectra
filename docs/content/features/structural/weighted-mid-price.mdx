@@ -9,7 +9,7 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: each book update
-provenance: established-math
+basis: established-math
 review: verified
 fitted: no
 implementation: demonstration
@@ -36,7 +36,7 @@ $$
 
 so $P^b_n \le w_n \le P^a_n$, and the displacement in spread units is $(w_n - m_n)/S_n = I_n/2$. That quotient is therefore an exact rescaling of [top-of-book depth imbalance](depth-imbalance.mdx) and adds no information to it.
 
-The expression is often called the microprice. It is not the [micro-price of Stoikov](micro-price.mdx), which is an estimated conditional expectation. Toxicflow's [`micro_disp`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/metrics.rs) is $I_n/2$ under this weighted-mid meaning.
+The expression is often called the microprice. It is not the [micro-price of Stoikov](micro-price.mdx), which is an estimated conditional expectation. The displacement of this price from the mid, in units of the spread, is $I_n/2$.
 
 ## Temporal behaviour and missing data
 
@@ -60,7 +60,7 @@ It jumps when the best price changes and reacts to orders that are cancelled imm
 
 ## Implementation status
 
-Demonstration on this page. Toxicflow computes the displacement form per bar.
+Demonstration on this page.
 
 ## Related
 

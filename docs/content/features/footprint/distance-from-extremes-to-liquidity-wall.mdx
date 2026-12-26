@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L) at close
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ Whether the busiest price sits at an edge of the bar or inside it.
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Distance from Extremes to Liquidity Wall”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{ExtremeToWallDist} = \min(\lvert i^\star-i_{low}\rvert, \lvert i^\star-i_{high}\rvert)
@@ -75,7 +75,7 @@ Edit the level volumes to see the value change.
 
 ## Limitations
 
-The draft suggests central walls stabilize price and extreme walls act as rejection zones. Neither is established.
+The basic formulation suggests central walls stabilize price and extreme walls act as rejection zones. Neither is established.
 
 ## Validation
 

@@ -1,6 +1,6 @@
 use std::sync::{Condvar, Mutex};
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 // -----------------------------------------------------------------------------
 // Resource requirements
@@ -243,8 +243,8 @@ impl Drop for ResourceReservation<'_> {
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

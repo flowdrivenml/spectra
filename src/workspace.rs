@@ -5,16 +5,16 @@ use std::{
     path::{Path, PathBuf},
 };
 
-/// Resolve a caller-supplied root, the Forge environment setting, or the
+/// Resolve a caller-supplied root, the environment setting, or the
 /// enclosing checkout. Standalone invocations retain their working directory.
 pub fn resolve(explicit: Option<&Path>, invocation: &Path) -> io::Result<PathBuf> {
     let root = if let Some(path) = explicit {
         invocation.join(path).canonicalize()?
-    } else if let Some(path) = env::var_os("FINTHESIS_PROJECT_ROOT") {
+    } else if let Some(path) = env::var_os("SPECTRA_PROJECT_ROOT") {
         if path.to_string_lossy().trim().is_empty() {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
-                "FINTHESIS_PROJECT_ROOT must not be empty",
+                "SPECTRA_PROJECT_ROOT must not be empty",
             ));
         }
         let root = invocation.join(path).canonicalize()?;

@@ -34,7 +34,7 @@ pub(super) struct BatchDocument {
     jobs: Vec<Value>,
 }
 impl TryFrom<BatchDocument> for PreparedBatch {
-    type Error = FinThesisError;
+    type Error = SpectraError;
     fn try_from(document: BatchDocument) -> Result<Self> {
         let mut batch = Self {
             schema_version: document.schema_version,
@@ -139,7 +139,7 @@ impl TryFrom<BatchDocument> for PreparedBatch {
         Ok(batch)
     }
 }
-use crate::error::FinThesisError;
+use crate::error::SpectraError;
 pub(super) fn validate_families(batch: &PreparedBatch) -> Result<()> {
     let mut ids = BTreeSet::new();
     let mut identities = BTreeSet::new();

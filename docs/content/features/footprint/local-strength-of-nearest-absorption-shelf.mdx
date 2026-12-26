@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ Largest two-sided smoothed volume at any level in the window.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Strength of Nearest Absorption Shelf”. Drafted formula:
+Formula:
 
 $$
 \max_{i\in\mathcal I_k}\tilde a_i
@@ -69,7 +69,7 @@ One scalar per bar: volume units, $\ge0$.
 
 ## Limitations
 
-Strong shelves persisting longer than diffuse activity is a hypothesis of the draft, not measured.
+Strong shelves persisting longer than diffuse activity is a hypothesis of the basic formulation, not measured.
 
 ## Validation
 

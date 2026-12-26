@@ -12,11 +12,11 @@ use spectra::{
 
 fn recorded_input() -> (ConvertJob, spectra::convert::PreparedConversion) {
     let mut job = conversion_fixture::canonical_job();
-    if let Some(path) = env::var_os("FINTHESIS_RECORDED_CONVERT_INPUT") {
+    if let Some(path) = env::var_os("SPECTRA_RECORDED_CONVERT_INPUT") {
         job.input_merge = PathBuf::from(path);
     }
     let prepared = spectra::convert::prepare_conversion_execution(&job)
-        .expect("Supply the complete committed merge 2079541492669036539 or set FINTHESIS_RECORDED_CONVERT_INPUT to its absolute location");
+        .expect("Supply the complete committed merge 2079541492669036539 or set SPECTRA_RECORDED_CONVERT_INPUT to its absolute location");
     let source = &prepared.source;
     assert_eq!(source.job_id, 2079541492669036539);
     assert_eq!(source.mode, UnifiedMergeMode::Combined);

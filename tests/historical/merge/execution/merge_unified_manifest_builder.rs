@@ -34,7 +34,7 @@ impl TestDirectory {
             .as_nanos();
 
         let path = std::env::temp_dir().join(format!(
-            "finthesis-unified-manifest-{}-{timestamp}",
+            "spectra-unified-manifest-{}-{timestamp}",
             std::process::id()
         ));
 
@@ -300,7 +300,7 @@ fn run_manifest_test(trade_ids: &[u64], depth_ids: &[u64]) {
 
     assert_eq!(manifest.mode, expected_mode);
 
-    println!("\nFINTHESIS — UNIFIED MANIFEST BUILDER");
+    println!("\nSPECTRA — UNIFIED MANIFEST BUILDER");
     println!("{}", "=".repeat(80));
     println!("Mode         : {:?}", manifest.mode);
     println!("Streams      : {}", manifest.streams.len());

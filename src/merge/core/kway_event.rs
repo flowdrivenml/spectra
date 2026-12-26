@@ -1,6 +1,6 @@
 use crate::merge::heads::{HeadQueue, MergeError, MergePoll};
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 use crate::merge::output::manifests::manifest::MergeSkippedInitialization;
 
 use {
@@ -109,15 +109,15 @@ impl KWayEventMerger {
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
     Err(invalid_error(message))
 }
 
-fn merge_error(error: MergeError) -> FinThesisError {
+fn merge_error(error: MergeError) -> SpectraError {
     let message = match error {
         MergeError::EmptySources => "K-way event merger requires at least one stream".to_owned(),
         MergeError::TooManySources => "too many merge event streams".to_owned(),
@@ -127,5 +127,5 @@ fn merge_error(error: MergeError) -> FinThesisError {
         }
         other => other.to_string(),
     };
-    FinThesisError::InvalidConfiguration(message)
+    SpectraError::InvalidConfiguration(message)
 }

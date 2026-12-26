@@ -73,12 +73,10 @@ This is a property of the recursion under those assumptions, not a measurement o
 
 State and gap treatment follow [imbalance bars](imbalance-bars.mdx#state-gaps-and-continuity), with $S^+$ and $S^-$ as bar-local state and $\hat P$, $\hat w^\pm$ and $\hat T$ as continuous estimates. Output is the [same record](imbalance-bars.mdx#output) with $\theta$ as defined here; the demonstration also plots $S^+$ and $S^-$. The closing reason names the dominant side. Causality is the same: the threshold uses only earlier trades.
 
-FinThesis has no run-bar prototype. Its [fixed-threshold bars](imbalance-bars.mdx#fixed-threshold-variant) cover imbalance only.
-
 ## Variants and unresolved choices
 
-- The original Spectra research draft describes run bars in terms of streaks and persistence. Its formulas, like the book's, accumulate each side without requiring consecutive trades. A consecutive-run clock would be a different rule with a different name.
-- The draft writes one EWMA for each quantity without fixing whether $\hat P$ and $\hat w^\pm$ update per trade or per bar.
+- The basic formulation describes run bars in terms of streaks and persistence. Its formulas, like the book's, accumulate each side without requiring consecutive trades. A consecutive-run clock would be a different rule with a different name.
+- The basic formulation writes one EWMA for each quantity without fixing whether $\hat P$ and $\hat w^\pm$ update per trade or per bar.
 - A trade adds to one side only, so both sides can meet the threshold at closure only when a minimum delayed it. If the totals are then equal, the demonstration labels the bar as a buy run.
 - Bounds on $\hat T$, the sign source, and the behaviour after long gaps are open, as for imbalance bars.
 

@@ -2,7 +2,7 @@ use std::{fs::File, path::Path};
 
 use parquet::file::reader::{FileReader, SerializedFileReader};
 
-use {crate::error::FinThesisError, crate::error::Result, crate::merge::PhysicalMergeManifest};
+use {crate::error::Result, crate::error::SpectraError, crate::merge::PhysicalMergeManifest};
 
 // -----------------------------------------------------------------------------
 // Physical row-group descriptor
@@ -222,8 +222,8 @@ pub fn build_conversion_partition_plan_with_count(
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

@@ -127,4 +127,4 @@ For comparing [execution strategies](../execution/cpu-scheduling.mdx#execution-s
 | Queue occupancy | batches over time | Sampled counters |
 | Latency p50, p95, p99, p99.9 and maximum | seconds | [Histograms at a fixed offered rate](pipeline-benchmarks.mdx#level-5-scaling-and-stress) |
 
-The existing FinThesis [process measurements](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/lab/normalize/benchmark/measure.rs) cover user and system CPU time, peak resident memory, and on Linux logical and physical bytes. Metrics that a platform cannot provide are recorded as absent, never as zero. Which metrics decide a comparison is a matter of [objectives](multi-objective.mdx).
+Process measurements should cover user and system CPU time, peak resident memory and, on Linux, logical and physical bytes. Metrics that a platform cannot provide are recorded as absent, never as zero.

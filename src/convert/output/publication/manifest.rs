@@ -20,7 +20,7 @@ use {
     crate::convert::output::validation::trades::ConversionValidationMetrics,
 };
 use {
-    crate::error::FinThesisError, crate::error::Result, crate::job::ConversionConfig,
+    crate::error::Result, crate::error::SpectraError, crate::job::ConversionConfig,
     crate::job::ConvertJob, crate::merge::PhysicalMergeManifest,
 };
 
@@ -593,8 +593,8 @@ pub(super) fn discover_output_files(directory: &Path) -> Result<Vec<ConversionMa
     Ok(files)
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

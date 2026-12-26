@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Smoothed delta above the close minus smoothed delta below it.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Delta Asymmetry (Above − Below)”. Drafted formula:
+Formula:
 
 $$
 \text{DeltaAbove}-\text{DeltaBelow}
@@ -41,7 +41,7 @@ with [delta above](local-ewma-delta-above-close.mdx) $D^+$ and [delta below](loc
 
 ## Corrections, alternatives and interpretation
 
-A large positive value can arise from buying above, selling below, or both; it is a contrast, not a net direction. The draft says the sign "indicates likely direction of resolution": nothing supports that yet. $(D^+, D^-)$ keeps strictly more information than $A_\delta$.
+A large positive value can arise from buying above, selling below, or both; it is a contrast, not a net direction. The basic formulation says the sign "indicates likely direction of resolution": nothing supports that yet. $(D^+, D^-)$ keeps strictly more information than $A_\delta$.
 
 ## Parameters
 

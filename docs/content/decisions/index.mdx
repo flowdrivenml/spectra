@@ -6,32 +6,28 @@ note: Nothing here has been accepted
 ---
 # Open questions
 
-The fastest way to contribute is to disagree with something here. Each decision has a stable identifier. **Open** means no preference; **Open · recommendation** means this proposal leans one way. None is accepted.
+Each decision has a stable identifier. **Open** means no preference; **Open · recommendation** means this proposal leans one way. None is accepted.
 
 <DecisionRegister />
 
 Discussion links will be added to entries once threads exist.
 
-## Governance questions
-
-Ownership, maintainership, licensing and process have their own register, [G001 to G015](governance.mdx).
-
 ## D001 — Canonical market event representation
 
 <DecisionMeta status="leaning" area="Data" />
 
-**Context.** Every later stage depends on this contract. FinThesis has `Decimal` publication types and a separate execution record generic over price, quantity and metadata; Toxicflow has compact trade and quote structs. The `Decimal` types are now copied into Spectra.
+**Context.** Every later stage depends on this contract. The crate publishes `Decimal` types.
 
 **Problem.** Which fields, units and identities must an event carry, and must there be one physical type for it?
 
 | Candidate | Advantage | Limitation |
 | --- | --- | --- |
-| Extract FinThesis types as the only form | Rich and tested | `Decimal` and owned strings everywhere |
+| Keep the publication types as the only form | Rich and tested | `Decimal` and owned strings everywhere |
 | New minimal columnar schema | Small and fast | Conversion work, rediscovered edge cases |
 | Core schema with optional extensions | Balances both | One physical type still; needs versioning discipline |
 | Semantic contract with several physical representations | Exact research and compact production forms share meaning | More conformance testing and compiled variants |
 
-**Current recommendation.** Define one semantic contract per event family and allow several tested physical representations, starting with the existing `Decimal` records and one integer form. **Related:** [Canonical data architecture](../canonical/index.mdx), [Foundations](../proposal/existing-foundations.mdx).
+**Current recommendation.** Define one semantic contract per event family and allow several tested physical representations, starting with the existing `Decimal` records and one integer form. **Related:** [Canonical data architecture](../canonical/index.mdx), [Foundations](../proposal/capabilities.mdx).
 
 ## D002 — Sampling and feature computation separation
 
@@ -170,14 +166,14 @@ A second choice is how equal timestamps are evaluated: one event at a time by st
 
 <DecisionMeta status="open" area="Features" />
 
-**Context.** Early drafts and a FinThesis prototype use a difference form that does not match the level conservation identity.
+**Context.** A difference form of provision and withdrawal does not match the level conservation identity.
 
 **Problem.** Which definition, and on what price grid?
 
 | Candidate | Advantage | Limitation |
 | --- | --- | --- |
 | Net change as change in depth plus executions | Follows from conservation | Needs reliable trade attribution to levels |
-| Difference form of the drafts | Already prototyped | Meaning is unclear |
+| Difference form | Already prototyped | Meaning is unclear |
 | Depth change only, ignoring trades | Depth-only input | Mixes executions with cancellations |
 
 **Current recommendation.** None yet. The conservation form appears correct and needs review. **Related:** [Structural data](../features/structural-data.mdx).
@@ -253,23 +249,23 @@ A second choice is how equal timestamps are evaluated: one event at a time by st
 
 | Candidate | Advantage | Limitation |
 | --- | --- | --- |
-| Toxicflow E5 grid | Defined by others, with a reference implementation | Original recordings not in the repository; small sessions |
-| FinThesis historical data | Large and realistic | No reference features |
+| [Shared-intermediate grid](../execution/benchmarking.mdx) | Small, fully defined, exact parity possible | Reference and recordings still to be made |
+| Recorded historical data | Large and realistic | No reference features |
 | Synthetic sweep | Controllable | Unrepresentative |
 
-**Current recommendation.** Start with the E5 grid on a new recording for parity, then add a larger labelled workload for scaling. **Related:** [Benchmarking](../execution/benchmarking.mdx).
+**Current recommendation.** Start with the grid on a new recording for parity, then add a larger labelled workload for scaling. **Related:** [Benchmarking](../execution/benchmarking.mdx).
 
-## D016 — Project maintainership
+## D017 — Repository licence
 
 <DecisionMeta status="open" area="Project" />
 
-**Context.** Spectra has one maintainer today and may gain others.
+**Context.** No licence has been adopted for the repository. Third-party terms that apply to parts of it are recorded in [provenance](https://github.com/flowdrivenml/spectra/blob/main/PROVENANCE.md). The retired Python code in `legacy/` has no licence file and more than one author name in its history.
 
-**Problem.** How are decisions, ownership and naming handled?
+**Problem.** Under which terms is the new implementation published?
 
 | Candidate | Advantage | Limitation |
 | --- | --- | --- |
-| Single maintainer | Fast | Little shared ownership |
-| Shared maintainership | Joint ownership | Needs agreed rules |
+| Apache License 2.0 | Permissive, with a patent grant | No obligation to contribute back |
+| No licence for now | Decides nothing early | Others may not reuse the code |
 
-**Current recommendation.** None yet. **Related:** [Governance questions](governance.mdx), which treat this in detail.
+**Current recommendation.** Apache 2.0 for the new implementation, after checking copyright and licences of anything migrated. This is not legal advice and nothing is adopted.

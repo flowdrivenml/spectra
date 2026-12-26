@@ -91,13 +91,9 @@ test("sampling, replay and VPIN respond to input", async ({ page }) => {
 
 test("graph inspection works from the keyboard", async ({ page }) => {
   await page.goto("proposal/architecture/");
-  await expect(
-    page.locator(".composition .react-flow__node").first(),
-  ).toBeVisible();
-  await expect(
-    page.locator(".composition .react-flow__edge").first(),
-  ).toHaveCount(1);
-  // The first diagram on the page is the composition map.
+  await expect(page.locator(".react-flow__node").first()).toBeVisible();
+  await expect(page.locator(".react-flow__edge").first()).toHaveCount(1);
+  // The first diagram on the page is the component view.
   const select = page.getByLabel("Inspect").nth(1);
   await select.focus();
   await select.selectOption({ label: "8 · Sampling" });
@@ -117,32 +113,8 @@ test("logos respect reduced motion", async ({ page }) => {
   await expect(images.first()).toHaveAttribute("src", /\.gif$/);
 });
 
-test("approval workflow follows the selected author", async ({ page }) => {
-  await page.goto("collaboration/contribution-and-review/");
-  const proposed = page.getByTestId("proposed");
-  await expect(proposed).toContainText("Pavlo and Faiyaz");
-  await page.getByRole("button", { name: "Approve" }).first().click();
-  await expect(page.getByTestId("native")).toContainText("would allow");
-  await expect(proposed).toContainText("waiting for Faiyaz");
-  await page.getByRole("button", { name: "Faiyaz", exact: true }).click();
-  await expect(proposed).toContainText("waiting for Pavlo");
-});
-
-test("branching workflow steps to release", async ({ page }) => {
-  await page.goto("collaboration/repository-and-branching/");
-  await page.getByRole("button", { name: "11. Release preparation" }).click();
-  await expect(page.getByTestId("branch-step")).toContainText("released");
-  await expect(page.getByText("release tag")).toBeVisible();
-});
-
 test("foundation views respond to selection", async ({ page }) => {
-  await page.goto("foundations/component-matrix/");
-  const count = page.getByTestId("inventory-count");
-  const all = await count.textContent();
-  await page.getByLabel("Repository").selectOption("Toxicflow");
-  await expect(count).not.toHaveText(all!);
-
-  await page.goto("foundations/finthesis/");
+  await page.goto("proposal/capabilities/");
   await page.getByLabel("Starting point").selectOption("1");
   await expect(
     page.getByRole("button", { name: /^Normalization bypassed/ }),
@@ -150,14 +122,14 @@ test("foundation views respond to selection", async ({ page }) => {
 
   await page.goto("proposal/architecture/");
   await page
-    .locator(".composition-sources")
-    .getByRole("button", { name: /^Toxicflow/ })
-    .click();
-  await expect(page.locator(".composition-detail li").first()).toContainText(
-    "Toxicflow",
+    .getByLabel("Inspect")
+    .first()
+    .selectOption({ label: "Sampling engine" });
+  await expect(page.getByTestId("composition-detail")).toContainText(
+    "Sampling engine depends on",
   );
 
-  await page.goto("foundations/toxicflow-state-and-causality/");
+  await page.goto("canonical/validity-and-causality/");
   const total = page.getByTestId("gap-total");
   const naive = await total.textContent();
   await page.getByLabel("Treat recovery as a new segment").check();

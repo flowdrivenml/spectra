@@ -1,7 +1,7 @@
 // Benchmarkable dimensions of the proposed engine. The comparison matrix is
-// generated from this file. "existing" means code exists in the linked
-// repository, never that it exists in Spectra or has been measured there.
-import { sourceUrl } from "@/data/components";
+// generated from this file. "existing" means the code is in this
+// repository, not that it has been measured.
+import { repository } from "@/lib/site.mjs";
 
 export const benchStatuses = {
   existing: "Existing code",
@@ -36,20 +36,10 @@ export type BenchComponent = {
   page?: string;
 };
 
-const ft = (path: string): Source => ({
-  label: "FinThesis " + path.split("/").slice(-2).join("/"),
-  href: sourceUrl("finthesis", path)!,
+const src = (path: string): Source => ({
+  label: path.split("/").slice(-2).join("/"),
+  href: repository + "/blob/main/" + path,
 });
-const tox = (path: string): Source => ({
-  label: "Toxicflow " + path,
-  href: sourceUrl("toxicflow", path)!,
-});
-
-const research = "engine/src/research/";
-const shared = "engine/src/shared/";
-const lab = "engine/src/lab/";
-const books = research + "books/src/";
-const bars = research + "spectra/src/lib.rs";
 
 function group(
   domain: Domain,
@@ -79,8 +69,6 @@ const sampling = (
   "features/sampling/" + slug,
 ];
 
-const prototype =
-  "A prototype exists in FinThesis; its definition must be checked against the specification before any comparison.";
 const specified = "Specified in the sampling catalogue; no engine code.";
 const experimental = "Experimental construction; definition may still change.";
 
@@ -88,116 +76,105 @@ export const benchComponents: BenchComponent[] = [
   ...group("data", [
     [
       "Trade and depth parsing",
-      "existing",
+      "proposed",
       "Venue formats into typed rows.",
-      [ft(research + "parsing/trades/src/json.rs")],
+      undefined,
     ],
     [
       "CSV decoding",
       "existing",
       "Compare allocation per record and field selection.",
-      [ft(shared + "io/decode/csv.rs")],
+      [src("src/io/decode/csv.rs")],
     ],
     [
       "JSON decoding",
       "existing",
       "Line-delimited reader with a reused buffer.",
-      [ft(shared + "io/source/jsonl.rs")],
+      [src("src/io/source/jsonl.rs")],
     ],
     [
       "Binary decoding",
-      "existing",
+      "proposed",
       "Simple Binary Encoding trade messages.",
-      [ft(research + "parsing/trades/src/sbe.rs")],
+      undefined,
     ],
     [
       "Decompression",
       "existing",
       "gzip and ZIP sources; report compressed and decoded bytes separately.",
-      [ft(shared + "io/source/gzip.rs"), ft(shared + "io/source/zip.rs")],
+      [src("src/io/source/gzip.rs"), src("src/io/source/zip.rs")],
     ],
     [
       "Normalization",
       "existing",
-      "The workload of the FinThesis benchmark harness.",
-      [ft(lab + "normalize/scheduler.rs")],
+      "Reading, checking and publishing one source stream.",
+      [src("src/normalize/scheduler.rs")],
     ],
     [
       "Timestamp conversion",
       "existing",
       "Encodings to nanoseconds.",
-      [ft(shared + "normalization/timestamp.rs")],
+      [src("src/normalize/schema/timestamp.rs")],
     ],
     [
       "Fixed-point conversion",
-      "existing",
+      "proposed",
       "Decimal, fixed-point and integer-tick decoders share one contract.",
-      [
-        ft(research + "numerical/src/lib.rs"),
-        ft(research + "numerical/benches/decode.rs"),
-      ],
+      undefined,
     ],
     [
       "Instrument metadata resolution",
       "existing",
       "Lookup cost matters when done per message.",
-      [ft(shared + "io/instrument.rs")],
+      [src("src/io/instrument.rs")],
     ],
     [
       "Event merging",
       "existing",
       "K-way merge of ordered sources.",
-      [ft(shared + "merge/kway.rs")],
-      "foundations/finthesis-merge",
+      [src("src/merge/heads/kway.rs")],
+      "documentation/next/merging",
     ],
     [
       "Event ordering",
       "existing",
       "The tie-break rule is part of the result.",
-      [ft(lab + "normalize/worker/ordering.rs")],
+      [src("src/normalize/worker/ordering.rs")],
     ],
     [
       "Integrity validation",
       "existing",
       "Cost of checks, never an option to remove them silently.",
-      [ft(lab + "normalize/worker/integrity.rs")],
-      "foundations/finthesis-integrity",
+      [src("src/normalize/worker/integrity.rs")],
+      "documentation/next/normalization/integrity",
     ],
     [
       "Deduplication",
       "existing",
       "Trade reconciliation and redelivery handling.",
-      [
-        ft(lab + "normalize/reconcile.rs"),
-        tox("tests/duplicate_redelivery.rs"),
-      ],
+      [src("src/normalize/reconcile.rs")],
     ],
     [
       "Snapshot handling",
       "existing",
       "Checkpoints and snapshot merges.",
-      [ft(lab + "merge/depth/checkpoint.rs"), tox("src/booksync.rs")],
+      [src("src/merge/depth/checkpoint.rs")],
     ],
     [
       "Order book reconstruction",
-      "existing",
+      "proposed",
       "See the order book domain for storage choices.",
-      [tox("src/replay.rs"), ft(books + "lib.rs")],
+      undefined,
     ],
     [
       "Output conversion",
       "existing",
-      "FinThesis reports materialization and publication separately.",
-      [ft(lab + "convert/execution/trades/parallel.rs")],
+      "Measure materialization and publication separately.",
+      [src("src/convert/execution/trades/parallel.rs")],
     ],
   ]),
   ...group("representation", [
-    [
-      "Array of structures",
-      "existing",
-      "Plain Rust structs per event.",
-      [tox("src/metrics.rs")],
-    ],
+    ["Array of structures", "proposed", "Plain Rust structs per event."],
     [
       "Structure of arrays",
       "proposed",
@@ -208,7 +185,7 @@ export const benchComponents: BenchComponent[] = [
       "Columnar representations",
       "existing",
       "Arrow record batches at file boundaries.",
-      [ft(shared + "persistence/parquet/trade_writer.rs")],
+      [src("src/persistence/parquet/trade_writer.rs")],
     ],
     [
       "Arrow-compatible in-memory batches",
@@ -225,9 +202,9 @@ export const benchComponents: BenchComponent[] = [
     ["Fixed-width records", "proposed", "Predictable offsets and sizes."],
     [
       "Variable-width records",
-      "existing",
+      "proposed",
       "Depth messages with a variable number of levels.",
-      [ft(research + "depth/src/lib.rs")],
+      undefined,
     ],
     [
       "Separate event streams",
@@ -240,14 +217,14 @@ export const benchComponents: BenchComponent[] = [
       "Unified event stream",
       "existing",
       "Merged timeline of trades and depth.",
-      [ft(lab + "merge/output/writers/unified_timeline.rs")],
+      [src("src/merge/output/writers/unified_timeline.rs")],
     ],
     ["Batch sizes", "draft", "Sweep, for example 4 Ki to 256 Ki events."],
     [
       "Numeric representations",
-      "existing",
+      "proposed",
       "Integer ticks, fixed point, decimal, f64.",
-      [ft(research + "numerical/src/lib.rs"), tox("src/orderbook.rs")],
+      undefined,
     ],
     [
       "Memory alignment strategies",
@@ -258,15 +235,15 @@ export const benchComponents: BenchComponent[] = [
   ...group("book", [
     [
       "BTreeMap book",
-      "existing",
+      "proposed",
       "General reference structure; logarithmic updates.",
-      [tox("src/orderbook.rs"), ft(books + "sparse.rs")],
+      undefined,
     ],
     [
       "Dense price ladder",
-      "existing",
+      "proposed",
       "Constant-time indexing inside a fixed grid; rejects or counts prices outside it.",
-      [ft(books + "dense.rs"), tox("src/orderbook.rs")],
+      undefined,
     ],
     [
       "Sparse (paged) price ladder",
@@ -275,9 +252,9 @@ export const benchComponents: BenchComponent[] = [
     ],
     [
       "Sorted vectors",
-      "existing",
+      "proposed",
       "Contiguous; insertion shifts elements.",
-      [ft(books + "sparse.rs")],
+      undefined,
     ],
     [
       "Hash map with ordering index",
@@ -308,39 +285,27 @@ export const benchComponents: BenchComponent[] = [
     ],
   ]),
   ...group("sampling", [
-    sampling("Time bars", "time-bars", "existing", "Fixed time intervals.", [
-      ft(bars),
-      tox("src/robustness.rs"),
-    ]),
-    sampling("Tick bars", "tick-bars", "existing", prototype, [ft(bars)]),
-    sampling(
-      "Volume bars",
-      "volume-bars",
-      "existing",
-      "Prototype bars and Toxicflow volume buckets; bucket splitting rules differ.",
-      [ft(bars), tox("src/metrics.rs")],
-    ),
-    sampling("Dollar bars", "dollar-bars", "existing", prototype, [ft(bars)]),
+    sampling("Time bars", "time-bars", "proposed", "Fixed time intervals."),
+    sampling("Tick bars", "tick-bars", "proposed", specified),
+    sampling("Volume bars", "volume-bars", "proposed", specified),
+    sampling("Dollar bars", "dollar-bars", "proposed", specified),
     sampling(
       "Tick imbalance bars",
       "tick-imbalance-bars",
-      "existing",
-      prototype,
-      [ft(bars)],
+      "proposed",
+      specified,
     ),
     sampling(
       "Volume imbalance bars",
       "volume-imbalance-bars",
-      "existing",
-      prototype,
-      [ft(bars)],
+      "proposed",
+      specified,
     ),
     sampling(
       "Dollar imbalance bars",
       "dollar-imbalance-bars",
-      "existing",
-      prototype,
-      [ft(bars)],
+      "proposed",
+      specified,
     ),
     sampling("Tick run bars", "tick-run-bars", "proposed", specified),
     sampling("Volume run bars", "volume-run-bars", "proposed", specified),
@@ -435,12 +400,7 @@ export const benchComponents: BenchComponent[] = [
     ),
   ]),
   ...group("features", [
-    [
-      "Rolling windows",
-      "existing",
-      "Rolling sums with add and remove.",
-      [tox("src/metrics.rs")],
-    ],
+    ["Rolling windows", "proposed", "Rolling sums with add and remove."],
     [
       "Moving averages",
       "draft",
@@ -450,29 +410,28 @@ export const benchComponents: BenchComponent[] = [
     ],
     [
       "Variance and covariance estimators",
-      "existing",
+      "proposed",
       "Rolling sufficient statistics; recomputation from the window is the check.",
-      [tox("src/metrics.rs")],
     ],
     [
       "Order flow imbalance",
-      "existing",
+      "proposed",
       "Event contributions and bar sums.",
-      [tox("src/metrics.rs")],
+      undefined,
       "features/order-flow/order-flow-imbalance",
     ],
     [
       "VPIN",
-      "existing",
+      "proposed",
       "Batch and incremental forms.",
-      [tox("src/metrics.rs")],
+      undefined,
       "features/toxicity/vpin",
     ],
     [
       "Kyle's lambda",
-      "existing",
+      "proposed",
       "Rolling regression and a robust variant.",
-      [tox("src/metrics.rs"), tox("src/robustness.rs")],
+      undefined,
       "features/liquidity-and-impact",
     ],
     [
@@ -484,17 +443,12 @@ export const benchComponents: BenchComponent[] = [
     ],
     [
       "Depth-dependent features",
-      "existing",
+      "proposed",
       "Ladder and footprint views.",
-      [ft(research + "spectra/src/spatial.rs")],
+      undefined,
       "features/spatial",
     ],
-    [
-      "Arrival intensity",
-      "existing",
-      "Exact counts over time.",
-      [ft(research + "spectra/src/intensity.rs")],
-    ],
+    ["Arrival intensity", "proposed", "Exact counts over time.", undefined],
     [
       "Shared intermediates",
       "proposed",
@@ -504,9 +458,9 @@ export const benchComponents: BenchComponent[] = [
     ],
     [
       "Incremental statistics",
-      "existing",
+      "proposed",
       "Constant work per update; drift against recomputation must be tested.",
-      [tox("src/metrics.rs")],
+      undefined,
       "execution/incremental",
     ],
     [
@@ -547,7 +501,7 @@ export const benchComponents: BenchComponent[] = [
       "Dynamic scheduling",
       "existing",
       "Threads pulling tasks from a shared queue.",
-      [ft(lab + "normalize/scheduler.rs")],
+      [src("src/normalize/scheduler.rs")],
     ],
     [
       "Work stealing",
@@ -598,9 +552,9 @@ export const benchComponents: BenchComponent[] = [
     ],
     [
       "Thread counts and queue capacities",
-      "existing",
-      "Worker counts are swept by the FinThesis harness.",
-      [ft(lab + "normalize/benchmark/plan.rs")],
+      "proposed",
+      "Sweep worker counts.",
+      undefined,
     ],
     ["Task granularity", "proposed", "Overhead against load balance."],
     [
@@ -629,15 +583,15 @@ export const benchComponents: BenchComponent[] = [
     ["Object pools", "proposed", "Reuse without reallocation."],
     [
       "Preallocation",
-      "existing",
+      "proposed",
       "The dense book reserves its grid and scratch at construction.",
-      [ft(books + "dense.rs")],
+      undefined,
     ],
     [
       "Buffer reuse",
       "existing",
       "Decoder buffers kept across records.",
-      [ft(shared + "io/source/jsonl.rs")],
+      [src("src/io/source/jsonl.rs")],
     ],
     ["Ring buffers", "proposed", "Window state of fixed capacity."],
     [
@@ -650,7 +604,7 @@ export const benchComponents: BenchComponent[] = [
       "Memory admission budget",
       "existing",
       "Blocking reservation of estimated memory, scratch and file handles.",
-      [ft(shared + "historical/budget.rs")],
+      [src("src/runtime/budget.rs")],
     ],
     [
       "Memory mapping",
@@ -669,16 +623,11 @@ export const benchComponents: BenchComponent[] = [
       "existing",
       "Trade and depth writers.",
       [
-        ft(shared + "persistence/parquet/trade_writer.rs"),
-        ft(shared + "persistence/parquet/depth_writer.rs"),
+        src("src/persistence/parquet/trade_writer.rs"),
+        src("src/persistence/parquet/depth_writer.rs"),
       ],
     ],
-    [
-      "Arrow IPC",
-      "existing",
-      "Readable input of the FinThesis cleaning tool.",
-      [ft(lab + "clean/records.rs")],
-    ],
+    ["Arrow IPC", "proposed", "Spreadsheet input.", undefined],
     [
       "Custom binary formats",
       "research",
@@ -687,14 +636,14 @@ export const benchComponents: BenchComponent[] = [
     [
       "Compression algorithm and level",
       "existing",
-      "FinThesis writers use Zstandard; levels are a parameter to sweep.",
-      [ft(shared + "persistence/parquet/trade_writer.rs")],
+      "The writers use Zstandard; levels are a parameter to sweep.",
+      [src("src/persistence/parquet/trade_writer.rs")],
     ],
     [
       "Row group and file sizes",
-      "existing",
+      "proposed",
       "Exposed as benchmark overrides.",
-      [ft(lab + "normalize/benchmark/plan.rs")],
+      undefined,
     ],
     ["Read-ahead and buffered I/O", "proposed", "Buffer sizes and prefetch."],
     [
@@ -706,7 +655,7 @@ export const benchComponents: BenchComponent[] = [
       "Parallel decoding and encoding",
       "existing",
       "Parallel conversion and validation paths.",
-      [ft(lab + "convert/execution/trades/parallel.rs")],
+      [src("src/convert/execution/trades/parallel.rs")],
     ],
     [
       "Intermediate datasets and materialization",
@@ -729,7 +678,7 @@ export const benchComponents: BenchComponent[] = [
       "Multithreaded CPU",
       "existing",
       "A scheduler choice combined with a kernel choice.",
-      [ft(lab + "normalize/scheduler.rs")],
+      [src("src/normalize/scheduler.rs")],
     ],
     [
       "GPU execution",

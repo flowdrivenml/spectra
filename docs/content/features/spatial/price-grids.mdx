@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: book update
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -49,11 +49,11 @@ $$
 
 The rule to follow: **accumulate in exact ticks, project at emission**. [Reprojection](reprojection.mdx) shows what goes wrong otherwise.
 
-## Original Spectra grid draft
+## Basic grid formulation
 
-The [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid.md) uses $b = \lfloor (p - p_0)/\Delta p \rfloor$, with $p_0$ "typically mid-price at bar open", and also requires $\Delta p$ and $p_0$ to stay constant across all bars and features. The two statements conflict: a mid at bar open changes from bar to bar, so bucket $b$ of one bar and bucket $b$ of the next cover different prices and $X^{(1)}[b] + X^{(2)}[b]$ adds unrelated prices. Correction: either fix $p_0$ for the whole stream (an absolute grid), or keep $p_0$ per bar as metadata and reproject from ticks before any cross-bar operation. The second is a relative grid and should be named one.
+The basic formulation uses $b = \lfloor (p - p_0)/\Delta p \rfloor$, with $p_0$ "typically mid-price at bar open", and also requires $\Delta p$ and $p_0$ to stay constant across all bars and features. The two statements conflict: a mid at bar open changes from bar to bar, so bucket $b$ of one bar and bucket $b$ of the next cover different prices and $X^{(1)}[b] + X^{(2)}[b]$ adds unrelated prices. Correction: either fix $p_0$ for the whole stream (an absolute grid), or keep $p_0$ per bar as metadata and reproject from ticks before any cross-bar operation. The second is a relative grid and should be named one.
 
-The FinThesis prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bb/engine/src/research/spectra/src/spatial.rs) uses a fixed origin, a fixed width in ticks, a fixed number of buckets, and rejects prices outside the range. It stores signed executed volume only.
+A simpler grid fixes the origin, the width in ticks and the number of buckets, rejects prices outside the range and stores signed executed volume only.
 
 ## Boundaries and precision
 

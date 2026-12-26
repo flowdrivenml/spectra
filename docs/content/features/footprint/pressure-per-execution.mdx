@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: \sum_i\lvert\Delta_i\rvert/T
 
 Average net one-sided quantity per trade, measured level by level.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Pressure per Execution*, written there as $\sum|\delta_i|/\sum t_i$.
+Also written as $\sum|\delta_i|/\sum t_i$.
 
 ## Formulation
 
@@ -61,7 +61,7 @@ $\lvert\sum_i\Delta_i\rvert/T$ is a different, never larger quantity: net bar de
 
 ## Limitations
 
-The draft reads low values as heavy absorption and high ones as efficient pressure transfer. No price response enters the formula, so it measures neither.
+The basic formulation reads low values as heavy absorption and high ones as efficient pressure transfer. No price response enters the formula, so it measures neither.
 
 ## Related
 

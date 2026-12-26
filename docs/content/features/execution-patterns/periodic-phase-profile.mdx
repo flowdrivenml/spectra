@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(K) per period
 clock: trades, reported at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,17 +26,15 @@ Folds trades onto a cycle of length $P$ so that activity recurring at the same o
 
 ## Provenance
 
-[original Spectra draft `twap periodic execution detection.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/twap%20periodic%20execution%20detection.md).
-
 ## Formulation
 
-$\theta_i=t_i\bmod P$, with $t_i$ measured from a declared epoch (for example Unix time, so that $P=60$ s aligns with clock minutes). The draft sums over trades with $\theta_i=\theta$; for continuous timestamps that must be a bin $b_i=\lfloor K\theta_i/P\rfloor\in\{0,\dots,K-1\}$:
+$\theta_i=t_i\bmod P$, with $t_i$ measured from a declared epoch (for example Unix time, so that $P=60$ s aligns with clock minutes). The basic formulation sums over trades with $\theta_i=\theta$; for continuous timestamps that must be a bin $b_i=\lfloor K\theta_i/P\rfloor\in\{0,\dots,K-1\}$:
 
 $$
 V_B[b]=\sum_{i\in B,\,b_i=b}v_i,\quad SV_B[b]=\sum_{i\in B,\,b_i=b}s_iv_i,\quad N_B[b]=\#\{i\in B:b_i=b\}
 $$
 
-The draft suggests $P\in\{5,10,30,60,300\}$ s and concatenating the vectors with scalar diagnostics ([phase entropy](phase-entropy.mdx), [start-window imbalance](start-window-imbalance.mdx), [peak-to-mean](phase-peak-to-mean.mdx)) into $x_B$. Mid price, spread and volatility are optional context.
+The basic formulation suggests $P\in\{5,10,30,60,300\}$ s and concatenating the vectors with scalar diagnostics ([phase entropy](phase-entropy.mdx), [start-window imbalance](start-window-imbalance.mdx), [peak-to-mean](phase-peak-to-mean.mdx)) into $x_B$. Mid price, spread and volatility are optional context.
 
 ## Exposure
 
@@ -44,7 +42,7 @@ If a bar is not a whole number of periods, some phases are observed more often. 
 
 ## Downstream use
 
-The draft feeds $x_B$ to an autoencoder. That is research outside the engine. Its claim that the representation makes TWAP detectable is a hypothesis.
+The basic formulation feeds $x_B$ to an autoencoder. That is research outside the engine. Its claim that the representation makes TWAP detectable is a hypothesis.
 
 ## Parameters, state, missing data
 

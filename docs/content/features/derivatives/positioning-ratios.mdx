@@ -10,10 +10,10 @@ incremental: yes
 time: O(venues) per publication
 memory: O(venues)
 clock: ratio publications
-provenance: legacy
+basis: adaptation
 review: verified
 fitted: no
-implementation: legacy
+implementation: none
 aliases: TTA ratio; TTP ratio; GTA ratio; long/short ratio
 preview: \bar R=\bar f/(1-\bar f)
 ---
@@ -54,7 +54,7 @@ Ratios 3 and 1 with equal weights: fractions 0.75 and 0.5, pooled fraction 0.625
 
 <FeatureDemo id="derivatives/positioning-ratios" />
 
-## Behaviour of the legacy implementation
+## Python prototype behaviour
 
 `indomnifier` took the open-interest-weighted mean of the ratios themselves, including account ratios, for which open interest is not the counted unit. It exposed them as `TTA`, `TTP` and `GTA` ratios.
 
@@ -68,4 +68,4 @@ Swapping long and short inverts the result.
 
 ## Implementation status
 
-A mean of ratios is implemented in legacy Spectra (Python). Proposed for Spectra; website demonstration only.
+A mean of ratios is implemented in the Python prototype. Proposed for Spectra; website demonstration only.

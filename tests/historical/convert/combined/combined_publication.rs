@@ -104,7 +104,7 @@ fn publishes_valid_combined_conversion() {
 
     println!();
     println!("{}", "=".repeat(90));
-    println!("FINTHESIS — ATOMIC COMBINED PUBLICATION");
+    println!("SPECTRA — ATOMIC COMBINED PUBLICATION");
     println!("{}", "=".repeat(90));
 
     println!("Events           : {}", publication.events_written);

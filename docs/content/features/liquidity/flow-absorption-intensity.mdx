@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: trade and best quote
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -23,7 +23,7 @@ preview: \mathcal A_s=V_s\,\mathrm{Dom}\,S_s(1+\lambda\log(1+R_s))
 
 ## Summary
 
-A non-negative, per-side score at the touch from the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_absorption_ewma.md): large when one side of aggressive flow dominates and the quote it hits does not move. It is a different feature from the [absorption impulse](absorption-impulse.mdx).
+A non-negative, per-side score at the touch: large when one side of aggressive flow dominates and the quote it hits does not move. It is a different feature from the [absorption impulse](absorption-impulse.mdx).
 
 ## Original formulation
 
@@ -48,19 +48,19 @@ $$
 4. $R$ is about $V/\varepsilon$ when nothing was seen to deplete.
 5. $\mathrm{Dom}$ does not say **which** side dominates, although $V_s$ does weight it.
 6. Summing $\mathcal A$ on every event, as the price map does, depends on message rate. Summing it per trade still depends on how an order is reported: with $\mathrm{Dom} = S = 1$ and $\lambda = 0$, one print of 10 scores 10, while two prints of 5 at the same instant score 5 and 10 ([spatial absorption](../spatial/spatial-absorption.mdx)).
-7. **A score taken only at trades never sees the quote move in $S$.** A trade leaves the quote unchanged, so the draft's one-event difference is 0 on every trade event and $S = 1$ unless a source delivers trade and quote together.
+7. **A score taken only at trades never sees the quote move in $S$.** A trade leaves the quote unchanged, so the basic formulation's one-event difference is 0 on every trade event and $S = 1$ unless a source delivers trade and quote together.
 
 ## Version evaluated here
 
-A labelled change to the proposal, not the draft: scored on trades of side $s$ only; $\mathrm{Dom}$ without $\varepsilon$ and undefined at zero total; no score without a quote; and, because of item 7, $\lvert\Delta P_s\rvert$ in $S$ is the move of the hit quote since the previous scored trade of that side ($S = 1$ for the first). Depletion is left as drafted. The demonstration offers both weightings.
+A labelled change to the proposal, not the basic formulation: scored on trades of side $s$ only; $\mathrm{Dom}$ without $\varepsilon$ and undefined at zero total; no score without a quote; and, because of item 7, $\lvert\Delta P_s\rvert$ in $S$ is the move of the hit quote since the previous scored trade of that side ($S = 1$ for the first). Depletion is left as drafted. The demonstration offers both weightings.
 
 ## Parameters and warm-up
 
-Half-lives $h_V$, $h_D$ in seconds (one value in the demonstration), refresh weight $\lambda \ge 0$. The draft's suggested ranges and its warm-up of 3 to 5 half-lives are untested proposals. States clear at a gap.
+Half-lives $h_V$, $h_D$ in seconds (one value in the demonstration), refresh weight $\lambda \ge 0$. The basic formulation's suggested ranges and its warm-up of 3 to 5 half-lives are untested proposals. States clear at a gap.
 
 ## Worked example
 
-Quote size 20, then two buys of 5 at the same instant, one second later, $h = 1$ s, $\lambda = 0$. Draft weights: 2.5 and 2.5, the second trade ignored. Decayed mass: 5 and 10.
+Quote size 20, then two buys of 5 at the same instant, one second later, $h = 1$ s, $\lambda = 0$. Basic weights: 2.5 and 2.5, the second trade ignored. Decayed mass: 5 and 10.
 
 ## Demonstration
 

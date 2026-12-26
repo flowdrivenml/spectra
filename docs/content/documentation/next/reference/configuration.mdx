@@ -74,4 +74,6 @@ The same keys as merge without `partitioning`. A conversion **job** carries its 
 
 ## Project root
 
-Relative paths are resolved against the project root: `--project-root`, else `FINTHESIS_PROJECT_ROOT` (which must contain `data/.config/engine`), else the nearest ancestor of the current directory containing it, else the current directory.
+Relative paths are resolved against the project root: `--project-root`, else `SPECTRA_PROJECT_ROOT` (which must contain `data/.config/engine`), else the nearest ancestor of the current directory containing it, else the current directory.
+
+`SPECTRA_HISTORICAL_CONFIG` or `SPECTRA_HISTORICAL_FORMATS` points at another profile catalogue; setting both to different roots is an error. Setting `SPECTRA_PROFILE` prints merge stage timings.

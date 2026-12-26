@@ -42,7 +42,7 @@ where
     with_source_reader(path, container, archive_member, |reader| {
         let result = callback(reader)?;
         std::io::copy(reader, &mut std::io::sink()).map_err(|source| {
-            crate::error::FinThesisError::SourceRead {
+            crate::error::SpectraError::SourceRead {
                 path: path.to_path_buf(),
                 source,
             }

@@ -21,7 +21,7 @@ impl crate::formats::trades::InstrumentMatcher {
                 .iter()
                 .map(|v| {
                     v.as_str().map(str::to_owned).ok_or_else(|| {
-                        crate::error::FinThesisError::InvalidConfiguration(
+                        crate::error::SpectraError::InvalidConfiguration(
                             "invalid family symbol mapping".into(),
                         )
                     })

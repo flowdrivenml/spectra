@@ -11,7 +11,7 @@ incremental: yes
 time: O(changed levels) per book
 memory: O(P)
 clock: book update
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: none
@@ -30,11 +30,11 @@ $$
 \mathcal P_I[b] = \sum_{p \in b} \mathcal P_I[p]
 $$
 
-Compute per price first, project second. $\mathcal P_I[b]$ is a lower bound on additions in the bucket under the [stated assumptions](../liquidity/liquidity-provision-withdrawal.mdx#required-assumptions); hidden executions can inflate it. The same quantity accumulated without reset is [cumulative additions](cumulative-additions.mdx); the draft's "estimated net provision" is this.
+Compute per price first, project second. $\mathcal P_I[b]$ is a lower bound on additions in the bucket under the [stated assumptions](../liquidity/liquidity-provision-withdrawal.mdx#required-assumptions); hidden executions can inflate it. The same quantity accumulated without reset is [cumulative additions](cumulative-additions.mdx); the basic formulation's "estimated net provision" is this.
 
 ## Original formulation
 
-The [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid.md) writes $\bar P_B[b] = \sum_{t\in B} \max(\Delta(D_t[b] - T_t[b]), 0)$. It is a sum despite the bar notation, and it disagrees with the conservation identity; see [provision and withdrawal](../liquidity/liquidity-provision-withdrawal.mdx).
+The basic formulation writes $\bar P_B[b] = \sum_{t\in B} \max(\Delta(D_t[b] - T_t[b]), 0)$. It is a sum despite the bar notation, and it disagrees with the conservation identity; see [provision and withdrawal](../liquidity/liquidity-provision-withdrawal.mdx).
 
 ## Order of operations matters
 

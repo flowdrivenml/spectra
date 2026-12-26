@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) remembered price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -27,17 +27,17 @@ Number of window prices whose remembered volume is negligible.
 
 ## Provenance
 
-Heading "Number of Empty / Near-Empty Levels (±k)" of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), local-window indicators around the close. The suggested within-window p10 threshold makes the count nearly constant or zero.
+A local-window indicator around the close. The suggested within-window p10 threshold makes the count nearly constant or zero.
 
 ## Inputs and notation
 
-Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume (the draft's $\tilde v^{ask}$, $\tilde v^{bid}$), $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
+Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume, $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
 
 ## Formulation
 
 $$N_\emptyset=\sum_{i\in\mathcal I_k}\mathbf 1(\tilde V_i\le\varepsilon_v)$$
 
-The original writes a strict inequality, $\tilde V_i\lt\varepsilon_v$. **Correction of the suggested threshold.** The draft suggests $\varepsilon_v$ be the 10th percentile of the window's own values. At most $\lceil 0.1\,(n-1)\rceil$ values lie strictly below that percentile (linear-interpolation definition), so the count of empty levels is capped near a tenth of the window whatever the market does; and when the percentile is 0, nothing is below it, so truly empty levels are not counted. The demonstration instead uses, as a proposal, $\varepsilon_v=\theta M/n$ with $M$ the window mass, and calls a level non-trivial when $\tilde V_i>\varepsilon_v$ (empty otherwise, which also covers $M=0$). A trailing quantile of past volumes or an absolute lot floor are other valid choices. An EWMA never returns exactly to zero after a trade, so some threshold is necessary.
+The original writes a strict inequality, $\tilde V_i\lt\varepsilon_v$. **Correction of the suggested threshold.** The basic formulation suggests $\varepsilon_v$ be the 10th percentile of the window's own values. At most $\lceil 0.1\,(n-1)\rceil$ values lie strictly below that percentile (linear-interpolation definition), so the count of empty levels is capped near a tenth of the window whatever the market does; and when the percentile is 0, nothing is below it, so truly empty levels are not counted. The demonstration instead uses, as a proposal, $\varepsilon_v=\theta M/n$ with $M$ the window mass, and calls a level non-trivial when $\tilde V_i>\varepsilon_v$ (empty otherwise, which also covers $M=0$). A trailing quantile of past volumes or an absolute lot floor are other valid choices. An EWMA never returns exactly to zero after a trade, so some threshold is necessary.
 
 ## Computation
 

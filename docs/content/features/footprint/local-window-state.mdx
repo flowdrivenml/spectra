@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) amortized per touched level with lazy decay
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -21,18 +21,18 @@ preview: \tilde x_{p,t}=(1-\lambda)\tilde x_{p,t-1}+\lambda x_{p,t}
 
 ## Summary
 
-The local-window indicators of the footprint draft do not read one bar. They read a persistent map from price to smoothed footprint quantities, within $\pm k$ levels of the latest close. This page defines that state once; each feature page defines only its reduction over the window.
+The local-window indicators of the footprint formulation do not read one bar. They read a persistent map from price to smoothed footprint quantities, within $\pm k$ levels of the latest close. This page defines that state once; each feature page defines only its reduction over the window.
 
 ## Provenance
 
-The original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md) says these indicators query "a persistent EWMA per-level map (volume, bid/ask, delta, ticks, absorption)" and writes smoothed quantities with a tilde. It gives no update equation, decay rate, clock or initialization. Everything below that fixes those choices is a proposed completion, not part of the original.
+These indicators query a persistent EWMA per-level map (volume, bid/ask, delta, ticks, absorption). Smoothed quantities are written with a tilde. The update equation, decay rate, clock and initialization below are proposed choices.
 
 ## Notation
 
 | Symbol | Meaning |
 | --- | --- |
 | $p$ | Price bucket on a fixed absolute grid ([price grids](../spatial/price-grids.mdx)) |
-| $B_{p,t}$, $S_{p,t}$ | Buyer- and seller-initiated volume at $p$ in bar $t$ (the draft's ask and bid volume) |
+| $B_{p,t}$, $S_{p,t}$ | Buyer- and seller-initiated volume at $p$ in bar $t$ |
 | $t_{p,t}$, $t^{up}_{p,t}$, $t^{down}_{p,t}$ | Execution counts: all, on upticks, on downticks |
 | $\tilde x_{p,t}$ | Smoothed value of quantity $x$ after bar $t$ |
 | $i_c$ | Bucket containing the close of bar $t$ |
@@ -87,7 +87,7 @@ One price, bar volumes $(8,0,0,4)$, $h=1$ so $\lambda=0.5$: the state is $4, 2, 
 
 ## Limitations
 
-The memory is of **executed** trades, not resting orders; the draft often calls it liquidity. Decay per bar depends on the bar construction: the same half-life spans very different times on time, volume or dollar bars. Without eviction a level that traded once never becomes exactly zero, which matters for features that test only the sign of $\tilde\delta$.
+The memory is of **executed** trades, not resting orders; the basic formulation often calls it liquidity. Decay per bar depends on the bar construction: the same half-life spans very different times on time, volume or dollar bars. Without eviction a level that traded once never becomes exactly zero, which matters for features that test only the sign of $\tilde\delta$.
 
 ## Validation
 

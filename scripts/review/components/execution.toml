@@ -1,0 +1,41 @@
+# Ids are permanent. Fields: docs/content/documentation/next/tools/review.mdx
+
+[[components]]
+id = "execution.graph"
+name = "Computational graph and dependency resolution"
+description = "Shared upstream computation and execution planning."
+criticality = "R0"
+implementation = "planned"
+dependencies = ["core.canonical"]
+
+[[components]]
+id = "execution.memory"
+name = "Execution memory layouts"
+description = "Memory primitives and state lifetime."
+criticality = "R0"
+implementation = "planned"
+dependencies = ["core.runtime_limits"]
+
+[[components]]
+id = "execution.cpu_scheduler"
+name = "CPU scheduler"
+description = "Parallel execution of the graph."
+criticality = "R0"
+implementation = "planned"
+dependencies = ["execution.graph", "execution.memory"]
+
+[[components]]
+id = "execution.gpu"
+name = "GPU kernels"
+description = "Optional accelerator kernels."
+criticality = "R0"
+implementation = "planned"
+dependencies = ["execution.graph", "execution.memory"]
+
+[[components]]
+id = "execution.state"
+name = "State persistence and restoration"
+description = "Checkpointing of incremental state."
+criticality = "R0"
+implementation = "planned"
+dependencies = ["execution.graph"]

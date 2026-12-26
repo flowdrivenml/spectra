@@ -27,28 +27,15 @@ Equality is checked against a simple reference on every input ([correctness](cor
 
 | Source | Structure | Notes |
 | --- | --- | --- |
-| FinThesis [`BookStore`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/shared/domain/book/store.rs) | One `BTreeMap` per side from price to level | Reports whether an update changed state; snapshot replacement builds new maps |
-| Toxicflow [`OrderBook`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/orderbook.rs) | `BTreeMap` from integer price (scale $10^8$) to quantity | Sequence checks and validity counters |
-| Toxicflow `PriceLadder`, same file | One vector slot per tick in a fixed band, per side; cached best slot | Out-of-band levels are counted and not stored |
+| `BookStore` (`src/domain/book/store.rs`) | One `BTreeMap` per side from price to level | Reports whether an update changed state; snapshot replacement builds new maps |
 
-Three properties of the ladder at that commit matter for benchmark design. They follow from reading the code, not from timing it.
+A dense price ladder (one slot per tick in a fixed band, with a cached best slot) is the usual alternative to a tree. Three properties matter for benchmark design:
 
-- The documented example of 20,000 slots at a 0.01 tick covers a price band 200 wide in quote currency, with 16 bytes per optional quantity, about 640 kB for both sides.
-- After the best level is removed, the rescan starts at the edge of the band rather than at the previous best, so its cost grows with the empty headroom beyond the touch.
-- Counting the levels scans the whole band.
+- Memory is proportional to the band, not to the number of levels: 20,000 slots at a 0.01 tick cover a band 200 wide in quote currency.
+- After the best level is removed, a rescan that starts at the edge of the band rather than at the previous best has a cost that grows with the empty headroom.
+- Levels outside the band must be handled or reported; dropping them silently implements a different contract.
 
-### Measurements
-
-A [Toxicflow test](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/tests/stage3_toxicflow_4.rs) replays one trace through both books and prints throughput, per-event latency percentiles, allocation counts and peak resident memory. **No results of it are recorded in the repository, so none are quoted here.** Its design also limits what a run could show:
-
-- the trace is synthetic and seeded: 50,000 events of one to four level changes within 40 ticks of a random-walking mid, from a 50-level snapshot;
-- the mid is clamped to a range inside the ladder's band, so overflow is never exercised;
-- only updates are timed, not reads;
-- each event is timed individually, so timer overhead is inside the figures;
-- peak resident memory of one process is monotonic, so the second book cannot be measured separately;
-- the build profile is whatever the test is invoked with.
-
-It is a good differential fixture and a starting point for a [microbenchmark](microbenchmarks.mdx), not evidence about which structure is faster on a market.
+A comparison also has to exercise overflow, time reads as well as updates, keep timer overhead out of per-event figures and measure peak memory of each structure in its own process.
 
 ## Candidate representations
 

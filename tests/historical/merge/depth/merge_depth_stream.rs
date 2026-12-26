@@ -15,7 +15,7 @@ fn streams_generated_depth_archives() {
 
     let boundaries = reconcile_depth_boundaries(&inventory).expect("reconcile boundaries");
 
-    println!("\nFINTHESIS — LOGICAL DEPTH STREAMS");
+    println!("\nSPECTRA — LOGICAL DEPTH STREAMS");
 
     for dataset_id in job.inputs {
         let tasks = inventory

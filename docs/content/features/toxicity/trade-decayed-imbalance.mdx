@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(1)
 clock: trade
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -22,7 +22,7 @@ preview: \lvert V^+_t - V^-_t \rvert / V_t
 
 ## Summary
 
-The original draft "VPIN EWMA". It keeps no buckets and is synchronized to trades, so it is named for what it computes rather than VPIN.
+The basic formulation "VPIN EWMA". It keeps no buckets and is synchronized to trades, so it is named for what it computes rather than VPIN.
 
 ## Formulation (original)
 
@@ -47,18 +47,18 @@ $$
 
 The zero-initialization bias multiplies numerator and denominator alike and cancels. With $\epsilon$, a $V_t$ below $\epsilon$ reports a value smaller than the true ratio; emit no value when $V_t = 0$ and drop $\epsilon$.
 
-## Corrections to the draft
+## Corrections to the basic formulation
 
 - It states the construction is "volume-synchronized via exponential decay". The decay per step is the same for every trade, whatever its size: it is **trade**-synchronized. See the [volume-decayed form](volume-decayed-imbalance.mdx).
 - It depends on how prints are reported: splitting one trade into two changes the value.
 
 ## Warm-up, gaps and emission
 
-State updates on every trade and persists across bars; a value is snapshotted at bar close with its age. The draft warms up after a configured multiple of $h$. After a gap, reset or mark stale by declared policy. Unknown signs: skip in both numerator and denominator (proposed).
+State updates on every trade and persists across bars; a value is snapshotted at bar close with its age. The basic formulation warms up after a configured multiple of $h$. After a gap, reset or mark stale by declared policy. Unknown signs: skip in both numerator and denominator (proposed).
 
 ## Parameters
 
-$h > 0$ trades; the draft's range 100 to 50000 is unvalidated. Restricting to liquidation trades gives a variant with a different population.
+$h > 0$ trades; the basic formulation's range 100 to 50000 is unvalidated. Restricting to liquidation trades gives a variant with a different population.
 
 ## Worked example
 
@@ -71,10 +71,6 @@ $h = 1$: buy 10, sell 4, buy 2. $(V^+, V^-)$ is $(5, 0)$, $(2.5, 2)$, $(2.25, 1)
 ## Limitations
 
 A single large trade dominates for about $h$ trades. It measures one-sidedness, not price impact or information.
-
-## References
-
-- [Original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_vpin_ewma.md)
 
 ## Related
 

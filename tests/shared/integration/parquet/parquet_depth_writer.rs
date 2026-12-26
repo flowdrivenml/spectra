@@ -35,8 +35,7 @@ impl TestDirectory {
     fn new(name: &str) -> Self {
         let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
 
-        let path =
-            std::env::temp_dir().join(format!("finthesis-{name}-{}-{id}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("spectra-{name}-{}-{id}", std::process::id()));
 
         fs::create_dir_all(&path).unwrap();
 

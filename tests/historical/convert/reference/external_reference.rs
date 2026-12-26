@@ -315,7 +315,7 @@ fn prints_external_reference_summary() {
 
     println!();
     println!("{}", "=".repeat(85));
-    println!("FINTHESIS — EXTERNAL TRADE REFERENCES");
+    println!("SPECTRA — EXTERNAL TRADE REFERENCES");
     println!("{}", "=".repeat(85));
 
     println!("Reference streams : {}", state.len());

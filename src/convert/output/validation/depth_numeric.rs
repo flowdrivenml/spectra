@@ -6,8 +6,8 @@ use num_traits::One;
 use {
     crate::convert::ConversionDecimal, crate::convert::output::CONVERSION_STATUS_CONVERTED,
     crate::convert::output::CONVERSION_STATUS_IDENTITY,
-    crate::convert::output::CONVERSION_STATUS_UNAVAILABLE, crate::error::FinThesisError,
-    crate::error::Result,
+    crate::convert::output::CONVERSION_STATUS_UNAVAILABLE, crate::error::Result,
+    crate::error::SpectraError,
 };
 
 #[derive(Debug, Clone, Default)]
@@ -168,8 +168,8 @@ fn struct_column<'a, T: Array + 'static>(array: &'a StructArray, name: &str) -> 
         .ok_or_else(|| invalid_error(format!("missing depth struct field: {name}")))
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

@@ -1,6 +1,6 @@
 ---
 status: proposed
-description: The engineering problems behind the rewrite, with concrete examples from existing projects.
+description: The engineering problems behind the rewrite, with concrete examples.
 ---
 # Motivation
 
@@ -12,11 +12,11 @@ A pipeline that feeds one merged stream to every feature makes trade-only work p
 
 ## Repeated computation
 
-Parameter exploration multiplies whatever is inefficient. Toxicflow's robustness runner is a clear, small example. It evaluates a [preregistered grid of 15 configurations](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/experiments/e5/grid.json) per session and builds volume buckets, VPIN, flow bars and Kyle's lambda for every configuration, although the grid contains only 3 distinct bucketizations and 3 bar lengths. This is a reasonable design for a study that values clarity and auditability. At larger sizes it becomes the dominant kind of waste. The [benchmark proposal](../execution/benchmarking.mdx) counts it in detail.
+Parameter exploration multiplies whatever is inefficient. A grid of 54 configurations over volume buckets, VPIN, flow bars and Kyle's lambda can contain only 3 distinct bucketizations and 3 bar lengths, yet a straightforward runner rebuilds all of them for every configuration. That is reasonable when clarity matters most. At larger sizes it becomes the dominant kind of waste. The [benchmark case study](../execution/benchmarking.mdx) counts it in detail.
 
 ## Uneven workloads
 
-Features do not cost the same. In earlier Rayon-based work by the Spectra author, one expensive depth computation often kept running long after the rest had finished, and some sampling workloads suffered from memory traffic and coordination overhead. This is experience, not a benchmark. It motivates [measuring scheduling strategies](../execution/cpu-scheduling.mdx) instead of assuming one.
+Features do not cost the same. In earlier Rayon-based work, one expensive depth computation often kept running long after the rest had finished, and some sampling workloads suffered from memory traffic and coordination overhead. This is experience, not a benchmark. It motivates [measuring scheduling strategies](../execution/cpu-scheduling.mdx) instead of assuming one.
 
 ## Memory and data movement
 
@@ -24,14 +24,14 @@ Decoding Parquet, allocating per event and copying batches to every consumer can
 
 ## Inflexible sampling
 
-The original Spectra made one-minute bars its main representation. Its [own postmortem](https://github.com/flowdrivenml/spectra/blob/39e780f/legacy/python-v1/README.md) concludes that fixed-time rows contain very different amounts of information, that clock boundaries are arbitrary and that event order disappears inside them. Sampling therefore has to be [a choice](../features/sampling/index.mdx), separate from how state is computed.
+Fixed one-minute bars are a poor main representation. Rows contain very different amounts of information, clock boundaries are arbitrary, and events inside a bar lose their order. Sampling therefore has to be a choice, not a constant.
 
 ## Causality
 
 It is easy to use information from the future without noticing:
 
-- A volume bucket sized as *session volume divided by 50* depends on trades that have not happened yet. Toxicflow computes this form for whole-session analysis and a separate, calibration-frozen form inside its market-making simulation. See [VPIN](../features/toxicity/vpin.mdx).
-- A change computed across a feed outage books the whole missing interval to one event. Toxicflow [fixed such a case in OFI](https://github.com/FaiyazEnayet/toxicflow/issues/120) after it was reported.
+- A volume bucket sized as *session volume divided by 50* depends on trades that have not happened yet. Sizing from the whole session is a different measure from a size frozen on earlier data. See [VPIN](../features/toxicity/vpin.mdx).
+- A change computed across a feed outage books the whole missing interval to one event. See the [order flow case](../canonical/validity-and-causality.mdx#the-order-flow-case).
 - A time bar is complete only after something later proves that the interval ended.
 
 ## Historical and incremental drift
@@ -40,4 +40,4 @@ When research uses batch code and production uses separate incremental code, the
 
 ## Why reusable infrastructure
 
-These problems are independent of any particular research question. A shared engine lets several projects solve them once and verify each other's results, while each keeps its own definitions, experiments and conclusions.
+These problems are independent of any particular research question. A shared engine solves them once, while each study built on it keeps its own definitions, experiments and conclusions.

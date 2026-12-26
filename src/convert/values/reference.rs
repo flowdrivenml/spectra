@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, HashMap};
 
 use crate::convert::values::ConversionDecimal;
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 pub use crate::merge::heads::MergeKey as ReferenceKey;
 
@@ -198,5 +198,5 @@ fn retain_predecessor(
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.into()))
+    Err(SpectraError::InvalidConfiguration(message.into()))
 }

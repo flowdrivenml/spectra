@@ -2,7 +2,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     normalize::schema::{NormalizationConfig, QuantityEncoding, TargetSchema, TimestampEncoding},
 };
 
@@ -289,7 +289,7 @@ impl DepthSpec {
 
         let rules: DepthRules =
             serde_json::from_value(normalization.rules.clone()).map_err(|error| {
-                FinThesisError::InvalidConfiguration(format!(
+                SpectraError::InvalidConfiguration(format!(
                     "invalid depth normalization rules: {error}"
                 ))
             })?;
@@ -411,12 +411,12 @@ impl DepthSpec {
 
 fn required(value: Option<String>, name: &str) -> Result<String> {
     value.ok_or_else(|| {
-        FinThesisError::InvalidConfiguration(format!("relative depth update requires {name}"))
+        SpectraError::InvalidConfiguration(format!("relative depth update requires {name}"))
     })
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.into()))
+    Err(SpectraError::InvalidConfiguration(message.into()))
 }
 
 fn validate_rules(r: &DepthRules) -> Result<()> {
@@ -484,7 +484,7 @@ fn validate_rules(r: &DepthRules) -> Result<()> {
                     .and_then(Value::as_object)
                     .filter(|v| !v.is_empty())
                     .ok_or_else(|| {
-                        FinThesisError::InvalidConfiguration("missing book-side mapping".into())
+                        SpectraError::InvalidConfiguration("missing book-side mapping".into())
                     })?;
                 if values
                     .values()

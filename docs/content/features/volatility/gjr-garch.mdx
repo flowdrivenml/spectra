@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per return
 memory: O(1)
 clock: each return of the declared series
-provenance: established-math
+basis: established-math
 review: verified
 fitted: yes
 implementation: demonstration
@@ -22,7 +22,7 @@ preview: h_{t+1}=\omega+(\alpha+\gamma\mathbf{1}[r_t<0])r_t^2+\beta h_t
 
 ## Summary
 
-Glosten, Jagannathan and Runkle (1993) let negative and positive shocks move variance differently. Source: the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_volatility_gjr_garch11.md).
+Glosten, Jagannathan and Runkle (1993) let negative and positive shocks move variance differently.
 
 ## Formulation
 
@@ -30,7 +30,7 @@ $$
 h_t = \omega + \big(\alpha + \gamma\,\mathbf{1}[r_{t-1}<0]\big)\, r_{t-1}^2 + \beta\, h_{t-1}.
 $$
 
-The draft requires $\omega>0$ and $\alpha,\gamma,\beta\ge0$. Positivity only needs $\alpha\ge0$ and $\alpha+\gamma\ge0$; restricting $\gamma\ge0$ assumes the direction of the asymmetry instead of estimating it. With $z_t$ symmetric about zero the unconditional variance is
+The basic formulation requires $\omega>0$ and $\alpha,\gamma,\beta\ge0$. Positivity only needs $\alpha\ge0$ and $\alpha+\gamma\ge0$; restricting $\gamma\ge0$ assumes the direction of the asymmetry instead of estimating it. With $z_t$ symmetric about zero the unconditional variance is
 
 $$
 \bar h = \frac{\omega}{1-\alpha-\gamma/2-\beta}, \qquad \alpha+\gamma/2+\beta<1 .
@@ -40,7 +40,7 @@ The $\gamma/2$ relies on that symmetry. A zero return counts as non-negative, an
 
 ## Interpretation
 
-The draft describes the leverage effect of equity markets. Whether negative trade returns raise variance more in the instruments Spectra targets is an empirical question; it is not claimed here.
+The basic formulation describes the leverage effect of equity markets. Whether negative trade returns raise variance more in the instruments Spectra targets is an empirical question; it is not claimed here.
 
 ## State, initialization, recovery and estimation
 
@@ -68,7 +68,7 @@ Compare the recursion with a direct batch evaluation; check the fixed point unde
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## References
 

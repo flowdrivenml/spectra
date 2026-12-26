@@ -1,4 +1,4 @@
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 use arrow_buffer::i256;
 use num_bigint::{BigInt, Sign};
 use num_traits::{One, Signed, Zero};
@@ -211,7 +211,7 @@ fn round_half_even(numerator: BigInt, denominator: BigInt) -> Result<BigInt> {
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.into()))
+    Err(SpectraError::InvalidConfiguration(message.into()))
 }
 fn i256_to_i128(value: i256) -> Option<i128> {
     let bytes = value.to_be_bytes();

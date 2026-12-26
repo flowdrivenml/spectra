@@ -11,7 +11,7 @@ incremental: yes
 time: O(levels in region) per read
 memory: O(P) shared map
 clock: any event; read at a sample
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -22,11 +22,11 @@ preview: \sum_{+}v^{ask},\;\sum_{-}v^{bid}
 
 ## Summary
 
-The original Spectra footprint draft measures **resistance mass** as ask volume above the close and **support mass** as bid volume below the close. This page records the convention, its verification and how it relates to the other readings. The features themselves are defined in the footprint family and are not redefined here.
+The basic footprint formulation measures **resistance mass** as ask volume above the close and **support mass** as bid volume below the close. This page records the convention, its verification and how it relates to the other readings. The features themselves are defined in the footprint family and are not redefined here.
 
 ## Original definition
 
-From [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I.B, with levels $\mathcal I_k^+$ (one to $k$ above the close) and $\mathcal I_k^-$ (one to $k$ below), and smoothed per-level volumes:
+From the footprint definitions, section I.B, with levels $\mathcal I_k^+$ (one to $k$ above the close) and $\mathcal I_k^-$ (one to $k$ below), and smoothed per-level volumes:
 
 $$
 \text{ResistMass}=\sum_{i\in\mathcal I_k^{+}}\tilde v_i^{ask},\qquad\text{SupportMass}=\sum_{i\in\mathcal I_k^{-}}\tilde v_i^{bid}
@@ -36,18 +36,18 @@ Canonical pages: [resistance mass](../footprint/local-ewma-ask-volume-above-clos
 
 ## Which side do ask and bid name?
 
-They name the **resting side that was executed against**. Ask volume is therefore **buyer-initiated** and bid volume **seller-initiated**. The evidence is inside the draft:
+They name the **resting side that was executed against**. Ask volume is therefore **buyer-initiated** and bid volume **seller-initiated**. The evidence is inside the basic formulation:
 
 - its signed delta is $\delta_i=v_i^{ask}-v_i^{bid}$, described as signed order flow, and positive delta levels are counted as net aggressive buying;
-- the spatial footprint draft [lB_spacial_grid_footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spacial_grid_footprints.md) uses $s=+1$ for the aggressive buyer and accumulates it as buy volume.
+- the spatial footprint definition uses $s=+1$ for the aggressive buyer and accumulates it as buy volume.
 
-So ResistMass is $\sum_{above}B$: aggressive **buys**, met by resting **sellers**. SupportMass is $\sum_{below}S$: aggressive **sells**, met by resting **buyers**. The draft's reading is the passive side's: overhead, sellers who stood at those asks; underneath, buyers who stood at those bids.
+So ResistMass is $\sum_{above}B$: aggressive **buys**, met by resting **sellers**. SupportMass is $\sum_{below}S$: aggressive **sells**, met by resting **buyers**. The basic formulation's reading is the passive side's: overhead, sellers who stood at those asks; underneath, buyers who stood at those bids.
 
-The draft's prose is not uniform. It calls ask volume "sell-side liquidity" in the resistance entry and "buy-side liquidity" in the local baseline entry, and bid volume the reverse. The formulas are consistent; the words "buy-side" and "sell-side" switch between resting and initiating side. Neither is current liquidity: the volume has already executed.
+The basic formulation's prose is not uniform. It calls ask volume "sell-side liquidity" in the resistance entry and "buy-side liquidity" in the local baseline entry, and bid volume the reverse. The formulas are consistent; the words "buy-side" and "sell-side" switch between resting and initiating side. Neither is current liquidity: the volume has already executed.
 
 ## Relation to the other readings
 
-The draft takes the opposite side in each region from [buying below](directional-buying-support.mdx) and [selling above](directional-selling-resistance.mdx). It reads the same observables as [absorbed selling](absorbed-selling-support.mdx) and [absorbed buying](absorbed-buying-resistance.mdx) without their response gate, and the same sums as the [positioning hypotheses](participant-positioning.mdx). Without a response measure it cannot separate volume that was absorbed from volume that moved through.
+The basic formulation takes the opposite side in each region from [buying below](directional-buying-support.mdx) and [selling above](directional-selling-resistance.mdx). It reads the same observables as [absorbed selling](absorbed-selling-support.mdx) and [absorbed buying](absorbed-buying-resistance.mdx) without their response gate, and the same sums as the [positioning hypotheses](participant-positioning.mdx). Without a response measure it cannot separate volume that was absorbed from volume that moved through.
 
 ## Comparison of the formulations
 
@@ -63,7 +63,7 @@ Under the positioning view, support below needs short sellers who buy back near 
 
 ## Memory differs too
 
-The draft's tilde is an EWMA over bars, an average of per-bar volume ([window state](../footprint/local-window-state.mdx), where the missing update rule is completed). The representations here use event-time decayed mass. The two agree on neither scale nor timing.
+The basic formulation's tilde is an EWMA over bars, an average of per-bar volume ([window state](../footprint/local-window-state.mdx), where the missing update rule is completed). The representations here use event-time decayed mass. The two agree on neither scale nor timing.
 
 ## Worked example
 
@@ -82,4 +82,4 @@ With $k=5$: ResistMass $=26$, SupportMass $=30$, ratio $0.867$.
 
 ## Implementation status
 
-Specification and website demonstration only. Spectra has no engine implementation. The FinThesis [footprint prototype](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) stores net signed volume only, which cannot recover $B$ and $S$ separately.
+Specification and website demonstration only. Spectra has no engine implementation. Net signed volume alone cannot recover $B$ and $S$ separately.

@@ -1,6 +1,6 @@
 use spectra::domain::book::{SequencePolicy, SequenceTracker};
 
-use spectra::{error::FinThesisError, validation::IntegrityCategory};
+use spectra::{error::SpectraError, validation::IntegrityCategory};
 
 #[test]
 fn initializes_from_snapshot() {
@@ -37,7 +37,7 @@ fn detects_sequence_gap() {
 
     assert!(matches!(
         error,
-        FinThesisError::RecordIntegrity {
+        SpectraError::RecordIntegrity {
             category: IntegrityCategory::SequenceGap,
             ..
         }
@@ -64,7 +64,7 @@ fn rejects_update_before_snapshot() {
 
     assert!(matches!(
         error,
-        FinThesisError::RecordIntegrity {
+        SpectraError::RecordIntegrity {
             category: IntegrityCategory::MissingSnapshot,
             ..
         }

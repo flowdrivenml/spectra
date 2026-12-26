@@ -11,7 +11,7 @@ incremental: yes
 time: O(L log L) per bar close
 memory: O(L) per open bar
 clock: bar close
-provenance: adaptation
+basis: adaptation
 review: corrected
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Intended to count major volume nodes. Because the threshold is a percentile of t
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section G, heading “Node Count Above Percentile Threshold”. Drafted formula:
+Formula:
 
 $$
 \text{NodeCount}_{p90}=\sum_i\mathbf 1(v_i\ge q_{90})
@@ -33,7 +33,7 @@ $$
 
 ## Formulation
 
-Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$, seller-initiated volume $S_i$, $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
 
 $$
 N_q=\sum_{i=1}^{L}\mathbf 1\!\left(v_i\ge Q_q\right),\qquad Q_q=v_{(\lceil qL\rceil)}\quad\text{(nearest rank, ascending)}
@@ -41,7 +41,7 @@ $$
 
 ## Corrections, alternatives and interpretation
 
-With distinct volumes $N_q=L-\lceil qL\rceil+1$, whatever the values: every bar with at most nine levels of distinct volume has $N_{0.9}=1$ (ten give 2). Ties are the only way the shape enters. So it does **not** distinguish one wall from several, contrary to the draft. Proposed alternative (a new experimental definition, not the original):
+With distinct volumes $N_q=L-\lceil qL\rceil+1$, whatever the values: every bar with at most nine levels of distinct volume has $N_{0.9}=1$ (ten give 2). Ties are the only way the shape enters. So it does **not** distinguish one wall from several, contrary to the basic formulation. Proposed alternative (a new experimental definition, not the original):
 
 $$
 N^{\max}_\tau=\sum_i\mathbf 1\!\left(v_i\ge\tau\max_j v_j\right),\qquad 0<\tau\le1.
@@ -85,7 +85,7 @@ The interpolated-percentile convention gives different counts from nearest rank.
 
 ## Implementation status
 
-Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) keeps only signed net volume per bucket, which is not enough for this feature.
+Specification and website demonstration only; Spectra has no engine implementation.
 
 ## References
 

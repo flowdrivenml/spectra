@@ -27,7 +27,7 @@ export function FamilyIndex({ family }: { family: string }) {
       ["inputs", "Inputs"],
       ["output", "Output"],
       ["incremental", "Incremental"],
-      ["provenance", "Provenance"],
+      ["basis", "Basis"],
     ] as const
   ).filter(([key]) => metas.some((meta) => meta[key]));
   return (

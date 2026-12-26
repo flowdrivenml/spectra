@@ -626,7 +626,7 @@ const adaptive: SequenceDemo = {
       series,
       vars: {
         "corrected S": join(series),
-        "original-draft S": draft,
+        "basic S": draft,
         coefficient: beta ?? null,
       },
     };

@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: \bar p_a=\sum_i p_i a_i / \sum_i a_i
 
 The price around which the bar's two-sided volume is centred.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Absorption Center of Mass*, written there as $\sum_i p_i a_i/\sum_i a_i$.
+Also written as $\sum_i p_i a_i/\sum_i a_i$.
 
 ## Formulation
 
@@ -57,7 +57,7 @@ The close-relative offset $C-\bar p_a$ is comparable across price levels; divide
 
 ## Limitations
 
-Two overlap clusters far apart give a centre where nothing traded. The draft's note that it is often stable across bars has not been measured. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
+Two overlap clusters far apart give a centre where nothing traded. The basic formulation's note that it is often stable across bars has not been measured. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
 
 ## Related
 

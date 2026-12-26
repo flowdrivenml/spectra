@@ -11,7 +11,7 @@ incremental: yes
 time: O(N) per book
 memory: O(N)
 clock: book update
-provenance: new-extension
+basis: extension
 review: verified
 fitted: no
 implementation: demonstration
@@ -27,7 +27,7 @@ $$
 L^{bid}=\sum_{p<r}w(\lvert p-r\rvert)\,D_{bid}(p),\qquad L^{ask}=\sum_{p>r}w(\lvert p-r\rvert)\,D_{ask}(p),\qquad w(d)=2^{-d/d_{1/2}}
 $$
 
-$d_{1/2}$ is the half distance in the same unit as $d$. The exponential is one choice; the others are compared on [distance weighting](distance-weighting.mdx). The draft depth gate of the [absorption impulse](../sampling/absorption-impulse.mdx) uses the same form with $e^{-\lambda d}$, so $\lambda=\ln 2/d_{1/2}$.
+$d_{1/2}$ is the half distance in the same unit as $d$. The exponential is one choice; the others are compared on [distance weighting](distance-weighting.mdx). The basic formulation depth gate of the [absorption impulse](../sampling/absorption-impulse.mdx) uses the same form with $e^{-\lambda d}$, so $\lambda=\ln 2/d_{1/2}$.
 
 ## Behaviour
 

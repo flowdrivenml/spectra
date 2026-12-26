@@ -89,7 +89,7 @@ function Card({ entry: e, data }: { entry: Entry; data: Data }) {
     ["Time", e.time],
     ["Memory", e.memory],
     ["Clock", e.clock],
-    ["Provenance", e.provenance],
+    ["Basis", e.basis],
     ["Fitted parameters", e.fitted],
     ["Implementation", e.implementation],
     ["Review", e.review],
@@ -334,8 +334,7 @@ export default function Catalogue({
     absorption
       ? ["Depends on absorption", { dependsOn: absorption }]
       : ["Mentions absorption", { text: "absorption" }],
-    ["Original Spectra research", { provenance: "spectra-research" }],
-    ["Toxicflow implementation", { implementation: "toxicflow" }],
+    ["Research definitions", { basis: "research" }],
     ["Not yet reviewed", { review: "unreviewed" }],
   ];
   const options = (key: keyof Entry) =>
@@ -363,7 +362,7 @@ export default function Catalogue({
       "Update clock",
       distinct(entries.map((e) => clockDomain(e.clock))),
     ],
-    ["provenance", "Provenance", allowed.provenance],
+    ["basis", "Basis", allowed.basis],
     ["implementation", "Implementation", allowed.implementation],
     ["review", "Mathematical review", options("review")],
     ["fitted", "Fitted parameters", allowed.fitted],

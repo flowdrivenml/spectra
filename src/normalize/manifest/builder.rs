@@ -2,7 +2,7 @@ use crate::config::wire;
 use std::path::Path;
 
 use {
-    crate::error::FinThesisError, crate::error::Result, crate::job::ProcessingJob,
+    crate::error::Result, crate::error::SpectraError, crate::job::ProcessingJob,
     crate::normalize::metrics::IntegrityEvaluation, crate::normalize::metrics::IntegrityStatus,
     crate::normalize::metrics::ProcessingMetricsReport,
 };
@@ -66,7 +66,7 @@ impl<M: std::borrow::Borrow<ProcessingMetricsReport>> DatasetManifest<M> {
             .map(|t| (t.task_id, t))
             .collect();
         if tasks.len() != job.tasks.len() || reports.len() != processing_metrics.tasks.len() {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "duplicate task/report identity".into(),
             ));
         }
@@ -76,27 +76,27 @@ impl<M: std::borrow::Borrow<ProcessingMetricsReport>> DatasetManifest<M> {
             let mut offset = 0u64;
             for source in &stream.sources {
                 let task = tasks.get(&source.task_id).ok_or_else(|| {
-                    FinThesisError::InvalidConfiguration("unknown stream source task".into())
+                    SpectraError::InvalidConfiguration("unknown stream source task".into())
                 })?;
                 let metrics = reports.get(&source.task_id).ok_or_else(|| {
-                    FinThesisError::InvalidConfiguration("missing stream source metrics".into())
+                    SpectraError::InvalidConfiguration("missing stream source metrics".into())
                 })?;
                 seen.insert(source.task_id);
                 let contribution = contributions.entry(source.task_id).or_default();
                 *contribution = contribution
                     .checked_add(source.row_count()?)
                     .ok_or_else(|| {
-                        FinThesisError::InvalidConfiguration("source contribution overflow".into())
+                        SpectraError::InvalidConfiguration("source contribution overflow".into())
                     })?;
                 if task.stream_id.0 != stream.stream_id
                     || *contribution > metrics.counters.events_written
                 {
-                    return Err(FinThesisError::InvalidConfiguration(
+                    return Err(SpectraError::InvalidConfiguration(
                         "invalid stream source contribution".into(),
                     ));
                 }
                 offset = offset.checked_add(source.row_count()?).ok_or_else(|| {
-                    FinThesisError::InvalidConfiguration("source inventory overflow".into())
+                    SpectraError::InvalidConfiguration("source inventory overflow".into())
                 })?;
             }
             let rows = files
@@ -104,18 +104,18 @@ impl<M: std::borrow::Borrow<ProcessingMetricsReport>> DatasetManifest<M> {
                 .filter(|f| f.path.starts_with(&format!("{}/", stream.directory)))
                 .try_fold(0u64, |n, f| {
                     n.checked_add(f.rows).ok_or_else(|| {
-                        FinThesisError::InvalidConfiguration("stream row overflow".into())
+                        SpectraError::InvalidConfiguration("stream row overflow".into())
                     })
                 })?;
             if rows != offset {
-                return Err(FinThesisError::InvalidConfiguration(
+                return Err(SpectraError::InvalidConfiguration(
                     "persisted stream/source row mismatch".into(),
                 ));
             }
         }
         for (id, rows) in &contributions {
             if *rows != reports[id].counters.events_written {
-                return Err(FinThesisError::InvalidConfiguration(
+                return Err(SpectraError::InvalidConfiguration(
                     "source contribution/metrics mismatch".into(),
                 ));
             }
@@ -134,7 +134,7 @@ impl<M: std::borrow::Borrow<ProcessingMetricsReport>> DatasetManifest<M> {
         if dataset_root.join("streams").exists()
             && seen.len() + absent_candidates != job.tasks.len()
         {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "missing source contributions".into(),
             ));
         }
@@ -172,14 +172,14 @@ impl<M: std::borrow::Borrow<ProcessingMetricsReport>> DatasetManifest<M> {
                         )?,
                         |source| {
                             let task = tasks.get(&source.task_id).ok_or_else(|| {
-                                FinThesisError::InvalidConfiguration("unknown depth source".into())
+                                SpectraError::InvalidConfiguration("unknown depth source".into())
                             })?;
                             if source.boundary.exchange != task.exchange
                                 || source.boundary.instrument_id != task.instrument_id
                                 || source.boundary.symbol != task.symbol
                                 || source.boundary.stream_id != task.stream_id.0
                             {
-                                return Err(FinThesisError::InvalidConfiguration(
+                                return Err(SpectraError::InvalidConfiguration(
                                     "depth source identity/event accounting mismatch".into(),
                                 ));
                             }
@@ -187,7 +187,7 @@ impl<M: std::borrow::Borrow<ProcessingMetricsReport>> DatasetManifest<M> {
                             *count = count
                                 .checked_add(source.end_event - source.start_event)
                                 .ok_or_else(|| {
-                                    FinThesisError::InvalidConfiguration(
+                                    SpectraError::InvalidConfiguration(
                                         "depth indexed event overflow".into(),
                                     )
                                 })?;
@@ -209,7 +209,7 @@ impl<M: std::borrow::Borrow<ProcessingMetricsReport>> DatasetManifest<M> {
                                 })
                             });
                         if Some(count) != expected {
-                            return Err(FinThesisError::InvalidConfiguration(format!(
+                            return Err(SpectraError::InvalidConfiguration(format!(
                                 "depth logical source event accounting mismatch: task={id}, indexed={count}, expected={expected:?}"
                             )));
                         }
@@ -223,7 +223,7 @@ impl<M: std::borrow::Borrow<ProcessingMetricsReport>> DatasetManifest<M> {
                             .iter()
                             .any(|file| file.path == format!("{prefix}{name}"))
                         {
-                            return Err(FinThesisError::InvalidConfiguration(format!(
+                            return Err(SpectraError::InvalidConfiguration(format!(
                                 "missing required depth artifact {prefix}{name}"
                             )));
                         }
@@ -235,11 +235,11 @@ impl<M: std::borrow::Borrow<ProcessingMetricsReport>> DatasetManifest<M> {
                         .filter(|f| f.path.starts_with(&prefix))
                         .try_fold(0u64, |sum, f| {
                             sum.checked_add(f.rows).ok_or_else(|| {
-                                FinThesisError::InvalidConfiguration("depth row overflow".into())
+                                SpectraError::InvalidConfiguration("depth row overflow".into())
                             })
                         })?;
                     if segments.total_levels != rows {
-                        return Err(FinThesisError::InvalidConfiguration(format!(
+                        return Err(SpectraError::InvalidConfiguration(format!(
                             "depth reconstruction row mismatch for task {}",
                             task.task_id.0
                         )));
@@ -250,7 +250,7 @@ impl<M: std::borrow::Borrow<ProcessingMetricsReport>> DatasetManifest<M> {
 
         let events_written = files.iter().try_fold(0u64, |total, file| {
             total.checked_add(file.rows).ok_or_else(|| {
-                FinThesisError::InvalidConfiguration("dataset row count overflow".to_owned())
+                SpectraError::InvalidConfiguration("dataset row count overflow".to_owned())
             })
         })?;
 
@@ -264,13 +264,13 @@ impl<M: std::borrow::Borrow<ProcessingMetricsReport>> DatasetManifest<M> {
         let end_timestamp_ns = files.iter().filter_map(|file| file.end_timestamp_ns).max();
 
         if integrity_evaluation.status == IntegrityStatus::Failed {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "cannot construct committed dataset manifest with failed integrity".to_owned(),
             ));
         }
 
         if processing_metrics.counters.events_written != events_written {
-            return Err(FinThesisError::InvalidConfiguration(format!(
+            return Err(SpectraError::InvalidConfiguration(format!(
                 "processing metrics/Parquet row mismatch: metrics={}, parquet={}",
                 processing_metrics.counters.events_written, events_written,
             )));
@@ -283,7 +283,7 @@ impl<M: std::borrow::Borrow<ProcessingMetricsReport>> DatasetManifest<M> {
             let source = &task.raw_schema[wire::SOURCE];
             if let Some(value) = source["instrument_namespace"].as_str() {
                 if namespace.as_deref().is_some_and(|old| old != value) {
-                    return Err(FinThesisError::InvalidConfiguration(
+                    return Err(SpectraError::InvalidConfiguration(
                         "conflicting instrument namespaces in dataset".into(),
                     ));
                 }
@@ -295,7 +295,7 @@ impl<M: std::borrow::Borrow<ProcessingMetricsReport>> DatasetManifest<M> {
             let entry = serde_json::json!({"instrument":source["instrument"],"metadata_origin":source["metadata_origin"],"family":source["inherited_family"],"family_specification_sha256":source["family_specification_sha256"],"identity_strategy":source["identity_strategy"]});
             if let Some(old) = concrete.get(&task.instrument_id) {
                 if old["instrument"] != entry["instrument"] {
-                    return Err(FinThesisError::InvalidConfiguration(
+                    return Err(SpectraError::InvalidConfiguration(
                         "conflicting resolved concrete catalog entries".into(),
                     ));
                 }
@@ -308,13 +308,13 @@ impl<M: std::borrow::Borrow<ProcessingMetricsReport>> DatasetManifest<M> {
                         crate::normalize::resources::estimate::prepared_json_memory(&entry)?
                             .checked_add(1024)
                             .ok_or_else(|| {
-                                FinThesisError::InvalidConfiguration(
+                                SpectraError::InvalidConfiguration(
                                     "resolved catalog accounting overflow".into(),
                                 )
                             })?,
                     )
                     .ok_or_else(|| {
-                        FinThesisError::InvalidConfiguration(
+                        SpectraError::InvalidConfiguration(
                             "resolved catalog accounting overflow".into(),
                         )
                     })?;
@@ -354,22 +354,20 @@ impl<M: std::borrow::Borrow<ProcessingMetricsReport>> DatasetManifest<M> {
                 logical = logical
                     .checked_add(o.logical_source_events)
                     .ok_or_else(|| {
-                        FinThesisError::InvalidConfiguration("logical event count overflow".into())
+                        SpectraError::InvalidConfiguration("logical event count overflow".into())
                     })?;
                 duplicates = duplicates.checked_add(source.duplicates).ok_or_else(|| {
-                    FinThesisError::InvalidConfiguration("duplicate count overflow".into())
+                    SpectraError::InvalidConfiguration("duplicate count overflow".into())
                 })?;
                 known = known
                     .checked_add(o.known_unique_event_exclusions)
                     .ok_or_else(|| {
-                        FinThesisError::InvalidConfiguration("unique exclusions overflow".into())
+                        SpectraError::InvalidConfiguration("unique exclusions overflow".into())
                     })?;
                 unverified = unverified
                     .checked_add(o.unverified_observation_exclusions)
                     .ok_or_else(|| {
-                        FinThesisError::InvalidConfiguration(
-                            "unverified exclusions overflow".into(),
-                        )
+                        SpectraError::InvalidConfiguration("unverified exclusions overflow".into())
                     })?;
                 native |= o.published_native_order
                     || (job.output.content_type == crate::job::ContentType::Depth
@@ -401,7 +399,7 @@ impl<M: std::borrow::Borrow<ProcessingMetricsReport>> DatasetManifest<M> {
             known_unique_event_exclusions: known,
             unverified_observation_exclusions: unverified,
             loss_rate_denominator: logical.checked_sub(duplicates).ok_or_else(|| {
-                FinThesisError::InvalidConfiguration("duplicate count exceeds observations".into())
+                SpectraError::InvalidConfiguration("duplicate count exceeds observations".into())
             })?,
             integrity_rejected_physical_rows: processing_metrics.counters.records_rejected,
         };

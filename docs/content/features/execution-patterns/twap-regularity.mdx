@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(1)
 clock: trades
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -27,8 +27,6 @@ A score near 1 when recent trades are evenly spaced.
 
 ## Provenance
 
-[original Spectra draft `lC_execution_twap_ewma.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_execution_twap_ewma.md) (its identifier spells "regulariry").
-
 ## Formulation
 
 With $\alpha=1-2^{-1/h}$, $h$ in trades, and gaps $\Delta\tau_t$:
@@ -37,19 +35,19 @@ $$
 \mu_t=(1-\alpha)\mu_{t-1}+\alpha\,\Delta\tau_t,\quad m2_t=(1-\alpha)m2_{t-1}+\alpha\,\Delta\tau_t^2,\quad CV_t=\frac{\sqrt{m2_t-\mu_t^2}}{\max(\epsilon,\mu_t)},\quad R_t=1-\min(1,CV_t)
 $$
 
-**Correction.** The draft does not state the seed and allows output after two trades. From zero seeds the variance is badly biased: after one gap $CV=\sqrt{(1-\alpha)/\alpha}$ whatever the data. As on [burstiness](../intensity/burstiness.mdx), divide both moments by the accumulated weight $1-(1-\alpha)^t$, clamp the variance at 0, and require a declared minimum number of gaps. A single gap has zero variance and would score $R=1$, so the demonstration reports nothing before the second.
+**Correction.** The basic formulation does not state the seed and allows output after two trades. From zero seeds the variance is badly biased: after one gap $CV=\sqrt{(1-\alpha)/\alpha}$ whatever the data. As on [burstiness](../intensity/burstiness.mdx), divide both moments by the accumulated weight $1-(1-\alpha)^t$, clamp the variance at 0, and require a declared minimum number of gaps. A single gap has zero variance and would score $R=1$, so the demonstration reports nothing before the second.
 
-**Correction.** The draft requires $\Delta\tau>0$. Ties occur in trade data; group them into one order first, or accept zeros.
+**Correction.** The basic formulation requires $\Delta\tau>0$. Ties occur in trade data; group them into one order first, or accept zeros.
 
 ## Interpretation
 
-The draft states that TWAP execution implies $CV\approx0$. That holds only for the child orders of a single slicer observed alone. The tape mixes all participants, and real TWAP algorithms often randomize times. So a high score shows regular spacing of the measured stream, and a low score does not exclude a TWAP.
+The basic formulation states that TWAP execution implies $CV\approx0$. That holds only for the child orders of a single slicer observed alone. The tape mixes all participants, and real TWAP algorithms often randomize times. So a high score shows regular spacing of the measured stream, and a low score does not exclude a TWAP.
 
 ## Parameters
 
 | Parameter | Domain | Note |
 | --- | --- | --- |
-| $h$ | $>0$ trades | Draft research range 50 to 5000 |
+| $h$ | $>0$ trades | Suggested range 50 to 5000 |
 | $\epsilon$ | $>0$ | Unnecessary if a zero mean is reported as unavailable |
 
 ## State and complexity

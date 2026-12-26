@@ -1,5 +1,5 @@
 // Reusable footprint-profile helpers for the website demonstrations.
-// Convention (original footprint draft): ask-side volume is buyer-initiated
+// Convention (basic footprint formulation): ask-side volume is buyer-initiated
 // (`buy`, B), bid-side volume is seller-initiated (`sell`, S), delta = B - S.
 import type { Level, Profile } from "./types";
 

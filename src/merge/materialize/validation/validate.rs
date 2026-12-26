@@ -1,5 +1,5 @@
 use super::super::publication::registration::Registration;
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 use crate::merge::progress::MergeProgressReporter;
 use arrow_array::{
     Array, Int64Array, ListArray, RecordBatch, StructArray, UInt8Array, UInt32Array, UInt64Array,
@@ -507,8 +507,8 @@ fn column<'a, T: Array + 'static>(batch: &'a RecordBatch, name: &str) -> Result<
         .ok_or_else(|| invalid_error(format!("missing or invalid physical column: {name}")))
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

@@ -1,6 +1,6 @@
 use spectra::{
     domain::canonical::{DepthEventBoundary, DepthSourceOperation},
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     merge::*,
     persistence::parquet::IndexedDepthEvent,
 };
@@ -12,7 +12,7 @@ struct Source {
 impl MergeEventSource for Source {
     fn next_event(&mut self) -> Result<Option<MergeEventRef>> {
         if self.events.is_empty() && self.fail {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "synthetic source error".into(),
             ));
         }

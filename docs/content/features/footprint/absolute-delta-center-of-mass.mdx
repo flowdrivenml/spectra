@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ Where on the price ladder the one-sided volume sits, whichever side it came from
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Absolute-Delta Center of Mass”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{AbsDeltaCOM} = \frac{\sum_i p_i\lvert\delta_i\rvert}{\sum_i\lvert\delta_i\rvert}
@@ -42,7 +42,7 @@ $$
 
 Report $\mu_{\lvert\Delta\rvert}-p_{close}$ when values from different bars are compared, since the level itself follows price.
 
-**Correction.** The draft says it locates aggressive conflict. A level with heavy buying and equally heavy selling has $\lvert\Delta_i\rvert=0$ and no weight here, although it is where the two sides met most. This is the location of one-sidedness; conflict is located by weighting with $\min(B_i,S_i)$, the absorption-proxy family.
+**Correction.** The basic formulation says it locates aggressive conflict. A level with heavy buying and equally heavy selling has $\lvert\Delta_i\rvert=0$ and no weight here, although it is where the two sides met most. This is the location of one-sidedness; conflict is located by weighting with $\min(B_i,S_i)$, the absorption-proxy family.
 
 ## Algorithm
 

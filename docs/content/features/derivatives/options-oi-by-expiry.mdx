@@ -10,10 +10,10 @@ incremental: yes
 time: O(contracts) per sample
 memory: O(contracts)
 clock: options publications and sample times
-provenance: legacy
+basis: adaptation
 review: corrected
 fitted: no
-implementation: legacy
+implementation: none
 preview: OI_j=\sum_{d_{j-1}<\tau_i\le d_j}\kappa_in_i
 ---
 
@@ -53,7 +53,7 @@ Days 1, 7, 30, 90 with 10, 20, 30, 40: the share within 7 days is $30/100=0.3$.
 
 <FeatureDemo id="derivatives/options-oi-by-expiry" />
 
-## Behaviour of the legacy implementation
+## Python prototype behaviour
 
 Days to expiry were computed differently per venue. The Deribit and OKX helpers subtract day-of-year numbers and handle only the current year and the branch `today_year == expiration_year + 1`, which describes a contract that expired last year. A contract expiring **next** year matches neither branch and raises an error. [Source](https://github.com/flowdrivenml/spectra/blob/93ec53bbf244ba7c1066f5bfbed9c1e95bcbc023/legacy/python-v1/StreamEngineBase/utilis.py).
 
@@ -63,4 +63,4 @@ Buckets partition the chain; totals reconcile.
 
 ## Implementation status
 
-Grouped by expiry window in legacy Spectra (Python). Proposed for Spectra; website demonstration only.
+Grouped by expiry window in the Python prototype. Proposed for Spectra; website demonstration only.

@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L log L) at close
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -23,9 +23,9 @@ preview: \min_{i:\,a_i>\tau_a}\lvert i-i_c\rvert
 
 ## Summary
 
-How many levels separate the close from the closest strongly two-sided level. The draft's name refers to stop orders, which are not observed here.
+How many levels separate the close from the closest strongly two-sided level. The basic formulation's name refers to stop orders, which are not observed here.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Stop Zone Proximity*, written there as $\min_{i\in I_{highA}}|i-i_c|$.
+Also written as $\min_{i\in I_{highA}}|i-i_c|$.
 
 ## Formulation
 
@@ -37,7 +37,7 @@ $$
 d=\min_{i\in H}\lvert i-i_c\rvert,
 $$
 
-in levels, $i_c$ being the close level. The draft asks for a percentile-based $\tau_a$ without fixing the population. Proposed default: the nearest-rank $q$-quantile of $a_i$ over all $L$ levels of the finished bar, with a strict inequality. This is causal at bar close.
+in levels, $i_c$ being the close level. The basic formulation asks for a percentile-based $\tau_a$ without fixing the population. Proposed default: the nearest-rank $q$-quantile of $a_i$ over all $L$ levels of the finished bar, with a strict inequality. This is causal at bar close.
 
 ## Availability and numerical behaviour
 
@@ -57,7 +57,7 @@ A threshold from the pooled level overlaps of earlier bars removes the self-refe
 
 ## Limitations
 
-The draft states that proximity suggests immediate defence. That is a hypothesis. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
+The basic formulation states that proximity suggests immediate defence. That is a hypothesis. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
 
 ## Related
 

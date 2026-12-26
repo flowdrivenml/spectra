@@ -10,12 +10,10 @@ export function StatusBadge({ value }: { value: Status }) {
   );
 }
 
-/** `where` names the repository a capability exists in, e.g. FinThesis. */
-export function Status({ value, where }: { value: Status; where?: string }) {
+export function Status({ value }: { value: Status }) {
   return (
     <span className="status-where">
       <StatusBadge value={value} />
-      {where && <> in {where}</>}
     </span>
   );
 }

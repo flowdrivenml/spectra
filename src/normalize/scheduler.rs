@@ -1,7 +1,7 @@
 use std::{collections::VecDeque, sync::Mutex, thread};
 
 use super::resources::{ResourceBudget, ResourceRequirements};
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 /// Executes independent tasks using a bounded number of threads.
 ///
 /// Results are returned in the same order as the input tasks,
@@ -17,7 +17,7 @@ where
     F: Fn(T) -> Result<O> + Sync,
 {
     if workers == 0 {
-        return Err(FinThesisError::InvalidConfiguration(
+        return Err(SpectraError::InvalidConfiguration(
             "parallel scheduler requires at least one worker".to_owned(),
         ));
     }
@@ -70,7 +70,7 @@ where
     });
 
     let results = results.into_inner().map_err(|_| {
-        FinThesisError::InvalidConfiguration("parallel scheduler result mutex poisoned".to_owned())
+        SpectraError::InvalidConfiguration("parallel scheduler result mutex poisoned".to_owned())
     })?;
 
     results
@@ -78,7 +78,7 @@ where
         .enumerate()
         .map(|(index, result)| {
             result.ok_or_else(|| {
-                FinThesisError::InvalidConfiguration(format!(
+                SpectraError::InvalidConfiguration(format!(
                     "parallel scheduler lost result for task index {index}"
                 ))
             })
@@ -129,7 +129,7 @@ where
     P: Fn(&T, bool, std::time::Duration, usize) + Sync,
 {
     if workers == 0 {
-        return Err(FinThesisError::InvalidConfiguration(
+        return Err(SpectraError::InvalidConfiguration(
             "parallel scheduler requires at least one worker".to_owned(),
         ));
     }

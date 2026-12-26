@@ -1,7 +1,7 @@
 use serde_json::Value;
 
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     validation::IntegrityCategory,
 };
 
@@ -60,8 +60,8 @@ pub fn matches_event_filter(record: &Value, filter: &super::EventFilter) -> Resu
     Ok(false)
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::RecordIntegrity {
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::RecordIntegrity {
         category: IntegrityCategory::InvalidRecord,
         message: message.into(),
     }

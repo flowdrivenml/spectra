@@ -11,7 +11,7 @@ incremental: delayed
 time: O(T p²) per sample
 memory: O(T + p²)
 clock: end of sample
-provenance: established-math
+basis: established-math
 review: corrected
 fitted: no
 implementation: demonstration
@@ -86,9 +86,9 @@ $W_r$, both boundaries and the first crossing, all with availability $T$.
 
 Power is low for breaks late in the sample, and can vanish when the shift in coefficients is orthogonal to the mean regressor vector. Market regressions have dependent and heteroskedastic errors, which invalidate the stated levels.
 
-## The original Spectra draft
+## A related variant
 
-The draft calls its operator "Adaptive Brown–Durbin–Evans CUSUM". It borrows the standardized recursive residual, but uses a forgetting factor, omits $\hat\sigma$ and replaces the growing boundary with a constant. Those changes define a different statistic without this test's guarantees; see [forgetting-factor residual CUSUM](adaptive-rls-cusum.mdx).
+The basic formulation calls its operator "Adaptive Brown–Durbin–Evans CUSUM". It borrows the standardized recursive residual, but uses a forgetting factor, omits $\hat\sigma$ and replaces the growing boundary with a constant. Those changes define a different statistic without this test's guarantees; see [forgetting-factor residual CUSUM](adaptive-rls-cusum.mdx).
 
 ## Validation
 

@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Two-sided smoothed volume at up to k levels above the close.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Absorption Above Close”. Drafted formula:
+Formula:
 
 $$
 \sum_{i\in\mathcal I_k^+}\tilde a_i
@@ -39,7 +39,7 @@ $$A^+=\sum_{i\in\mathcal I_k^{+}}\tilde a_i=\frac12\sum_{i\in\mathcal I_k^{+}}\l
 
 ## Corrections, alternatives and interpretation
 
-The per-level quantity is $\tilde a_i=\min(\tilde S_i,\tilde B_i)=\tfrac12(\tilde v_i-\lvert\tilde\delta_i\rvert)$. It is the two-sided part of **smoothed** volume. Smoothing the per-bar [absorption](absorption-per-level.mdx) $a_i=\min(S_i,B_i)$ is a different feature: $\mathrm{EWMA}(a_i)\le\tilde a_i$, because $\min$ is concave. One bar of $10/0$ and one of $0/10$ give $\tilde a\gt0$ although no bar traded two-sided. The draft calls it overhead defense and suggests an up-bar into high values "can flag exhaustion". Price has already moved below these levels, so the number describes past two-sided trade there; the exhaustion reading is a hypothesis.
+The per-level quantity is $\tilde a_i=\min(\tilde S_i,\tilde B_i)=\tfrac12(\tilde v_i-\lvert\tilde\delta_i\rvert)$. It is the two-sided part of **smoothed** volume. Smoothing the per-bar [absorption](absorption-per-level.mdx) $a_i=\min(S_i,B_i)$ is a different feature: $\mathrm{EWMA}(a_i)\le\tilde a_i$, because $\min$ is concave. One bar of $10/0$ and one of $0/10$ give $\tilde a\gt0$ although no bar traded two-sided. The basic formulation calls it overhead defense and suggests an up-bar into high values "can flag exhaustion". Price has already moved below these levels, so the number describes past two-sided trade there; the exhaustion reading is a hypothesis.
 
 ## Parameters
 

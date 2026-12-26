@@ -1,0 +1,91 @@
+# Ids are permanent. Fields: docs/content/documentation/next/tools/review.mdx
+
+[[components]]
+id = "conversion.math"
+name = "Conversion mathematics"
+description = "Exact decimal evaluation of converted trades and depth."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/convert/values/**", "src/convert/shared/**", "src/convert/trades/**", "src/convert/depth/**"]
+tests = ["tests/shared/conversion/**"]
+documentation = ["docs/content/documentation/next/conversion.mdx"]
+dependencies = ["core.canonical"]
+external = ["rust_decimal", "num-bigint", "num-integer", "num-traits"]
+
+[[components]]
+id = "conversion.reference"
+name = "Reference rate state"
+description = "Causal reference readers and state used to price conversions."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/convert/reference/**"]
+tests = ["tests/historical/convert/reference/**"]
+documentation = ["docs/content/documentation/next/conversion.mdx"]
+dependencies = ["conversion.math", "merging.ordering"]
+
+[[components]]
+id = "conversion.planning"
+name = "Conversion planning"
+description = "Conversion graph, catalogue and prepared jobs."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/convert/planning/**"]
+tests = ["tests/historical/convert/planning/**"]
+documentation = ["docs/content/documentation/next/conversion.mdx"]
+dependencies = ["core.job", "conversion.math"]
+
+[[components]]
+id = "conversion.execution"
+name = "Conversion execution"
+description = "Readers, alignment, checkpoints and parallel workers."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/convert/execution/**"]
+tests = ["tests/historical/convert/execution/**", "tests/historical/convert/trades/**", "tests/historical/convert/depth/**", "tests/historical/convert/combined/**"]
+documentation = ["docs/content/documentation/next/conversion.mdx"]
+dependencies = ["conversion.math", "conversion.reference", "conversion.planning"]
+
+[[components]]
+id = "conversion.output"
+name = "Converted output and publication"
+description = "Schemas, writers, receipts, provenance and atomic publication."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/convert/output/publication/**", "src/convert/output/writers/**", "src/convert/output/schema/**", "src/convert/output/shared/**", "src/convert/output/mod.rs"]
+tests = ["tests/historical/convert/output/**"]
+documentation = ["docs/content/documentation/next/conversion.mdx"]
+dependencies = ["core.persistence", "conversion.math"]
+external = ["arrow-array", "arrow-schema", "parquet", "sha2", "rustix", "libc"]
+
+[[components]]
+id = "conversion.validation"
+name = "Converted output validation"
+description = "Independent recomputation that accepts converted results."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/convert/output/validation/**"]
+tests = ["tests/historical/convert/output/**"]
+documentation = ["docs/content/documentation/next/conversion.mdx"]
+dependencies = ["conversion.math", "conversion.reference", "conversion.output"]
+external = ["rust_decimal", "num-bigint", "num-integer", "num-traits"]
+
+[[components]]
+id = "conversion.reporting"
+name = "Conversion progress and module root"
+description = "Progress reporting and module entry."
+criticality = "R1"
+implementation = "implemented"
+paths = ["src/convert/progress/**", "src/convert/mod.rs"]
+documentation = ["docs/content/documentation/next/conversion.mdx"]
+
+[[components]]
+id = "conversion.cli"
+name = "spectra-convert"
+description = "Conversion command line."
+criticality = "R1"
+implementation = "implemented"
+paths = ["src/bin/spectra-convert.rs"]
+tests = ["tests/historical/convert/main.rs", "tests/historical/convert/recorded.rs"]
+documentation = ["docs/content/documentation/next/conversion.mdx"]
+dependencies = ["conversion.execution", "conversion.output", "conversion.validation"]
+external = ["clap"]

@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) after entropy
 memory: O(1)
 clock: that of the estimator
-provenance: established-math
+basis: established-math
 review: verified
 fitted: no
 implementation: demonstration
@@ -32,11 +32,11 @@ $$
 
 $K$ is the **declared** alphabet size, not the number of symbols seen in the window. Dividing by $\log_2 \hat K$ makes a window that contains only two of ten symbols, equally often, report 1. $K = 1$ is undefined.
 
-$R$ and $\eta$ are exact complements: store one. $R$ is what the [original Spectra draft: Shannon entropy](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_entropy_shannon_ewma.md) draft calls redundancy. For word entropy the maximum is $w \log_2 K$.
+$R$ and $\eta$ are exact complements: store one. $R$ is sometimes called redundancy. For word entropy the maximum is $w \log_2 K$.
 
 ## Provenance
 
-Elementary normalization of [Shannon entropy](shannon-entropy.mdx); it appears as redundancy in Shannon (1948) and in the original draft.
+Elementary normalization of [Shannon entropy](shannon-entropy.mdx); it appears as redundancy in Shannon (1948) and in the basic formulation.
 
 ## Parameters, state, availability
 

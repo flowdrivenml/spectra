@@ -11,7 +11,7 @@ incremental: yes
 time: O(n³ + m³) per observation
 memory: O(n²)
 clock: observation clock; snapshot at bar close
-provenance: established-math
+basis: established-math
 review: verified
 fitted: yes
 implementation: demonstration
@@ -26,7 +26,7 @@ Estimates a latent state from noisy observations, weighting each new observation
 
 ## Provenance
 
-Kalman (1960). The Spectra usage, sampling the filtered state at bar close, follows the original Spectra draft `lC.state.kalman.linear`.
+Kalman (1960). The Spectra usage, sampling the filtered state at bar close, follows the basic formulation `lC.state.kalman.linear`.
 
 ## Inputs
 
@@ -86,7 +86,7 @@ on observation y:
 
 ## Initialization and warm-up
 
-$\hat x_0$ and $P_0$ are required. A large $P_0$ lets the first observations dominate. There is no fixed warm-up: the influence of the prior is visible in $P_t$, so emit $P_t$ with the estimate. The original draft's "several state time constants" is a heuristic and is undefined when $\lvert a\rvert = 1$.
+$\hat x_0$ and $P_0$ are required. A large $P_0$ lets the first observations dominate. There is no fixed warm-up: the influence of the prior is visible in $P_t$, so emit $P_t$ with the estimate. The basic formulation's "several state time constants" is a heuristic and is undefined when $\lvert a\rvert = 1$.
 
 ## Parameters
 
@@ -114,7 +114,7 @@ A missing channel drops the corresponding rows of $H$ and $R$. A missing observa
 
 ## Numerical behaviour
 
-The draft's covariance update $(I - KH)P^-$ is algebraically correct for the optimal gain but loses symmetry and positive definiteness in floating point. The Joseph form above is symmetric and positive semidefinite for any gain. The draft also adds $\delta I$ to $S_t$ unconditionally when regularizing: this changes the model to $R + \delta I$, so it must be a declared parameter, not a silent guard.
+The basic formulation's covariance update $(I - KH)P^-$ is algebraically correct for the optimal gain but loses symmetry and positive definiteness in floating point. The Joseph form above is symmetric and positive semidefinite for any gain. The basic formulation also adds $\delta I$ to $S_t$ unconditionally when regularizing: this changes the model to $R + \delta I$, so it must be a declared parameter, not a silent guard.
 
 ## Complexity
 
@@ -136,7 +136,7 @@ $a = h = 1$, $Q = 1$, $R = 2$, $\hat x_0 = 10$, $P_0 = 1$, observations $12, 11,
 
 ## Output
 
-Filtered state $\hat x_t$, innovation $\nu_t$, and variances $\operatorname{diag}(P_t)$, as in the original draft. The innovation variance $S_t$ should be emitted too: $\nu_t / \sqrt{S_t}$ is the dimensionless surprise that downstream [change detectors](../regimes/index.mdx) need.
+Filtered state $\hat x_t$, innovation $\nu_t$, and variances $\operatorname{diag}(P_t)$, as in the basic formulation. The innovation variance $S_t$ should be emitted too: $\nu_t / \sqrt{S_t}$ is the dimensionless surprise that downstream [change detectors](../regimes/index.mdx) need.
 
 ## Variants
 
@@ -161,8 +161,6 @@ Website demonstration of the scalar local level only.
 
 - R. E. Kalman, "A New Approach to Linear Filtering and Prediction Problems", *Journal of Basic Engineering* 82(1), 35–45, 1960. [doi:10.1115/1.3662552](https://doi.org/10.1115/1.3662552)
 - J. F. Muth, "Optimal Properties of Exponentially Weighted Forecasts", *Journal of the American Statistical Association* 55(290), 299–306, 1960. [doi:10.1080/01621459.1960.10482064](https://doi.org/10.1080/01621459.1960.10482064)
-- Original Spectra draft, [lC.state.kalman.linear](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_kalman_linear.md).
-
 ## Related
 
 [State-space models](state-space-models.mdx), [state-space filter operator](../operators/state-space-filter.mdx).

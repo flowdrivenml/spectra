@@ -10,7 +10,7 @@ incremental: yes
 time: O(1)
 memory: O(1)
 clock: bar close
-provenance: established-math
+basis: established-math
 review: verified
 fitted: no
 implementation: demonstration
@@ -33,7 +33,7 @@ A variance is defined over a horizon. Two variances are comparable only if they 
 
 If returns are uncorrelated with a common per-return variance $v$, a bar with $N$ returns has $\mathbb{E}[RV] = Nv$. With a rate $\nu$ per second and duration $T$, $\mathbb{E}[RV] = \nu T$. Both conversions need those assumptions.
 
-**Consequence.** The draft compares $RV_t$ directly with $\sigma_t^2$. Under its own definitions that ratio is near $N_t$, not near 1. See [variance shock ratio](shock-ratio-var.mdx).
+**Consequence.** The basic formulation compares $RV_t$ directly with $\sigma_t^2$. Under its own definitions that ratio is near $N_t$, not near 1. See [variance shock ratio](shock-ratio-var.mdx).
 
 ## Aggregating GARCH forecasts
 
@@ -73,7 +73,7 @@ Every variance column declares horizon (`return`, `bar`, `second`) and unit.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## References
 

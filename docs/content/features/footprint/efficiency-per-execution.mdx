@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(1)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: \lvert C-O\rvert/T
 
 How far the bar moved from open to close per execution.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Efficiency per Execution*, written there as $|\Delta p_{bar}|/\sum t_i$.
+Also written as $|\Delta p_{bar}|/\sum t_i$.
 
 ## Formulation
 
@@ -61,7 +61,7 @@ Use the range $H-L$ in place of $\lvert C-O\rvert$, or log return in place of pr
 
 ## Limitations
 
-The draft calls it a strong regime indicator; that is untested. On bars that close after a fixed number of trades the denominator is constant and only the price change remains.
+The basic formulation calls it a strong regime indicator; that is untested. On bars that close after a fixed number of trades the denominator is constant and only the price change remains.
 
 ## Related
 

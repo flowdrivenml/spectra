@@ -1,0 +1,28 @@
+---
+status: implemented
+nav: Market data
+description: How historical datasets are identified, what they contain and what reproducing one requires.
+---
+# Historical market data
+
+A result is reproducible only if the data behind it can be named. A dataset is described by the properties below.
+
+| Property | Values and meaning |
+| --- | --- |
+| Exchange | Bybit, Binance, OKX, Bitget, Gate.io; the exchange is the data provider |
+| Market type | Spot or linear perpetual in the acquisition presets |
+| Instrument | The exchange's symbol, bound to an instrument specification for contract units |
+| Event type | Trades and L2 order book updates; Binance acquisition is trades only |
+| Timestamp precision | Converted to integer nanoseconds; the precision actually published is the source's |
+| Historical coverage | Discovered per stream before downloading; it differs by exchange and can change |
+| Schema | Declared by a [format profile](../normalization/formats.mdx) |
+| Compression | Plain, gzip, zip or tar.gz sources; published output is Parquet |
+| Data quality | Sequence and timestamp policies with recorded violations; see [integrity](../normalization/integrity.mdx) |
+| Storage | Order book archives are large; check free space after discovery and before downloading |
+| Reproducibility | Interval, archive list and SHA-256 of each file, recorded in the acquisition index |
+
+A checksum shows that a file is the one that was downloaded. It does not show that the exchange recorded every event. Exchanges may also publish files that extend beyond a requested window.
+
+Each exchange's own terms govern the use and redistribution of its data. Spectra does not distribute market data.
+
+Commands, presets and the required download tool are on the [acquisition page](acquisition.mdx).

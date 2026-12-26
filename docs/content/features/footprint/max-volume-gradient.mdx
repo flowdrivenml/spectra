@@ -11,7 +11,7 @@ incremental: yes
 time: O(L) at close
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: \max_i\lvert V_{i+1}-V_i\rvert
 
 The sharpest level-to-level jump in the volume profile.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Max Volume Gradient Between Adjacent Levels (“Volume Cliff”)*, written there as $\max_i|v_{i+1}-v_i|$.
+Also written as $\max_i|v_{i+1}-v_i|$.
 
 ## Formulation
 
@@ -55,7 +55,7 @@ Divide by the mean level volume of the bar for a scale-free step (proposed).
 
 ## Limitations
 
-A single extreme level dominates, and the value scales with activity and bucket width. The draft speaks of liquidity gaps and walls. Traded volume is not resting liquidity: a low-volume level may have displayed large size that was never hit. Structural persistence is not measured by a single bar.
+A single extreme level dominates, and the value scales with activity and bucket width. The basic formulation speaks of liquidity gaps and walls. Traded volume is not resting liquidity: a low-volume level may have displayed large size that was never hit. Structural persistence is not measured by a single bar.
 
 ## Related
 

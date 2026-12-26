@@ -11,7 +11,7 @@ incremental: yes
 time: O(L) at close
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -23,9 +23,9 @@ preview: F=\sum_{i<L}1[\operatorname{sgn}\Delta_i\ne\operatorname{sgn}\Delta_{i+
 
 ## Summary
 
-How often net aggression changes sign from one price level to the next. This page is also canonical for the draft's alternation score, a rescaling of the count.
+How often net aggression changes sign from one price level to the next. This page is also canonical for the basic formulation's alternation score, a rescaling of the count.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Delta Sign Flip Count Across Levels*, written there as $\sum_{i=1}^{L-1}1(\operatorname{sgn}(\delta_i)\ne\operatorname{sgn}(\delta_{i+1}))$.
+Also written as $\sum_{i=1}^{L-1}1(\operatorname{sgn}(\delta_i)\ne\operatorname{sgn}(\delta_{i+1}))$.
 
 ## Formulation
 
@@ -52,12 +52,12 @@ Signs are $-,0,+,+,-,0,+$: five changes, so $F=5$ and $\mathrm{Alt}=5/6$.
 
 ## Variants
 
-- **Alternation score** (draft heading): $\mathrm{Alt}=F/(L-1)$, listed here as an alias because it adds only the level count.
+- **Alternation score** (named quantity): $\mathrm{Alt}=F/(L-1)$, listed here as an alias because it adds only the level count.
 - **Nonzero flips** (proposed): delete zero-delta levels first, then count changes. The sequence $+,0,+$ then has none.
 
 ## Limitations
 
-The count ignores magnitude: a one-lot sign change weighs as much as a large one. It depends on bucket width. The draft's reading of high values as conflicted flow is descriptive only.
+The count ignores magnitude: a one-lot sign change weighs as much as a large one. It depends on bucket width. The basic formulation's reading of high values as conflicted flow is descriptive only.
 
 ## Related
 

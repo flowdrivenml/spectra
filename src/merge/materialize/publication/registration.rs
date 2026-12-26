@@ -3,7 +3,7 @@
 //! never a list of observations or a copy of the merged timeline.
 use crate::{
     config::wire,
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     merge::{PhysicalMergeManifest, UnifiedMergeStream, UnifiedMergeStreamKind},
     normalize::manifest::{DatasetManifest, file_sha256, verify_inventory},
 };
@@ -15,8 +15,8 @@ use std::{
     path::Path,
 };
 
-fn invalid(error: impl std::fmt::Display) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(format!("merge registration: {error}"))
+fn invalid(error: impl std::fmt::Display) -> SpectraError {
+    SpectraError::InvalidConfiguration(format!("merge registration: {error}"))
 }
 
 pub(crate) fn entries(

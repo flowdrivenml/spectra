@@ -9,7 +9,7 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: each trade
-provenance: established-math
+basis: established-math
 review: verified
 fitted: no
 implementation: demonstration
@@ -33,7 +33,7 @@ s_i =
 \end{cases}
 $$
 
-Venues encode this differently. A field meaning "the buyer was the maker" is true for a **seller**-initiated trade, so $s_i = -1$ when it is true. Toxicflow's [`Trade::signed_qty`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/metrics.rs) applies exactly that inversion.
+Venues encode this differently. A field meaning "the buyer was the maker" is true for a **seller**-initiated trade, so $s_i = -1$ when it is true.
 
 ## Source and reliability
 
@@ -81,7 +81,7 @@ Venue flags describe one match, not the intention behind a parent order.
 
 ## Implementation status
 
-Demonstration on this page. FinThesis bar code accepts only buy or sell; Toxicflow reads the Binance buyer-maker flag.
+Demonstration on this page.
 
 ## Related
 

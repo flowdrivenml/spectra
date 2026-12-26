@@ -17,14 +17,14 @@ A result should let someone else repeat the experiment and recognize whether the
 | System | Operating system, kernel, frequency governor, power profile, thermal state, background load |
 | Experiment | [Workload](workloads.mdx) identity, configuration identity, warm-up policy, repetitions, cache state, execution order |
 
-Unknown values are recorded as unknown. The existing FinThesis [provenance record](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/lab/normalize/benchmark/provenance.rs) captures most of the software, build and hardware items and lists what it could not determine; frequency, power profile and storage type are among them.
+Unknown values are recorded as unknown. A record lists what it could not determine; frequency, power profile and storage details are the items most easily missed.
 
 Build settings belong to the configuration: `opt-level`, `lto`, `codegen-units` and `panic` in [Cargo profiles](https://doc.rust-lang.org/cargo/reference/profiles.html), and `target-cpu=native`, which produces a binary that is not comparable with a generic one.
 
 ## Controlling variance
 
 - Fix the frequency governor where permitted, avoid thermally limited laptops for decisions, stop background work, and pin threads when the experiment is about the computation and not about scheduling.
-- **Randomize or alternate the order** of candidates, in blocks. Running all baseline trials first confounds the candidate with temperature and cache state. FinThesis alternates the order of worker counts between rounds.
+- **Randomize or alternate the order** of candidates, in blocks. Running all baseline trials first confounds the candidate with temperature and cache state.
 - Code and memory layout bias results in ways repetition on one binary cannot average out ([Mytkowicz et al., 2009](https://doi.org/10.1145/1508244.1508275); [Stabilizer](https://doi.org/10.1145/2451116.2451141)).
 - Repeat across process starts and, for important decisions, across builds: variation between them can exceed variation within one process ([Kalibera and Jones, 2013](https://doi.org/10.1145/2464157.2464160)).
 

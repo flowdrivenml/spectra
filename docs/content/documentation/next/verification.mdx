@@ -13,7 +13,8 @@ source: tests, Cargo.toml
 ```sh
 cargo test
 python3 -m unittest discover -s scripts/acquisition/tests
-python3 -m unittest discover -s scripts/governance/tests
+python3 -m unittest discover -s scripts/review/tests
+python3 -m unittest discover -s scripts/docs/tests
 cargo run --release --bin spectra-normalize -- --validate-profiles "$PWD/data/.config/engine/normalize"
 ```
 
@@ -25,9 +26,9 @@ No continuous integration workflow runs the Rust or acquisition tests.
 
 ## Status of verification
 
-No component has an authenticated human review. Passing tests are not verification. See the [engineering dashboard](../../engineering/transparency/index.mdx).
+No component is independently verified. Passing tests are not verification. Which components exist and where their checks run is in the [component inventory](../../engineering/inventory.mdx).
 
-The code was copied from FinThesis; algorithms and numerics were not rewritten in the copy (`PROVENANCE.md`). That is provenance, not evidence of correctness.
+Passing tests show the recorded behaviour; they are not evidence that it is correct for every input.
 
 ## Benchmarks
 

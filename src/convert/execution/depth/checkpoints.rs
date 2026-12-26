@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use std::{collections::HashSet, path::Path};
 use {
     crate::convert::ConversionPlan, crate::convert::reference::ExternalReferenceCursor,
-    crate::convert::reference::ReferenceState, crate::error::FinThesisError, crate::error::Result,
+    crate::convert::reference::ReferenceState, crate::error::Result, crate::error::SpectraError,
     crate::merge::PhysicalMergeManifest,
 };
 
@@ -174,8 +174,8 @@ pub fn build_depth_reference_checkpoints_with_progress(
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

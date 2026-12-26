@@ -222,7 +222,7 @@ fn depth_pipeline_recovers_after_sequence_gap() {
     // -------------------------------------------------------------------------
 
     println!("\n{}", "=".repeat(90));
-    println!("FINTHESIS — DEPTH PIPELINE RECOVERY");
+    println!("SPECTRA — DEPTH PIPELINE RECOVERY");
     println!("{}", "=".repeat(90));
 
     println!("\nPROCESSING");
@@ -368,7 +368,7 @@ fn depth_pipeline_invalidates_final_book_after_unrecovered_gap() {
     // -------------------------------------------------------------------------
 
     println!("\n{}", "=".repeat(90));
-    println!("FINTHESIS — UNRECOVERABLE DEPTH SEQUENCE GAP");
+    println!("SPECTRA — UNRECOVERABLE DEPTH SEQUENCE GAP");
     println!("{}", "=".repeat(90));
 
     println!("\nPROCESSING");

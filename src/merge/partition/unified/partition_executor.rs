@@ -1,6 +1,6 @@
 use crate::merge::progress::MergeWorkerProgress;
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::MergeParquetConfig,
 };
 use std::{collections::HashSet, fs, path::Path};
@@ -415,8 +415,8 @@ pub(crate) fn execute_unified_partition_impl(
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

@@ -52,7 +52,7 @@ fn executes_generated_merge_partition() {
 
     assert!(output.is_file());
 
-    println!("\nFINTHESIS — PARTITION EXECUTION");
+    println!("\nSPECTRA — PARTITION EXECUTION");
     println!("Partition : {}", result.partition_id);
     println!("Events    : {}", result.events_written);
     println!("Files     : {}", result.files_written);

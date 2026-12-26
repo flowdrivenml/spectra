@@ -1,7 +1,7 @@
 use crate::validation::IntegrityCategory;
 use crate::{
     domain::canonical::TimestampNs,
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     normalize::schema::TimestampEncoding,
 };
 use rust_decimal::prelude::ToPrimitive;
@@ -9,7 +9,7 @@ use rust_decimal::prelude::ToPrimitive;
 /// Parse a source timestamp into Unix nanoseconds without truncation.
 pub fn parse_timestamp_ns(value: &[u8], encoding: TimestampEncoding) -> Result<TimestampNs> {
     let value = std::str::from_utf8(value).map_err(|error| {
-        FinThesisError::InvalidCanonical(format!("invalid UTF-8 timestamp: {error}",))
+        SpectraError::InvalidCanonical(format!("invalid UTF-8 timestamp: {error}",))
     })?;
 
     match encoding {
@@ -25,8 +25,7 @@ pub fn parse_timestamp_ns(value: &[u8], encoding: TimestampEncoding) -> Result<T
 }
 
 fn parse_iso8601(value: &str) -> Result<TimestampNs> {
-    let invalid =
-        || FinThesisError::InvalidCanonical("invalid ISO 8601 nanosecond timestamp".into());
+    let invalid = || SpectraError::InvalidCanonical("invalid ISO 8601 nanosecond timestamp".into());
     // RFC 3339 dates with an explicit offset, at most nine fractional digits.
     if value.as_bytes().get(10) != Some(&b'T')
         || value.split_once('.').is_some_and(|(_, fraction)| {
@@ -44,33 +43,33 @@ fn parse_iso8601(value: &str) -> Result<TimestampNs> {
 
 fn scale_integer_timestamp(value: &str, multiplier: i64) -> Result<TimestampNs> {
     let timestamp = value.parse::<i64>().map_err(|error| {
-        FinThesisError::InvalidCanonical(format!("invalid integer timestamp {value}: {error}",))
+        SpectraError::InvalidCanonical(format!("invalid integer timestamp {value}: {error}",))
     })?;
 
     timestamp
         .checked_mul(multiplier)
-        .ok_or_else(|| FinThesisError::InvalidCanonical(format!("timestamp overflow: {value}",)))
+        .ok_or_else(|| SpectraError::InvalidCanonical(format!("timestamp overflow: {value}",)))
 }
 
 fn parse_seconds(value: &str) -> Result<TimestampNs> {
     let seconds = super::parse_decimal(value.as_bytes(), "seconds timestamp").map_err(|error| {
-        FinThesisError::InvalidCanonical(format!("invalid seconds timestamp {value}: {error}",))
+        SpectraError::InvalidCanonical(format!("invalid seconds timestamp {value}: {error}",))
     })?;
 
     let nanoseconds = seconds
         .checked_mul(rust_decimal::Decimal::from(1_000_000_000_i64))
-        .ok_or_else(|| FinThesisError::RecordIntegrity {
+        .ok_or_else(|| SpectraError::RecordIntegrity {
             category: IntegrityCategory::InvalidRecord,
             message: format!("timestamp overflow: {value}"),
         })?;
 
     if !nanoseconds.fract().is_zero() {
-        return Err(FinThesisError::InvalidCanonical(format!(
+        return Err(SpectraError::InvalidCanonical(format!(
             "timestamp cannot be represented exactly in nanoseconds: {value}"
         )));
     }
     nanoseconds.to_i64().ok_or_else(|| {
-        FinThesisError::InvalidCanonical(format!(
+        SpectraError::InvalidCanonical(format!(
             "timestamp cannot be represented as nanoseconds: {value}",
         ))
     })

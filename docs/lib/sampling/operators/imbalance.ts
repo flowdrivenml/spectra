@@ -203,7 +203,7 @@ function imbalanceBars(
     category: "Imbalance",
     summary: `Closes when signed ${units[weight]} reach the imbalance expected at bar open.`,
     inputs: ["trades"],
-    provenance: "Literature-based adaptation",
+    basis: "Literature-based adaptation",
     docs: `/features/sampling/${weight}-imbalance-bars/`,
     statistic: `${name.replace(" bars", "")} θ`,
     params: [

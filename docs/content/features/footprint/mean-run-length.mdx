@@ -11,7 +11,7 @@ incremental: yes
 time: O(L) at close
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: \bar r=L/(F+1)
 
 The average height of same-sign stretches in the delta profile.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Mean Run Length of Same-Sign Delta*, written there as $\frac1{|R|}\sum_{R_j}|R_j|$.
+Also written as $\frac1{|R|}\sum_{R_j}|R_j|$.
 
 ## Formulation
 
@@ -55,7 +55,7 @@ Runs of signs $-,0,++,-,0,+$ number six over seven levels: $\bar r=7/6$.
 
 ## Limitations
 
-It is a function of the flip count and the bar height, so it adds no separate information beyond them. The draft calls it often more stable than the maximum run; that has not been measured.
+It is a function of the flip count and the bar height, so it adds no separate information beyond them. The basic formulation calls it often more stable than the maximum run; that has not been measured.
 
 ## Related
 

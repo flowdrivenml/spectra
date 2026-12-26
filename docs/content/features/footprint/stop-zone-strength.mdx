@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L log L) at close
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -23,9 +23,9 @@ preview: \max_{i:\,a_i>\tau_a} a_i
 
 ## Summary
 
-The draft describes this as the strength of the *nearest* shelf. Its formula does not do that: it returns the largest overlap in the bar.
+The basic formulation describes this as the strength of the *nearest* shelf. Its formula does not do that: it returns the largest overlap in the bar.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Stop Zone Strength*, written there as $\max_{i\in I_{highA}} a_i$.
+Also written as $\max_{i\in I_{highA}} a_i$.
 
 ## Formulation
 
@@ -47,13 +47,13 @@ Unit is quantity. Undefined when $H$ is empty. Final at bar close.
 
 Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
 
-With $q=0.7$, $H=\{101,105\}$ with overlaps 5 and 6. The draft formula gives 6; the nearest shelf (101) has 5.
+With $q=0.7$, $H=\{101,105\}$ with overlaps 5 and 6. The basic formulation formula gives 6; the nearest shelf (101) has 5.
 
 <FeatureDemo id="footprint/stop-zone-strength" />
 
 ## Variants
 
-**Nearest-shelf strength** (proposed correction matching the draft's description): $a_{i^\dagger}$ with $i^\dagger=\arg\min_{i\in H}\lvert i-i_c\rvert$, ties going to the larger overlap and then the lower price. The demonstration lists it as an intermediate value.
+**Nearest-shelf strength** (proposed correction matching the basic formulation's description): $a_{i^\dagger}$ with $i^\dagger=\arg\min_{i\in H}\lvert i-i_c\rvert$, ties going to the larger overlap and then the lower price. The demonstration lists it as an intermediate value.
 
 ## Limitations
 

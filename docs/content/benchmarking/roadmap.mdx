@@ -32,7 +32,7 @@ flowchart TD
 
 ## Dependencies on the engine
 
-Phases 1 and 2 need contracts and at least two implementations of something, not a finished engine. Candidates that already exist are described under [existing work](existing-work.mdx): book stores and decoders in FinThesis, reference estimators and an oracle book in Toxicflow. The [E5 case study](../execution/benchmarking.mdx) can run in phase 1 with Toxicflow unmodified as the reference; its optimized counterpart is Spectra work that does not exist yet ([D015](../decisions/index.mdx#d015-initial-benchmark-selection)).
+Phases 1 and 2 need contracts and at least two implementations of something, not a finished engine. The [E5 case study](../execution/benchmarking.mdx) can run in phase 1 with a sequential reference; neither it nor an optimized counterpart exists yet ([D015](../decisions/index.mdx#d015-initial-benchmark-selection)).
 
 The canonical event contract ([D001](../decisions/index.mdx#d001-canonical-market-event-representation)) is the main blocker for anything beyond isolated kernels.
 
@@ -48,4 +48,4 @@ For a small team:
 
 ## Deliberately later or out of scope
 
-Distributed benchmarking, automatic selection of profiles at run time, and accepting untrusted community implementations on shared hardware all depend on evidence and governance that do not exist. They appear under [research directions](research-directions.mdx) or [open questions](open-questions.mdx), not in a phase.
+Distributed benchmarking, automatic selection of profiles at run time, and accepting untrusted community implementations on shared hardware all depend on evidence that does not exist. They appear under [research directions](research-directions.mdx) or [open questions](open-questions.mdx), not in a phase.

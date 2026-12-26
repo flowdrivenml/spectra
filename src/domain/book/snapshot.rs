@@ -22,7 +22,7 @@ impl BookStore {
     ) -> Result<()> {
         crate::runtime::limits::depth(
             bids.len().checked_add(asks.len()).ok_or_else(|| {
-                crate::error::FinThesisError::InvalidConfiguration(
+                crate::error::SpectraError::InvalidConfiguration(
                     "snapshot level count overflow".into(),
                 )
             })?,
@@ -45,7 +45,7 @@ impl BookStore {
     ) -> Result<Vec<(BookSide, Price, BookLevel)>> {
         crate::runtime::limits::depth(
             bids.len().checked_add(asks.len()).ok_or_else(|| {
-                crate::error::FinThesisError::InvalidConfiguration(
+                crate::error::SpectraError::InvalidConfiguration(
                     "snapshot level count overflow".into(),
                 )
             })?,

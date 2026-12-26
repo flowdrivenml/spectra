@@ -1,0 +1,18 @@
+---
+status: implemented
+nav: Personal code review
+description: How reading of the code is tracked locally, and what such a record does and does not mean.
+---
+# Personal code review
+
+A local command tracks which components have been read, which have not and which changed since. It exists to navigate a large code base and verify it progressively.
+
+- The record is private and local; this website knows nothing about it.
+- A component returns to the queue when its source, tests, specification, dependencies or named crates change.
+- A record means "I read this version". It is not independent verification, approval or proof of correctness, and it gates nothing.
+
+```sh
+./scripts/review/review pending | cpout
+```
+
+Commands, states, priorities and limitations are on the [review tool page](../documentation/next/tools/review.mdx).

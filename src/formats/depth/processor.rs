@@ -24,7 +24,7 @@ use crate::{
         canonical::{EventEnvelope, Exchange, L2LevelUpdate},
         instrument::InstrumentSpec,
     },
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     normalize::schema::NormalizationConfig,
     validation::{IntegrityCategory, validate_l2_level_update},
 };
@@ -647,8 +647,8 @@ impl DepthProcessor {
     }
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::RecordIntegrity {
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::RecordIntegrity {
         category: IntegrityCategory::InvalidRecord,
         message: message.into(),
     }

@@ -11,7 +11,7 @@ incremental: yes
 time: O(1)
 memory: O(1)
 clock: one signed trade
-provenance: adaptation
+basis: adaptation
 review: verified
 fitted: no
 implementation: demonstration
@@ -27,11 +27,11 @@ The [runs statistic](runs-test.mdx) with exponentially weighted counts, updated 
 
 ## Provenance
 
-The [original Spectra draft: runs statistic](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_runs_wald_wolfowitz_ewma.md) (lC.diag.runs.wald_wolfowitz.ewma). The test is Wald and Wolfowitz's; the weighting is the draft's. The variance calibration below is a correction added in review.
+Identifier: lC.diag.runs.wald_wolfowitz.ewma. The test is Wald and Wolfowitz's; the weighting is the basic formulation's. The variance calibration below is a correction added in review.
 
 ## Inputs
 
-A binary stream $s_t \in \{-1,+1\}$: trade or liquidation side; or, as the draft also allows, the sign of net liquidity provision minus withdrawal, or of open-interest change. Zeros and unknown sides are skipped.
+A binary stream $s_t \in \{-1,+1\}$: trade or liquidation side; or, as the basic formulation also allows, the sign of net liquidity provision minus withdrawal, or of open-interest change. Zeros and unknown sides are skipped.
 
 ## Formulation
 
@@ -47,7 +47,7 @@ $$
 
 The increments are 1, not $\alpha$: these are decayed **masses** with $n_t = (1-\lambda^t)/\alpha \to 1/\alpha \approx 1.44h$.
 
-**Draft score:** $Z^{\mathrm{draft}}_t = (R_t - E_t)/\sqrt{\max(\epsilon, V_t)}$.
+**Basic form:** $Z^{\mathrm{basic}}_t = (R_t - E_t)/\sqrt{\max(\epsilon, V_t)}$.
 
 **Calibrated score (correction):**
 
@@ -55,7 +55,7 @@ $$
 Z_t = \frac{R_t - E_t}{\sqrt{V_t / (2-\alpha)}}
 $$
 
-## Why the draft variance is wrong for this statistic
+## Why the basic formulation variance is wrong for this statistic
 
 Take independent signs with probability $p$ of a buy and $q = 1-p$. Linearizing $r_t - 2n_{1,t}n_{2,t}/n_t$ about $p$, the leading term is $-2\sum_k \lambda^k e_{t-k}e_{t-k-1}$ with $e = \mathbf 1[s=1] - p$, whose terms are uncorrelated. Its variance is
 
@@ -63,13 +63,13 @@ $$
 \frac{4p^2q^2}{1-\lambda^2} = \frac{4p^2q^2}{\alpha(2-\alpha)}
 $$
 
-(a further term proportional to $(1-2p)^2 pq$ stays bounded as $h$ grows). The classical formula evaluated at mass $1/\alpha$ gives about $4p^2q^2/\alpha$, larger by the factor $2-\alpha$. So for long half-lives the draft score has standard deviation near $1/\sqrt2 = 0.71$, not 1, and a threshold of $1.96$ flags far less than 5% of independent data. Weighted sums behave like a sample of size $(2-\alpha)/\alpha$, not $1/\alpha$. The simulation test with $h = 50$ confirms both spreads. The calibration still assumes independent signs, moderate $p$ and many effective observations; a small bias of order $\sqrt{\alpha}$ remains.
+(a further term proportional to $(1-2p)^2 pq$ stays bounded as $h$ grows). The classical formula evaluated at mass $1/\alpha$ gives about $4p^2q^2/\alpha$, larger by the factor $2-\alpha$. So for long half-lives the basic formulation score has standard deviation near $1/\sqrt2 = 0.71$, not 1, and a threshold of $1.96$ flags far less than 5% of independent data. Weighted sums behave like a sample of size $(2-\alpha)/\alpha$, not $1/\alpha$. The simulation test with $h = 50$ confirms both spreads. The calibration still assumes independent signs, moderate $p$ and many effective observations; a small bias of order $\sqrt{\alpha}$ remains.
 
 ## Invalid states
 
-$V_t \le 0$ whenever $2n_1n_2 \le n$, which happens for weighted masses. The draft's $\max(\epsilon, V_t)$ then divides by $\sqrt\epsilon$ and emits an enormous score. Emit no value instead. Also require $n_t \gt 1$ and $\min(n_{1,t}, n_{2,t}) \ge n_{\min}$.
+$V_t \le 0$ whenever $2n_1n_2 \le n$, which happens for weighted masses. The basic formulation's $\max(\epsilon, V_t)$ then divides by $\sqrt\epsilon$ and emits an enormous score. Emit no value instead. Also require $n_t \gt 1$ and $\min(n_{1,t}, n_{2,t}) \ge n_{\min}$.
 
-Because $\min(n_1,n_2) \le n_t/2 \lt 1/(2\alpha)$, a setting with $n_{\min} \ge 1/(2\alpha)$ never produces output. At $h = 50$ the limit is 36, while the draft's ranges ($n_{\min}$ 20–2000, $h$ 50–50000) allow such combinations.
+Because $\min(n_1,n_2) \le n_t/2 \lt 1/(2\alpha)$, a setting with $n_{\min} \ge 1/(2\alpha)$ never produces output. At $h = 50$ the limit is 36, while the basic formulation's ranges ($n_{\min}$ 20–2000, $h$ 50–50000) allow such combinations.
 
 ## Algorithm
 
@@ -86,13 +86,13 @@ $O(1)$ time and memory.
 
 ## Parameters
 
-| Parameter | Symbol | Domain | Draft research range |
+| Parameter | Symbol | Domain | Suggested range |
 | --- | --- | --- | --- |
 | Half-life | $h$ | $\gt 0$ trades | 50–50000 |
 | Minimum side mass | $n_{\min}$ | $0 \le n_{\min} \lt 1/(2\alpha)$ | 20–2000 |
-| Variance calibration | — | classical or $/(2-\alpha)$ | not in the draft |
+| Variance calibration | — | classical or $/(2-\alpha)$ | not in the basic formulation |
 
-The draft's $\epsilon$ is replaced by the invalid rule.
+The basic formulation's $\epsilon$ is replaced by the invalid rule.
 
 ## Temporal behaviour and recovery
 

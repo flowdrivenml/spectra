@@ -4,12 +4,12 @@ use std::{
     path::Path,
 };
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 pub fn open_plain(path: impl AsRef<Path>) -> Result<BufReader<File>> {
     let path = path.as_ref();
 
-    let file = File::open(path).map_err(|error| FinThesisError::SourceOpen {
+    let file = File::open(path).map_err(|error| SpectraError::SourceOpen {
         path: path.to_path_buf(),
         source: error,
     })?;
@@ -34,9 +34,9 @@ mod tests {
 
     #[test]
     fn opens_and_reads_plain_file() {
-        let path = std::env::temp_dir().join("finthesis-test-plain-source.txt");
+        let path = std::env::temp_dir().join("spectra-test-plain-source.txt");
 
-        fs::write(&path, b"finthesis").expect("failed to create test file");
+        fs::write(&path, b"spectra").expect("failed to create test file");
 
         let mut reader = open_plain(&path).expect("failed to open source");
 
@@ -48,15 +48,15 @@ mod tests {
 
         fs::remove_file(&path).expect("failed to remove test file");
 
-        assert_eq!(contents, "finthesis");
+        assert_eq!(contents, "spectra");
     }
 
     #[test]
     fn missing_file_returns_source_open_error() {
-        let path = std::env::temp_dir().join("finthesis-file-that-does-not-exist");
+        let path = std::env::temp_dir().join("spectra-file-that-does-not-exist");
 
         let error = open_plain(&path).expect_err("open should fail");
 
-        assert!(matches!(error, FinThesisError::SourceOpen { .. }));
+        assert!(matches!(error, SpectraError::SourceOpen { .. }));
     }
 }

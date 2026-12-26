@@ -11,7 +11,7 @@ incremental: yes
 time: O(L) per bar close
 memory: O(L) for the previous bar
 clock: bar close
-provenance: adaptation
+basis: adaptation
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Sum over prices of how much traded volume changed from the previous bar, in volu
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section H, heading “L1 Distance Between Volume Profiles”. Drafted formula:
+Formula:
 
 $$
 \sum_i\lvert v_i^{(t)}-v_i^{(t-1)}\rvert
@@ -33,7 +33,7 @@ $$
 
 ## Formulation
 
-Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$, seller-initiated volume $S_i$, $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
 
 $$
 L_1=\sum_{i\in\mathcal I}\left\lvert v_i^{(t)}-v_i^{(t-1)}\right\rvert,\qquad \lvert V_t-V_{t-1}\rvert\le L_1\le V_t+V_{t-1},\quad V_t=\sum_i v_i^{(t)}
@@ -45,7 +45,7 @@ Levels are matched by **absolute price bucket** on the same grid; $\mathcal I$ i
 
 ## Corrections, alternatives and interpretation
 
-The upper bound is reached when the bars traded at disjoint prices. The draft suggests normalizing by total volume without saying which: dividing by $V_t$ is [profile churn](profile-churn-score.mdx); dividing by $V_t+V_{t-1}$ gives a symmetric score in $[0,1]$.
+The upper bound is reached when the bars traded at disjoint prices. The basic formulation suggests normalizing by total volume without saying which: dividing by $V_t$ is [profile churn](profile-churn-score.mdx); dividing by $V_t+V_{t-1}$ gives a symmetric score in $[0,1]$.
 
 ## State, timing and missing data
 
@@ -77,7 +77,7 @@ Mixes a change in activity with a change in location; a one-tick shift of an ide
 
 ## Implementation status
 
-Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) keeps only signed net volume per bucket, which is not enough for this feature.
+Specification and website demonstration only; Spectra has no engine implementation.
 
 ## Related
 

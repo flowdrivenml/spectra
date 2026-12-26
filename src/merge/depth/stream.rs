@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use crate::merge::core::source::DepthEventSource;
 use crate::merge::output::manifests::manifest::MergeSkippedInitialization;
 use {
-    crate::error::FinThesisError, crate::error::Result, crate::formats::depth::DepthEventBoundary,
+    crate::error::Result, crate::error::SpectraError, crate::formats::depth::DepthEventBoundary,
     crate::persistence::parquet::IndexedDepthEvent,
 };
 use {
@@ -171,7 +171,7 @@ impl DepthStream {
 
                 // The first event of a task must be an initialization.
                 let first = cursor.next_event()?.ok_or_else(|| {
-                    FinThesisError::InvalidConfiguration(format!(
+                    SpectraError::InvalidConfiguration(format!(
                         "dataset {} task {}: empty depth event index",
                         self.dataset_id, task_id
                     ))
@@ -198,7 +198,7 @@ impl DepthStream {
                         .get(&(previous.task_id, task_id))
                         .copied()
                         .ok_or_else(|| {
-                            FinThesisError::InvalidConfiguration(format!(
+                            SpectraError::InvalidConfiguration(format!(
                                 "dataset {}: missing boundary relation {} -> {}",
                                 self.dataset_id, previous.task_id, task_id
                             ))
@@ -324,7 +324,7 @@ impl DepthStream {
 // -----------------------------------------------------------------------------
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.into()))
+    Err(SpectraError::InvalidConfiguration(message.into()))
 }
 
 // -----------------------------------------------------------------------------

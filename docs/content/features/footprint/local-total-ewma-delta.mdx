@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Smoothed signed aggressive volume around the close.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Local Total EWMA Delta (±k)”. Drafted formula:
+Formula:
 
 $$
 \sum_{i\in\mathcal I_k}\tilde\delta_i
@@ -41,7 +41,7 @@ It also equals [delta above](local-ewma-delta-above-close.mdx) plus [delta below
 
 ## Corrections, alternatives and interpretation
 
-The draft calls it "more actionable than bar-level delta" and an indicator of directional bias. Neither claim has been measured. The close level is included here but excluded from the above and below sums.
+The basic formulation calls it "more actionable than bar-level delta" and an indicator of directional bias. Neither claim has been measured. The close level is included here but excluded from the above and below sums.
 
 ## Parameters
 

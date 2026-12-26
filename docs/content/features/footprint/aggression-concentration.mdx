@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -23,9 +23,9 @@ preview: \max_i t_i/T
 
 ## Summary
 
-How strongly executions cluster at one price. All trades count, so *aggression* in the draft's name means execution frequency.
+How strongly executions cluster at one price. All trades count, so *aggression* in the basic formulation's name means execution frequency.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Aggression Concentration*, written there as $\max t_i/\sum t_i$.
+Also written as $\max t_i/\sum t_i$.
 
 ## Formulation
 
@@ -61,7 +61,7 @@ Aggressor-specific versions use buy or sell counts per level (proposed).
 
 ## Limitations
 
-Narrow bars are concentrated by construction, and order splitting raises counts at one price. The draft's association with stop runs is untested. A trade record is what the feed publishes; one aggressive order can appear as several records, or several fills as one aggregate, so counts are not comparable across feeds.
+Narrow bars are concentrated by construction, and order splitting raises counts at one price. The basic formulation's association with stop runs is untested. A trade record is what the feed publishes; one aggressive order can appear as several records, or several fills as one aggregate, so counts are not comparable across feeds.
 
 ## Related
 

@@ -32,7 +32,7 @@ fn pair(name: &str, value: impl Into<String>, color: Color) -> Line<'static> {
     ])
 }
 
-/// A titled panel; FinThesis `shared/terminal/widgets.rs` uses the same shape.
+/// A titled panel.
 fn panel(f: &mut Frame, area: Rect, title: &str) -> Rect {
     let block = Block::new()
         .borders(Borders::ALL)

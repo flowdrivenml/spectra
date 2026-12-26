@@ -1,6 +1,6 @@
 //! One bounded structured error per task, carried by the existing streamed report.
 use crate::{
-    error::FinThesisError,
+    error::SpectraError,
     job::{ProcessingJob, WorkTask},
 };
 use serde::{Deserialize, Serialize};
@@ -19,20 +19,20 @@ pub struct TaskFailure {
     pub details: Option<serde_json::Value>,
 }
 impl TaskFailure {
-    pub fn new(job: &ProcessingJob, task: &WorkTask, error: &FinThesisError) -> Self {
+    pub fn new(job: &ProcessingJob, task: &WorkTask, error: &SpectraError) -> Self {
         let mut stage = "source processing";
         let mut cause = error;
         let mut reconciliation = None;
         loop {
             match cause {
-                FinThesisError::StreamFailure {
+                SpectraError::StreamFailure {
                     stage: s, source, ..
                 } => {
                     stage = s;
                     cause = source;
                 }
-                FinThesisError::ReportPersistence { processing, .. } => cause = processing,
-                FinThesisError::ReconciliationFailure { source, details } => {
+                SpectraError::ReportPersistence { processing, .. } => cause = processing,
+                SpectraError::ReconciliationFailure { source, details } => {
                     reconciliation = Some(details.as_ref().clone());
                     cause = source;
                 }
@@ -40,7 +40,7 @@ impl TaskFailure {
             }
         }
         let (typed, details) = match cause {
-            FinThesisError::TradeIdentityViolation {
+            SpectraError::TradeIdentityViolation {
                 source_index,
                 previous_source_index,
                 ..
@@ -50,24 +50,24 @@ impl TaskFailure {
                     serde_json::json!({"source_index":source_index,"previous_source_index":previous_source_index}),
                 ),
             ),
-            FinThesisError::NotAttempted { .. } => ("not_attempted", None),
-            FinThesisError::ResourceLimit(e) => (
+            SpectraError::NotAttempted { .. } => ("not_attempted", None),
+            SpectraError::ResourceLimit(e) => (
                 "resource_limit",
                 Some(
                     serde_json::json!({"resource":e.resource,"permitted":e.permitted,"requested":e.requested,"stage":e.stage,"scope":e.scope}),
                 ),
             ),
-            FinThesisError::RecordIntegrity { category, .. } => (
+            SpectraError::RecordIntegrity { category, .. } => (
                 "record_integrity",
                 Some(serde_json::json!({"category":category})),
             ),
-            FinThesisError::SourceOpen { .. } => ("source_open", None),
-            FinThesisError::SourceRead { .. } => ("source_read", None),
-            FinThesisError::ArchiveOpen { .. } => ("archive_container", None),
-            FinThesisError::ArchiveMemberNotFound { .. } => ("archive_member_not_found", None),
-            FinThesisError::AmbiguousArchiveMembers { .. } => ("ambiguous_archive_members", None),
-            FinThesisError::InvalidConfiguration(_) => ("configuration_or_reconciliation", None),
-            FinThesisError::InvalidCanonical(_) => ("canonical_validation", None),
+            SpectraError::SourceOpen { .. } => ("source_open", None),
+            SpectraError::SourceRead { .. } => ("source_read", None),
+            SpectraError::ArchiveOpen { .. } => ("archive_container", None),
+            SpectraError::ArchiveMemberNotFound { .. } => ("archive_member_not_found", None),
+            SpectraError::AmbiguousArchiveMembers { .. } => ("ambiguous_archive_members", None),
+            SpectraError::InvalidConfiguration(_) => ("configuration_or_reconciliation", None),
+            SpectraError::InvalidCanonical(_) => ("canonical_validation", None),
             _ => ("processing", None),
         };
         let typed = if reconciliation.is_some() && typed == "configuration_or_reconciliation" {
@@ -86,8 +86,8 @@ impl TaskFailure {
             (details, None) => details,
         };
         let stage = match cause {
-            FinThesisError::ResourceLimit(e) => e.stage,
-            FinThesisError::NotAttempted { .. } => "not_attempted",
+            SpectraError::ResourceLimit(e) => e.stage,
+            SpectraError::NotAttempted { .. } => "not_attempted",
             _ => stage,
         };
         Self {
@@ -100,7 +100,7 @@ impl TaskFailure {
             stage: stage.into(),
             typed_cause: typed.into(),
             message: error.to_string().chars().take(1024).collect(),
-            stopped_by_another_failure: matches!(cause, FinThesisError::NotAttempted { .. }),
+            stopped_by_another_failure: matches!(cause, SpectraError::NotAttempted { .. }),
             details,
         }
     }

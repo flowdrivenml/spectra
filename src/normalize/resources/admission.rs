@@ -3,7 +3,7 @@
 //! Includes compact inventories, active workspaces and bounded spill-failure retention.
 use super::{estimate, estimate_breakdown};
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::ProcessingJob,
     normalize::{ProcessingConfig, streams},
 };
@@ -51,8 +51,8 @@ pub struct StreamAdmission {
     pub required_bytes: u64,
     pub open_files: u64,
 }
-fn overflow() -> FinThesisError {
-    FinThesisError::InvalidConfiguration("admission diagnostic overflow".into())
+fn overflow() -> SpectraError {
+    SpectraError::InvalidConfiguration("admission diagnostic overflow".into())
 }
 fn add(a: &mut u64, b: u64) -> Result<()> {
     *a = a.checked_add(b).ok_or_else(overflow)?;
@@ -131,9 +131,8 @@ pub fn inspect_admission(
                     selected = Some((bytes, b));
                 }
             }
-            let (base, b) = selected.ok_or_else(|| {
-                FinThesisError::InvalidConfiguration("empty execution unit".into())
-            })?;
+            let (base, b) = selected
+                .ok_or_else(|| SpectraError::InvalidConfiguration("empty execution unit".into()))?;
             let reconciliation = if streams::needs_reconciliation(&unit, config) {
                 limits.reconciliation_bytes
             } else {
@@ -172,7 +171,7 @@ pub fn inspect_admission(
         .and_then(|n| n.checked_add(d.retained_boundary_allowance_bytes))
         .ok_or_else(overflow)?;
     if retained != decomposed {
-        return Err(FinThesisError::InvalidConfiguration(
+        return Err(SpectraError::InvalidConfiguration(
             "retained admission diagnostic disagrees with production estimator".into(),
         ));
     }

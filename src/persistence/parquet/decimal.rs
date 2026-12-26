@@ -1,7 +1,7 @@
 use arrow_buffer::i256;
 use rust_decimal::Decimal;
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 use super::schema::DECIMAL_SCALE;
 
@@ -10,11 +10,11 @@ pub fn decimal_to_i256(value: Decimal) -> Result<i256> {
     let scale = value.scale();
 
     let target_scale = u32::try_from(DECIMAL_SCALE).map_err(|_| {
-        FinThesisError::InvalidConfiguration("negative canonical decimal scale".to_owned())
+        SpectraError::InvalidConfiguration("negative canonical decimal scale".to_owned())
     })?;
 
     if scale > target_scale {
-        return Err(FinThesisError::InvalidCanonical(format!(
+        return Err(SpectraError::InvalidCanonical(format!(
             "decimal scale {scale} exceeds target scale {target_scale}"
         )));
     }
@@ -24,7 +24,7 @@ pub fn decimal_to_i256(value: Decimal) -> Result<i256> {
 
     for _ in 0..(target_scale - scale) {
         result = result.checked_mul(ten).ok_or_else(|| {
-            FinThesisError::InvalidCanonical(format!(
+            SpectraError::InvalidCanonical(format!(
                 "decimal overflow during Decimal256 conversion: {value}"
             ))
         })?;
@@ -37,7 +37,7 @@ pub fn i256_to_decimal(value: i256) -> Result<Decimal> {
     let mut mantissa = value;
 
     let mut scale = u32::try_from(DECIMAL_SCALE).map_err(|_| {
-        FinThesisError::InvalidConfiguration("negative canonical decimal scale".to_owned())
+        SpectraError::InvalidConfiguration("negative canonical decimal scale".to_owned())
     })?;
 
     let ten = i256::from_i128(10);
@@ -68,7 +68,7 @@ pub fn i256_to_decimal(value: i256) -> Result<Decimal> {
         scale -= 1;
     }
 
-    Err(FinThesisError::InvalidCanonical(format!(
+    Err(SpectraError::InvalidCanonical(format!(
         "Decimal256 value cannot be represented exactly by rust_decimal: {value}"
     )))
 }

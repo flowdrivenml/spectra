@@ -10,10 +10,10 @@ incremental: yes
 time: O(1) per publication
 memory: O(occupied bins)
 clock: open interest publications
-provenance: legacy
+basis: adaptation
 review: verified
 fitted: no
-implementation: legacy
+implementation: none
 aliases: OI delta grid
 preview: O[b]=\sum_{p_i\in b}\delta_i
 ---
@@ -22,7 +22,7 @@ preview: O[b]=\sum_{p_i\in b}\delta_i
 
 ## Summary
 
-A price-indexed record of when positions were added or removed. It recovers legacy Spectra's per-level open interest history and the approximate "OI delta grid" of the original feature index.
+A price-indexed record of when positions were added or removed. It recovers the Python prototype's per-level open interest history and the approximate "OI delta grid" of the feature index.
 
 ## Formulation
 
@@ -52,7 +52,7 @@ Prices 100.2, 101, 119, 121 with changes $+5,-2,+3,-4$ and bins of 20: bin 120 g
 
 <FeatureDemo id="derivatives/open-interest-profile" />
 
-## Behaviour of the legacy implementation
+## Python prototype behaviour
 
 `oiFundingflow` wrote the change into the level of the current price, assigning rather than adding within one second, so several publications in a second kept only the last.
 
@@ -66,4 +66,4 @@ Bin sums reconcile with the net change.
 
 ## Implementation status
 
-Implemented in legacy Spectra (Python) as `perp_orderedOIChanges` and per-level `oi_total`. Proposed for Spectra; website demonstration only.
+Implemented in the Python prototype as `perp_orderedOIChanges` and per-level `oi_total`. Proposed for Spectra; website demonstration only.

@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 use {crate::merge::depth::inventory::DepthTaskInventory, crate::merge::partition::MergePartition};
 
@@ -100,5 +100,5 @@ pub fn plan_partition_inputs(
 // -----------------------------------------------------------------------------
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.into()))
+    Err(SpectraError::InvalidConfiguration(message.into()))
 }

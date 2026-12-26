@@ -8,7 +8,7 @@ incremental: delayed
 time: O(open events) per update
 memory: O(events in window)
 clock: horizon end of each event
-provenance: adaptation
+basis: adaptation
 review: unreviewed
 fitted: yes
 implementation: none
@@ -33,7 +33,7 @@ $$
 R(\tau)\approx R_0\,2^{-\tau/h},\qquad h=\frac{(\tau_2-\tau_1)}{\log_2\big(R(\tau_1)/R(\tau_2)\big)}
 $$
 
-**Notation.** The two-point formula is the simplest estimator; with more horizons fit on $\log R$. Valid only for positive, decreasing responses. **Availability: fitted estimator.** Estimated on a historical window ending before the time of use. Future returns as labels are research targets and belong to FinThesis, not to this feature.
+**Notation.** The two-point formula is the simplest estimator; with more horizons fit on $\log R$. Valid only for positive, decreasing responses. **Availability: fitted estimator.** Estimated on a historical window ending before the time of use. Future returns as labels are research targets and are outside this feature.
 
 ## Requirements
 

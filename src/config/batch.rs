@@ -755,7 +755,7 @@ impl PreparedBatch {
             })();
             if let Err(error) = preparation {
                 reporter.task_failed(progress, error.to_string());
-                return Err(crate::error::FinThesisError::PreparationFailure {
+                return Err(crate::error::SpectraError::PreparationFailure {
                     job_id: job.job_id.0,
                     task_id: t.task_id.0,
                     stream: t.stream_id.0.clone(),

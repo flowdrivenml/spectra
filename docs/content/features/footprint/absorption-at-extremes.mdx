@@ -11,7 +11,7 @@ incremental: delayed
 time: O(k) at close
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: \sum_{i\in E_k} a_i
 
 Matched volume at the two ends of the bar's price range.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Absorption at Extremes*, written there as $\sum_{i\in I_{ext}} a_i$.
+Also written as $\sum_{i\in I_{ext}} a_i$.
 
 ## Formulation
 
@@ -57,7 +57,7 @@ Reporting the two ends separately keeps which side was contested, information th
 
 ## Limitations
 
-The draft says it often precedes reversals when combined with rejection closes; no evidence is offered. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
+The basic formulation says it often precedes reversals when combined with rejection closes; no evidence is offered. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
 
 ## Related
 

@@ -6,7 +6,7 @@ pub fn canonical_job() -> MergeJobDocument {
     load_merge_job(
         Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/historical/fixtures/merge.json"),
     )
-    .expect("parse the canonical Forge merge job")
+    .expect("parse the canonical merge job")
 }
 
 pub fn select_inputs(
@@ -57,10 +57,10 @@ pub fn small_runtime() -> spectra::runtime::config::MergeRuntimeSettings {
 #[allow(dead_code)]
 pub fn recorded_job() -> MergeJobDocument {
     let mut job = canonical_job();
-    if let Some(from) = std::env::var_os("FINTHESIS_MERGE_FIXTURE_FROM") {
+    if let Some(from) = std::env::var_os("SPECTRA_MERGE_FIXTURE_FROM") {
         let from = PathBuf::from(from);
         let to = PathBuf::from(
-            std::env::var_os("FINTHESIS_MERGE_FIXTURE_TO").expect("set the relocation destination"),
+            std::env::var_os("SPECTRA_MERGE_FIXTURE_TO").expect("set the relocation destination"),
         );
         assert!(
             from.is_absolute() && to.is_absolute(),

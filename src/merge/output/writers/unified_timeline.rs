@@ -6,7 +6,7 @@ use arrow_array::{
 use arrow_schema::{DataType, Field, Schema, SchemaRef};
 
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     formats::depth::DepthEventBoundary,
 };
 
@@ -96,7 +96,7 @@ pub(crate) fn add_causal_columns(
         .iter()
         .map(|record| {
             record.causal.ok_or_else(|| {
-                FinThesisError::InvalidCanonical("causal timeline row has no position".into())
+                SpectraError::InvalidCanonical("causal timeline row has no position".into())
             })
         })
         .collect::<Result<Vec<_>>>()?;
@@ -123,7 +123,7 @@ pub(crate) fn add_causal_columns(
         )));
     }
     RecordBatch::try_new(causal_schema(&batch.schema(), logical), columns)
-        .map_err(|error| FinThesisError::InvalidCanonical(error.to_string()))
+        .map_err(|error| SpectraError::InvalidCanonical(error.to_string()))
 }
 
 pub(crate) fn read_causal_position(
@@ -137,7 +137,7 @@ pub(crate) fn read_causal_position(
             .column_by_name(name)
             .and_then(|column| column.as_any().downcast_ref::<T>())
             .ok_or_else(|| {
-                FinThesisError::InvalidCanonical(format!(
+                SpectraError::InvalidCanonical(format!(
                     "missing or invalid causal timeline column {name}"
                 ))
             })
@@ -145,7 +145,7 @@ pub(crate) fn read_causal_position(
     let sequences = column::<UInt64Array>(batch, "timeline_sequence")?;
     let reconstruction = column::<BooleanArray>(batch, "reconstruction_only")?;
     if sequences.is_null(row) || reconstruction.is_null(row) {
-        return Err(FinThesisError::InvalidCanonical(
+        return Err(SpectraError::InvalidCanonical(
             "null causal sequence or reconstruction marker".into(),
         ));
     }
@@ -320,7 +320,7 @@ impl UnifiedTimelineBatchBuilder {
         ];
 
         let batch = RecordBatch::try_new(unified_timeline_schema(), columns).map_err(|error| {
-            FinThesisError::InvalidCanonical(format!(
+            SpectraError::InvalidCanonical(format!(
                 "failed to construct unified timeline RecordBatch: {error}"
             ))
         })?;

@@ -318,7 +318,7 @@ fn writer_failure_keeps_definitive_suppression_and_unpublished_survivors() {
     .unwrap_err();
     assert!(matches!(
         error,
-        crate::error::FinThesisError::StreamFailure { .. }
+        crate::error::SpectraError::StreamFailure { .. }
     ));
     assert_eq!(context.failed_task_id, None);
     assert_eq!(context.report.tasks.len(), 2);

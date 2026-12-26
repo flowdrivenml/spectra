@@ -22,7 +22,6 @@ description: Individual, aggregated and liquidation executions: required meaning
 
 | | Historical `Trade` | Research `Execution` |
 | --- | --- | --- |
-| Source | [`domain/canonical/trade.rs`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/shared/domain/canonical/trade.rs) | [`parsing/trades/src/normalize.rs`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/parsing/trades/src/normalize.rs) |
 | Numbers | `Decimal`, three optional quantity units | Parameter types `P` and `Q` |
 | Time | `i64` nanoseconds | `i128` nanoseconds |
 | Side | Buy, sell or unknown | Buy or sell; anything else rejects the message |

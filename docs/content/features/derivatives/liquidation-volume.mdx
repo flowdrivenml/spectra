@@ -10,10 +10,10 @@ incremental: yes
 time: O(1) per record
 memory: O(1) per sample
 clock: liquidation publications
-provenance: legacy
+basis: adaptation
 review: verified
 fitted: no
-implementation: legacy
+implementation: none
 aliases: perp_liquidations_longsTotal; perp_liquidations_shortsTotal
 preview: V^{liq}=L+S
 ---
@@ -54,7 +54,7 @@ Signed records $+2$ (long liquidated), $-5$ (short), $+1$: $L=3$, $S=5$, total 8
 
 <FeatureDemo id="derivatives/liquidation-volume" />
 
-## Behaviour of the legacy implementation
+## Python prototype behaviour
 
 `liquidationsflow` filed records whose side field was `buy` as "longs" and `sell` as "shorts". For a feed that reports the order side, such as Binance's, a sell order closes a long, so those labels are **inverted**; for a feed that reports the position side they are not. The merged totals therefore mixed two conventions. Its short snapshot was also initialized as a copy of the long table.
 
@@ -64,4 +64,4 @@ $L+S$ equals the sum of record quantities; fixtures per venue for the side mappi
 
 ## Implementation status
 
-Implemented in legacy Spectra (Python) with the side mapping described above. Proposed for Spectra; website demonstration only.
+Implemented in the Python prototype with the side mapping described above. Proposed for Spectra; website demonstration only.

@@ -49,7 +49,7 @@ fn validates_generated_parallel_merge_output() {
         assert!(file.end_timestamp_ns.is_some());
     }
 
-    println!("\nFINTHESIS — PHYSICAL MERGE VALIDATION");
+    println!("\nSPECTRA — PHYSICAL MERGE VALIDATION");
     println!("{}", "=".repeat(80));
 
     println!("Partitions      : {}", results.len());

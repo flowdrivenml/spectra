@@ -15,14 +15,14 @@ use crate::{
         book::boundary::DepthBoundaryManifest,
         canonical::{DepthProcessingOutcome, Trade},
     },
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::WorkTask,
     normalize::schema::TargetSchema,
     persistence::parquet::{ParquetDepthWriter, ParquetTradeWriter},
 };
 use std::collections::BTreeMap;
-fn invalid(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 struct Trades {
     reporter: ProgressReporter,
@@ -296,7 +296,7 @@ fn write_row(metrics: &mut TaskMetrics, count: u64) -> Result<()> {
         .ok_or_else(|| invalid("written row overflow"))?;
     Ok(())
 }
-fn fail(executions: &mut [(usize, TaskExecution)], error: FinThesisError) {
+fn fail(executions: &mut [(usize, TaskExecution)], error: SpectraError) {
     if let Some((_, execution)) = executions.iter_mut().find(|(_, e)| e.error.is_some()) {
         // Preserve a source failure already recorded during collection.
         let _ = execution;
@@ -315,8 +315,8 @@ fn cancel_before_sink(
     observed: &mut SourceObservation,
     config: &ProcessingConfig,
     ids: (u64, u64),
-    error: FinThesisError,
-) -> FinThesisError {
+    error: SpectraError,
+) -> SpectraError {
     // Read-ahead may already have observed input even when parent setup fails.
     // Preserve those observations and the primary setup error.
     let _ = preparation.cancel(index, metrics);
@@ -450,7 +450,7 @@ pub(crate) fn execute(
                 metrics.counters.tasks_failed = 1;
                 failure.take()
             } else {
-                Some(FinThesisError::NotAttempted {
+                Some(SpectraError::NotAttempted {
                     reason: "normalization not attempted: family source routing failed".into(),
                 })
             };
@@ -509,7 +509,7 @@ pub(crate) fn execute(
                 .max(metrics.counters.records_processed);
             source.processing.original_canonical_rows = metrics.counters.events_normalized;
             let cancellation_error = match cancelled {
-                Err(FinThesisError::NotAttempted { .. }) | Ok(()) => None,
+                Err(SpectraError::NotAttempted { .. }) | Ok(()) => None,
                 Err(error) => Some(error),
             };
             if let Some(stats) = routed.as_ref().and_then(|r| r.stats.get(index)) {
@@ -537,7 +537,7 @@ pub(crate) fn execute(
                     output_paths: vec![],
                     metrics,
                     error: cancellation_error.or(persistence_error).or_else(|| {
-                        Some(FinThesisError::NotAttempted {
+                        Some(SpectraError::NotAttempted {
                             reason: "source stopped after preceding reconciliation failure".into(),
                         })
                     }),
@@ -924,7 +924,7 @@ pub(crate) fn execute(
             if execution
                 .error
                 .as_ref()
-                .is_some_and(|e| !matches!(e, FinThesisError::NotAttempted { .. }))
+                .is_some_and(|e| !matches!(e, SpectraError::NotAttempted { .. }))
             {
                 execution.metrics.counters.tasks_completed = 0;
                 execution.metrics.counters.tasks_failed = 1;
@@ -1045,7 +1045,7 @@ pub(crate) fn execute(
         let stopped = if let Err(error) = result {
             fail(
                 &mut selected,
-                FinThesisError::StreamFailure {
+                SpectraError::StreamFailure {
                     stream: key,
                     stage: "source reconciliation / writer finalization",
                     source: Box::new(error),
@@ -1066,7 +1066,7 @@ pub(crate) fn execute(
     let failed = super::streams::stopped(&executions);
     for (index, execution) in &mut executions {
         if failed && !published.contains(index) && execution.error.is_none() {
-            execution.error = Some(FinThesisError::NotAttempted {
+            execution.error = Some(SpectraError::NotAttempted {
                 reason:
                     "remaining canonical submission stopped after reconciliation/writer failure"
                         .into(),
@@ -1557,7 +1557,7 @@ mod tests {
             make(BookSide::Bid),
             make(BookSide::Ask),
         ]));
-        assert!(matches!(result, Err(FinThesisError::ResourceLimit(_))));
+        assert!(matches!(result, Err(SpectraError::ResourceLimit(_))));
         assert_eq!(sink.entries.count(), 0);
         assert_eq!(sink.observation.first_accepted_timestamp_ns, None);
         drop(held);
@@ -1593,7 +1593,7 @@ mod failure_tests {
                     crate::runtime::limits::error("memory bytes", 1, 2, "known family member")
                         .into()
                 } else {
-                    FinThesisError::NotAttempted {
+                    SpectraError::NotAttempted {
                         reason: "normalization after routing failure".into(),
                     }
                 }),
@@ -1602,7 +1602,7 @@ mod failure_tests {
         let mut context = ExecutionContext::default();
         let error = finalize_processing_job(&job, &config, executions, &mut context).unwrap_err();
         assert!(
-            matches!(error,FinThesisError::ResourceLimit(ref e) if e.stage=="known family member")
+            matches!(error,SpectraError::ResourceLimit(ref e) if e.stage=="known family member")
         );
         assert_eq!(context.failed_task_id, Some(job.tasks[1].task_id.0));
         assert_eq!(context.report.tasks.len(), job.tasks.len());

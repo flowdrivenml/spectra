@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(1)
 clock: final at bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: 1[\operatorname{sgn}D\ne\operatorname{sgn}(C-O)]
 
 A flag for bars whose net aggression and price direction are not the same.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Contrarian Footprint*, written there as $1(\operatorname{sgn}(\sum\delta_i)\ne\operatorname{sgn}(\Delta p_{bar}))$.
+Also written as $1(\operatorname{sgn}(\sum\delta_i)\ne\operatorname{sgn}(\Delta p_{bar}))$.
 
 ## Formulation
 
@@ -53,7 +53,7 @@ $\operatorname{sgn}D=+1$, $\operatorname{sgn}(C-O)=-1$: $x=1$.
 
 ## Limitations
 
-One lot of delta against an unchanged price raises the flag. A minimum absolute delta or price change is usually wanted. The draft's link to exhaustion or defence is an untested hypothesis.
+One lot of delta against an unchanged price raises the flag. A minimum absolute delta or price change is usually wanted. The basic formulation's link to exhaustion or defence is an untested hypothesis.
 
 ## Related
 

@@ -1,0 +1,18 @@
+# Ids are permanent. Fields: docs/content/documentation/next/tools/review.mdx
+
+[[components]]
+id = "verification.oracles"
+name = "Test fixtures and assertion support"
+description = "Expected outputs, baselines and shared assertions."
+criticality = "R0"
+implementation = "implemented"
+paths = ["tests/fixtures/**", "tests/historical/fixtures/**", "tests/historical/support/**", "tests/historical/convert/support/**", "tests/historical/merge/support/**", "tests/historical/merge/fixtures/**", "tests/historical/merge/benchmarks/**"]
+
+[[components]]
+id = "verification.test_suites"
+name = "Rust test suites"
+description = "The test programs themselves. Each is also listed as evidence on the component it tests."
+criticality = "R1"
+implementation = "implemented"
+paths = ["tests/**/*.rs", "tests/**/*.json"]
+exclude = ["tests/fixtures/**", "tests/historical/fixtures/**", "tests/historical/support/**", "tests/historical/convert/support/**", "tests/historical/merge/support/**", "tests/historical/merge/fixtures/**", "tests/historical/merge/benchmarks/**"]

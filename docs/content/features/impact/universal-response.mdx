@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per event, O(K) per event bucketwise
 memory: O(1), or O(K) bucketwise
 clock: driver event
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -22,7 +22,7 @@ preview: \lambda^*_t = m_{yx,t} / m_{xx,t}
 
 ## Summary
 
-The original Spectra proposal for one operator that measures price response to any pressure series.
+One operator that measures price response to any pressure series.
 
 ## Formulation (original)
 
@@ -50,9 +50,9 @@ With zero initial state, $\lambda^*_t = \sum \rho^{t-i} \Delta y_i \Delta X_i / 
 | Signed trade volume | $s_t v_t$ | Positive | Price alignment below |
 | Open interest change | $\Delta OI_t$ | None a priori | OI is not directional; publications are sparse and late |
 | Depth difference | bid magnitude minus ask magnitude | Depends on what is measured | Added bid depth and withdrawn bid depth press opposite ways |
-| Net liquidity change | $\sum_b (\text{provision} - \text{withdrawal})$ over both sides | None | The draft sums both sides unsigned, so it is not a directional driver |
+| Net liquidity change | $\sum_b (\text{provision} - \text{withdrawal})$ over both sides | None | The basic formulation sums both sides unsigned, so it is not a directional driver |
 
-The draft writes $\Delta X_t = X_t - X_{t-1}$ and then sets $\Delta X_t = s_t v_t$. The latter is meant: the driver is already an increment, and it must not be differenced again. Liquidity drivers come from [provision and withdrawal](../liquidity/liquidity-provision-withdrawal.mdx).
+The basic formulation writes $\Delta X_t = X_t - X_{t-1}$ and then sets $\Delta X_t = s_t v_t$. The latter is meant: the driver is already an increment, and it must not be differenced again. Liquidity drivers come from [provision and withdrawal](../liquidity/liquidity-provision-withdrawal.mdx).
 
 ## Which price change?
 
@@ -72,7 +72,7 @@ One $(m_{yx}[b], m_{xx}[b])$ per price bucket with a shared $\Delta y$. These ar
 
 ## Warm-up, gaps, parameters
 
-The draft allows output after two events, far too few for a ratio of averages; warm-up should be several half-lives, validated per use. Drop the price predecessor across a gap. Parameters: $h$, the driver, the alignment, log or price-unit $y$, floor. The draft's ranges (h from 50 to 20000 events) are unvalidated.
+The basic formulation allows output after two events, far too few for a ratio of averages; warm-up should be several half-lives, validated per use. Drop the price predecessor across a gap. Parameters: $h$, the driver, the alignment, log or price-unit $y$, floor. The basic formulation's ranges (h from 50 to 20000 events) are unvalidated.
 
 ## Worked example
 
@@ -85,10 +85,6 @@ Price in ticks (a variant of log price, for hand checking), $h = 1$, trades $100
 ## Limitations
 
 Simultaneity: driver and price may respond to the same latent event. Linear, no intercept. A large value means a large co-movement per unit driver, not that the driver caused it.
-
-## References
-
-- [Original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_impact_universal_response_ewma.md)
 
 ## Related
 

@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { extractions, flow, sourceHref, stages } from "../data/extraction";
 import { check, estimate, profiles } from "../lib/canonical";
 import { arrange } from "../components/diagrams/layout";
 
@@ -36,20 +35,4 @@ test("policies that drop required information are rejected", () => {
   expect(rejected({}, { dedup: true })).toBe(true);
   expect(rejected({ price: "f64" })).toBe(true);
   expect(rejected({ accumulator: "i64" })).toBe(true);
-});
-
-test("the extraction map is complete and drawable", () => {
-  expect(new Set(extractions.map((e) => e.id)).size).toBe(extractions.length);
-  for (const e of extractions) {
-    expect(stages[e.stage], e.id).toBeTruthy();
-    expect(e.paths.length, e.id).toBeGreaterThan(0);
-    for (const path of e.paths)
-      expect(sourceHref(path)).toMatch(
-        /github\.com\/flowdrivenml\/(finthesis|latensia)\/(blob|tree)\//,
-      );
-  }
-  const nodes = Object.fromEntries(
-    Object.entries(stages).map(([id, label]) => [id, { label }]),
-  );
-  expect(arrange(nodes, flow).routes).toHaveLength(flow.length);
 });

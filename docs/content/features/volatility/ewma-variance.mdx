@@ -1,6 +1,6 @@
 ---
 status: proposed
-description: Exponentially weighted variance of trade returns, in a time-weighted draft form and two alternatives.
+description: Exponentially weighted variance of trade returns, in a time-weighted basic form and two alternatives.
 kind: feature
 inputs: trades
 operators: ewma, time-ewma, event-ewma
@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per trade and horizon
 memory: O(H) for H half-lives
 clock: every return; sampled at bar close
-provenance: adaptation
+basis: adaptation
 review: corrected
 fitted: no
 implementation: demonstration
@@ -26,13 +26,13 @@ A recursive variance estimate that forgets old squared returns with a half-life.
 
 ## Provenance
 
-An exponentially weighted average of squared returns is the RiskMetrics method (J.P. Morgan and Reuters, *RiskMetrics Technical Document*, 4th edition, 1996), which uses a fixed daily decay. The time-dependent weight on tick data is the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_volatility_ewma.md).
+An exponentially weighted average of squared returns is the RiskMetrics method (J.P. Morgan and Reuters, *RiskMetrics Technical Document*, 4th edition, 1996), which uses a fixed daily decay. The weight here depends on the time between ticks.
 
 ## Notation
 
 $r_i$ log return, $\tau_i$ timestamp in ms, $\Delta t_i = \tau_i - \tau_{i-1}$, $h$ half-life in ms.
 
-## Draft formulation (time-weighted smoothing)
+## Basic formulation (time-weighted smoothing)
 
 $$
 \alpha_i = 1 - 2^{-\Delta t_i/h}, \qquad \sigma^2_i = (1-\alpha_i)\,\sigma^2_{i-1} + \alpha_i\, r_i^2 .
@@ -42,13 +42,13 @@ The state is a weighted mean of squared returns, so its unit is variance **per r
 
 ### The simultaneous-trade problem
 
-The draft requires $\Delta t_i > 0$ and says bad timestamps "must be ignored or handled upstream". Trade feeds often stamp several fills with one millisecond. If such a return is processed, $\alpha_i = 0$ and it has **no effect**; if it is ignored, the same. The estimate therefore misses exactly the returns of orders that sweep several prices, while [realized variance](realized-variance.mdx) counts them. A return after a long silence, conversely, replaces most of the state.
+The basic formulation requires $\Delta t_i > 0$ and says bad timestamps "must be ignored or handled upstream". Trade feeds often stamp several fills with one millisecond. If such a return is processed, $\alpha_i = 0$ and it has **no effect**; if it is ignored, the same. The estimate therefore misses exactly the returns of orders that sweep several prices, while [realized variance](realized-variance.mdx) counts them. A return after a long silence, conversely, replaces most of the state.
 
-## Alternatives (not the draft)
+## Alternatives (not the basic formulation)
 
 | Form | Recursion | Unit | Equal timestamps |
 | --- | --- | --- | --- |
-| Event count | $\alpha = 1-2^{-1/h_n}$ in the draft recursion | per return | all returns count |
+| Event count | $\alpha = 1-2^{-1/h_n}$ in the basic formulation recursion | per return | all returns count |
 | Decayed rate (proposed) | $S_i = 2^{-\Delta t_i/h} S_{i-1} + r_i^2$, $v_i = S_i \ln 2 / h$ | per unit time | all returns count |
 
 With $h$ in milliseconds, $v_i$ is in bp²/ms; multiply by 1000 for bp²/s, as the demonstration does. The rate form treats each squared return as a mass that decays, instead of a value that is smoothed. It is the form to use when comparing with a bar total: expected bar variance is about $v \times$ duration. See [time EWMA](../operators/time-ewma.mdx) and [event EWMA](../operators/event-ewma.mdx).
@@ -66,15 +66,15 @@ on gap: prev_price = none ; keep or clear variance (declared reset policy)
 
 ## Initialization and warm-up
 
-The draft specifies no initial variance. The demonstration sets it to the first squared return, so early values are that one observation. Starting at zero biases the estimate low for several half-lives. In the rate form the kernel is incomplete for the first $t-t_0$, which biases it low by the factor $1-2^{-(t-t_0)/h}$.
+The basic formulation specifies no initial variance. The demonstration sets it to the first squared return, so early values are that one observation. Starting at zero biases the estimate low for several half-lives. In the rate form the kernel is incomplete for the first $t-t_0$, which biases it low by the factor $1-2^{-(t-t_0)/h}$.
 
 ## Parameters
 
 | Parameter | Unit | Domain | Note |
 | --- | --- | --- | --- |
-| $h$ | ms | above 0 | The draft suggests 50 to 3 600 000; untested |
+| $h$ | ms | above 0 | The basic formulation suggests 50 to 3 600 000; untested |
 | $h_n$ | returns | above 0 | Alternative form only |
-| $\epsilon$ | bp² | at least 0 | Draft floor applies to the volatility, not to the recursion |
+| $\epsilon$ | bp² | at least 0 | The basic floor applies to the volatility, not to the recursion |
 
 ## Missing data and recovery
 
@@ -90,7 +90,7 @@ A convex combination cannot become negative or overflow for finite inputs. Compu
 
 ## Worked example
 
-Draft form, $h = 1000$ ms, prices $1000, 1001, 1000, 1000$ at $0, 1000, 1000, 3000$ ms. The first return is $9.995$ bp, so $\sigma^2 = 99.90$ bp². The second return, $-9.995$ bp at the same millisecond, gets $\alpha = 0$: still $99.90$. The third return is zero after 2 s, $\alpha = 0.75$, giving $24.98$.
+Basic form, $h = 1000$ ms, prices $1000, 1001, 1000, 1000$ at $0, 1000, 1000, 3000$ ms. The first return is $9.995$ bp, so $\sigma^2 = 99.90$ bp². The second return, $-9.995$ bp at the same millisecond, gets $\alpha = 0$: still $99.90$. The third return is zero after 2 s, $\alpha = 0.75$, giving $24.98$.
 
 ## Demonstration
 
@@ -110,7 +110,7 @@ Batch weighted sum equals the recursion; constant $\lvert r\rvert$ is a fixed po
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## References
 

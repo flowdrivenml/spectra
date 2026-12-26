@@ -1,5 +1,5 @@
 use {
-    crate::error::FinThesisError, crate::error::Result, crate::job::MergeParquetConfig,
+    crate::error::Result, crate::error::SpectraError, crate::job::MergeParquetConfig,
     crate::job::MergeResources, crate::runtime::budget::ResourceRequirements,
 };
 
@@ -156,8 +156,8 @@ pub fn estimate_materialization_resources(
         },
     })
 }
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

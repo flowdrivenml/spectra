@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Smoothed traded volume within k price levels of the close.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Local Total EWMA Volume (±k)”. Drafted formula:
+Formula:
 
 $$
 \sum_{i\in\mathcal I_k}\tilde v_i
@@ -39,7 +39,7 @@ $$\mathrm{LV}_t=\sum_{i\in\mathcal I_k}\tilde v_{i,t}$$
 
 ## Corrections, alternatives and interpretation
 
-The draft calls this "persistent liquidity". It is remembered **executed** volume: orders that rested there have been consumed, and nothing says any remain. For displayed size use the [depth profile](../spatial/depth-profile.mdx). Identity: $\mathrm{LV}$ is the sum of [local bid](local-ewma-bid-volume.mdx) and [local ask volume](local-ewma-ask-volume.mdx), because EWMA is linear.
+The basic formulation calls this "persistent liquidity". It is remembered **executed** volume: orders that rested there have been consumed, and nothing says any remain. For displayed size use the [depth profile](../spatial/depth-profile.mdx). Identity: $\mathrm{LV}$ is the sum of [local bid](local-ewma-bid-volume.mdx) and [local ask volume](local-ewma-ask-volume.mdx), because EWMA is linear.
 
 ## Parameters
 

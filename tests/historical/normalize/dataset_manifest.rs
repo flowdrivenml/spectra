@@ -130,7 +130,7 @@ fn creates_valid_dataset_manifest() {
     assert_eq!(restored, manifest);
 
     println!("\n{}", "=".repeat(80));
-    println!("FINTHESIS — DATASET MANIFEST TEST");
+    println!("SPECTRA — DATASET MANIFEST TEST");
     println!("{}", "=".repeat(80));
 
     println!("Dataset ID       : {}", manifest.dataset_id);

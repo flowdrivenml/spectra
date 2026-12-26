@@ -2,7 +2,7 @@ use csv::ByteRecord;
 
 use crate::{
     domain::canonical::{EventEnvelope, Exchange, Trade},
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     normalize::schema::{
         NormalizationConfig, QuantityEncoding, parse_buy_sell, parse_decimal, parse_timestamp_ns,
     },
@@ -79,9 +79,7 @@ impl GenericCsvTradeProcessor {
         let quantity = required_field(record, self.spec.quantity_idx, "quantity")?;
 
         let side_idx = self.spec.side_idx.ok_or_else(|| {
-            FinThesisError::InvalidCanonical(
-                "trade format does not define a side column".to_owned(),
-            )
+            SpectraError::InvalidCanonical("trade format does not define a side column".to_owned())
         })?;
 
         let side = required_field(record, side_idx, "side")?;
@@ -142,7 +140,7 @@ impl GenericCsvTradeProcessor {
 
 fn resolve_required(headers: &ByteRecord, name: &str) -> Result<usize> {
     find_header(headers, name).ok_or_else(|| {
-        FinThesisError::InvalidConfiguration(format!("required CSV column not found: {name}",))
+        SpectraError::InvalidConfiguration(format!("required CSV column not found: {name}",))
     })
 }
 
@@ -150,7 +148,7 @@ fn resolve_optional(headers: &ByteRecord, name: Option<&str>) -> Result<Option<u
     match name {
         Some(name) => {
             let index = find_header(headers, name).ok_or_else(|| {
-                FinThesisError::InvalidConfiguration(format!(
+                SpectraError::InvalidConfiguration(format!(
                     "configured CSV column not found: {name}",
                 ))
             })?;
@@ -171,7 +169,7 @@ fn required_field<'a>(record: &'a ByteRecord, index: usize, field: &str) -> Resu
         .get(index)
         .filter(|value| !value.is_empty())
         .ok_or_else(|| {
-            FinThesisError::InvalidCanonical(format!("missing required CSV field: {field}",))
+            SpectraError::InvalidCanonical(format!("missing required CSV field: {field}",))
         })
 }
 
@@ -193,7 +191,7 @@ fn optional_string_field(
     }
 
     let value = std::str::from_utf8(value).map_err(|error| {
-        FinThesisError::InvalidCanonical(format!("invalid UTF-8 in {field}: {error}",))
+        SpectraError::InvalidCanonical(format!("invalid UTF-8 in {field}: {error}",))
     })?;
 
     Ok(Some(value.to_owned()))
@@ -217,11 +215,11 @@ fn optional_u64_field(
     }
 
     let value = std::str::from_utf8(value).map_err(|error| {
-        FinThesisError::InvalidCanonical(format!("invalid UTF-8 in {field}: {error}",))
+        SpectraError::InvalidCanonical(format!("invalid UTF-8 in {field}: {error}",))
     })?;
 
     let value = value.parse::<u64>().map_err(|error| {
-        FinThesisError::InvalidCanonical(format!("invalid integer in {field}: {value}: {error}",))
+        SpectraError::InvalidCanonical(format!("invalid integer in {field}: {value}: {error}",))
     })?;
 
     Ok(Some(value))

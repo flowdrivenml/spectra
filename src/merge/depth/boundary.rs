@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 use crate::normalize::boundary::BoundaryContinuity;
 
 use crate::merge::depth::boundary_summary::MergeBoundarySnapshot;
@@ -109,7 +109,7 @@ fn validate_stream_identity(
         || a.stream_id != b.stream_id
         || a.symbol != b.symbol
     {
-        return Err(FinThesisError::InvalidConfiguration(format!(
+        return Err(SpectraError::InvalidConfiguration(format!(
             "dataset {}: tasks {} and {} belong to different streams",
             previous.dataset_id, previous.task_id, next.task_id,
         )));

@@ -1,4 +1,4 @@
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 use crate::merge::output::writers::unified_timeline::UnifiedTimelineRecord;
 
@@ -119,8 +119,8 @@ impl MaterializationWindowBuilder {
     }
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

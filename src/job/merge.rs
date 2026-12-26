@@ -2,12 +2,12 @@ use std::{collections::HashMap, path::PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 // -----------------------------------------------------------------------------
 // Merge job
 // -----------------------------------------------------------------------------
 
-/// Public Forge submission. Execution settings are supplied by the engine.
+/// Submitted job. Execution settings are supplied by the engine.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MergeJobDocument {
@@ -136,7 +136,7 @@ impl MergeJobDocument {
             let publication = &input.publication;
             let id = publication.engine_dataset_id;
             let root = publication.manifest_path.parent().ok_or_else(|| {
-                FinThesisError::InvalidConfiguration(format!(
+                SpectraError::InvalidConfiguration(format!(
                     "registered file {}: manifest has no parent",
                     input.dataset_id
                 ))
@@ -155,7 +155,7 @@ impl MergeJobDocument {
                 .ok()
                 .and_then(|p| p.to_str())
                 .ok_or_else(|| {
-                    FinThesisError::InvalidConfiguration(format!(
+                    SpectraError::InvalidConfiguration(format!(
                         "registered file {} at {} is outside publication {} ({})",
                         input.dataset_id,
                         input.path.display(),
@@ -379,7 +379,7 @@ impl MergeJob {
             .workers
             .checked_mul(self.partitioning.partitions_per_worker)
             .ok_or_else(|| {
-                FinThesisError::InvalidConfiguration("merge partition count overflow".to_owned())
+                SpectraError::InvalidConfiguration("merge partition count overflow".to_owned())
             })?;
 
         if self.parquet.row_group_target_mb == 0 {
@@ -403,5 +403,5 @@ impl MergeJob {
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.into()))
+    Err(SpectraError::InvalidConfiguration(message.into()))
 }

@@ -1,5 +1,5 @@
 use crate::convert::progress::ConversionProgressReporter;
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::{
     collections::VecDeque,
@@ -240,8 +240,8 @@ pub fn validate_converted_combined_parallel_with_progress(
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

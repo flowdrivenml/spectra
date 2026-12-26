@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: book update
-provenance: new-extension
+basis: extension
 review: corrected
 fitted: no
 implementation: none
@@ -63,13 +63,13 @@ valid when $p$ was covered for the whole window; otherwise divide by the covered
 | Levels entering or leaving coverage | Not births, cancellations or additions |
 | Feed gap or resynchronisation | No difference is taken across it; time inside it counts as unobserved |
 | Unknown history at start | Ages and integrals are left censored |
-| Exchange-side batching | Changes that cancel inside one interval are invisible ([original note](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/Depth%20feed%20resolution%20and%20microstructure%20statistics.md)) |
+| Exchange-side batching | Changes that cancel inside one interval are invisible |
 | Different publication frequencies | Change counts and churn are not comparable across venues |
 | Crossed or one-sided book | No mid; features needing $r_t$ are undefined for that state |
 
 ## Original research
 
-The draft note [Cumulative Spatial Liquidity History](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/Cumulative%20Spatial%20Liquidity%20History.md) asks for a state per price that survives emptied levels; its quantities are specified on [cumulative liquidity history](../spatial/cumulative-liquidity-history.mdx). The walls of the original footprint research are walls of **traded** volume, not of resting size; see [liquidity wall level](../footprint/liquidity-wall-level.mdx).
+The basic formulation note cumulative spatial liquidity history asks for a state per price that survives emptied levels; its quantities are specified on [cumulative liquidity history](../spatial/cumulative-liquidity-history.mdx). The walls of the original footprint research are walls of **traded** volume, not of resting size; see [liquidity wall level](../footprint/liquidity-wall-level.mdx).
 
 ## References
 

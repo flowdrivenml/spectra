@@ -5,7 +5,7 @@ use crate::{
         canonical::{EventEnvelope, Exchange, Trade},
         instrument::InstrumentSpec,
     },
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     normalize::schema::{
         NormalizationConfig, TargetSchema, normalize_quantity, parse_decimal, parse_timestamp_ns,
     },
@@ -58,7 +58,7 @@ impl TradeProcessor {
         context: TradeContext,
     ) -> Result<Self> {
         if normalization.target_schema != TargetSchema::Trade {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "trade processor requires target_schema=trade".to_owned(),
             ));
         }
@@ -221,7 +221,7 @@ fn resolve_name(headers: &ByteRecord, name: &str) -> Result<ResolvedField> {
         .position(|header| header == name.as_bytes())
         .map(|index| ResolvedField { index })
         .ok_or_else(|| {
-            FinThesisError::InvalidConfiguration(format!(
+            SpectraError::InvalidConfiguration(format!(
                 "required trade CSV column not found: {name}"
             ))
         })
@@ -231,7 +231,7 @@ fn required<'a>(record: &'a ByteRecord, field: ResolvedField, name: &str) -> Res
     record
         .get(field.index)
         .filter(|value| !value.is_empty())
-        .ok_or_else(|| FinThesisError::RecordIntegrity {
+        .ok_or_else(|| SpectraError::RecordIntegrity {
             category: IntegrityCategory::InvalidRecord,
             message: format!("missing required trade field: {name}"),
         })
@@ -250,7 +250,7 @@ fn optional_string(record: &ByteRecord, field: Option<ResolvedField>) -> Result<
         return Ok(None);
     }
 
-    let value = std::str::from_utf8(value).map_err(|error| FinThesisError::RecordIntegrity {
+    let value = std::str::from_utf8(value).map_err(|error| SpectraError::RecordIntegrity {
         category: IntegrityCategory::InvalidRecord,
         message: format!("invalid UTF-8 in trade identifier: {error}"),
     })?;
@@ -267,7 +267,7 @@ fn optional_u64(record: &ByteRecord, field: Option<ResolvedField>) -> Result<Opt
         return Ok(None);
     }
 
-    let value = std::str::from_utf8(value).map_err(|error| FinThesisError::RecordIntegrity {
+    let value = std::str::from_utf8(value).map_err(|error| SpectraError::RecordIntegrity {
         category: IntegrityCategory::InvalidRecord,
         message: format!("invalid UTF-8 in trade sequence: {error}"),
     })?;
@@ -275,15 +275,15 @@ fn optional_u64(record: &ByteRecord, field: Option<ResolvedField>) -> Result<Opt
     value
         .parse::<u64>()
         .map(Some)
-        .map_err(|error| FinThesisError::RecordIntegrity {
+        .map_err(|error| SpectraError::RecordIntegrity {
             category: IntegrityCategory::InvalidRecord,
             message: format!("invalid trade sequence: {value}: {error}"),
         })
 }
 
-fn timestamp_error(error: FinThesisError) -> FinThesisError {
+fn timestamp_error(error: SpectraError) -> SpectraError {
     match error {
-        FinThesisError::InvalidCanonical(message) => FinThesisError::RecordIntegrity {
+        SpectraError::InvalidCanonical(message) => SpectraError::RecordIntegrity {
             category: IntegrityCategory::InvalidRecord,
             message,
         },

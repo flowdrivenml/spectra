@@ -7,7 +7,7 @@ use arrow_array::{
 use arrow_buffer::{NullBuffer, OffsetBuffer};
 use arrow_schema::{DataType, Field, Fields};
 
-use {crate::convert::ConversionDirection, crate::error::FinThesisError, crate::error::Result};
+use {crate::convert::ConversionDirection, crate::error::Result, crate::error::SpectraError};
 
 use crate::convert::output::schema::trade::TradeConversionRow;
 
@@ -130,6 +130,6 @@ pub fn build_conversion_references(rows: &[TradeConversionRow]) -> Result<ArrayR
     Ok(Arc::new(array))
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }

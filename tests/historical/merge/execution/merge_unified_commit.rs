@@ -34,7 +34,7 @@ impl TestDirectory {
             .as_nanos();
 
         let path = std::env::temp_dir().join(format!(
-            "finthesis-unified-commit-{}-{timestamp}",
+            "spectra-unified-commit-{}-{timestamp}",
             std::process::id()
         ));
 
@@ -262,7 +262,7 @@ fn assert_transactional_commit(
     // Summary
     // -------------------------------------------------------------------------
 
-    println!("\nFINTHESIS — UNIFIED TRANSACTIONAL COMMIT");
+    println!("\nSPECTRA — UNIFIED TRANSACTIONAL COMMIT");
     println!("{}", "=".repeat(80));
 
     println!("Mode           : {:?}", result.mode);

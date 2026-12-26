@@ -1,7 +1,7 @@
 //! Immutable observation storage. Mutable output accounting stays in TaskMetrics.
 use super::{CategoryStatistics, IntegrityScope, ScopedIntegrityMetrics};
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     normalize::{
         ProcessingConfig,
         reconcile::{
@@ -49,7 +49,7 @@ impl ScopedIntegrityMetrics {
                 .chain(self.daily.keys())
                 .any(|(s, _)| s.task_id != task)
         {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "report scope/task mismatch".into(),
             ));
         }
@@ -63,7 +63,7 @@ impl ScopedIntegrityMetrics {
                     .checked_add(scope.source_file.len() as u64)
                     .map(|n| maximum.max(n))
                     .ok_or_else(|| {
-                        FinThesisError::InvalidConfiguration("report identity overflow".into())
+                        SpectraError::InvalidConfiguration("report identity overflow".into())
                     })
             })?;
         let workspace = Workspace::new(
@@ -190,7 +190,7 @@ impl ScopedIntegrityMetrics {
     /// No detailed-map decoding or job-wide clone is needed for aggregation.
     pub(crate) fn validate_append(&self, other: &Self) -> Result<()> {
         if other.retained.keys().any(|k| self.retained.contains_key(k)) {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "duplicate retained observations".into(),
             ));
         }
@@ -246,7 +246,7 @@ impl Serialize for ScopedIntegrityMetrics {
                                 Ok(()) => Ok(()),
                                 Err(e) => {
                                     failure = Some(e);
-                                    Err(FinThesisError::InvalidConfiguration(
+                                    Err(SpectraError::InvalidConfiguration(
                                         "report serialization failed".into(),
                                     ))
                                 }
@@ -263,7 +263,7 @@ impl Serialize for ScopedIntegrityMetrics {
                                     Ok(()) => Ok(()),
                                     Err(e) => {
                                         failure = Some(e);
-                                        Err(FinThesisError::InvalidConfiguration(
+                                        Err(SpectraError::InvalidConfiguration(
                                             "report serialization failed".into(),
                                         ))
                                     }

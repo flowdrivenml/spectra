@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per event
 memory: O(W)
 clock: book update
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: none
@@ -36,7 +36,7 @@ Use integer quantity units for sums. In floating point, adding and later subtrac
 
 $k_0 = 95$, $W = 4$ holds ticks 95 to 98; size at 101 goes to the upper overflow.
 
-The FinThesis prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bb/engine/src/research/spectra/src/spatial.rs) is a fixed dense array that rejects out-of-range prices.
+A fixed dense array must say what it does with out-of-range prices; rejecting them is the simple choice.
 
 ## Related
 

@@ -8,7 +8,7 @@ incremental: yes
 time: O(1) per event; O(W) per refit
 memory: O(W)
 clock: quote updates
-provenance: established-math
+basis: established-math
 review: unreviewed
 fitted: yes
 implementation: none
@@ -50,7 +50,7 @@ $$
 
 **Incremental.** Apply fixed coefficients per event; refit on schedule.
 
-**Offline.** Rolling refit in FinThesis or reference code.
+**Offline.** Rolling refit in reference code.
 
 ```text
 on update: u = ln pA - a - b ln pB (a,b from last past fit)

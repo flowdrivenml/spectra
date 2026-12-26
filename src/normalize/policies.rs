@@ -1,13 +1,13 @@
 //! Shared processing/loss decisions; integrity observations remain in their own
 //! existing evaluator. State is per admitted stream/source, never per event report.
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     runtime::{ProcessingConfig, policies::*},
 };
 use serde::{Deserialize, Serialize};
 use std::cell::RefCell;
-fn invalid(s: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(s.into())
+fn invalid(s: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(s.into())
 }
 #[derive(Clone, Default)]
 pub(crate) struct Active {

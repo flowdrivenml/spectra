@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(1)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: T/\sum_i V_i
 
 The reciprocal of the mean trade size of the bar.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Aggression vs Volume Ratio*, written there as $\sum t_i/\sum v_i$.
+Also written as $\sum t_i/\sum v_i$.
 
 ## Formulation
 
@@ -61,7 +61,7 @@ The mean size $\bar q$ itself, or the median trade size, which a few block trade
 
 ## Limitations
 
-The draft associates high values with many small urgent trades. Small is what it measures; urgency needs timing. A trade record is what the feed publishes; one aggressive order can appear as several records, or several fills as one aggregate, so counts are not comparable across feeds.
+The basic formulation associates high values with many small urgent trades. Small is what it measures; urgency needs timing. A trade record is what the feed publishes; one aggressive order can appear as several records, or several fills as one aggregate, so counts are not comparable across feeds.
 
 ## Related
 

@@ -23,7 +23,7 @@ All accumulate something and compare it with a boundary. They differ in what is 
 | [Page (1954)](page-cusum.mdx) | Scores, reset at zero | Known, or given by a reference value | Constant $h$ | Average run length to false alarm; restarts and runs forever |
 | [Brown, Durbin and Evans (1975)](recursive-residual-cusum.mdx) | Standardized recursive residuals, no reset | Regression with constant coefficients | Lines growing over a fixed sample $T$ | Size over that one sample |
 | [Chu, Stinchcombe and White (1996)](monitoring-cusum.mdx) | Recursive residuals, monitored after a stable history | Stable over the first $m$ observations | $\sqrt{n(a^2 + \log(n/m))}$ | Asymptotic probability of *ever* signalling falsely |
-| [Original Spectra draft](adaptive-rls-cusum.mdx) | Residuals of a forgetting regression | Adapting coefficients | Constant $c$ | None stated; needs simulation |
+| [basic formulation](adaptive-rls-cusum.mdx) | Residuals of a forgetting regression | Adapting coefficients | Constant $c$ | None stated; needs simulation |
 
 Two more uses of the name: the [CUSUM of squares](cusum-of-squares.mdx) watches variance, and the [CUSUM event filter](../sampling/cusum-bars.mdx) uses Page's recursion on price changes to select sampling times, without any error-rate claim.
 
@@ -33,4 +33,4 @@ Two more uses of the name: the [CUSUM of squares](cusum-of-squares.mdx) watches 
 
 ## Scope
 
-A detector's alarm time is its availability time. The estimated onset of a change is earlier, and writing it back to the onset is look-ahead. Fitting regime models and choosing thresholds from data is research work (FinThesis). Volatility-state flags and durations from the original volatility catalogue are specified with [volatility](../volatility/index.mdx).
+A detector's alarm time is its availability time. The estimated onset of a change is earlier, and writing it back to the onset is look-ahead. Fitting regime models and choosing thresholds from data is research work outside the engine. Volatility-state flags and durations from the original volatility catalogue are specified with [volatility](../volatility/index.mdx).

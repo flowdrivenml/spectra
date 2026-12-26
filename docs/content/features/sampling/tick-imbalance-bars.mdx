@@ -5,7 +5,7 @@ description: A bar closes when the net count of up-signed and down-signed trades
 
 # Tick imbalance bars
 
-<Provenance op="tick-imbalance" />
+<Basis op="tick-imbalance" />
 
 ## Summary
 
@@ -19,7 +19,7 @@ The threshold and $\hat\mu$ are in trades and dimensionless units. `initialTrade
 
 ## Research basis
 
-López de Prado defines the bar through the tick rule and the expectation $E_0[T]\,(2P[b{=}1]-1)$. Spectra's specification estimates $E[b]$ and $E[T]$ with half-life EWMAs, freezes the threshold at bar open and offers a minimum length. These choices come from the original Spectra research draft and are not attributed to the book. The [imbalance family page](imbalance-bars.mdx) lists the fixed-threshold FinThesis prototype, the draft variants and the open questions.
+López de Prado defines the bar through the tick rule and the expectation $E_0[T]\,(2P[b{=}1]-1)$. Spectra's specification estimates $E[b]$ and $E[T]$ with half-life EWMAs, freezes the threshold at bar open and offers a minimum length. These choices come from the basic formulation and are not attributed to the book. The [imbalance family page](imbalance-bars.mdx) lists the variants and open questions.
 
 ## Required inputs
 

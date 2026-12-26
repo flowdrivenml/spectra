@@ -58,7 +58,7 @@ fn processes_complete_trade_archives() {
     let expected_configurations = tasks.len();
 
     println!("\n{}", "=".repeat(110));
-    println!("FINTHESIS — COMPLETE TRADE ARCHIVE PROCESSING");
+    println!("SPECTRA — COMPLETE TRADE ARCHIVE PROCESSING");
     println!("{}", "=".repeat(110));
 
     println!("Configurations discovered : {}", tasks.len());

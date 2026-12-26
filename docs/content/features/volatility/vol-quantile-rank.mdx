@@ -10,7 +10,7 @@ incremental: yes
 time: O(w) per bar, or O(log w)
 memory: O(w)
 clock: completed bar
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,8 +26,6 @@ Position of current volatility in its recent history. This is the canonical page
 
 ## Provenance
 
-`vol_quantile_rank` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “vol_quantile_rank — Rolling Quantile Rank of Log Sigma (window w)”.
-
 ## Formulation
 
 $$X_t = \ln(\sigma_t+\varepsilon), \qquad q_t = \frac1w\sum_{i=0}^{w-1}\mathbf{1}[X_{t-i}\le X_t].$$
@@ -42,7 +40,7 @@ $$X_t = \ln(\sigma_t+\varepsilon), \qquad q_t = \frac1w\sum_{i=0}^{w-1}\mathbf{1
 
 | Code | Definition | Range | Constant window |
 | --- | --- | --- | --- |
-| 0, draft | values at or below, current included | 1/w to 1 | 1 |
+| 0, basic | values at or below, current included | 1/w to 1 | 1 |
 | 1, mid-rank (proposed) | below plus half of equal | 1/(2w) to 1 − 1/(2w) | 0.5 |
 | 2, past only (proposed) | strictly below among the w previous | 0 to 1 | 0 |
 
@@ -54,7 +52,7 @@ A window of the last $w$ values of log volatility, updated at each bar close. Na
 
 ## Edge cases and limitations
 
-The draft calls ranks fully scale-free, immune to misspecification and stable under structural breaks. Ranks are unit-free, but after a level shift they saturate and then drift back to the middle as the window fills with the new level; thresholds carry no absolute meaning.
+The basic formulation calls ranks fully scale-free, immune to misspecification and stable under structural breaks. Ranks are unit-free, but after a level shift they saturate and then drift back to the middle as the window fills with the new level; thresholds carry no absolute meaning.
 
 ## Worked example
 
@@ -74,7 +72,7 @@ Invariant under any increasing transform of the input.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## Related
 

@@ -14,7 +14,7 @@ pub(crate) fn report_buffer_bytes(identity: u64) -> crate::error::Result<u64> {
         .and_then(|n| n.checked_mul(128))
         .map(|n| n.max(REPORT_BUFFER_BYTES))
         .ok_or_else(|| {
-            crate::error::FinThesisError::InvalidConfiguration(
+            crate::error::SpectraError::InvalidConfiguration(
                 "report buffer estimate overflow".into(),
             )
         })

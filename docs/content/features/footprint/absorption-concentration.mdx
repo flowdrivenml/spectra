@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: \max_i a_i / \sum_i a_i
 
 How much of the bar's matched volume sits at one level.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Absorption Concentration*, written there as $\max_i a_i/\sum_i a_i$.
+Also written as $\max_i a_i/\sum_i a_i$.
 
 ## Formulation
 
@@ -53,7 +53,7 @@ $6/22\approx0.2727$, from level 105.
 
 ## Variants
 
-The Herfindahl sum $\sum_i (a_i/\sum_j a_j)^2$ uses all levels instead of the maximum. The local-window version of the draft (EWMA volumes near the close) is a separate feature.
+The Herfindahl sum $\sum_i (a_i/\sum_j a_j)^2$ uses all levels instead of the maximum. The local-window version of the basic formulation (EWMA volumes near the close) is a separate feature.
 
 ## Limitations
 

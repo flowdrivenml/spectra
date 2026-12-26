@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L log L) at close
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ How much of the per-level imbalance is carried by its three largest levels.
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Top-3 Delta Concentration”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \frac{\lvert\delta\rvert_{(1)}+\lvert\delta\rvert_{(2)}+\lvert\delta\rvert_{(3)}}{\sum_i\lvert\delta_i\rvert}
@@ -45,7 +45,7 @@ $$
 
 $\lvert\Delta\rvert_{(k)}$ is the $k$-th largest absolute delta and $m$ the number of unbalanced levels.
 
-**Clarification.** The draft says this captures multi-level clustering. The three largest levels are chosen by size and may be far apart, so the value measures concentration in few levels, not spatial clustering.
+**Clarification.** The basic formulation says this captures multi-level clustering. The three largest levels are chosen by size and may be far apart, so the value measures concentration in few levels, not spatial clustering.
 
 ## Algorithm
 
@@ -78,7 +78,7 @@ Edit the level volumes to see the value change.
 
 ## Limitations
 
-The draft's statement that it is more stable than the maximum alone is untested.
+The basic formulation's statement that it is more stable than the maximum alone is untested.
 
 ## Validation
 

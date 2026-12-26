@@ -9,7 +9,7 @@ incremental: yes
 time: O(1) per price
 memory: O(1)
 clock: each new price of the declared series
-provenance: established-math
+basis: established-math
 review: verified
 fitted: no
 implementation: demonstration
@@ -21,7 +21,7 @@ preview: r_i=\ln(P_i/P_{i-1})
 
 ## Summary
 
-$r_i = \ln P_i - \ln P_{i-1}$. Log returns add across time, which is why variance estimators are built from them. The [original EWMA and GARCH drafts](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_volatility_ewma.md) define exactly this on trade prices.
+$r_i = \ln P_i - \ln P_{i-1}$. Log returns add across time, which is why variance estimators are built from them. The EWMA and GARCH formulations define exactly this on trade prices.
 
 ## Formulation
 
@@ -61,7 +61,7 @@ The sum of returns over a gap-free segment equals the log of last over first pri
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## Related
 

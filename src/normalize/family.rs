@@ -10,7 +10,7 @@ use super::{
 use crate::config::wire;
 use crate::{
     config::{InstrumentSelection, family_of},
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     io::{
         decode::CsvDecoder,
         source::{JsonlDecoder, JsonlError, with_validated_source_reader},
@@ -19,8 +19,8 @@ use crate::{
     normalize::schema::TargetSchema,
 };
 use std::collections::BTreeMap;
-fn invalid(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 #[derive(Default)]
 pub(crate) struct RoutingStats {
@@ -39,7 +39,7 @@ pub(crate) struct RoutingStats {
 pub(crate) struct Routed {
     pub inputs: BTreeMap<usize, DecodedSource>,
     pub stats: BTreeMap<usize, RoutingStats>,
-    pub failure: Option<(usize, FinThesisError)>,
+    pub failure: Option<(usize, SpectraError)>,
 }
 fn selection(task: &WorkTask) -> Result<InstrumentSelection> {
     serde_json::from_value(task.raw_schema[wire::SOURCE]["instrument_selection"].clone())
@@ -611,7 +611,7 @@ pub(crate) fn route_with_progress(
                                             message: e.to_string(),
                                         },
                                     )?;
-                                    return Err(FinThesisError::RecordIntegrity {
+                                    return Err(SpectraError::RecordIntegrity {
                                         category:
                                             crate::validation::IntegrityCategory::ParseFailure,
                                         message: format!(

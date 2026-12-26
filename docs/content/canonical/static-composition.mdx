@@ -6,7 +6,7 @@ description: Binding components and types at compile time for specialized applic
 
 # Static composition
 
-Static composition fixes types and implementations when the program is built. It suits specialized applications, latency-sensitive production, hardware-specific builds and deployment through Latensia.
+Static composition fixes types and implementations when the program is built. It suits specialized applications, latency-sensitive production, hardware-specific builds.
 
 | Technique | Effect | Cost |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Static composition fixes types and implementations when the program is built. It
 | Precompiled combinations | A fixed menu inside one executable | Only the menu is available |
 | Artifact caching | Reuse builds with identical inputs | The cache key must include sources, toolchain, target and flags |
 
-Latensia states the same aim and has builder scripts under `workshop/builder`, outside the components themselves; its README describes it as still under development. Spectra should supply components that such a builder can bind, not build a second builder.
+Spectra should supply components that an external builder can bind, not a builder of its own.
 
 ## Keeping variants under control
 

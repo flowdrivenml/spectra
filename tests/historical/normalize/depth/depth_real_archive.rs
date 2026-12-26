@@ -41,7 +41,7 @@ impl DepthSink for CountingDepthSink {
         // ---------------------------------------------------------------------
 
         if outcome.boundary == DepthEventBoundary::Initialization && event_count == 0 {
-            return Err(spectra::error::FinThesisError::InvalidConfiguration(
+            return Err(spectra::error::SpectraError::InvalidConfiguration(
                 "empty depth initialization".to_owned(),
             ));
         }
@@ -59,7 +59,7 @@ impl DepthSink for CountingDepthSink {
 
             DepthEventBoundary::Changes => {
                 if self.segments.segments().is_empty() {
-                    return Err(spectra::error::FinThesisError::InvalidConfiguration(
+                    return Err(spectra::error::SpectraError::InvalidConfiguration(
                         "depth changes received before initialization".to_owned(),
                     ));
                 }
@@ -189,7 +189,7 @@ fn processes_real_bybit_depth_archive() {
     let previous = ScopedIntegrityMetrics::default();
 
     println!("\n{}", "=".repeat(90));
-    println!("FINTHESIS — REAL BYBIT DEPTH ARCHIVE");
+    println!("SPECTRA — REAL BYBIT DEPTH ARCHIVE");
     println!("{}", "=".repeat(90));
 
     println!("Archive : {}", task.input_path.display());

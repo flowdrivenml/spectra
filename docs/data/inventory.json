@@ -1,0 +1,2341 @@
+{
+  "revision": "9a69a4e15927c516deec5a3c28db185d576e24ac",
+  "date": "2026-12-26",
+  "components": [
+    {
+      "id": "conversion.cli",
+      "name": "spectra-convert",
+      "description": "Conversion command line.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        "src/bin/spectra-convert.rs"
+      ],
+      "files": 1,
+      "lines": 1242,
+      "tests": [
+        "tests/historical/convert/main.rs",
+        "tests/historical/convert/recorded.rs"
+      ],
+      "testFiles": 2,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/conversion.mdx"
+      ],
+      "dependencies": [
+        "conversion.execution",
+        "conversion.output",
+        "conversion.validation"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "conversion.execution",
+      "name": "Conversion execution",
+      "description": "Readers, alignment, checkpoints and parallel workers.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/convert/execution/**"
+      ],
+      "files": 28,
+      "lines": 7113,
+      "tests": [
+        "tests/historical/convert/execution/**",
+        "tests/historical/convert/trades/**",
+        "tests/historical/convert/depth/**",
+        "tests/historical/convert/combined/**"
+      ],
+      "testFiles": 14,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/conversion.mdx"
+      ],
+      "dependencies": [
+        "conversion.math",
+        "conversion.planning",
+        "conversion.reference"
+      ],
+      "dependents": [
+        "conversion.cli"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "conversion.math",
+      "name": "Conversion mathematics",
+      "description": "Exact decimal evaluation of converted trades and depth.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/convert/values/**",
+        "src/convert/shared/**",
+        "src/convert/trades/**",
+        "src/convert/depth/**"
+      ],
+      "files": 14,
+      "lines": 1063,
+      "tests": [
+        "tests/shared/conversion/**"
+      ],
+      "testFiles": 7,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/conversion.mdx"
+      ],
+      "dependencies": [
+        "core.canonical"
+      ],
+      "dependents": [
+        "conversion.execution",
+        "conversion.output",
+        "conversion.planning",
+        "conversion.reference",
+        "conversion.validation"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "conversion.output",
+      "name": "Converted output and publication",
+      "description": "Schemas, writers, receipts, provenance and atomic publication.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/convert/output/publication/**",
+        "src/convert/output/writers/**",
+        "src/convert/output/schema/**",
+        "src/convert/output/shared/**",
+        "src/convert/output/mod.rs"
+      ],
+      "files": 17,
+      "lines": 3223,
+      "tests": [
+        "tests/historical/convert/output/**"
+      ],
+      "testFiles": 6,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/conversion.mdx"
+      ],
+      "dependencies": [
+        "conversion.math",
+        "core.persistence"
+      ],
+      "dependents": [
+        "conversion.cli",
+        "conversion.validation"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "conversion.planning",
+      "name": "Conversion planning",
+      "description": "Conversion graph, catalogue and prepared jobs.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/convert/planning/**"
+      ],
+      "files": 5,
+      "lines": 713,
+      "tests": [
+        "tests/historical/convert/planning/**"
+      ],
+      "testFiles": 5,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/conversion.mdx"
+      ],
+      "dependencies": [
+        "conversion.math",
+        "core.job"
+      ],
+      "dependents": [
+        "conversion.execution"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "conversion.reference",
+      "name": "Reference rate state",
+      "description": "Causal reference readers and state used to price conversions.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/convert/reference/**"
+      ],
+      "files": 5,
+      "lines": 576,
+      "tests": [
+        "tests/historical/convert/reference/**"
+      ],
+      "testFiles": 4,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/conversion.mdx"
+      ],
+      "dependencies": [
+        "conversion.math",
+        "merging.ordering"
+      ],
+      "dependents": [
+        "conversion.execution",
+        "conversion.validation"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "conversion.reporting",
+      "name": "Conversion progress and module root",
+      "description": "Progress reporting and module entry.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        "src/convert/progress/**",
+        "src/convert/mod.rs"
+      ],
+      "files": 3,
+      "lines": 649,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/conversion.mdx"
+      ],
+      "dependencies": [],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "conversion.validation",
+      "name": "Converted output validation",
+      "description": "Independent recomputation that accepts converted results.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/convert/output/validation/**"
+      ],
+      "files": 10,
+      "lines": 2946,
+      "tests": [
+        "tests/historical/convert/output/**"
+      ],
+      "testFiles": 6,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/conversion.mdx"
+      ],
+      "dependencies": [
+        "conversion.math",
+        "conversion.output",
+        "conversion.reference"
+      ],
+      "dependents": [
+        "conversion.cli"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "core.build",
+      "name": "Build manifest and dependencies",
+      "description": "Cargo manifest and lock file. New or upgraded computational dependencies escalate to R0.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        "Cargo.toml",
+        "Cargo.lock"
+      ],
+      "files": 2,
+      "lines": 5618,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "core.canonical",
+      "name": "Canonical market data",
+      "description": "Canonical trade, depth and L2 event representations.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/domain/canonical/**"
+      ],
+      "files": 9,
+      "lines": 425,
+      "tests": [
+        "tests/historical/normalize/equivalence.rs"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/reference/canonical-data.mdx"
+      ],
+      "dependencies": [],
+      "dependents": [
+        "conversion.math",
+        "core.order_book",
+        "core.persistence",
+        "core.validation",
+        "execution.graph",
+        "features.cross_venue",
+        "features.liquidity",
+        "features.order_flow",
+        "features.spatial",
+        "features.statistical",
+        "normalization.depth_parsing",
+        "normalization.numeric_decoding",
+        "normalization.sequence_gaps",
+        "normalization.trade_parsing",
+        "sampling.generalized",
+        "sampling.imbalance",
+        "sampling.price",
+        "sampling.standard",
+        "visualization.data"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "core.config",
+      "name": "Catalogue and batch configuration",
+      "description": "Profile catalogues, job and batch configuration, family discovery. Escalate changes that alter interpretation of source data.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        "src/config/**"
+      ],
+      "files": 13,
+      "lines": 5222,
+      "tests": [
+        "tests/historical/normalize/configuration.rs",
+        "tests/historical/normalize/profiles.rs"
+      ],
+      "testFiles": 2,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/formats.mdx"
+      ],
+      "dependencies": [
+        "core.instruments",
+        "core.runtime_config"
+      ],
+      "dependents": [
+        "core.job"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "core.error",
+      "name": "Error model",
+      "description": "Shared error type.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        "src/error/**"
+      ],
+      "files": 2,
+      "lines": 154,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/reference/library.mdx"
+      ],
+      "dependencies": [],
+      "dependents": [
+        "core.instruments",
+        "core.io_sources",
+        "core.runtime_limits"
+      ],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "core.instruments",
+      "name": "Instrument metadata",
+      "description": "Instrument identity, currencies, specifications and catalogue.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/domain/instrument/**",
+        "src/domain/mod.rs",
+        "src/io/instrument.rs"
+      ],
+      "files": 7,
+      "lines": 199,
+      "tests": [
+        "tests/shared/contracts/instrument/**"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/reference/canonical-data.mdx"
+      ],
+      "dependencies": [
+        "core.error"
+      ],
+      "dependents": [
+        "core.config"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "core.io_decode",
+      "name": "Row decoding",
+      "description": "CSV and XLSX row decoding.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/io/decode/**",
+        "src/io/mod.rs"
+      ],
+      "files": 4,
+      "lines": 853,
+      "tests": [
+        "tests/shared/contracts/decode/**"
+      ],
+      "testFiles": 2,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/formats.mdx"
+      ],
+      "dependencies": [
+        "core.io_sources"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "core.io_sources",
+      "name": "Source archive reading",
+      "description": "Bounded traversal of gzip, zip, tar, plain and JSONL sources.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/io/source/**",
+        "src/io/container.rs",
+        "src/io/bounded.rs"
+      ],
+      "files": 10,
+      "lines": 1223,
+      "tests": [
+        "tests/shared/integration/source/**"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/formats.mdx"
+      ],
+      "dependencies": [
+        "core.error"
+      ],
+      "dependents": [
+        "core.io_decode"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "core.job",
+      "name": "Job model and loading",
+      "description": "Serialized job contracts, loading and validation.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        "src/job/**"
+      ],
+      "files": 21,
+      "lines": 1240,
+      "tests": [
+        "tests/historical/convert/fixtures/**"
+      ],
+      "testFiles": 4,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/index.mdx"
+      ],
+      "dependencies": [
+        "core.config"
+      ],
+      "dependents": [
+        "conversion.planning",
+        "normalization.reporting"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "core.order_book",
+      "name": "Order book state",
+      "description": "Order book store, sequence continuity, snapshots, segments and boundaries.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/domain/book/**"
+      ],
+      "files": 13,
+      "lines": 983,
+      "tests": [
+        "tests/shared/contracts/book/**"
+      ],
+      "testFiles": 5,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/books.mdx"
+      ],
+      "dependencies": [
+        "core.canonical",
+        "core.runtime_limits"
+      ],
+      "dependents": [
+        "core.persistence",
+        "features.cross_venue",
+        "features.liquidity",
+        "features.order_flow",
+        "features.spatial",
+        "features.statistical",
+        "merging.depth",
+        "normalization.reconciliation",
+        "normalization.snapshots"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "core.persistence",
+      "name": "Parquet persistence",
+      "description": "Canonical Parquet schemas, readers and writers.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/persistence/**"
+      ],
+      "files": 13,
+      "lines": 2833,
+      "tests": [
+        "tests/shared/integration/parquet/**"
+      ],
+      "testFiles": 7,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/reference/canonical-data.mdx"
+      ],
+      "dependencies": [
+        "core.canonical",
+        "core.order_book"
+      ],
+      "dependents": [
+        "conversion.output",
+        "merging.depth",
+        "merging.ordering",
+        "merging.output",
+        "normalization.output"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "core.runtime_config",
+      "name": "Runtime configuration",
+      "description": "Historical runtime settings and their schema.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        "src/runtime/config.rs",
+        "src/runtime/config/**",
+        "src/runtime/mod.rs"
+      ],
+      "files": 6,
+      "lines": 1747,
+      "tests": [
+        "tests/historical/normalize/configuration.rs"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/reference/configuration.mdx"
+      ],
+      "dependencies": [
+        "core.runtime_policies"
+      ],
+      "dependents": [
+        "core.config"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "core.runtime_limits",
+      "name": "Resource budgets and limits",
+      "description": "Memory budgets and resource admission shared by operations.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/runtime/budget.rs",
+        "src/runtime/limits.rs",
+        "src/runtime/resources.rs"
+      ],
+      "files": 3,
+      "lines": 442,
+      "tests": [
+        "tests/normalization_retained_memory.rs"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/reference/configuration.mdx"
+      ],
+      "dependencies": [
+        "core.error"
+      ],
+      "dependents": [
+        "core.order_book",
+        "execution.memory",
+        "merging.execution",
+        "normalization.scheduling"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "core.runtime_policies",
+      "name": "Integrity and processing policies",
+      "description": "Which observations are accepted, repaired or refused.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/runtime/integrity.rs",
+        "src/runtime/policies.rs",
+        "src/runtime/runtime_validation.rs"
+      ],
+      "files": 3,
+      "lines": 494,
+      "tests": [
+        "tests/historical/normalize/integrity_accounting.rs"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/integrity.mdx"
+      ],
+      "dependencies": [
+        "core.validation"
+      ],
+      "dependents": [
+        "core.runtime_config",
+        "normalization.integrity",
+        "normalization.sequence_gaps"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "core.validation",
+      "name": "Canonical validation",
+      "description": "Integrity observations and canonical checks that accept or reject data.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/validation/**"
+      ],
+      "files": 4,
+      "lines": 505,
+      "tests": [
+        "tests/historical/normalize/integrity_accounting.rs"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/integrity.mdx"
+      ],
+      "dependencies": [
+        "core.canonical"
+      ],
+      "dependents": [
+        "core.runtime_policies",
+        "normalization.integrity"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "core.workspace",
+      "name": "Crate root and workspace discovery",
+      "description": "Library root and default path discovery.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        "src/lib.rs",
+        "src/workspace.rs"
+      ],
+      "files": 2,
+      "lines": 64,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/reference/library.mdx"
+      ],
+      "dependencies": [],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "demonstrations.terminal",
+      "name": "Terminal demonstration",
+      "description": "Ratatui prototype on simulated data.",
+      "criticality": "R2",
+      "implementation": "prototype",
+      "paths": [
+        "examples/terminal/main.rs",
+        "examples/terminal/palette.rs",
+        "examples/terminal/state.rs",
+        "examples/terminal/view.rs",
+        "examples/terminal/tests.rs"
+      ],
+      "files": 5,
+      "lines": 3033,
+      "tests": [
+        "examples/terminal/tests.rs"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/tools/terminal.mdx"
+      ],
+      "dependencies": [],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "demonstrations.terminal_guard",
+      "name": "Terminal guard",
+      "description": "Terminal restore and interrupt handling. Contains unsafe code.",
+      "criticality": "R0",
+      "implementation": "prototype",
+      "paths": [
+        "examples/terminal/guard.rs"
+      ],
+      "files": 1,
+      "lines": 75,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/tools/terminal.mdx"
+      ],
+      "dependencies": [],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "demonstrations.visualization",
+      "name": "Visualization prototype",
+      "description": "wgpu liquidity field on generated data.",
+      "criticality": "R2",
+      "implementation": "prototype",
+      "paths": [
+        "examples/visualization/**"
+      ],
+      "files": 8,
+      "lines": 1215,
+      "tests": [
+        "examples/visualization/tests.rs"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/tools/visualization.mdx"
+      ],
+      "dependencies": [],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "documentation.implementation",
+      "name": "Implementation documentation",
+      "description": "What the code does: the Next and Stable documentation pages.",
+      "criticality": "R1",
+      "implementation": "partial",
+      "paths": [
+        "docs/content/documentation/**"
+      ],
+      "files": 21,
+      "lines": 1360,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [],
+      "dependents": [],
+      "method": "ai-generated",
+      "checks": "ci",
+      "checksNote": "docs.yml type checks, builds and tests the site nightly on main. Not a mathematical review.",
+      "limitations": []
+    },
+    {
+      "id": "documentation.pages",
+      "name": "Narrative pages",
+      "description": "Proposal and other prose. Escalate pages that change a technical specification.",
+      "criticality": "R2",
+      "implementation": "implemented",
+      "paths": [
+        "docs/content/**",
+        "docs/templates/**",
+        "docs/README.md",
+        "docs/NOTICE"
+      ],
+      "files": 184,
+      "lines": 10861,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "ci",
+      "checksNote": "docs.yml type checks, builds and tests the site nightly on main. Not a mathematical review.",
+      "limitations": []
+    },
+    {
+      "id": "documentation.reference_logic",
+      "name": "Browser reference implementations",
+      "description": "TypeScript used by demonstrations, including reference sampling operators. Not the engine.",
+      "criticality": "R1",
+      "implementation": "prototype",
+      "paths": [
+        "docs/lib/**",
+        "docs/data/**"
+      ],
+      "files": 163,
+      "lines": 47613,
+      "tests": [
+        "docs/tests/**"
+      ],
+      "testFiles": 50,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "ci",
+      "checksNote": "docs.yml type checks, builds and tests the site nightly on main. Not a mathematical review.",
+      "limitations": []
+    },
+    {
+      "id": "documentation.site",
+      "name": "Site components",
+      "description": "Next.js application, components and build scripts.",
+      "criticality": "R2",
+      "implementation": "implemented",
+      "paths": [
+        "docs/app/**/*.ts",
+        "docs/app/**/*.tsx",
+        "docs/components/**",
+        "docs/scripts/**",
+        "docs/*.ts",
+        "docs/*.mjs",
+        "docs/*.json",
+        "docs/.gitignore",
+        "docs/.prettierignore"
+      ],
+      "files": 121,
+      "lines": 24995,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "ci",
+      "checksNote": "docs.yml type checks, builds and tests the site nightly on main. Not a mathematical review.",
+      "limitations": []
+    },
+    {
+      "id": "documentation.specifications",
+      "name": "Mathematical and data specifications",
+      "description": "Feature, sampling and canonical data definitions. Not an engine implementation.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        "docs/content/features/**",
+        "docs/content/canonical/**",
+        "docs/content/execution/**",
+        "docs/content/multi-venue/**",
+        "docs/content/multi-stream/**"
+      ],
+      "files": 1010,
+      "lines": 74931,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "ci",
+      "checksNote": "docs.yml type checks, builds and tests the site nightly on main. Not a mathematical review.",
+      "limitations": []
+    },
+    {
+      "id": "documentation.style",
+      "name": "Styling and brand assets",
+      "description": "Stylesheets, logos and images.",
+      "criticality": "R3",
+      "implementation": "implemented",
+      "paths": [
+        "docs/app/**/*.css",
+        "docs/content/assets/**",
+        "assets/**"
+      ],
+      "files": 32,
+      "lines": 3620,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "ci",
+      "checksNote": "docs.yml type checks, builds and tests the site nightly on main. Not a mathematical review.",
+      "limitations": []
+    },
+    {
+      "id": "documentation.tests",
+      "name": "Documentation site tests",
+      "description": "Playwright logic and browser tests for the site and its reference implementations.",
+      "criticality": "R2",
+      "implementation": "implemented",
+      "paths": [
+        "docs/tests/**"
+      ],
+      "files": 50,
+      "lines": 7115,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "ci",
+      "checksNote": "docs.yml type checks, builds and tests the site nightly on main. Not a mathematical review.",
+      "limitations": []
+    },
+    {
+      "id": "execution.cpu_scheduler",
+      "name": "CPU scheduler",
+      "description": "Parallel execution of the graph.",
+      "criticality": "R0",
+      "implementation": "planned",
+      "paths": [],
+      "files": 0,
+      "lines": 0,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [
+        "execution.graph",
+        "execution.memory"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "execution.gpu",
+      "name": "GPU kernels",
+      "description": "Optional accelerator kernels.",
+      "criticality": "R0",
+      "implementation": "planned",
+      "paths": [],
+      "files": 0,
+      "lines": 0,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [
+        "execution.graph",
+        "execution.memory"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "execution.graph",
+      "name": "Computational graph and dependency resolution",
+      "description": "Shared upstream computation and execution planning.",
+      "criticality": "R0",
+      "implementation": "planned",
+      "paths": [],
+      "files": 0,
+      "lines": 0,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [
+        "core.canonical"
+      ],
+      "dependents": [
+        "execution.cpu_scheduler",
+        "execution.gpu",
+        "execution.state",
+        "features.cross_venue",
+        "features.liquidity",
+        "features.order_flow",
+        "features.spatial",
+        "features.statistical",
+        "sampling.generalized",
+        "sampling.imbalance",
+        "sampling.price",
+        "sampling.standard"
+      ],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "execution.memory",
+      "name": "Execution memory layouts",
+      "description": "Memory primitives and state lifetime.",
+      "criticality": "R0",
+      "implementation": "planned",
+      "paths": [],
+      "files": 0,
+      "lines": 0,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [
+        "core.runtime_limits"
+      ],
+      "dependents": [
+        "execution.cpu_scheduler",
+        "execution.gpu"
+      ],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "execution.state",
+      "name": "State persistence and restoration",
+      "description": "Checkpointing of incremental state.",
+      "criticality": "R0",
+      "implementation": "planned",
+      "paths": [],
+      "files": 0,
+      "lines": 0,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [
+        "execution.graph"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "features.cross_venue",
+      "name": "Cross-venue alignment and features",
+      "description": "Engine implementation of the specified features.",
+      "criticality": "R0",
+      "implementation": "planned",
+      "paths": [],
+      "files": 0,
+      "lines": 0,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [
+        "core.canonical",
+        "core.order_book",
+        "execution.graph"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "features.liquidity",
+      "name": "Liquidity and impact features",
+      "description": "Engine implementation of the specified features.",
+      "criticality": "R0",
+      "implementation": "planned",
+      "paths": [],
+      "files": 0,
+      "lines": 0,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [
+        "core.canonical",
+        "core.order_book",
+        "execution.graph"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "features.order_flow",
+      "name": "Order flow features",
+      "description": "Engine implementation of the specified features.",
+      "criticality": "R0",
+      "implementation": "planned",
+      "paths": [],
+      "files": 0,
+      "lines": 0,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [
+        "core.canonical",
+        "core.order_book",
+        "execution.graph"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "features.spatial",
+      "name": "Spatial features",
+      "description": "Engine implementation of the specified features.",
+      "criticality": "R0",
+      "implementation": "planned",
+      "paths": [],
+      "files": 0,
+      "lines": 0,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [
+        "core.canonical",
+        "core.order_book",
+        "execution.graph"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "features.statistical",
+      "name": "Statistical operators",
+      "description": "Engine implementation of the specified features.",
+      "criticality": "R0",
+      "implementation": "planned",
+      "paths": [],
+      "files": 0,
+      "lines": 0,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [
+        "core.canonical",
+        "core.order_book",
+        "execution.graph"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "merging.cli",
+      "name": "spectra-merge",
+      "description": "Merge command line.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        "src/bin/spectra-merge.rs"
+      ],
+      "files": 1,
+      "lines": 439,
+      "tests": [
+        "tests/historical/merge/main.rs"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/merging.mdx"
+      ],
+      "dependencies": [
+        "merging.execution",
+        "merging.materialization",
+        "merging.output"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "merging.depth",
+      "name": "Depth stream merging",
+      "description": "Reconstruction-segment replay, boundaries and checkpoints.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/merge/depth/**"
+      ],
+      "files": 10,
+      "lines": 2288,
+      "tests": [
+        "tests/historical/merge/depth/**"
+      ],
+      "testFiles": 8,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/merging.mdx"
+      ],
+      "dependencies": [
+        "core.order_book",
+        "core.persistence",
+        "merging.ordering"
+      ],
+      "dependents": [
+        "merging.execution",
+        "merging.materialization"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "merging.execution",
+      "name": "Merge execution and partitioning",
+      "description": "Serial and parallel executors and partition planning.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/merge/execution/**",
+        "src/merge/partition/**"
+      ],
+      "files": 21,
+      "lines": 4353,
+      "tests": [
+        "tests/historical/merge/execution/**",
+        "tests/historical/merge/partition/**"
+      ],
+      "testFiles": 25,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/merging.mdx"
+      ],
+      "dependencies": [
+        "core.runtime_limits",
+        "merging.depth",
+        "merging.ordering"
+      ],
+      "dependents": [
+        "merging.cli"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "merging.materialization",
+      "name": "Materialization",
+      "description": "Planning, readers, builders, validation and publication of merged data.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/merge/materialize/**"
+      ],
+      "files": 33,
+      "lines": 8271,
+      "tests": [
+        "tests/historical/merge/materialize/**"
+      ],
+      "testFiles": 19,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/merging.mdx"
+      ],
+      "dependencies": [
+        "merging.depth",
+        "merging.ordering"
+      ],
+      "dependents": [
+        "merging.cli"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "merging.ordering",
+      "name": "Temporal ordering and k-way merge",
+      "description": "Ordering keys, head selection and trade cursors.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/merge/core/**",
+        "src/merge/heads/**",
+        "src/merge/trades/**"
+      ],
+      "files": 14,
+      "lines": 1955,
+      "tests": [
+        "tests/shared/merge/**",
+        "tests/historical/merge/core/**",
+        "tests/historical/merge/trades/**"
+      ],
+      "testFiles": 10,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/merging.mdx"
+      ],
+      "dependencies": [
+        "core.persistence"
+      ],
+      "dependents": [
+        "conversion.reference",
+        "merging.depth",
+        "merging.execution",
+        "merging.materialization",
+        "merging.output"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "merging.output",
+      "name": "Merge output and validation",
+      "description": "Timeline writers, manifests and output validation.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/merge/output/**"
+      ],
+      "files": 15,
+      "lines": 3432,
+      "tests": [
+        "tests/historical/merge/output/**",
+        "tests/historical/merge/combined/**"
+      ],
+      "testFiles": 6,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/merging.mdx"
+      ],
+      "dependencies": [
+        "core.persistence",
+        "merging.ordering"
+      ],
+      "dependents": [
+        "merging.cli"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "merging.reporting",
+      "name": "Merge progress and module root",
+      "description": "Progress reporting and module entry.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        "src/merge/progress/**",
+        "src/merge/mod.rs"
+      ],
+      "files": 3,
+      "lines": 565,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/merging.mdx"
+      ],
+      "dependencies": [],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "normalization.cli",
+      "name": "spectra-normalize",
+      "description": "Normalization command line.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        "src/bin/spectra-normalize.rs"
+      ],
+      "files": 1,
+      "lines": 535,
+      "tests": [
+        "tests/historical/normalize/cli_contract.rs"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/index.mdx"
+      ],
+      "dependencies": [
+        "normalization.output",
+        "normalization.reporting",
+        "normalization.workers"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "normalization.depth_parsing",
+      "name": "L2 parsing",
+      "description": "Depth CSV and JSON processing into updates.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/formats/depth/mod.rs",
+        "src/formats/depth/csv.rs",
+        "src/formats/depth/json.rs",
+        "src/formats/depth/processor.rs",
+        "src/formats/depth/spec.rs",
+        "src/formats/depth/relative.rs",
+        "src/formats/depth/scalar.rs",
+        "src/formats/depth/outcome.rs",
+        "src/formats/depth/update.rs"
+      ],
+      "files": 9,
+      "lines": 1764,
+      "tests": [
+        "tests/shared/contracts/depth/**",
+        "tests/historical/normalize/depth/**"
+      ],
+      "testFiles": 20,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/formats.mdx"
+      ],
+      "dependencies": [
+        "core.canonical",
+        "normalization.numeric_decoding",
+        "normalization.timestamp_decoding"
+      ],
+      "dependents": [
+        "normalization.profiles",
+        "normalization.snapshots",
+        "normalization.workers"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "normalization.integrity",
+      "name": "Integrity accounting",
+      "description": "Counters, windows, policy evaluation and reports.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/normalize/metrics/**"
+      ],
+      "files": 8,
+      "lines": 2837,
+      "tests": [
+        "tests/historical/normalize/integrity_accounting.rs"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/integrity.mdx"
+      ],
+      "dependencies": [
+        "core.runtime_policies",
+        "core.validation"
+      ],
+      "dependents": [
+        "normalization.output",
+        "normalization.workers"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "normalization.numeric_decoding",
+      "name": "Numerical decoding",
+      "description": "Exact decimal, quantity and side decoding.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/normalize/schema/decimal.rs",
+        "src/normalize/schema/quantity.rs",
+        "src/normalize/schema/side.rs"
+      ],
+      "files": 3,
+      "lines": 456,
+      "tests": [
+        "tests/shared/contracts/depth/depth_scalar.rs"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/quantities-and-time.mdx"
+      ],
+      "dependencies": [
+        "core.canonical"
+      ],
+      "dependents": [
+        "normalization.depth_parsing",
+        "normalization.schema_config",
+        "normalization.trade_parsing"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "normalization.output",
+      "name": "Canonical output and manifests",
+      "description": "Parquet sinks, manifests, checksums and publication registration.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/normalize/parquet/**",
+        "src/normalize/manifest/**"
+      ],
+      "files": 14,
+      "lines": 2493,
+      "tests": [
+        "tests/historical/normalize/dataset_manifest.rs",
+        "tests/historical/normalize/parquet/**"
+      ],
+      "testFiles": 3,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/index.mdx"
+      ],
+      "dependencies": [
+        "core.persistence",
+        "normalization.integrity"
+      ],
+      "dependents": [
+        "normalization.cli"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "normalization.profiles",
+      "name": "Source format profiles",
+      "description": "Per-venue TOML profiles: columns, units, timestamp and side semantics.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "data/.config/engine/normalize/profiles/**"
+      ],
+      "files": 35,
+      "lines": 2663,
+      "tests": [
+        "tests/historical/normalize/profiles.rs",
+        "tests/historical/normalize/exchanges/**"
+      ],
+      "testFiles": 7,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [
+        "normalization.depth_parsing",
+        "normalization.trade_parsing"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "normalization.reconciliation",
+      "name": "Source reconciliation",
+      "description": "Bounded disk-backed reconciliation of overlapping sources.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/normalize/reconcile.rs",
+        "src/normalize/reconcile/**",
+        "src/normalize/reconciled.rs",
+        "src/normalize/reconciled_depth.rs",
+        "src/normalize/reconcile_tests.rs"
+      ],
+      "files": 13,
+      "lines": 10013,
+      "tests": [
+        "tests/historical/normalize/execution/**"
+      ],
+      "testFiles": 12,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/integrity.mdx"
+      ],
+      "dependencies": [
+        "core.order_book",
+        "normalization.scheduling",
+        "normalization.sequence_gaps"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "normalization.reporting",
+      "name": "Progress and responses",
+      "description": "Progress telemetry, logs and the CLI response boundary.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/normalize/progress/**",
+        "src/normalize/response.rs",
+        "src/normalize/result.rs",
+        "src/normalize/failure.rs",
+        "src/normalize/mod.rs",
+        "src/normalize/config.rs"
+      ],
+      "files": 11,
+      "lines": 1598,
+      "tests": [
+        "tests/normalization_progress.rs"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/index.mdx"
+      ],
+      "dependencies": [
+        "core.job"
+      ],
+      "dependents": [
+        "normalization.cli"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "normalization.scheduling",
+      "name": "Scheduling and admission",
+      "description": "Executor, scheduler, sessions, preparation and compute and memory admission.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/normalize/executor.rs",
+        "src/normalize/scheduler.rs",
+        "src/normalize/session.rs",
+        "src/normalize/task.rs",
+        "src/normalize/preparation.rs",
+        "src/normalize/resources/**"
+      ],
+      "files": 13,
+      "lines": 3944,
+      "tests": [
+        "tests/historical/normalize/resources/**",
+        "tests/historical/normalize/execution/**",
+        "tests/normalization_retained_memory.rs"
+      ],
+      "testFiles": 16,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/index.mdx"
+      ],
+      "dependencies": [
+        "core.runtime_limits"
+      ],
+      "dependents": [
+        "normalization.reconciliation",
+        "normalization.workers"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "normalization.schema_config",
+      "name": "Canonical schema configuration",
+      "description": "How source columns map to the canonical schema.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/normalize/schema/mod.rs",
+        "src/normalize/schema/config.rs"
+      ],
+      "files": 2,
+      "lines": 49,
+      "tests": [
+        "tests/historical/normalize/configuration.rs"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/index.mdx"
+      ],
+      "dependencies": [
+        "normalization.numeric_decoding",
+        "normalization.timestamp_decoding"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "normalization.sequence_gaps",
+      "name": "Sequence, gap and boundary handling",
+      "description": "Sequence policy, coverage intervals, boundaries and processing policies.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/normalize/sequence_policy.rs",
+        "src/normalize/coverage.rs",
+        "src/normalize/boundary/**",
+        "src/normalize/policies.rs"
+      ],
+      "files": 5,
+      "lines": 609,
+      "tests": [
+        "tests/shared/contracts/book/book_sequence.rs"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/books.mdx"
+      ],
+      "dependencies": [
+        "core.canonical",
+        "core.runtime_policies"
+      ],
+      "dependents": [
+        "normalization.reconciliation",
+        "normalization.workers"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "normalization.snapshots",
+      "name": "Snapshot handling",
+      "description": "Snapshot assembly, differencing and transforms.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/formats/depth/snapshot.rs",
+        "src/formats/depth/assembler.rs",
+        "src/formats/depth/transforms.rs"
+      ],
+      "files": 3,
+      "lines": 376,
+      "tests": [
+        "tests/shared/contracts/depth/depth_snapshot_*.rs",
+        "tests/shared/contracts/depth/depth_transforms.rs"
+      ],
+      "testFiles": 3,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/books.mdx"
+      ],
+      "dependencies": [
+        "core.order_book",
+        "normalization.depth_parsing"
+      ],
+      "dependents": [
+        "normalization.workers"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "normalization.timestamp_decoding",
+      "name": "Timestamp decoding",
+      "description": "Source timestamp units and decoding.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/normalize/schema/timestamp.rs"
+      ],
+      "files": 1,
+      "lines": 156,
+      "tests": [
+        "tests/historical/normalize/source_ordering.rs"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/quantities-and-time.mdx"
+      ],
+      "dependencies": [],
+      "dependents": [
+        "normalization.depth_parsing",
+        "normalization.schema_config",
+        "normalization.trade_parsing"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "normalization.trade_parsing",
+      "name": "Trade parsing",
+      "description": "Trade format specifications, headers, identity and transforms.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/formats/trades/**",
+        "src/formats/mod.rs"
+      ],
+      "files": 10,
+      "lines": 1832,
+      "tests": [
+        "tests/historical/normalize/trades/**",
+        "tests/historical/normalize/exchanges/**"
+      ],
+      "testFiles": 12,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/formats.mdx"
+      ],
+      "dependencies": [
+        "core.canonical",
+        "normalization.numeric_decoding",
+        "normalization.timestamp_decoding"
+      ],
+      "dependents": [
+        "normalization.profiles",
+        "normalization.workers"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "normalization.workers",
+      "name": "Workers and stream units",
+      "description": "Trade and depth workers, family routing, streams and partitions.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/normalize/worker/**",
+        "src/normalize/streams.rs",
+        "src/normalize/streams_depth.rs",
+        "src/normalize/family.rs",
+        "src/normalize/family_tests.rs",
+        "src/normalize/depth_partitions.rs"
+      ],
+      "files": 12,
+      "lines": 4521,
+      "tests": [
+        "tests/historical/normalize/trades/**",
+        "tests/historical/normalize/depth/**",
+        "tests/historical/normalize/execution/**"
+      ],
+      "testFiles": 28,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/normalization/index.mdx"
+      ],
+      "dependencies": [
+        "normalization.depth_parsing",
+        "normalization.integrity",
+        "normalization.scheduling",
+        "normalization.sequence_gaps",
+        "normalization.snapshots",
+        "normalization.trade_parsing"
+      ],
+      "dependents": [
+        "normalization.cli"
+      ],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "sampling.generalized",
+      "name": "Generalized and experimental operators",
+      "description": "Engine implementation of the catalogue's constructions.",
+      "criticality": "R0",
+      "implementation": "planned",
+      "paths": [],
+      "files": 0,
+      "lines": 0,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [
+        "core.canonical",
+        "execution.graph"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "sampling.imbalance",
+      "name": "Imbalance and run bars",
+      "description": "Engine implementation of the catalogue's constructions.",
+      "criticality": "R0",
+      "implementation": "planned",
+      "paths": [],
+      "files": 0,
+      "lines": 0,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [
+        "core.canonical",
+        "execution.graph"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "sampling.price",
+      "name": "Price movement bars",
+      "description": "Engine implementation of the catalogue's constructions.",
+      "criticality": "R0",
+      "implementation": "planned",
+      "paths": [],
+      "files": 0,
+      "lines": 0,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [
+        "core.canonical",
+        "execution.graph"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "sampling.standard",
+      "name": "Time, tick, volume and dollar bars",
+      "description": "Engine implementation of the catalogue's constructions.",
+      "criticality": "R0",
+      "implementation": "planned",
+      "paths": [],
+      "files": 0,
+      "lines": 0,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [
+        "core.canonical",
+        "execution.graph"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "tooling.acquisition",
+      "name": "Data acquisition scripts",
+      "description": "Python and shell utilities downloading exchange archives.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        "scripts/acquisition/**",
+        "scripts/README.md"
+      ],
+      "files": 12,
+      "lines": 892,
+      "tests": [
+        "scripts/acquisition/tests/**"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/tools/acquisition.mdx"
+      ],
+      "dependencies": [],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "tests_present",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "tooling.ci",
+      "name": "GitHub Actions workflows",
+      "description": "Documentation deployment and repository checks.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        ".github/workflows/**"
+      ],
+      "files": 2,
+      "lines": 84,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "tooling.contribution",
+      "name": "Agent rules and issue forms",
+      "description": "AGENTS.md, DEVELOPMENT.md, issue forms and the pull request template.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        ".github/ISSUE_TEMPLATE/**",
+        ".github/pull_request_template.md",
+        "AGENTS.md",
+        "DEVELOPMENT.md"
+      ],
+      "files": 5,
+      "lines": 117,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [],
+      "dependents": [],
+      "method": "ai-generated",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "tooling.docs_check",
+      "name": "Documentation checks and public inventory",
+      "description": "Drift, link and example checks, and the inventory shown on the website.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        "scripts/docs/**"
+      ],
+      "files": 3,
+      "lines": 364,
+      "tests": [
+        "scripts/docs/tests/**"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/tools/documentation-checks.mdx"
+      ],
+      "dependencies": [],
+      "dependents": [],
+      "method": "ai-generated",
+      "checks": "ci",
+      "checksNote": "checks.yml validates the inventory and documentation and runs these tools' tests.",
+      "limitations": []
+    },
+    {
+      "id": "tooling.registry",
+      "name": "Component definitions",
+      "description": "Boundaries and priorities of every component. A change here can move work out of the queue.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        "scripts/review/components/**",
+        "scripts/review/inventory.toml"
+      ],
+      "files": 13,
+      "lines": 826,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/tools/review.mdx"
+      ],
+      "dependencies": [],
+      "dependents": [],
+      "method": "ai-generated",
+      "checks": "ci",
+      "checksNote": "checks.yml validates the inventory and documentation and runs these tools' tests.",
+      "limitations": []
+    },
+    {
+      "id": "tooling.review",
+      "name": "Personal review tracker",
+      "description": "Component inventory, change detection and the private review record.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        "scripts/review/review",
+        "scripts/review/reviewlib/**",
+        "scripts/review/README.md"
+      ],
+      "files": 7,
+      "lines": 953,
+      "tests": [
+        "scripts/review/tests/**"
+      ],
+      "testFiles": 4,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/tools/review.mdx"
+      ],
+      "dependencies": [],
+      "dependents": [],
+      "method": "ai-generated",
+      "checks": "ci",
+      "checksNote": "checks.yml validates the inventory and documentation and runs these tools' tests.",
+      "limitations": []
+    },
+    {
+      "id": "verification.oracles",
+      "name": "Test fixtures and assertion support",
+      "description": "Expected outputs, baselines and shared assertions.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "tests/fixtures/**",
+        "tests/historical/fixtures/**",
+        "tests/historical/support/**",
+        "tests/historical/convert/support/**",
+        "tests/historical/merge/support/**",
+        "tests/historical/merge/fixtures/**",
+        "tests/historical/merge/benchmarks/**"
+      ],
+      "files": 48,
+      "lines": 16118,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "verification.test_suites",
+      "name": "Rust test suites",
+      "description": "The test programs themselves. Each is also listed as evidence on the component it tests.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        "tests/**/*.rs",
+        "tests/**/*.json"
+      ],
+      "files": 184,
+      "lines": 40085,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "visualization.data",
+      "name": "Visualization data transformations",
+      "description": "Aggregation and alignment behind views.",
+      "criticality": "R1",
+      "implementation": "planned",
+      "paths": [],
+      "files": 0,
+      "lines": 0,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [
+        "core.canonical"
+      ],
+      "dependents": [
+        "visualization.rendering"
+      ],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "visualization.rendering",
+      "name": "Rendering and interaction",
+      "description": "Views and controls.",
+      "criticality": "R2",
+      "implementation": "planned",
+      "paths": [],
+      "files": 0,
+      "lines": 0,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [],
+      "dependencies": [
+        "visualization.data"
+      ],
+      "dependents": [],
+      "method": "unknown",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    }
+  ],
+  "metrics": {
+    "registered": 79,
+    "planned": 16,
+    "prototype": 4,
+    "partial": 1,
+    "implemented": 58,
+    "checkedInCi": 10,
+    "testsNotInCi": 43,
+    "withoutTests": 10,
+    "documented": 50,
+    "unclassified": 0
+  }
+}

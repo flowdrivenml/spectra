@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use {
-    crate::error::FinThesisError, crate::error::Result, crate::job::ConvertJob,
+    crate::error::Result, crate::error::SpectraError, crate::job::ConvertJob,
     crate::merge::PhysicalMergeManifest,
 };
 
@@ -181,8 +181,8 @@ pub fn execute_conversion_sequential(
     Ok(stats)
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

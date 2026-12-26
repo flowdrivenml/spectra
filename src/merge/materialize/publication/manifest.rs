@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::{MergeTimeRange, MergeTimelineOrdering},
 };
 use serde::{Deserialize, Serialize};
@@ -451,8 +451,8 @@ pub fn write_physical_merge_manifest(
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

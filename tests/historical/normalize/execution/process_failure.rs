@@ -69,7 +69,7 @@ fn serializes_failure_report() {
         IntegrityStatus::Failed,
     );
 
-    println!("\nFINTHESIS — FAILURE REPORT");
+    println!("\nSPECTRA — FAILURE REPORT");
     println!("Job ID       : {}", report.job_id);
     println!("Dataset ID   : {}", report.dataset_id);
     println!("Failed task  : {:?}", report.failed_task_id);

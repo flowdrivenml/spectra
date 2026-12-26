@@ -5,7 +5,7 @@ description: A bar closes when signed executed quantity reaches the imbalance ex
 
 # Volume imbalance bars
 
-<Provenance op="volume-imbalance" />
+<Basis op="volume-imbalance" />
 
 ## Summary
 
@@ -19,7 +19,7 @@ Each trade contributes its quantity with the sign of its direction. The bar clos
 
 ## Research basis
 
-López de Prado extends tick imbalance bars by weighting each sign with volume, with expectation $E_0[T]\,\lvert 2v^+ - E_0[v]\rvert$, where $v^+ = P[b{=}1]\,E_0[v \mid b{=}1]$. Since $2v^+ - E_0[v] = E[b v]$, the single average used here estimates the same quantity. The half-life estimator, the frozen threshold and the optional minimum volume are Spectra proposals from the original research draft. See [shared variants](imbalance-bars.mdx#variants-in-the-drafts).
+López de Prado extends tick imbalance bars by weighting each sign with volume, with expectation $E_0[T]\,\lvert 2v^+ - E_0[v]\rvert$, where $v^+ = P[b{=}1]\,E_0[v \mid b{=}1]$. Since $2v^+ - E_0[v] = E[b v]$, the single average used here estimates the same quantity. The half-life estimator, the frozen threshold and the optional minimum volume are Spectra proposals from the basic formulation. See [shared variants](imbalance-bars.mdx#variants).
 
 ## Required inputs
 

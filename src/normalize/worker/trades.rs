@@ -2,7 +2,7 @@ use super::sink::TradeSink;
 use crate::config::wire;
 use crate::normalize::progress::WorkerProgress;
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     formats::trades::{
         IdentityDecision, InstrumentMatcher, TradeContext, TradeProcessor, resolve_trade_headers,
     },
@@ -39,8 +39,8 @@ fn with_trade_rows<T>(
     task: &WorkTask,
     run: impl FnOnce(csv::ByteRecord, TradeRows<'_>) -> Result<T>,
 ) -> Result<T> {
-    fn parse_error(error: impl std::fmt::Display) -> FinThesisError {
-        FinThesisError::RecordIntegrity {
+    fn parse_error(error: impl std::fmt::Display) -> SpectraError {
+        SpectraError::RecordIntegrity {
             category: IntegrityCategory::ParseFailure,
             message: error.to_string(),
         }
@@ -109,7 +109,7 @@ fn with_trade_rows<T>(
             }
 
             let has_headers = task.raw_schema["header"].as_bool().ok_or_else(|| {
-                FinThesisError::InvalidConfiguration(
+                SpectraError::InvalidConfiguration(
                     "trade raw schema requires boolean header field".into(),
                 )
             })?;
@@ -158,7 +158,7 @@ pub fn process_trade_task<S: TradeSink>(
         .iter()
         .find(|normalization| normalization.target_schema == TargetSchema::Trade)
         .ok_or_else(|| {
-            FinThesisError::InvalidConfiguration(
+            SpectraError::InvalidConfiguration(
                 "trade task does not contain trade normalization".to_owned(),
             )
         })?
@@ -192,7 +192,7 @@ pub fn process_trade_task<S: TradeSink>(
             let trade = processor.process_record(&record)?;
             let timestamp = trade.envelope.event_timestamp_ns;
             if super::ordering::regresses(previous_timestamp, timestamp) {
-                return Err(FinThesisError::RecordIntegrity {
+                return Err(SpectraError::RecordIntegrity {
                     category: IntegrityCategory::TimestampRegression,
                     message: format!(
                         "stream {} timestamp regressed at record {}",
@@ -283,7 +283,7 @@ fn process_trade_task_with_metrics_impl<S: TradeSink>(
         .iter()
         .find(|normalization| normalization.target_schema == TargetSchema::Trade)
         .ok_or_else(|| {
-            FinThesisError::InvalidConfiguration(
+            SpectraError::InvalidConfiguration(
                 "trade task does not contain trade normalization".to_owned(),
             )
         })?
@@ -319,7 +319,7 @@ fn process_trade_task_with_metrics_impl<S: TradeSink>(
                     .ok()
                     .and_then(|value| value.checked_add(1))
                     .ok_or_else(|| {
-                        FinThesisError::InvalidConfiguration(
+                        SpectraError::InvalidConfiguration(
                             "source record index overflow".to_owned(),
                         )
                     })
@@ -336,7 +336,7 @@ fn process_trade_task_with_metrics_impl<S: TradeSink>(
                     // Source I/O and decompression failures are always fatal.
                     if !matches!(
                         error,
-                        FinThesisError::RecordIntegrity {
+                        SpectraError::RecordIntegrity {
                             category: IntegrityCategory::ParseFailure,
                             ..
                         }
@@ -388,7 +388,7 @@ fn process_trade_task_with_metrics_impl<S: TradeSink>(
                 let mut file_scope = scope.clone();
                 file_scope.stream_id.clear();
                 super::integrity::record_trace(metrics, &file_scope, &trace, None)?;
-                return Err(FinThesisError::InvalidConfiguration(error.to_string()));
+                return Err(SpectraError::InvalidConfiguration(error.to_string()));
             }
             match identity? {
                 IdentityDecision::Skip => {
@@ -418,7 +418,7 @@ fn process_trade_task_with_metrics_impl<S: TradeSink>(
             let trade = match result {
                 Ok(trade) => trade,
 
-                Err(FinThesisError::RecordIntegrity { category, message }) => {
+                Err(SpectraError::RecordIntegrity { category, message }) => {
                     record_trade_integrity_error(
                         task,
                         &scope,
@@ -502,7 +502,7 @@ fn process_trade_task_with_metrics_impl<S: TradeSink>(
 
 fn increment(counter: &mut u64, name: &str) -> Result<()> {
     *counter = counter.checked_add(1).ok_or_else(|| {
-        FinThesisError::InvalidConfiguration(format!("processing counter overflow: {name}"))
+        SpectraError::InvalidConfiguration(format!("processing counter overflow: {name}"))
     })?;
 
     Ok(())
@@ -550,7 +550,7 @@ fn enforce_trade_integrity(
     let evaluation = enforce_immediate_integrity(policy, &combined, category)?;
 
     if evaluation.is_failed() {
-        return Err(FinThesisError::RecordIntegrity {
+        return Err(SpectraError::RecordIntegrity {
             category,
             message: format!("immediate integrity policy violation: {message}"),
         });

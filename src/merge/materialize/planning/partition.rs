@@ -1,7 +1,7 @@
 use crate::merge::DepthTaskInventory;
 use crate::merge::progress::MergeWorkerProgress;
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::MergeParquetConfig,
 };
 use std::time::{Duration, Instant};
@@ -367,7 +367,7 @@ impl MaterializationPartitionWorker {
         if let Some(reporter) = progress.as_deref_mut() {
             reporter.finish(writer.metrics().events_written);
         }
-        if progress.is_none() && std::env::var_os("FINTHESIS_PROFILE").is_some() {
+        if progress.is_none() && std::env::var_os("SPECTRA_PROFILE").is_some() {
             crate::normalize::progress::log::diagnostic(format_args!(
                 "[materialize-profile] partition={} windows={} \
          planning={:.3}s decoding={:.3}s \
@@ -569,8 +569,8 @@ impl MaterializationPartitionWorker {
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

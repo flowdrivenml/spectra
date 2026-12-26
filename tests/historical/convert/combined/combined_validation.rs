@@ -269,7 +269,7 @@ fn parallel_combined_validation_matches_sequential() {
 
     println!();
     println!("{}", "=".repeat(90));
-    println!("FINTHESIS — PARALLEL COMBINED VALIDATION");
+    println!("SPECTRA — PARALLEL COMBINED VALIDATION");
     println!("{}", "=".repeat(90));
 
     println!("Events          : {}", parallel.events);

@@ -1,6 +1,6 @@
 use super::{SourceFormat, budget::ResourceRequirements, source_format};
 use crate::{
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::WorkTask,
     normalize::schema::TargetSchema,
     persistence::{config::ParquetResourceConfig, parquet::normalization_writer_memory},
@@ -17,8 +17,8 @@ pub struct EstimateBreakdown {
     pub open_files: u64,
     pub scratch_bytes: u64,
 }
-fn overflow() -> FinThesisError {
-    FinThesisError::InvalidConfiguration("normalization footprint overflow".into())
+fn overflow() -> SpectraError {
+    SpectraError::InvalidConfiguration("normalization footprint overflow".into())
 }
 pub fn estimate_breakdown(
     task: &WorkTask,
@@ -28,7 +28,7 @@ pub fn estimate_breakdown(
     limits.validate()?;
     // Accessibility is independent of memory estimation. Never use archive length
     // as a proxy for the decoded working set.
-    fs::metadata(&task.input_path).map_err(|source| FinThesisError::SourceOpen {
+    fs::metadata(&task.input_path).map_err(|source| SpectraError::SourceOpen {
         path: task.input_path.clone(),
         source,
     })?;

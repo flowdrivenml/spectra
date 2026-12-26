@@ -87,7 +87,7 @@ fn inspect_depth_sequences(directory: &Path) {
     let mut resets = 0u64;
 
     println!("\n{}", "=".repeat(90));
-    println!("FINTHESIS — SOURCE SEQUENCE CONTINUITY");
+    println!("SPECTRA — SOURCE SEQUENCE CONTINUITY");
     println!("{}", "=".repeat(90));
 
     for batch in reader {
@@ -286,7 +286,7 @@ fn verify_depth_boundary(directory: &Path, expected_symbol: &str) {
     }
 
     println!("\n{}", "=".repeat(90));
-    println!("FINTHESIS — DEPTH BOUNDARY VERIFICATION");
+    println!("SPECTRA — DEPTH BOUNDARY VERIFICATION");
     println!("{}", "=".repeat(90));
 
     println!("\nARCHIVE BOUNDARIES");
@@ -512,7 +512,7 @@ fn verify_depth_event_index(
     // -------------------------------------------------------------------------
 
     println!("\n{}", "=".repeat(90));
-    println!("FINTHESIS — REAL BYBIT SOURCE-EVENT INDEX");
+    println!("SPECTRA — REAL BYBIT SOURCE-EVENT INDEX");
     println!("{}", "=".repeat(90));
 
     println!("\nINDEX SUMMARY");
@@ -560,7 +560,7 @@ fn inspect_depth_parquet(directory: &Path) {
     assert!(!files.is_empty(), "no Parquet files found");
 
     println!("\n{}", "=".repeat(110));
-    println!("FINTHESIS — CANONICAL DEPTH PARQUET INSPECTION");
+    println!("SPECTRA — CANONICAL DEPTH PARQUET INSPECTION");
     println!("{}", "=".repeat(110));
 
     // -------------------------------------------------------------------------
@@ -859,7 +859,7 @@ fn writes_real_bybit_depth_archive_to_parquet() {
     let previous = ScopedIntegrityMetrics::default();
 
     println!("\n{}", "=".repeat(90));
-    println!("FINTHESIS — REAL BYBIT DEPTH → PARQUET");
+    println!("SPECTRA — REAL BYBIT DEPTH → PARQUET");
     println!("{}", "=".repeat(90));
 
     println!("Archive : {}", task.input_path.display());

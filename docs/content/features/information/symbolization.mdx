@@ -9,7 +9,7 @@ incremental: yes
 time: O(1) per observation
 memory: O(1)
 clock: input events
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ A symbolizer $\phi$ maps each observation to one of $K$ symbols from a fixed alp
 
 ## Provenance
 
-Discretization is elementary. The catalogue of symbolizers and the structural-product choices below come from the [original Spectra draft: Shannon entropy](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_entropy_shannon_ewma.md) and the [original Spectra draft: plug-in entropy](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_entropy_plugin.md) draft.
+Discretization is elementary.
 
 ## Formulation
 
@@ -57,7 +57,7 @@ Words of length $w$ built from these have $K^w$ possible values.
 
 ## Suggested symbolizations
 
-The draft proposes trade direction; four signed size regimes; three trade-size classes; return sign; liquidation side or liquidation-versus-normal; spread regime; depth regime; withdrawal or provision dominance; open-interest regime and change sign; funding regime; and the pair (trade sign, withdrawal dominance) with six symbols. The draft ranks trade direction, withdrawal-versus-provision and liquidation-versus-normal first. That ranking is a research hypothesis, not a measured result. Continuous fields (raw spread, depth, funding, open interest) must be discretized first.
+The basic formulation proposes trade direction; four signed size regimes; three trade-size classes; return sign; liquidation side or liquidation-versus-normal; spread regime; depth regime; withdrawal or provision dominance; open-interest regime and change sign; funding regime; and the pair (trade sign, withdrawal dominance) with six symbols. The basic formulation ranks trade direction, withdrawal-versus-provision and liquidation-versus-normal first. That ranking is a research hypothesis, not a measured result. Continuous fields (raw spread, depth, funding, open interest) must be discretized first.
 
 ## Temporal behaviour and complexity
 

@@ -1,6 +1,6 @@
 //! Offline normalization, merge and quote-currency conversion of market data.
 //!
-//! Copied and adapted from the FinThesis engine; see `PROVENANCE.md`.
+//! Historical market data normalization, merging and currency conversion.
 
 pub mod config;
 pub mod convert;

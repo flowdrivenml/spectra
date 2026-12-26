@@ -74,7 +74,7 @@ fn print_metrics(metrics: &TaskMetrics) {
     let integrity = &metrics.integrity.counters;
 
     println!("\n{}", "=".repeat(75));
-    println!("FINTHESIS — PROCESSING METRICS");
+    println!("SPECTRA — PROCESSING METRICS");
     println!("{}", "=".repeat(75));
 
     println!("\nPROCESSING");
@@ -217,7 +217,7 @@ fn records_trade_processing_metrics() {
     assert!(metrics.start_timestamp_ns.is_some());
     assert!(metrics.end_timestamp_ns.is_some());
 
-    println!("\nFINTHESIS — TRADE WORKER METRICS");
+    println!("\nSPECTRA — TRADE WORKER METRICS");
 
     println!("Records read       : {}", metrics.counters.records_read);
     println!("Records matched    : {}", metrics.counters.records_matched);

@@ -87,7 +87,7 @@ fn checkpoint_preserves_equal_timestamp_internal_references() {
 
     println!();
     println!("{}", "=".repeat(90));
-    println!("FINTHESIS — EQUAL-TIMESTAMP CHECKPOINT");
+    println!("SPECTRA — EQUAL-TIMESTAMP CHECKPOINT");
     println!("{}", "=".repeat(90));
 
     println!("Checkpoint row    : {}", checkpoint.start_row);

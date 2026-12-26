@@ -9,7 +9,7 @@ use std::{
     fs::File,
     path::{Path, PathBuf},
 };
-use {crate::error::FinThesisError, crate::error::Result, crate::merge::PhysicalMergeManifest};
+use {crate::error::Result, crate::error::SpectraError, crate::merge::PhysicalMergeManifest};
 
 use crate::convert::reference::ReferenceKey;
 
@@ -313,8 +313,8 @@ fn column<'a, T: Array + 'static>(batch: &'a RecordBatch, name: &str) -> Result<
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

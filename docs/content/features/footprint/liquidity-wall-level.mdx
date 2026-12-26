@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: established-indicator
+basis: established-indicator
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ The footprint's point of control: the price where the most volume executed. The 
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Liquidity Wall Level”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 i^\star = \arg\max_i v_i
@@ -40,9 +40,9 @@ $$
 i^\star=\arg\max_{i}V_i,\qquad p^\star=p_{i^\star}
 $$
 
-**Tie rule** (the draft gives none): among equal maxima take the level nearest the close; if two are equally near, the lower price. The rule is a convention and is part of the feature's definition.
+**Tie rule** (the basic formulation gives none): among equal maxima take the level nearest the close; if two are equally near, the lower price. The rule is a convention and is part of the feature's definition.
 
-**Naming.** The draft says strongest liquidity presence. Traded volume records consumed liquidity; a *wall* in the usual sense is resting depth visible in the order book. The original name is kept as an alias. Market-profile practice calls the busiest price the point of control.
+**Naming.** The basic formulation says strongest liquidity presence. Traded volume records consumed liquidity; a *wall* in the usual sense is resting depth visible in the order book. The original name is kept as an alias. Market-profile practice calls the busiest price the point of control.
 
 ## Algorithm
 
@@ -75,7 +75,7 @@ A smoothed or multi-level mode reduces jumping and is a separate definition.
 
 ## Limitations
 
-The draft states that walls are often persistent across bars; that is a testable hypothesis, not a property.
+The basic formulation states that walls are often persistent across bars; that is a testable hypothesis, not a property.
 
 ## Validation
 

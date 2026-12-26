@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 use super::{currency::Currency, identity::InstrumentIdentity};
 
@@ -76,5 +76,5 @@ impl InstrumentCatalog {
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.into()))
+    Err(SpectraError::InvalidConfiguration(message.into()))
 }

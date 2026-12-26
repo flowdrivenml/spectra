@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per event
 memory: O(bins)
 clock: each trade
-provenance: established-math
+basis: established-math
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,11 +25,9 @@ The shape of trade sizes in a window. The inputs are trade prints, so "order siz
 
 ## Provenance
 
-Original Spectra draft [`lC.diag.order_size_distribution.profile`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_order_size_distribution_profile.md). A fixed-length per-bar vector version is [size histogram profile](../execution-patterns/size-histogram-profile.mdx). Its moments are on [trade-size moments](trade-size-moments.mdx) and its round-size measures on [round-size concentration](round-size-concentration.mdx).
-
 ## Formulation
 
-Measurement space $x_j = q_j$ (size) or $x_j = d_j = p_j q_j$ (notional, for a linear contract with unit multiplier). The draft uses the empirical mass function over observed values:
+Measurement space $x_j = q_j$ (size) or $x_j = d_j = p_j q_j$ (notional, for a linear contract with unit multiplier). The basic formulation uses the empirical mass function over observed values:
 
 $$
 p_W(x) = \frac{\#\{ j \in W : x_j = x \}}{N_W}
@@ -49,7 +47,7 @@ Exact mass function: a map with one entry per distinct value, $O(\lvert \mathcal
 
 ## Temporal behaviour, warm-up and recovery
 
-Window reducer; emitted at the close. The draft requires a minimum number of trades and reports no value below it. A gap leaves the window incomplete.
+Window reducer; emitted at the close. The basic formulation requires a minimum number of trades and reports no value below it. A gap leaves the window incomplete.
 
 ## Parameters
 
@@ -73,7 +71,7 @@ Sizes $1, 2, 3, 5, 8, 2, 1, 40$ with power-of-two bins: the bin from 2 up to 4 h
 
 ## Limitations
 
-The draft proposes this to infer human versus algorithmic execution. A size distribution alone cannot identify who traded.
+The basic formulation proposes this to infer human versus algorithmic execution. A size distribution alone cannot identify who traded.
 
 ## Implementation status
 

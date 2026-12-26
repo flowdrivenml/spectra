@@ -1,0 +1,15 @@
+name: "Bug or correctness defect"
+description: "A reproducible fault."
+title: "bug: "
+body:
+  - type: input
+    id: components
+    attributes:
+      label: "Components"
+      description: "Ids from `scripts/review/review list`."
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: "How to reproduce, expected and actual behaviour"
+    validations:
+      required: true

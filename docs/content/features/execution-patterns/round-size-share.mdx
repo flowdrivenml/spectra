@@ -9,7 +9,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(1)
 clock: trades, reported at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,25 +25,23 @@ How much of a bar's activity uses round sizes.
 
 ## Provenance
 
-[original Spectra draft `round size bias.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/round%20size%20bias.md).
-
 ## Formulation
 
-For trades $i$ in bar $B$ with size $v_i>0$, side $s_i$ and a round set $S$ (the draft lists 5, 10, 20, 25, 50, 100, 200, 500 and continues):
+For trades $i$ in bar $B$ with size $v_i>0$, side $s_i$ and a round set $S$ (the basic formulation lists 5, 10, 20, 25, 50, 100, 200, 500 and continues):
 
 $$
 F^{round}_B=\frac{\sum_{i\in B}\mathbf 1[v_i\in S]}{\lvert B\rvert},\qquad F^{round,vol}_B=\frac{\sum_{i\in B}v_i\,\mathbf 1[v_i\in S]}{\sum_{i\in B}v_i}
 $$
 
-The side-conditioned $F^{round,+}$ and $F^{round,-}$ restrict numerator **and denominator** to buys or to sells; the draft names them without stating the denominator. All lie in $[0,1]$ and are undefined when the denominator is zero.
+The side-conditioned $F^{round,+}$ and $F^{round,-}$ restrict numerator **and denominator** to buys or to sells; the basic formulation names them without stating the denominator. All lie in $[0,1]$ and are undefined when the denominator is zero.
 
 ## Corrections and choices
 
 - Exact membership needs integer sizes. $S$ depends on the unit: a round number of contracts is not a round base or quote amount.
 - A finite listed set must be given in full; "multiples of $m$" is a labelled variant.
-- The draft reads high values as manual "conviction trading" with continuation and low values as algorithmic, mean-reverting flow. The tape does not support these conclusions; treat them as hypotheses to test.
+- The basic formulation reads high values as manual "conviction trading" with continuation and low values as algorithmic, mean-reverting flow. The tape does not support these conclusions; treat them as hypotheses to test.
 
-A tolerance-based variant over round price-like levels appears in the order-size distribution draft and belongs to the size-distribution features.
+A tolerance-based variant over round price-like levels appears in the order-size distribution formulation and belongs to the size-distribution features.
 
 ## State, complexity, missing data
 

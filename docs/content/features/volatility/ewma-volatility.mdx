@@ -1,6 +1,6 @@
 ---
 status: proposed
-description: Square root of the EWMA variance with the draft's numerical floor.
+description: Square root of the EWMA variance with the basic formulation's numerical floor.
 kind: feature
 inputs: trades
 operators: ewma, time-ewma
@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(1) per half-life
 clock: every return; sampled at bar close
-provenance: adaptation
+basis: adaptation
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ $$
 \sigma_i = \sqrt{\max(\epsilon,\ \sigma^2_i)}
 $$
 
-where $\sigma_i^2$ is the [EWMA variance](ewma-variance.mdx), as in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_volatility_ewma.md). It is the $\sigma_t$ used by the draft's shock, dynamics and quantile features.
+where $\sigma_i^2$ is the [EWMA variance](ewma-variance.mdx). It is the $\sigma_t$ used by the basic formulation's shock, dynamics and quantile features.
 
 ## Guard semantics
 
@@ -58,7 +58,7 @@ Square equals the variance output; non-negative.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## Related
 

@@ -310,7 +310,7 @@ fn committed_provenance_supports_merge_and_conversion_without_private_jobs() {
             stream_rank: stream.stream_rank,
             kind: ConversionStreamKind::Trade,
             instrument_id: stream.instrument_id,
-            instrument_namespace: "finthesis-profile-unit-v1".into(),
+            instrument_namespace: "spectra-profile-unit-v1".into(),
             identity,
             base_currency: instrument.base_currency.clone(),
             quote_currency: instrument.quote_currency.clone(),

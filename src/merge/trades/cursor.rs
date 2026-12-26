@@ -14,7 +14,7 @@ use parquet::{
     file::page_index::column_index::ColumnIndexMetaData,
 };
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 // -----------------------------------------------------------------------------
 // Trade row reference
@@ -401,8 +401,8 @@ impl TradeCursor {
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

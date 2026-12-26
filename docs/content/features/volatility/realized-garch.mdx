@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per return
 memory: O(1)
 clock: each return of the declared series
-provenance: established-math
+basis: established-math
 review: verified
 fitted: yes
 implementation: demonstration
@@ -36,9 +36,9 @@ $$
 
 The persistence is $\beta + \varphi\gamma$. $\tau$ is the leverage function; $u_t$ is measurement noise.
 
-## The original draft
+## The basic formulation
 
-The [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_volatility_realized_garch.md) uses
+The basic formulation uses
 
 $$
 h_t = \omega + \alpha r_{t-1}^2 + \beta h_{t-1}, \qquad RV_t = \xi + \phi h_t + u_t,
@@ -46,7 +46,7 @@ $$
 
 with an optional log version of the second equation. It is preserved here and needs correction:
 
-1. **No feedback.** $RV$ never enters the variance recursion, so $h_t$ is exactly [GARCH(1,1)](garch-11.mdx). The measurement equation only produces a residual. The claim that realized variance anchors and corrects the state does not follow from these formulas. It could only matter through joint likelihood estimation of the coefficients, which the draft does not specify.
+1. **No feedback.** $RV$ never enters the variance recursion, so $h_t$ is exactly [GARCH(1,1)](garch-11.mdx). The measurement equation only produces a residual. The claim that realized variance anchors and corrects the state does not follow from these formulas. It could only matter through joint likelihood estimation of the coefficients, which the basic formulation does not specify.
 2. **Two clocks.** $h_t$ updates per trade, $RV_t$ is a bar total. In the linear form $\phi$ must absorb the number of trades in the bar, which varies. Both equations need one period index: one bar return and one bar measure.
 3. **Ranges.** A suggested $\xi$ of $-1$ to $1$ is not meaningful in squared-return units, where the measure is many orders smaller.
 
@@ -82,7 +82,7 @@ Compare the recursion with a direct batch evaluation; check the fixed point unde
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## References
 

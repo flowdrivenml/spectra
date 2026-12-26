@@ -11,7 +11,7 @@ incremental: delayed
 time: O(1) at close
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -23,9 +23,9 @@ preview: C-p_{i^\star},\ i^\star=\arg\max_i V_i
 
 ## Summary
 
-Signed distance from the busiest traded price to the close. The draft's *liquidity wall* is the level of maximum **traded** volume.
+Signed distance from the busiest traded price to the close. The basic formulation's *liquidity wall* is the level of maximum **traded** volume.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Close Location vs Volume Wall*, written there as $\text{close}-p_{wall}$.
+Also written as $\text{close}-p_{wall}$.
 
 ## Formulation
 
@@ -55,7 +55,7 @@ Divide by the bar range for a value in $[-1,1]$ (proposed).
 
 ## Limitations
 
-A traded-volume node does not show resting orders, and two similar modes make the value unstable. The draft's balance and traversal readings are untested.
+A traded-volume node does not show resting orders, and two similar modes make the value unstable. The basic formulation's balance and traversal readings are untested.
 
 ## Related
 

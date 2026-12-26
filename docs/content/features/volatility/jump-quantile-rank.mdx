@@ -10,7 +10,7 @@ incremental: yes
 time: O(w) per bar, or O(log w)
 memory: O(w)
 clock: completed bar
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,8 +25,6 @@ preview: \mathrm{rank}_w(R_t)
 Relative extremeness of the jump share.
 
 ## Provenance
-
-`jump_quantile_rank` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “jump_quantile_rank — Rolling Rank of Jump Ratio (window w)”.
 
 ## Formulation
 
@@ -44,7 +42,7 @@ High rank does not mean a jump happened.
 
 ## Worked example
 
-Five zero shares, $w=5$: draft $q=1$; mid-rank $0.5$; past-only needs a sixth value and then gives $0$.
+Five zero shares, $w=5$: basic form $q=1$; mid-rank $0.5$; past-only needs a sixth value and then gives $0$.
 
 ## Demonstration
 
@@ -60,7 +58,7 @@ A zero share must never rank above a positive one.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## Related
 

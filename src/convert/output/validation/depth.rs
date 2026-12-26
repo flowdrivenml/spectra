@@ -14,8 +14,8 @@ use std::{fs::File, path::Path};
 use {
     crate::convert::output::CONVERSION_STATUS_CONVERTED,
     crate::convert::output::CONVERSION_STATUS_IDENTITY,
-    crate::convert::output::CONVERSION_STATUS_UNAVAILABLE, crate::error::FinThesisError,
-    crate::error::Result,
+    crate::convert::output::CONVERSION_STATUS_UNAVAILABLE, crate::error::Result,
+    crate::error::SpectraError,
 };
 // -----------------------------------------------------------------------------
 // Validation metrics
@@ -440,8 +440,8 @@ fn column<'a, T: Array + 'static>(batch: &'a RecordBatch, name: &str) -> Result<
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

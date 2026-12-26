@@ -4,9 +4,9 @@ use thiserror::Error;
 
 use crate::validation::IntegrityCategory;
 
-/// Errors of the crate. The name is retained from the upstream engine.
+/// Errors of the crate.
 #[derive(Debug, Error)]
-pub enum FinThesisError {
+pub enum SpectraError {
     #[error("conversion interrupted")]
     ConversionInterrupted,
     #[error("native trade identity: {reason}")]
@@ -18,7 +18,7 @@ pub enum FinThesisError {
     #[error("{source}; reconciliation context: {details}")]
     ReconciliationFailure {
         #[source]
-        source: Box<FinThesisError>,
+        source: Box<SpectraError>,
         details: Box<serde_json::Value>,
     },
     #[error("preparation job={job_id}, task={task_id}, stream={stream}, source={}, member={member:?}: {source}",path.display())]
@@ -29,7 +29,7 @@ pub enum FinThesisError {
         path: PathBuf,
         member: Option<String>,
         #[source]
-        source: Box<FinThesisError>,
+        source: Box<SpectraError>,
     },
     #[error("not attempted: {reason}")]
     NotAttempted { reason: String },
@@ -38,13 +38,13 @@ pub enum FinThesisError {
         stream: String,
         stage: &'static str,
         #[source]
-        source: Box<FinThesisError>,
+        source: Box<SpectraError>,
     },
     #[error("{processing}; additionally report persistence failed: {report}")]
     ReportPersistence {
         #[source]
-        processing: Box<FinThesisError>,
-        report: Box<FinThesisError>,
+        processing: Box<SpectraError>,
+        report: Box<SpectraError>,
     },
     #[error(transparent)]
     ResourceLimit(#[from] ResourceLimitError),
@@ -86,7 +86,7 @@ pub enum FinThesisError {
     },
 }
 
-pub type Result<T> = std::result::Result<T, FinThesisError>;
+pub type Result<T> = std::result::Result<T, SpectraError>;
 
 #[cfg(test)]
 mod tests {
@@ -94,13 +94,13 @@ mod tests {
 
     #[test]
     fn structured_integrity_error_preserves_category() {
-        let error = FinThesisError::RecordIntegrity {
+        let error = SpectraError::RecordIntegrity {
             category: IntegrityCategory::InvalidRecord,
             message: "trade price must be positive".to_owned(),
         };
 
         match error {
-            FinThesisError::RecordIntegrity { category, message } => {
+            SpectraError::RecordIntegrity { category, message } => {
                 assert_eq!(category, IntegrityCategory::InvalidRecord);
                 assert_eq!(message, "trade price must be positive");
             }
@@ -111,7 +111,7 @@ mod tests {
 
     #[test]
     fn structured_integrity_error_formats_correctly() {
-        let error = FinThesisError::RecordIntegrity {
+        let error = SpectraError::RecordIntegrity {
             category: IntegrityCategory::TransformationFailure,
             message: "quantity conversion failed".to_owned(),
         };
@@ -136,7 +136,7 @@ pub struct ResourceLimitError {
     pub scope: String,
 }
 
-impl FinThesisError {
+impl SpectraError {
     /// Preserve typed causes underneath contextual execution/preparation wrappers.
     pub fn processing_cause(&self) -> &Self {
         match self {

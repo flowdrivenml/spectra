@@ -11,7 +11,7 @@ import {
   trade,
 } from "./intensity-shared";
 
-/** The set written in the original round-size draft (which ends with "…"). */
+/** The set written in the basic round-size formulation (which ends with "…"). */
 export const roundSet = [5, 10, 20, 25, 50, 100, 200, 500];
 
 const id = (slug: string) => `execution-patterns/${slug}`;

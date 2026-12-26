@@ -1,10 +1,10 @@
 //! Read the immutable interpretation committed alongside normalized data.
 use super::ProcessingJob;
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 use sha2::{Digest, Sha256};
 use std::path::Path;
 pub fn load_committed_processing_job(dataset: &Path) -> Result<ProcessingJob> {
-    let invalid = |message: String| FinThesisError::InvalidConfiguration(message);
+    let invalid = |message: String| SpectraError::InvalidConfiguration(message);
     let bytes = std::fs::read(dataset.join("processing-job.json"))
         .map_err(|e| invalid(format!("committed job: {e}")))?;
     let hash: String = Sha256::digest(&bytes)

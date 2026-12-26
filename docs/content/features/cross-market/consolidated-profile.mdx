@@ -10,10 +10,10 @@ incremental: yes
 time: O(changed levels) per update
 memory: O(total levels)
 clock: book updates and trades of any member
-provenance: legacy
+basis: adaptation
 review: verified
 fitted: no
-implementation: legacy
+implementation: none
 aliases: cross-exchange synthesis; books merger; trades merger
 preview: Q[j]=\sum_v q^v[j]
 ---
@@ -26,7 +26,7 @@ One price-indexed view of several venues: displayed depth, or buy and sell volum
 
 ## Motivation and provenance
 
-This is the central capability of legacy Spectra's `booksmerger` and `tradesmerger`, which summed per-exchange price-level matrices.
+This is the central capability of the Python prototype's `booksmerger` and `tradesmerger`, which summed per-exchange price-level matrices.
 
 ## Formulation
 
@@ -63,7 +63,7 @@ Bins $(3,5,2)$ on A and $(1,0,4)$ on B give $(4,5,6)$, total 15.
 
 <FeatureDemo id="cross-market/consolidated-profile" />
 
-## Behaviour of the legacy implementation
+## Python prototype behaviour
 
 Recorded so that it is not reproduced:
 
@@ -83,4 +83,4 @@ Total equals the sum over members; removing a venue removes exactly its contribu
 
 ## Implementation status
 
-Implemented in legacy Spectra (Python) with the behaviour described above. Proposed for Spectra; website demonstration only.
+Implemented in the Python prototype with the behaviour described above. Proposed for Spectra; website demonstration only.

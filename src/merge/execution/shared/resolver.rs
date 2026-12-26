@@ -5,7 +5,7 @@ use std::{
 };
 
 use {
-    crate::error::FinThesisError, crate::error::Result, crate::job::MergeJob,
+    crate::error::Result, crate::error::SpectraError, crate::job::MergeJob,
     crate::normalize::manifest::AuxiliaryFile,
     crate::normalize::manifest::DATASET_MANIFEST_FILENAME,
     crate::normalize::manifest::DATASET_MANIFEST_VERSION, crate::normalize::manifest::DatasetFile,
@@ -41,7 +41,7 @@ impl ResolvedMergeInput {
                 .next()
                 .filter(|_| owners.next().is_none())
                 .ok_or_else(|| {
-                    FinThesisError::InvalidConfiguration(format!(
+                    SpectraError::InvalidConfiguration(format!(
                         "publication {}: no unique manifest stream owns {}",
                         self.dataset_id,
                         file.display()
@@ -61,14 +61,14 @@ impl ResolvedMergeInput {
 
 /// Bind the submitted manifest and normalized file pins to the provenance
 /// sidecar before the resolver hashes selected physical payloads. Standalone
-/// Engine jobs can also use unregistered inputs without Forge provenance.
+/// Engine jobs can also use unregistered inputs without submission metadata.
 pub fn admit_registered_inputs(job: &MergeJob) -> Result<()> {
     for (&id, selection) in &job.primary_files {
         let root = job.input_paths.get(&id).ok_or_else(|| {
-            FinThesisError::InvalidConfiguration(format!("missing publication {id}"))
+            SpectraError::InvalidConfiguration(format!("missing publication {id}"))
         })?;
         let hashes = crate::normalize::manifest::admission(root).map_err(|error| {
-            FinThesisError::InvalidConfiguration(format!("publication {id}: {error}"))
+            SpectraError::InvalidConfiguration(format!("publication {id}: {error}"))
         })?;
         for file in selection {
             if hashes.get("manifest.json") != Some(&file.manifest_sha256)
@@ -133,7 +133,7 @@ pub(crate) fn resolve_merge_inputs_with_progress(
         }
 
         let dataset_path = fs::canonicalize(&dataset_path).map_err(|error| {
-            FinThesisError::InvalidConfiguration(format!(
+            SpectraError::InvalidConfiguration(format!(
                 "failed to resolve dataset directory {}: {error}",
                 dataset_path.display()
             ))
@@ -155,7 +155,7 @@ pub(crate) fn resolve_merge_inputs_with_progress(
             ));
         }
         let manifest_bytes = fs::read(&manifest_path).map_err(|error| {
-            FinThesisError::InvalidConfiguration(format!(
+            SpectraError::InvalidConfiguration(format!(
                 "failed to open dataset manifest {}: {error}",
                 manifest_path.display()
             ))
@@ -172,7 +172,7 @@ pub(crate) fn resolve_merge_inputs_with_progress(
         }
         let manifest: DatasetManifest =
             serde_json::from_slice(&manifest_bytes).map_err(|error| {
-                FinThesisError::InvalidConfiguration(format!(
+                SpectraError::InvalidConfiguration(format!(
                     "invalid dataset manifest {}: {error}",
                     manifest_path.display()
                 ))
@@ -273,13 +273,13 @@ pub(crate) fn resolve_merge_inputs_with_progress(
                     specified.display()
                 );
                 let entry = entries.get(item.path.as_str()).ok_or_else(|| {
-                    FinThesisError::InvalidConfiguration(format!(
+                    SpectraError::InvalidConfiguration(format!(
                         "{context}: not a primary manifest member"
                     ))
                 })?;
                 let path = resolve_file(&dataset_path, &entry.path, dataset_id, &mut paths)
                     .map_err(|error| {
-                        FinThesisError::InvalidConfiguration(format!("{context}: {error}"))
+                        SpectraError::InvalidConfiguration(format!("{context}: {error}"))
                     })?;
                 if job.submission.is_some() && path != specified {
                     return invalid(format!("{context}: expected canonical file path"));
@@ -288,7 +288,7 @@ pub(crate) fn resolve_merge_inputs_with_progress(
                 {
                     use std::os::unix::fs::MetadataExt;
                     let metadata = path.metadata().map_err(|error| {
-                        FinThesisError::InvalidConfiguration(format!("{context}: {error}"))
+                        SpectraError::InvalidConfiguration(format!("{context}: {error}"))
                     })?;
                     if !physical_files.insert((metadata.dev(), metadata.ino())) {
                         return invalid(format!("{context}: duplicate physical file"));
@@ -296,7 +296,7 @@ pub(crate) fn resolve_merge_inputs_with_progress(
                 }
                 validate_canonical_file(dataset_id, entry, &path)?;
                 let sha = crate::normalize::manifest::file_sha256(&path)
-                    .map_err(|e| FinThesisError::InvalidConfiguration(format!("{context}: {e}")))?;
+                    .map_err(|e| SpectraError::InvalidConfiguration(format!("{context}: {e}")))?;
                 if sha != item.sha256 {
                     return invalid(format!("{context}: SHA-256 mismatch"));
                 }
@@ -323,14 +323,14 @@ pub(crate) fn resolve_merge_inputs_with_progress(
         {
             let checksums_url = dataset_path.join("publication-checksums.json");
             let contents = fs::read(&checksums_url).map_err(|error| {
-                FinThesisError::InvalidConfiguration(format!(
+                SpectraError::InvalidConfiguration(format!(
                     "publication {dataset_id} missing auxiliary checksums: {error}"
                 ))
             })?;
             Some(
                 serde_json::from_slice::<std::collections::BTreeMap<String, String>>(&contents)
                     .map_err(|error| {
-                        FinThesisError::InvalidConfiguration(format!(
+                        SpectraError::InvalidConfiguration(format!(
                             "publication {dataset_id} has invalid auxiliary checksums: {error}"
                         ))
                     })?,
@@ -361,7 +361,7 @@ pub(crate) fn resolve_merge_inputs_with_progress(
                     return invalid("expected canonical auxiliary file path");
                 }
                 let actual = crate::normalize::manifest::file_sha256(&path).map_err(|error| {
-                    FinThesisError::InvalidConfiguration(format!(
+                    SpectraError::InvalidConfiguration(format!(
                         "cannot hash {}: {error}",
                         path.display()
                     ))
@@ -415,7 +415,7 @@ fn resolve_file(
     let path = dataset_path.join(relative);
 
     let canonical = fs::canonicalize(&path).map_err(|error| {
-        FinThesisError::InvalidConfiguration(format!(
+        SpectraError::InvalidConfiguration(format!(
             "dataset {dataset_id}: cannot resolve {}: {error}",
             path.display()
         ))
@@ -450,7 +450,7 @@ fn resolve_file(
 fn validate_canonical_file(dataset_id: u64, entry: &DatasetFile, path: &Path) -> Result<()> {
     let size = fs::metadata(path)
         .map_err(|error| {
-            FinThesisError::InvalidConfiguration(format!(
+            SpectraError::InvalidConfiguration(format!(
                 "dataset {dataset_id}: cannot inspect {}: {error}",
                 path.display()
             ))
@@ -486,7 +486,7 @@ fn validate_canonical_file(dataset_id: u64, entry: &DatasetFile, path: &Path) ->
 fn validate_auxiliary_file(dataset_id: u64, entry: &AuxiliaryFile, path: &Path) -> Result<()> {
     let size = fs::metadata(path)
         .map_err(|error| {
-            FinThesisError::InvalidConfiguration(format!(
+            SpectraError::InvalidConfiguration(format!(
                 "dataset {dataset_id}: cannot inspect {}: {error}",
                 path.display()
             ))
@@ -508,5 +508,5 @@ fn validate_auxiliary_file(dataset_id: u64, entry: &AuxiliaryFile, path: &Path) 
 // -----------------------------------------------------------------------------
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.into()))
+    Err(SpectraError::InvalidConfiguration(message.into()))
 }

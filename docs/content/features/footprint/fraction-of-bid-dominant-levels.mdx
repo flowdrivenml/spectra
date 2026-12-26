@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ Bid-dominant count normalized by ladder height.
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Fraction of Bid-Dominant Levels”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{BidDominantFrac} = \tfrac1L\sum_i \mathbf 1(\delta_i<0)
@@ -40,7 +40,7 @@ $$
 f^{-}=\frac{n^{-}}{L}=1-f^{+}-f^{0},\qquad f^{0}=\frac{n^{0}}{L}
 $$
 
-**Redundancy.** The draft notes that the two fractions are often anticorrelated. When no level is balanced or empty, $f^{-}=1-f^{+}$ exactly: the pair then carries one number. Otherwise the two differ by information about $f^0$, so both are kept.
+**Redundancy.** The basic formulation notes that the two fractions are often anticorrelated. When no level is balanced or empty, $f^{-}=1-f^{+}$ exactly: the pair then carries one number. Otherwise the two differ by information about $f^0$, so both are kept.
 
 ## Algorithm
 

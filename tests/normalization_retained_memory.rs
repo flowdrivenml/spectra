@@ -2,7 +2,7 @@
 use spectra as fixture_engine;
 use spectra::{
     domain::{book::boundary::*, canonical::Exchange},
-    error::FinThesisError,
+    error::SpectraError,
     normalize::{manifest::*, metrics::*},
     persistence::parquet::*,
     runtime::limits::NormalizationLimits,
@@ -222,13 +222,13 @@ fn decoding_limits_apply_to_source_bytes_strings_arrays_and_inventory() {
     b.max_source_bytes = 128;
     assert!(matches!(
         visit(dir.path(), b),
-        Err(FinThesisError::ResourceLimit(_))
+        Err(SpectraError::ResourceLimit(_))
     ));
     b = bounds(2);
     b.max_string_bytes = 4;
     assert!(matches!(
         visit(dir.path(), b),
-        Err(FinThesisError::ResourceLimit(_))
+        Err(SpectraError::ResourceLimit(_))
     ));
     let b = bounds(0);
     write_sources(dir.path(), 0, 0);
@@ -247,11 +247,11 @@ fn reader_preserves_callback_errors_and_field_order() {
     std::fs::write(path, text).unwrap();
     assert_eq!(visit(dir.path(), bounds(1)).unwrap().sources, 1);
     let result = visit_depth_stream_boundaries(dir.path(), bounds(1), |_| {
-        Err(FinThesisError::NotAttempted {
+        Err(SpectraError::NotAttempted {
             reason: "injected visitor failure".into(),
         })
     });
-    assert!(matches!(result, Err(FinThesisError::NotAttempted { .. })));
+    assert!(matches!(result, Err(SpectraError::NotAttempted { .. })));
 }
 fn scope(id: u64) -> IntegrityScope {
     IntegrityScope {
@@ -481,7 +481,7 @@ fn oversized_nested_values_are_rejected_before_unbounded_decode_allocation() {
     b.max_source_bytes = 1024 * 1024;
     b.max_string_bytes = 64;
     let (result, _, peak) = measured(|| visit(dir.path(), b));
-    assert!(matches!(result, Err(FinThesisError::ResourceLimit(_))));
+    assert!(matches!(result, Err(SpectraError::ResourceLimit(_))));
     assert!(peak < 64 * 1024, "{peak}");
     let s = source(0, 10000);
     write(&s);

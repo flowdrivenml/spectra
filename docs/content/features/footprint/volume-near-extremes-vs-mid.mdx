@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L) at close
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ Whether trading was concentrated at the ends of the bar's range or in its middle
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Volume Near Extremes vs Mid”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{EdgeVolumeFrac} = \frac{\sum_{i\in\mathcal I_{edge}}v_i}{\sum_i v_i}
@@ -43,7 +43,7 @@ $$
 
 $\mathcal I_{edge}$ is a set, so no level counts twice; $E_k=1$ whenever $2k\ge L$. The middle share is $1-E_k$.
 
-A flat profile gives $E_k=\min(1,2k/L)$, so with fixed $k$ the value falls mechanically as the bar gets taller. The draft asks for $k$ to scale with resolution; the variant below does so.
+A flat profile gives $E_k=\min(1,2k/L)$, so with fixed $k$ the value falls mechanically as the bar gets taller. The basic formulation asks for $k$ to scale with resolution; the variant below does so.
 
 ## Parameters
 
@@ -84,7 +84,7 @@ Edit the level volumes to see the value change.
 
 ## Limitations
 
-The draft says high values often precede rejection or failed continuation. No evidence is supplied; it is a hypothesis.
+The basic formulation says high values often precede rejection or failed continuation. No evidence is supplied; it is a hypothesis.
 
 ## Validation
 

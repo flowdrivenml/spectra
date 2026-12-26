@@ -220,7 +220,7 @@ export function lagCorrelation(x: number[], k: number, h: number) {
   );
 }
 
-/** The recursion printed in the original draft, kept to show where it fails. */
+/** The recursion printed in the basic formulation, kept to show where it fails. */
 export function draftCorrelation(x: number[], k: number, h: number) {
   const a = 1 - 2 ** (-1 / h);
   let mu = 0,
@@ -607,7 +607,7 @@ export const flowDemos: Demo[] = [
       value: lagCorrelation(input, p.k, p.h),
       vars: {
         pairs: Math.max(0, input.length - p.k),
-        "original draft recursion":
+        "basic recursion":
           input.length > p.k ? draftCorrelation(input, p.k, p.h) : null,
       },
     }),
@@ -679,7 +679,7 @@ export const flowDemos: Demo[] = [
         vars: {
           state: y.length ? now : null,
           reversal: lastStep?.reversal ?? null,
-          "original draft E": lastStep?.original ?? null,
+          "basic formulation E": lastStep?.original ?? null,
           "drop from episode peak": peak === 0 ? null : 1 - now / peak,
         },
         series: steps.map((s) => s.contraction),

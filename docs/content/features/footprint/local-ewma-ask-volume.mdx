@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) retained price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Smoothed buyer-initiated volume executed within k levels of the close.
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Local EWMA Ask Volume (±k)”. Drafted formula:
+Formula:
 
 $$
 \sum_{i\in\mathcal I_k}\tilde v_i^{ask}
@@ -41,7 +41,7 @@ $B_i$ is volume of trades whose aggressor **bought**, lifting resting asks.
 
 ## Corrections, alternatives and interpretation
 
-The draft labels this "persistent buy-side liquidity". It is realized buy aggression, not resting orders. The draft's suggestion of a ratio to bid volume is $\mathrm{LAV}/(\mathrm{LBV}+\varepsilon)$, a monotone function of the local imbalance $\mathrm{LD}/\mathrm{LV}$ when $\varepsilon=0$: keep one of the two forms as the model input.
+The basic formulation labels this "persistent buy-side liquidity". It is realized buy aggression, not resting orders. The basic formulation's suggestion of a ratio to bid volume is $\mathrm{LAV}/(\mathrm{LBV}+\varepsilon)$, a monotone function of the local imbalance $\mathrm{LD}/\mathrm{LV}$ when $\varepsilon=0$: keep one of the two forms as the model input.
 
 ## Parameters
 

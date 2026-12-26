@@ -16,7 +16,7 @@ use crate::{
         book::{BookSegment, SegmentTracker},
         canonical::{DepthEventBoundary, DepthProcessingOutcome},
     },
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     persistence::config::ParquetResourceConfig,
 };
 
@@ -70,13 +70,13 @@ pub struct ParquetDepthWriter {
 impl ParquetDepthWriter {
     pub fn new(output_dir: impl AsRef<Path>, resources: ParquetResourceConfig) -> Result<Self> {
         if resources.row_group_target_bytes == 0 || resources.file_target_bytes == 0 {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "Parquet resource targets must be greater than zero".to_owned(),
             ));
         }
 
         if resources.file_target_bytes < resources.row_group_target_bytes {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "Parquet file target must be at least the row-group target".to_owned(),
             ));
         }
@@ -84,7 +84,7 @@ impl ParquetDepthWriter {
         let output_dir = output_dir.as_ref().to_path_buf();
 
         fs::create_dir_all(&output_dir).map_err(|error| {
-            FinThesisError::InvalidConfiguration(format!(
+            SpectraError::InvalidConfiguration(format!(
                 "failed to create depth output directory {}: {error}",
                 output_dir.display()
             ))
@@ -130,7 +130,7 @@ impl ParquetDepthWriter {
     fn enable_sources_mode(&mut self, segmented: bool) -> Result<()> {
         self.ensure_writable()?;
         if self.source_writer.is_some() || self.events_written != 0 {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "source mode must be enabled once before writing".into(),
             ));
         }
@@ -138,7 +138,7 @@ impl ParquetDepthWriter {
             .write(true)
             .create_new(true)
             .open(self.output_dir.join("boundary.json"))
-            .map_err(|e| FinThesisError::InvalidConfiguration(e.to_string()))?;
+            .map_err(|e| SpectraError::InvalidConfiguration(e.to_string()))?;
         let mut writer = BufWriter::new(file);
         writer
             .write_all(if segmented {
@@ -146,14 +146,14 @@ impl ParquetDepthWriter {
             } else {
                 b"{\"version\":2,\"continuity\":\"independent_sources\",\"sources\":["
             })
-            .map_err(|e| FinThesisError::InvalidConfiguration(e.to_string()))?;
+            .map_err(|e| SpectraError::InvalidConfiguration(e.to_string()))?;
         self.source_writer = Some(writer);
         Ok(())
     }
     pub fn begin_source(&mut self, task_id: u64) -> Result<()> {
         self.ensure_writable()?;
         if self.source_writer.is_none() || self.active_source.is_some() {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "previous depth source boundary missing or source mode disabled".into(),
             ));
         }
@@ -192,13 +192,13 @@ impl ParquetDepthWriter {
 
     fn ensure_writable(&self) -> Result<()> {
         if self.finished {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "cannot write to finished depth writer".to_owned(),
             ));
         }
 
         if self.failed {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "cannot write to failed depth writer".to_owned(),
             ));
         }
@@ -206,7 +206,7 @@ impl ParquetDepthWriter {
         Ok(())
     }
 
-    fn fail<T>(&mut self, error: FinThesisError) -> Result<T> {
+    fn fail<T>(&mut self, error: SpectraError) -> Result<T> {
         self.failed = true;
         Err(error)
     }
@@ -225,7 +225,7 @@ impl ParquetDepthWriter {
                 "stream output files",
                 limits.metric_entries,
                 self.next_file_index.checked_add(1).ok_or_else(|| {
-                    FinThesisError::InvalidConfiguration("file count overflow".into())
+                    SpectraError::InvalidConfiguration("file count overflow".into())
                 })?,
                 "writer file creation",
             )?;
@@ -235,14 +235,14 @@ impl ParquetDepthWriter {
             .join(format!("part-{:06}.parquet", self.next_file_index));
 
         if path.exists() {
-            return Err(FinThesisError::InvalidConfiguration(format!(
+            return Err(SpectraError::InvalidConfiguration(format!(
                 "depth Parquet output already exists: {}",
                 path.display()
             )));
         }
 
         let file = File::create(&path).map_err(|error| {
-            FinThesisError::InvalidConfiguration(format!(
+            SpectraError::InvalidConfiguration(format!(
                 "failed to create depth Parquet file {}: {error}",
                 path.display()
             ))
@@ -251,7 +251,7 @@ impl ParquetDepthWriter {
         let properties = WriterProperties::builder()
             .set_compression(Compression::ZSTD(ZstdLevel::try_new(3).map_err(
                 |error| {
-                    FinThesisError::InvalidConfiguration(format!(
+                    SpectraError::InvalidConfiguration(format!(
                         "invalid ZSTD compression level: {error}"
                     ))
                 },
@@ -260,7 +260,7 @@ impl ParquetDepthWriter {
 
         let writer =
             ArrowWriter::try_new(file, depth_schema(), Some(properties)).map_err(|error| {
-                FinThesisError::InvalidConfiguration(format!(
+                SpectraError::InvalidConfiguration(format!(
                     "failed to initialize depth Parquet writer: {error}"
                 ))
             })?;
@@ -269,7 +269,7 @@ impl ParquetDepthWriter {
         self.current_file_bytes = 0;
 
         self.next_file_index = self.next_file_index.checked_add(1).ok_or_else(|| {
-            FinThesisError::InvalidConfiguration("depth Parquet file index overflow".to_owned())
+            SpectraError::InvalidConfiguration("depth Parquet file index overflow".to_owned())
         })?;
 
         Ok(())
@@ -283,14 +283,14 @@ impl ParquetDepthWriter {
         let path = self.output_dir.join("events.parquet");
 
         if path.exists() {
-            return Err(FinThesisError::InvalidConfiguration(format!(
+            return Err(SpectraError::InvalidConfiguration(format!(
                 "depth event index already exists: {}",
                 path.display()
             )));
         }
 
         let file = File::create(&path).map_err(|error| {
-            FinThesisError::InvalidConfiguration(format!(
+            SpectraError::InvalidConfiguration(format!(
                 "failed to create depth event index: {error}"
             ))
         })?;
@@ -298,7 +298,7 @@ impl ParquetDepthWriter {
         let properties = WriterProperties::builder()
             .set_compression(Compression::ZSTD(ZstdLevel::try_new(3).map_err(
                 |error| {
-                    FinThesisError::InvalidConfiguration(format!(
+                    SpectraError::InvalidConfiguration(format!(
                         "invalid event-index compression level: {error}"
                     ))
                 },
@@ -308,7 +308,7 @@ impl ParquetDepthWriter {
         self.event_writer = Some(
             ArrowWriter::try_new(file, depth_event_schema(), Some(properties)).map_err(
                 |error| {
-                    FinThesisError::InvalidConfiguration(format!(
+                    SpectraError::InvalidConfiguration(format!(
                         "failed to initialize event-index writer: {error}"
                     ))
                 },
@@ -343,7 +343,7 @@ impl ParquetDepthWriter {
             .expect("event writer initialized")
             .write(&batch)
             .map_err(|error| {
-                FinThesisError::InvalidConfiguration(format!(
+                SpectraError::InvalidConfiguration(format!(
                     "failed to write depth event-index batch: {error}"
                 ))
             })?;
@@ -352,7 +352,7 @@ impl ParquetDepthWriter {
             .as_mut()
             .unwrap()
             .flush()
-            .map_err(|e| FinThesisError::InvalidConfiguration(e.to_string()))?;
+            .map_err(|e| SpectraError::InvalidConfiguration(e.to_string()))?;
         Ok(())
     }
 
@@ -361,7 +361,7 @@ impl ParquetDepthWriter {
 
         if let Some(writer) = self.event_writer.take() {
             writer.close().map_err(|error| {
-                FinThesisError::InvalidConfiguration(format!(
+                SpectraError::InvalidConfiguration(format!(
                     "failed to finalize depth event index: {error}"
                 ))
             })?;
@@ -390,7 +390,7 @@ impl ParquetDepthWriter {
             batch.num_rows(),
         )?;
         writer.write(&batch).map_err(|error| {
-            FinThesisError::InvalidConfiguration(format!(
+            SpectraError::InvalidConfiguration(format!(
                 "failed to write depth Parquet batch: {error}"
             ))
         })?;
@@ -398,14 +398,14 @@ impl ParquetDepthWriter {
         // Flush at the configured batch boundary rather than retaining Arrow's
         // default million-row group in addition to the accounted batch.
         writer.flush().map_err(|e| {
-            FinThesisError::InvalidConfiguration(format!("depth row-group flush: {e}"))
+            SpectraError::InvalidConfiguration(format!("depth row-group flush: {e}"))
         })?;
 
         self.current_file_bytes = self
             .current_file_bytes
             .checked_add(batch.get_array_memory_size() as u64)
             .ok_or_else(|| {
-                FinThesisError::InvalidConfiguration(
+                SpectraError::InvalidConfiguration(
                     "depth Parquet file byte counter overflow".to_owned(),
                 )
             })?;
@@ -429,7 +429,7 @@ impl ParquetDepthWriter {
         };
 
         writer.close().map_err(|error| {
-            FinThesisError::InvalidConfiguration(format!(
+            SpectraError::InvalidConfiguration(format!(
                 "failed to close depth Parquet file: {error}"
             ))
         })?;
@@ -438,9 +438,7 @@ impl ParquetDepthWriter {
 
         self.metrics.files_written =
             self.metrics.files_written.checked_add(1).ok_or_else(|| {
-                FinThesisError::InvalidConfiguration(
-                    "depth Parquet file counter overflow".to_owned(),
-                )
+                SpectraError::InvalidConfiguration("depth Parquet file counter overflow".to_owned())
             })?;
 
         Ok(())
@@ -462,26 +460,26 @@ impl ParquetDepthWriter {
     fn accept_outcome(&mut self, outcome: DepthProcessingOutcome) -> Result<()> {
         let count = outcome.events.len();
         if self.source_writer.is_some() && self.active_source.is_none() {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "depth outcome outside source".into(),
             ));
         }
         if self.source_needs_initialization
             && outcome.boundary != DepthEventBoundary::Initialization
         {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "new source requires independent initialization".into(),
             ));
         }
 
         if outcome.boundary == DepthEventBoundary::Initialization && count == 0 {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "empty depth initialization".to_owned(),
             ));
         }
 
         if outcome.boundary == DepthEventBoundary::Changes && self.segments.segments().is_empty() {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "depth changes before initialization".to_owned(),
             ));
         }
@@ -498,7 +496,7 @@ impl ParquetDepthWriter {
                 .iter()
                 .any(|event| event.envelope.event_timestamp_ns != timestamp)
             {
-                return Err(FinThesisError::InvalidConfiguration(
+                return Err(SpectraError::InvalidConfiguration(
                     "depth outcome contains multiple timestamps".to_owned(),
                 ));
             }
@@ -511,11 +509,11 @@ impl ParquetDepthWriter {
             .checked_add(usize::from(
                 outcome.boundary == DepthEventBoundary::Initialization,
             ))
-            .ok_or_else(|| FinThesisError::InvalidConfiguration("segment count overflow".into()))?;
+            .ok_or_else(|| SpectraError::InvalidConfiguration("segment count overflow".into()))?;
         let requested = (next_count as u64)
             .checked_mul(std::mem::size_of::<BookSegment>() as u64)
             .ok_or_else(|| {
-                FinThesisError::InvalidConfiguration("segment footprint overflow".into())
+                SpectraError::InvalidConfiguration("segment footprint overflow".into())
             })?;
         if let Some(limits) = crate::runtime::limits::current() {
             crate::runtime::limits::check(
@@ -535,7 +533,7 @@ impl ParquetDepthWriter {
                 "depth writer segment growth",
             )?;
         } else if requested > permitted {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "depth reconstruction segment metadata exceeds bounded writer allowance".into(),
             ));
         }
@@ -556,16 +554,16 @@ impl ParquetDepthWriter {
         let metadata_bytes = (next_segments.segments().len() as u64)
             .checked_mul(std::mem::size_of::<BookSegment>() as u64)
             .ok_or_else(|| {
-                FinThesisError::InvalidConfiguration("segment metadata size overflow".into())
+                SpectraError::InvalidConfiguration("segment metadata size overflow".into())
             })?;
         if metadata_bytes > self.resources.row_group_target_bytes.max(1024 * 1024) {
-            return Err(FinThesisError::InvalidConfiguration(
+            return Err(SpectraError::InvalidConfiguration(
                 "depth reconstruction segment metadata exceeds bounded writer allowance".into(),
             ));
         }
 
         let count_u64 = u64::try_from(count).map_err(|_| {
-            FinThesisError::InvalidConfiguration("depth outcome event count overflow".to_owned())
+            SpectraError::InvalidConfiguration("depth outcome event count overflow".to_owned())
         })?;
 
         let next_levels_written = self
@@ -573,7 +571,7 @@ impl ParquetDepthWriter {
             .levels_written
             .checked_add(count_u64)
             .ok_or_else(|| {
-                FinThesisError::InvalidConfiguration(
+                SpectraError::InvalidConfiguration(
                     "depth levels-written counter overflow".to_owned(),
                 )
             })?;
@@ -583,7 +581,7 @@ impl ParquetDepthWriter {
                 .outcomes_written
                 .checked_add(1)
                 .ok_or_else(|| {
-                    FinThesisError::InvalidConfiguration(
+                    SpectraError::InvalidConfiguration(
                         "depth outcomes-written counter overflow".to_owned(),
                     )
                 })?;
@@ -607,7 +605,7 @@ impl ParquetDepthWriter {
             total
                 .checked_add(Self::estimate_level_bytes(level))
                 .ok_or_else(|| {
-                    FinThesisError::InvalidConfiguration(
+                    SpectraError::InvalidConfiguration(
                         "depth batch byte counter overflow".to_owned(),
                     )
                 })
@@ -617,7 +615,7 @@ impl ParquetDepthWriter {
             .batch_bytes
             .checked_add(additional_bytes)
             .ok_or_else(|| {
-                FinThesisError::InvalidConfiguration("depth batch byte counter overflow".to_owned())
+                SpectraError::InvalidConfiguration("depth batch byte counter overflow".to_owned())
             })?;
 
         // -------------------------------------------------------------------------
@@ -628,7 +626,7 @@ impl ParquetDepthWriter {
 
         if let Some(previous) = self.last_event_ordinal {
             if indexed_event.event_ordinal <= previous {
-                return Err(FinThesisError::InvalidConfiguration(format!(
+                return Err(SpectraError::InvalidConfiguration(format!(
                     "non-increasing depth source ordinal: previous={previous}, current={}",
                     indexed_event.event_ordinal,
                 )));
@@ -636,7 +634,7 @@ impl ParquetDepthWriter {
         }
 
         let next_events_written = self.events_written.checked_add(1).ok_or_else(|| {
-            FinThesisError::InvalidConfiguration("depth source-event counter overflow".to_owned())
+            SpectraError::InvalidConfiguration("depth source-event counter overflow".to_owned())
         })?;
 
         let event_ordinal = indexed_event.event_ordinal;
@@ -697,7 +695,7 @@ impl ParquetDepthWriter {
         // -------------------------------------------------------------------------
 
         if self.segments.next_event_offset() != self.metrics.levels_written {
-            return Err(FinThesisError::InvalidConfiguration(format!(
+            return Err(SpectraError::InvalidConfiguration(format!(
                 "depth segment accounting mismatch: offsets={}, levels={}",
                 self.segments.next_event_offset(),
                 self.metrics.levels_written,
@@ -721,36 +719,36 @@ impl ParquetDepthWriter {
 
         if let Some(writer) = &mut self.source_writer {
             if self.active_source.is_some() {
-                return Err(FinThesisError::InvalidConfiguration(
+                return Err(SpectraError::InvalidConfiguration(
                     "unfinished depth source boundary".into(),
                 ));
             }
             writer
                 .write_all(b"]}")
                 .and_then(|()| writer.flush())
-                .map_err(|e| FinThesisError::InvalidConfiguration(e.to_string()))?;
+                .map_err(|e| SpectraError::InvalidConfiguration(e.to_string()))?;
         } else {
             let boundary = self.boundary_manifest.as_ref().ok_or_else(|| {
-                FinThesisError::InvalidConfiguration("depth boundary metadata missing".to_owned())
+                SpectraError::InvalidConfiguration("depth boundary metadata missing".to_owned())
             })?;
 
             let path = self.output_dir.join("boundary.json");
 
             if path.exists() {
-                return Err(FinThesisError::InvalidConfiguration(format!(
+                return Err(SpectraError::InvalidConfiguration(format!(
                     "depth boundary metadata already exists: {}",
                     path.display()
                 )));
             }
 
             let file = File::create(&path).map_err(|error| {
-                FinThesisError::InvalidConfiguration(format!(
+                SpectraError::InvalidConfiguration(format!(
                     "failed to create depth boundary metadata: {error}"
                 ))
             })?;
 
             serde_json::to_writer_pretty(file, boundary).map_err(|error| {
-                FinThesisError::InvalidConfiguration(format!(
+                SpectraError::InvalidConfiguration(format!(
                     "failed to serialize depth boundary metadata: {error}"
                 ))
             })?;
@@ -794,7 +792,7 @@ impl ParquetDepthWriter {
 
         if let Some(writer) = &mut self.source_writer {
             let (task_id, start_row, start_event) = self.active_source.take().ok_or_else(|| {
-                FinThesisError::InvalidConfiguration("depth boundary without active source".into())
+                SpectraError::InvalidConfiguration("depth boundary without active source".into())
             })?;
             let source = super::DepthSourceBoundary {
                 task_id,
@@ -807,21 +805,21 @@ impl ParquetDepthWriter {
             if self.source_count > 0 {
                 writer
                     .write_all(b",")
-                    .map_err(|e| FinThesisError::InvalidConfiguration(e.to_string()))?;
+                    .map_err(|e| SpectraError::InvalidConfiguration(e.to_string()))?;
             }
             serde_json::to_writer(&mut *writer, &source)
-                .map_err(|e| FinThesisError::InvalidConfiguration(e.to_string()))?;
+                .map_err(|e| SpectraError::InvalidConfiguration(e.to_string()))?;
             writer
                 .flush()
-                .map_err(|e| FinThesisError::InvalidConfiguration(e.to_string()))?;
+                .map_err(|e| SpectraError::InvalidConfiguration(e.to_string()))?;
             self.source_count = self.source_count.checked_add(1).ok_or_else(|| {
-                FinThesisError::InvalidConfiguration("source count overflow".into())
+                SpectraError::InvalidConfiguration("source count overflow".into())
             })?;
             return Ok(());
         }
 
         if self.boundary_manifest.is_some() {
-            return self.fail(FinThesisError::InvalidConfiguration(
+            return self.fail(SpectraError::InvalidConfiguration(
                 "depth boundary metadata already provided".to_owned(),
             ));
         }

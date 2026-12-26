@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(1)
 clock: trade updates, published at bar close
-provenance: established-indicator
+basis: established-indicator
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ The size of the footprint: all buyer-initiated plus seller-initiated quantity in
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Total Volume”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+In the notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{TotalVolume} = \sum_i v_i

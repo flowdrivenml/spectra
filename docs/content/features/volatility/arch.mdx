@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per return
 memory: O(q)
 clock: each return of the declared series
-provenance: established-math
+basis: established-math
 review: verified
 fitted: yes
 implementation: demonstration
@@ -47,7 +47,7 @@ ARCH(1) with $\omega=8$, $\alpha=0.5$, returns $3$ then $-4$ bp: $h_2 = 8 + 4.5 
 
 ## Limitations
 
-Needs many lags to reproduce persistent volatility, which motivates [GARCH](garch.mdx). Not part of the original drafts.
+Needs many lags to reproduce persistent volatility, which motivates [GARCH](garch.mdx).
 
 ## Validation
 
@@ -59,7 +59,7 @@ Compare the recursion with a direct batch evaluation; check the fixed point unde
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## References
 

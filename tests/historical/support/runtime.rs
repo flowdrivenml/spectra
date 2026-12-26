@@ -41,7 +41,7 @@ impl TestRun {
         let base = std::env::temp_dir()
             .canonicalize()
             .map_err(|error| error.to_string())?
-            .join("finthesis-historical-tests")
+            .join("spectra-historical-tests")
             .join(name);
         let mut ancestor = PathBuf::new();
         for component in base.components() {
@@ -251,13 +251,13 @@ pub fn sample_prefix(run: &mut TestRun, batch: &mut PreparedBatch, lines: usize)
                     for _ in 0..lines {
                         let n = std::io::BufRead::read_until(&mut reader, b'\n', &mut bytes)
                             .map_err(|source| {
-                                spectra::error::FinThesisError::SourceRead {
+                                spectra::error::SpectraError::SourceRead {
                                     path: task.input_path.clone(),
                                     source,
                                 }
                             })?;
                         if n == 0 || bytes.len() > MAX_BYTES || bytes.last() != Some(&b'\n') {
-                            return Err(spectra::error::FinThesisError::InvalidConfiguration(
+                            return Err(spectra::error::SpectraError::InvalidConfiguration(
                                 format!("expected {lines} complete prefix records within {MAX_BYTES} bytes"),
                             ));
                         }
@@ -332,7 +332,7 @@ pub fn sample_bytes(task: &spectra::job::WorkTask) -> TestResult<Vec<u8>> {
                 &mut std::io::Read::take(reader, 1024 * 1024 + 1),
                 &mut bytes,
             )
-            .map_err(|source| spectra::error::FinThesisError::SourceRead {
+            .map_err(|source| spectra::error::SpectraError::SourceRead {
                 path: task.input_path.clone(),
                 source,
             })?;

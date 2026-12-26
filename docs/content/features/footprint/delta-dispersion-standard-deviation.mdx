@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L) at close
 memory: O(L)
 clock: trade updates, published at bar close
-provenance: adaptation
+basis: adaptation
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ How unequal the level deltas are, in quantity units.
 
 ## Provenance
 
-Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Delta Dispersion (Standard Deviation)”. The statistic itself is standard; applying it across footprint levels is the draft's choice. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+The statistic itself is standard; applying it across footprint levels is the basic formulation's choice. The basic formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
 
 $$
 \text{DeltaStd} = \sqrt{\tfrac1L\sum_i(\delta_i-\mu_\delta)^2}
@@ -40,13 +40,13 @@ $$
 \sigma_\Delta=\sqrt{\frac1L\sum_{i=1}^{L}(\Delta_i-\bar\Delta)^2},\qquad \bar\Delta=\frac{\text{TotalDelta}}{L}
 $$
 
-The divisor is $L$, as in the draft: the ladder is the whole population, not a sample. Because $\sum_i\Delta_i^2\le(\sum_i\lvert\Delta_i\rvert)^2$,
+The divisor is $L$, as in the basic formulation: the ladder is the whole population, not a sample. Because $\sum_i\Delta_i^2\le(\sum_i\lvert\Delta_i\rvert)^2$,
 
 $$
 \sigma_\Delta\le\frac{A}{\sqrt L},
 $$
 
-with $A$ the [total absolute delta](total-absolute-delta.mdx). The draft says the two correlate strongly; the inequality shows they share a scale, but neither determines the other.
+with $A$ the [total absolute delta](total-absolute-delta.mdx). The basic formulation says the two correlate strongly; the inequality shows they share a scale, but neither determines the other.
 
 ## Algorithm
 

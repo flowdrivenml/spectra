@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) remembered price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -27,17 +27,17 @@ Signed price distance from the price with the most remembered volume in the wind
 
 ## Provenance
 
-Heading "Close Position Relative to Nearest Wall" of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), local-window indicators around the close. The wall is the maximum-volume level, not the nearest.
+A local-window indicator around the close. The wall is the maximum-volume level, not the nearest.
 
 ## Inputs and notation
 
-Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume (the draft's $\tilde v^{ask}$, $\tilde v^{bid}$), $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
+Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume, $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
 
 ## Formulation
 
 $$\mathrm{CVW}=C-p_{i^\star},\qquad i^\star=\arg\max_{i\in\mathcal I_k}\tilde V_i$$
 
-As in [wall persistence](local-nearest-wall-persistence.mdx), "nearest wall" in the draft is the **largest** level of the window, not the nearest. Ties: smallest distance to the close, then lower price. Undefined with no volume. Positive means the close is above the node. The magnitude is at most $gk+\lvert C-p_{i_c}\rvert$.
+As in [wall persistence](local-nearest-wall-persistence.mdx), "nearest wall" in the basic formulation is the **largest** level of the window, not the nearest. Ties: smallest distance to the close, then lower price. Undefined with no volume. Positive means the close is above the node. The magnitude is at most $gk+\lvert C-p_{i_c}\rvert$.
 
 A genuinely nearest wall, proposed as a separate feature, would first define walls by a threshold and take the closest one.
 

@@ -12,8 +12,8 @@ use std::{
 };
 use {
     crate::convert::execution::CONVERSION_READ_BATCH_SIZE,
-    crate::convert::execution::PhysicalConversionReader, crate::error::FinThesisError,
-    crate::error::Result, crate::merge::PhysicalMergeManifest,
+    crate::convert::execution::PhysicalConversionReader, crate::error::Result,
+    crate::error::SpectraError, crate::merge::PhysicalMergeManifest,
 };
 
 // -----------------------------------------------------------------------------
@@ -491,8 +491,8 @@ pub fn validate_source_preservation_with_progress(
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

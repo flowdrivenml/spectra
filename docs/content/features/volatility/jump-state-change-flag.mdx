@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per bar
 memory: O(1)
 clock: completed bar
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,13 +26,11 @@ Marks transitions of the [jump state](jump-quantile-state.mdx).
 
 ## Provenance
 
-`jump_state_change_flag` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “jump_state_change_flag”.
-
 ## Formulation
 
 $$\mathbf{1}[j_t\ne j_{t-1}]$$
 
-Under the draft ranking it can **miss a jump**: after jump-free bars the state is already 2, so the first jump bar causes no change.
+Under the basic formulation ranking it can **miss a jump**: after jump-free bars the state is already 2, so the first jump bar causes no change.
 
 ## State, timing and missing data
 
@@ -60,7 +58,7 @@ Sum of flags counts state runs minus one within a gap-free segment.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## Related
 

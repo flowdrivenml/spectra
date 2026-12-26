@@ -1,5 +1,5 @@
 use super::super::publication::registration::Registration;
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 use crate::merge::materialize::validation::validate::validate_partition;
 use crate::merge::progress::MergeProgressReporter;
 use std::{
@@ -318,8 +318,8 @@ fn checked_add(left: u64, right: u64, message: &'static str) -> Result<u64> {
         .ok_or_else(|| invalid_error(message))
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

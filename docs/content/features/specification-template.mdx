@@ -12,7 +12,7 @@ Each substantial feature gets one page under `features/<family>/`. Omit a sectio
 | --- | --- | --- |
 | 1 | Summary | What is it, in two sentences |
 | 2 | Motivation and interpretation | Which market phenomenon it addresses, what it may indicate, and what it does not |
-| 3 | Provenance | Established method, adaptation, original draft, prototype or new extension |
+| 3 | Basis | Established method, adaptation, research definition or extension |
 | 4 | Inputs | Streams, fields, units, ordering, continuity |
 | 5 | Notation | Symbols before use |
 | 6 | Formulation | The exact definition, with derivations where they help |
@@ -51,10 +51,10 @@ The block at the top of a page is the only source for the [catalogue](foundation
 | `incremental` | `yes`, `delayed` or `no` |
 | `time`, `memory` | Declared complexity, such as `O(1) per event` |
 | `clock` | Update clock, short |
-| `provenance` | `established-math`, `established-indicator`, `adaptation`, `spectra-research`, `legacy`, `finthesis`, `toxicflow`, `new-extension` |
+| `basis` | `established-math`, `established-indicator`, `adaptation`, `research`, `extension` |
 | `review` | `unreviewed` until an independent reviewer changes it |
 | `fitted` | `yes` if parameters must be fitted, else `no` |
-| `implementation` | `none`, `demonstration`, `finthesis`, `toxicflow`, `legacy` |
+| `implementation` | `none`, `demonstration` |
 | `aliases` | Semicolon list of original or alternative names, optional |
 | `preview` | One short formula in TeX |
 
@@ -73,7 +73,7 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: each signed trade
-provenance: new-extension
+basis: extension
 review: unreviewed
 fitted: no
 implementation: none
@@ -120,8 +120,6 @@ preview: y_t = f(x_{\le t})
 ## Validation
 
 ## Implementation status
-
-## References
 
 ## Related
 ```

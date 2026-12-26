@@ -46,7 +46,7 @@ impl BookStore {
                 .len()
                 .checked_add(self.asks.len())
                 .ok_or_else(|| {
-                    crate::error::FinThesisError::InvalidConfiguration("book size overflow".into())
+                    crate::error::SpectraError::InvalidConfiguration("book size overflow".into())
                 })?;
             for (side, price, level) in &updates {
                 let present = match side {
@@ -55,13 +55,13 @@ impl BookStore {
                 };
                 if level.is_zero() && present {
                     count = count.checked_sub(1).ok_or_else(|| {
-                        crate::error::FinThesisError::InvalidConfiguration(
+                        crate::error::SpectraError::InvalidConfiguration(
                             "book size underflow".into(),
                         )
                     })?;
                 } else if !level.is_zero() && !present {
                     count = count.checked_add(1).ok_or_else(|| {
-                        crate::error::FinThesisError::InvalidConfiguration(
+                        crate::error::SpectraError::InvalidConfiguration(
                             "book size overflow".into(),
                         )
                     })?;

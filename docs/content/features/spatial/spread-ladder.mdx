@@ -10,10 +10,10 @@ incremental: yes
 time: O(N) per book
 memory: O(N)
 clock: book update
-provenance: finthesis
+basis: adaptation
 review: verified
 fitted: no
-implementation: finthesis
+implementation: demonstration
 aliases: spread shape; bar_spread_shape; spread geometry
 preview: S[\ell]=(P_{a,\ell}-P_{b,\ell})\kappa/m
 ---
@@ -22,7 +22,7 @@ preview: S[\ell]=(P_{a,\ell}-P_{b,\ell})\kappa/m
 
 ## Formulation
 
-The [original Spectra grid draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid.md) lists a ladder snapshot
+The basic formulation lists a ladder snapshot
 
 $$
 S_t[\ell] = \frac{P_{ask,\ell} - P_{bid,\ell}}{m_t}\,\kappa, \qquad \ell = 1,\dots,N
@@ -40,7 +40,7 @@ Asks 101, 102, 103 and bids 99, 98, 96 with mid 100 and $\kappa = 10^4$: 200, 40
 
 ## Validity
 
-Requires $N$ published levels on both sides of one committed book; otherwise no value. The FinThesis prototype `ladder` computes exactly this with integers, returning $(P_{ask,\ell} - P_{bid,\ell}) \cdot 20000$ and twice the mid ([source](https://github.com/flowdrivenml/finthesis/blob/e8e191bb/engine/src/research/spectra/src/spatial.rs)).
+Requires $N$ published levels on both sides of one committed book; otherwise no value. With integers, return $(P_{ask,\ell} - P_{bid,\ell}) \cdot 20000$ and twice the mid.
 
 ## Related
 

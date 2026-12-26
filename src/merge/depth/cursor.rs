@@ -9,7 +9,7 @@ use parquet::{
     file::page_index::column_index::ColumnIndexMetaData,
 };
 use {
-    crate::error::FinThesisError, crate::error::Result, crate::formats::depth::DepthEventBoundary,
+    crate::error::Result, crate::error::SpectraError, crate::formats::depth::DepthEventBoundary,
     crate::formats::depth::DepthSourceOperation, crate::persistence::parquet::IndexedDepthEvent,
     crate::persistence::parquet::depth_event_schema,
 };
@@ -27,7 +27,7 @@ pub struct DepthEventCursor {
 impl DepthEventCursor {
     pub fn open(path: &Path) -> Result<Self> {
         let file = File::open(path).map_err(|error| {
-            FinThesisError::InvalidConfiguration(format!(
+            SpectraError::InvalidConfiguration(format!(
                 "failed to open depth event index {}: {error}",
                 path.display()
             ))
@@ -374,8 +374,8 @@ fn decode_event(batch: &RecordBatch, row: usize) -> Result<IndexedDepthEvent> {
     })
 }
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

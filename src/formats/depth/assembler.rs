@@ -1,6 +1,6 @@
 use crate::{
     domain::canonical::BookSide,
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
 };
 
 use super::transforms::ExtractedLevel;
@@ -52,7 +52,7 @@ impl DepthSnapshotAssembler {
             .map_or(0, |s| s.bids.len() + s.asks.len());
         crate::runtime::limits::depth(
             count.checked_add(1).ok_or_else(|| {
-                FinThesisError::InvalidConfiguration("snapshot size overflow".into())
+                SpectraError::InvalidConfiguration("snapshot size overflow".into())
             })?,
             "snapshot assembly",
         )?;
@@ -101,7 +101,7 @@ impl DepthSnapshotAssembler {
         };
 
         if snapshot.bids.is_empty() || snapshot.asks.is_empty() {
-            return Err(FinThesisError::RecordIntegrity {
+            return Err(SpectraError::RecordIntegrity {
                 category: crate::validation::IntegrityCategory::InvalidRecord,
                 message: "grouped snapshot must contain both bids and asks".to_owned(),
             });
@@ -116,5 +116,5 @@ impl DepthSnapshotAssembler {
 // -----------------------------------------------------------------------------
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.into()))
+    Err(SpectraError::InvalidConfiguration(message.into()))
 }

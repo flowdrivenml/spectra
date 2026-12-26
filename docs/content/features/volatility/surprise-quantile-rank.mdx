@@ -10,7 +10,7 @@ incremental: yes
 time: O(w) per bar, or O(log w)
 memory: O(w)
 clock: completed bar
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,8 +25,6 @@ preview: \mathrm{rank}_w(S_t)
 How unusual the realized-to-EWMA gap is compared with recent bars.
 
 ## Provenance
-
-`surprise_quantile_rank` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “surprise_quantile_rank — Rolling Rank of Volatility Surprise (window w)”.
 
 ## Formulation
 
@@ -60,7 +58,7 @@ Same output when computed from the shock ratio.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## Related
 

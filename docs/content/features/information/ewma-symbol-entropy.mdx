@@ -11,7 +11,7 @@ incremental: yes
 time: O(observed words) per symbol
 memory: O(min(K^w, N))
 clock: one symbol update
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -31,11 +31,11 @@ It asks how broad the recent vocabulary of market behaviour is. Low values mean 
 
 ## Provenance
 
-Two original drafts, merged here because one is the $w = 1$ case of the other: the [original Spectra draft: Shannon entropy](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_entropy_shannon_ewma.md) (lC.diag.entropy.shannon.ewma) and the [original Spectra draft: plug-in entropy](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_entropy_plugin.md) (lC.diag.entropy.plugin.ewma). Entropy is Shannon's; the weighted plug-in construction is the drafts'.
+Covers two identifiers, lC.diag.entropy.shannon.ewma and lC.diag.entropy.plugin.ewma, the first being the $w = 1$ case. Entropy is Shannon's; the weighted plug-in construction is the basic formulations'.
 
 ## Inputs
 
-A symbol stream from a fixed alphabet of size $K$ ([symbolization](symbolization.mdx)). The drafts allow trades, liquidity, withdrawals, provision, open-interest change and spread as sources, on the bid side, ask side or their imbalance.
+A symbol stream from a fixed alphabet of size $K$ ([symbolization](symbolization.mdx)). The basic formulations allow trades, liquidity, withdrawals, provision, open-interest change and spread as sources, on the bid side, ask side or their imbalance.
 
 ## Notation and formulation
 
@@ -69,17 +69,17 @@ on symbol s (on gap: clear word buffer; keep or reset masses as configured):
 
 ## Initialization and warm-up
 
-Because $\hat p = c / C$ divides by the accumulated mass, zero initialization introduces no bias toward any symbol. What early values lack is **sample size**: at $N = 1$ entropy is zero by construction. The drafts require $N \ge k h$ with $k \in [3,5]$ (default 5); keep that as a validity gate on reliability, not as a correction. A measure of current sample size is $N_{\mathrm{eff}} = C_t^2 / \sum_i \omega_i^2$ for weights $\omega_i = \alpha(1-\alpha)^{N-i}$, which tends to $(2-\alpha)/\alpha \approx 2.9h$.
+Because $\hat p = c / C$ divides by the accumulated mass, zero initialization introduces no bias toward any symbol. What early values lack is **sample size**: at $N = 1$ entropy is zero by construction. The basic formulations require $N \ge k h$ with $k \in [3,5]$ (default 5); keep that as a validity gate on reliability, not as a correction. A measure of current sample size is $N_{\mathrm{eff}} = C_t^2 / \sum_i \omega_i^2$ for weights $\omega_i = \alpha(1-\alpha)^{N-i}$, which tends to $(2-\alpha)/\alpha \approx 2.9h$.
 
 ## Parameters
 
-| Parameter | Symbol | Domain | Draft research range | Effect |
+| Parameter | Symbol | Domain | Suggested range | Effect |
 | --- | --- | --- | --- | --- |
 | Word length | $w$ | integer at least 1 | 1–10 | longer patterns; $K^w$ cells |
 | Half-life | $h$ | $\gt 0$, symbol updates | 5–2000 (words), 10–5000 (symbols) | memory |
 | Log base | — | 2 here | 2 or e, fixed | unit |
 
-The drafts give no default for $h$ and none is justified here. If $K^w$ is large compared with $N_{\mathrm{eff}}$, the estimate is dominated by downward bias: with $h = 20$, $N_{\mathrm{eff}} \approx 58$, fewer than the $64$ binary words of length 6.
+The basic formulations give no default for $h$ and none is justified here. If $K^w$ is large compared with $N_{\mathrm{eff}}$, the estimate is dominated by downward bias: with $h = 20$, $N_{\mathrm{eff}} \approx 58$, fewer than the $64$ binary words of length 6.
 
 ## State
 
@@ -95,12 +95,12 @@ Unknown sides are skipped. A gap clears the word buffer so that no word spans it
 
 ## Numerical behaviour
 
-Omit zero-mass cells rather than clamping them to $\epsilon$ (the drafts offer both). Entries whose mass falls below a documented floor may be dropped to bound the table; that changes values very slightly and must be versioned.
+Omit zero-mass cells rather than clamping them to $\epsilon$ (the basic formulations offer both). Entries whose mass falls below a documented floor may be dropped to bound the table; that changes values very slightly and must be versioned.
 
-## Corrections to the drafts
+## Corrections
 
 - "Per-symbol entropy rate" $\hat H_t / w$ is the block-entropy average. For stationary sources it decreases to the entropy rate only as $w \to \infty$, and from above; at finite $w$ it is not the rate, while the finite sample pushes the estimate down. See [entropy rate](entropy-rate.mdx) for the faster-converging difference form.
-- The word draft says both that $\alpha$ is derived and not configurable and that either $\alpha$ or $h$ must be given. Here $h$ is the only parameter.
+- The word formulation says both that $\alpha$ is derived and not configurable and that either $\alpha$ or $h$ must be given. Here $h$ is the only parameter.
 - A rule of the form "wait for $5h$ updates to wash out initialization" is a sample-size rule; normalized weights need no bias removal.
 
 ## Worked example

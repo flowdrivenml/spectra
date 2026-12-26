@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) after the rank
 memory: O(w) shared with the rank
 clock: completed bar
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,13 +26,11 @@ Intended to isolate extreme jump-dominated bars.
 
 ## Provenance
 
-`jump_extreme_flag` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “jump_extreme_flag”.
-
 ## Formulation
 
 $$\mathbf{1}[q^{(J)}_t>0.9]$$
 
-Under the draft rank, **a window with no jumps at all fires this flag**, because a zero ties with every other zero. Require $R_t>0$ as well, or use a mid-rank:
+Under the basic formulation rank, **a window with no jumps at all fires this flag**, because a zero ties with every other zero. Require $R_t>0$ as well, or use a mid-rank:
 
 $$\mathbf{1}[q^{(J)}_t>0.9 \wedge R_t>0]\quad\text{(proposed correction)}$$
 
@@ -46,7 +44,7 @@ Compare with the absolute [jump flag](jump-flag.mdx), which does not depend on h
 
 ## Worked example
 
-Five zero shares, $w=5$: draft flag 1 although no bar had a jump.
+Five zero shares, $w=5$: basic form flag 1 although no bar had a jump.
 
 ## Demonstration
 
@@ -62,7 +60,7 @@ With the correction, a zero share never fires.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## Related
 

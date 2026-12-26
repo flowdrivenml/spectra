@@ -8,7 +8,7 @@
 //   quantities are BTC;
 // - `eventTime` is what the venue stamped, `receiptTime` is when the recorder
 //   got the message. A consumer can use a message only from `receiptTime`;
-// - ties are ordered by (time, venue rank, sequence), mirroring the FinThesis
+// - ties are ordered by (time, venue rank, sequence), mirroring the crate's
 //   merge key (timestamp, stream rank, task rank, event ordinal);
 // - a missing value is `undefined`, never zero.
 

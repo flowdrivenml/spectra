@@ -11,8 +11,8 @@ use crate::{
 };
 use std::io::Read;
 use {
-    super::decoded::with_source_reader, crate::domain::book::SequencePolicy,
-    crate::error::FinThesisError, crate::error::Result, crate::formats::depth::DepthContext,
+    super::decoded::with_source_reader, crate::domain::book::SequencePolicy, crate::error::Result,
+    crate::error::SpectraError, crate::formats::depth::DepthContext,
     crate::formats::depth::DepthProcessor, crate::io::source::JsonlDecoder,
     crate::job::IntegrityPolicy, crate::job::WorkTask,
     crate::normalize::metrics::IntegrityCategory, crate::normalize::metrics::IntegrityScope,
@@ -87,7 +87,7 @@ fn process_depth_task_with_metrics_impl<S: DepthSink>(
             .iter()
             .any(|normalization| normalization.target_schema != TargetSchema::Depth)
     {
-        return Err(FinThesisError::InvalidConfiguration(
+        return Err(SpectraError::InvalidConfiguration(
             "depth task requires depth normalization configurations".to_owned(),
         ));
     }
@@ -151,9 +151,7 @@ fn process_depth_task_with_metrics_impl<S: DepthSink>(
             let depth_per_side = match (bid_depth, ask_depth) {
                 (Some(bids), Some(asks)) if bids == asks => {
                     Some(u32::try_from(bids).map_err(|_| {
-                        FinThesisError::InvalidConfiguration(
-                            "snapshot depth exceeds u32".to_owned(),
-                        )
+                        SpectraError::InvalidConfiguration("snapshot depth exceeds u32".to_owned())
                     })?)
                 }
 
@@ -219,7 +217,7 @@ fn process_depth_task_with_metrics_impl<S: DepthSink>(
                             match records.next() {
                                 Some(Ok((ordinal, value))) => {
                                     source_record = ordinal.checked_sub(1).ok_or_else(|| {
-                                        FinThesisError::InvalidConfiguration(
+                                        SpectraError::InvalidConfiguration(
                                             "zero physical record ordinal".into(),
                                         )
                                     })?;
@@ -247,7 +245,7 @@ fn process_depth_task_with_metrics_impl<S: DepthSink>(
                             }
                             Err(crate::io::source::JsonlError::Record(error)) => {
                                 source_record = source_record.checked_add(1).ok_or_else(|| {
-                                    FinThesisError::InvalidConfiguration(
+                                    SpectraError::InvalidConfiguration(
                                         "source record ordinal overflow".into(),
                                     )
                                 })?;
@@ -293,7 +291,7 @@ fn process_depth_task_with_metrics_impl<S: DepthSink>(
                         // -----------------------------------------------------
 
                         source_record = source_record.checked_add(1).ok_or_else(|| {
-                            FinThesisError::InvalidConfiguration(
+                            SpectraError::InvalidConfiguration(
                                 "source record ordinal overflow".into(),
                             )
                         })?;
@@ -324,7 +322,7 @@ fn process_depth_task_with_metrics_impl<S: DepthSink>(
                             // ---------------------------------------------
                             // Canonical integrity failure
                             // ---------------------------------------------
-                            Err(FinThesisError::RecordIntegrity { category, message }) => {
+                            Err(SpectraError::RecordIntegrity { category, message }) => {
                                 record_integrity_error(
                                     task.task_id.0,
                                     &scope,
@@ -496,7 +494,7 @@ fn process_csv_depth<R: Read, S: DepthSink>(
             ordinal
         } else {
             source_ordinal.checked_add(1).ok_or_else(|| {
-                FinThesisError::InvalidConfiguration("CSV source ordinal overflow".to_owned())
+                SpectraError::InvalidConfiguration("CSV source ordinal overflow".to_owned())
             })?
         };
 
@@ -512,7 +510,7 @@ fn process_csv_depth<R: Read, S: DepthSink>(
             Err(error) if error.is_io_error() => {
                 return Err(super::integrity::csv_source_error(task, error));
             }
-            Err(error) => Err(FinThesisError::RecordIntegrity {
+            Err(error) => Err(SpectraError::RecordIntegrity {
                 category: IntegrityCategory::ParseFailure,
                 message: error.to_string(),
             }),
@@ -574,7 +572,7 @@ fn process_csv_depth<R: Read, S: DepthSink>(
                     false,
                     timestamp,
                 )?;
-                if let FinThesisError::RecordIntegrity { category, message } = &error {
+                if let SpectraError::RecordIntegrity { category, message } = &error {
                     record_integrity_error(
                         task.task_id.0,
                         scope,
@@ -616,7 +614,7 @@ fn process_csv_depth<R: Read, S: DepthSink>(
                     )?;
                     row
                 }
-                Err(FinThesisError::RecordIntegrity { category, message }) => {
+                Err(SpectraError::RecordIntegrity { category, message }) => {
                     record_integrity_error(
                         task.task_id.0,
                         scope,
@@ -630,7 +628,7 @@ fn process_csv_depth<R: Read, S: DepthSink>(
                         &mut metrics.counters.records_rejected_unmatched,
                         "records_rejected_unmatched",
                     )?;
-                    return Err(FinThesisError::RecordIntegrity { category, message });
+                    return Err(SpectraError::RecordIntegrity { category, message });
                 }
                 Err(error) => return Err(error),
             };
@@ -639,7 +637,7 @@ fn process_csv_depth<R: Read, S: DepthSink>(
 
             snapshot_timestamp = Some(timestamp_ns);
             snapshot_rows = snapshot_rows.checked_add(1).ok_or_else(|| {
-                FinThesisError::InvalidConfiguration("snapshot row counter overflow".into())
+                SpectraError::InvalidConfiguration("snapshot row counter overflow".into())
             })?;
 
             continue;
@@ -658,7 +656,7 @@ fn process_csv_depth<R: Read, S: DepthSink>(
         )?;
         if assembler.has_pending() {
             let finished = assembler.finish();
-            if let Err(FinThesisError::RecordIntegrity { category, message }) = &finished {
+            if let Err(SpectraError::RecordIntegrity { category, message }) = &finished {
                 record_snapshot_failure(
                     task,
                     scope,
@@ -671,7 +669,7 @@ fn process_csv_depth<R: Read, S: DepthSink>(
                 )?;
             }
             let snapshot = finished?.ok_or_else(|| {
-                FinThesisError::InvalidConfiguration(
+                SpectraError::InvalidConfiguration(
                     "pending snapshot unexpectedly missing".to_owned(),
                 )
             })?;
@@ -686,7 +684,7 @@ fn process_csv_depth<R: Read, S: DepthSink>(
                 false,
                 timestamp,
             )?;
-            if let Err(FinThesisError::RecordIntegrity { category, message }) = &result {
+            if let Err(SpectraError::RecordIntegrity { category, message }) = &result {
                 record_snapshot_failure(
                     task,
                     scope,
@@ -735,7 +733,7 @@ fn process_csv_depth<R: Read, S: DepthSink>(
         let outcome = match result {
             Ok(outcome) => outcome,
 
-            Err(FinThesisError::RecordIntegrity { category, message }) => {
+            Err(SpectraError::RecordIntegrity { category, message }) => {
                 processor.invalidate_synchronization();
                 boundary_tracker.invalidate();
 
@@ -785,7 +783,7 @@ fn process_csv_depth<R: Read, S: DepthSink>(
             .finish()
             .and_then(|snapshot| {
                 snapshot.ok_or_else(|| {
-                    FinThesisError::InvalidConfiguration(
+                    SpectraError::InvalidConfiguration(
                         "pending snapshot unexpectedly missing".to_owned(),
                     )
                 })
@@ -817,7 +815,7 @@ fn process_csv_depth<R: Read, S: DepthSink>(
                 )?;
             }
 
-            Err(FinThesisError::RecordIntegrity { category, message }) => {
+            Err(SpectraError::RecordIntegrity { category, message }) => {
                 processor.invalidate_synchronization();
                 boundary_tracker.invalidate();
 
@@ -859,7 +857,7 @@ fn accept_outcome<S: DepthSink>(
     ordering: &mut super::ordering::TimestampOrder<'_>,
 ) -> Result<()> {
     if source_rows == 0 {
-        return Err(FinThesisError::InvalidConfiguration(
+        return Err(SpectraError::InvalidConfiguration(
             "accepted depth outcome must contain at least one source row".to_owned(),
         ));
     }
@@ -882,12 +880,11 @@ fn accept_outcome<S: DepthSink>(
     // Validate canonical outcome
     // ---------------------------------------------------------
 
-    let event_count = u64::try_from(outcome.events.len()).map_err(|_| {
-        FinThesisError::InvalidConfiguration("depth event count overflow".to_owned())
-    })?;
+    let event_count = u64::try_from(outcome.events.len())
+        .map_err(|_| SpectraError::InvalidConfiguration("depth event count overflow".to_owned()))?;
 
     if outcome.boundary == DepthEventBoundary::Initialization && outcome.events.is_empty() {
-        return Err(FinThesisError::InvalidConfiguration(
+        return Err(SpectraError::InvalidConfiguration(
             "depth initialization produced no canonical levels".to_owned(),
         ));
     }
@@ -911,7 +908,7 @@ fn accept_outcome<S: DepthSink>(
         .records_matched
         .checked_add(source_rows)
         .ok_or_else(|| {
-            FinThesisError::InvalidConfiguration("records_matched counter overflow".to_owned())
+            SpectraError::InvalidConfiguration("records_matched counter overflow".to_owned())
         })?;
 
     let next_records_processed = metrics
@@ -919,7 +916,7 @@ fn accept_outcome<S: DepthSink>(
         .records_processed
         .checked_add(source_rows)
         .ok_or_else(|| {
-            FinThesisError::InvalidConfiguration("records_processed counter overflow".to_owned())
+            SpectraError::InvalidConfiguration("records_processed counter overflow".to_owned())
         })?;
 
     let next_events_normalized = metrics
@@ -927,7 +924,7 @@ fn accept_outcome<S: DepthSink>(
         .events_normalized
         .checked_add(event_count)
         .ok_or_else(|| {
-            FinThesisError::InvalidConfiguration("events_normalized counter overflow".to_owned())
+            SpectraError::InvalidConfiguration("events_normalized counter overflow".to_owned())
         })?;
 
     let next_events_written = metrics
@@ -935,7 +932,7 @@ fn accept_outcome<S: DepthSink>(
         .events_written
         .checked_add(event_count)
         .ok_or_else(|| {
-            FinThesisError::InvalidConfiguration("events_written counter overflow".to_owned())
+            SpectraError::InvalidConfiguration("events_written counter overflow".to_owned())
         })?;
 
     // ---------------------------------------------------------
@@ -959,7 +956,7 @@ fn accept_outcome<S: DepthSink>(
         .accepted_depth_events
         .checked_add(1)
         .ok_or_else(|| {
-            FinThesisError::InvalidConfiguration("accepted depth events overflow".into())
+            SpectraError::InvalidConfiguration("accepted depth events overflow".into())
         })?;
     sink.write_outcome(outcome)?;
     if let Some(source) = metrics.source.as_mut() {
@@ -1005,7 +1002,7 @@ fn reject_snapshot_rows(metrics: &mut TaskMetrics, count: u64) -> Result<()> {
         .records_rejected
         .checked_add(count)
         .ok_or_else(|| {
-            FinThesisError::InvalidConfiguration(
+            SpectraError::InvalidConfiguration(
                 "snapshot rejected-record counter overflow".to_owned(),
             )
         })?;
@@ -1015,7 +1012,7 @@ fn reject_snapshot_rows(metrics: &mut TaskMetrics, count: u64) -> Result<()> {
         .records_matched
         .checked_add(count)
         .ok_or_else(|| {
-            FinThesisError::InvalidConfiguration(
+            SpectraError::InvalidConfiguration(
                 "snapshot matched-record counter overflow".to_owned(),
             )
         })?;
@@ -1029,7 +1026,7 @@ fn reject_snapshot_rows(metrics: &mut TaskMetrics, count: u64) -> Result<()> {
 
 fn increment(counter: &mut u64, name: &str) -> Result<()> {
     *counter = counter.checked_add(1).ok_or_else(|| {
-        FinThesisError::InvalidConfiguration(format!("processing counter overflow: {name}"))
+        SpectraError::InvalidConfiguration(format!("processing counter overflow: {name}"))
     })?;
 
     Ok(())
@@ -1093,7 +1090,7 @@ fn process_xlsx_depth<R: Read, S: DepthSink>(
             Ok(())
         })
         .map_err(|error| match error {
-            FinThesisError::RecordIntegrity { .. } => FinThesisError::ArchiveOpen {
+            SpectraError::RecordIntegrity { .. } => SpectraError::ArchiveOpen {
                 path: task.input_path.clone(),
                 message: format!("unrecoverable XLSX workbook/row error: {error}"),
             },
@@ -1114,11 +1111,11 @@ fn process_xlsx_depth<R: Read, S: DepthSink>(
 
         let event_ordinal = u64::try_from(index)
             .map_err(|_| {
-                FinThesisError::InvalidConfiguration("XLSX event ordinal overflow".to_owned())
+                SpectraError::InvalidConfiguration("XLSX event ordinal overflow".to_owned())
             })?
             .checked_add(1)
             .ok_or_else(|| {
-                FinThesisError::InvalidConfiguration("XLSX event ordinal overflow".to_owned())
+                SpectraError::InvalidConfiguration("XLSX event ordinal overflow".to_owned())
             })?;
 
         let source_ordinal = source_record.source_ordinal;
@@ -1139,7 +1136,7 @@ fn process_xlsx_depth<R: Read, S: DepthSink>(
         let outcome = match result {
             Ok(outcome) => outcome,
 
-            Err(FinThesisError::RecordIntegrity { category, message }) => {
+            Err(SpectraError::RecordIntegrity { category, message }) => {
                 // -------------------------------------------------------------
                 // Reject malformed snapshot
                 // -------------------------------------------------------------
@@ -1193,7 +1190,7 @@ fn observe_depth(
     metrics: &mut TaskMetrics,
     scope: &IntegrityScope,
     processor: &DepthProcessor,
-    error: Option<&FinThesisError>,
+    error: Option<&SpectraError>,
     parsed: bool,
     timestamp: Option<i64>,
 ) -> Result<()> {

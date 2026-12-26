@@ -44,7 +44,7 @@ fn merges_generated_trade_datasets() {
 
     let mut total = 0_u64;
 
-    println!("\nFINTHESIS — REAL MULTI-EXCHANGE TRADE MERGE");
+    println!("\nSPECTRA — REAL MULTI-EXCHANGE TRADE MERGE");
     println!("{}", "=".repeat(90));
 
     while let Some(merged) = merger.next_event().expect("merge trade event") {

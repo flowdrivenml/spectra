@@ -6,7 +6,7 @@ use super::instrument::InstrumentKind;
 use super::{MergeParquetConfig, MergeResources};
 use crate::{
     domain::instrument::{Currency, InstrumentIdentity},
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
 };
 
 pub const CONVERT_JOB_SCHEMA_VERSION: u32 = 1;
@@ -190,9 +190,7 @@ fn default_max_hops() -> usize {
 impl ConvertJob {
     pub fn validate(&self) -> Result<()> {
         if self.schema_version != CONVERT_JOB_SCHEMA_VERSION {
-            return invalid(
-                "unsupported prepared conversion schema version; re-prepare with Forge",
-            );
+            return invalid("unsupported prepared conversion schema version; re-prepare the job");
         }
         if self.job_id == 0 {
             return invalid("prepared conversion job ID must be positive");
@@ -305,5 +303,5 @@ impl ConvertJob {
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.into()))
+    Err(SpectraError::InvalidConfiguration(message.into()))
 }

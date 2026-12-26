@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: each input update
-provenance: adaptation
+basis: adaptation
 review: corrected
 fitted: no
 implementation: demonstration
@@ -24,7 +24,7 @@ A discrete state — buy-dominant, balanced or sell-dominant — read from a bou
 
 ## Provenance
 
-Adapted from the optional classification in the [original asymmetry draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_assymetry_flow_synced.md), which used $\mathrm{AI} > \theta_{high}$, $\mathrm{AI} < -\theta_{high}$ and $\lvert \mathrm{AI} \rvert < \theta_{flat}$. When $\theta_{flat} < \theta_{high}$, those three rules leave values between the two thresholds without any label.
+Adapted from the optional classification in the basic formulation, which used $\mathrm{AI} > \theta_{high}$, $\mathrm{AI} < -\theta_{high}$ and $\lvert \mathrm{AI} \rvert < \theta_{flat}$. When $\theta_{flat} < \theta_{high}$, those three rules leave values between the two thresholds without any label.
 
 ## Formulation
 

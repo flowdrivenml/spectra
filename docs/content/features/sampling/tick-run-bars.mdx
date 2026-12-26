@@ -5,7 +5,7 @@ description: A bar closes when the count of buy-signed or of sell-signed trades 
 
 # Tick run bars
 
-<Provenance op="tick-run" />
+<Basis op="tick-run" />
 
 ## Summary
 
@@ -19,7 +19,7 @@ The first threshold is $T_0 \max(P_0, 1-P_0)$. `halfLifeTrades` smooths the buy 
 
 ## Research basis
 
-López de Prado defines tick runs bars with $\theta_T$ as the larger of the two sign counts and $E_0[\theta_T] = E_0[T]\max\{P[b{=}1], 1-P[b{=}1]\}$. The half-life estimators, frozen threshold and minimum length are Spectra proposals based on the original research draft. See [run bars](run-bars.mdx).
+López de Prado defines tick runs bars with $\theta_T$ as the larger of the two sign counts and $E_0[\theta_T] = E_0[T]\max\{P[b{=}1], 1-P[b{=}1]\}$. The half-life estimators, frozen threshold and minimum length are Spectra proposals based on the basic formulation. See [run bars](run-bars.mdx).
 
 ## Required inputs
 

@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per bar
 memory: O(1)
 clock: bar close
-provenance: established-math
+basis: established-math
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,7 +26,7 @@ $$
 J_t = \max(RV_t - c\,BV_t,\; 0).
 $$
 
-With $c = 1$ this is the truncated estimator of the jump part of quadratic variation used by Andersen, Bollerslev and Diebold (2007). The [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_volatility_ewma.md) adds a free coefficient $c$ with a suggested range of 1 to 2; $c \ne 1$ is its heuristic, not part of the published estimator.
+With $c = 1$ this is the truncated estimator of the jump part of quadratic variation used by Andersen, Bollerslev and Diebold (2007). The basic formulation adds a free coefficient $c$ with a suggested range of 1 to 2; $c \ne 1$ is its heuristic, not part of the published estimator.
 
 ## Interpretation
 
@@ -63,7 +63,7 @@ $0 \le J_t \le RV_t$ for $c \ge 0$; non-increasing in $c$.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## References
 

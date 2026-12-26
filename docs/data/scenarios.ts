@@ -1,5 +1,5 @@
 // Paths through preparation, for the pipeline scenario explorer.
-import { revisions } from "./components";
+import { repository } from "@/lib/site.mjs";
 
 export type Stage = {
   id: string;
@@ -20,9 +20,9 @@ export const stages: Stage[] = [
     purpose: "Obtain or register recordings.",
     inputs: "Provider archives or your own files",
     outputs: "Registered raw copies",
-    existing: "FinThesis downloads, discovery and registry.",
-    proposed: "None. Stays in FinThesis.",
-    maturity: "Implemented in FinThesis",
+    existing: "A script that fetches original exchange archives.",
+    proposed: "Acquisition stays outside the engine.",
+    maturity: "Utility script",
   },
   {
     id: "normalize",
@@ -30,10 +30,11 @@ export const stages: Stage[] = [
     purpose: "Interpret source records as canonical trades and depth.",
     inputs: "Raw copies, a format profile, instrument specifications",
     outputs: "Canonical Parquet by logical stream",
-    existing: "lab/normalize with shared formats and io.",
-    proposed: "Own parsing and normalization behind a library boundary.",
-    maturity: "Implemented; extraction proposed",
-    path: "engine/src/lab/normalize",
+    existing:
+      "Exchange adapters, format profiles and canonical Parquet output.",
+    proposed: "A narrower library boundary.",
+    maturity: "Implemented",
+    path: "src/normalize",
   },
   {
     id: "integrity",
@@ -44,7 +45,7 @@ export const stages: Stage[] = [
     existing: "Integrity policies, sequence tracking, publication checks.",
     proposed: "Carry validity through to features.",
     maturity: "Implemented at ingestion; feature-level validity proposed",
-    path: "engine/src/shared/historical/integrity.rs",
+    path: "src/runtime/integrity.rs",
   },
   {
     id: "merge",
@@ -52,10 +53,10 @@ export const stages: Stage[] = [
     purpose: "Place several streams on one deterministic timeline.",
     inputs: "Normalized files",
     outputs: "Chronological or causal merged Parquet",
-    existing: "lab/merge and the merge-core crate.",
-    proposed: "Reuse the core; adapt execution.",
-    maturity: "Implemented; extraction proposed",
-    path: "engine/src/shared/merge",
+    existing: "Deterministic k-way merge of normalized streams.",
+    proposed: "Merging while computing.",
+    maturity: "Implemented",
+    path: "src/merge",
   },
   {
     id: "convert",
@@ -63,10 +64,11 @@ export const stages: Stage[] = [
     purpose: "Value events in a common quote currency.",
     inputs: "A merged timeline and reference trades",
     outputs: "Original fields plus target-quote values and evidence",
-    existing: "lab/convert and shared/conversion.",
-    proposed: "Offer as an optional operator.",
-    maturity: "Implemented; extraction proposed",
-    path: "engine/src/lab/convert",
+    existing:
+      "Valuation in a target quote currency from prior reference trades.",
+    proposed: "Use as an optional operator.",
+    maturity: "Implemented",
+    path: "src/convert",
   },
   {
     id: "state",
@@ -74,10 +76,10 @@ export const stages: Stage[] = [
     purpose: "Rebuild the observed book from snapshots and updates.",
     inputs: "Ordered depth events",
     outputs: "Book state with validity",
-    existing: "Segment and sequence tracking during ingestion; L2 book stores.",
+    existing: "Segment and sequence tracking during normalization.",
     proposed: "A replayable state layer features can read.",
     maturity: "Parts implemented; layer proposed",
-    path: "engine/src/research/books",
+    path: "src/domain/book",
   },
   {
     id: "sample",
@@ -85,10 +87,9 @@ export const stages: Stage[] = [
     purpose: "Decide where one observation ends.",
     inputs: "Ordered events and state",
     outputs: "Sample boundaries with availability times",
-    existing: "Fixed-threshold prototype.",
+    existing: "Nothing.",
     proposed: "General sampling engine.",
-    maturity: "Prototype",
-    path: "engine/src/research/spectra/src/lib.rs",
+    maturity: "Proposed",
   },
   {
     id: "features",
@@ -96,10 +97,9 @@ export const stages: Stage[] = [
     purpose: "Compute structural and statistical values.",
     inputs: "Events, state, sample boundaries",
     outputs: "Feature values with validity",
-    existing: "Small prototype: footprint, ladder, intensity.",
+    existing: "Nothing.",
     proposed: "Operators in a shared computational graph.",
-    maturity: "Prototype",
-    path: "engine/src/research/spectra",
+    maturity: "Proposed",
   },
   {
     id: "output",
@@ -131,7 +131,7 @@ export const scenarios: Scenario[] = [
     name: "Existing normalized trades",
     start: "Canonical trade Parquet",
     run: ["integrity", "sample", "features", "output"],
-    note: "Your own canonical data can bypass FinThesis entirely. Validation still runs.",
+    note: "Canonical data enters directly. Validation still runs.",
   },
   {
     name: "Historical L2 needing reconstruction",
@@ -176,4 +176,4 @@ export const scenarios: Scenario[] = [
 ];
 
 export const stageUrl = (path: string) =>
-  `https://github.com/${revisions.finthesis.repo}/${/\.[a-z]+$/.test(path) ? "blob" : "tree"}/${revisions.finthesis.commit}/${path}`;
+  `${repository}/${/\.[a-z]+$/.test(path) ? "blob" : "tree"}/main/${path}`;

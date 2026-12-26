@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: every event with a positive increment
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -44,7 +44,7 @@ $f$ must be non-negative, so that $C_f$ never decreases.
 | Turnover | traded volume over displayed depth | ratio | [liquidity-turnover bars](../sampling/liquidity-turnover-bars.mdx) |
 | Surprisal | $-\ln \hat p_{t^-}(e_i)$ for a discrete symbol | nats | [surprisal bars](../sampling/surprisal-bars.mdx) |
 
-**Correction to the original draft.** It lists order flow imbalance as a candidate clock with boundaries $\tau_{k+1}=\inf\{t>\tau_k : \sum f(e_i)\ge\theta\}$. OFI is signed, so its running sum is not monotone and is not a clock. Either use $\lvert e_i\rvert$, as above, or a two-sided stopping rule, which is an [imbalance bar](../sampling/order-flow-imbalance-bars.mdx). The draft also leaves the summation range open; it must be the events after $\tau_k$.
+**Correction to the basic formulation.** It lists order flow imbalance as a candidate clock with boundaries $\tau_{k+1}=\inf\{t>\tau_k : \sum f(e_i)\ge\theta\}$. OFI is signed, so its running sum is not monotone and is not a clock. Either use $\lvert e_i\rvert$, as above, or a two-sided stopping rule, which is an [imbalance bar](../sampling/order-flow-imbalance-bars.mdx). The basic formulation also leaves the summation range open; it must be the events after $\tau_k$.
 
 ## State and complexity
 

@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use {
-    crate::convert::ConversionPlan, crate::error::FinThesisError, crate::error::Result,
+    crate::convert::ConversionPlan, crate::error::Result, crate::error::SpectraError,
     crate::merge::PhysicalMergeManifest, crate::merge::UnifiedMergeStreamKind,
 };
 
@@ -47,7 +47,7 @@ impl CombinedReferenceSelection {
             } else if external_available.contains(stream_id) {
                 external_streams.insert(stream_id.clone());
             } else {
-                return Err(FinThesisError::InvalidConfiguration(format!(
+                return Err(SpectraError::InvalidConfiguration(format!(
                     "required reference stream unavailable: {stream_id}"
                 )));
             }

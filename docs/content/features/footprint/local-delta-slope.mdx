@@ -11,7 +11,7 @@ incremental: yes
 time: O(k) per bar close
 memory: O(P) remembered price levels
 clock: bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -27,11 +27,11 @@ Least-squares tilt of signed remembered delta against price offset near the clos
 
 ## Provenance
 
-Heading "Local Slope of EWMA Delta vs Level" of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), local-window indicators around the close. The draft's reading of a negative slope is reversed.
+A local-window indicator around the close. The basic formulation's reading of a negative slope is reversed.
 
 ## Inputs and notation
 
-Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume (the draft's $\tilde v^{ask}$, $\tilde v^{bid}$), $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
+Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume, $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
 
 ## Formulation
 
@@ -39,7 +39,7 @@ $$\beta_\Delta=\frac{\sum_{x=-k}^{k}x\,\tilde\Delta_x}{\sum x^2}$$
 
 Positive means delta increases with price: relatively more buying higher and more selling lower. Negative means the reverse.
 
-**Correction.** The draft note reads negative slope as "more sell pressure at lower levels". Selling at low prices makes low-price delta negative, which raises the slope; a negative slope is relatively more selling at higher prices or more buying at lower prices. The formula is unchanged.
+**Correction.** The basic formulation note reads negative slope as "more sell pressure at lower levels". Selling at low prices makes low-price delta negative, which raises the slope; a negative slope is relatively more selling at higher prices or more buying at lower prices. The formula is unchanged.
 
 Adding the same delta to every level leaves the slope unchanged, so it says nothing about net direction. Since $\tilde\Delta=\tilde B-\tilde S$, $\beta_\Delta=\beta_B-\beta_S$.
 

@@ -54,7 +54,7 @@ fn retains_metrics_after_sink_failure() {
             self.writes += 1;
 
             if self.writes == 10 {
-                return Err(spectra::error::FinThesisError::InvalidConfiguration(
+                return Err(spectra::error::SpectraError::InvalidConfiguration(
                     "intentional sink failure".to_owned(),
                 ));
             }

@@ -1,10 +1,10 @@
 ---
 status: proposed
-description: What Spectra is meant to be, what already exists, and how to take part, in about two minutes.
+description: What Spectra is meant to be, what already exists and where it is going, in about two minutes.
 ---
 # Executive summary
 
-**Spectra is a proposed Rust engine for market microstructure computation, feature engineering and, later, market data visualization.** It is at the design stage. The repository holds an earlier [Python toolkit](https://github.com/flowdrivenml/spectra/tree/main/legacy/python-v1) and this proposal. The Rust engine does not exist in it yet.
+**Spectra is a proposed Rust engine for market microstructure computation, feature engineering and, later, market data visualization.** It is at the design stage. The repository holds a [Python prototype](https://github.com/flowdrivenml/spectra/tree/main/legacy/python-v1) and this proposal. The Rust engine does not exist in it yet.
 
 ## The problem
 
@@ -25,11 +25,9 @@ Microstructure research reads large trade and order book histories, rebuilds mar
 
 | Source | What it offers | Where it is today |
 | --- | --- | --- |
-| Original Spectra | Exchange adapters, price-level aggregation, cross-exchange synthesis in Python | <Status value="implemented" /> in Python, kept as legacy |
-| [FinThesis](https://github.com/flowdrivenml/finthesis) | Rust normalization, merge, order book and Parquet processing | <Status value="implemented" where="FinThesis" /> |
-| [Toxicflow](https://github.com/FaiyazEnayet/toxicflow) | Causal microstructure research and reference estimators | <Status value="implemented" where="Toxicflow" /> by its maintainer, external reference |
+| Python prototype | Exchange adapters, price-level aggregation, cross-exchange synthesis in Python | <Status value="implemented" /> in Python, not maintained |
 
-FinThesis normalization, merge and conversion have since been copied into one `spectra` crate at the repository root ([provenance](https://github.com/flowdrivenml/spectra/blob/main/PROVENANCE.md)). Nothing else has been moved. See [existing foundations](existing-foundations.mdx).
+Normalization, merging and conversion are implemented in one `spectra` crate. See [current capabilities](capabilities.mdx).
 
 ## Responsibilities
 
@@ -37,8 +35,8 @@ Spectra computes. It can evaluate thousands of parameter variations, but it does
 
 ## Initial direction
 
-Start small and measurable: take an existing parameter sweep, remove repeated computation, and prove output parity before building anything larger. The [benchmark proposal](../execution/benchmarking.mdx) describes a first candidate.
+Start small and measurable: take a small parameter sweep, remove repeated computation, and prove output parity before building anything larger. The [benchmark proposal](../execution/benchmarking.mdx) describes a first candidate.
 
-## Taking part
+## Direction
 
-The project will be developed either way. Contributors are invited to shape it, starting with the [collaboration proposal](../collaboration/start-here.mdx) and the [open questions](../decisions/index.mdx).
+The [open questions](../decisions/index.mdx) record what is undecided, and the [documentation](../documentation/next/index.mdx) what exists.

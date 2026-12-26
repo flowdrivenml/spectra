@@ -32,7 +32,7 @@ impl TestDirectory {
             .as_nanos();
 
         let path = std::env::temp_dir().join(format!(
-            "finthesis-unified-partition-{}-{timestamp}",
+            "spectra-unified-partition-{}-{timestamp}",
             std::process::id()
         ));
 
@@ -165,7 +165,7 @@ fn executes_generated_trade_partition() {
 
     validate_partition_output(staging.path(), &result);
 
-    println!("\nFINTHESIS — TRADE PARTITION");
+    println!("\nSPECTRA — TRADE PARTITION");
     println!("{}", "=".repeat(80));
     println!("Trade events : {}", result.trade_events);
     println!("Parquet files: {}", result.files_written);
@@ -227,7 +227,7 @@ fn executes_generated_combined_partition() {
 
     validate_partition_output(staging.path(), &result);
 
-    println!("\nFINTHESIS — COMBINED PARTITION");
+    println!("\nSPECTRA — COMBINED PARTITION");
     println!("{}", "=".repeat(80));
     println!("Trade events : {}", result.trade_events);
     println!("Depth events : {}", result.depth_events);

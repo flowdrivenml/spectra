@@ -31,7 +31,7 @@ Write $\mathcal{F}_t$ for everything observed up to and including observation $t
 
 A feature used for a decision must be predicted or filtered. A smoothed series plotted against price looks far better than anything that could have been known at the time.
 
-Parameters are part of the information set too. A filter whose $Q$, $R$ or transition matrix were fitted on the whole sample is not causal, even though its recursion is. Fitting and calibration belong to research tooling (FinThesis); Spectra consumes frozen parameters and records where they came from.
+Parameters are part of the information set too. A filter whose $Q$, $R$ or transition matrix were fitted on the whole sample is not causal, even though its recursion is. Fitting and calibration belong to research tooling; Spectra consumes frozen parameters and records where they came from.
 
 ## Pages
 
@@ -39,4 +39,4 @@ Parameters are part of the information set too. A filter whose $Q$, $R$ or trans
 
 ## Sources
 
-The original Spectra drafts for this family are the [linear Kalman operator](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_kalman_linear.md) and the recursive-least-squares part of the [CUSUM operator](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_cusum_bde.md).
+The basic formulation for this family are the linear Kalman operator and the recursive-least-squares part of the CUSUM operator.

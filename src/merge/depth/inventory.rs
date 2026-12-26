@@ -6,7 +6,7 @@ use std::{
 use crate::merge::depth::boundary_summary::MergeBoundarySummary;
 use crate::merge::execution::shared::resolver::ResolvedMergeInput;
 use {
-    crate::error::FinThesisError, crate::error::Result,
+    crate::error::Result, crate::error::SpectraError,
     crate::persistence::parquet::DepthSegmentManifest,
     crate::persistence::parquet::read_depth_segments,
 };
@@ -41,11 +41,7 @@ pub struct DepthTaskInventory {
 // -----------------------------------------------------------------------------
 
 pub fn build_depth_inventory(inputs: &[ResolvedMergeInput]) -> Result<Vec<DepthTaskInventory>> {
-    build_depth_inventory_with_order(
-        inputs,
-        false,
-        std::env::var_os("FINTHESIS_PROFILE").is_some(),
-    )
+    build_depth_inventory_with_order(inputs, false, std::env::var_os("SPECTRA_PROFILE").is_some())
 }
 
 pub(crate) fn build_depth_inventory_with_order(
@@ -140,9 +136,7 @@ pub(crate) fn build_depth_inventory_with_order(
 
         for &task_id in &input.manifest.source_tasks {
             let mut files = tasks.remove(&task_id).ok_or_else(|| {
-                FinThesisError::InvalidConfiguration(format!(
-                    "duplicate depth source task {task_id}"
-                ))
+                SpectraError::InvalidConfiguration(format!("duplicate depth source task {task_id}"))
             })?;
             let task_started = std::time::Instant::now();
             files.canonical_files.sort_by(|a, b| a.0.cmp(&b.0));
@@ -152,7 +146,7 @@ pub(crate) fn build_depth_inventory_with_order(
                 .iter()
                 .try_fold(0_u64, |total, entry| {
                     total.checked_add(entry.2).ok_or_else(|| {
-                        FinThesisError::InvalidConfiguration(
+                        SpectraError::InvalidConfiguration(
                             "canonical row count overflow".to_owned(),
                         )
                     })
@@ -184,7 +178,7 @@ pub(crate) fn build_depth_inventory_with_order(
             // -----------------------------------------------------------------
 
             let depth_directory = segments_path.parent().ok_or_else(|| {
-                FinThesisError::InvalidConfiguration("invalid depth segment directory".to_owned())
+                SpectraError::InvalidConfiguration("invalid depth segment directory".to_owned())
             })?;
 
             let started = std::time::Instant::now();
@@ -214,7 +208,7 @@ pub(crate) fn build_depth_inventory_with_order(
             let boundary_started = std::time::Instant::now();
 
             let bytes = std::fs::read(&boundary_path).map_err(|error| {
-                FinThesisError::InvalidConfiguration(format!(
+                SpectraError::InvalidConfiguration(format!(
                     "failed to read depth boundary manifest {}: {error}",
                     boundary_path.display()
                 ))
@@ -224,7 +218,7 @@ pub(crate) fn build_depth_inventory_with_order(
 
             let boundary: MergeBoundarySummary =
                 serde_json::from_slice(&bytes).map_err(|error| {
-                    FinThesisError::InvalidConfiguration(format!(
+                    SpectraError::InvalidConfiguration(format!(
                         "invalid depth boundary manifest {}: {error}",
                         boundary_path.display()
                     ))
@@ -306,11 +300,11 @@ fn parse_task_path(path: &str) -> Result<(u64, &str)> {
     let task_id = parts[1]
         .strip_prefix("task-")
         .ok_or_else(|| {
-            FinThesisError::InvalidConfiguration(format!("invalid task directory: {}", parts[1]))
+            SpectraError::InvalidConfiguration(format!("invalid task directory: {}", parts[1]))
         })?
         .parse::<u64>()
         .map_err(|_| {
-            FinThesisError::InvalidConfiguration(format!("invalid task ID in path: {path}"))
+            SpectraError::InvalidConfiguration(format!("invalid task ID in path: {path}"))
         })?;
 
     Ok((task_id, parts[3]))
@@ -337,14 +331,14 @@ fn required(
     filename: &str,
 ) -> Result<PathBuf> {
     path.ok_or_else(|| {
-        FinThesisError::InvalidConfiguration(format!(
+        SpectraError::InvalidConfiguration(format!(
             "dataset {dataset_id} task {task_id}: missing {filename}"
         ))
     })
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
-    Err(FinThesisError::InvalidConfiguration(message.into()))
+    Err(SpectraError::InvalidConfiguration(message.into()))
 }
 
 fn build_stream_inventory(
@@ -400,7 +394,7 @@ fn build_stream_inventory(
         expected_rows = expected_rows
             .checked_add(global.total_levels)
             .ok_or_else(|| {
-                FinThesisError::InvalidConfiguration("depth inventory row total overflow".into())
+                SpectraError::InvalidConfiguration("depth inventory row total overflow".into())
             })?;
         let expected_event_count =
             super::cursor::DepthEventCursor::event_count(&directory.join("events.parquet"))?;
@@ -451,7 +445,7 @@ fn build_stream_inventory(
             let mut slices = Vec::new();
             for part in &parts {
                 let end = offset.checked_add(part.rows).ok_or_else(|| {
-                    FinThesisError::InvalidConfiguration("depth row overflow".into())
+                    SpectraError::InvalidConfiguration("depth row overflow".into())
                 })?;
                 let start = offset.max(source.start_row);
                 let stop = end.min(source.end_row);
@@ -468,9 +462,9 @@ fn build_stream_inventory(
                 return invalid("depth source exceeds physical rows");
             }
             let rows = source.end_row - source.start_row;
-            total = total.checked_add(rows).ok_or_else(|| {
-                FinThesisError::InvalidConfiguration("depth total overflow".into())
-            })?;
+            total = total
+                .checked_add(rows)
+                .ok_or_else(|| SpectraError::InvalidConfiguration("depth total overflow".into()))?;
             let mut segments = global
                 .segments
                 .iter()

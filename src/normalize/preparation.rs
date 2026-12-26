@@ -11,7 +11,7 @@ use super::{
 };
 use crate::{
     domain::canonical::{DepthProcessingOutcome, Trade},
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     job::WorkTask,
     normalize::schema::TargetSchema,
     runtime::limits::LimitScope,
@@ -31,8 +31,8 @@ struct Sink {
     tx: SyncSender<Event>,
     fingerprint: Option<[u8; 32]>,
 }
-fn stopped() -> FinThesisError {
-    FinThesisError::NotAttempted {
+fn stopped() -> SpectraError {
+    SpectraError::NotAttempted {
         reason: "source preparation consumer stopped".into(),
     }
 }
@@ -43,7 +43,7 @@ impl Sink {
 }
 impl TradeSink for Sink {
     fn write_trade(&mut self, _: Trade) -> Result<()> {
-        Err(FinThesisError::InvalidConfiguration(
+        Err(SpectraError::InvalidConfiguration(
             "parallel trade preparation requires source ordinal".into(),
         ))
     }
@@ -156,7 +156,7 @@ impl Prepared {
     }
     fn join(&mut self) -> Result<Portable> {
         self.worker.take().unwrap().join().map_err(|_| {
-            FinThesisError::InvalidConfiguration(
+            SpectraError::InvalidConfiguration(
                 "source preparation worker panicked before validated completion".into(),
             )
         })

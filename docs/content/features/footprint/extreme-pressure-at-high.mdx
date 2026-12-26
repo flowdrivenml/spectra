@@ -11,7 +11,7 @@ incremental: delayed
 time: O(k) at close
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: P_H=\sum_{i>L-k}\Delta_i\Big/\sum_{i>L-k}V_i
 
 The imbalance of aggressive volume in the top $k$ price levels of the bar.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Extreme Pressure at High*, written there as $\sum_{I_{top}}\delta_i/\sum_{I_{top}}v_i$.
+Also written as $\sum_{I_{top}}\delta_i/\sum_{I_{top}}v_i$.
 
 ## Formulation
 
@@ -55,7 +55,7 @@ Report the volume in the denominator alongside, or require a minimum volume (pro
 
 ## Limitations
 
-The highest print of a bar tends to be a buy at the ask, so a positive value can arise mechanically. The draft's breakout, rejection and reversal readings are untested.
+The highest print of a bar tends to be a buy at the ask, so a positive value can arise mechanically. The basic formulation's breakout, rejection and reversal readings are untested.
 
 ## Related
 

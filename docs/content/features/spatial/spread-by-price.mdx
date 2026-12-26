@@ -11,7 +11,7 @@ incremental: yes
 time: O(B) per sample
 memory: O(B)
 clock: completed sample
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -23,7 +23,7 @@ preview: S[b]=n[b]/w[b]
 
 ## Summary
 
-A field that attaches each sampled spread to the bucket of the mid at that sample, from the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid_spread_depth.md).
+A field that attaches each sampled spread to the bucket of the mid at that sample.
 
 ## Original formulation
 
@@ -51,7 +51,7 @@ One update per completed sample, available at its close. The mid-bucket uses the
 
 ## Worked example
 
-Two samples of spread 2 at the same mid with half-life one sample: the draft gives 1 then 1.5; the ratio gives 2 and 2.
+Two samples of spread 2 at the same mid with half-life one sample: the basic formulation gives 1 then 1.5; the ratio gives 2 and 2.
 
 ## Demonstration
 

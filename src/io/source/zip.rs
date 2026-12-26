@@ -6,7 +6,7 @@ use std::{
 
 use zip::ZipArchive;
 
-use crate::error::{FinThesisError, Result};
+use crate::error::{Result, SpectraError};
 
 pub fn open_zip_buffered(
     path: impl AsRef<Path>,
@@ -14,12 +14,12 @@ pub fn open_zip_buffered(
 ) -> Result<Cursor<Vec<u8>>> {
     let path = path.as_ref();
 
-    let file = File::open(path).map_err(|source| FinThesisError::SourceOpen {
+    let file = File::open(path).map_err(|source| SpectraError::SourceOpen {
         path: path.to_path_buf(),
         source,
     })?;
 
-    let mut archive = ZipArchive::new(file).map_err(|error| FinThesisError::ArchiveOpen {
+    let mut archive = ZipArchive::new(file).map_err(|error| SpectraError::ArchiveOpen {
         path: path.to_path_buf(),
         message: error.to_string(),
     })?;
@@ -30,19 +30,18 @@ pub fn open_zip_buffered(
         None => find_unique_data_member(&mut archive, path)?,
     };
 
-    let mut member =
-        archive
-            .by_index(member_index)
-            .map_err(|error| FinThesisError::ArchiveOpen {
-                path: path.to_path_buf(),
-                message: error.to_string(),
-            })?;
+    let mut member = archive
+        .by_index(member_index)
+        .map_err(|error| SpectraError::ArchiveOpen {
+            path: path.to_path_buf(),
+            message: error.to_string(),
+        })?;
 
     let mut bytes = Vec::new();
 
     member
         .read_to_end(&mut bytes)
-        .map_err(|source| FinThesisError::SourceRead {
+        .map_err(|source| SpectraError::SourceRead {
             path: path.to_path_buf(),
             source,
         })?;
@@ -58,12 +57,12 @@ fn find_member(
     for index in 0..archive.len() {
         let member = archive
             .by_index(index)
-            .map_err(|error| FinThesisError::ArchiveOpen {
+            .map_err(|error| SpectraError::ArchiveOpen {
                 path: path.to_path_buf(),
                 message: error.to_string(),
             })?;
 
-        let member_name = member.name().map_err(|error| FinThesisError::ArchiveOpen {
+        let member_name = member.name().map_err(|error| SpectraError::ArchiveOpen {
             path: path.to_path_buf(),
             message: error.to_string(),
         })?;
@@ -73,7 +72,7 @@ fn find_member(
         }
     }
 
-    Err(FinThesisError::ArchiveMemberNotFound {
+    Err(SpectraError::ArchiveMemberNotFound {
         path: path.to_path_buf(),
         member: requested_member.to_owned(),
     })
@@ -85,7 +84,7 @@ fn find_unique_data_member(archive: &mut ZipArchive<File>, path: &Path) -> Resul
     for index in 0..archive.len() {
         let member = archive
             .by_index(index)
-            .map_err(|error| FinThesisError::ArchiveOpen {
+            .map_err(|error| SpectraError::ArchiveOpen {
                 path: path.to_path_buf(),
                 message: error.to_string(),
             })?;
@@ -95,7 +94,7 @@ fn find_unique_data_member(archive: &mut ZipArchive<File>, path: &Path) -> Resul
         }
 
         if candidate.is_some() {
-            return Err(FinThesisError::AmbiguousArchiveMembers {
+            return Err(SpectraError::AmbiguousArchiveMembers {
                 path: path.to_path_buf(),
             });
         }
@@ -103,7 +102,7 @@ fn find_unique_data_member(archive: &mut ZipArchive<File>, path: &Path) -> Resul
         candidate = Some(index);
     }
 
-    candidate.ok_or_else(|| FinThesisError::AmbiguousArchiveMembers {
+    candidate.ok_or_else(|| SpectraError::AmbiguousArchiveMembers {
         path: path.to_path_buf(),
     })
 }
@@ -118,12 +117,12 @@ where
 {
     let path = path.as_ref();
 
-    let file = File::open(path).map_err(|source| FinThesisError::SourceOpen {
+    let file = File::open(path).map_err(|source| SpectraError::SourceOpen {
         path: path.to_path_buf(),
         source,
     })?;
 
-    let mut archive = ZipArchive::new(file).map_err(|error| FinThesisError::ArchiveOpen {
+    let mut archive = ZipArchive::new(file).map_err(|error| SpectraError::ArchiveOpen {
         path: path.to_path_buf(),
         message: error.to_string(),
     })?;
@@ -134,13 +133,12 @@ where
         None => find_unique_data_member(&mut archive, path)?,
     };
 
-    let mut member =
-        archive
-            .by_index(member_index)
-            .map_err(|error| FinThesisError::ArchiveOpen {
-                path: path.to_path_buf(),
-                message: error.to_string(),
-            })?;
+    let mut member = archive
+        .by_index(member_index)
+        .map_err(|error| SpectraError::ArchiveOpen {
+            path: path.to_path_buf(),
+            message: error.to_string(),
+        })?;
 
     callback(&mut member)
 }
@@ -158,7 +156,7 @@ mod tests {
 
     #[test]
     fn opens_single_member_zip() {
-        let path = std::env::temp_dir().join("finthesis-test-source.zip");
+        let path = std::env::temp_dir().join("spectra-test-source.zip");
 
         let file = File::create(&path).expect("create ZIP");
 

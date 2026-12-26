@@ -11,7 +11,7 @@ incremental: yes
 time: O(changed levels) per book
 memory: O(N)
 clock: book update
-provenance: established-math
+basis: established-math
 review: corrected
 fitted: no
 implementation: demonstration
@@ -30,7 +30,7 @@ $$
 = \frac{\sum_n D_n[b]\,(t_{n+1} - t_n)}{\sum_n (t_{n+1} - t_n)}
 $$
 
-over the observed time of interval $I$, including the state in force at its start and clipping the last one at its end. The [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid.md) writes $\frac{1}{\Delta T}\int D_t[b]\,dt$; that equals this only when the bucket is observed for the whole interval. The FinThesis prototype returns quantity times nanoseconds per bucket and leaves the division to the caller ([source](https://github.com/flowdrivenml/finthesis/blob/e8e191bb/engine/src/research/spectra/src/spatial.rs)).
+over the observed time of interval $I$, including the state in force at its start and clipping the last one at its end. The basic formulation writes $\frac{1}{\Delta T}\int D_t[b]\,dt$; that equals this only when the bucket is observed for the whole interval. An implementation may return quantity times nanoseconds per bucket and leave the division to the caller.
 
 ## Algorithm
 

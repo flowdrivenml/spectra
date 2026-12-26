@@ -8,11 +8,11 @@ use super::{
 };
 use crate::{
     domain::{book::boundary::DepthBoundaryManifest, canonical::DepthProcessingOutcome},
-    error::{FinThesisError, Result},
+    error::{Result, SpectraError},
     persistence::parquet::ParquetDepthWriter,
 };
-fn invalid(s: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(s.into())
+fn invalid(s: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(s.into())
 }
 struct Output<'a> {
     writer: &'a mut ParquetDepthWriter,
@@ -65,7 +65,7 @@ pub(crate) fn execute(
                     task_id: task.task_id.0,
                     output_paths: vec![],
                     metrics: Default::default(),
-                    error: Some(FinThesisError::NotAttempted {
+                    error: Some(SpectraError::NotAttempted {
                         reason: "source not attempted: preceding stream failure".into(),
                     }),
                 },
@@ -142,7 +142,7 @@ pub(crate) fn execute(
     if executions.iter().all(|(_, e)| e.error.is_none()) {
         reporter.stream_phase(unit.job.job_id.0, &unit.key, "Parquet writing/finalization");
         if let Err(e) = writer.finish() {
-            executions.last_mut().unwrap().1.error = Some(FinThesisError::StreamFailure {
+            executions.last_mut().unwrap().1.error = Some(SpectraError::StreamFailure {
                 stream: unit.key.clone(),
                 stage: "writer finalization",
                 source: Box::new(e),
@@ -157,7 +157,7 @@ pub(crate) fn execute(
                 },
             );
             if let Err(error) = result {
-                executions.last_mut().unwrap().1.error = Some(FinThesisError::StreamFailure {
+                executions.last_mut().unwrap().1.error = Some(SpectraError::StreamFailure {
                     stream: unit.key.clone(),
                     stage: "writer finalization",
                     source: Box::new(error),

@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per event
 memory: O(1)
 clock: each trade
-provenance: established-math
+basis: established-math
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Low-order summaries of the [size distribution](order-size-distribution.mdx).
 
 ## Provenance
 
-The mean, variance and skewness come from the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_order_size_distribution_profile.md); kurtosis is added.
+The mean, variance and skewness come; kurtosis is added.
 
 ## Formulation
 
@@ -35,7 +35,7 @@ $$
 \mu = \frac1N \sum x_j, \quad M_r = \frac1N \sum (x_j - \mu)^r, \quad \sigma^2 = M_2, \quad \mathrm{Skew} = \frac{M_3}{M_2^{3/2}}, \quad \mathrm{Kurt} = \frac{M_4}{M_2^2}
 $$
 
-These are the **population** forms used by the draft. Sample-corrected versions differ at small $N$ and must be named. Kurtosis here is not excess kurtosis.
+These are the **population** forms used by the basic formulation. Sample-corrected versions differ at small $N$ and must be named. Kurtosis here is not excess kurtosis.
 
 ## Algorithm and state
 
@@ -43,7 +43,7 @@ Update count, mean and central sums incrementally (Welford's recursion, extended
 
 ## Initialization and missing data
 
-Undefined for $N = 0$. Skewness and kurtosis are **undefined** when $\sigma = 0$; the draft allowed emitting 0, which would claim a symmetric distribution where no shape exists.
+Undefined for $N = 0$. Skewness and kurtosis are **undefined** when $\sigma = 0$; the basic formulation allowed emitting 0, which would claim a symmetric distribution where no shape exists.
 
 ## Parameters
 

@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L) at close
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: \sum_{\lvert i-i_c\rvert\le k}V_i
 
 Splits the bar's volume into a window around the close and everything else.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Volume Near Close vs Far from Close*, written there as $\sum_{I_k}v_i,\ \sum_{i\notin I_k}v_i$.
+Also written as $\sum_{I_k}v_i,\ \sum_{i\notin I_k}v_i$.
 
 ## Formulation
 
@@ -55,7 +55,7 @@ The near share $V_{near}/(V_{near}+V_{far})\in[0,1]$, undefined when the total i
 
 ## Limitations
 
-This is executed volume, not liquidity, despite the draft's wording. Near-close volume is partly there by construction, since the last trades printed at or near the close. Acceptance and rejection readings are untested.
+This is executed volume, not liquidity, despite the basic formulation's wording. Near-close volume is partly there by construction, since the last trades printed at or near the close. Acceptance and rejection readings are untested.
 
 ## Related
 

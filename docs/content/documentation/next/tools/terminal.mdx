@@ -32,6 +32,8 @@ The terminal is restored on exit, on an unwinding panic and on SIGINT, SIGTERM a
 
 `state.rs` holds plain state changed by keys and ticks, `view.rs` renders it, `guard.rs` restores the terminal. The same key sequence gives the same frames, which the tests use. To try an interface idea, add a screen to the `Screen` enum and `SCREENS`, render it in `view.rs` and add a test.
 
+Terminal setup and restoration, including interrupt handling, are in `examples/terminal/guard.rs`.
+
 ## Verification
 
 ```sh

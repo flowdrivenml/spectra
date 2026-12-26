@@ -11,7 +11,7 @@ incremental: delayed
 time: O(L) at close
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: corrected
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: \sum_{N_k}\Delta_i/\sum_{N_k}V_i
 
 Two imbalance ratios of the same bar: one around the close, one over both ends.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Imbalance Near Close vs Near Extremes*, written there as $\sum_{I_k}\delta_i/\sum_{I_k}v_i,\ \sum_{I_{ext}}\delta_i/\sum_{I_{ext}}v_i$.
+Also written as $\sum_{I_k}\delta_i/\sum_{I_k}v_i,\ \sum_{I_{ext}}\delta_i/\sum_{I_{ext}}v_i$.
 
 ## Formulation
 
@@ -35,7 +35,7 @@ $$
 I_{near}=\frac{\sum_{N_k}\Delta_i}{\sum_{N_k}V_i},\qquad I_{ext}=\frac{\sum_{E_m}\Delta_i}{\sum_{E_m}V_i},\qquad I\in[-1,1].
 $$
 
-The draft writes $\mathcal I_{ext}$ without its own depth; $m$ is separate from $k$ here. $I_{ext}$ pools both ends: it is the volume-weighted mean of the [high](extreme-pressure-at-high.mdx) and [low](extreme-pressure-at-low.mdx) ratios when the ends do not overlap.
+The basic formulation writes $\mathcal I_{ext}$ without its own depth; $m$ is separate from $k$ here. $I_{ext}$ pools both ends: it is the volume-weighted mean of the [high](extreme-pressure-at-high.mdx) and [low](extreme-pressure-at-low.mdx) ratios when the ends do not overlap.
 
 ## Availability and numerical behaviour
 
@@ -55,7 +55,7 @@ The difference $I_{near}-I_{ext}\in[-2,2]$ (derived). Buying at the high and sel
 
 ## Limitations
 
-The draft states that near-close dominance often governs next-bar behaviour. No such result is established here.
+The basic formulation states that near-close dominance often governs next-bar behaviour. No such result is established here.
 
 ## Related
 

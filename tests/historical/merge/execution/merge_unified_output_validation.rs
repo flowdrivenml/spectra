@@ -35,7 +35,7 @@ impl TestDirectory {
             .as_nanos();
 
         let path = std::env::temp_dir().join(format!(
-            "finthesis-unified-validation-{}-{timestamp}",
+            "spectra-unified-validation-{}-{timestamp}",
             std::process::id()
         ));
 
@@ -242,7 +242,7 @@ fn validates_generated_trade_output() {
     assert_eq!(validated.output.events_written, 12);
     assert_eq!(validated.output.files_written, 4);
 
-    println!("\nFINTHESIS — PHYSICAL TRADE VALIDATION");
+    println!("\nSPECTRA — PHYSICAL TRADE VALIDATION");
     println!("{}", "=".repeat(80));
     println!("Trade events : {}", validated.trade_events);
     println!("Parquet files: {}", validated.output.files_written);
@@ -268,7 +268,7 @@ fn validates_generated_combined_output() {
     assert_eq!(validated.output.events_written, 16);
     assert_eq!(validated.output.files_written, 4);
 
-    println!("\nFINTHESIS — PHYSICAL COMBINED VALIDATION");
+    println!("\nSPECTRA — PHYSICAL COMBINED VALIDATION");
     println!("{}", "=".repeat(80));
     println!("Trade events : {}", validated.trade_events);
     println!("Depth events : {}", validated.depth_events);

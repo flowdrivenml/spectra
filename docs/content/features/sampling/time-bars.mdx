@@ -4,7 +4,7 @@ description: Fixed chronological intervals, with the nominal close kept separate
 ---
 # Time bars
 
-<Provenance op="time" />
+<Basis op="time" />
 
 ## Summary
 
@@ -20,7 +20,7 @@ The defaults suit the short invented streams on this site and are not recommenda
 
 Chapter 2 of López de Prado (section 2.3.1.1) describes time bars and argues against them on the grounds that markets do not process information at a constant rate. That is an argument for studying other clocks, not a measured result of this site.
 
-The original Spectra research draft writes each bar as the half-open interval $(\tau_{k-1}, \tau_k]$, and the FinThesis prototype assigns an event on a boundary to the ending interval. This page keeps that convention. The variant $[\tau_{k-1}, \tau_k)$ is also common; the two differ only for events stamped exactly on a boundary, so the choice must be recorded with the data.
+The basic formulation writes each bar as the half-open interval $(\tau_{k-1}, \tau_k]$. This page keeps that convention. The variant $[\tau_{k-1}, \tau_k)$ is also common; the two differ only for events stamped exactly on a boundary, so the choice must be recorded with the data.
 
 ## Required inputs
 

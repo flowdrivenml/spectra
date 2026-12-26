@@ -10,7 +10,7 @@ incremental: yes
 time: O(1) per bar
 memory: O(1)
 clock: completed bar
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -26,8 +26,6 @@ Odds form of the [jump share](jump-ratio.mdx).
 
 ## Provenance
 
-`jump_to_cont` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “jump_to_cont — Jump-to-Continuous Ratio”.
-
 ## Formulation
 
 $$\frac{J_t}{C_t+\varepsilon} = \frac{R_t}{1-R_t} \quad (\varepsilon=0).$$
@@ -36,7 +34,7 @@ When $J_t>0$, $C_t = c\,BV_t$, so this equals $J_t/(c\,BV_t)$; when $J_t=0$ both
 
 $$\text{jump\_to\_cont} = \frac{1}{c}\,\text{jump\_vs\_bv},$$
 
-and with the usual $c=1$ the two draft features are **exactly the same number** (where BV is positive).
+and with the usual $c=1$ the two basic features are **exactly the same number** (where BV is positive).
 
 ## State, timing and missing data
 
@@ -64,7 +62,7 @@ Equals share over one minus share.
 
 ## Implementation status
 
-Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+Documentation and a website demonstration only. Spectra has no engine implementation, so nothing here is measured or validated on market data.
 
 ## Related
 

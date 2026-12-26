@@ -11,7 +11,7 @@ incremental: yes
 time: O(1) per trade
 memory: O(L)
 clock: updates per trade; final at bar close
-provenance: spectra-research
+basis: research
 review: verified
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ preview: \sum_i t_i^{up}/T
 
 The fraction of executions that moved the last price up. Upticks and downticks are price-change classes, defined under [execution counts and price-tick classes](total-tick-count.mdx), not aggressor sides.
 
-Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Uptick Share*, written there as $\sum t_i^{up}/\sum t_i$.
+Also written as $\sum t_i^{up}/\sum t_i$.
 
 ## Formulation
 
@@ -61,7 +61,7 @@ Volume-weighted shares replace counts by quantities. With the zero-tick rule of 
 
 ## Limitations
 
-The draft calls this a proxy for buy-side aggressiveness. It is only indirect: use the aggressor flag when the feed has one. Bid–ask bounce produces alternating classes with no change in the quotes.
+The basic formulation calls this a proxy for buy-side aggressiveness. It is only indirect: use the aggressor flag when the feed has one. Bid–ask bounce produces alternating classes with no change in the quotes.
 
 ## References
 

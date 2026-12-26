@@ -14,7 +14,7 @@ use {
     crate::convert::output::validation::source::SourcePreservationMode,
 };
 use {
-    crate::error::FinThesisError, crate::error::Result, crate::job::ConvertJob,
+    crate::error::Result, crate::error::SpectraError, crate::job::ConvertJob,
     crate::merge::PhysicalMergeManifest,
 };
 // -----------------------------------------------------------------------------
@@ -199,8 +199,8 @@ pub fn publish_conversion_with_progress(
 // Errors
 // -----------------------------------------------------------------------------
 
-fn invalid_error(message: impl Into<String>) -> FinThesisError {
-    FinThesisError::InvalidConfiguration(message.into())
+fn invalid_error(message: impl Into<String>) -> SpectraError {
+    SpectraError::InvalidConfiguration(message.into())
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {

@@ -150,7 +150,7 @@ const ewmaRuns: StreamDemo<RunsState> = {
       1,
       1,
       "flag",
-      "0: the draft's classical variance. 1: divided by 2 - alpha.",
+      "0: the basic form's classical variance. 1: divided by 2 - alpha.",
       "With 1 the score has unit spread for independent balanced signs.",
     ),
   ],

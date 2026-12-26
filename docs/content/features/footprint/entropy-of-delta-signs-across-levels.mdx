@@ -1,6 +1,6 @@
 ---
 status: exploratory
-description: Entropy-style score of how price levels split between positive and negative delta, with the drafted formula and a normalized correction.
+description: Entropy-style score of how price levels split between positive and negative delta, with the Formula and a normalized correction.
 nav: Delta-sign entropy
 kind: feature
 inputs: trades, bars
@@ -11,7 +11,7 @@ incremental: yes
 time: O(L) per bar close
 memory: O(L) per open bar
 clock: bar close
-provenance: adaptation
+basis: adaptation
 review: corrected
 fitted: no
 implementation: demonstration
@@ -25,7 +25,7 @@ Intended to measure how mixed the direction of per-price imbalance is. As drafte
 
 ## Provenance and original definition
 
-From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section G, heading “Entropy of Delta Signs Across Levels”. Drafted formula:
+Formula:
 
 $$
 p_+=\frac1L\sum_i\mathbf 1(\delta_i>0),\;\; p_-=\frac1L\sum_i\mathbf 1(\delta_i<0),\qquad -(p_+\log p_++p_-\log p_-)
@@ -33,7 +33,7 @@ $$
 
 ## Formulation
 
-Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$, seller-initiated volume $S_i$, $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
 
 With $n_+,n_-,n_0$ the counts of levels with positive, negative and zero delta, $L=n_++n_-+n_0$:
 
@@ -43,7 +43,7 @@ $$
 
 ## Corrections, alternatives and interpretation
 
-$p_++p_-\le1$, so $E_{\text{orig}}$ is not the entropy of a distribution when any level has $\delta_i=0$. One buy level and one sell level among ten give $0.461$, although the two signs that exist are perfectly mixed; the draft would read that as "dominance by one side". Two proposed replacements, different quantities under different names:
+$p_++p_-\le1$, so $E_{\text{orig}}$ is not the entropy of a distribution when any level has $\delta_i=0$. One buy level and one sell level among ten give $0.461$, although the two signs that exist are perfectly mixed; the basic formulation would read that as "dominance by one side". Two proposed replacements, different quantities under different names:
 
 $$
 E_{\text{cond}}=-\sum_{c\in\{+,-\}}q_c\log q_c,\quad q_c=\frac{n_c}{n_++n_-}\;\in[0,\log2],
@@ -87,7 +87,7 @@ Counts levels, so a one-unit imbalance weighs as much as a thousand-unit one.
 
 ## Implementation status
 
-Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) stores signed net volume per price bucket, which is enough to derive this input, but it does not compute the feature.
+Specification and website demonstration only; Spectra has no engine implementation.
 
 ## References
 

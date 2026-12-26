@@ -1,0 +1,33 @@
+---
+status: proposed
+nav: Testing and verification
+description: What is tested today, where the tests run, and the methods the engine is expected to use.
+---
+# Testing and verification
+
+## Today
+
+| Tests | Run by |
+| --- | --- |
+| Rust crate, `cargo test` | By hand |
+| Acquisition scripts | By hand |
+| Review and documentation tools | The repository checks workflow |
+| Website and reference implementations | The documentation workflow, nightly |
+
+Details and commands are under [verification and benchmarks](../documentation/next/verification.mdx). No Rust result is recorded by CI, and no component is verified.
+
+## Methods for the engine
+
+| Method | What it catches |
+| --- | --- |
+| Known-answer and analytical fixtures | Wrong mathematics |
+| Regression tests for fixed defects | Returning faults |
+| Prefix invariance | Use of future information |
+| Batch against incremental parity | Drift between execution modes |
+| Differential testing against an independently written reference | Shared misunderstandings |
+| Seeded fault injection: drop, duplicate, delay, crossing | Weak recovery and [validity](../canonical/validity-and-causality.mdx) handling |
+| Deterministic replay with output digests | Nondeterminism |
+| Scaling-law tests on deterministic input | Accidental quadratic cost |
+| Evidence manifests: inputs, code, parameters, output hashes | Results that cannot be reproduced |
+
+Correct computation and predictive usefulness are separate claims. These methods test the first; Spectra makes no claim about the second.

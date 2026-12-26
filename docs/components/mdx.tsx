@@ -37,16 +37,13 @@ import { configuration } from "./configuration";
 import { multistream } from "./multistream";
 import { visualization } from "./visualization";
 import { multiVenue } from "./multi-venue";
-import { governance } from "./governance";
-import { ParameterTable, Provenance, WorkedExample } from "./sampling/spec";
+import { engineering } from "./engineering";
+import { ParameterTable, Basis, WorkedExample } from "./sampling/spec";
 import { SchedulingDemo } from "./interactive/scheduling";
 import { ExecutionStrategies } from "./execution/strategies";
 import { ReplayDemo } from "./interactive/replay";
 import { OfiStepper } from "./interactive/ofi";
 import { VpinBuckets } from "./interactive/vpin";
-import { ApprovalExplorer } from "./interactive/approval";
-import { BranchFlow } from "./interactive/branches";
-import { ComponentMatrix } from "./interactive/inventory";
 import { Composition } from "./interactive/composition";
 import { PipelineScenarios } from "./interactive/scenarios";
 import { GapTimeline } from "./interactive/gap";
@@ -112,8 +109,10 @@ export async function renderPage(file: string) {
   const note =
     meta.note ??
     (section === "documentation/next"
-      ? "Next · unreleased · no human review recorded"
-      : "Design proposal · Open for discussion");
+      ? "Next · unreleased · not a release"
+      : section === "engineering"
+        ? "Engineering reference"
+        : "Design proposal · Not a description of current behaviour");
   const components: MDXComponents = {
     ...defaults,
     h1: (props) => (
@@ -178,18 +177,15 @@ export async function renderPage(file: string) {
     ...multistream,
     ...visualization,
     ...multiVenue,
-    ...governance,
+    ...engineering,
     ParameterTable,
-    Provenance,
+    Basis,
     WorkedExample,
     SchedulingDemo,
     ExecutionStrategies,
     ReplayDemo,
     OfiStepper,
     VpinBuckets,
-    ApprovalExplorer,
-    BranchFlow,
-    ComponentMatrix,
     Composition,
     PipelineScenarios,
     GapTimeline,

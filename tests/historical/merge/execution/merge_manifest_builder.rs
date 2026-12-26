@@ -130,7 +130,7 @@ fn builds_generated_parallel_merge_manifest() {
 
     manifest.validate().expect("validate manifest");
 
-    println!("\nFINTHESIS — PARALLEL MERGE MANIFEST");
+    println!("\nSPECTRA — PARALLEL MERGE MANIFEST");
     println!("{}", "=".repeat(80));
 
     println!("Input datasets     : {}", manifest.input_datasets.len());

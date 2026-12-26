@@ -26,7 +26,7 @@ impl TestDirectory {
             .as_nanos();
 
         let path = std::env::temp_dir().join(format!(
-            "finthesis-unified-rotation-{}-{timestamp}",
+            "spectra-unified-rotation-{}-{timestamp}",
             std::process::id()
         ));
 
@@ -216,7 +216,7 @@ fn rotates_unified_parquet_files_without_losing_events() {
 
     assert_eq!(files as u64, files_written);
 
-    println!("\nFINTHESIS — UNIFIED PARQUET ROTATION");
+    println!("\nSPECTRA — UNIFIED PARQUET ROTATION");
     println!("{}", "=".repeat(80));
     println!("Events       : {EVENTS}");
     println!("Parquet files: {files_written}");
