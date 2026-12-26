@@ -3,7 +3,7 @@ nav: Getting started
 status: implemented
 description: Build the crate and run normalization, merge and currency conversion on a few invented records.
 proposal: canonical/index, configuration/index
-source: src/bin, src/config, src/job
+source: apps/spectra/src/commands, crates/spectra-historical/src/config, crates/spectra-historical/src/job
 ---
 
 # Getting started
@@ -13,7 +13,7 @@ This walkthrough runs all three binaries on invented records: two BTCUSDT trades
 ## Build
 
 ```sh
-cargo build --release --bins
+cargo build --release -p spectra
 ```
 
 Set `REPO` to the repository root and work in an empty directory:
@@ -130,7 +130,7 @@ for name, spec in {
 
 ```sh
 for job in trades depth fx; do
-  $B/spectra-normalize --project-root . --profiles-root "$PROFILES" --job jobs/$job.json
+  $B/spectra normalize --project-root . --profiles-root "$PROFILES" --job jobs/$job.json
 done
 ```
 
@@ -167,9 +167,9 @@ json.dump({"job_id": 2002, "operation": "merge", "inputs": inputs,
 ```
 
 ```sh
-$B/spectra-merge --project-root . --validate-job jobs/merge.json
-$B/spectra-merge --project-root . --job jobs/merge.json
-$B/spectra-merge --validate-dataset "$PWD/data/merged/2002"
+$B/spectra merge --project-root . --validate-job jobs/merge.json
+$B/spectra merge --project-root . --job jobs/merge.json
+$B/spectra merge --validate-dataset "$PWD/data/merged/2002"
 ```
 
 The summary reports mode `combined` with 6 events: 4 trades and 2 depth events.
@@ -219,9 +219,9 @@ json.dump(job, open("jobs/convert.json", "w"), indent=2)
 ```
 
 ```sh
-$B/spectra-convert --job jobs/convert.json --validate
-$B/spectra-convert --job jobs/convert.json --run
-$B/spectra-convert --verify-conversion jobs/convert.json index.json
+$B/spectra convert --job jobs/convert.json --validate
+$B/spectra convert --job jobs/convert.json --run
+$B/spectra convert --verify-conversion jobs/convert.json index.json
 ```
 
 `--run` reports 6 events written: 2 identity (the USDTEUR trades are already in EUR) and 4 converted. Reading `price_target` from the output Parquet gives 90 for the first BTCUSDT trade (100 x 0.90) and 91.455 for the second (100.50 x 0.91, using the later reference). The arithmetic is described under [currency conversion](conversion.mdx).

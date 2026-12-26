@@ -27,7 +27,7 @@ Spectra computes market microstructure quantities from recorded trades and order
 
 | Part | State |
 | --- | --- |
-| Historical data preparation: normalization, merging, currency conversion | Implemented in the `spectra` Rust crate, unreleased |
+| Data preparation: normalization, merging, currency conversion | Implemented as a Rust workspace with one program, `spectra`, unreleased |
 | Computation engine: sampling, features, graph execution | **Not implemented** |
 | Specifications and design proposal | Published on the [documentation website](https://flowdrivenml.github.io/spectra/) |
 | Sampling and feature demonstrations | Reference code in [`docs/`](docs/) for the website, not the engine |
@@ -35,7 +35,7 @@ Spectra computes market microstructure quantities from recorded trades and order
 
 Nothing has been released or independently verified. Individual components have one [recorded benchmark run](https://flowdrivenml.github.io/spectra/documentation/next/testing/measurements/) on a single machine; it is not a performance guarantee. No licence has been adopted for the repository yet; see the [open decisions](https://flowdrivenml.github.io/spectra/decisions/).
 
-## What the crate does
+## What it does
 
 | Stage | Behaviour | Documentation |
 | --- | --- | --- |
@@ -47,8 +47,15 @@ Nothing has been released or independently verified. Individual components have 
 Normalization, merging and conversion are also usable as [components](https://flowdrivenml.github.io/spectra/documentation/next/components/architecture/) in memory, selected by type or from TOML, and tested and benchmarked with the [framework in `benchmarks/`](benchmarks/README.md).
 
 ```sh
-cargo build
-cargo test   # a debug build of all tests can use tens of GB
+cargo run -p spectra -- plan --config configs/examples/crypto/spectra.toml
+cargo run -p spectra -- run  --config configs/examples/crypto/spectra.toml
+```
+
+The [example project](configs/examples/crypto/spectra.toml) prices two markets in USDT. [`spectra run`](https://flowdrivenml.github.io/spectra/documentation/next/reference/pipeline/) processes it in one process; the job commands `spectra normalize`, `merge` and `convert` handle historical archives with reconciliation and checkpoints. The components are [separate crates](https://flowdrivenml.github.io/spectra/documentation/next/reference/workspace/) a program can use on their own.
+
+```sh
+cargo build                  # libraries and the spectra program
+cargo test --workspace       # a debug build of all tests can use tens of GB
 ```
 
 The binaries are `spectra-normalize`, `spectra-merge` and `spectra-convert`. Start with [getting started](https://flowdrivenml.github.io/spectra/documentation/next/getting-started/). What needs rework and what is missing is listed under [current capabilities](https://flowdrivenml.github.io/spectra/proposal/capabilities/).
@@ -97,8 +104,8 @@ Computation across instruments and venues is described under [multi-stream archi
 ## Terminal and visualization
 
 ```sh
-cargo run --example terminal
-cargo run --release --features visualization --example visualization
+cargo run -p spectra-examples --example terminal
+cargo run --release -p spectra-examples --features visualization --example visualization
 ```
 
 Both run on invented data with no engine behind them. The terminal screens can also be tried in the [web preview](https://flowdrivenml.github.io/spectra/terminal/preview/), and the proposed views in the [browser laboratory](https://flowdrivenml.github.io/spectra/visualization/laboratory/).

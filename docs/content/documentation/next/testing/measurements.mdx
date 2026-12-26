@@ -9,6 +9,22 @@ source: benchmarks/runner/benches, benchmarks/workloads/manifests
 
 One run on 2026-12-26. These are observations of one machine on generated inputs, not guarantees, and nobody has independently reproduced them.
 
+## What the harness costs
+
+One recorded quick run (`cargo bench -p spectra-bench --bench overhead -- --quick`), 2026-12-26, AMD Ryzen 9 9950X, summing N integers:
+
+| N | Direct call | Former boxed closure | Static case |
+| --- | --- | --- | --- |
+| 1 | 0.53 ns | 10.4 ns | 2.0 ns |
+| 1,000 | 195 ns | 222 ns | 204 ns |
+| 1,000,000 | 194 µs | 197 µs | 198 µs |
+
+Below about a thousand cheap operations per sample the harness is a visible part of the number.
+
+## Instrumentation
+
+`spectra-instrumentation` offers `measure!` and `measure_scope!` around stages. Without its features the recorder is zero-sized and the macros are their expressions. `cargo run --release -p spectra --features instrumentation -- run` also prints the time of each phase.
+
 ## Environment and method
 
 | | |

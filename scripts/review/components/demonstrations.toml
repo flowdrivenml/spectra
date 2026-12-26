@@ -6,7 +6,7 @@ name = "Terminal demonstration"
 description = "Ratatui prototype on simulated data."
 criticality = "R2"
 implementation = "prototype"
-paths = ["examples/terminal/main.rs", "examples/terminal/palette.rs", "examples/terminal/state.rs", "examples/terminal/view.rs", "examples/terminal/tests.rs"]
+paths = ["examples/terminal/main.rs", "examples/terminal/palette.rs", "examples/terminal/state.rs", "examples/terminal/tests.rs", "examples/terminal/view.rs"]
 tests = ["examples/terminal/tests.rs"]
 documentation = ["docs/content/documentation/next/tools/terminal.mdx"]
 

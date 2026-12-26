@@ -54,7 +54,7 @@ Splitting history into time ranges is attractive and the easiest way to get wron
 
 Three proposed methods, from exact to approximate:
 
-1. **Pre-pass with checkpoints.** A cheap sequential pass records state at each cut; ranges then run in parallel. It pays off only if the pre-pass is much cheaper than the main computation. Spectra's conversion does this for price references: a sequential pre-pass (`src/convert/execution/shared/prepass.rs`) captures a checkpoint before each partition's first event, and workers then convert partitions independently (`src/convert/`).
+1. **Pre-pass with checkpoints.** A cheap sequential pass records state at each cut; ranges then run in parallel. It pays off only if the pre-pass is much cheaper than the main computation. Spectra's conversion does this for price references: a sequential pre-pass (`crates/spectra-historical/src/convert/execution/shared/prepass.rs`) captures a checkpoint before each partition's first event, and workers then convert partitions independently (`crates/spectra-historical/src/convert/`).
 2. **Cut at declared resets.** Where the definition resets state, such as a session boundary, ranges are independent by definition.
 3. **Warm-up overlap.** A range reads earlier data and discards its outputs. Exact for finite windows; only within a stated tolerance for decaying states; generally wrong for boundary clocks, which may never realign.
 

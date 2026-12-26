@@ -2,7 +2,7 @@
 nav: Composition
 status: implemented
 description: Composing normalization, merging and valuation in memory, statically by type or at run time from TOML.
-source: src/pipeline, src/compute, src/merge/heads, examples/composition/main.rs
+source: crates/spectra-pipeline/src, crates/spectra-merge/src, examples/composition/main.rs
 ---
 
 # Composition
@@ -51,20 +51,20 @@ Events are ordered by $(t, \text{stream}, \text{task}, \text{ordinal})$. A trade
 `examples/composition/main.rs` covers, as runnable and tested functions: normalization alone, two profiles, static composition, run-time selection, direct, inverse and multi-hop valuation, a custom source and a kernel over an application record.
 
 ```sh
-cargo run --example composition
-cargo test --example composition
+cargo run -p spectra-examples --example composition
+cargo test -p spectra-examples --example composition
 ```
 
 ## Limitations
 
 - The whole input is in memory. There is no reconciliation of overlapping archives, coverage validation, checkpoint or publication; the historical engines do those.
-- Only chronological order. Causal replay is in `spectra-merge`.
-- Valuation here converts prices. Quote quantities and the published columns are the work of `spectra-convert`.
+- Only chronological order. Causal replay is in `spectra merge`.
+- Valuation here converts prices. Quote quantities and the published columns are the work of `spectra convert`.
 
 ## Verification
 
 ```sh
-cargo test --test components
+cargo test -p spectra-registry -p spectra-convert -p spectra-canonical
 ```
 
 The tests check that both profiles and both merge strategies give identical observations.

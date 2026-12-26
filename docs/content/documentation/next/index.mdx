@@ -15,11 +15,11 @@ One Rust crate, `spectra`, prepares recorded market data offline:
 
 ```mermaid Data preparation implemented today
 flowchart LR
-  raw["Recorded archives"] --> norm["spectra-normalize"]
+  raw["Recorded archives"] --> norm["spectra normalize"]
   norm --> ds["Normalized datasets"]
-  ds --> merge["spectra-merge"]
+  ds --> merge["spectra merge"]
   merge --> merged["Merged timeline"]
-  merged --> conv["spectra-convert"]
+  merged --> conv["spectra convert"]
   conv --> out["Quote-converted dataset"]
 ```
 

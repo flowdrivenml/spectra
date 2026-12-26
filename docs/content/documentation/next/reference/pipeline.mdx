@@ -1,0 +1,83 @@
+---
+nav: Pipeline
+status: implemented
+description: One process that decodes, normalizes, merges and converts, in three execution modes.
+source: crates/spectra-runtime/src, crates/spectra-pipeline/src, crates/spectra-decode/src/source.rs
+proposal: execution
+---
+
+# Pipeline
+
+`spectra run` reads trade CSV and depth JSON Lines, normalizes them, merges the streams in time order, optionally values them in a target currency and writes one Parquet dataset. It calls the libraries directly; it does not start other programs. It does not reconcile overlapping archives, checkpoint or record coverage evidence: the [job commands](cli.mdx) do.
+
+<Diagram name="projectPipeline" />
+
+## Behaviour and algorithms
+
+Streams are ordered by `rank`, then name. Events merge by (timestamp, stream rank, position in the stream). A trade of a reference stream prices a later event only when its key is strictly smaller and it is no older than `max_staleness_ns`; rates are composed as exact ratios. A value with no usable reference is recorded as unavailable with its reason, never as zero.
+
+A depth message is one event: all its level changes, or none. A sequence gap under the configured policy fails the run.
+
+With `reorder_window_ns > 0`, raw records that step back within the window are put into time order before any book sees them; a later record fails the run.
+
+| Mode | On the way | Passes over the events |
+| --- | --- | --- |
+| `fused` | nothing | 1 |
+| `materialized` | every stage is written and read back | 2, or 3 with conversion |
+| `hybrid` | the boundaries in `[persist]` are also written | 1 |
+
+The three modes produce the same output rows.
+
+## Configuration
+
+See [project configuration](project-configuration.mdx).
+
+## Usage
+
+```sh
+cargo run -p spectra -- plan --config configs/examples/crypto/spectra.toml
+cargo run -p spectra -- run --config configs/examples/crypto/spectra.toml
+```
+
+A dataset this engine wrote is an input: `kind = "timeline"` with its directory in `files`.
+
+## API
+
+`spectra_runtime::plan` and `execute`. The streaming core is `spectra_pipeline::run_streams`, which takes one iterator of events per stream and calls a consumer; it needs no files or configuration.
+
+## Architecture and cost
+
+One thread. One event per stream is in memory, plus the reorder buffer, the open output row group and the order books. A dataset is a directory with `data.parquet` and `manifest.json`: schema version, stream contexts, row count and the effective configuration. Column statistics are off, because they kept every row group's values in memory until the file closed.
+
+Datasets are built beside their target and renamed when the whole run has succeeded. An existing dataset is never overwritten.
+
+## Limitations and edge cases
+
+- Inputs: CSV trades and JSON Lines depth, plain, gzip, zip or tar.gz. XLSX and scalar snapshot files need the job commands.
+- A tar.gz member is located by reading the archive once before streaming it.
+- Each stream read from a shared dataset reads the file again.
+- Book depth is not limited by this engine.
+- A process killed during a run leaves `*.partial-<pid>` directories, which are not datasets.
+- Publication renames one dataset at a time.
+
+## Extending or replacing
+
+A new source kind is an iterator of `SourceEvent` in `crates/spectra-runtime/src/sources.rs`.
+
+## Verification and benchmarking
+
+```sh
+cargo test -p spectra-runtime
+```
+
+The tests compare every mode, both profiles and both merge strategies, rerun from persisted stages, and cover failures and reordering.
+
+One recorded measurement, 2026-12-26, AMD Ryzen 9 9950X, release build, three runs each, on 2,000,000 generated trades and 200,000 depth messages (85 MB of input, 1.34 million output rows), with conversion:
+
+| Mode | Wall time | Peak RSS | Datasets written |
+| --- | --- | --- | --- |
+| `fused` | 2.82–2.89 s | 30 MB | 62 MB |
+| `materialized` | 9.04–9.35 s | 63 MB | 189 MB |
+| `hybrid`, both boundaries | 5.91–6.07 s | 61 MB | 189 MB |
+
+The output files of the three modes had the same SHA-256. The page cache was warm; no other machine or workload was measured.

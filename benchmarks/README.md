@@ -11,7 +11,7 @@ from the repository root.
 
 | You write | You get |
 | --- | --- |
-| input generator, one `prepare` function per implementation, how to compare | tests over parameter grids, differential checks against the reference, Criterion groups, a JSON trial runner, Python studies, statistics, reports |
+| input generator, a prepare and an execute function per implementation, how to compare | tests over parameter grids, differential checks against the reference, Criterion groups, a JSON trial runner, Python studies, statistics, reports |
 
 ## 2. Installation and prerequisites
 
@@ -26,12 +26,22 @@ uv sync --project benchmarks/python --all-extras     # plus Optuna
 The framework is two workspace crates that are not default members, so a plain
 `cargo build` or `cargo test` of Spectra compiles none of it.
 
+Each domain has a feature, so a build can hold one domain only:
+
+```sh
+cargo build --release -p spectra-bench --no-default-features --features bench-merging
+```
+
+`bench-numerics`, `bench-canonical`, `bench-normalize-trades`,
+`bench-normalize-depth`, `bench-merging`, `bench-conversion`, `bench-pipeline`,
+or `bench-all` (the default).
+
 ## 3. Running the first correctness test
 
 ```sh
 cargo test -p spectra-bench                          # every suite, framework, properties
 cargo test -p spectra-bench --test suites merge      # one suite
-cargo test --test components                         # Spectra's component conformance
+cargo test -p spectra-registry                       # component conformance
 ```
 
 ## 4. Running the first microbenchmark
@@ -110,7 +120,7 @@ arguments. Use `super::Rng::new(seed)` in `runner/src/suites/`. The input type
 implements `Hash`; its SHA-256 is recorded with every result, and results with
 different digests are refused as a comparison. If a field cannot be hashed,
 implement `Hash` over the source it was built from (see `TradeInput` in
-`suites/normalization.rs`). Generated data is for correctness and controlled
+`suites/trade.rs`). Generated data is for correctness and controlled
 experiments; it is not representative of a market.
 
 ## 9. Registering a new implementation
@@ -118,46 +128,27 @@ experiments; it is not representative of a market.
 Add one line to the suite:
 
 ```rust
-candidates: ["unrolled" => |input: Arc<Vec<u64>>, _| {
-    Box::new(move || sum_unrolled(&input))
-}],
+candidates: ["unrolled" => stateless(|input: &Vec<u64>| sum_unrolled(input))],
 ```
 
 Tests, benchmarks, the runner and studies pick it up. A merge strategy must
-also be described in `src/registry/catalog.rs` to be selectable from TOML; a
+also be described in `crates/spectra-registry/src/catalog.rs` to be selectable from TOML; a
 test fails if a registered merge strategy has no suite candidate.
 
 ## 10. Writing a reusable correctness suite
 
 The whole template is [`examples/stateless_suite.rs`](examples/stateless_suite.rs):
 
-```rust
+```rust file=benchmarks/examples/stateless_suite.rs
 pub fn suite() -> Suite<Vec<u64>, u64> {
     spectra_suite! {
         id: "example.sum",
-        contract: "example.sum.v1",
-        description: "sum of a slice",
-        unit: "element",
-        reference: "iterator" => |input: Arc<Vec<u64>>, _| {
-            Box::new(move || sum_reference(&input))
-        },
-        candidates: ["unrolled" => |input: Arc<Vec<u64>>, _| {
-            Box::new(move || sum_unrolled(&input))
-        }],
-        parameters: [ParameterSpec::integer("elements", 1_000, (0, 10_000_000), "length")],
-        workloads: [include_str!("workload.toml")],
-        generate: |params, seed| {
-            Ok((0..params.int("elements") as u64).map(|i| (i * 31 + seed) % 1_000).collect())
-        },
-        equivalence: ("exact", |expected, actual| exact(expected, actual)),
-        // Checked without the reference, which can be wrong too.
-        invariants: |input, output| {
-            exact(&input.iter().fold(0, |total, v| total + v), output)
-        },
-        work: |input| Work { operations: 1, events: input.len() as u64, bytes: 8 * input.len() as u64 },
-    }
-}
 ```
+
+A suite also states its `level` (what is measured: `L0` a scalar operation up to
+`L5` a whole process), an `estimate` of the input's size, which is checked
+against `SPECTRA_BENCH_MAX_INPUT_BYTES` (4 GiB) before anything is allocated,
+and `invariants` that do not use the reference.
 
 Then generate tests:
 
@@ -222,8 +213,9 @@ Failures shrink and are saved in a `proptest-regressions` file; commit it.
 
 ## 13. Benchmarking a stateless operation
 
-A suite is benchmarked by one line in `runner/benches/components.rs`, which you
-then add to `criterion_group!`:
+A suite is benchmarked by one line in its domain's module in
+`runner/benches/components.rs`, added to that module's `criterion_group!`.
+Candidates are verified before they are measured:
 
 ```rust
 spectra_bench!(decode_price, suite: decode::suite());
@@ -245,14 +237,16 @@ spectra_bench!(
 
 ## 14. Benchmarking a stateful operation
 
-`prepare` builds the state and returns the measured closure, so each sample
-gets fresh state ([`examples/stateful_suite.rs`](examples/stateful_suite.rs)):
+`case` takes two functions: the first builds fresh state for every sample, the
+second is measured
+([`examples/stateful_suite.rs`](examples/stateful_suite.rs)):
 
 ```rust
-reference: "rescan" => |input: Arc<Vec<u64>>, _| {
-    let mut window = VecDeque::with_capacity(WINDOW);      // setup, not measured
-    Box::new(move || input.iter().map(|&v| rescan(&mut window, v)).collect())
-},
+reference: "rescan" => case(
+    // Setup: not measured, and never shared between samples.
+    |input: &Arc<Vec<u64>>, _| (Arc::clone(input), VecDeque::with_capacity(WINDOW)),
+    |(input, window)| input.iter().map(|&v| rescan(window, v)).collect(),
+),
 ```
 
 Without a suite, give `setup`; the operation receives `&mut state` and `&inputs`:
@@ -271,12 +265,12 @@ spectra_bench!(
 ## 15. Excluding setup from measurements
 
 - Input generation is in `generate`; it runs once.
-- State, sources and buffers are built in the body of `prepare`.
-- Only the returned closure is timed. Its output is dropped after the timer, so
-  return large results instead of dropping them inside.
-- Do not clone input inside the closure unless cloning is the subject; the input
-  is an `Arc`.
-- No logging or file access in the closure.
+- State, sources and buffers are built by the first function of `case`.
+- Only the second function is timed. State and output are dropped after the
+  timer stops.
+- Do not clone input inside the timed function unless cloning is the subject;
+  the input is an `Arc`.
+- No logging or file access in the timed function.
 
 ## 16. Comparing multiple implementations
 

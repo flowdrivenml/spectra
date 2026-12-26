@@ -6,7 +6,7 @@ name = "Mathematical and data specifications"
 description = "Feature, sampling and canonical data definitions. Not an engine implementation."
 criticality = "R1"
 implementation = "implemented"
-paths = ["docs/content/features/**", "docs/content/canonical/**", "docs/content/execution/**", "docs/content/multi-venue/**", "docs/content/multi-stream/**"]
+paths = ["docs/content/canonical/**", "docs/content/execution/**", "docs/content/features/**", "docs/content/multi-stream/**", "docs/content/multi-venue/**"]
 
 [[components]]
 id = "documentation.reference_logic"
@@ -14,7 +14,7 @@ name = "Browser reference implementations"
 description = "TypeScript used by demonstrations, including reference sampling operators. Not the engine."
 criticality = "R1"
 implementation = "prototype"
-paths = ["docs/lib/**", "docs/data/**"]
+paths = ["docs/data/**", "docs/lib/**"]
 tests = ["docs/tests/**"]
 
 [[components]]
@@ -23,7 +23,7 @@ name = "Site components"
 description = "Next.js application, components and build scripts."
 criticality = "R2"
 implementation = "implemented"
-paths = ["docs/app/**/*.ts", "docs/app/**/*.tsx", "docs/components/**", "docs/scripts/**", "docs/*.ts", "docs/*.mjs", "docs/*.json", "docs/.gitignore", "docs/.prettierignore"]
+paths = ["docs/app/(docs)/**", "docs/app/documentation/**", "docs/app/engineering/**", "docs/components/**", "docs/scripts/**", "docs/.gitignore", "docs/.prettierignore", "docs/app/layout.tsx", "docs/app/not-found.tsx", "docs/app/page.tsx", "docs/app/search.json/route.ts", "docs/app/sitemap.ts", "docs/navigation.json", "docs/next.config.mjs", "docs/package-lock.json", "docs/package.json", "docs/playwright.config.ts", "docs/playwright.unit.config.ts", "docs/postcss.config.mjs", "docs/tsconfig.json"]
 
 [[components]]
 id = "documentation.pages"
@@ -31,8 +31,8 @@ name = "Narrative pages"
 description = "Proposal and other prose. Escalate pages that change a technical specification."
 criticality = "R2"
 implementation = "implemented"
-paths = ["docs/content/**", "docs/templates/**", "docs/README.md", "docs/NOTICE"]
-exclude = ["docs/content/features/**", "docs/content/canonical/**", "docs/content/execution/**", "docs/content/multi-venue/**", "docs/content/multi-stream/**", "docs/content/documentation/**", "docs/content/assets/**"]
+paths = ["docs/content/**", "docs/templates/**", "docs/NOTICE", "docs/README.md", "migration/**"]
+exclude = ["docs/content/assets/**", "docs/content/canonical/**", "docs/content/documentation/**", "docs/content/execution/**", "docs/content/features/**", "docs/content/multi-stream/**", "docs/content/multi-venue/**"]
 
 [[components]]
 id = "documentation.style"
@@ -40,7 +40,7 @@ name = "Styling and brand assets"
 description = "Stylesheets, logos and images."
 criticality = "R3"
 implementation = "implemented"
-paths = ["docs/app/**/*.css", "docs/content/assets/**", "assets/**"]
+paths = ["docs/content/assets/**", "assets/readme-emblem.webp", "docs/app/bench-architecture.css", "docs/app/bench-measurement.css", "docs/app/bench-optimization.css", "docs/app/bench-systems.css", "docs/app/canonical.css", "docs/app/code.css", "docs/app/diagram.css", "docs/app/engineering.css", "docs/app/features.css", "docs/app/figures.css", "docs/app/find.css", "docs/app/foundations.css", "docs/app/global.css", "docs/app/home.css", "docs/app/interactive.css", "docs/app/lab.css", "docs/app/sections.css", "docs/app/theme.css", "docs/app/visualization.css"]
 
 [[components]]
 id = "documentation.tests"

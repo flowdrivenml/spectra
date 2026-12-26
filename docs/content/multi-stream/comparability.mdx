@@ -42,7 +42,7 @@ For a linear contract with multiplier $\mu$, $n$ contracts at price $p$ are $n\m
 
 ## Causal references
 
-Every conversion rate $x$, reference price $r$, volatility $\hat\sigma$ and basis $\bar\beta$ must be computed from observations available strictly before the value being converted, carry its age, and invalidate the result when too old. The copied conversion code already advances its external references strictly before each event timestamp (`src/convert/reference/external.rs`), and the existing configuration has `conversion.max_rate_age`.
+Every conversion rate $x$, reference price $r$, volatility $\hat\sigma$ and basis $\bar\beta$ must be computed from observations available strictly before the value being converted, carry its age, and invalidate the result when too old. The copied conversion code already advances its external references strictly before each event timestamp (`crates/spectra-historical/src/convert/reference/external.rs`), and the existing configuration has `conversion.max_rate_age`.
 
 A reference built from the group itself includes the venue being measured. To ask how one venue differs from the rest, exclude it ([leave-one-out](scopes.mdx)).
 

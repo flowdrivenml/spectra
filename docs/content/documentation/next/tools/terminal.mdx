@@ -11,7 +11,7 @@ source: examples/terminal
 `examples/terminal` demonstrates the proposed Spectra Terminal. Every number is derived from a tick counter and the chosen settings. It opens no file, socket or engine.
 
 ```sh
-cargo run --example terminal
+cargo run -p spectra-examples --example terminal
 ```
 
 It needs an interactive terminal.
@@ -37,5 +37,5 @@ Terminal setup and restoration, including interrupt handling, are in `examples/t
 ## Verification
 
 ```sh
-cargo test --example terminal
+cargo test -p spectra-examples --example terminal
 ```

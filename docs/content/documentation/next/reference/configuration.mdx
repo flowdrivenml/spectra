@@ -3,7 +3,7 @@ nav: Runtime configuration
 status: implemented
 description: Every runtime setting the three binaries read today, with defaults and limits.
 proposal: configuration/index, configuration/execution
-source: src/runtime, src/job/merge.rs
+source: crates/spectra-historical/src/runtime, crates/spectra-core/src, crates/spectra-historical/src/job/merge.rs
 ---
 
 # Runtime configuration
@@ -13,9 +13,9 @@ This is what the crate reads now. The layered configuration in the [proposal](..
 Unknown keys are rejected. No runtime file ships with the repository; the default paths are `data/.config/engine/normalize.toml`, `merge.toml` and `convert.toml`. Each binary can print its schema with `--runtime-schema` and the effective values of a file with `--runtime-settings`.
 
 ```sh
-cargo run --release --bin spectra-normalize -- --runtime-schema
-cargo run --release --bin spectra-merge -- --runtime-schema
-cargo run --release --bin spectra-convert -- --runtime-schema
+cargo run --release -p spectra -- normalize --runtime-schema
+cargo run --release -p spectra -- merge --runtime-schema
+cargo run --release -p spectra -- convert --runtime-schema
 ```
 
 ## Normalization

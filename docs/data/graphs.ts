@@ -35,6 +35,48 @@ export type GraphSpec = {
 
 const causal = "Incremental: each output depends only on events seen so far.";
 
+const projectPipeline: GraphSpec = {
+  title: "spectra run",
+  caption:
+    "One process. Materialized mode writes and rereads every stage; hybrid mode writes the chosen boundaries while forwarding.",
+  nodes: {
+    files: {
+      kind: "input",
+      label: "Source files",
+      summary: "CSV trades and JSON Lines depth, plain or compressed.",
+    },
+    normalize: {
+      kind: "prepare",
+      label: "Decode and normalize",
+      summary: "One source per stream, read incrementally.",
+      history: causal,
+    },
+    merge: {
+      kind: "operator",
+      label: "Merge",
+      summary: "By timestamp, stream rank and position in the stream.",
+      history: causal,
+    },
+    convert: {
+      kind: "operator",
+      label: "Convert",
+      summary: "Optional. Uses only strictly earlier reference trades.",
+      history: causal,
+    },
+    dataset: {
+      kind: "output",
+      label: "Dataset",
+      summary: "Parquet and a manifest, renamed into place when the run succeeds.",
+    },
+  },
+  edges: [
+    ["files", "normalize"],
+    ["normalize", "merge"],
+    ["merge", "convert"],
+    ["convert", "dataset"],
+  ],
+};
+
 const overview: GraphSpec = {
   title: "Proposed scope of Spectra",
   caption:
@@ -734,6 +776,7 @@ const benchmarkTrial: GraphSpec = {
 };
 
 export const graphs = {
+  projectPipeline,
   canonicalPipeline,
   benchmarkTrial,
   overview,

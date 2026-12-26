@@ -40,7 +40,7 @@ A rejected update leaves the previous image unchanged. A detected gap is a diffe
 | `BTreeBook` | Tree per side, integer units | Proposed |
 | `SortedVecBook` | Sorted vector per side | same file |
 | `DenseBook` | One slot per tick in a fixed span, optional bitmap | Proposed |
-| `BookStore` | Tree per side, `Decimal` keys | `src/domain/book/store.rs` |
+| `BookStore` | Tree per side, `Decimal` keys | `crates/spectra-book/src/store.rs` |
 
 A dense book refuses prices outside its span. That is a narrower contract and must be visible in the output rather than handled by dropping levels. How to compare them is described under [memory and data structures](../benchmarking/memory-and-data-structures.mdx).
 

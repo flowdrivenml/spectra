@@ -16,13 +16,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "review"))
 from reviewlib.inventory import git, matches, split  # noqa: E402
 
 REPOSITORY_URL = "https://github.com/flowdrivenml/spectra/"
-PREFIXES = ("src/", "tests/", "examples/", "scripts/", "docs/", ".github/")
+PREFIXES = ("src/", "tests/", "examples/", "scripts/", "crates/", "apps/", "configs/", "docs/", ".github/")
 STATUSES = ("prototype", "implemented", "verified")
 # Prose outside the site whose relative links must resolve.
 PROSE = ["*.md", "scripts/**/*.md", "docs/README.md"]
 ROOT = "docs/content/documentation/next/"
 # Components with files matching these need a page under ROOT.
-REQUIRED_FOR = ["src/**", "scripts/**", "examples/**"]
+REQUIRED_FOR = ["src/**", "crates/**", "apps/**", "scripts/**", "examples/**"]
 FENCE = re.compile(r"^([ \t]*)(`{3,}|~{3,})([^\n]*)\n(.*?)^[ \t]*\2[ \t]*$", re.M | re.S)
 
 
@@ -156,14 +156,27 @@ class Checker:
                 self.command(where, line.strip().removeprefix("$ "))
 
     def targets(self):
+        """Names of every package's binaries, examples, tests and features."""
         if self._targets is None:
-            manifest = tomllib.loads(self.inventory.text("Cargo.toml")) if "Cargo.toml" in self.files else {}
-            found = {kind: {t["name"] for t in manifest.get(kind, [])} for kind in ("bin", "example", "test")}
-            found["features"] = set(manifest.get("features", {}))
-            for kind, folder in (("bin", "src/bin"), ("example", "examples"), ("test", "tests")):
-                for f in self.inventory.select([f"{folder}/*.rs", f"{folder}/*/main.rs"]):
-                    name = posixpath.relpath(f, folder).split("/")[0].removesuffix(".rs")
-                    found[kind].add(name)
+            found = {kind: set() for kind in ("bin", "example", "test", "features")}
+            self._packages = {}
+            for path in self.inventory.select(["Cargo.toml", "**/Cargo.toml"]):
+                manifest = tomllib.loads(self.inventory.text(path))
+                base = posixpath.dirname(path)
+                under = lambda name: posixpath.join(base, name)
+                package = manifest.get("package", {}).get("name")
+                if package:
+                    self._packages[package] = base
+                    if under("src/main.rs") in self.files:
+                        found["bin"].add(package)
+                for kind in ("bin", "example", "test"):
+                    found[kind] |= {t["name"] for t in manifest.get(kind, []) if "name" in t}
+                found["features"] |= set(manifest.get("features", {}))
+                for kind, folder in (("bin", "src/bin"), ("example", "examples"), ("test", "tests")):
+                    folder = under(folder)
+                    for f in self.inventory.select([f"{folder}/*.rs", f"{folder}/*/main.rs"]):
+                        name = posixpath.relpath(f, folder).split("/")[0].removesuffix(".rs")
+                        found[kind].add(name)
             self._targets = found
         return self._targets
 
@@ -185,6 +198,10 @@ class Checker:
                     for feature in own[i + 1].split(","):
                         if feature not in self.targets()["features"]:
                             self.errors.append(f"{where}: no cargo feature {feature!r}")
+            if not binary and "run" in own and "--" in words:
+                for i, word in enumerate(own[:-1]):
+                    if word in ("-p", "--package") and own[i + 1] in self.targets()["bin"]:
+                        binary = own[i + 1]
             words = words[words.index("--") + 1:] if binary and "--" in words else []
         elif posixpath.basename(words[0]).startswith("spectra-"):
             binary = posixpath.basename(words[0])
@@ -192,9 +209,11 @@ class Checker:
                 self.errors.append(f"{where}: no binary {binary!r}")
                 return
             words = words[1:]
-        if binary and f"src/bin/{binary}.rs" in self.files:
-            # Flags are accepted by the binary's own source or the library.
-            sources = self.inventory.select([f"src/bin/{binary}.rs", "src/**/*.rs"])
+        base = self._packages.get(binary) if binary and self.targets() else None
+        if binary and (base is not None or f"src/bin/{binary}.rs" in self.files):
+            # Flags are accepted by the binary's own sources or a library.
+            own = [f"{base}/src/**/*.rs"] if base else []
+            sources = self.inventory.select([f"src/bin/{binary}.rs", "src/**/*.rs", "crates/**/*.rs", *own])
             for flag in (w.split("=")[0] for w in words if w.startswith("--") and len(w) > 2):
                 name = flag[2:].replace("-", "_")
                 derived = re.compile(rf'"{re.escape(flag)}"|long\s*=\s*"{re.escape(flag[2:])}"|\blong\b[^\n]*\]\s*(?:pub\s+)?{name}\s*:', re.S)
@@ -206,7 +225,7 @@ class Checker:
                 self.errors.append(f"{where}: docs/package.json has no script {words[2]!r}")
         for word in words:
             name = word.removeprefix("./")
-            if name.startswith(PREFIXES[:4]) and not re.search(r"[<>{}$*=:]|\.\.\.|…", name) and not self.exists(name):
+            if name.startswith(PREFIXES[:7]) and not re.search(r"[<>{}$*=:]|\.\.\.|…", name) and not self.exists(name):
                 self.errors.append(f"{where}: {name} does not exist")
 
 

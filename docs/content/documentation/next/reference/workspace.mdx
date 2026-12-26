@@ -1,0 +1,54 @@
+---
+nav: Workspace
+status: implemented
+description: The crates of the workspace, what each owns and how tests are laid out.
+source: Cargo.toml
+---
+
+# Workspace
+
+## Behaviour and algorithms
+
+| Crate | Owns |
+| --- | --- |
+| `spectra-core` | errors, integrity observations, bounded collections, limits |
+| `spectra-numerics` | exact decimal, fixed-point and timestamp parsing |
+| `spectra-instruments` | instrument specifications, currencies, catalog |
+| `spectra-canonical` | canonical events and representation profiles |
+| `spectra-book` | order book, sequence and boundary state |
+| `spectra-decode` | source containers, CSV and XLSX rows |
+| `spectra-normalize` | source records to normalized events |
+| `spectra-merge` | head selection and in-memory merging |
+| `spectra-convert` | exact conversion and reference selection |
+| `spectra-storage` | canonical Parquet schemas and writers |
+| `spectra-pipeline` | streaming composition of the components |
+| `spectra-registry` | component descriptors and selection |
+| `spectra-config` | modular project configuration |
+| `spectra-runtime` | planning, execution modes, datasets |
+| `spectra-instrumentation` | scoped measurement |
+| `spectra-historical` | the job engine: reconciliation, checkpoints, publication |
+
+`apps/spectra` is the program, `examples/` the runnable examples and `benchmarks/` the suites and runner.
+
+## Usage
+
+A consumer depends only on what it uses. `examples/production` builds from three crates, without Arrow, Parquet, TOML or the command line:
+
+```sh
+cargo run -p spectra-example-production
+cargo tree -p spectra-example-production -e normal
+```
+
+Those three still bring `rust_decimal`, `chrono`, `serde` and `serde_json` through the canonical, instrument and numeric crates.
+
+## Limitations and edge cases
+
+`spectra-registry` depends on the command line parser for one value type. `spectra-historical` is one large crate, because its stages share job, runtime and publication types.
+
+## Verification and benchmarking
+
+Tests live with the crate they cover and are discovered by Cargo. A debug build of all of them uses tens of gigabytes.
+
+```sh
+cargo test --workspace
+```

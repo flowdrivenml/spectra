@@ -32,7 +32,7 @@ python3 scripts/docs/check --base main
 python3 -m unittest discover -s scripts/review/tests
 python3 -m unittest discover -s scripts/docs/tests
 python3 -m unittest discover -s scripts/acquisition/tests
-cargo test
+cargo test --workspace
 cd docs && npm run verify
 ```
 

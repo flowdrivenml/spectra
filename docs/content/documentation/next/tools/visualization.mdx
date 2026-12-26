@@ -11,8 +11,8 @@ source: examples/visualization
 `examples/visualization` draws price by time for a generated order book with a feed gap and a limited number of published levels. It is not the visualization engine and shows no market data. Its dependencies are compiled only with the `visualization` feature.
 
 ```sh
-cargo run --release --features visualization --example visualization
-cargo run --release --features visualization --example visualization -- --png field.png --cursor 300
+cargo run --release -p spectra-examples --features visualization --example visualization
+cargo run --release -p spectra-examples --features visualization --example visualization -- --png field.png --cursor 300
 ```
 
 | Option | Effect |
@@ -43,5 +43,5 @@ Fixed synthetic data of 512 samples by 128 price rows, no input files, no saved 
 ## Verification
 
 ```sh
-cargo test --features visualization --example visualization
+cargo test -p spectra-examples --features visualization --example visualization
 ```

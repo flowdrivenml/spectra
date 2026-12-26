@@ -3,7 +3,7 @@ nav: Integrity and reconciliation
 status: implemented
 description: Violation categories, fail or degrade thresholds, timestamp regressions and overlapping sources.
 proposal: canonical/validation, multi-stream/quality
-source: src/runtime, src/normalize/metrics, src/normalize/policies.rs, src/normalize/reconcile.rs, src/validation
+source: crates/spectra-historical/src/runtime, crates/spectra-core/src, crates/spectra-historical/src/normalize, crates/spectra-historical/src/normalize/policies.rs, crates/spectra-historical/src/normalize/reconcile.rs, crates/spectra-canonical/src
 ---
 
 # Integrity and reconciliation
@@ -58,8 +58,8 @@ Depth sources are ordered as whole books. Independent overlapping books are refu
 ## Verification
 
 ```sh
-cargo test --lib normalize::reconcile
-cargo test --lib runtime::policies
+cargo test -p spectra-historical --lib normalize::reconcile
+cargo test -p spectra-historical --lib runtime::policies
 ```
 
 Errors from the crate are values of `SpectraError`.

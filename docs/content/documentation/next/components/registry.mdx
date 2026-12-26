@@ -1,8 +1,8 @@
 ---
 nav: Component registry
 status: implemented
-description: The executable list of processing components, TOML selection, validation rules and the spectra-components command.
-source: src/registry, src/bin/spectra-components.rs
+description: The executable list of processing components, TOML selection, validation rules and the spectra components command.
+source: crates/spectra-registry/src, apps/spectra/src/commands/components.rs
 ---
 
 # Component registry
@@ -56,26 +56,26 @@ ordering = "chronological"
 ## Command line
 
 ```sh
-cargo run --bin spectra-components -- list --category merge
-cargo run --bin spectra-components -- show merge.binary_heap
-cargo run --bin spectra-components -- representations
-cargo run --bin spectra-components -- validate --config examples/components/compact.toml
-cargo run --bin spectra-components -- --format json plan --config examples/components/linear-scan.toml
+cargo run -p spectra -- components list --category merge
+cargo run -p spectra -- components show merge.binary_heap
+cargo run -p spectra -- components representations
+cargo run -p spectra -- components validate --config examples/components/compact.toml
+cargo run -p spectra -- components --format json plan --config examples/components/linear-scan.toml
 ```
 
 `validate` exits with an error for `examples/components/invalid.toml`, which contradicts its own profile.
 
 ## Extending or replacing
 
-Add a descriptor in `src/registry/catalog.rs`. To select it from TOML, add it to the match in `Plan::prepare`; a registered but uncompiled selection is reported as such. External crates can register their own contracts and descriptors in their own `Registry` value, but `Plan::prepare` dispatches only built-in implementations.
+Add a descriptor in `crates/spectra-registry/src/catalog.rs`. To select it from TOML, add it to the match in `Plan::prepare`; a registered but uncompiled selection is reported as such. External crates can register their own contracts and descriptors in their own `Registry` value, but `Plan::prepare` dispatches only built-in implementations.
 
 ## Limitations
 
-- Selection applies to the [in-memory pipeline](composition.mdx). `spectra-normalize`, `spectra-merge` and `spectra-convert` do not read it.
+- Selection applies to the [in-memory pipeline](composition.mdx). `spectra normalize`, `spectra merge` and `spectra convert` do not read it.
 - Parameters are validated only where this page lists a range.
 
 ## Verification
 
 ```sh
-cargo test --test components registry
+cargo test -p spectra-registry
 ```

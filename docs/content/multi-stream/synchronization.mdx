@@ -88,6 +88,6 @@ Events that share a time have no known order. A tie-break such as venue rank giv
 
 ## What the copied code does
 
-The merge orders by `(timestamp_ns, stream_rank, task_rank, event_ordinal)` (`src/merge/heads/ordering.rs`), with exchange event time as the only primary key. It carries `system_timestamp_ns` through without ordering on it. `src/merge/heads/kway.rs` states that it supplies no arrival-order, watermark, lateness or asynchronous policy. Receipt-time ordering, delay models and instant batches are therefore **new work**.
+The merge orders by `(timestamp_ns, stream_rank, task_rank, event_ordinal)` (`crates/spectra-merge/src/ordering.rs`), with exchange event time as the only primary key. It carries `system_timestamp_ns` through without ordering on it. `crates/spectra-merge/src/kway.rs` states that it supplies no arrival-order, watermark, lateness or asynchronous policy. Receipt-time ordering, delay models and instant batches are therefore **new work**.
 
 The open decision is [D009](../decisions/index.mdx#d009-cross-instrument-synchronization).

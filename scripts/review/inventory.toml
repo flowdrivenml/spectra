@@ -1,7 +1,7 @@
 # What the inventory looks at. Component definitions are in components/*.toml.
 
 # Untracked files are considered only below these roots; tracked files anywhere.
-roots = ["src", "tests", "examples", "benchmarks", "scripts", "docs", "data/.config", ".github", "assets", "LICENSES"]
+roots = ["apps", "crates", "configs", "migration", "tests", "examples", "benchmarks", "scripts", "docs", "data/.config", ".github", "assets", "LICENSES"]
 
 # Never reported as unclassified, and never part of a component.
 ignore = [
@@ -21,7 +21,7 @@ ignore = [
 patterns = ["docs/**", "assets/**"]
 note = "docs.yml type checks, builds and tests the site nightly on main. Not a mathematical review."
 [[automation]]
-patterns = ["benchmarks/**", "src/**"]
+patterns = ["benchmarks/**", "crates/**", "apps/**"]
 note = "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review."
 [[automation]]
 patterns = ["scripts/review/**", "scripts/docs/**"]

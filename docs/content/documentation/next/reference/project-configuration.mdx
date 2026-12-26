@@ -1,0 +1,90 @@
+---
+nav: Project configuration
+status: implemented
+description: How a project split over several TOML files resolves into one configuration.
+source: crates/spectra-config/src
+proposal: configuration/project-structure
+---
+
+# Project configuration
+
+A project is an entry file, usually `spectra.toml`, and the files it names. This is the configuration of [`spectra run`](pipeline.mdx); job documents are separate and described under [Configuration](configuration.mdx).
+
+## Behaviour and algorithms
+
+Layers apply in this order; a later layer replaces earlier values:
+
+1. built-in defaults;
+2. the file named by `profile`;
+3. the entry file;
+4. the file named by `pipeline`;
+5. `--set key=value` overrides.
+
+A file listed in `include` belongs to the layer of the file that lists it. Two files of one layer may not define the same key, or a key and a table at the same place, so include order never decides a value. Only the entry file may name `profile` and `pipeline`. Relative paths, in `include` and in inputs and outputs, are relative to the entry file's directory.
+
+`schema_version = 1` is required in the entry file. Include cycles, missing files, unknown keys, wrong types and other versions are errors. Instrument sizes are text, so no value passes through binary floating point.
+
+## Configuration
+
+| Parameter | Default | Meaning |
+| --- | --- | --- |
+| `project.name` | `"spectra"` | label |
+| `execution.mode` | `"fused"` | `fused`, `materialized` or `hybrid` |
+| `execution.workers` | `1` | accepted; the engine is sequential |
+| `execution.batch_rows` | `8192` | rows per output row group |
+| `canonical.profile` | `"decimal"` | `decimal` or `compact_integer` |
+| `merge.implementation` | `"binary_heap"` | `binary_heap` or `linear_scan` |
+| `merge.ordering` | `"chronological"` | only value accepted |
+| `conversion.target_quote` | unset | unset means no conversion |
+| `conversion.max_hops` | `2` | longest conversion path |
+| `conversion.max_staleness_ns` | `60000000000` | oldest usable reference |
+| `integrity.reorder_window_ns` | `0` | how far back a source may step |
+| `integrity.reconciliation` | `"none"` | only value accepted |
+| `resources.max_open_inputs` | `64` | streams |
+| `resources.max_reorder_records` | `100000` | records one source may hold while reordering |
+| `persist.normalized`, `persist.merged` | `false` | hybrid mode boundaries to write |
+| `persist.path` | `"results/intermediate"` | intermediate datasets |
+| `output.kind` | `"parquet"` | `parquet` or `none` |
+| `output.path` | `"results/output"` | must not exist |
+
+Three tables are named by the project: `instruments.<name>`, `decoding.<name>` and `inputs.<name>`. An input has a `kind` (`trades`, `depth` or `timeline`), `files`, `instrument` and `decoding` (not for `timeline`), and optionally `role` (`market` or `reference`), `rank`, `member` and `enabled`.
+
+## Usage
+
+The entry file of the example project:
+
+```toml file=configs/examples/crypto/spectra.toml
+schema_version = 1
+pipeline = "config/pipeline.toml"
+include = [
+    "config/instruments.toml",
+    "config/decoding.toml",
+    "config/inputs.toml",
+]
+```
+
+```sh
+cargo run -p spectra -- config explain --config configs/examples/crypto/spectra.toml merge
+```
+
+## API
+
+`spectra_config::resolve(entry, overrides)` returns `Resolved`: the effective table, the origin of every value and the typed `Project`.
+
+## Architecture and cost
+
+Files are read once. The result is immutable; its TOML text identifies the configuration, and datasets record it with its SHA-256.
+
+## Limitations and edge cases
+
+The five-layer precedence of the design proposal is implemented as above; named profile directories, environment variables and per-command inheritance are not.
+
+## Extending or replacing
+
+Add a field to `crates/spectra-config/src/schema.rs`, its default to `DEFAULTS` in `resolve.rs`, and its use to the planner.
+
+## Verification and benchmarking
+
+```sh
+cargo test -p spectra-config
+```

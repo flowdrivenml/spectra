@@ -6,9 +6,11 @@ leave work that is correct, documented and easy to review.
 
 ## Repository
 
-- `src/`, `tests/`: the Rust crate (normalization, merge, currency conversion),
-  see `PROVENANCE.md` for code notices. Feature, sampling and execution
-  engines are not implemented.
+- `crates/`, `apps/spectra/`: the Rust workspace (normalization, merge,
+  currency conversion) and its one program; `examples/`, `configs/`. See
+  `PROVENANCE.md` for code notices. Feature, sampling and execution engines are
+  not implemented.
+- `benchmarks/`: suites, runner and studies; see `benchmarks/README.md`.
 - `docs/`: the website (design proposal, implementation documentation and
   engineering pages); see `docs/README.md`.
 - `scripts/review/`: component definitions and the personal review tracker.
@@ -16,6 +18,15 @@ leave work that is correct, documented and easy to review.
 - `legacy/`: retired Python code. Leave it alone.
 
 A debug build of all Rust tests can use tens of GB.
+
+## New components
+
+Each comes with an implementation, a semantic contract, tests, a benchmark
+definition where performance matters, documentation, an inventory entry and a
+note on how to extend or replace it. Depend only on the crates used; keep
+files, configuration and the command line out of component crates. Check a
+performance claim by running the benchmark. Automated verification is not
+personal review.
 
 ## Documentation is part of the implementation
 

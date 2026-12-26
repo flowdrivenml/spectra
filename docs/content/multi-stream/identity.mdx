@@ -27,7 +27,7 @@ A **market** is venue plus instrument plus revision. A **stream** is a market pl
 
 ## Relation to canonical records
 
-The copied canonical envelope (`src/domain/canonical/envelope.rs`) already carries `event_timestamp_ns`, an optional `system_timestamp_ns`, `exchange`, `instrument_id`, `symbol` and `stream_id`. The instrument identity in `src/domain/instrument/` carries exchange, symbol, instrument kind and contract kind. The venue set is closed for known venues with a bounded code for others.
+The copied canonical envelope (`crates/spectra-canonical/src/envelope.rs`) already carries `event_timestamp_ns`, an optional `system_timestamp_ns`, `exchange`, `instrument_id`, `symbol` and `stream_id`. The instrument identity in `crates/spectra-instruments/src/` carries exchange, symbol, instrument kind and contract kind. The venue set is closed for known venues with a bounded code for others.
 
 That covers naming. It does not cover feed type, resolution, timestamp semantics, sequence domain or source identity, and a system timestamp is not a receipt time unless the source says so. The proposal is to keep records compact and hold the remaining components once per stream, in a registry that a record refers to by a small integer. This fits the [minimal metadata representation](../canonical/metadata.mdx): constant facts are stored once, not on every event.
 

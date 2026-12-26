@@ -1,9 +1,9 @@
 ---
 nav: Running normalization
 status: implemented
-description: What spectra-normalize reads, the job it takes, how it executes and what it publishes.
+description: What spectra normalize reads, the job it takes, how it executes and what it publishes.
 proposal: canonical/index, configuration/data-processing
-source: src/normalize, src/bin/spectra-normalize.rs, src/config, src/job
+source: crates/spectra-historical/src/normalize, crates/spectra-normalize/src/schema, crates/spectra-numerics/src, crates/spectra-normalize/src/kernels, apps/spectra/src/commands/normalize.rs, crates/spectra-historical/src/config, crates/spectra-historical/src/job
 ---
 
 # Normalization
@@ -23,8 +23,8 @@ One job produces trades or depth, never both. A trade task has exactly one norma
 ## Command line
 
 ```sh
-cargo run --release --bin spectra-normalize -- --runtime-schema
-cargo run --release --bin spectra-normalize -- --validate-profiles "$PWD/data/.config/engine/normalize"
+cargo run --release -p spectra -- normalize --runtime-schema
+cargo run --release -p spectra -- normalize --validate-profiles "$PWD/data/.config/engine/normalize"
 ```
 
 Profile roots must be absolute paths. All options are listed in the [command reference](../reference/cli.mdx). The response is one JSON object on standard output; diagnostics go to standard error. `--output-root` redirects datasets and staging to a fresh directory, which is useful for trials.
@@ -71,8 +71,8 @@ Depth keeps a level-row file plus an event index (`events.parquet`) that records
 ## Verification
 
 ```sh
-cargo test --test historical_normalize
-cargo test --test normalization_progress
+cargo test -p spectra-historical --test normalize
+cargo test -p spectra-historical --test normalization_progress
 ```
 
 No benchmark of normalization exists in this repository.

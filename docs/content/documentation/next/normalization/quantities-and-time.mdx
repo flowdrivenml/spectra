@@ -3,7 +3,7 @@ nav: Numbers and time
 status: implemented
 description: Exact decimal parsing, timestamp encodings, trade side and the quantity formulas.
 proposal: canonical/numerical-representations, canonical/quantities, canonical/time
-source: src/normalize/schema, src/persistence/parquet
+source: crates/spectra-normalize/src/schema, crates/spectra-numerics/src, crates/spectra-storage/src/parquet
 ---
 
 # Numbers and time
@@ -51,7 +51,7 @@ The canonical side is the aggressor side, `buy` or `sell`, taken from the source
 ## Verification
 
 ```sh
-cargo test --lib normalize::schema
+cargo test -p spectra-normalize -p spectra-numerics
 ```
 
 Errors from the crate are values of `SpectraError`.

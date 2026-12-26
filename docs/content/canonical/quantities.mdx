@@ -43,8 +43,8 @@ One contract of 100 quote units at price 30000 is 100 / 30000 = 0.003333… base
 | Path | Behaviour today |
 | --- | --- |
 | Exact-only policy | Refuses a recurring result |
-| Normalization (`src/normalize/schema/quantity.rs`) | `Decimal` division, which rounds |
-| Conversion (`src/convert/values/`) | Scale 28 with half-even rounding |
+| Normalization (`crates/spectra-normalize/src/schema/quantity.rs`) | `Decimal` division, which rounds |
+| Conversion (`crates/spectra-convert/src/`) | Scale 28 with half-even rounding |
 
 These are three policies. The proposal is that each output declares one: **exact or refuse**, or **rounded at a stated scale and mode**. Which applies to normalization is [open](open-decisions.mdx).
 

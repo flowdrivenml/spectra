@@ -24,7 +24,7 @@ Archives often carry only event time. Substituting one for another is not allowe
 | Historical canonical events | `i64` Unix nanoseconds, optional system time |
 | Research execution | `i128` nanoseconds; message sent, request and receipt times on the batch |
 | Causal selection | A stamp with nanoseconds and published precision; availability with local nanoseconds and arrival ordinal; a decision time bounding both |
-| Merge (`src/merge/heads/`) | `MergeKey`: timestamp, stream rank, task rank, event ordinal |
+| Merge (`crates/spectra-merge/src/`) | `MergeKey`: timestamp, stream rank, task rank, event ordinal |
 
 ## Rules
 

@@ -3,12 +3,12 @@ nav: Currency conversion
 status: implemented
 description: Converting a merged timeline into one quote currency with causal reference prices and exact arithmetic.
 proposal: canonical/conversion, multi-venue/features/index
-source: src/convert, src/bin/spectra-convert.rs, src/job/convert.rs
+source: crates/spectra-historical/src/convert, crates/spectra-convert/src, apps/spectra/src/commands/convert.rs, crates/spectra-historical/src/job/convert.rs
 ---
 
 # Currency conversion
 
-`spectra-convert` adds prices and quote quantities in a target currency to a merged dataset. Original values are kept; converted values are added beside them.
+`spectra convert` adds prices and quote quantities in a target currency to a merged dataset. Original values are kept; converted values are added beside them.
 
 ## Reference graph
 
@@ -71,12 +71,13 @@ Workers must satisfy: files $= 2w + 2$ (or $3w + 2$ with a separate reference) w
 
 ## Extending
 
-A new price source means a new variant of `ConversionPriceSource` and a reference reader in `src/convert/reference`. The path graph and decimal arithmetic in `spectra::convert` are usable on their own (`ConversionGraph`, `ConversionDecimal`, `convert_trade_values`).
+A new price source means a new variant of `ConversionPriceSource` and a reference reader in `crates/spectra-historical/src/convert`. The path graph and decimal arithmetic in `spectra::convert` are usable on their own (`ConversionGraph`, `ConversionDecimal`, `convert_trade_values`).
 
 ## Verification
 
 ```sh
-cargo test --test shared_conversion --test historical_convert
+cargo test -p spectra-convert
+cargo test -p spectra-historical --test convert
 ```
 
 Errors from the crate are values of `SpectraError`.

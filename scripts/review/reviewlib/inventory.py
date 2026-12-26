@@ -189,7 +189,8 @@ class Inventory:
             return tomllib.loads(self.text(name)) if name in self.files else {}
 
         manifest, lock = load("Cargo.toml"), load("Cargo.lock")
-        return manifest.get("dependencies", {}), lock.get("package", [])
+        declared = manifest.get("workspace", {}).get("dependencies") or manifest.get("dependencies", {})
+        return declared, lock.get("package", [])
 
     def external(self, cid):
         """Requirement and locked versions of the crates named in `external`, by

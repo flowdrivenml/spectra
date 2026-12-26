@@ -2,16 +2,31 @@
 nav: Commands
 status: implemented
 description: Options and exit codes of the Spectra command line programs.
-source: src/bin
+source: apps/spectra/src/commands
 ---
 
 # Commands
 
-## spectra-components
+## Project commands
+
+`spectra` is the one program. These commands run the [configured pipeline](pipeline.mdx); each takes `--config <spectra.toml>` (default `spectra.toml`), repeatable `--set key=value` and `--json`.
+
+| Command | Effect |
+| --- | --- |
+| `run` | plan, then execute |
+| `validate` | plan only: configuration, inputs, dependencies and output paths |
+| `plan` | show stages, stream order, materialization points and settings with their origins |
+| `config resolve` | print the effective configuration |
+| `config validate` | check files, keys and types only |
+| `config explain <key>` | show the values below a key and the file that set each |
+
+`normalize`, `merge`, `convert` and `components` keep the options of the former `spectra-normalize`, `spectra-merge`, `spectra-convert` and `spectra-components` programs, described below.
+
+## spectra components
 
 Lists and validates processing components: `list`, `show`, `representations`, `validate` and `plan`. See the [component registry](../components/registry.mdx#command-line). Benchmarks have their own [`spectra-bench` and `spectra-study`](../testing/index.mdx) commands.
 
-## spectra-normalize
+## spectra normalize
 
 Exactly one input mode is required.
 
@@ -31,7 +46,7 @@ Exactly one input mode is required.
 
 Exit status: 0 complete, 1 failed, 130 interrupted.
 
-## spectra-merge
+## spectra merge
 
 | Option | Effect |
 | --- | --- |
@@ -44,7 +59,7 @@ Exit status: 0 complete, 1 failed, 130 interrupted.
 
 Exit status: 0 or 1.
 
-## spectra-convert
+## spectra convert
 
 | Option | Effect |
 | --- | --- |

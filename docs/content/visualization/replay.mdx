@@ -50,7 +50,7 @@ $$
 
 $S$ grows with book depth, window features and raster history, so it must be measured per pipeline; this page claims no value. Checkpoints can be built lazily during the first pass and thinned when a memory budget is reached. A checkpoint from another configuration or build is rejected, not adapted.
 
-A book segment start is a natural checkpoint, because state there does not depend on earlier events. The copied merge code already records resume positions (`MergeCheckpoint` in `src/merge/depth/checkpoint.rs`: dataset, task, segment, time and canonical row offset). Those are positions in the data, **not** snapshots of book or feature state.
+A book segment start is a natural checkpoint, because state there does not depend on earlier events. The copied merge code already records resume positions (`MergeCheckpoint` in `crates/spectra-historical/src/merge/depth/checkpoint.rs`: dataset, task, segment, time and canonical row offset). Those are positions in the data, **not** snapshots of book or feature state.
 
 ## Causal restriction
 

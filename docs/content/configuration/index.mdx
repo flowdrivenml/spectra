@@ -82,15 +82,15 @@ The crate reads these. They keep their current shape; the proposal does not rena
 
 | File | Read by | Notes |
 | --- | --- | --- |
-| Normalization runtime TOML, `schema_version = 1` | `spectra-normalize --config` | Resources and integrity policy; unknown keys rejected |
-| Merge and conversion runtime TOML, `schema_version = 1` | `spectra-merge`, `spectra-convert` | Resources, Parquet and partitioning settings |
+| Normalization runtime TOML, `schema_version = 1` | `spectra normalize --config` | Resources and integrity policy; unknown keys rejected |
+| Merge and conversion runtime TOML, `schema_version = 1` | `spectra merge`, `spectra convert` | Resources, Parquet and partitioning settings |
 | Layout profiles under `data/.config/engine/normalize/profiles/`, `schema_version = 2` | Format catalogue | How one exchange layout is read |
 | Jobs and prepared batches | The same binaries | JSON, not user-authored TOML |
 
 A test fixture of the current normalization runtime file, unchanged:
 
 ```toml
-# implemented: src/runtime/config/fixtures/runtime.toml
+# implemented: crates/spectra-historical/src/runtime/config/fixtures/runtime.toml
 schema_version = 1
 [resources]
 workers = 1

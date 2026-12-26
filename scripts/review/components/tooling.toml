@@ -7,7 +7,7 @@ description = "Python and shell utilities downloading exchange archives."
 criticality = "R1"
 implementation = "implemented"
 paths = ["scripts/acquisition/**", "scripts/README.md"]
-tests = ["scripts/acquisition/tests/**"]
+tests = ["scripts/acquisition/tests/test_spectra_acquire.py"]
 documentation = ["docs/content/documentation/next/tools/acquisition.mdx"]
 
 [[components]]
@@ -33,7 +33,7 @@ name = "Personal review tracker"
 description = "Component inventory, change detection and the private review record."
 criticality = "R1"
 implementation = "implemented"
-paths = ["scripts/review/review", "scripts/review/reviewlib/**", "scripts/review/README.md"]
+paths = ["scripts/review/reviewlib/**", "scripts/review/README.md", "scripts/review/review"]
 tests = ["scripts/review/tests/**"]
 documentation = ["docs/content/documentation/next/tools/review.mdx"]
 provenance = { method = "ai-generated" }
@@ -55,7 +55,7 @@ description = "Drift, link and example checks, and the inventory shown on the we
 criticality = "R1"
 implementation = "implemented"
 paths = ["scripts/docs/**"]
-exclude = ["scripts/docs/tests/**"]
-tests = ["scripts/docs/tests/**"]
+exclude = ["scripts/docs/tests/test_docs.py"]
+tests = ["scripts/docs/tests/test_docs.py"]
 documentation = ["docs/content/documentation/next/tools/documentation-checks.mdx"]
 provenance = { method = "ai-generated" }

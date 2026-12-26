@@ -3,7 +3,7 @@ nav: Order books
 status: implemented
 description: Snapshots, updates, sequence continuity, segments and the boundary state of normalized depth.
 proposal: canonical/order-books, execution/consistency
-source: src/domain/book, src/formats/depth, src/normalize/boundary, src/normalize/sequence_policy.rs
+source: crates/spectra-book/src, crates/spectra-book/src/boundary, crates/spectra-normalize/src/formats, crates/spectra-historical/src/normalize, crates/spectra-historical/src/normalize/sequence_policy.rs
 ---
 
 # Order books
@@ -43,7 +43,8 @@ Each snapshot opens a segment, recorded with its first timestamp and the offset 
 ## Verification
 
 ```sh
-cargo test --test book_sequence --test book_store --test depth_processor
+cargo test -p spectra-book
+cargo test -p spectra-historical --test contracts
 ```
 
 Errors from the crate are values of `SpectraError`.

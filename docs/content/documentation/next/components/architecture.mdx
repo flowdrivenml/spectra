@@ -2,7 +2,7 @@
 nav: Canonical architecture
 status: implemented
 description: Semantic contracts, the two canonical profiles, stream context and the capability traits that processing code asks for.
-source: src/domain/canonical, src/normalize/kernels, src/compute, src/pipeline
+source: crates/spectra-canonical/src, crates/spectra-normalize/src/kernels, crates/spectra-pipeline/src
 ---
 
 # Canonical architecture
@@ -60,7 +60,7 @@ An application-defined record can implement them and be processed by the same ke
 
 ## Usage
 
-```rust file=src/normalize/kernels/mod.rs
+```rust file=crates/spectra-normalize/src/kernels/mod.rs
         price: P::encode_price(trade.price, context)?,
         quantity: P::encode_quantity(quantity, context)?,
 ```
@@ -76,12 +76,12 @@ An application-defined record can implement them and be processed by the same ke
 
 ## Extending or replacing
 
-A new profile implements `CanonicalProfile`: two associated types, a support check and four exact conversions. To make it selectable from TOML, add it to the profile table and dispatch in `src/registry/config.rs` and register its descriptor.
+A new profile implements `CanonicalProfile`: two associated types, a support check and four exact conversions. To make it selectable from TOML, add it to the profile table and dispatch in `crates/spectra-registry/src/config.rs` and register its descriptor.
 
 ## Verification and benchmarking
 
 ```sh
-cargo test --test components
+cargo test -p spectra-registry -p spectra-convert -p spectra-canonical
 cargo bench -p spectra-bench -- representation.encode_trade
 ```
 

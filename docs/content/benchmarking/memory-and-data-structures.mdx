@@ -27,7 +27,7 @@ Equality is checked against a simple reference on every input ([correctness](cor
 
 | Source | Structure | Notes |
 | --- | --- | --- |
-| `BookStore` (`src/domain/book/store.rs`) | One `BTreeMap` per side from price to level | Reports whether an update changed state; snapshot replacement builds new maps |
+| `BookStore` (`crates/spectra-book/src/store.rs`) | One `BTreeMap` per side from price to level | Reports whether an update changed state; snapshot replacement builds new maps |
 
 A dense price ladder (one slot per tick in a fixed band, with a cached best slot) is the usual alternative to a tree. Three properties matter for benchmark design:
 

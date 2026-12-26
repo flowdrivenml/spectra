@@ -3,7 +3,7 @@ nav: Format profiles
 status: implemented
 description: The declarative profiles that describe exchange layouts, the ones included and how to add one.
 proposal: configuration/inputs-and-instruments, canonical/parameterized-types
-source: data/.config/engine/normalize/profiles, src/config/catalog.rs, src/formats, src/io
+source: data/.config/engine/normalize/profiles, crates/spectra-historical/src/config/catalog.rs, crates/spectra-normalize/src/formats, crates/spectra-historical/src/io, crates/spectra-decode/src, crates/spectra-core/src
 ---
 
 # Format profiles
@@ -68,10 +68,10 @@ Depth updates either set absolute level quantities (zero deletes) or are relativ
 3. Check it, then pass the root with `--profiles-root`.
 
 ```sh
-cargo run --release --bin spectra-normalize -- --validate-profiles "$PWD/data/.config/engine/normalize"
+cargo run --release -p spectra -- normalize --validate-profiles "$PWD/data/.config/engine/normalize"
 ```
 
-A venue code other than the built-in five is accepted if it is at most 32 characters of lowercase letters, digits and underscores, starting with a letter. A layout that needs a new container, decoder or transform needs code in `src/io` or `src/formats`, with tests.
+A venue code other than the built-in five is accepted if it is at most 32 characters of lowercase letters, digits and underscores, starting with a letter. A layout that needs a new container, decoder or transform needs code in `crates/spectra-historical/src/io` or `crates/spectra-normalize/src/formats`, with tests.
 
 ## Limits
 

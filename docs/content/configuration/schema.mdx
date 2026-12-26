@@ -42,7 +42,7 @@ TOML cannot create a Rust type that was not compiled in. `implementation` fields
 
 ## Existing field metadata
 
-The crate publishes field metadata for its runtime files in `src/runtime/config/schema.rs`. Each entry has `path`, `kind`, `risk`, `purpose`, `constraint`, `required`, `required_when`, `default`, `choices`, `dependencies` and `mutable`, and the binaries print it with `--runtime-schema`.
+The crate publishes field metadata for its runtime files in `crates/spectra-historical/src/runtime/config/schema.rs`. Each entry has `path`, `kind`, `risk`, `purpose`, `constraint`, `required`, `required_when`, `default`, `choices`, `dependencies` and `mutable`, and the binaries print it with `--runtime-schema`.
 
 | Decision taken over | Why |
 | --- | --- |

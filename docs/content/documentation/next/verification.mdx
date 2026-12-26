@@ -11,11 +11,11 @@ source: tests, Cargo.toml
 ## Automated tests
 
 ```sh
-cargo test
+cargo test --workspace
 python3 -m unittest discover -s scripts/acquisition/tests
 python3 -m unittest discover -s scripts/review/tests
 python3 -m unittest discover -s scripts/docs/tests
-cargo run --release --bin spectra-normalize -- --validate-profiles "$PWD/data/.config/engine/normalize"
+cargo run --release -p spectra -- normalize --validate-profiles "$PWD/data/.config/engine/normalize"
 ```
 
 A debug build of all Rust tests can use tens of GB. Setting `CARGO_PROFILE_DEV_DEBUG=0` and `CARGO_PROFILE_TEST_DEBUG=0` reduces it considerably.
@@ -35,3 +35,7 @@ Passing tests show the recorded behaviour; they are not evidence that it is corr
 Components have a [testing and benchmarking framework](testing/index.mdx) and one [recorded run](testing/measurements.mdx). The jobs as a whole are not benchmarked: the throughput lines printed by the binaries are single-run wall-clock figures.
 
 If you measure, record the commit, build profile, hardware, runtime file, input size and checksums, and repeat the run. The [benchmarking proposal](../../benchmarking/index.mdx) describes the intended method.
+
+## Test layout
+
+Tests live in `crates/<name>/tests` and `apps/spectra/tests`; unit tests stay beside their code. Tests that start the program run `spectra` with a subcommand. Shared fixtures for the job engine are under `crates/spectra-historical/tests/support`. `migration/coverage-map.md` in the repository records where each earlier test file went.

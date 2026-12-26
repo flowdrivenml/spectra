@@ -3,12 +3,12 @@ nav: Merging
 status: implemented
 description: The merge job, the deterministic ordering key, partitioning, causal ordering and published output.
 proposal: multi-stream/synchronization, multi-stream/consolidation, canonical/time
-source: src/merge, src/bin/spectra-merge.rs, src/job/merge.rs
+source: crates/spectra-historical/src/merge, crates/spectra-merge/src, apps/spectra/src/commands/merge.rs, crates/spectra-historical/src/job/merge.rs
 ---
 
 # Merging
 
-`spectra-merge` combines normalized publications into one physical timeline. Inputs may be trade datasets, depth datasets or both; the output mode is `trades`, `depth` or `combined` accordingly.
+`spectra merge` combines normalized publications into one physical timeline. Inputs may be trade datasets, depth datasets or both; the output mode is `trades`, `depth` or `combined` accordingly.
 
 ## Ordering
 
@@ -60,5 +60,6 @@ The dataset holds `manifest.json`, the submitted job, runtime settings, input ch
 ## Verification
 
 ```sh
-cargo test --test shared_merge --test historical_merge
+cargo test -p spectra-merge
+cargo test -p spectra-historical --test merge
 ```

@@ -6,8 +6,8 @@ name = "Canonical market data"
 description = "Canonical trade, depth and L2 event representations."
 criticality = "R0"
 implementation = "implemented"
-paths = ["src/domain/canonical/**"]
-tests = ["tests/historical/normalize/equivalence.rs"]
+paths = ["crates/spectra-canonical/src/capabilities.rs", "crates/spectra-canonical/src/context.rs", "crates/spectra-canonical/src/depth.rs", "crates/spectra-canonical/src/enums.rs", "crates/spectra-canonical/src/envelope.rs", "crates/spectra-canonical/src/event.rs", "crates/spectra-canonical/src/l2.rs", "crates/spectra-canonical/src/lib.rs", "crates/spectra-canonical/src/numeric.rs", "crates/spectra-canonical/src/profile.rs", "crates/spectra-canonical/src/records.rs", "crates/spectra-canonical/src/sequence.rs", "crates/spectra-canonical/src/trade.rs", "crates/spectra-canonical/src/units.rs"]
+tests = ["crates/spectra-historical/tests/normalize/equivalence.rs", "crates/spectra-canonical/tests/contracts/main.rs"]
 documentation = ["docs/content/documentation/next/reference/canonical-data.mdx"]
 external = ["rust_decimal", "num-bigint", "num-integer", "num-traits"]
 
@@ -17,8 +17,8 @@ name = "Order book state"
 description = "Order book store, sequence continuity, snapshots, segments and boundaries."
 criticality = "R0"
 implementation = "implemented"
-paths = ["src/domain/book/**"]
-tests = ["tests/shared/contracts/book/**"]
+paths = ["crates/spectra-book/src/**"]
+tests = ["crates/spectra-book/tests/contracts/book_batch.rs", "crates/spectra-book/tests/contracts/book_emit.rs", "crates/spectra-book/tests/contracts/book_segment.rs", "crates/spectra-book/tests/contracts/book_sequence.rs", "crates/spectra-book/tests/contracts/book_store.rs", "crates/spectra-book/tests/contracts/main.rs"]
 documentation = ["docs/content/documentation/next/normalization/books.mdx"]
 dependencies = ["core.canonical", "core.runtime_limits"]
 external = ["rust_decimal", "num-bigint", "num-integer", "num-traits"]
@@ -29,8 +29,8 @@ name = "Instrument metadata"
 description = "Instrument identity, currencies, specifications and catalogue."
 criticality = "R0"
 implementation = "implemented"
-paths = ["src/domain/instrument/**", "src/domain/mod.rs", "src/io/instrument.rs"]
-tests = ["tests/shared/contracts/instrument/**"]
+paths = ["crates/spectra-instruments/src/catalog.rs", "crates/spectra-instruments/src/currency.rs", "crates/spectra-instruments/src/identity.rs", "crates/spectra-instruments/src/lib.rs", "crates/spectra-instruments/src/spec.rs", "crates/spectra-historical/src/io/instrument.rs", "crates/spectra-instruments/src/encoding.rs"]
+tests = ["crates/spectra-historical/tests/contracts/catalog.rs"]
 documentation = ["docs/content/documentation/next/reference/canonical-data.mdx"]
 dependencies = ["core.error"]
 
@@ -40,8 +40,8 @@ name = "Source archive reading"
 description = "Bounded traversal of gzip, zip, tar, plain and JSONL sources."
 criticality = "R0"
 implementation = "implemented"
-paths = ["src/io/source/**", "src/io/container.rs", "src/io/bounded.rs"]
-tests = ["tests/shared/integration/source/**"]
+paths = ["crates/spectra-historical/src/io/source/**", "crates/spectra-core/src/bounded.rs", "crates/spectra-historical/src/io/container.rs", "crates/spectra-decode/src/source.rs"]
+tests = ["crates/spectra-historical/tests/contracts/compatibility.rs"]
 documentation = ["docs/content/documentation/next/normalization/formats.mdx"]
 dependencies = ["core.error"]
 external = ["flate2", "zip", "tar", "zstd", "bzip2", "lzma-rust2", "lz4_flex"]
@@ -52,8 +52,8 @@ name = "Row decoding"
 description = "CSV and XLSX row decoding."
 criticality = "R0"
 implementation = "implemented"
-paths = ["src/io/decode/**", "src/io/mod.rs"]
-tests = ["tests/shared/contracts/decode/**"]
+paths = ["crates/spectra-decode/src/csv.rs", "crates/spectra-decode/src/lib.rs", "crates/spectra-decode/src/xlsx.rs", "crates/spectra-historical/src/io/mod.rs"]
+tests = ["crates/spectra-decode/tests/contracts/depth_xlsx_decoder.rs", "crates/spectra-normalize/tests/contracts/depth_csv_adapter.rs", "crates/spectra-decode/tests/contracts/main.rs"]
 documentation = ["docs/content/documentation/next/normalization/formats.mdx"]
 dependencies = ["core.io_sources"]
 external = ["csv", "csv-core", "quick-xml"]
@@ -64,8 +64,8 @@ name = "Parquet persistence"
 description = "Canonical Parquet schemas, readers and writers."
 criticality = "R0"
 implementation = "implemented"
-paths = ["src/persistence/**"]
-tests = ["tests/shared/integration/parquet/**"]
+paths = ["crates/spectra-storage/src/**"]
+tests = ["crates/spectra-storage/tests/parquet/parquet_decimal.rs", "crates/spectra-storage/tests/parquet/parquet_depth_batch.rs", "crates/spectra-storage/tests/parquet/parquet_depth_events.rs", "crates/spectra-storage/tests/parquet/parquet_depth_segments.rs", "crates/spectra-storage/tests/parquet/parquet_depth_writer.rs", "crates/spectra-storage/tests/parquet/parquet_trade_batch.rs", "crates/spectra-storage/tests/parquet/parquet_writer.rs", "crates/spectra-storage/tests/parquet/main.rs"]
 documentation = ["docs/content/documentation/next/reference/canonical-data.mdx"]
 dependencies = ["core.canonical", "core.order_book"]
 external = ["arrow-array", "arrow-schema", "parquet"]
@@ -76,8 +76,8 @@ name = "Canonical validation"
 description = "Integrity observations and canonical checks that accept or reject data."
 criticality = "R0"
 implementation = "implemented"
-paths = ["src/validation/**"]
-tests = ["tests/historical/normalize/integrity_accounting.rs"]
+paths = ["crates/spectra-canonical/src/validation.rs", "crates/spectra-core/src/integrity.rs", "crates/spectra-core/src/lib.rs", "crates/spectra-core/src/observations.rs"]
+tests = ["crates/spectra-historical/tests/normalize/integrity_accounting.rs"]
 documentation = ["docs/content/documentation/next/normalization/integrity.mdx"]
 dependencies = ["core.canonical"]
 
@@ -87,8 +87,8 @@ name = "Resource budgets and limits"
 description = "Memory budgets and resource admission shared by operations."
 criticality = "R0"
 implementation = "implemented"
-paths = ["src/runtime/budget.rs", "src/runtime/limits.rs", "src/runtime/resources.rs"]
-tests = ["tests/normalization_retained_memory.rs"]
+paths = ["crates/spectra-core/src/limits.rs", "crates/spectra-historical/src/runtime/budget.rs", "crates/spectra-historical/src/runtime/resources.rs"]
+tests = ["crates/spectra-historical/tests/normalization_retained_memory.rs"]
 documentation = ["docs/content/documentation/next/reference/configuration.mdx"]
 dependencies = ["core.error"]
 
@@ -98,8 +98,8 @@ name = "Integrity and processing policies"
 description = "Which observations are accepted, repaired or refused."
 criticality = "R0"
 implementation = "implemented"
-paths = ["src/runtime/integrity.rs", "src/runtime/policies.rs", "src/runtime/runtime_validation.rs"]
-tests = ["tests/historical/normalize/integrity_accounting.rs"]
+paths = ["crates/spectra-historical/src/runtime/integrity.rs", "crates/spectra-historical/src/runtime/policies.rs", "crates/spectra-historical/src/runtime/runtime_validation.rs"]
+tests = ["crates/spectra-historical/tests/normalize/integrity_accounting.rs"]
 documentation = ["docs/content/documentation/next/normalization/integrity.mdx"]
 dependencies = ["core.validation"]
 
@@ -109,8 +109,8 @@ name = "Runtime configuration"
 description = "Historical runtime settings and their schema."
 criticality = "R1"
 implementation = "implemented"
-paths = ["src/runtime/config.rs", "src/runtime/config/**", "src/runtime/mod.rs"]
-tests = ["tests/historical/normalize/configuration.rs"]
+paths = ["crates/spectra-historical/src/runtime/config/**", "crates/spectra-historical/src/runtime/config.rs", "crates/spectra-historical/src/runtime/mod.rs"]
+tests = ["crates/spectra-historical/tests/normalize/configuration.rs"]
 documentation = ["docs/content/documentation/next/reference/configuration.mdx"]
 dependencies = ["core.runtime_policies"]
 
@@ -120,8 +120,8 @@ name = "Catalogue and batch configuration"
 description = "Profile catalogues, job and batch configuration, family discovery. Escalate changes that alter interpretation of source data."
 criticality = "R1"
 implementation = "implemented"
-paths = ["src/config/**"]
-tests = ["tests/historical/normalize/configuration.rs", "tests/historical/normalize/profiles.rs"]
+paths = ["crates/spectra-historical/src/config/**"]
+tests = ["crates/spectra-historical/tests/normalize/configuration.rs", "crates/spectra-historical/tests/normalize/profiles.rs"]
 documentation = ["docs/content/documentation/next/normalization/formats.mdx"]
 dependencies = ["core.instruments", "core.runtime_config"]
 external = ["serde", "serde_json", "toml"]
@@ -132,8 +132,8 @@ name = "Job model and loading"
 description = "Serialized job contracts, loading and validation."
 criticality = "R1"
 implementation = "implemented"
-paths = ["src/job/**"]
-tests = ["tests/historical/convert/fixtures/**"]
+paths = ["crates/spectra-historical/src/job/convert.rs", "crates/spectra-historical/src/job/convert_load.rs", "crates/spectra-historical/src/job/ids.rs", "crates/spectra-historical/src/job/integrity.rs", "crates/spectra-historical/src/job/load.rs", "crates/spectra-historical/src/job/merge.rs", "crates/spectra-historical/src/job/merge_load.rs", "crates/spectra-historical/src/job/mod.rs", "crates/spectra-historical/src/job/model.rs", "crates/spectra-historical/src/job/operation.rs", "crates/spectra-historical/src/job/ordering.rs", "crates/spectra-historical/src/job/output.rs", "crates/spectra-historical/src/job/provenance.rs", "crates/spectra-historical/src/job/resources.rs", "crates/spectra-historical/src/job/runtime_validation.rs", "crates/spectra-historical/src/job/stream.rs", "crates/spectra-historical/src/job/task.rs", "crates/spectra-historical/src/job/validate.rs", "crates/spectra-historical/src/job/format_adapter.rs", "crates/spectra-historical/src/job/instrument.rs", "crates/spectra-historical/src/job/normalization.rs"]
+tests = ["crates/spectra-historical/tests/convert/fixtures/**"]
 documentation = ["docs/content/documentation/next/normalization/index.mdx"]
 dependencies = ["core.config"]
 external = ["serde", "serde_json"]
@@ -144,7 +144,7 @@ name = "Error model"
 description = "Shared error type."
 criticality = "R1"
 implementation = "implemented"
-paths = ["src/error/**"]
+paths = ["crates/spectra-core/src/error/**"]
 documentation = ["docs/content/documentation/next/reference/library.mdx"]
 
 [[components]]
@@ -153,7 +153,7 @@ name = "Crate root and workspace discovery"
 description = "Library root and default path discovery."
 criticality = "R1"
 implementation = "implemented"
-paths = ["src/lib.rs", "src/workspace.rs"]
+paths = ["crates/spectra-historical/src/lib.rs", "crates/spectra-historical/src/workspace.rs"]
 documentation = ["docs/content/documentation/next/reference/library.mdx"]
 
 [[components]]
@@ -162,4 +162,53 @@ name = "Build manifest and dependencies"
 description = "Cargo manifest and lock file. New or upgraded computational dependencies escalate to R0."
 criticality = "R1"
 implementation = "implemented"
-paths = ["Cargo.toml", "Cargo.lock"]
+documentation = ["docs/content/documentation/next/reference/workspace.mdx"]
+paths = ["Cargo.lock", "Cargo.toml", "crates/*/Cargo.toml", "apps/*/Cargo.toml", "examples/Cargo.toml", "examples/production/Cargo.toml"]
+
+[[components]]
+id = "core.project_config"
+name = "Project configuration"
+description = "Modular TOML layers, precedence, origins and the typed project."
+criticality = "R1"
+implementation = "implemented"
+paths = ["crates/spectra-config/src/**"]
+tests = ["crates/spectra-config/tests/resolution.rs"]
+documentation = ["docs/content/documentation/next/reference/project-configuration.mdx"]
+dependencies = []
+provenance = { method = "ai-generated" }
+
+[[components]]
+id = "core.pipeline_runtime"
+name = "Pipeline planner and engine"
+description = "Plans a project, reads bounded sources, runs the execution modes and publishes datasets."
+criticality = "R0"
+implementation = "implemented"
+paths = ["crates/spectra-runtime/src/**"]
+tests = ["crates/spectra-runtime/tests/modes.rs"]
+documentation = ["docs/content/documentation/next/reference/pipeline.mdx"]
+dependencies = ["core.project_config", "components.kernels", "core.io_sources", "core.instrumentation", "normalization.depth_parsing", "normalization.trade_parsing", "conversion.math", "merging.ordering"]
+provenance = { method = "ai-generated" }
+
+[[components]]
+id = "core.cli"
+name = "Unified executable"
+description = "Command dispatch and the project commands."
+criticality = "R1"
+implementation = "implemented"
+paths = ["apps/spectra/src/main.rs", "apps/spectra/src/commands/mod.rs", "apps/spectra/src/commands/project.rs"]
+tests = ["apps/spectra/tests/project_cli.rs"]
+documentation = ["docs/content/documentation/next/reference/cli.mdx"]
+dependencies = ["core.pipeline_runtime"]
+provenance = { method = "ai-generated" }
+
+[[components]]
+id = "core.instrumentation"
+name = "Instrumentation"
+description = "Scoped time and allocation measurement that compiles away."
+criticality = "R2"
+implementation = "implemented"
+paths = ["crates/spectra-instrumentation/src/**"]
+tests = ["crates/spectra-instrumentation/tests/scopes.rs"]
+documentation = ["docs/content/documentation/next/testing/measurements.mdx"]
+dependencies = []
+provenance = { method = "ai-generated" }
