@@ -1,0 +1,115 @@
+# Component definitions. Stable ids; no generated data. See governance/README.md.
+
+[[components]]
+id = "conversion"
+name = "Currency conversion"
+description = "Exact quote-currency conversion using last trades."
+criticality = "R0"
+implementation = "implemented"
+group = true
+
+[[components]]
+id = "conversion.math"
+name = "Conversion mathematics"
+parent = "conversion"
+description = "Exact decimal evaluation of converted trades and depth."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/convert/values/**", "src/convert/shared/**", "src/convert/trades/**", "src/convert/depth/**"]
+tests = ["tests/shared/conversion/**"]
+dimensions = ["implementation", "testing", "mathematics", "numerical", "temporal"]
+dependencies = ["core.canonical"]
+external = ["rust_decimal", "num-bigint", "num-integer", "num-traits"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "conversion.reference"
+name = "Reference rate state"
+parent = "conversion"
+description = "Causal reference readers and state used to price conversions."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/convert/reference/**"]
+tests = ["tests/historical/convert/reference/**"]
+dimensions = ["implementation", "testing", "temporal", "numerical", "data_integrity"]
+dependencies = ["conversion.math", "merging.ordering"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "conversion.planning"
+name = "Conversion planning"
+parent = "conversion"
+description = "Conversion graph, catalogue and prepared jobs."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/convert/planning/**"]
+tests = ["tests/historical/convert/planning/**"]
+dimensions = ["implementation", "testing", "architecture", "temporal"]
+dependencies = ["core.job", "conversion.math"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "conversion.execution"
+name = "Conversion execution"
+parent = "conversion"
+description = "Readers, alignment, checkpoints and parallel workers."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/convert/execution/**"]
+tests = ["tests/historical/convert/execution/**", "tests/historical/convert/trades/**", "tests/historical/convert/depth/**", "tests/historical/convert/combined/**"]
+dimensions = ["implementation", "testing", "temporal", "concurrency", "memory", "performance", "reproducibility"]
+dependencies = ["conversion.math", "conversion.reference", "conversion.planning"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "conversion.output"
+name = "Converted output and publication"
+parent = "conversion"
+description = "Schemas, writers, receipts, provenance and atomic publication."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/convert/output/publication/**", "src/convert/output/writers/**", "src/convert/output/schema/**", "src/convert/output/shared/**", "src/convert/output/mod.rs"]
+tests = ["tests/historical/convert/output/**"]
+dimensions = ["implementation", "testing", "data_integrity", "reproducibility"]
+dependencies = ["core.persistence", "conversion.math"]
+external = ["arrow-array", "arrow-schema", "parquet", "sha2", "rustix", "libc"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "conversion.validation"
+name = "Converted output validation"
+parent = "conversion"
+description = "Independent recomputation that accepts converted results."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/convert/output/validation/**"]
+tests = ["tests/historical/convert/output/**"]
+dimensions = ["implementation", "testing", "mathematics", "numerical", "temporal", "data_integrity"]
+dependencies = ["conversion.math", "conversion.reference", "conversion.output"]
+external = ["rust_decimal", "num-bigint", "num-integer", "num-traits"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "conversion.reporting"
+name = "Conversion progress and module root"
+parent = "conversion"
+description = "Progress reporting and module entry."
+criticality = "R1"
+implementation = "implemented"
+paths = ["src/convert/progress/**", "src/convert/mod.rs"]
+dimensions = ["implementation", "testing"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "conversion.cli"
+name = "spectra-convert"
+parent = "conversion"
+description = "Conversion command line."
+criticality = "R1"
+implementation = "implemented"
+paths = ["src/bin/spectra-convert.rs"]
+tests = ["tests/historical/convert/main.rs", "tests/historical/convert/recorded.rs"]
+dimensions = ["implementation", "testing", "functional"]
+dependencies = ["conversion.execution", "conversion.output", "conversion.validation"]
+external = ["clap"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }

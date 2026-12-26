@@ -1,0 +1,49 @@
+# Component definitions. Stable ids; no generated data. See governance/README.md.
+
+[[components]]
+id = "sampling"
+name = "Sampling"
+description = "Bar construction. Specified in the documentation; no engine implementation."
+criticality = "R0"
+implementation = "implemented"
+group = true
+
+[[components]]
+id = "sampling.standard"
+name = "Time, tick, volume and dollar bars"
+parent = "sampling"
+description = "Engine implementation of the catalogue's constructions."
+criticality = "R0"
+implementation = "planned"
+dimensions = ["mathematics", "implementation", "temporal", "numerical", "testing", "data_integrity"]
+dependencies = ["core.canonical", "execution.graph"]
+
+[[components]]
+id = "sampling.imbalance"
+name = "Imbalance and run bars"
+parent = "sampling"
+description = "Engine implementation of the catalogue's constructions."
+criticality = "R0"
+implementation = "planned"
+dimensions = ["mathematics", "implementation", "temporal", "numerical", "testing", "data_integrity"]
+dependencies = ["core.canonical", "execution.graph"]
+
+[[components]]
+id = "sampling.price"
+name = "Price movement bars"
+parent = "sampling"
+description = "Engine implementation of the catalogue's constructions."
+criticality = "R0"
+implementation = "planned"
+dimensions = ["mathematics", "implementation", "temporal", "numerical", "testing", "data_integrity"]
+dependencies = ["core.canonical", "execution.graph"]
+
+[[components]]
+id = "sampling.generalized"
+name = "Generalized and experimental operators"
+parent = "sampling"
+description = "Engine implementation of the catalogue's constructions."
+criticality = "R0"
+implementation = "planned"
+dimensions = ["mathematics", "implementation", "temporal", "numerical", "testing", "data_integrity"]
+dependencies = ["core.canonical", "execution.graph"]

@@ -1,0 +1,35 @@
+---
+status: proposed
+nav: Engineering workflow
+description: The life of an engineering task, and why development status, review state and release maturity are separate.
+note: Proposed process · open for discussion
+---
+# Engineering workflow
+
+A single status list containing every combination of development, verification and release would not be maintainable. Three independent fields are used instead: the task's stage, the component's [review state](human-review.mdx), and its [release maturity](release-readiness.mdx). The last two are computed, not edited.
+
+```mermaid Life of an engineering task
+stateDiagram-v2
+  [*] --> Proposed
+  Proposed --> Accepted
+  Accepted --> Planned
+  Planned --> Building
+  Building --> Implemented
+  Implemented --> Integrated : mutual approval
+  Implemented --> Building : changes requested
+  Integrated --> Released
+  Released --> [*]
+```
+
+A research idea may precede a proposal, and a task may also be blocked, deferred or archived from any stage.
+
+## Working through a task
+
+1. Open an issue with the closest [issue form](https://github.com/flowdrivenml/spectra/tree/main/.github/ISSUE_TEMPLATE): expected outcome, affected components, acceptance criteria and verification.
+2. Work on a short-lived branch.
+3. Add tests and update the documentation.
+4. Run `scripts/governance/gov diff --base main` to see the affected components, their levels and what is outstanding.
+5. Open a pull request and fill in the [template](https://github.com/flowdrivenml/spectra/blob/main/.github/pull_request_template.md). Tick only what you did yourself.
+6. Integrate with the agreed [merge approval](human-review.mdx#approval-matrix). Outstanding technical review stays visible after merging.
+
+Integration does not mean verification. A merged component can remain unreviewed.

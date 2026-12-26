@@ -1,0 +1,51 @@
+---
+status: proposed
+nav: AI-assisted development
+description: Spectra permits substantial AI-generated code, records its provenance and never counts AI review as human review.
+note: Proposed policy · open for discussion
+---
+# AI-assisted development
+
+Spectra explicitly permits substantial AI-assisted implementation and says so. The same correctness requirements apply to it as to any other code.
+
+```mermaid An agent's contribution
+flowchart TB
+  task["Engineering task"] --> read["Read specifications and components"]
+  read --> build["Implement and add tests"]
+  build --> report["Declare provenance and criticality"]
+  report --> checks["Automated checks"]
+  checks --> ai["Optional AI review"]
+  checks --> human["Human judgement"]
+  ai -. findings only .-> human
+```
+
+## Provenance
+
+Provenance has two independent dimensions, so imported code can also be AI-generated.
+
+| Dimension | Values |
+| --- | --- |
+| Origin: where it came from | `original`, `imported`, `unknown` |
+| Method: how it was written | `human`, `ai-assisted`, `ai-generated`, `mixed`, `unknown` |
+
+An imported component also records its source repository and revision; a responsible maintainer and a note are optional. History that is not known stays `unknown`: it is not guessed. Code imported from FinThesis is marked imported with an unknown method, as recorded in `PROVENANCE.md`.
+
+Meaningful implementation provenance is recorded, not every interaction with an assistant. Never record prompts, credentials, private conversations or personal information. The full policy is [`governance/ai-policy.md`](https://github.com/flowdrivenml/spectra/blob/main/governance/ai-policy.md).
+
+## Coding agents
+
+The binding instructions are in [`AGENTS.md`](https://github.com/flowdrivenml/spectra/blob/main/AGENTS.md). In short, an agent identifies the task and affected components, preserves mathematical contracts, adds tests and documentation, declares what it generated, recommends a level, reports commands and results, and names what needs human judgement.
+
+An agent never:
+
+- claims a person reviewed something without an authenticated record;
+- signs or writes a maintainer's review, runs a signing command, or enrols a key;
+- uses a maintainer's account to approve or merge;
+- treats a build, a test or another AI's opinion as human verification;
+- lowers a requirement, narrows component paths or changes policy to make a check pass;
+- deletes review history, or changes verification tooling to hide a failure;
+- invents benchmark results or marks incomplete work as verified.
+
+## AI review
+
+Independent AI review is welcome as a supplement. Its notes are kept in `governance/reviews/ai/`, shown separately in the dashboard, and never change a human review state.

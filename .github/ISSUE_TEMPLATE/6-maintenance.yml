@@ -1,0 +1,44 @@
+name: "Technical debt, documentation or maintenance"
+description: "Deferred improvements, documentation and repository infrastructure."
+title: "chore: "
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: "Kind"
+      options: ["Technical debt", "Documentation", "Maintenance"]
+    validations:
+      required: true
+  - type: input
+    id: components
+    attributes:
+      label: "Affected components"
+      description: "Ids from governance/components, or 'new'."
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: "Expected outcome"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: "Acceptance criteria"
+    validations:
+      required: true
+  - type: dropdown
+    id: criticality
+    attributes:
+      label: "Proposed criticality"
+      options: ["unsure", "R0 critical", "R1 important", "R2 standard", "R3 cosmetic"]
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: "Verification required"
+      description: "Dimensions, tests, reference data, benchmarks."
+    validations:
+      required: true

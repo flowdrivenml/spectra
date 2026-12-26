@@ -1,0 +1,56 @@
+---
+status: proposed
+nav: Project planning
+description: The proposed Spectra Engineering GitHub project, its fields and saved views, what can be scripted and what must be done by hand.
+note: Not created · nothing has been configured on GitHub
+---
+# Project planning
+
+One proposed [GitHub project](https://docs.github.com/en/issues/planning-and-tracking-with-projects) named **Spectra Engineering**, with several saved views. **It does not exist yet.** Its definition is [`governance/project.toml`](https://github.com/flowdrivenml/spectra/blob/main/governance/project.toml).
+
+```mermaid How the project would relate to the repository
+flowchart TB
+  issues["Issues and pull requests"] --> project["GitHub project"]
+  registry["Component registry"] --> gov["gov status"]
+  records["Review records"] --> gov
+  gov -. copied by hand .-> project
+  gov --> snapshot["Dashboard snapshot"]
+  snapshot --> site["This website"]
+```
+
+The project plans work. It is never evidence: review fields in it only mirror `gov status`, and editing one proves nothing. They are not synchronised automatically.
+
+## Fields
+
+GitHub already provides title, assignees, milestone, linked pull requests, parent issue and sub-issues; dependencies use issue dependencies. Added fields: Component, Category, Stage, Priority, Criticality, Provenance, Automated verification, AI review, Pavlo review, Faiyaz review, Review freshness and Release readiness.
+
+## Views
+
+Engineering roadmap, Current development, Pavlo's review queue, Faiyaz's review queue, Critical unreviewed components, AI-generated implementations, Stale reviews, Verification backlog, Technical debt, Research ideas, Release readiness and Completed work.
+
+The review queues here and in the [dashboard](transparency/backlog.mdx) answer the same question; the dashboard is computed from the records.
+
+## What can be automated
+
+Checked against GitHub's documentation on 26 December 2026.
+
+| Capability | How |
+| --- | --- |
+| Create the project | [`gh project create`](https://cli.github.com/manual/gh_project), token scope `project` |
+| Create text, number, date and single-select fields | [`gh project field-create`](https://cli.github.com/manual/gh_project_field-create) |
+| Create a view with name, layout and filter | [REST project views endpoint](https://docs.github.com/en/rest/projects/views) |
+| Set item field values | [GraphQL API](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-api-to-manage-projects) |
+| Update or delete a view | Not offered by that REST page |
+| Configure built-in workflows | Documented [only in the web interface](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-built-in-automations) |
+
+A single-select field holds [at most 50 options](https://docs.github.com/en/issues/planning-and-tracking-with-projects/understanding-fields/about-single-select-fields).
+
+## Setup
+
+```sh
+gh auth refresh -s project
+scripts/governance/gov project setup            # dry run
+scripts/governance/gov project setup --apply
+```
+
+It creates what is missing, matched by name. The script has not been run against GitHub, so check its output on first use. By hand: link the project to the repository, set grouping, sorting, visible columns and roadmap dates for each view, and enable the built-in workflows wanted.

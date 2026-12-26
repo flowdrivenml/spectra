@@ -1,0 +1,21 @@
+---
+status: proposed
+nav: Contribution guidelines
+description: How to contribute, the checks to run and where the binding instructions live.
+note: Proposed workflow · open for discussion
+---
+# Contributing
+
+The repository files are the source of truth: [`CONTRIBUTING.md`](https://github.com/flowdrivenml/spectra/blob/main/CONTRIBUTING.md) for people and [`AGENTS.md`](https://github.com/flowdrivenml/spectra/blob/main/AGENTS.md) for coding agents.
+
+```sh
+scripts/governance/gov diff --base main
+scripts/governance/gov validate
+python3 -m unittest discover -s scripts/governance/tests
+cargo test
+cd docs && npm run verify
+```
+
+A debug build of all Rust tests can use tens of gigabytes.
+
+Two agreements are separate: [merge approval](../collaboration/contribution-and-review.mdx) and [technical review](human-review.mdx). No licence has been adopted for the repository as a whole; see [licensing](../collaboration/licensing-and-independence.mdx).

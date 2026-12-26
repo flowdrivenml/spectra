@@ -1,0 +1,48 @@
+---
+status: proposed
+nav: Release readiness
+description: Proposed maturity levels from experimental to stable, their requirements, and per-release verification snapshots.
+note: Proposed policy · Spectra has no releases
+---
+# Release readiness
+
+Spectra has made no release. What follows is a proposal; the release policy remains open.
+
+| Maturity | Proposed requirements |
+| --- | --- |
+| Experimental | Exists, clearly labelled, usable for research |
+| Development | Builds, has tests, is in the component registry |
+| Candidate | Automated checks pass; documentation exists; known limitations listed |
+| Verified | All required human reviews current for every required dimension |
+| Stable | Verified, part of an approved release, explicit maintainer agreement |
+
+```mermaid Proposed path to a stable release
+flowchart TB
+  exp["Experimental"] --> dev["Development"]
+  dev --> cand["Candidate"]
+  cand --> gate{"Every release requirement met?"}
+  gate -->|"yes"| verified["Verified"]
+  gate -->|"no"| cand
+  verified --> agree{"Both maintainers agree?"}
+  agree -->|"yes"| stable["Stable"]
+  agree -->|"no"| verified
+```
+
+## What a stable release might require
+
+- All applicable R0 and R1 technical reviews complete.
+- No stale review affecting a critical release component.
+- No unresolved critical correctness defect.
+- Automated verification and numerical regression tests passing.
+- Historical and incremental consistency checks, where both paths exist.
+- Reproducible benchmark evidence for any performance claim.
+- Mathematical documentation for the features it ships.
+- Explicit agreement of the maintainers.
+
+Experimental components remain available with their status stated. They are not hidden, and not presented as verified.
+
+## Release snapshots
+
+A release should keep a copy of the governance snapshot taken at its commit, so later changes do not rewrite what was known about that version. No release exists, so no release snapshot exists.
+
+The current figures are on the [release readiness dashboard](transparency/release-readiness.mdx).

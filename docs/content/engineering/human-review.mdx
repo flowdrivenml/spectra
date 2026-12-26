@@ -1,0 +1,77 @@
+---
+status: proposed
+nav: Human review process
+description: Review states per maintainer and dimension, how to record a review, and the approval matrix by author and criticality.
+note: Tooling exists · no review has been recorded
+wide: true
+---
+# Human review process
+
+A human technical review is a person examining an implementation at an exact revision, for named [dimensions](verification-dimensions.mdx). It is separate from agreeing to merge.
+
+```mermaid Mutual technical review of a critical change
+flowchart TB
+  change["Change by one maintainer"] --> checks["Automated checks"]
+  checks --> attest["Author verifies and signs an attestation"]
+  checks --> peer["Other maintainer reviews and signs"]
+  peer --> approve["Other maintainer approves the pull request"]
+  attest --> eligible{"Records and approval current?"}
+  approve --> eligible
+  eligible -->|"yes"| merge["Eligible for integration"]
+  eligible -->|"no"| wait["Stays outstanding"]
+```
+
+The same holds in the other direction. While there is one active maintainer the second R0 review is simply outstanding; none is invented.
+
+## States
+
+States are computed per maintainer and per dimension. No overall approval flag is stored.
+
+| State | Meaning |
+| --- | --- |
+| `unknown` | Historical evidence unavailable |
+| `unreviewed` | Awaiting a person |
+| `in_review` | Review under way |
+| `partial` | Some required dimensions covered |
+| `approved` | Required scope completed |
+| `changes_requested` | Corrections outstanding |
+| `stale` | Relevant content changed since review |
+| `exempt` | Manual verification optional (R2, R3) |
+| `not_applicable` | Does not apply, for example to planned code |
+
+## Recording a review
+
+```sh
+scripts/governance/gov prepare-review merging.ordering --reviewer pavlo \
+  --dimensions temporal,testing --role author
+ssh-keygen -Y sign -n spectra-review -f ~/.ssh/spectra_review_sk \
+  governance/reviews/merging.ordering/<file>.toml
+```
+
+The first command writes an **unsigned draft that changes nothing**. Only the named maintainer runs the second, with their security key, after actually reviewing. Commit the record with its signature. Records are never edited or deleted.
+
+| Intention | How |
+| --- | --- |
+| Full or selected dimensions | `--dimensions` |
+| Partial progress | Record what was covered; records accumulate |
+| Requested changes | `--outcome changes_requested` |
+| Withdrawal | `--outcome withdrawn` |
+| Outstanding observations | `--observation "..."` |
+| Author attestation or independent review | `--role author` or `independent` |
+
+No key is enrolled today, so every component that requires review is outstanding. See [authentication](authentication.mdx) to enrol one.
+
+## Approval matrix
+
+GitHub does not let a pull request author [approve their own pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews). An agent working under a maintainer's account counts as that maintainer to GitHub.
+
+| Pull request author | R0 technical review | R1 technical review | R2 and R3 | Merge approval |
+| --- | --- | --- | --- | --- |
+| Pavlo | Pavlo's attestation and Faiyaz's review | Either maintainer | Checks | Faiyaz |
+| Faiyaz | Faiyaz's attestation and Pavlo's review | Either maintainer | Checks | Pavlo |
+| External contributor | Both | Either maintainer | Checks | Both |
+| Separate agent or bot identity | Both | Either maintainer | Checks | Both |
+
+AI involvement does not change the matrix: the level does. An agent's review never fills a cell. Existing historical verification counts only while its records are authentic and [current](review-freshness.mdx).
+
+Merge approval can be checked from GitHub's review data with `gov approvals`; it evaluates approvals on the head commit and is never technical review evidence.

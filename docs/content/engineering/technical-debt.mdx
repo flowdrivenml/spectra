@@ -1,0 +1,21 @@
+---
+status: proposed
+nav: Technical debt
+description: How known limitations, temporary implementations and architectural compromises are recorded.
+note: Proposed practice · no debt register has been populated by a person
+---
+# Technical debt
+
+Debt is a known gap between what exists and what is intended: a limitation, a deferred improvement, a temporary implementation or an architectural compromise. Unreviewed code is not automatically debt; it is tracked as [review state](human-review.mdx).
+
+## Where it is recorded
+
+- **A component's own notes and known limitations** in the [component registry](component-registry.mdx), for facts that belong to one component. The [inventory](transparency/inventory.mdx) shows them in the detail panel.
+- **A technical debt issue**, using the issue form, when there is work to schedule. It names the affected components, the consequence of leaving it and what would close it.
+- **The Technical debt view** of the proposed [GitHub project](project-planning.mdx).
+
+## Rules
+
+- State the consequence, not only the wish.
+- A limitation that can produce wrong results is a correctness defect, not debt, and blocks [release readiness](release-readiness.mdx) for critical components.
+- Closing an item needs the same verification as any change at that component's level.

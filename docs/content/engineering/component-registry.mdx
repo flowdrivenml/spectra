@@ -1,0 +1,46 @@
+---
+status: development
+nav: Component registry
+description: Version-controlled TOML definitions that give components stable identities, ownership of files, criticality and dependencies.
+note: Implemented · definitions and levels await maintainer review
+---
+# Component registry
+
+The registry is a set of TOML files in [`governance/components/`](https://github.com/flowdrivenml/spectra/tree/main/governance/components). A component has a stable id independent of issues and pull requests.
+
+```toml
+[[components]]
+id = "merging.ordering"
+name = "Merge ordering"
+parent = "merging"
+description = "Deterministic ordering of merged events."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/merge/heads/**"]
+dependencies = ["core.canonical"]
+```
+
+The exact format is [`component.schema.json`](https://github.com/flowdrivenml/spectra/blob/main/governance/schemas/component.schema.json); start from [`templates/component.toml`](https://github.com/flowdrivenml/spectra/blob/main/governance/templates/component.toml). The values above are an illustration; the current definitions are what the [inventory](transparency/inventory.mdx) shows.
+
+## Rules
+
+- Review units are meaningful responsibilities: not a whole subsystem, not every function.
+- A group only organizes its children and is not counted.
+- `planned` components have no files and no review state.
+- Files that no component owns are unclassified, unless a policy rule classifies them as non-executable.
+- No volatile data is written by hand: line counts, review states and freshness are computed.
+- Removing files from a component, lowering its level or deleting dimensions or dependencies is reported as a reduction needing explicit human authorization.
+
+## Commands
+
+| Command | Shows |
+| --- | --- |
+| `gov status` | Summary; `--critical`, `--unreviewed`, `--stale`, `--reviewer ID`, `--component ID`, `--all` |
+| `gov inventory` | Files and unclassified paths |
+| `gov validate` | Invalid configuration, exit code 1 |
+| `gov diff --base main` | What a change affects and requires |
+| `gov report --format markdown` | Full report, or `json` |
+| `gov snapshot` | Writes the dashboard data; `--check` detects drift |
+| `gov history ID` | Review records of a component |
+
+`gov` is `scripts/governance/gov`: Python 3.11 or newer and git.

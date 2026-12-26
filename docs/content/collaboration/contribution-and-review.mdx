@@ -34,6 +34,8 @@ The process is the same in both directions.
 
 Only the first two rows follow from native GitHub rules. The other three need an [additional check](repository-and-branching.mdx#an-additional-approval-check) or depend on both people choosing to honour them.
 
+Merge approval is consent to integrate. Technical verification of an implementation is recorded separately; see [human review](../engineering/human-review.mdx) and [review criticality](../engineering/criticality.mdx).
+
 ## Changes after approval
 
 If new commits change the approved diff, the approval no longer applies and review starts again. GitHub can [dismiss stale approvals](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-a-pull-request-before-merging) automatically, including when the merge base changes.
@@ -50,7 +52,7 @@ There is a practical catch. GitHub identifies a pull request by the **account** 
 
 ## Proposed automated verification
 
-**None of the Rust or Python checks below exists.** The only automation today verifies this website: type check, build, link check and browser tests.
+**No workflow runs the Rust or Python checks below.** The automation today verifies this website (type check, build, link check and browser tests), and an advisory [governance workflow](../engineering/automated-verification.mdx) validates the component registry once pushed.
 
 | Area | Checks |
 | --- | --- |

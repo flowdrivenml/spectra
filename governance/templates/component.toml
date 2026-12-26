@@ -1,0 +1,17 @@
+# Copy into governance/components/<area>.toml. Ids are permanent.
+[[components]]
+id = "area.name"
+name = "Human name"
+parent = "area"
+description = "What it is responsible for."
+criticality = "R0"               # behaviour and consequences decide this
+implementation = "planned"       # planned | prototype | partial | implemented
+paths = ["src/area/name/**"]
+tests = ["tests/area/**"]
+specifications = []              # files defining the expected behaviour
+documentation = []
+dimensions = ["mathematics", "temporal"]   # added to the level's own dimensions
+dependencies = ["core.canonical"]
+external = []                    # crates whose locked version matters
+provenance = { origin = "original", method = "ai-generated" }
+limitations = []

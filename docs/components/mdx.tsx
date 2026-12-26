@@ -37,6 +37,7 @@ import { configuration } from "./configuration";
 import { multistream } from "./multistream";
 import { visualization } from "./visualization";
 import { multiVenue } from "./multi-venue";
+import { governance } from "./governance";
 import { ParameterTable, Provenance, WorkedExample } from "./sampling/spec";
 import { SchedulingDemo } from "./interactive/scheduling";
 import { ExecutionStrategies } from "./execution/strategies";
@@ -158,6 +159,7 @@ export async function renderPage(file: string) {
     ...multistream,
     ...visualization,
     ...multiVenue,
+    ...governance,
     ParameterTable,
     Provenance,
     WorkedExample,

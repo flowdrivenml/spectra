@@ -978,6 +978,46 @@
       "decisions/governance"
     ]
   },
+  {
+    "title": "Engineering",
+    "pages": [
+      {
+        "title": "Engineering governance",
+        "pages": [
+          "engineering",
+          "engineering/philosophy",
+          "engineering/ai-assisted",
+          "engineering/workflow",
+          "engineering/project-planning",
+          "engineering/criticality",
+          "engineering/verification-dimensions",
+          "engineering/human-review",
+          "engineering/authentication",
+          "engineering/review-freshness",
+          "engineering/component-registry",
+          "engineering/automated-verification",
+          "engineering/release-readiness",
+          "engineering/technical-debt",
+          "engineering/contributing"
+        ]
+      },
+      {
+        "title": "Engineering transparency",
+        "pages": [
+          "engineering/transparency",
+          "engineering/transparency/inventory",
+          "engineering/transparency/progress",
+          "engineering/transparency/verification",
+          "engineering/transparency/backlog",
+          "engineering/transparency/freshness",
+          "engineering/transparency/provenance",
+          "engineering/transparency/dependencies",
+          "engineering/transparency/history",
+          "engineering/transparency/release-readiness"
+        ]
+      }
+    ]
+  },
   "decisions",
   "branding/logos"
 ]

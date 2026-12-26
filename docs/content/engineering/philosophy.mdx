@@ -1,0 +1,51 @@
+---
+status: proposed
+nav: Development philosophy
+description: Why Spectra keeps implementation, automated checks, AI review, human review, merge approval and release readiness as separate facts.
+note: Proposed policy · open for discussion
+---
+# Development philosophy
+
+A large share of Spectra is expected to be written with coding agents, and the volume may exceed what two people can read line by line. The answer is not to pretend otherwise. It is to record precisely which parts a person has examined, and to keep everything else visibly unexamined.
+
+## Six separate facts
+
+| Fact | Question it answers | Who or what establishes it |
+| --- | --- | --- |
+| Implementation status | Does the component exist and work at all? | The source tree |
+| Automated verification | Which checks ran, and did they pass? | Test and CI runs |
+| AI review | Has an automated system examined it? | A recorded AI report |
+| Human technical review | Has a named person examined its correctness? | A deliberate human attestation |
+| Merge approval | Does a maintainer agree to integrate the change? | A pull request review |
+| Release readiness | Does it meet the requirements of a release? | The release policy |
+
+```mermaid Implementation and verification are separate tracks
+flowchart TB
+  code["Implemented code"]
+  code --> checks["Automated checks"]
+  code --> ai["AI review"]
+  code --> human["Human technical review"]
+  code --> merge["Merge approval"]
+  checks --> ready{"Release readiness"}
+  human --> ready
+  merge --> ready
+  ai -. advice only .-> human
+```
+
+One component can be implemented, passing every test, examined by several AI systems, and still awaiting a person. A maintainer can agree to merge a cosmetic terminal change without reading every line. Neither is a contradiction.
+
+## What never counts as human verification
+
+A successful build, passing tests, a merged pull request, an AI report, the code already existing, its earlier life in another repository, commit authorship, being assigned to an issue, or agreeing to an architectural proposal. None of these shows that a person examined the implementation.
+
+## Missing evidence is not good evidence
+
+Where there is no reliable record, the state is `unknown` or `unreviewed`. It is never guessed and never filled in retrospectively. All code that existed when this framework was introduced starts that way.
+
+## Proportion
+
+The framework has to stay much smaller than the engine it governs. It uses version-controlled TOML, one local command and a static website: no database, server or background service. Effort follows consequence: see [review criticality](criticality.mdx).
+
+## Relation to the collaboration proposal
+
+Equal maintainership and mutual consent for `main` are proposed in [Governance and maintainership](../collaboration/governance.mdx). This section adds technical verification, which is a different thing from consent to merge. The collaboration is still a proposal: no second maintainer has accepted any responsibility or performed any review.

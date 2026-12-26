@@ -1,0 +1,41 @@
+name: "Bug, numerical or data integrity defect"
+description: "A reproducible fault."
+title: "bug: "
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: "Kind"
+      options: ["Bug", "Numerical correctness (precision, overflow, reproducibility)", "Data integrity (ordering, gaps, sequence, reconstruction)"]
+    validations:
+      required: true
+  - type: input
+    id: components
+    attributes:
+      label: "Affected components"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: "How to reproduce"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Expected and actual behaviour"
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: "Which results could be wrong"
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: "Acceptance criteria"
+    validations:
+      required: true

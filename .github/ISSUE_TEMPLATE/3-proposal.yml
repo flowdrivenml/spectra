@@ -1,0 +1,35 @@
+name: "Research question or architectural proposal"
+description: "New definitions, estimators, assumptions or major design decisions."
+title: "proposal: "
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: "Kind"
+      options: ["Mathematical research", "Architectural proposal"]
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Problem"
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: "Alternatives and trade-offs"
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: "What would settle it"
+    validations:
+      required: true
+  - type: input
+    id: components
+    attributes:
+      label: "Affected components"
+    validations:
+      required: false

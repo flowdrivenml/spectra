@@ -1,0 +1,51 @@
+name: "Execution infrastructure or performance experiment"
+description: "Schedulers, graphs, memory layouts, strategies, benchmark-driven work."
+title: "execution: "
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: "Kind"
+      options: ["Infrastructure", "Performance experiment"]
+    validations:
+      required: true
+  - type: input
+    id: components
+    attributes:
+      label: "Affected components"
+      description: "Ids from governance/components, or 'new'."
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: "Expected outcome"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: "Acceptance criteria"
+    validations:
+      required: true
+  - type: dropdown
+    id: criticality
+    attributes:
+      label: "Proposed criticality"
+      options: ["unsure", "R0 critical", "R1 important", "R2 standard", "R3 cosmetic"]
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: "Verification required"
+      description: "Dimensions, tests, reference data, benchmarks."
+    validations:
+      required: true
+  - type: textarea
+    id: measurement
+    attributes:
+      label: "Hypothesis and how it will be measured"
+      description: "Workload, hardware, baseline, correctness check."
+    validations:
+      required: false

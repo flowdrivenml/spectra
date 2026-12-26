@@ -1,0 +1,38 @@
+---
+status: proposed
+nav: Verification dimensions
+description: Review is split into dimensions so that partial verification is recorded as partial.
+note: Proposed policy · open for discussion
+---
+# Verification dimensions
+
+One approval box cannot say what was examined. Each component declares which dimensions apply to it, and a review names the dimensions it covered.
+
+| Dimension | Scope |
+| --- | --- |
+| Mathematics | Definitions and theoretical correctness |
+| Implementation | Faithful translation of the specification into code |
+| Temporal | Information availability, ordering and causality |
+| Numerical | Precision, overflow and stability |
+| Concurrency | Synchronization, ownership and races |
+| Memory | Allocation, safety and state lifetime |
+| Performance | Efficiency and benchmark method |
+| Testing | Test quality, edge cases and regression coverage |
+| Architecture | Fit with the rest of the system |
+| Data integrity | Missing observations, gaps and invalid state |
+| Security | Permissions, privileged operations and dependency risk |
+| Reproducibility | Determinism and repeatable results |
+
+## Examples
+
+| Component | Applicable dimensions |
+| --- | --- |
+| Order flow imbalance | Mathematics, implementation, temporal, numerical, testing, data integrity |
+| CPU scheduler | Architecture, implementation, concurrency, memory, performance, testing, reproducibility |
+| Terminal clock | Functional behaviour and its automated tests |
+
+Irrelevant dimensions are not required.
+
+## Partial verification
+
+A maintainer may check the mathematics today and the numerical behaviour tomorrow. The covered dimensions are kept, and the component stays `partial` until every required dimension is covered by every required maintainer. See [human review](human-review.mdx) for the states.

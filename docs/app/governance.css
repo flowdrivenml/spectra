@@ -1,0 +1,227 @@
+/* Engineering transparency: inventory, matrix, metrics. */
+.gov {
+  min-width: 0;
+  font-size: 0.93rem;
+}
+.gov-source {
+  font-size: 0.85rem;
+  color: var(--quiet);
+  border-left: 2px solid var(--primary);
+  padding-left: 0.7rem;
+  margin-block: 1rem;
+}
+.gov h3 {
+  font: 600 1.35rem var(--font-display);
+  color: var(--heading);
+  margin: 1.4rem 0 0.6rem;
+}
+.gov-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.6rem;
+}
+.gov-tiles > div {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--primary);
+  background: var(--sidebar);
+  padding: 0.55rem 0.7rem;
+}
+.gov-tiles dt {
+  color: var(--quiet);
+}
+.gov-tiles dd {
+  font: 600 1.9rem/1.2 var(--font-display);
+  color: var(--heading);
+}
+.gov-tiles dd.gov-note {
+  font: 0.78rem var(--font-sans);
+  color: var(--quiet);
+}
+.gov-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem 0.9rem;
+  margin-block: 0.8rem;
+}
+.gov-filters label {
+  display: flex;
+  flex-direction: column;
+  color: var(--quiet);
+  min-width: 0;
+}
+.gov-filters :is(input, select),
+.gov-filters button,
+.gov-dialog header button {
+  border: 1px solid var(--strong);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--heading);
+  padding: 0.3rem 0.5rem;
+  max-width: 100%;
+}
+.gov-search {
+  flex: 1 1 12rem;
+}
+.gov-link {
+  color: var(--link);
+  text-decoration: underline;
+  text-align: left;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.gov :is(button, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.gov table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.gov :is(th, td) {
+  border-bottom: 1px solid var(--line);
+  padding: 0.35rem 0.45rem;
+  text-align: left;
+  vertical-align: top;
+}
+.gov-table th code {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+.gov-state {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  white-space: nowrap;
+  color: var(--quiet);
+}
+.gov-state[data-state="approved"] {
+  color: var(--success);
+}
+.gov-state:is([data-state="partial"], [data-state="in_review"]) {
+  color: var(--info);
+}
+.gov-state[data-state="stale"] {
+  color: var(--warning);
+}
+.gov-state[data-state="changes_requested"] {
+  color: var(--failure);
+}
+.gov-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  list-style: none;
+  padding: 0;
+}
+.gov-scroll {
+  overflow: auto;
+  max-height: 75vh;
+  max-width: 100%;
+}
+.gov-matrix thead th {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  z-index: 1;
+}
+.gov-matrix tbody th {
+  position: sticky;
+  left: 0;
+  background: var(--paper);
+  font: 0.75rem var(--font-mono);
+  max-width: 11rem;
+  overflow-wrap: anywhere;
+}
+.gov-matrix td {
+  text-align: center;
+  border-left: 1px solid var(--line);
+  font-size: 1.05rem;
+}
+.gov-affected {
+  columns: 18rem;
+  padding-left: 1rem;
+}
+.gov-dialog {
+  margin: auto;
+  width: min(46rem, calc(100vw - 1.5rem));
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  padding: 0 1rem 1rem;
+}
+.gov-dialog::backdrop {
+  background: rgb(10 3 6 / 0.7);
+}
+.gov-dialog header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.8rem;
+  padding-block: 0.8rem 0.5rem;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.gov-dialog h2 {
+  font: 600 1.6rem var(--font-display);
+  color: var(--heading);
+}
+.gov-dialog header button {
+  margin-left: auto;
+}
+.gov-dialog dl > div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0.6rem;
+  padding-block: 0.4rem;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.gov-dialog dt {
+  color: var(--quiet);
+}
+
+/* Narrow screens: each component becomes a labelled card. */
+@media (max-width: 760px) {
+  .gov-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .gov-table,
+  .gov-table :is(tbody, tr, th, td) {
+    display: block;
+  }
+  .gov-table tr {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 0.3rem 0.5rem;
+    margin-bottom: 0.6rem;
+  }
+  .gov-table td {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    border: 0;
+    padding: 0.1rem 0.45rem;
+  }
+  .gov-table td::before {
+    content: attr(data-label);
+    color: var(--quiet);
+  }
+  .gov-dialog dl > div {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+}

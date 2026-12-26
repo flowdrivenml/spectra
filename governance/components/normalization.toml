@@ -1,0 +1,207 @@
+# Component definitions. Stable ids; no generated data. See governance/README.md.
+
+[[components]]
+id = "normalization"
+name = "Normalization"
+description = "Turning source recordings into canonical data."
+criticality = "R0"
+implementation = "implemented"
+group = true
+
+[[components]]
+id = "normalization.trade_parsing"
+name = "Trade parsing"
+parent = "normalization"
+description = "Trade format specifications, headers, identity and transforms."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/formats/trades/**", "src/formats/mod.rs"]
+tests = ["tests/historical/normalize/trades/**", "tests/historical/normalize/exchanges/**"]
+dimensions = ["implementation", "testing", "temporal", "numerical", "data_integrity"]
+dependencies = ["core.canonical", "normalization.numeric_decoding", "normalization.timestamp_decoding"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "normalization.depth_parsing"
+name = "L2 parsing"
+parent = "normalization"
+description = "Depth CSV and JSON processing into updates."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/formats/depth/mod.rs", "src/formats/depth/csv.rs", "src/formats/depth/json.rs", "src/formats/depth/processor.rs", "src/formats/depth/spec.rs", "src/formats/depth/relative.rs", "src/formats/depth/scalar.rs", "src/formats/depth/outcome.rs", "src/formats/depth/update.rs"]
+tests = ["tests/shared/contracts/depth/**", "tests/historical/normalize/depth/**"]
+dimensions = ["implementation", "testing", "temporal", "numerical", "data_integrity"]
+dependencies = ["core.canonical", "normalization.numeric_decoding", "normalization.timestamp_decoding"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "normalization.snapshots"
+name = "Snapshot handling"
+parent = "normalization"
+description = "Snapshot assembly, differencing and transforms."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/formats/depth/snapshot.rs", "src/formats/depth/assembler.rs", "src/formats/depth/transforms.rs"]
+tests = ["tests/shared/contracts/depth/depth_snapshot_*.rs", "tests/shared/contracts/depth/depth_transforms.rs"]
+dimensions = ["implementation", "testing", "temporal", "data_integrity"]
+dependencies = ["core.order_book", "normalization.depth_parsing"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "normalization.timestamp_decoding"
+name = "Timestamp decoding"
+parent = "normalization"
+description = "Source timestamp units and decoding."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/normalize/schema/timestamp.rs"]
+tests = ["tests/historical/normalize/source_ordering.rs"]
+dimensions = ["implementation", "testing", "temporal", "numerical"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "normalization.numeric_decoding"
+name = "Numerical decoding"
+parent = "normalization"
+description = "Exact decimal, quantity and side decoding."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/normalize/schema/decimal.rs", "src/normalize/schema/quantity.rs", "src/normalize/schema/side.rs"]
+tests = ["tests/shared/contracts/depth/depth_scalar.rs"]
+dimensions = ["implementation", "testing", "numerical", "data_integrity"]
+dependencies = ["core.canonical"]
+external = ["rust_decimal", "num-bigint", "num-integer", "num-traits"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "normalization.schema_config"
+name = "Canonical schema configuration"
+parent = "normalization"
+description = "How source columns map to the canonical schema."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/normalize/schema/mod.rs", "src/normalize/schema/config.rs"]
+tests = ["tests/historical/normalize/configuration.rs"]
+dimensions = ["implementation", "testing", "data_integrity", "architecture"]
+dependencies = ["normalization.numeric_decoding", "normalization.timestamp_decoding"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "normalization.profiles"
+name = "Source format profiles"
+parent = "normalization"
+description = "Per-venue TOML profiles: columns, units, timestamp and side semantics."
+criticality = "R0"
+implementation = "implemented"
+paths = ["data/.config/engine/normalize/profiles/**"]
+tests = ["tests/historical/normalize/profiles.rs", "tests/historical/normalize/exchanges/**"]
+dimensions = ["implementation", "testing", "temporal", "numerical", "data_integrity"]
+dependencies = ["normalization.trade_parsing", "normalization.depth_parsing"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "normalization.sequence_gaps"
+name = "Sequence, gap and boundary handling"
+parent = "normalization"
+description = "Sequence policy, coverage intervals, boundaries and processing policies."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/normalize/sequence_policy.rs", "src/normalize/coverage.rs", "src/normalize/boundary/**", "src/normalize/policies.rs"]
+tests = ["tests/shared/contracts/book/book_sequence.rs"]
+dimensions = ["implementation", "testing", "temporal", "data_integrity"]
+dependencies = ["core.canonical", "core.runtime_policies"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "normalization.reconciliation"
+name = "Source reconciliation"
+parent = "normalization"
+description = "Bounded disk-backed reconciliation of overlapping sources."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/normalize/reconcile.rs", "src/normalize/reconcile/**", "src/normalize/reconciled.rs", "src/normalize/reconciled_depth.rs", "src/normalize/reconcile_tests.rs"]
+tests = ["tests/historical/normalize/execution/**"]
+dimensions = ["implementation", "testing", "temporal", "numerical", "data_integrity", "memory", "reproducibility"]
+dependencies = ["core.order_book", "normalization.sequence_gaps", "normalization.scheduling"]
+external = ["flate2", "serde_json", "sha2"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "normalization.integrity"
+name = "Integrity accounting"
+parent = "normalization"
+description = "Counters, windows, policy evaluation and reports."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/normalize/metrics/**"]
+tests = ["tests/historical/normalize/integrity_accounting.rs"]
+dimensions = ["implementation", "testing", "data_integrity", "numerical"]
+dependencies = ["core.validation", "core.runtime_policies"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "normalization.workers"
+name = "Workers and stream units"
+parent = "normalization"
+description = "Trade and depth workers, family routing, streams and partitions."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/normalize/worker/**", "src/normalize/streams.rs", "src/normalize/streams_depth.rs", "src/normalize/family.rs", "src/normalize/family_tests.rs", "src/normalize/depth_partitions.rs"]
+tests = ["tests/historical/normalize/trades/**", "tests/historical/normalize/depth/**", "tests/historical/normalize/execution/**"]
+dimensions = ["implementation", "testing", "temporal", "data_integrity", "concurrency", "memory"]
+dependencies = ["normalization.trade_parsing", "normalization.depth_parsing", "normalization.snapshots", "normalization.sequence_gaps", "normalization.integrity", "normalization.scheduling"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "normalization.output"
+name = "Canonical output and manifests"
+parent = "normalization"
+description = "Parquet sinks, manifests, checksums and publication registration."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/normalize/parquet/**", "src/normalize/manifest/**"]
+tests = ["tests/historical/normalize/dataset_manifest.rs", "tests/historical/normalize/parquet/**"]
+dimensions = ["implementation", "testing", "data_integrity", "reproducibility"]
+dependencies = ["core.persistence", "normalization.integrity"]
+external = ["sha2"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "normalization.scheduling"
+name = "Scheduling and admission"
+parent = "normalization"
+description = "Executor, scheduler, sessions, preparation and compute and memory admission."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/normalize/executor.rs", "src/normalize/scheduler.rs", "src/normalize/session.rs", "src/normalize/task.rs", "src/normalize/preparation.rs", "src/normalize/resources/**"]
+tests = ["tests/historical/normalize/resources/**", "tests/historical/normalize/execution/**", "tests/normalization_retained_memory.rs"]
+dimensions = ["implementation", "testing", "concurrency", "memory", "performance", "reproducibility"]
+dependencies = ["core.runtime_limits"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "normalization.reporting"
+name = "Progress and responses"
+parent = "normalization"
+description = "Progress telemetry, logs and the CLI response boundary."
+criticality = "R1"
+implementation = "implemented"
+paths = ["src/normalize/progress/**", "src/normalize/response.rs", "src/normalize/result.rs", "src/normalize/failure.rs", "src/normalize/mod.rs", "src/normalize/config.rs"]
+tests = ["tests/normalization_progress.rs"]
+dimensions = ["implementation", "testing"]
+dependencies = ["core.job"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }
+
+[[components]]
+id = "normalization.cli"
+name = "spectra-normalize"
+parent = "normalization"
+description = "Normalization command line."
+criticality = "R1"
+implementation = "implemented"
+paths = ["src/bin/spectra-normalize.rs"]
+tests = ["tests/historical/normalize/cli_contract.rs"]
+dimensions = ["implementation", "testing", "functional"]
+dependencies = ["normalization.workers", "normalization.output", "normalization.reporting"]
+external = ["clap"]
+provenance = { origin = "imported", method = "unknown", source_repository = "FinThesis", source_revision = "e8e191bbcfffab3726f6df478be170bd51e1e2dc" }

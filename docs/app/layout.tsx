@@ -16,6 +16,7 @@ import "./features.css";
 import "./diagram.css";
 import "./canonical.css";
 import "./visualization.css";
+import "./governance.css";
 
 export const metadata = {
   title: { default: "Spectra", template: "%s · Spectra" },
