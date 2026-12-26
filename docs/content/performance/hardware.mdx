@@ -1,0 +1,69 @@
+---
+status: proposed
+nav: Hardware-aware execution
+description: Affinity, cores, simultaneous multithreading, NUMA and capability detection, as optional and measured choices over a portable default.
+---
+
+# Hardware-aware execution
+
+A plan runs on a particular machine. Knowing its topology can improve placement; assuming one can make a plan slower or unrunnable elsewhere. Hardware-specific choices stay configurable, measurable and optional, and the portable implementation remains.
+
+## What to discover
+
+| Property | Affects | Note |
+| --- | --- | --- |
+| Physical and logical cores | Worker count | Containers and affinity masks may expose fewer than the machine has |
+| Simultaneous multithreading | Whether siblings help | Two threads share execution resources and private caches; compute-bound kernels may gain little |
+| Cache sizes and sharing | Block and batch sizes, grouping | Cores may share a last-level cache in groups |
+| NUMA topology | State and worker placement | Remote memory costs more in latency and bandwidth |
+| Vector extensions | Kernel selection | Detected once ([vectorization](vectorization.mdx)) |
+| Accelerator | Offline parameter work | [Experimental](../execution/gpu.mdx) |
+
+## Affinity and placement
+
+Pinning a worker to a core ([`sched_setaffinity`](https://man7.org/linux/man-pages/man2/sched_setaffinity.2.html) on Linux) keeps its caches warm and its memory local. It also removes the operating system's freedom to move it away from a busy core, and interrupts, other processes and power management still intervene. Affinity is therefore an option whose effect on throughput and tail latency is measured, not a default assumption.
+
+```mermaid Proposed placement on two memory nodes
+flowchart TB
+  subgraph Node 0
+  w0[Worker 0: books and states]
+  w1[Worker 1: books and states]
+  end
+  subgraph Node 1
+  w2[Worker 2: books and states]
+  w3[Worker 3: books and states]
+  end
+  in[Immutable input] -.-> w0
+  in -.-> w2
+  w1 --> out[Output assembly]
+  w3 --> out
+```
+
+Each worker initializes its own state so that pages are placed near it. Shared read-only tables can be replicated per node if remote reads show up in measurement.
+
+## From topology to a plan
+
+| Decision | Portable default | Tuned candidate |
+| --- | --- | --- |
+| Worker count | Available parallelism | One per physical core; fewer when bandwidth-bound |
+| Sibling threads | Treated as ordinary cores | Left idle, or used for decoding and writing |
+| Placement | Operating system | Pinned, grouped by node |
+| Kernels | Scalar or compiler output | Detected vector variant |
+| Page size | System default | Huge pages, experimental |
+
+A tuned plan records the topology it was chosen for. A profile measured on one machine is not applied silently to another ([profiles](../benchmarking/profiles.mdx)).
+
+## Build targets
+
+Compiling for the build machine's processor (`target-cpu=native`, see [codegen options](https://doc.rust-lang.org/rustc/codegen-options/index.html)) produces binaries that may not run elsewhere and whose numerical kernels may differ. It is a benchmark variant with its build recorded, not the distributed default.
+
+## Failure and fallback
+
+| Situation | Behaviour |
+| --- | --- |
+| Requested extension missing | Use the portable kernel and say so, or refuse if the user required it |
+| Pinning not permitted | Continue unpinned and record it |
+| Topology unknown | Assume one node and no sharing structure |
+| Restricted core set | Plan for the permitted cores |
+
+None of these may change results. Placement and kernel choice are physical plan properties ([computational graph](../execution/computational-graph.mdx#logical-and-physical-plans)).

@@ -1,0 +1,68 @@
+---
+status: proposed
+nav: References
+description: Literature, documentation and systems to investigate. Inclusion is not an architectural commitment.
+---
+
+# Performance references
+
+These are sources to study. Another project using a technique is not a reason for Spectra to adopt it, and none of these systems is a planned dependency by appearing here.
+
+## Data orientation and hardware
+
+| Source | Relevant to |
+| --- | --- |
+| Drepper, [What every programmer should know about memory](https://www.akkadia.org/drepper/cpumemory.pdf), 2007 | Caches, translation, NUMA, prefetching |
+| Fabian, [Data-oriented design](https://www.dataorienteddesign.com/dodbook/) | Organizing data by use |
+| Acton, [Data-oriented design and C++](https://www.youtube.com/watch?v=rX0ItVEVjHc), CppCon 2014 | Motivation and examples |
+| Thompson, [False sharing](https://mechanical-sympathy.blogspot.com/2011/07/false-sharing.html), Mechanical Sympathy | Line contention |
+| Linux kernel, [False sharing](https://docs.kernel.org/kernel-hacking/false-sharing.html) | Detection and remedies |
+| Intel, [Optimization Reference Manual, volume 1](https://www.intel.com/content/www/us/en/content-details/671488/intel-64-and-ia-32-architectures-optimization-reference-manual-volume-1.html) | Microarchitecture guidance; AMD publishes its own guides per processor family |
+| Fog, [Software optimization resources](https://www.agner.org/optimize/) | x86 microarchitecture and instruction costs |
+| Williams, Waterman and Patterson, [Roofline](https://doi.org/10.1145/1498765.1498785), 2009 | Compute-bound against bandwidth-bound |
+| McCalpin, [STREAM](https://www.cs.virginia.edu/stream/) | Measuring sustained memory bandwidth |
+
+## Architectures and communication
+
+| Source | Relevant to |
+| --- | --- |
+| [LMAX Disruptor](https://lmax-exchange.github.io/disruptor/disruptor.html) technical paper | Cost of queues, ring buffers |
+| Fowler, [The LMAX architecture](https://martinfowler.com/articles/lmax.html) | Single-writer processing |
+| [DPDK poll mode driver](https://doc.dpdk.org/guides/prog_guide/ethdev/ethdev.html) | Run-to-completion and pipeline models |
+| [Seastar shared-nothing design](https://seastar.io/shared-nothing/) and [message passing](https://seastar.io/message-passing/) | One shard per core, explicit messages |
+| McKenney, [Is parallel programming hard?](https://mirrors.edge.kernel.org/pub/linux/kernel/people/paulmck/perfbook/perfbook.html) | Synchronization, ownership, lock-free methods |
+
+## Query execution and streams
+
+| Source | Relevant to |
+| --- | --- |
+| Boncz, Zukowski and Nes, [MonetDB/X100](https://www.cidrdb.org/cidr2005/papers/P19.pdf), 2005 | Vectorized execution |
+| Neumann, [Compiling query plans](https://doi.org/10.14778/2002938.2002940), 2011 | Specialization by compilation |
+| Leis et al., [Morsel-driven parallelism](https://doi.org/10.1145/2588555.2610507), 2014 | NUMA-aware scheduling |
+| Graefe, [Volcano](https://doi.org/10.1109/69.273032), 1994 | Operator interfaces |
+| Abadi, Madden and Hachem, [Column-stores vs. row-stores](https://doi.org/10.1145/1376616.1376712), 2008 | What layout alone does and does not give |
+| Ailamaki, DeWitt and Hill, [Data page layouts on deep memory hierarchies](https://doi.org/10.1007/s00778-002-0074-9), 2002 | Attribute grouping within pages |
+| [DuckDB execution format](https://duckdb.org/docs/stable/internals/vector) | Vector batches |
+| [ClickHouse architecture](https://clickhouse.com/docs/development/architecture) | Columnar processing |
+| [Apache Arrow columnar format](https://arrow.apache.org/docs/format/Columnar.html) | Interchange layout and alignment |
+| [Polars query optimizations](https://docs.pola.rs/user-guide/lazy/optimizations/) | Projection and predicate pushdown, shared subplans |
+| Akidau et al., [The dataflow model](https://doi.org/10.14778/2824032.2824076), 2015 | Event time and windows |
+| Tangwongsan et al., [Sliding-window aggregation](https://doi.org/10.14778/2752939.2752940), 2015 | Incremental windows |
+
+## Numerics
+
+| Source | Relevant to |
+| --- | --- |
+| Goldberg, [Floating-point arithmetic](https://doi.org/10.1145/103162.103163), 1991 | Rounding and non-associativity |
+| Welford, [Corrected sums of squares](https://doi.org/10.1080/00401706.1962.10490022), 1962 | Online variance |
+| Chan, Golub and LeVeque, [Computing the sample variance](https://doi.org/10.1080/00031305.1983.10483115), 1983 | Error of variance algorithms |
+
+## Rust and tooling
+
+| Source | Relevant to |
+| --- | --- |
+| [The Rust Performance Book](https://nnethercote.github.io/perf-book/) | Profiling, allocation, build settings |
+| [Type layout](https://doc.rust-lang.org/reference/type-layout.html) | Field order and alignment guarantees |
+| [`std::arch`](https://doc.rust-lang.org/std/arch/index.html) and [`std::simd`](https://doc.rust-lang.org/std/simd/index.html) | Vector programming; the latter is nightly-only |
+| [Codegen options](https://doc.rust-lang.org/rustc/codegen-options/index.html) | LTO, codegen units, target CPU, PGO flags |
+| [Linux perf](https://perfwiki.github.io/main/) | Hardware performance counters |

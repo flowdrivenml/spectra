@@ -7,6 +7,8 @@ description: Benchmarking memory choices and data structures, with order book re
 
 Two structures with the same asymptotic bounds can differ greatly in running time. A lookup that follows pointers to scattered nodes and one that indexes a contiguous array are both cheap on paper; the first waits for memory at every step, the second often does not ([Drepper, 2007](https://www.akkadia.org/drepper/cpumemory.pdf)). The order book is a useful case study because it is updated constantly, read in order and sensitive to the shape of the market.
 
+How access patterns motivate these candidates is described under [data-oriented architecture](../performance/data-oriented.mdx).
+
 ## Contract first
 
 Record layouts, numerical types and metadata policies have their own proposed benchmarks under [canonical data performance](../canonical/performance.mdx).

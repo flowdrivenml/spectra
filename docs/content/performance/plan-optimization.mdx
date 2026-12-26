@@ -1,0 +1,46 @@
+---
+status: proposed
+nav: Execution plan optimization
+description: The proposed transformation from a TOML configuration to a specialized executable plan.
+---
+# Execution plan optimization
+
+Planning turns a [configuration](../configuration/index.mdx) into an executable plan. The work happens once, before the first event, so it may be comparatively elaborate.
+
+```mermaid Proposed planning stages from configuration to processing
+flowchart TD
+  A[TOML configuration] --> B[Logical computational graph]
+  B --> C[Dependency resolution]
+  C --> D[Required input projection]
+  D --> E[Computational optimization]
+  E --> F[Physical representation selection]
+  F --> G[Execution strategy selection]
+  G --> H[Memory planning]
+  H --> I[Worker assignment]
+  I --> J[Specialized executable plan]
+  J --> K[Processing]
+  H -. over budget .-> G
+  M[(Benchmark profiles)] -.-> F
+  M -.-> G
+```
+
+| Stage | Decides | Fails when |
+| --- | --- | --- |
+| Logical graph | Nodes, identities, common subexpressions | Unknown or incompatible components |
+| Dependency resolution | Upstream state, warm-up needs, metadata | A required capability or input is missing |
+| Input projection | Columns, streams and time range to read | The source cannot supply them |
+| Computational optimization | Dead computation removed, compatible work fused | Never changes outputs |
+| Representation selection | Numeric types, layouts, book structure | No representation meets the [semantic contract](../canonical/semantic-contracts.mdx) |
+| Strategy selection | [S0 to S5](../execution/cpu-scheduling.mdx#execution-strategies-s0-to-s5) | Strategy invalid for the graph or mode |
+| Memory planning | Capacities of states, buffers and queues | Estimate exceeds the budget |
+| Worker assignment | Partitions, order, affinity | Partitions are not independent |
+| Specialized plan | Kernels and constants bound | No kernel for a combination |
+
+## Properties of a plan
+
+- **Inspectable:** it can be printed before the run, with the reason for each choice.
+- **Reproducible:** configuration, plan, implementation versions and machine profile are recorded with the output.
+- **Result-neutral:** every plan for one logical graph produces the same outputs under the declared [numeric policy](correctness.mdx).
+- **Overridable:** a user can pin a choice, and the sequential reference plan is always available.
+
+Automatic choice starts from fixed, documented defaults. Choosing from measured costs needs the [planning loop](../benchmarking/cost-models.mdx#planning-loop) and benchmark [profiles](../benchmarking/profiles.mdx), which do not exist yet. Database optimizers have long chosen physical plans by estimated cost ([Selinger et al., 1979](https://doi.org/10.1145/582095.582099)); they are also a reminder that estimates can be badly wrong.

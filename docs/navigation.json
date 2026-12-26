@@ -543,6 +543,34 @@
     ]
   },
   {
+    "title": "Performance Engineering",
+    "pages": [
+      "performance",
+      "performance/design-philosophy",
+      "performance/data-oriented",
+      "performance/memory",
+      "performance/cache-aware",
+      "performance/thread-ownership",
+      "performance/communication",
+      "performance/run-to-completion",
+      "performance/partitioning",
+      "performance/sharing-replication",
+      "performance/specialization",
+      "performance/plan-optimization",
+      "performance/vectorization",
+      "performance/incremental-computation",
+      "performance/hardware",
+      "performance/offline-throughput",
+      "performance/incremental-latency",
+      "performance/isolation",
+      "performance/constraints",
+      "performance/correctness",
+      "performance/experimental-strategies",
+      "performance/experiments",
+      "performance/references"
+    ]
+  },
+  {
     "title": "Benchmarking and autotuning",
     "pages": [
       "benchmarking",
@@ -587,7 +615,7 @@
         ]
       },
       {
-        "title": "Performance engineering",
+        "title": "Planning and hardware",
         "pages": [
           "benchmarking/cost-models",
           "benchmarking/memory-and-data-structures",

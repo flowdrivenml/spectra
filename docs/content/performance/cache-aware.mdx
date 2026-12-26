@@ -1,0 +1,71 @@
+---
+status: proposed
+nav: Cache-aware computation
+description: Caches, coherence, false sharing, translation, branches and prefetching as they apply to per-event market computation.
+---
+
+# Cache-aware computation
+
+A processor keeps recently used memory in small, fast caches. A loop that finds its data there behaves very differently from one that waits for main memory. Drepper's [memory paper](https://www.akkadia.org/drepper/cpumemory.pdf) is the long treatment; this page lists what a design has to respect.
+
+## Considerations
+
+| Topic | What happens | What Spectra should try |
+| --- | --- | --- |
+| L1, L2, L3 locality | Each level is larger and slower; the last is usually shared between cores | Keep per-event working sets small; know that other workers compete for the shared level |
+| Cache lines | Memory moves in lines, commonly 64 bytes on x86; other sizes exist | Fill lines with used values |
+| False sharing | Independent variables on one line make cores exchange it | Separate per-worker writable data |
+| Cache coherence | A write invalidates copies on other cores | Avoid shared writable state in the loop |
+| Memory latency | A dependent chain of misses cannot overlap | Avoid pointer chasing |
+| Memory bandwidth | Cores share it; scans can saturate it | Fewer bytes per event, fewer passes, fuse compatible work |
+| Translation lookaside buffers | Address translation is cached per page; large scattered sets miss | Compact state; consider huge pages experimentally |
+| Branch prediction | Unpredictable branches discard work | Move invariant decisions to planning; consider branchless forms only where measured |
+| Instruction cache | Many variants and large inlined loops compete | Ship only variants that are used ([fusion limits](incremental-computation.mdx#when-fusion-hurts)) |
+| Hardware prefetching | Regular strides are detected | Sequential access over arrays |
+| Software prefetching | A hint ahead of an irregular access | Experimental; wrong distance or target wastes bandwidth |
+
+CPU affinity, physical and logical cores, simultaneous multithreading and NUMA concern placement and are covered under [hardware-aware execution](hardware.mdx).
+
+## How layout changes what is loaded
+
+<CacheLines />
+
+The same view with other field types and metadata policies is in the [memory layout visualizer](../canonical/memory-layouts.mdx#visualizer). Fewer loaded bytes matters when the scan is limited by memory; if the data already sits in L1 or the arithmetic dominates, the difference may vanish.
+
+## False sharing
+
+Two workers that never read each other's data can still slow each other down. Coherence is tracked per line, not per variable: if worker A's counter and worker B's counter occupy the same line, each write takes ownership of the line from the other. The program is correct and the cost is invisible in the source. The [kernel documentation](https://docs.kernel.org/kernel-hacking/false-sharing.html) and Thompson's [note](https://mechanical-sympathy.blogspot.com/2011/07/false-sharing.html) describe it.
+
+```mermaid Two logically independent counters on one line
+flowchart LR
+  a[Worker A writes counter 0] --> line[One cache line: counter 0, counter 1]
+  b[Worker B writes counter 1] --> line
+  line --> t[The line moves between cores on every write]
+```
+
+| Where it appears | Cause | Remedy |
+| --- | --- | --- |
+| Per-worker counters | `[u64; WORKERS]` indexed by worker | Pad each element, or keep a local variable and publish at batch boundaries |
+| Statistics | A shared struct of events, gaps and bars updated by all | One struct per worker, merged when read |
+| Feature states | Adjacent array ranges owned by different workers meet in one line | Allocate each worker's arrays separately or align partitions to line boundaries |
+| Queue cursors | Producer and consumer indices side by side | Separate lines, as in the [Disruptor](https://lmax-exchange.github.io/disruptor/disruptor.html) |
+
+```rust
+// Proposed. Not implemented.
+#[repr(align(128))]
+struct WorkerStats {
+    events: u64,
+    gaps: u64,
+    bars: u64,
+}
+```
+
+128 is a conservative choice because some processors fetch adjacent 64-byte lines in pairs; [`CachePadded`](https://docs.rs/crossbeam-utils/latest/crossbeam_utils/struct.CachePadded.html) picks a value per target. Padding costs memory and lowers density: padding a thousand independent parameter states wastes far more than it saves. Pad what different cores write, not what one worker scans.
+
+## Staying portable
+
+Line size, cache sizes and prefetch behaviour differ between processors. Block sizes and alignment are configuration with safe defaults, measurable and optional. A portable implementation must produce the same results on a machine where none of the tuning applies.
+
+## Observing it
+
+Hardware counters for cycles, instructions, cache and branch misses can be read with [Linux perf](https://perfwiki.github.io/main/); access can be restricted by [system settings](https://docs.kernel.org/admin-guide/perf-security.html). Counter names and meanings differ by processor, so they are compared only on the same machine. See [profiling](../benchmarking/profiling.mdx).

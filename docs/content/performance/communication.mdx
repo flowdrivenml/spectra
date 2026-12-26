@@ -1,0 +1,63 @@
+---
+status: proposed
+nav: Communication minimization
+description: Where threads must exchange data, which mechanism fits, and how backpressure, ordering and failures are handled.
+---
+# Communication minimization
+
+Some workloads need communication: a shared decoder, a cross-instrument feature, a single output file, a device. The aim is to move **complete batches at named boundaries**, and to avoid one queue operation per market event wherever practical.
+
+## Approaches
+
+| Approach | Appropriate when | Cost or limit |
+| --- | --- | --- |
+| Single-producer single-consumer queue | A fixed pair of threads | One per pair; no fan-in |
+| Bounded ring buffer | A steady stream with reusable slots | Capacity fixed in advance; the slowest consumer gates the producer |
+| Immutable shared input batches | Several consumers of the same data | Memory held until the last reader releases it |
+| Ownership transfer of complete buffers | A stage hands work on and needs it no longer | Buffers must be returned or allocated |
+| Batch-level synchronization | A step needs all partitions to reach a point | The slowest partition sets the pace |
+| Double buffering | A reader needs a stable copy while the writer continues | Twice the memory |
+| Read-only shared memory | Reference data, memory-mapped history | Page faults and bandwidth |
+| Partition-local output files | Outputs are independent | More files; readers must accept a partitioned dataset |
+| Deferred output merging | A single ordered result is required | A second pass and temporary space |
+| Periodic state snapshots | Observation and checkpointing | Copy cost at each snapshot |
+| Explicit synchronization boundaries | Rare global decisions, such as the end of a session | Everyone waits |
+
+A queue of batches amortizes one synchronization over the whole batch. A larger batch lowers overhead per event and raises the time an event waits, so batch size is a [measured parameter](../configuration/execution.mdx), and it must never change results. In incremental mode the natural batch is whatever has already arrived: waiting to fill one adds latency.
+
+Implementations to evaluate, not yet adopted, include the standard library's bounded channel, [`crossbeam`](https://github.com/crossbeam-rs/crossbeam) channels and queues, and ring buffers in the style of the [Disruptor](https://lmax-exchange.github.io/disruptor/disruptor.html) or [DPDK's ring library](https://doc.dpdk.org/guides/prog_guide/ring_lib.html).
+
+## Backpressure and bounded buffering
+
+Every queue is bounded. When it is full the producer waits, and the waiting is counted. An unbounded queue only hides a slow consumer until memory runs out.
+
+A recorded source can be paused. An external live source cannot: if the bounded input fills, the run must report loss, mark the affected state invalid and resynchronize, as in the [real-time display policy](../visualization/realtime.mdx#two-rates). **No required market event may be silently dropped, reordered or omitted for performance reasons.**
+
+## Ordering and deterministic merging
+
+- Each partition is processed in its declared input order.
+- Joint stages merge by a total key: the event or boundary time, then the declared tie-break, then partition identity. Arrival order at the queue is never part of the key.
+- A joint stage may emit only when every contributing partition has passed that key. A silent partition therefore delays the output; an idle marker (a watermark) lets it advance without inventing data.
+- Deferred merging reads partition files in plan order, so the result does not depend on which worker finished first.
+
+```mermaid A deterministic merge. The joint stage releases a key only when every input has advanced past it.
+flowchart LR
+  W1[Partition A in order] -. batch .-> Q1[Bounded queue A]
+  W2[Partition B in order] -. batch .-> Q2[Bounded queue B]
+  Q1 --> M[Merge by time, tie-break, partition]
+  Q2 --> M
+  M --> O[(Ordered output)]
+```
+
+## Worker failures
+
+- A failed worker fails the run unless the plan states that its partition is independent and may be reported as failed on its own. Either way the result says which partitions are complete.
+- Output is staged and published atomically. A partial dataset is never presented as complete.
+- Closing a queue must be distinguishable from reaching the end of input, or a crashed producer looks like a short file.
+- Waiting threads observe cancellation, so that one failure cannot leave others blocked forever.
+
+Restarting from a checkpoint is possible only if the checkpoint records input position, state and implementation identity ([incremental execution](../execution/incremental.mdx#topics)).
+
+## What exists today
+
+The crate at the repository root contains ingestion code copied from FinThesis, listed in `PROVENANCE.md`. It already uses bounded concurrency for **batch stages over files**: a [task scheduler](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/lab/normalize/scheduler.rs) with a mutex-protected queue that returns results in input order, and a [bounded channel](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/lab/normalize/preparation.rs) for preparing a source on another thread. A lock taken once per file or partition is a different matter from one taken per event. No feature engine exists.

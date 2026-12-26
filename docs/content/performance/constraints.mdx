@@ -1,0 +1,41 @@
+---
+status: proposed
+nav: Constraints and trade-offs
+description: Where each performance principle costs something, and when an alternative may be better.
+---
+# Performance constraints and trade-offs
+
+No technique in this section is universally superior. A choice is justified for a workload, on a machine, by measurement against a simpler alternative.
+
+| Choice | Gains sought | Pays with | The alternative may win when |
+| --- | --- | --- | --- |
+| [Shared-nothing workers](thread-ownership.mdx) | No contention | Duplicated state, imbalance | State is large or one partition dominates |
+| [Run-to-completion](run-to-completion.mdx) | Locality, no hand-over | One core per partition | Stages are heavy and balanced |
+| [Coarse partitioning](partitioning.mdx) | Low overhead | Poor balance under skew | Task costs are irregular and state-free |
+| [Replication](sharing-replication.mdx) | No synchronization | Repeated compute | The observation is expensive |
+| [Specialization](specialization.mdx) | Tight loops | Compile time, binary size, more to test | The run is small or one-off |
+| Batching | Throughput | Waiting time | Latency matters |
+| Preallocation | Predictability | Reserved memory, hard limits | Sizes are unknown or very skewed |
+| SIMD | Work per instruction | Alignment, portability, rounding order | Branchy or short data |
+| GPU | Massive independent work | Transfers, a second backend | Inputs are small or sequential |
+| Affinity | Stable caches | Portability, interference | The machine is shared |
+
+## Hard constraints
+
+These are not traded for speed:
+
+- [Correctness invariants](correctness.mdx).
+- A declared memory budget: a plan that cannot fit is rejected before reading input.
+- Complete outputs: capacity exhaustion is an error or applies backpressure, never silent loss.
+- A portable implementation without architecture-specific requirements.
+- The sequential reference stays available.
+
+## Proposed, experimental, established
+
+| Status | Content |
+| --- | --- |
+| Established | The research definitions of features stay unchanged; Spectra engineering optimization is separate from [FinThesis research optimization](../benchmarking/index.mdx#boundary-with-finthesis-research-optimization) |
+| Proposed | Ownership, run-to-completion, planning stages, strategy identifiers S0 to S5 |
+| Experimental | GPU execution, runtime code generation, [other strategies](experimental-strategies.mdx) |
+
+Every added layer of execution complexity should show a benefit over the simplest correct implementation, or be removed.

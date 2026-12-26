@@ -151,6 +151,10 @@ The [visualization section](https://flowdrivenml.github.io/spectra/visualization
 cargo run --release --features visualization --example visualization
 ```
 
+## Performance engineering (proposed)
+
+The [performance engineering section](https://flowdrivenml.github.io/spectra/performance/) sets out how the engine should reach high throughput and low latency, and which experiments would test each choice. No measurements exist yet.
+
 ## Experimental market data
 
 You can already download real historical trades and order book updates with the [acquisition scripts](scripts/acquisition/README.md), which use FinThesis. They are working utilities, separate from the proposed Spectra engine.

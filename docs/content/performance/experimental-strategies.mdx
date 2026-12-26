@@ -1,0 +1,36 @@
+---
+status: exploratory
+nav: Experimental strategies
+description: Optimization ideas to investigate later, and what evidence would admit one into the engine.
+---
+# Experimental optimization strategies
+
+These are research directions. None is part of the proposed initial architecture.
+
+| Idea | Question | Main obstacle |
+| --- | --- | --- |
+| Runtime code generation or JIT | Can unforeseen graphs run as fused loops? | Toolchain weight, start-up time, debugging, parity |
+| [Profile-guided optimization](https://doc.rust-lang.org/rustc/profile-guided-optimization.html) | What does a representative training run gain? | The profile is tied to a workload and build |
+| Adaptive repartitioning between waves | Can skew be corrected during long runs? | Moving state exactly; reproducibility |
+| Parallel prefix forms of linear recursions | Can one long series use many lanes or cores? | Extra work and different rounding |
+| Speculative time partitioning with verification | Can a guessed initial state be checked and repaired? | Some states never converge, so work must be redone |
+| Huge pages | Do large states suffer address translation misses? | Operating system configuration, fragmentation |
+| Software prefetching | Can sparse book accesses be hidden? | Distance is machine-specific; easy to make worse |
+| Core-type aware placement | Should heavy groups use specific cores? | Portability; scheduler interaction |
+| Memory-bandwidth aware scheduling | Should fewer workers run scan-heavy work? | Measuring contention portably |
+
+## Admission
+
+```mermaid How an experimental strategy could become a supported one (proposed)
+flowchart TD
+  A[State the hypothesis and baseline] --> B[Isolated implementation behind a setting]
+  B --> C{Parity with the reference?}
+  C -- no --> X[Record and reject]
+  C -- yes --> D{Gain on a real workload, end to end?}
+  D -- no --> X
+  D -- yes --> E{Worth the upkeep?}
+  E -- no --> X
+  E -- yes --> F[Optional strategy with regression tests]
+```
+
+Negative results are kept, so that ideas are not retried unknowingly ([results storage](../benchmarking/storage.mdx)).

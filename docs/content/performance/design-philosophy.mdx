@@ -1,0 +1,81 @@
+---
+status: proposed
+nav: Design philosophy
+description: Fourteen performance principles, why each matters for market microstructure, and when another approach may be better.
+---
+
+# Performance design philosophy
+
+These principles are starting assumptions for design. None is a result. Each one can lose to an alternative on a particular workload, and [benchmarking](../benchmarking/index.mdx) decides.
+
+## Why microstructure is demanding
+
+Market data is a long ordered stream of small events. The work per event is often a few comparisons and additions on a book and some accumulators, so overheads that would be invisible in coarse work (a pointer chase, an allocation, a queue hand-off) can be as large as the computation. State is strongly ordered: a book is meaningless if updates are reordered. Activity is uneven across instruments and time, and research multiplies everything by parameter variations.
+
+## The principles
+
+### Data-oriented design
+
+Organize data by how it is read and written, not by how the domain is described. **Relevance:** an imbalance calculation reads two quantities per book, not the venue name. **Gain:** fewer bytes loaded per useful byte, loops the compiler can vectorize. **Limit:** layouts follow today's access pattern and become awkward when it changes; code is less direct than objects with methods. **Alternative:** plain records are better when every field is used together, data is small enough to stay in cache, or clarity matters more than the cost. See [data-oriented architecture](data-oriented.mdx).
+
+### Mechanical sympathy
+
+Write software with an accurate model of the machine: caches, line transfers, predictors, execution ports. **Relevance:** the same update rule can differ greatly in cost depending on where its state lives. **Limit:** the model is a simplification and processors differ. **Alternative:** high-level code with a good compiler is often enough; measure before specializing.
+
+### Shared-nothing where possible
+
+Give each worker its own mutable state. **Relevance:** instruments are largely independent, so their books need no locks. **Gain:** no contention, simpler ordering. **Limit:** memory is duplicated, load cannot move freely, and cross-instrument features need shared views. **Alternative:** shared state or message passing when one hot instrument exceeds a core or coordination is rare and cheap compared with duplication.
+
+### Run-to-completion
+
+Process one event through all dependent stages before the next. **Gain:** data stays on one core and in its caches; order is implicit. **Limit:** one expensive feature delays everything behind it, and a core bounds throughput. **Alternative:** a pipeline or split feature groups when stages have very different costs or one stage needs a separate device.
+
+### Coarse-grained parallelism
+
+Divide work into large independent units such as instruments, parameter families or time ranges with valid initialization. **Gain:** coordination cost is paid rarely. **Limit:** a skewed unit leaves other cores idle. **Alternative:** finer tasks or work stealing when costs are unpredictable and each task is large enough to repay the scheduling.
+
+### Minimal inter-thread communication
+
+Do not hand every event across threads. **Relevance:** a hand-off moves cache lines between cores and adds synchronization, which may exceed the work handed off. **Limit:** replication recomputes values. **Alternative:** communicate when the shared computation is expensive, or in batches.
+
+### Cache-aware data structures
+
+Prefer structures whose access pattern suits lines and prefetchers: contiguous arrays, compact nodes. **Limit:** asymptotic behaviour still matters; a contiguous sorted vector degrades when many levels are inserted far from its end. **Alternative:** trees or hybrids for deep, sparse or unpredictable books.
+
+### Predictable memory consumption
+
+State the memory needed before processing and keep it bounded. **Relevance:** a long historical run that fails after hours, or an incremental process whose state grows with activity, is unusable. **Limit:** bounds must be chosen, and some workloads have none that is tight. **Alternative:** growable structures with a hard ceiling, or spilling. See [memory architecture](memory.mdx).
+
+### Preallocated memory
+
+Reserve buffers and state at initialization and reuse them. **Gain:** no allocator calls or page faults in the steady state. **Limit:** memory is held even when unused and capacity errors need a policy. **Alternative:** a good allocator is adequate where allocation is rare relative to the work.
+
+### Minimal runtime abstraction overhead
+
+Keep generality in planning; make the loop concrete. **Gain:** inlining and vectorization across operators. **Limit:** more compiled variants, longer builds and instruction cache pressure. **Alternative:** dynamic dispatch once per batch costs little and keeps one binary flexible ([runtime composition](../canonical/runtime-composition.mdx)).
+
+### Incremental computation
+
+Update results from state and the new event instead of rescanning. **Gain:** bounded cost per event. **Limit:** accumulated floating-point error, state for eviction, and no cheap update for some statistics. **Alternative:** recomputation over small windows, or in blocks for historical work, can be faster and more accurate. See [incremental computation](incremental-computation.mdx).
+
+### Hardware-aware planning
+
+Let the planner use what the machine offers: cores, NUMA nodes, vector width. **Limit:** a profile does not transfer between machines, and tuning can hurt elsewhere. **Alternative:** a portable default plan, which always has to exist. See [hardware-aware execution](hardware.mdx).
+
+### Benchmark-driven decisions
+
+Choose by measurement on declared workloads, hardware and builds. **Limit:** benchmarks can be unrepresentative and overfitted; a microbenchmark gain may vanish in the pipeline. **Alternative:** for a choice with little effect, take the simpler implementation and do not tune it.
+
+### Correctness before optimization
+
+A result is eligible for ranking only after it matches the contract. **Limit:** exact equivalence rules out some reorderings that would be faster. **Alternative:** a different contract with a declared tolerance, reported as such and never compared as if equal.
+
+## Tensions between principles
+
+| Tension | Between | Settled by |
+| --- | --- | --- |
+| Replicate or share an observation | Shared-nothing and reuse | Cost of computing against cost of transferring |
+| Fuse loops or keep them apart | Locality and vectorization, instruction cache | Measurement of both plans |
+| Specialize or dispatch | Loop speed and build size | Profile of dispatch cost per event or batch |
+| Preallocate or grow | Predictability and footprint | Known bounds and the memory budget |
+| Batch or process singly | Throughput and latency | The declared objective of the mode |

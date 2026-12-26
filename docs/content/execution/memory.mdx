@@ -15,6 +15,8 @@ $$
 
 A shared batch is counted once, not once per worker, unless a worker copies it. If the estimate exceeds the limit, reduce buffering or workers, split variations into waves, or fail before processing.
 
+The broader proposal, including estimates before execution and exhausted capacity, is under [memory architecture](../performance/memory.mdx).
+
 ## Techniques
 
 | Concern | Approach |

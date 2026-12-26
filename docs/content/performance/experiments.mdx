@@ -1,0 +1,89 @@
+---
+status: proposed
+nav: Illustrative experiments
+description: Eight hypothetical experiments with questions, controls, measurements, correctness conditions and readings of possible outcomes.
+note: Experiment designs · nothing has been measured
+---
+# Illustrative performance experiments
+
+These experiments show how the architecture could be evaluated. **All are hypothetical: none has been run, and no numbers or winners are predicted.** Each follows the [reproducibility](../benchmarking/reproducibility.mdx) rules and admits a candidate to ranking only after [correctness](correctness.mdx).
+
+## Experiment A: thread communication overhead
+
+| Item | Content |
+| --- | --- |
+| Question | When does a five-stage threaded pipeline beat one run-to-completion thread, and independent workers? |
+| Controlled | Input, operators, total cores, build, core pinning, batch size sweep |
+| Measured | Events per second, latency at fixed offered rate, cycles and cache misses per event, context switches, queue occupancy |
+| Correctness | Bitwise identical outputs |
+| Interpretation | If the pipeline wins only at large batches, hand-over cost dominates at small ones. If it wins when one stage is made heavy, note the crossover rather than a winner. Compare five pipeline cores with five independent partitions too |
+
+## Experiment B: canonical representations
+
+| Item | Content |
+| --- | --- |
+| Question | How do AoS, SoA and AoSoA layouts affect identical trade calculations? |
+| Controlled | Same trades and numeric types; operators using one, few and all fields |
+| Measured | Events per second, instructions per cycle, cache misses, bytes read, conversion time, peak memory |
+| Correctness | Identical outputs; conversion round-trips |
+| Interpretation | Include conversion cost. A layout that wins the kernel and loses end to end is not a gain for that pipeline |
+
+## Experiment C: computation sharing
+
+| Item | Content |
+| --- | --- |
+| Question | Shared, replicated or materialized observations: which is cheapest, as consumer count and compute cost vary? |
+| Controlled | Observation from trivial (mid-price) to expensive (depth-weighted); 2 to many consumers |
+| Measured | Total CPU time, wall time, communication volume, peak memory, bytes written |
+| Correctness | Replicas bitwise equal to the shared value |
+| Interpretation | Expect the answer to change with compute cost and consumer count; report the boundary, not one answer |
+
+## Experiment D: parameter vectorization
+
+| Item | Content |
+| --- | --- |
+| Question | How do independent objects, contiguous scalar arrays and SIMD compare for many EWMA configurations over one stream? |
+| Controlled | Same decays and observations; parameter count swept across cache sizes; same precision |
+| Measured | Parameter updates per second, instructions per update, cache misses, memory |
+| Correctness | Each lane equals the scalar recursion bitwise if operations and rounding match; otherwise a declared tolerance |
+| Interpretation | Separate the layout gain (objects to arrays) from the instruction gain (scalar to SIMD), and check what the compiler already vectorized |
+
+## Experiment E: order book representation
+
+| Item | Content |
+| --- | --- |
+| Question | Dense, sparse or hybrid price ladders, on which instruments? |
+| Controlled | Recorded depth from instruments differing in tick size, liquidity and price range; same queries and depth |
+| Measured | Updates per second, tail time of updates and recentring, memory, cache misses |
+| Correctness | Identical book at every observation point, including prices outside the dense range |
+| Interpretation | Choose per market condition; a representation that fails outside its window is not equivalent |
+
+## Experiment F: worker scaling
+
+| Item | Content |
+| --- | --- |
+| Question | How do throughput and latency scale with workers and [partitioning](partitioning.mdx)? |
+| Controlled | Workload, pinning policy, physical cores versus hardware threads |
+| Measured | [Speedup and efficiency](../benchmarking/metrics.mdx#speedup-and-parallel-efficiency), busy and idle time per worker, memory bandwidth, peak memory |
+| Correctness | Identical outputs for every worker count |
+| Interpretation | A plateau may mean skew, bandwidth or a serial stage; report which counter supports the reading |
+
+## Experiment G: visualization overhead
+
+| Item | Content |
+| --- | --- |
+| Question | What do terminal monitoring and graphical market views cost a run? |
+| Controlled | Same run headless, with terminal telemetry, with graphical view; refresh rates swept; same core allocation |
+| Measured | Processing time, tail latency, telemetry volume, frames drawn and skipped, renderer CPU, GPU and memory |
+| Correctness | Identical research outputs in all three |
+| Interpretation | Cost that grows with event rate indicates a per-event path that should not exist; cost that grows with refresh rate is expected and tunable |
+
+## Experiment H: offline and incremental equivalence
+
+| Item | Content |
+| --- | --- |
+| Question | Does the optimized historical plan produce exactly what event-by-event execution produces? |
+| Controlled | Same ordered input; several batch sizes, partitionings and checkpoint positions |
+| Measured | Differences per output column; first diverging key; run time of each as context |
+| Correctness | Exact for events, boundaries and integers; declared tolerance only where reductions are reordered |
+| Interpretation | Any difference is a defect or an undocumented definition, to be resolved before comparing speed |

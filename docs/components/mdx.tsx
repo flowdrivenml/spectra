@@ -32,10 +32,12 @@ import { optimization } from "./benchmark/optimization";
 import { systems } from "./benchmark/systems";
 import { features } from "./features";
 import { canonical } from "./canonical";
+import { performanceData } from "./performance-data";
 import { configuration } from "./configuration";
 import { visualization } from "./visualization";
 import { ParameterTable, Provenance, WorkedExample } from "./sampling/spec";
 import { SchedulingDemo } from "./interactive/scheduling";
+import { ExecutionStrategies } from "./execution/strategies";
 import { ReplayDemo } from "./interactive/replay";
 import { OfiStepper } from "./interactive/ofi";
 import { VpinBuckets } from "./interactive/vpin";
@@ -149,12 +151,14 @@ export async function renderPage(file: string) {
     ...systems,
     ...features,
     ...canonical,
+    ...performanceData,
     ...configuration,
     ...visualization,
     ParameterTable,
     Provenance,
     WorkedExample,
     SchedulingDemo,
+    ExecutionStrategies,
     ReplayDemo,
     OfiStepper,
     VpinBuckets,

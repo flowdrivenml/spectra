@@ -1,0 +1,65 @@
+---
+status: proposed
+nav: Overview
+description: How Spectra intends to stay flexible while the processing loop stays close to a handwritten specialized implementation.
+---
+
+# Performance engineering
+
+The objective is a flexible, extensible and modular microstructural engine whose execution path approaches the performance of a specialized, handwritten Rust implementation for the same workload.
+
+The means is a separation in time. Flexibility belongs to configuration, planning and initialization. Once processing starts, the path should be as simple, predictable and efficient as the workload permits.
+
+```mermaid Flexibility is resolved before the loop
+flowchart LR
+  cfg[Configuration] --> plan[Planning]
+  plan --> init[Initialization]
+  init --> loop[Processing loop]
+  loop --> out[Outputs]
+  ref[Reference implementation] --> check[Verification]
+  out --> check
+```
+
+This is a design proposal. No execution engine exists in Spectra. The crate in the repository holds normalization, merging and conversion code copied from FinThesis, and nothing in this section has been measured on it.
+
+## Topics
+
+| Topic | Question |
+| --- | --- |
+| [Design philosophy](design-philosophy.mdx) | Which principles guide decisions, and where do they fail |
+| [Data-oriented architecture](data-oriented.mdx) | How should data follow access patterns |
+| [Memory architecture](memory.mdx) | What is allocated, when, and within which budget |
+| [Cache-aware computation](cache-aware.mdx) | What do caches, lines and predictors reward |
+| [Thread ownership and isolation](thread-ownership.mdx) | Who owns mutable state |
+| [Communication minimization](communication.mdx) | Which boundaries between threads are necessary |
+| [Run-to-completion execution](run-to-completion.mdx) | When should one worker finish an event before the next |
+| [Partitioning](partitioning.mdx) | How is work divided without breaking state |
+| [Sharing and replication](sharing-replication.mdx) | When is recomputing cheaper than communicating |
+| [Computational specialization](specialization.mdx) | What is resolved before the loop |
+| [Execution plan optimization](plan-optimization.mdx) | How is a configuration turned into a plan |
+| [Vectorization and SIMD](vectorization.mdx) | Which computations are independent enough for lanes |
+| [Incremental computation](incremental-computation.mdx) | What can be fused, reused or skipped |
+| [Hardware-aware execution](hardware.mdx) | How does the machine constrain placement |
+| [Offline throughput](offline-throughput.mdx) | How is historical processing made fast |
+| [Incremental latency](incremental-latency.mdx) | How is per-event delay kept low and predictable |
+| [Monitoring and visualization isolation](isolation.mdx) | How is observation kept off the critical path |
+| [Constraints and trade-offs](constraints.mdx) | What limits the choices |
+| [Correctness boundaries](correctness.mdx) | What must stay invariant |
+| [Experimental strategies](experimental-strategies.mdx) | Which ideas are speculative |
+| [Illustrative experiments](experiments.mdx) | How would claims be tested |
+| [References](references.mdx) | Which literature and systems to investigate |
+
+## Relation to other sections
+
+| Existing section | What it already defines |
+| --- | --- |
+| [Canonical data architecture](../canonical/index.mdx) | Meaning of observations and interchangeable representations |
+| [Execution engine](../execution/index.mdx) | Computational graph, offline and incremental execution, scheduling |
+| [Benchmarking and autotuning](../benchmarking/index.mdx) | How candidates are verified, measured and selected |
+
+## Rules that hold everywhere
+
+1. The simplest correct implementation stays available as reference and baseline.
+2. A faster candidate that changes output is rejected ([correctness](../benchmarking/correctness.mdx)).
+3. No technique here is assumed to be superior. Each is a candidate until measured on a declared workload and machine.
+4. Every communication boundary and every added layer of complexity needs a stated, measured benefit.

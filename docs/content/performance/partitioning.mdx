@@ -1,0 +1,77 @@
+---
+status: proposed
+nav: Partitioning
+description: Instrument, dependency, feature-group, parameter and historical partitioning, and the conditions under which each is correct.
+---
+# Independent execution and partitioning
+
+Parallelism should be **coarse**: divide the work into parts that run for a long time without talking to each other. Which division is possible follows from state and information dependencies in the [computational graph](../execution/computational-graph.mdx).
+
+```mermaid Candidate partitioning axes. They can be combined.
+flowchart TD
+  W[Workload] --> I[By instrument]
+  W --> D[By dependency group]
+  W --> F[By feature group]
+  W --> P[By parameter]
+  W --> T[By historical time range]
+  I --> H[Hybrid chosen by measurement]
+  D --> H
+  F --> H
+  P --> H
+  T --> H
+```
+
+The [interactive execution diagram](../execution/cpu-scheduling.mdx#explore-ownership-and-data-movement) shows how ownership changes between them.
+
+## Instrument partitioning
+
+Independent instruments, or groups of them, go to separate workers, each holding the complete state of its instruments. It is the simplest safe parallelism. Its weakness is skew: activity differs by orders of magnitude between instruments, so balance should use estimated event counts and state size, not instrument counts.
+
+## Dependency-based partitioning
+
+Computations that read the same book, observations or intermediate values are kept together, so that shared state exists once. Cross-instrument calculations may force related instruments onto one worker. A dependency group that spans everything cannot be split this way.
+
+## Feature-group partitioning
+
+Expensive and independent feature families run on different workers over the same immutable observations, each with its own cursor. Any upstream state that two families need is then either duplicated or published; see [sharing and replication](sharing-replication.mdx).
+
+## Parameter partitioning
+
+A large search is divided into groups of configurations. Each worker holds its group's states as compact contiguous arrays and updates them in one loop. **One thread or asynchronous task per configuration is not proposed:** scheduling overhead would exceed the work, and locality would be lost. Configurations that change sampling boundaries do not share downstream state ([parameter sweeps](../execution/parameter-sweeps.mdx)).
+
+## Historical partitioning
+
+Splitting history into time ranges is attractive and the easiest way to get wrong answers. A range may start at $t_0$ only if every piece of state at $t_0$ is known exactly.
+
+| State | What a range needs at its start |
+| --- | --- |
+| Order book | A snapshot, or a checkpoint from a previous pass; a diff stream alone cannot initialize it |
+| Rolling windows | The previous window of observations, in events, volume or time as defined |
+| Recursive indicators (EWMA, filters) | The exact state. A warm-up only approximates it, since old inputs never drop out |
+| Sampling boundaries | The accumulator and phase of the clock; bar positions depend on everything since the last reset |
+| Adaptive thresholds | The expectation built from all earlier bars |
+| Gap and validity flags | The status carried into the range |
+
+Three proposed methods, from exact to approximate:
+
+1. **Pre-pass with checkpoints.** A cheap sequential pass records state at each cut; ranges then run in parallel. It pays off only if the pre-pass is much cheaper than the main computation. FinThesis conversion does this for price references: a [sequential pre-pass](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/lab/convert/execution/shared/prepass.rs) captures a checkpoint before each partition's first event, and [workers](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/lab/convert/execution/trades/parallel.rs) then convert partitions independently. The copy is in `src/convert/`.
+2. **Cut at declared resets.** Where the definition resets state, such as a session boundary, ranges are independent by definition.
+3. **Warm-up overlap.** A range reads earlier data and discards its outputs. Exact for finite windows; only within a stated tolerance for decaying states; generally wrong for boundary clocks, which may never realign.
+
+```mermaid Exact historical partitioning with a state pre-pass (proposed for features)
+flowchart LR
+  H[(Ordered history)] --> P[Pre-pass: state only]
+  P --> C[(Checkpoints at cuts)]
+  C --> R1[Range 1]
+  C --> R2[Range 2]
+  C --> R3[Range 3]
+  R1 --> M[(Ordered output)]
+  R2 --> M
+  R3 --> M
+```
+
+**Arbitrary temporal partitioning must never compromise numerical correctness.** A time-partitioned plan is admitted only after [parity](correctness.mdx) with the sequential run.
+
+## Hybrid partitioning
+
+Instruments across workers, parameter groups inside a heavy instrument, time ranges across days with declared resets. The final choice should follow workload characteristics and benchmark results ([cost models](../benchmarking/cost-models.mdx)).

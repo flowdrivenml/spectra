@@ -23,6 +23,116 @@ Feature costs differ widely. A trade-only group may finish an input range long b
 
 No approach is claimed to be superior. Existing libraries should be evaluated before any custom scheduler.
 
+## Execution strategies S0 to S5
+
+The identifiers below are proposed names for whole execution shapes, used in plans and benchmark records. The table of candidates above concerns how tasks are assigned; the two combine. No identifiers existed before, and the configuration keys `execution.scheduler` and `execution.workers` [do not yet name these strategies](../configuration/execution.mdx). **Every strategy more complex than S0 has to show a measurable benefit over an appropriate baseline.** Parameters marked "new" are not in the configuration schema.
+
+### S0: single-threaded sequential
+
+| Aspect | Proposal |
+| --- | --- |
+| Execution model | One thread [runs each event to completion](../performance/run-to-completion.mdx) |
+| State ownership | One owner of all state |
+| Memory ownership | One set of preallocated buffers |
+| Communication | None between threads |
+| Synchronization | None |
+| Supported workloads | Every graph and both modes |
+| Expected advantages | Simplest, deterministic, the reference and the baseline |
+| Potential bottlenecks | One core; blocking input or output |
+| Correctness constraints | Declared event order; it can still be wrong and needs independent checks |
+| Benchmark scenarios | Every workload, as the baseline |
+| Possible parameters | `batch_size` |
+
+### S1: independent instrument partitioning
+
+| Aspect | Proposal |
+| --- | --- |
+| Execution model | Each worker runs S0 over its instruments |
+| State ownership | All state of the assigned instruments |
+| Memory ownership | Per worker arenas and output parts |
+| Communication | None per event |
+| Synchronization | Start, end, and output publication |
+| Supported workloads | Several instruments without event-level cross-instrument features |
+| Expected advantages | Little overhead, locality, simple failure boundaries |
+| Potential bottlenecks | Skew, shared memory bandwidth, output storage |
+| Correctness constraints | Partitions truly independent; time ranges only with [exact initial state](../performance/partitioning.mdx#historical-partitioning) |
+| Benchmark scenarios | Uneven instrument activity; 1 to all physical cores |
+| Possible parameters | `workers`, assignment policy (new), affinity (new) |
+
+### S2: independent feature-group partitioning
+
+| Aspect | Proposal |
+| --- | --- |
+| Execution model | Workers run different feature groups over the same input |
+| State ownership | Own feature states; upstream state replicated or published |
+| Memory ownership | Shared immutable batches, private states and buffers |
+| Communication | Batches in, results to assembly |
+| Synchronization | Batch release, assembly by sample id |
+| Supported workloads | Heavy, independent families, mostly offline |
+| Expected advantages | Splits one busy instrument |
+| Potential bottlenecks | The most expensive group, duplicated books, memory retained by the slowest reader |
+| Correctness constraints | Replicas must agree bit for bit where required; identical boundaries |
+| Benchmark scenarios | Depth-heavy against trade-only groups |
+| Possible parameters | `workers`, grouping (new), `queue_capacity` |
+
+### S3: independent parameter partitioning
+
+| Aspect | Proposal |
+| --- | --- |
+| Execution model | Workers update disjoint blocks of parameter states |
+| State ownership | A contiguous block of states per worker |
+| Memory ownership | Shared series read only; one state array per block |
+| Communication | Series and boundaries in, results out |
+| Synchronization | Per batch |
+| Supported workloads | Large sweeps that share upstream nodes |
+| Expected advantages | Vectorizable loops, no task per configuration |
+| Potential bottlenecks | State leaving cache, bandwidth, output volume |
+| Correctness constraints | Same upstream values; results assembled in parameter order |
+| Benchmark scenarios | Thousands of EWMA decays; block size sweep |
+| Possible parameters | Block size (new), `workers`, memory budget |
+
+### S4: batched producer-consumer pipeline
+
+| Aspect | Proposal |
+| --- | --- |
+| Execution model | Stages on separate threads joined by bounded queues |
+| State ownership | Each stage owns its state |
+| Memory ownership | Buffers change owner through the queue |
+| Communication | Every batch, at every boundary |
+| Synchronization | Queue operations and backpressure |
+| Supported workloads | Slow input or output, shared decoding, one decoder for many consumers |
+| Expected advantages | Overlaps reading, computing and writing |
+| Potential bottlenecks | Slowest stage, hand-over cost, latency |
+| Correctness constraints | Order kept per partition; no drops; errors reach the run |
+| Benchmark scenarios | Decode-heavy and compute-heavy inputs; [experiment A](../performance/experiments.mdx#experiment-a-thread-communication-overhead) |
+| Possible parameters | `batch_size`, `queue_capacity`, consumers |
+
+### S5: hybrid CPU and GPU execution
+
+| Aspect | Proposal |
+| --- | --- |
+| Execution model | CPU prepares batches, a device runs wide kernels, CPU assembles |
+| State ownership | Books and clocks on CPU; parameter states on the device |
+| Memory ownership | Host buffers and device buffers, copies between them |
+| Communication | Transfers both ways |
+| Synchronization | Submission and completion per batch |
+| Supported workloads | Large offline sweeps with many independent chains |
+| Expected advantages | Very wide parallel work |
+| Potential bottlenecks | Transfers, launch overhead, device memory |
+| Correctness constraints | Declared tolerances; sequential chains stay ordered; CPU fallback |
+| Benchmark scenarios | The [GPU protocol](../benchmarking/cpu-and-gpu.mdx#benchmark-protocol) against an optimized multicore baseline |
+| Possible parameters | Batch size, device selection (new) |
+
+### Combinations
+
+S1 with S3 (instruments across workers, parameter blocks within a heavy instrument), S4 around S1 (one decoder feeding partition owners), and S5 as a stage of S3 are candidates. A combination is a new candidate with its own parity check and measurements, not the sum of its parts.
+
+## Explore ownership and data movement
+
+<ExecutionStrategies />
+
+The drawing states the proposed design. It does not estimate which strategy is faster.
+
 ## Independent progress
 
 Workers need not finish a batch together. One may be at batch 30 while another is at batch 18, each in order. The limit is memory: a batch lives until its slowest consumer is done.
@@ -38,4 +148,4 @@ Try a retained batch limit of 1. Every batch then becomes a synchronization barr
 - Cache effects when stateful work migrates between cores.
 - Decoding and writing threads competing with compute for cores.
 
-Options for a slow consumer: pause the decoder, spill or re-read for that consumer, split its group, or move it to a later wave. See [D005](../decisions/index.mdx#d005-cpu-scheduling-architecture).
+Options for a slow consumer: pause the decoder, spill or re-read for that consumer, split its group, or move it to a later wave. See [D005](../decisions/index.mdx#d005-cpu-scheduling-architecture). Ownership and communication are discussed under [thread ownership](../performance/thread-ownership.mdx) and [communication minimization](../performance/communication.mdx).

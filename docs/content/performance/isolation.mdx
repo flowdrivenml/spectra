@@ -1,0 +1,47 @@
+---
+status: proposed
+nav: Monitoring and visualization isolation
+description: Terminal, visualization, logging and progress must observe a run without sitting in its critical path.
+---
+# Visualization, monitoring and execution isolation
+
+A worker processing millions of historical events must not send each one to a renderer. Observation is **sampled**; computation and research outputs are **complete**.
+
+```mermaid Proposed isolation. Workers overwrite counters and offer bounded snapshots; nothing flows back into computation.
+flowchart TD
+  W[Workers: owned state] --> O[(Complete research outputs)]
+  W -. counters .-> C[Worker-local counters]
+  W -. snapshot at intervals .-> S[(Bounded snapshot slot)]
+  C --> A[Aggregator thread]
+  S --> A
+  A --> T[Terminal at its own rate]
+  A --> V[Visualization at its own rate]
+  A --> L[Log writer]
+```
+
+## Rules
+
+- **Worker-local counters,** published periodically, typically at batch boundaries. A shared counter updated per event would reintroduce contention, and adjacent counters can suffer false sharing.
+- **Aggregated statistics** are computed off the worker.
+- **Configurable refresh rates,** independent of the event rate.
+- **Independent rendering threads,** decoupled from computation.
+- **Bounded visualization buffers** and **snapshot-based** display: when a reader is slow, newer state replaces older.
+- **Frame coalescing:** intermediate frames may be skipped. Required computational events, errors, state changes and outputs may not.
+- **Instrumentation is optional** and compiled or switched out where practical.
+- **Headless execution** is a full mode, not a degraded one; the library does not depend on any interface crate.
+
+A visualization that needs every event, such as a complete depth history, is a **declared output** of the computation: it is aggregated by the worker or written to storage, and its cost is part of the plan, not a side effect of opening a window.
+
+| Sink | Full behaviour |
+| --- | --- |
+| Counters | Overwritten |
+| Snapshots | Newest replaces pending |
+| Column ring for live views | Oldest leaves the view, rebuilt by replay |
+| Notable events and errors | Kept; never dropped |
+| Debug trace logging | Bounded, with a count of lost records; separate from research outputs |
+
+This extends the [terminal's telemetry](../terminal/architecture.mdx#commands-and-telemetry), its [monitoring screen](../terminal/monitoring.mdx) and the visualization [real-time buffers](../visualization/realtime.mdx#two-rates).
+
+## Measuring the impact
+
+Run the same configuration three ways and compare processing time, tail latency and memory: headless, with terminal monitoring, and with visualization. Then vary the refresh rate, and switch diagnostics on separately. Give each variant the same cores, or the renderer's competition for a core is confused with the cost of publishing telemetry. Outputs must be identical. This is [experiment G](experiments.mdx#experiment-g-visualization-overhead). Command line flags for these variants are not yet defined.

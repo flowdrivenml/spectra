@@ -66,3 +66,20 @@ Stress runs test behavior at limits, so a clean failure with a reason is a valid
 **Offered load matters for latency.** A generator that waits for each response before sending the next event slows down with the system and never records the delay that real arrivals would have suffered. Latency tests should replay events on a fixed schedule and measure from the intended arrival time. This error is often called coordinated omission; [HdrHistogram](https://github.com/HdrHistogram/HdrHistogram_rust) offers a corrected recording mode for it.
 
 Throughput tests instead feed events as fast as they are accepted. Do not quote latency from a saturated throughput run.
+
+## Comparing strategies and architectural choices
+
+The [strategies S0 to S5](../execution/cpu-scheduling.mdx#execution-strategies-s0-to-s5) are compared at levels 3 to 5 with S0 as the baseline, identical outputs and recorded core counts. Interchangeable implementations are registered as [components](component-registry.mdx) so that these dimensions can be varied:
+
+| Area | Dimensions |
+| --- | --- |
+| Data structures | Dense and sparse books, AoS, SoA and AoSoA, ring buffers, flat arrays, numeric representations, canonical implementations |
+| Memory | Allocation strategy, buffer capacities, batch sizes, alignment, arenas, mapped or buffered input, materialization |
+| Execution | Worker counts, schedulers, partitioning, CPU affinity, communication, replication or sharing, loop fusion, SIMD, CPU and GPU kernels |
+| Compiler | [Optimization level, link-time optimization, code generation units, target CPU](https://doc.rust-lang.org/rustc/codegen-options/index.html), [profile-guided optimization](https://doc.rust-lang.org/rustc/profile-guided-optimization.html), architecture features |
+
+Compiler settings are part of a result's identity. A `target-cpu` build is not portable and is compared with a portable build as a separate candidate.
+
+The proposed tools are [Criterion.rs](microbenchmarks.mdx) for level 1, Linux perf, flame graphs and [allocation profilers](profiling.mdx) for explanation, and the proposed [autotuning studies](optimization-strategies.mdx) for searching combinations. Results would reach [execution planning](../performance/plan-optimization.mdx) as [profiles](profiles.mdx) tied to a machine and a workload; on another machine or workload they are hints at most. The [illustrative experiments](../performance/experiments.mdx) give eight concrete designs.
+
+All of this optimizes **how** a specified computation runs. Predictive feature selection, statistical validation and research optimization [remain in FinThesis](index.mdx#boundary-with-finthesis-research-optimization).

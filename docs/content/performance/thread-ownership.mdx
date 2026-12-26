@@ -1,0 +1,119 @@
+---
+status: proposed
+nav: Thread ownership and isolation
+description: Workers own their mutable state and run whole pipelines, so that no thread has to be asked for anything while an event is processed.
+---
+# Thread ownership and isolation
+
+The proposed default is **shared nothing while events are processed**: a worker owns every piece of mutable state it touches, and the ideal processing path performs **zero inter-thread communication per event**, whenever the workload allows it.
+
+This is a design target, not a measured result. It is tested by [experiment A](experiments.mdx#experiment-a-thread-communication-overhead).
+
+## What a boundary costs
+
+Splitting normalization, book reconstruction, sampling, features and output across five threads puts a boundary between each pair. Each event, or each batch, then pays some of the following.
+
+| Cost | Where it comes from |
+| --- | --- |
+| Queue operations | Publishing and claiming a slot |
+| Atomic operations and memory barriers | Making the publication visible in order |
+| Cache coherence traffic, cache line transfers | The consumer's core must fetch lines the producer just wrote |
+| Synchronization and context switches | Waking a sleeping consumer, or spinning while waiting |
+| Scheduling uncertainty | The operating system decides when the next stage runs |
+| Backpressure | A slow stage eventually stops the ones before it |
+| Tail latency | Each hand-over is another place to wait |
+
+A lock-free queue removes blocking on a lock. It does not remove the cache line transfer or the ordering instructions, so **lock-free is not free**. The [LMAX Disruptor paper](https://lmax-exchange.github.io/disruptor/disruptor.html) is a detailed account of these costs in one system.
+
+### Why local work can be cheaper
+
+Let a pipeline have stages with per-event service times $s_1, \dots, s_k$ and a hand-over cost $h$ between neighbours. These are symbols for quantities to be measured, not estimates.
+
+$$
+L_{\text{local}} = \sum_i s_i, \qquad L_{\text{pipeline}} = \sum_i s_i + (k-1)\,h + L_{\text{waiting}}
+$$
+
+Updating one price level or one running sum is a few memory accesses. If $h$ is of the same order as $s_i$, the hand-overs can dominate the work they connect. The pipeline does have a throughput advantage when stages are heavy and balanced, because its rate is set by the slowest stage, $1 / \max_i (s_i + h)$, rather than by $1 / \sum_i s_i$ on one core. That must be compared with $n$ independent workers, not with one: when the work can be partitioned, $n$ local workers can approach $n / \sum_i s_i$ without paying $h$ at all, subject to shared caches and memory bandwidth.
+
+## What a worker owns
+
+Input cursor, normalization context, order book, sampling states, feature states, parameter arrays, temporary buffers, memory arena, local statistics and output buffers.
+
+Read-only data may be shared freely: the resolved plan, instrument definitions, precomputed constants and immutable input batches.
+
+## Four arrangements
+
+Solid arrows stay on one thread. **Dashed arrows cross a thread boundary.**
+
+### 1. Multistage threaded pipeline
+
+```mermaid Conventional pipeline. Every event, or batch, crosses four boundaries; each stage holds state that the next one cannot see.
+flowchart TD
+  I[(Input)] --> N[Thread 1: normalize]
+  N -. queue .-> B[Thread 2: order book]
+  B -. queue .-> S[Thread 3: sampling]
+  S -. queue .-> F[Thread 4: features]
+  F -. queue .-> O[Thread 5: output]
+  O --> D[(Files)]
+```
+
+### 2. Independent run-to-completion workers
+
+```mermaid Independent workers. Each owns input, state and output for its partition. No synchronization while events are processed.
+flowchart TD
+  subgraph Worker 1
+    I1[(Partition A)] --> P1[Decode to features] --> O1[(Output part A)]
+  end
+  subgraph Worker 2
+    I2[(Partition B)] --> P2[Decode to features] --> O2[(Output part B)]
+  end
+  subgraph Worker 3
+    I3[(Partition C)] --> P3[Decode to features] --> O3[(Output part C)]
+  end
+```
+
+### 3. Independent workers over shared immutable data
+
+```mermaid Shared read-only history. The data is read by all and written by none; each worker keeps its own cursor and state.
+flowchart TD
+  M[(Immutable historical batches)]
+  M -->|read only| P1[Worker 1: cursor, states A]
+  M -->|read only| P2[Worker 2: cursor, states B]
+  M -->|read only| P3[Worker 3: cursor, states C]
+  P1 --> O1[(Output A)]
+  P2 --> O2[(Output B)]
+  P3 --> O3[(Output C)]
+```
+
+Reading the same memory from several cores needs no coherence invalidations, because nothing writes it. It can still be limited by memory bandwidth, and a retained batch occupies memory until its slowest reader finishes (see [independent progress](../execution/cpu-scheduling.mdx#independent-progress)).
+
+### 4. Hybrid: communication only at necessary boundaries
+
+```mermaid Hybrid plan. Workers are independent until a calculation needs more than one partition; they then publish per-bar summaries, never single events.
+flowchart TD
+  I[(Input)] -. batches .-> W1[Worker 1: instrument A to bars]
+  I -. batches .-> W2[Worker 2: instrument B to bars]
+  W1 --> O1[(Bars A)]
+  W2 --> O2[(Bars B)]
+  W1 -. bar summaries .-> C[Cross-instrument stage]
+  W2 -. bar summaries .-> C
+  C --> O3[(Joint features)]
+```
+
+| Arrangement | State lives | Synchronization |
+| --- | --- | --- |
+| Pipeline | Split across stage threads | Every boundary, per item moved |
+| Independent workers | Entirely in the owning worker | Start and end of the run |
+| Shared immutable input | Mutable state per worker, input shared | Batch release |
+| Hybrid | Per worker, plus the joint stage | At the named boundary only |
+
+The joint stage must still consume summaries in a deterministic order ([communication](communication.mdx#ordering-and-deterministic-merging)).
+
+## When ownership is the wrong choice
+
+- One instrument is far busier than the rest: its owner saturates while others idle.
+- State is very large and expensive to duplicate across workers.
+- Features need several instruments at event resolution, so partitions cannot be separated.
+- One stage blocks on I/O: moving decoding or writing to another thread can keep the computing core busy.
+
+Related: [run-to-completion](run-to-completion.mdx), [partitioning](partitioning.mdx), [strategies S0 to S5](../execution/cpu-scheduling.mdx#execution-strategies-s0-to-s5).

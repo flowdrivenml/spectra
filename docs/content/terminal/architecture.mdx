@@ -29,6 +29,7 @@ The library is usable on its own. The controller, telemetry and terminal are lay
 - **Cancellation is cooperative.** Workers check at batch boundaries. The state is Cancelling until they have stopped.
 - Telemetry is a snapshot of counters plus a bounded queue of notable events. Counters are overwritten, so a slow reader sees newer values instead of a backlog. Errors and outcomes are never dropped.
 - The screen refreshes at a fixed modest rate, unrelated to the market event rate.
+- Workers keep local counters and never wait for the screen; see [execution isolation](../performance/isolation.mdx).
 
 ## Who owns a run
 

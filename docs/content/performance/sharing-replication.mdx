@@ -1,0 +1,67 @@
+---
+status: proposed
+nav: Sharing and replication
+description: Calculate once and share, recalculate locally, or materialize. The cheapest choice depends on communication and reuse costs.
+---
+# Redundant computation versus shared computation
+
+The computational graph can show that several features need the same observation. That does **not** imply it should be computed once: publishing a value to another core may cost more than computing it again.
+
+## Three strategies
+
+- **Sharing:** calculate once and reuse within an appropriate execution scope.
+- **Replication:** calculate independently wherever it is needed.
+- **Materialization:** store intermediate results, in memory or on disk, for later reuse.
+
+For a mid-price needed by two workers:
+
+```mermaid Four ways to supply one observation to two workers. Dashed arrows cross a thread boundary.
+flowchart TD
+  subgraph Sent
+    A1[Worker 1 computes] -. per event .-> A2[Worker 2 receives]
+  end
+  subgraph Replicated
+    B1[Worker 1 computes]
+    B2[Worker 2 computes]
+  end
+  subgraph Materialized
+    C0[(Mid-price column)] --> C1[Worker 1 reads]
+    C0 --> C2[Worker 2 reads]
+  end
+  subgraph Local group
+    D0[One worker computes once] --> D1[Feature A]
+    D0 --> D2[Feature B]
+  end
+```
+
+| Option | Compute | Memory and bandwidth | Synchronization |
+| --- | --- | --- | --- |
+| Compute once and communicate | Once | Value moves between caches | Per item published |
+| Compute in each worker | Once per worker | Each worker needs the inputs, here the book | None |
+| Precompute an immutable column | Once, in an earlier pass | Stored and read back | At pass end only |
+| Once within a local group | Once | Stays in one core's cache | None |
+
+A mid-price is an addition and a halving, so replication looks attractive, but only if both workers already maintain the book. If replicating the observation means replicating the book, the comparison changes completely.
+
+## A cost condition
+
+For $k$ consumers on different workers, replication is preferred when
+
+$$
+(k - 1)\,c_{\text{compute}} + c_{\text{duplicate state}} < c_{\text{publish}} + k\,c_{\text{receive}} + c_{\text{waiting}}
+$$
+
+and materialization is preferred when writing once and reading $k$ times is cheaper than either, including the memory the column occupies and the cache it displaces. All terms are to be **measured** on the target machine; they are not constants of the architecture. The planner should eventually choose per node from such measurements, with sharing inside a worker as the starting default.
+
+## Common subexpression elimination
+
+Two things must be kept apart.
+
+| Level | Rule |
+| --- | --- |
+| Logical graph | Identical definitions are one node, always. This keeps results consistent and names stable |
+| Physical plan | A node may be instantiated on several workers, fused into a loop, or materialized |
+
+So elimination is a **logical** fact and replication a **physical** decision. Every replica must produce identical values: same definition, same input order, same arithmetic. A node whose floating-point result would differ between instances, for example through different reduction orders, may not be replicated where bitwise equality is required ([correctness](correctness.mdx)).
+
+The same reasoning applies across runs, where persisted series have [identities and invalidation rules](../execution/parameter-sweeps.mdx#identity-and-invalidation). [Experiment C](experiments.mdx#experiment-c-computation-sharing) compares the three strategies.

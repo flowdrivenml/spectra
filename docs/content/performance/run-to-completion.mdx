@@ -1,0 +1,74 @@
+---
+status: proposed
+nav: Run-to-completion execution
+description: One worker takes an event through every dependent stage before reading the next.
+---
+# Run-to-completion execution
+
+A run-to-completion worker takes one event, or one small block of events, through all relevant stages before it consumes the next. It is proposed as a **primary strategy** of Spectra, and the form of the sequential reference, [S0](../execution/cpu-scheduling.mdx#s0-single-threaded-sequential). The term is used for packet processing in [DPDK](https://doc.dpdk.org/guides/prog_guide/ethdev/ethdev.html), which also offers the pipeline alternative.
+
+## An illustrative event path
+
+```mermaid One event, one core. The order of the middle steps follows the definitions of the sampling rules and features.
+flowchart TD
+  A[1 Read the next ordered event] --> B[2 Decode or access it]
+  B --> C[3 Integrity checks]
+  C --> D[4 Update the order book]
+  D --> E[5 Shared observations]
+  E --> F[6 Event-level feature states]
+  F --> G[7 Sampling states]
+  G --> H{Bar closed?}
+  H -- yes --> I[8 Finalize bar and features]
+  I --> J[9 Append to local output]
+  J --> K[10 Next event]
+  H -- no --> K
+```
+
+**The order is defined by mathematics, not by convenience.** Whether the triggering event belongs to the closing bar, whether a feature reads the book before or after the event, and whether a timer boundary precedes an event with the same timestamp are part of each [sampling convention](../features/sampling/conventions.mdx) and feature definition. A plan may reorder two steps only when neither reads what the other writes.
+
+A sketch in proposed Rust, not an implementation:
+
+```rust
+// Proposed shape of a specialized loop. No such API exists.
+fn run<B: Book, C: Clock, F: FeatureSet<B>>(
+    events: impl Iterator<Item = Event>,
+    book: &mut B,
+    clock: &mut C,
+    features: &mut F,
+    out: &mut F::Output,
+) -> Result<(), RunError> {
+    for event in events {
+        book.apply(&event)?;                 // integrity failures stop or invalidate
+        let shared = Observations::of(&event, book);
+        features.update(&event, &shared, book);
+        if let Some(boundary) = clock.observe(&event, &shared) {
+            features.finalize(boundary, out)?; // a full buffer is an error, not a drop
+        }
+    }
+    Ok(())
+}
+```
+
+A real clock may close a bar *before* the current event is applied, or close several at once after a gap; the trait would have to express that.
+
+## Potential advantages
+
+- **Cache locality:** the event, the book and the states are touched while still close to the core.
+- **No ownership transfers** and no synchronization between stages.
+- **Predictable order** of execution, which simplifies state management.
+- **Deterministic replay:** the same input gives the same sequence of state transitions.
+- **Potentially lower latency,** since an event never waits between stages.
+
+Each is a mechanism to verify by measurement, not a guaranteed outcome.
+
+## Limitations
+
+| Situation | Problem | Possible answer |
+| --- | --- | --- |
+| Expensive feature groups | One slow group delays all others on the core | [Split independent groups](partitioning.mdx#feature-group-partitioning), each running to completion over the same input |
+| An exceptionally active instrument | Exceeds one core while others idle | Split by feature group or parameters, not by time within the instrument |
+| Multi-instrument features | Inputs live on different workers | Co-locate the instruments, or [communicate summaries](communication.mdx) |
+| Demand above one core's capacity | A queue grows without bound | Partition, pipeline, or reject the plan |
+| Large code per event | Instruction cache misses, fewer vectorization chances | Run block by block: each stage over a small block before the next |
+
+The last answer keeps one thread and one owner while changing loop shape. Block-wise execution is the usual form of [vectorized query execution](https://www.cidrdb.org/cidr2005/papers/P19.pdf) and may beat event-at-a-time processing offline. It is valid only when no later stage must see the book as it was between two events of a block, unless those values were recorded in the block.

@@ -1,0 +1,91 @@
+---
+status: proposed
+nav: Incremental computation
+description: Loop fusion, shared observations, online statistics and selective updates that keep timing semantics intact.
+---
+
+# Incremental computation
+
+Two related ideas reduce repeated work: compute several things in **one traversal**, and **update** results from state instead of recomputing them. The lifecycle of incremental state is defined in [incremental execution](../execution/incremental.mdx); this page is about the computation.
+
+## One traversal, many consumers
+
+Best bid and ask, mid, spread, [weighted mid](../features/structural/weighted-mid-price.mdx), signed trade volume, [OFI](../features/order-flow/order-flow-imbalance.mdx) contributions and depth-weighted quantities are needed by many indicators. They can be computed once per relevant event and read by all consumers in the same loop.
+
+```mermaid Proposed specialized loop for one instrument
+flowchart TD
+  e[Next event] --> k{Kind}
+  k -- depth --> b[Apply to book]
+  b --> q[Quotes, spread, weighted mid, depth sums]
+  q --> qf[Quote and depth features]
+  k -- trade --> s[Signed volume]
+  s --> tf[Trade features]
+  qf --> sm[Sampling states]
+  tf --> sm
+  sm --> out[Emit when a boundary triggers]
+```
+
+```rust
+// Proposed. Not implemented. `plan` and `state` are fixed before the loop.
+match event {
+    Event::Depth(update) => {
+        state.book.apply(update)?;
+        let quote = state.book.best();
+        state.ofi.on_quote(quote);
+        state.spread.on_quote(quote);
+    }
+    Event::Trade(trade) => {
+        let signed = trade.signed_quantity();
+        state.vwap.on_trade(trade.price, trade.quantity);
+        state.flow.on_signed(signed);
+        state.volume_bars.on_trade(trade, &state.ofi, out)?;
+    }
+}
+```
+
+## Techniques
+
+| Technique | Applied to | Condition |
+| --- | --- | --- |
+| Loop fusion | Consumers of the same stream | Same order, clock and validity |
+| Invariant code motion | Tick sizes, scales, $\alpha$ for fixed decay | Value really is constant for the loop |
+| Common subexpression elimination | Identical [graph nodes](../execution/computational-graph.mdx) | Identity includes parameters, numeric policy and inputs |
+| Dead computation elimination | Intermediates no requested output reads | Diagnostics and validity checks are requested outputs |
+| Lazy evaluation | Values needed only at a boundary | Deferring must not change the value |
+| Incremental algorithms | Sums, extrema, ordered structures | A correct removal rule for windows |
+| Online statistics | Mean and variance by [Welford](https://doi.org/10.1080/00401706.1962.10490022) | Numerical error declared ([Chan et al.](https://doi.org/10.1080/00031305.1983.10483115)) |
+| Rolling accumulators | Window sums with eviction | Ring retains every value still inside |
+| Sufficient statistics | $n$, $\sum x$, $\sum y$, $\sum xy$, $\sum x^2$, $\sum y^2$ serve means, variances, covariance and slope | Exact types or declared cancellation error |
+| Prefix sums | Many range queries over fixed history or a static grid | Historical or per-snapshot; frequent point updates favour other structures |
+| Sliding windows | [General aggregation](https://doi.org/10.14778/2752939.2752940) with insert and evict | Operator must be associative; not all are invertible |
+| Selective updates | Only features whose inputs changed | See below |
+| Event-driven invalidation | A gap invalidates the book and its descendants | Trade-only features remain valid |
+| Dirty-state tracking | Recompute derived values only after a change | Flag cost below recomputation cost |
+
+A [rolling sum](../features/operators/rolling-sum.mdx) with floating values accumulates error through repeated add and subtract. Exact integer units avoid it; otherwise a periodic recomputation must be part of the definition, at points that do not depend on the execution plan, or results will differ between plans.
+
+## Selective updates without changing meaning
+
+A feature of executed trades need not run on every book update. Skipping is allowed only if the skipped event could not change the output, its availability time or its validity. These must still happen:
+
+| Obligation | Why an "unrelated" event matters |
+| --- | --- |
+| Time windows expire | A window loses values when nothing arrives for it; expiry is applied at emission |
+| Time and event clocks advance | A boundary may close on a book update and snapshot a trade feature |
+| Time-decayed state | Decay is a function of elapsed time, evaluated at the query time |
+| Gaps and resets | Invalidation propagates through dependencies |
+| Event-count denominators | "Per event" must say which events |
+
+The dependency graph therefore carries two edges: which events **update** a node, and which **samples** read it.
+
+## When fusion hurts
+
+| Effect | Cause | Check |
+| --- | --- | --- |
+| Instruction cache pressure | One large loop with rarely used branches | Instruction fetch counters, code size |
+| Register pressure | Many live values spill to the stack | Generated code |
+| Lost vectorization | A dependency or branch of one consumer blocks a loop another could vectorize | Compare fused and split kernels |
+| Poor locality | Many large states touched per event | Working set against cache size |
+| Harder isolation | One costly feature slows all | Per-feature profile needs separate builds |
+
+Splitting into an event-ordered state loop and batch kernels over the values it emits is a middle form. All forms must produce identical outputs.

@@ -12,6 +12,8 @@ description: Historical ingestion, projection, batching, backpressure, the two-p
 - Prefetch ahead of consumers through **bounded** queues. When they are full, decoding waits.
 - Partition independent instruments across workers. Within one instrument, order is preserved.
 
+The trade-offs of throughput techniques are collected under [offline throughput](../performance/offline-throughput.mdx).
+
 A batch is a unit of memory and transfer. It is not a bar, a window or a reset point.
 
 ## Single pass or two

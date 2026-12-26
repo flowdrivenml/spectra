@@ -25,6 +25,89 @@ description: The same logical observations arranged as structures, columns and b
 
 A plain Rust struct has no guaranteed field order: the compiler may reorder it. The declared-order row corresponds to `repr(C)`; the reordered row is an estimate of what a compiler is free to do. Columnar figures pad each buffer to 64 bytes, as [Arrow recommends](https://arrow.apache.org/docs/format/Columnar.html#buffer-alignment-and-padding), and omit validity bitmaps because the fields shown are required.
 
+## One contract, several representations
+
+A canonical definition fixes meaning. The same trade event may be held in any of these, each a candidate to measure.
+
+| Representation | Potential application | Condition |
+| --- | --- | --- |
+| Array of structures | Sequential event processing | Consumers read most fields |
+| Structure of arrays | Vectorized and batch processing | Consumers read few fields of many events |
+| Array of structures of arrays | Block-oriented SIMD | Block size suits the kernel; partial blocks handled |
+| Fixed-point | Exact numerical processing | Scale and overflow bounds declared |
+| Compact integer (ticks, lots) | Less memory traffic | Quanta per instrument and proven range |
+| Borrowed views | Direct access to existing buffers | Encoding matches and the buffer outlives use |
+| Columnar | Historical analytics | Batches are acceptable |
+| GPU compatible | Accelerated offline processing | Flat fixed-width buffers; transfer cost repaid; numerics declared |
+| Memory mapped | Large historical datasets | Stored encoding matches; page faults tolerable |
+
+## Making them interchangeable
+
+```rust
+// Proposed. Not implemented.
+pub trait TradeColumns {
+    type Price: Copy;
+    type Quantity: Copy;
+    /// A borrowed run of at most `N` trades.
+    type Block<'a, const N: usize>: TradeBlock<Self::Price, Self::Quantity, N>
+    where
+        Self: 'a;
+    fn blocks<const N: usize>(
+        &self,
+    ) -> impl Iterator<Item = Self::Block<'_, N>>;
+}
+
+fn signed_volume<S: TradeColumns, K: VolumeKernel<S>>(source: &S) -> K::Output {
+    K::run(source)
+}
+```
+
+| Rust mechanism | Role |
+| --- | --- |
+| Generics | One operator source for several numeric and container types, monomorphized per use |
+| Traits | State the [capabilities](capabilities.mdx) a consumer needs, and no more |
+| Associated types | Let a representation name its own price, block and view types |
+| Const generics | Fix lane count, depth or decimal scale at compile time |
+| Borrowed views | Read a buffer without copying, with the lifetime checked |
+| Specialized implementations | A faster kernel for one representation. Stable Rust has no general trait specialization, so selection is explicit: distinct kernel types or a plan-time match |
+
+Each compiled combination adds build time and code size, so the set of variants is chosen, not open-ended ([static composition](static-composition.mdx), [runtime composition](runtime-composition.mdx)).
+
+## Selecting a representation
+
+The planner could choose a physical representation before execution from the requested features, their capabilities, input encoding, instrument facts and the memory budget, using measured costs where they exist. This is to be investigated, not assumed to work.
+
+```mermaid Proposed selection before execution
+flowchart TD
+  r[Requested features] --> n[Required capabilities and fields]
+  i[Input encoding] --> c[Compatible candidates]
+  n --> c
+  k[Contract: units, ordering, exactness] --> c
+  c --> d{Direct consumption possible}
+  d -- yes --> x[Candidate: use the input as it is]
+  d -- no --> v[Candidate: convert or copy]
+  x --> cost[Compare measured or estimated cost]
+  v --> cost
+  cost --> p[Fixed plan]
+```
+
+There is no universal intermediate representation: where a compatible one is already available, consume it directly. A copy can still win when it packs the few fields used, aligns lanes, removes indirection or releases a large source buffer early, and the data is read often enough to repay it. Zero-copy is a candidate whose benefit is measured like any other.
+
+## Guarantees every representation keeps
+
+| Guarantee | Requirement | Defined in |
+| --- | --- | --- |
+| Timestamps | Same meaning, unit and availability | [Time](time.mdx) |
+| Event ordering | Same order and tie-breaking; block layout cannot reorder | [Semantic contracts](semantic-contracts.mdx) |
+| Instrument identity | An index is meaningful only with its dictionary | [Instruments](instruments.mdx) |
+| Price and quantity precision | Exact stays exact | [Numerical representations](numerical-representations.mdx) |
+| Tick and lot definitions | Versioned context of compact units | [Quantities](quantities.mdx) |
+| Missing values | Absent is distinct from zero in every layout | [Semantic contracts](semantic-contracts.mdx) |
+| Overflow | Checked or proven bounded, never wrapped silently | [Validation](validation.mdx) |
+| Data integrity | Same rejections and atomicity | [Validation](validation.mdx) |
+| Observable information | A batch holding later events must not let a result use them early | [Consistency](../execution/consistency.mdx) |
+| Numerical reproducibility | Declared equivalence class | [Correctness](../benchmarking/correctness.mdx) |
+
 ## What layout affects
 
 | Property | Question to measure |
@@ -39,4 +122,4 @@ A plain Rust struct has no guaranteed field order: the compiler may reorder it. 
 | Thread transfer | Move, share or copy |
 | Serialization overhead | Is the in-memory form close to the stored form |
 
-No layout is preferred without a measurement of the consumer that reads it ([memory benchmarks](../benchmarking/memory-and-data-structures.mdx)).
+No layout is preferred without a measurement of the consumer that reads it ([memory benchmarks](../benchmarking/memory-and-data-structures.mdx)). How access patterns drive these choices is covered under [data-oriented architecture](../performance/data-oriented.mdx).

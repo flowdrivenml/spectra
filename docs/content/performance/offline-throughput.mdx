@@ -1,0 +1,50 @@
+---
+status: proposed
+nav: Offline throughput
+description: How historical execution may trade latency and memory for throughput without changing definitions.
+---
+# Offline throughput optimization
+
+Offline and incremental execution preserve the **same mathematical definitions, chronological semantics and feature-state transitions**. Their physical strategies may differ substantially.
+
+| Property | Offline processing | [Incremental processing](incremental-latency.mdx) |
+| --- | --- | --- |
+| Primary objective | Maximum throughput | Minimum latency |
+| Input consumption | Large batches | Individual events or small bursts |
+| Parallelism | Aggressive where independent | Predictable and isolated |
+| Memory use | Throughput-oriented | Predictable and bounded |
+| Vectorization | Extensive where beneficial | Latency-sensitive |
+| GPU acceleration | Candidate | Workload-dependent |
+| Intermediate materialization | Frequently useful | Selectively useful |
+| Scheduling | Workload optimization | Predictable execution |
+| Primary measurement | Events per second | Tail latency |
+
+## Candidate techniques
+
+| Technique | Helps when | Watch for |
+| --- | --- | --- |
+| Large sequential reads | Storage or decoding limits | Memory held by prefetch |
+| Memory mapping | Large files read repeatedly or partially | Page faults and unpredictable stalls; compressed data must still be decoded |
+| Batch normalization | Conversion dominates | Batch edges must not matter |
+| Columnar representations | Few columns of many are needed | Reassembly cost for event-at-a-time consumers |
+| SIMD | Independent lanes, such as parameters | Reassociated sums change results |
+| Parallel feature groups | Heavy independent families | Duplicated upstream state |
+| Independent parameter sweeps | Many configurations | State memory, bandwidth |
+| Precomputed observations, multiple passes | Boundaries or series reused | Storage and re-reading; see [two passes](../execution/offline.mdx#single-pass-or-two) |
+| GPU acceleration | Wide independent work | Transfer cost; see [GPU](../execution/gpu.mdx) |
+| Asynchronous output writing | Encoding or storage is slow | Bounded queue; errors must reach the run |
+
+A full-history input also **permits** wrong things. Using a later value to decide an earlier output is look-ahead bias, however fast it is ([historical only](../execution/incremental.mdx#historical-only)).
+
+```mermaid Same operators, two drivers
+flowchart TD
+  D[Definitions and state types]
+  D --> O[Offline driver: batches, passes, many partitions]
+  D --> I[Incremental driver: events, owned state]
+  O --> C{Parity test}
+  I --> C
+```
+
+The engine should stay portable enough to be reused in production environments without rewriting feature mathematics. Live exchange connectivity, trading execution and deployment infrastructure remain outside the scope of Spectra.
+
+The throughput [profile](../benchmarking/profiles.mdx#offline-throughput) is where measured choices would be recorded.

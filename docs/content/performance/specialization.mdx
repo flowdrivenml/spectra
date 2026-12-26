@@ -1,0 +1,62 @@
+---
+status: proposed
+nav: Computational specialization
+description: What is resolved before the processing loop, and which Rust techniques could remove runtime abstraction from it.
+---
+# Computational specialization
+
+The objective is flexibility at configuration time and a plain loop at run time: close to a handwritten implementation for the particular workload. That is a target to test, not a claim about the result.
+
+## Resolved before processing
+
+Requested features and their dependencies, sampling dependencies, numerical types, canonical representations, data structures, computational kernels, execution order, memory layouts, buffer capacities, precomputed constants, worker assignments, shared, replicated and materialized observations, and output schemas. The steps are described under [plan optimization](plan-optimization.mdx).
+
+## Kept out of the loop
+
+| Avoid per event | Instead |
+| --- | --- |
+| String comparisons, string-keyed feature lookup | Indices and typed fields assigned during planning |
+| Feature discovery, configuration parsing | A finished plan |
+| Hash lookups for statically known dependencies | Direct references or array offsets |
+| Graph traversal | A linear schedule of kernels |
+| Heap allocation | [Preallocated buffers](../execution/memory.mdx#techniques) |
+| Runtime type inspection, dynamic dispatch | Types fixed at preparation |
+| Recomputing invariants such as decay factors for fixed steps | Constants computed once |
+| Locks, unnecessary atomics, per-event reference counting | [Ownership](thread-ownership.mdx); count references per batch |
+
+Some lookups are unavoidable, such as finding the instrument of a multiplexed event or a price in a sparse book. They are data structure choices, not configuration interpretation.
+
+## Rust techniques to investigate
+
+| Technique | Gain sought | Cost |
+| --- | --- | --- |
+| Static dispatch and [monomorphization](https://doc.rust-lang.org/book/ch10-01-syntax.html) | Inlining and optimization across operator boundaries | Code per type combination; compile time |
+| Const generics | Fixed depth or lane count known to the compiler | One instance per value |
+| Specialized kernels | Hand-tuned loops for common operators | More code to verify |
+| Enum dispatch | Closed set of variants with a predictable branch | Central enumeration |
+| Precompiled execution variants | Common combinations ready at run time | Must be chosen in advance |
+| Function tables, or trait objects per **block** | Run-time composition with dispatch amortized over many events | No inlining across the call |
+| Generated Rust | Exactly the requested pipeline | A compiler is needed; slow to start |
+| Automatic specialization of common workloads | Effort spent where runs are | Needs usage and benchmark data |
+
+The choice between static, runtime and hybrid composition is also open for [representations](../canonical/static-composition.mdx) and in [D004](../decisions/index.mdx#d004-computational-graph-representation).
+
+```mermaid Proposed starting point. A runtime plan selects statically compiled kernels and calls them on blocks.
+flowchart LR
+  P[Runtime plan] --> V{Matching variant?}
+  V -- yes --> S[Fused specialized loop]
+  V -- no --> K[Block kernels composed at run time]
+  S --> O[(Same outputs)]
+  K --> O
+```
+
+The generic path is always present, so an unforeseen configuration still runs, and it serves as a check on the specialized one.
+
+## Limits
+
+- **Combinatorial explosion:** types, layouts, books, clocks and features multiply. Specializing all combinations is impossible.
+- **Compile time and binary size** grow with every instantiation.
+- **Instruction cache pressure:** more variants and aggressive inlining can make code slower.
+- **Maintenance:** every variant needs parity tests.
+
+A variant is added when a benchmark shows a gain that matters on a workload someone runs, and removed when it no longer does. Runtime code generation and JIT compilation, as in [compiled query execution](https://doi.org/10.14778/2002938.2002940), are [future research](experimental-strategies.mdx). The initial architecture should remain practical to implement and maintain.

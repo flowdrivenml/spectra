@@ -6,6 +6,8 @@ description: Event-by-event computation, state validity, warm-up, checkpoints an
 
 Events may come from any external system. Spectra would not own exchange connectivity. The supplier delivers events in order and reports when continuity is lost.
 
+Techniques for predictable per-event time are discussed under [incremental latency](../performance/incremental-latency.mdx).
+
 ## State lifecycle
 
 ```mermaid State lifecycle of an incremental feature
@@ -31,6 +33,8 @@ Outputs carry validity. An invalid feature is reported as invalid, never filled 
 - **Ordering:** late or out-of-order events need a stated policy: reject, or a bounded reordering delay that shifts availability.
 - **Availability timestamps** are when an output could first be known, which is not the event time.
 - **Latency** matters, but this is not a trading hot path. Targets should come from real uses.
+
+Loop fusion, online statistics and selective updates are covered under [incremental computation](../performance/incremental-computation.mdx).
 
 ## Shared with historical execution
 

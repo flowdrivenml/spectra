@@ -9,6 +9,8 @@ Data would be supplied by an external system, such as a recorder or live client 
 
 **Correctness is independent of refresh rate.** A feature value at a given event must be the same whether the screen drew every event, one in a thousand, or nothing.
 
+The same rule applies to historical runs: see [execution isolation](../performance/isolation.mdx), which also covers how to measure the cost of display.
+
 ## Two rates
 
 Computation consumes every event in order. The display asks for the latest state at most `refresh_hz` times a second.

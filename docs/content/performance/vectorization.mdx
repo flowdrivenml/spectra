@@ -1,0 +1,98 @@
+---
+status: proposed
+nav: Vectorization and SIMD
+description: Auto-vectorization, intrinsics, capability detection and vectorized parameter processing, with their numerical consequences.
+---
+
+# Vectorization and SIMD
+
+A vector instruction applies one operation to several lanes. It helps when many values undergo the same independent arithmetic and are laid out for it. Nothing in Spectra uses it yet.
+
+## Approaches
+
+| Approach | Strength | Weakness |
+| --- | --- | --- |
+| Compiler auto-vectorization | Portable source, little effort | Silently lost by a small change; verify the generated code |
+| Portable vector types | One kernel for several targets | [`std::simd`](https://doc.rust-lang.org/std/simd/index.html) is nightly-only; third-party crates are a dependency choice |
+| Architecture intrinsics ([`std::arch`](https://doc.rust-lang.org/std/arch/index.html)) | Full control, special instructions | Separate code and `unsafe` per target; each needs verification |
+
+| Target | Register width | `f64` lanes | Notes |
+| --- | --- | --- | --- |
+| x86 AVX2 | 256 bit | 4 | Common on current x86; must still be detected |
+| x86 AVX-512 | 512 bit | 8 | Mask registers; availability and frequency effects vary by processor |
+| AArch64 NEON | 128 bit | 2 | Baseline on common AArch64 targets |
+| Scalar | 64 bit | 1 | The portable reference |
+
+A binary built for a generic target can still carry faster kernels and select one once at initialization with [`is_x86_feature_detected!`](https://doc.rust-lang.org/std/macro.is_x86_feature_detected.html). Selection happens in planning, not per event, and the chosen kernel is recorded with the output.
+
+## Candidate kernels
+
+| Kernel | Parallel over | Care needed |
+| --- | --- | --- |
+| Signed volume, notional | Trades in a batch | Integer widening and overflow |
+| Parameter states | Configurations | Contiguous arrays |
+| Spatial features | Bins or levels of one grid | Empty bins need masks |
+| Reductions | Values in a block | Reordering changes floating results |
+| Predicates and filters | Events | Data-dependent selection with masks |
+
+Masked operations handle tails and absent values without a branch per lane; a mask must implement the declared [missing value semantics](../canonical/semantic-contracts.mdx), not turn missing into zero. Aligned buffers allow aligned loads and avoid splits across lines. Unaligned loads are widely supported and are often cheap, so requiring alignment should be justified by measurement.
+
+## A thousand EWMA configurations
+
+For decays $\alpha_i$, $i = 1 \dots K$, over one observation stream $x_t$ ([EWMA](../features/operators/ewma.mdx)):
+
+$$
+m_{i,t} = (1-\alpha_i)\,m_{i,t-1} + \alpha_i\,x_t
+$$
+
+Across $i$ the updates are independent, so lanes can compute them together. Across $t$ each state depends on its previous value, so events are processed in order.
+
+```mermaid One event updates all states, one register at a time
+flowchart TD
+  x[Observation x] --> bc[Broadcast to every lane]
+  bc --> l0[Lanes 0 to 3: alpha and state]
+  bc --> l1[Lanes 4 to 7: alpha and state]
+  bc --> ln[Further lanes up to K]
+  l0 --> w[Write states]
+  l1 --> w
+  ln --> w
+  w --> next[Next event]
+```
+
+```rust
+// Proposed. Not implemented. Written so that the compiler may vectorize it.
+fn update(alpha: &[f64], state: &mut [f64], x: f64) {
+    for (m, a) in state.iter_mut().zip(alpha) {
+        *m += *a * (x - *m);
+    }
+}
+```
+
+With four lanes, 1,000 states take 250 register updates per event instead of 1,000 scalar ones. That counts instructions, not time: once states no longer fit in the fastest cache, loads and stores may dominate. No one task or thread is created per configuration.
+
+| Architectural implication | Consequence |
+| --- | --- |
+| State is an array indexed by configuration | Identity and output columns are assigned at planning |
+| Event loop outside, configuration loop inside | Blocks of events can be reordered per configuration only if outputs are still produced at the same points |
+| Configurations that share the input share the event | Differences in clock or filtering split them into groups |
+| Very large $K$ | Partition the array across workers ([parameter partitioning](../execution/parameter-sweeps.mdx)) |
+
+## Two kinds of parallelism
+
+| | Across parameter states | Across chronological events |
+| --- | --- | --- |
+| Dependency | None between states | Each step needs the previous one |
+| Vectorization | Direct | Only by changing the arithmetic, or for stateless maps and associative integer folds |
+| Exactness | Same operations per state as scalar | Unrolled recurrences and regrouped sums round differently |
+
+Integer sums are associative when they cannot overflow, so regrouping them is exact. Floating-point addition is not associative ([Goldberg](https://doi.org/10.1145/103162.103163)).
+
+## Precision and reproducibility
+
+- A vectorized reduction adds in a different order. A kernel must either fix a reduction order independent of lane count or declare a tolerance.
+- A fused multiply-add rounds once and a separate multiply and add round twice. Kernels that are meant to match bit for bit must use the same operations.
+- Rust does not reassociate floating-point operations on its own, so a simple floating sum is usually not auto-vectorized. Opting in changes the contract.
+- `f32` doubles lanes and lowers precision. It is a different numeric policy, part of the output identity.
+- Library functions such as `exp` can differ between platforms; precompute $\alpha_i$ once where possible.
+
+Every vector kernel is compared with the scalar reference, including tails of every length, empty input and extreme values ([correctness](../benchmarking/correctness.mdx)).

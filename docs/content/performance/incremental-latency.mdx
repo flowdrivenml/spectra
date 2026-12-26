@@ -1,0 +1,34 @@
+---
+status: proposed
+nav: Incremental latency
+description: Techniques for predictable per-event latency when events are supplied as they occur.
+---
+# Incremental latency optimization
+
+In incremental mode the measure is the **distribution** of time from an event's arrival to the publication of dependent outputs, above all its tail. Events are supplied by an external system; Spectra owns no connection and places no orders.
+
+## Candidate techniques
+
+| Technique | Purpose | Cost or risk |
+| --- | --- | --- |
+| Direct typed event access | No conversion between source and kernel | Ties the kernel to the representation |
+| Run-to-completion | No waiting between stages | One core's capacity; see [limits](run-to-completion.mdx#limitations) |
+| Preallocated state | No allocator stalls | Capacity must be planned; exhaustion needs a safe answer |
+| Dedicated worker ownership | No contention or migration | Idle capacity |
+| Minimal buffering and communication | Less queueing delay | Less slack for bursts |
+| Predictable control flow | Fewer mispredictions, bounded work per event | May forgo work-saving shortcuts |
+| CPU affinity | Keeps caches warm, avoids migration | Platform-specific; can hurt on a busy machine |
+| Incremental state updates | Cost independent of history length | Needs an incremental form of each operator |
+| Busy polling | Avoids wake-up delay | Burns a core; poor on shared machines |
+
+Affinity and polling are **optional settings**, off by default, and there must be a portable path without them. Neither exists as a configuration key today.
+
+## Bounded work and bursts
+
+An operator that rescans a window on every event does not qualify ([incremental topics](../execution/incremental.mdx#topics)). Some events still cost more than others, for example a bar close that finalizes many features, or a book snapshot. Those events shape the tail and should be measured separately.
+
+Latency must be measured at a **fixed offered rate**, from the intended arrival time, including queueing; a saturated throughput run says nothing about it ([offered load](../benchmarking/pipeline-benchmarks.mdx#level-5-scaling-and-stress)). Faster processing never makes a value available earlier in market time.
+
+## Keeping the tail honest
+
+Output writing, logging and display run elsewhere and take bounded snapshots ([execution isolation](isolation.mdx)). If the input queue overflows, loss is declared and state invalidated; events are never skipped silently.

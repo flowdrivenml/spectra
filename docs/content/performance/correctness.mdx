@@ -1,0 +1,60 @@
+---
+status: proposed
+nav: Correctness and optimization boundaries
+description: What every optimized strategy must preserve, when results must be bitwise equal, and how it is verified.
+---
+# Correctness and optimization boundaries
+
+Correctness comes before optimization. An implementation that gives different results is a different computation, not a faster one. This page states what **no** execution strategy may change; the general rules are in [execution consistency](../execution/consistency.mdx) and the benchmark workflow in [correctness and equivalence](../benchmarking/correctness.mdx).
+
+## Invariants
+
+| Property | Meaning for an optimized plan |
+| --- | --- |
+| Event ordering | Each stateful operator sees events in the declared order |
+| Deterministic tie-breaking | Equal timestamps resolve the same way in every run and partitioning |
+| Temporal causality | No output depends on a later event |
+| Information availability | Availability times are unchanged; knowing a boundary in advance leaks nothing |
+| Book reconstruction | The same book after every event at which it is observed |
+| Sampling boundaries | Identical boundaries, including which side owns the triggering event |
+| Feature definitions | Same formula, window and weighting |
+| Gap handling | Same detection, invalidation and recovery points |
+| Missing observations | Same distinction between missing, invalid and zero |
+| State initialization | Same initial state and warm-up validity |
+| Numerical precision | Declared types; no silent narrowing |
+| Overflow behaviour | Same checked failure, never wrapping in one path only |
+| Reproducibility | Same input, configuration and build give the same output |
+| Output completeness | Every required row exactly once |
+
+Performance optimizations must **never introduce look-ahead bias or silently change the mathematical meaning of a feature**.
+
+## Bitwise equality or tolerance
+
+| Case | Requirement |
+| --- | --- |
+| Integer and fixed-point quantities, counts, event sequences, boundaries, validity | Exactly equal, always |
+| Floating point, same operations in the same order, same platform and build | Bitwise equal |
+| Sharing, replication, partitioning of independent state, batch size, worker count | Bitwise equal: none of these should reorder arithmetic |
+| Reassociated reductions (vectorized or parallel), fused multiply-add differences, GPU kernels, other platforms | A tolerance declared per output, with justification |
+| Warm-up based time partitioning of decaying state | A tolerance on values; boundaries still exact, otherwise the plan is rejected |
+
+A tolerance on values never extends to decisions: if rounding moves a threshold crossing, the outputs are not equivalent ([tolerance](../benchmarking/correctness.mdx#floating-point-tolerance)). Where bitwise equality is wanted across scalar and vector code, the reduction order can be fixed in the definition, at some cost in speed.
+
+## Verification
+
+```mermaid Every optimized implementation is validated against a reference before it counts as an improvement
+flowchart TD
+  F[(Fixtures, recorded sessions, generated streams)] --> R[S0 reference]
+  F --> C[Optimized candidate]
+  R --> D{Compare outputs and invariants}
+  C --> D
+  D -- differ --> X[Rejected, first difference reported]
+  D -- equal --> M[Measure performance]
+```
+
+- **Differential testing:** candidate and reference on identical inputs, compared row by row, reporting the first difference.
+- **Replay-based verification:** history fed event by event must match the batch run.
+- **Property-based testing:** generated streams with equal timestamps, gaps, empty intervals, extreme values and adversarial batch splits, checking properties such as batch-size and prefix invariance ([QuickCheck](https://doi.org/10.1145/351240.351266) introduced the method; [proptest](https://github.com/proptest-rs/proptest) is a Rust implementation).
+- **Comparison across modes:** offline against incremental, one worker against many, restored checkpoint against uninterrupted run, CPU against GPU.
+- **Independent references:** hand-worked examples and independent implementations catch mistakes that reference and candidate share.
+- **State hashes at checkpoints** can localize a divergence long before it shows in an output.

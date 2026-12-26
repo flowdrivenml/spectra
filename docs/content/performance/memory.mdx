@@ -1,0 +1,97 @@
+---
+status: proposed
+nav: Memory architecture
+description: Preallocation, buffers, arenas, mapping, NUMA placement, budgets estimated before execution and safe handling of exhausted capacity.
+---
+
+# Memory architecture
+
+This page extends [memory management](../execution/memory.mdx), which states the budget formula, shared batches, backpressure and spilling.
+
+## Lifetimes first
+
+Allocation strategy follows from how long data lives.
+
+| Lifetime | Examples | Proposed home |
+| --- | --- | --- |
+| Run | Books, feature states, parameter arrays, lookup tables | Preallocated at initialization |
+| Batch | Decoded columns, shared intermediates | Pooled buffers returned by the last consumer |
+| Event | Temporary values | Stack and registers |
+| Operator step | Scratch for a sort, projection or grid | Per-worker scratch, reused |
+| Until written | Output rows | Bounded buffers, swapped with the writer |
+
+## Techniques to investigate
+
+| Technique | Purpose | Cost or risk |
+| --- | --- | --- |
+| Preallocation | No allocation in the steady state | Capacity must be known; memory held when idle |
+| Fixed-capacity buffers | Hard bound and stable addresses | Needs an exhaustion policy |
+| Reusable allocations | `clear` keeps capacity of a [`Vec`](https://doc.rust-lang.org/std/vec/struct.Vec.html) | Stale data bugs; capacity only grows |
+| Memory arenas, such as [bumpalo](https://docs.rs/bumpalo) | Cheap allocation, one release | Nothing is freed until reset; destructors need care |
+| Object pools | Reuse of expensive objects | Cross-thread return reintroduces communication |
+| Ring buffers | Windows and hand-off with fixed footprint | Overwrite must be impossible or explicit |
+| Scratch memory | Temporary work without allocation | Sized for the worst case |
+| Double buffering | Writer fills one buffer while another is drained | Twice the memory; swap needs synchronization |
+| Memory mapping ([`mmap`](https://man7.org/linux/man-pages/man2/mmap.2.html)) | Large immutable inputs without an explicit copy | Page faults on the critical path; I/O errors arrive as signals; truncation is unsafe |
+| Memory alignment | Vector loads, per-worker isolation | Padding |
+| Cache-conscious allocation | Neighbouring data that is used together | Placement is only partly controllable |
+| NUMA-local allocation | Keep a worker's data on its node ([Linux policy](https://docs.kernel.org/admin-guide/mm/numa_memory_policy.html)) | Meaningless without stable placement |
+| Huge pages, experimental | Fewer translation misses over large working sets ([transparent](https://docs.kernel.org/admin-guide/mm/transhuge.html), [HugeTLB](https://docs.kernel.org/admin-guide/mm/hugetlbpage.html)) | Fragmentation, stalls, reservation and permissions; may not help |
+| Bounded memory execution | Run large inputs in a fixed footprint | Extra passes, waves or spilling |
+| Explicit budgets | Refuse or re-plan instead of failing midway | Estimates err; headroom is needed |
+
+Rust's usual first-touch behaviour on Linux places a page on the node of the thread that first writes it, unless a policy says otherwise. A worker should therefore initialize its own state, not receive it already touched by the main thread.
+
+## Estimating before execution
+
+The planner knows the request, so it can estimate most of the footprint:
+
+$$
+M \approx I\,(M_{\text{book}} + F s_f + P s_p + M_{\text{sampling}} + R s_r) + N_w\,(O\,B_{in} s_{in} + B_{out} s_{out} + M_{\text{scratch}})
+$$
+
+with $I$ instruments, $F$ feature states of $s_f$ bytes, $P$ parameter variations of $s_p$ bytes, $R$ window values of $s_r$ bytes, $N_w$ workers, $O$ outstanding input batches per worker and batch sizes $B$. Order book memory depends on the representation and requested depth. This is the private-batch case; batches shared between workers are counted once.
+
+<MemoryBudget />
+
+The estimate is checked against measured peak resident memory, and the difference is recorded so that the model can be corrected.
+
+## Effect on planning and scheduling
+
+| If the estimate exceeds the budget | Consequence |
+| --- | --- |
+| Too much buffering | Smaller batches or fewer outstanding batches, more decoder stalls |
+| Too many workers with private copies | Fewer workers, or share immutable input |
+| Too many parameter variations | Split into waves that each re-read or reuse materialized input |
+| Book representation too large | Sparse or hybrid candidate with the same contract |
+| Nothing fits | Fail before processing and say which term is largest |
+
+A scheduler should admit work by its memory reservation, not only by free cores. Two instruments with deep books may not fit side by side on a NUMA node although two cores are free.
+
+## Steady state without heap allocation
+
+The aim is zero heap allocations per event for workloads that permit fixed capacity planning. It is a property to test, with an instrumented [global allocator](https://doc.rust-lang.org/std/alloc/trait.GlobalAlloc.html) in a test build that fails when the loop allocates after warm-up. Workloads with unbounded state, such as an unrestricted tree book or exact rolling quantiles over a time window, cannot promise it.
+
+## Capacity exhaustion
+
+Capacity errors are results, not crashes and not silent truncation.
+
+| Exhausted | Safe response |
+| --- | --- |
+| Price band of a ladder | Use the exact overflow store, or mark the book invalid until a new snapshot |
+| Time window ring | Fail the run or grow within the budget; never evict a value that is still inside the window |
+| Output buffer or queue | Block the producer (backpressure) |
+| Arena | Allocate a further block within the budget, counted and reported |
+| Budget itself | Stop with the position reached, keep completed output marked partial |
+
+```mermaid Capacity is checked before state is changed
+flowchart TD
+  e[Next event] --> c{Fits reserved capacity}
+  c -- yes --> a[Apply atomically]
+  c -- no --> p{Declared policy}
+  p --> g[Grow within budget]
+  p --> w[Apply backpressure]
+  p --> i[Invalidate and report]
+  g --> a
+  w --> c
+```

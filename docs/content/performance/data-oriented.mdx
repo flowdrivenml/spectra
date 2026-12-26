@@ -1,0 +1,95 @@
+---
+status: proposed
+nav: Data-oriented architecture
+description: Layouts that follow access patterns, worked through trades, books, imbalance, liquidity, rolling statistics, sweeps and bars.
+---
+
+# Data-oriented architecture
+
+Start from the question a loop asks: which values does it read and write, how often, in what order? Store those together and keep the rest elsewhere. The semantic contract does not change; only the [physical representation](../canonical/philosophy.mdx) does.
+
+## Techniques
+
+| Technique | Proposed use | Caveat |
+| --- | --- | --- |
+| Contiguous state arrays | One array per state variable, indexed by instrument or configuration | Index bookkeeping replaces references |
+| Compact numerical representations | Ticks and lots as integers where bounds are proven | Scale and overflow must be explicit ([numerical representations](../canonical/numerical-representations.mdx)) |
+| Cache-friendly structures | Flat arrays and wide nodes | Updates in the middle may shift data |
+| Hot and cold separation | Quantities apart from names, ids and audit fields | Two places must stay consistent |
+| Structure splitting | Split a record whose parts are used by different loops | Costs extra streams when both are needed |
+| Field ordering | Order `repr(C)` records by alignment to remove padding | A default Rust struct may already be reordered |
+| Memory alignment | Align vector buffers and per-worker blocks | Padding grows footprint |
+| Cache line utilization | Fill lines with values the loop uses | Depends on the access pattern, not the type |
+| Sequential and predictable access | Iterate arrays in order; regular strides | Hash and index-driven access defeat prefetching |
+| Less pointer chasing and indirection | Indices into arrays in place of boxed nodes | Manual lifetime management |
+| Sparse or dense | Dense when occupancy is high, sparse when it is not | Occupancy changes over time |
+| Compression | Delta or dictionary encodings for stored and large batch data | Decoding cost and loss of random access |
+| Block-oriented computation | Work on blocks that fit in cache | A trailing partial block; added latency per block |
+| Memory bandwidth | Fewer bytes per event and fewer passes | Matters most when many cores share a memory controller |
+
+## Hot and cold data
+
+```mermaid Proposed separation for one instrument
+flowchart LR
+  ev[Book update] --> hot[Hot: best levels and quantities]
+  hot --> feat[Features]
+  ev --> val[Hot: sequence and validity]
+  cold[Cold: symbol, venue, tick and lot definitions, provenance] --> init[Read at initialization and output]
+  init --> feat
+```
+
+The tick size is needed to convert units, but not on every update. A plan can read it once, keep the converted constants next to the loop and leave the descriptive record in a separate table keyed by instrument index.
+
+## Worked cases
+
+### Trade processing
+
+Signed volume and VWAP read side, price and quantity. Trade ids, symbols and receipt times are not read, so they should not travel with every record in a fold over millions of trades. Columns suit a batch pass; a compact record suits an event-at-a-time consumer.
+
+### L2 order book reconstruction
+
+An update locates one level and writes one quantity; features then read the best few levels. State that decides validity (sequence number, initialized flag) is small and always read. Level metadata such as order counts can be a parallel array that only its consumers touch.
+
+### Order flow imbalance
+
+[OFI](../features/order-flow/order-flow-imbalance.mdx) needs only the previous and current best quote. Keep the previous four values in worker-local state, update one accumulator, and reset the sum at a boundary while keeping the previous quote. No book traversal is needed beyond the touch.
+
+### Spatial liquidity distributions
+
+A [depth profile](../features/spatial/bid-depth-profile.mdx) bins quantity by distance from a reference. A fixed grid stored as one contiguous array per side allows vectorized reductions, masked for empty bins. The cost of building the grid depends on how the book is stored: a dense ladder can be sliced, a tree has to be walked.
+
+### Rolling statistics
+
+A [rolling sum](../features/operators/rolling-sum.mdx) needs a ring of values and a few accumulators. Keep the ring contiguous and the accumulators together. Several windows over the same series can share one ring sized to the largest.
+
+### Multiple parameter configurations
+
+For $K$ smoothers, store `alpha[K]` and `state[K]` as two arrays. An event becomes one pass over both ([vectorization](vectorization.mdx)). An object per configuration scatters the same values and repeats identical fields.
+
+### Sampling and bar construction
+
+A bar builder touches a threshold, a counter and open, high, low, close and volume accumulators on every trade. Keep those in one small block and write the finished bar to an output column buffer. Several clocks over one stream can sit in adjacent blocks.
+
+## Order book storage strategies
+
+Every candidate implements the same observable contract and must not lose levels silently. They are intended to be interchangeable candidates for [benchmarking](../benchmarking/memory-and-data-structures.mdx), which lists existing implementations and their costs.
+
+| Strategy | Could be advantageous when | Weak when |
+| --- | --- | --- |
+| Dense price ladder | Narrow, known price band; most ticks occupied near the touch | Wide or drifting range, sparse book |
+| Sparse (paged) ladder | Wide range with clustered occupancy | Isolated levels, one page each |
+| Flat sorted array | Few levels, changes near the best, frequent ordered reads | Many insertions and deletions far from the end |
+| Ring-based price window | Price drifts steadily and only a window needs constant-time access | Jumps, or exact levels outside the window without an overflow store |
+| Tree | Unknown range, deep and irregular book | Read-heavy work near the touch, where node hops dominate |
+| Hybrid dense and sparse | Most activity near the touch with a long tail | Frequent migration between the two parts |
+| Specialized fixed depth | The source itself publishes top-$N$ snapshots | A diff feed, where a level can re-enter the top $N$ from below |
+
+A ring window moves its base instead of copying: slot $=(\text{tick})\bmod W$ with a stored base tick. Levels leaving the window must go to an overflow structure, and levels entering it must come from there, or the book is no longer exact.
+
+<OrderBookComparison />
+
+The figure is an analytical model with stated assumptions, not a measurement; the assumptions are listed [with the comparison](../benchmarking/memory-and-data-structures.mdx#comparison-under-changing-conditions).
+
+## Choosing
+
+A planner can choose a representation before execution from declared facts: requested depth, price band, expected occupancy, consumers' capabilities and the memory budget. Facts it cannot know in advance, such as how far price will move, need a representation that stays correct when the guess is wrong. See [representation selection](../canonical/memory-layouts.mdx#selecting-a-representation).
