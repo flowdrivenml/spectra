@@ -4164,6 +4164,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "spectra-example-production"
+version = "0.1.0"
+dependencies = [
+ "spectra-canonical",
+ "spectra-merge",
+ "spectra-numerics",
+]
+
+[[package]]
 name = "spectra-examples"
 version = "0.1.0"
 dependencies = [
@@ -4222,6 +4231,10 @@ dependencies = [
  "toml",
  "zip",
 ]
+
+[[package]]
+name = "spectra-instrumentation"
+version = "0.1.0"
 
 [[package]]
 name = "spectra-instruments"
@@ -4322,6 +4335,7 @@ dependencies = [
  "spectra-config",
  "spectra-convert",
  "spectra-decode",
+ "spectra-instrumentation",
  "spectra-instruments",
  "spectra-merge",
  "spectra-normalize",

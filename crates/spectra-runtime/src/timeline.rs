@@ -23,7 +23,7 @@ use arrow_schema::{DataType, Field, Schema, SchemaRef};
 use parquet::{
     arrow::{ArrowWriter, arrow_reader::ParquetRecordBatchReaderBuilder},
     basic::{Compression, ZstdLevel},
-    file::properties::WriterProperties,
+    file::properties::{EnabledStatistics, WriterProperties},
 };
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
@@ -362,6 +362,10 @@ impl Writer {
                 ZstdLevel::try_new(3).map_err(|e| fail(&e))?,
             ))
             .set_max_row_group_row_count(Some(batch_rows))
+            // Statistics of byte and decimal columns keep every row group's
+            // values alive until the file closes: about 200 MB per million rows.
+            .set_statistics_enabled(EnabledStatistics::None)
+            .set_offset_index_disabled(true)
             .build();
         let writer =
             ArrowWriter::try_new(file, schema(), Some(properties)).map_err(|e| fail(&e))?;

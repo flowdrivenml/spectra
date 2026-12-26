@@ -41,6 +41,7 @@ spectra-normalize.workspace = true
 spectra-numerics.workspace = true
 
 [features]
+instrumentation = ["spectra-runtime/instrumentation"]
 # Gates shared test fixtures that need recorded data.
 historical-real-tests = []
 

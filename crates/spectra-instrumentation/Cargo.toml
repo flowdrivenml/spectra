@@ -1,0 +1,15 @@
+[package]
+name = "spectra-instrumentation"
+description = "Scoped timing and allocation measurement that compiles away when disabled."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[features]
+# Each adds one measurement to every scope.
+measure-time = []
+measure-allocations = []
+instrumentation = ["measure-time", "measure-allocations"]
+
+[lints]
+workspace = true

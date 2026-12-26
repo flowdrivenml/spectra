@@ -17,7 +17,7 @@ mod plan;
 mod sources;
 mod timeline;
 
-pub use engine::{Report, StreamReport, execute};
+pub use engine::{Phase, Report, StreamReport, execute};
 pub use plan::{Plan, plan};
 pub use timeline::{Manifest, TIMELINE_SCHEMA_VERSION, read_manifest};
 

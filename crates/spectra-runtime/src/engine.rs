@@ -12,6 +12,7 @@ use spectra_canonical::{
     CanonicalProfile, CompactProfile, ContextTable, DecimalProfile, StreamKey,
 };
 use spectra_config::Resolved;
+use spectra_instrumentation::{Recorder, measure};
 use spectra_merge::{BinaryHeapSelector, HeadSelector, LinearScanSelector};
 use spectra_pipeline::{ConversionRequest, Options, PipelineError, Valuation, run_streams};
 
@@ -37,6 +38,15 @@ pub struct Report {
     pub input_bytes: u64,
     pub dataset_bytes: u64,
     pub datasets: Vec<PathBuf>,
+    /// Phase totals in an `instrumentation` build; empty otherwise.
+    pub phases: Vec<Phase>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Phase {
+    pub name: &'static str,
+    pub entries: u64,
+    pub nanoseconds: Option<u64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -60,6 +70,7 @@ struct Run<'a> {
     report: Report,
     /// Targets staged so far, published together at the end.
     staged: Vec<PathBuf>,
+    recorder: Recorder,
 }
 
 /// Execute a plan. Datasets appear under their names only when the whole run
@@ -99,6 +110,7 @@ pub fn execute(project: &Resolved, plan: &Plan) -> Result<Report, RunError> {
         },
         config,
         staged: Vec::new(),
+        recorder: Recorder::default(),
     };
     let result = match (plan.profile, plan.merge) {
         ("decimal", "linear_scan") => run.all::<DecimalProfile, LinearScanSelector>(),
@@ -106,7 +118,24 @@ pub fn execute(project: &Resolved, plan: &Plan) -> Result<Report, RunError> {
         (_, "linear_scan") => run.all::<CompactProfile, LinearScanSelector>(),
         _ => run.all::<CompactProfile, BinaryHeapSelector>(),
     };
-    let result = result.and_then(|()| run.publish());
+    let result = result.and_then(|()| {
+        let _scope = run.recorder.scope("publish");
+        for target in &run.staged {
+            publish(target)?;
+        }
+        run.report.datasets = std::mem::take(&mut run.staged);
+        Ok(())
+    });
+    run.report.phases = run
+        .recorder
+        .stages()
+        .into_iter()
+        .map(|stage| Phase {
+            name: stage.name,
+            entries: stage.entries,
+            nanoseconds: stage.nanoseconds,
+        })
+        .collect();
     if result.is_err() {
         for target in &plan.datasets {
             let partial = staging(target);
@@ -118,21 +147,17 @@ pub fn execute(project: &Resolved, plan: &Plan) -> Result<Report, RunError> {
     result.map(|()| run.report)
 }
 
-impl Run<'_> {
-    fn publish(&mut self) -> Result<(), RunError> {
-        for target in &self.staged {
-            if target.exists() {
-                return Err(data(
-                    target.display(),
-                    "appeared while the run was in progress",
-                ));
-            }
-            fs::rename(staging(target), target).map_err(|e| data(target.display(), e))?;
-        }
-        self.report.datasets = std::mem::take(&mut self.staged);
-        Ok(())
+fn publish(target: &Path) -> Result<(), RunError> {
+    if target.exists() {
+        return Err(data(
+            target.display(),
+            "appeared while the run was in progress",
+        ));
     }
+    fs::rename(staging(target), target).map_err(|e| data(target.display(), e))
+}
 
+impl Run<'_> {
     /// Open every stream's original source.
     fn open(&self, streams: &[Stream]) -> Result<(Vec<Events>, Vec<Shared>), RunError> {
         let consumed: Vec<Shared> = streams.iter().map(|_| Shared::default()).collect();
@@ -248,7 +273,7 @@ impl Run<'_> {
 
         // Materialized: normalize, then merge, then convert, each from disk.
         let directory = plan.normalized.clone().expect("materialized plan");
-        let (events, consumed) = self.open(&plan.prepared)?;
+        let (events, consumed) = measure!(self.recorder, "open", self.open(&plan.prepared))?;
         for (index, (source, id)) in events.into_iter().zip(&plan.streams).enumerate() {
             let target = directory.join(id);
             let mut writer = Writer::create(&target, self.batch_rows)?;
@@ -287,6 +312,9 @@ impl Run<'_> {
         let mut output_writer = output
             .map(|target| Writer::create(target, self.batch_rows))
             .transpose()?;
+        let _scope = self
+            .recorder
+            .scope(if last { "process" } else { "merge stage" });
         let prepared = &self.plan.prepared;
         let report = &mut self.report;
         let mut market_rows = 0;

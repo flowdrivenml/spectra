@@ -140,6 +140,10 @@ fn execute(command: Command) -> Result<(), String> {
                 for (reason, count) in &report.unavailable {
                     println!("{count} valuations unavailable: {reason}");
                 }
+                for phase in &report.phases {
+                    let seconds = phase.nanoseconds.map(|n| n as f64 / 1e9);
+                    println!("phase {}: {:.3}s", phase.name, seconds.unwrap_or_default());
+                }
                 for dataset in &report.datasets {
                     println!("wrote {}", dataset.display());
                 }

@@ -10,6 +10,22 @@ publish.workspace = true
 # compile no graphics dependency.
 visualization = ["dep:eframe"]
 
+[[example]]
+name = "normalize"
+path = "standalone/normalize.rs"
+
+[[example]]
+name = "book"
+path = "standalone/book.rs"
+
+[[example]]
+name = "merge"
+path = "standalone/merge.rs"
+
+[[example]]
+name = "convert"
+path = "standalone/convert.rs"
+
 [dependencies]
 eframe = { workspace = true, optional = true }
 csv.workspace = true

@@ -189,18 +189,20 @@ fn a_nondeterministic_candidate_is_rejected() {
     let mut suite = selftest::suite();
     let calls = Cell::new(0_u64);
     suite.implementations.truncate(1);
-    suite.implementations.push(spectra_bench_support::Candidate {
-        id: "drifts",
-        case: spectra_bench_support::stateless(move |input: &Vec<u64>| {
-            calls.set(calls.get() + 1);
-            // Right the first time, different afterwards.
-            let mut output = input.clone();
-            if calls.get() > 1 {
-                output.reverse();
-            }
-            output
-        }),
-    });
+    suite
+        .implementations
+        .push(spectra_bench_support::Candidate {
+            id: "drifts",
+            case: spectra_bench_support::stateless(move |input: &Vec<u64>| {
+                calls.set(calls.get() + 1);
+                // Right the first time, different afterwards.
+                let mut output = input.clone();
+                if calls.get() > 1 {
+                    output.reverse();
+                }
+                output
+            }),
+        });
     let instance = suite.instance(&Params::default(), 1).unwrap();
     let error = format!("{:?}", instance.verify("drifts").unwrap_err());
     assert!(error.contains("not deterministic"), "{error}");

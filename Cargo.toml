@@ -3,7 +3,7 @@
 
 [workspace]
 resolver = "3"
-members = ["crates/*", "apps/*", "examples", "benchmarks/support", "benchmarks/runner"]
+members = ["crates/*", "apps/*", "examples", "examples/production", "benchmarks/support", "benchmarks/runner"]
 # Benchmarking stays out of ordinary builds.
 default-members = ["crates/*", "apps/*"]
 
@@ -16,6 +16,7 @@ publish = false
 unused_must_use = "warn"
 
 [workspace.dependencies]
+spectra-instrumentation = { path = "crates/spectra-instrumentation" }
 proptest = "1"
 spectra-runtime = { path = "crates/spectra-runtime" }
 spectra-config = { path = "crates/spectra-config" }

@@ -5,7 +5,12 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[features]
+# Report time and allocations per phase.
+instrumentation = ["spectra-instrumentation/instrumentation"]
+
 [dependencies]
+spectra-instrumentation.workspace = true
 arrow-array.workspace = true
 arrow-buffer.workspace = true
 arrow-schema.workspace = true
