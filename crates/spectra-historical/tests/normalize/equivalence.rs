@@ -1,8 +1,8 @@
 use super::configuration::{Temp, formats, lightweight, root};
-use spectra_canonical::DepthEventBoundary;
-use spectra_canonical::DepthSourceEventMetadata;
-use spectra_canonical::DepthSourceOperation;
-use spectra_canonical::L2LevelUpdate;
+use spectra_canonical_v1::DepthEventBoundary;
+use spectra_canonical_v1::DepthSourceEventMetadata;
+use spectra_canonical_v1::DepthSourceOperation;
+use spectra_canonical_v1::L2LevelUpdate;
 use spectra_core::error::Result;
 use spectra_historical::config::load_document_with_catalog;
 use spectra_historical::job::*;
@@ -107,7 +107,7 @@ impl DepthSink for Depth {
 #[test]
 fn observed_gateio_spot_snapshot_keeps_bid_and_ask_orientation() {
     use rust_decimal::Decimal;
-    use spectra_canonical::BookSide;
+    use spectra_canonical_v1::BookSide;
     let catalog = formats();
     let raw = representatives()
         .remove("gateio.spot.spot.gate-b1.v1")

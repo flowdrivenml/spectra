@@ -1,0 +1,6 @@
+# Status: proposed. No code reads this file.
+# Liquidity turnover bars (Generalized). Inputs: trades, book.
+# From docs/lib/sampling; values are the website's illustrative ones, not recommendations.
+[sampling.liquidity_turnover]
+theta = 1                  # displayed depths: Turnover that closes a bar
+levels = 5                 # levels: Levels of the consumed side that form the denominator

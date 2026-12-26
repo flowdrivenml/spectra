@@ -8,7 +8,7 @@ use std::{
 
 use serde::Serialize;
 use sha2::Digest;
-use spectra_canonical::{
+use spectra_canonical_v1::{
     CanonicalProfile, CompactProfile, ContextTable, DecimalProfile, StreamKey,
 };
 use spectra_config::Resolved;

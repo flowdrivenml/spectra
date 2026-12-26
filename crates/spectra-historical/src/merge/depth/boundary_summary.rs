@@ -2,7 +2,7 @@ use serde::Deserialize;
 
 use {
     crate::normalize::boundary::BoundaryContinuity, crate::normalize::boundary::SnapshotCoverage,
-    spectra_canonical::Exchange,
+    spectra_canonical_v1::Exchange,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]

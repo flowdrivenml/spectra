@@ -1,0 +1,18 @@
+# Status: proposed. No code reads this file.
+# 32-bit counts for narrow ranges; check that prices and quantities fit.
+# In code: spectra_canonical::LightProfile.
+[canonical]
+profile = "lightweight"
+
+[canonical.representation]   # timestamps are always i64 nanoseconds
+price = "i32"
+quantity = "i32"
+notional = "i64"
+rate = "i32"
+volatility = "i32"
+greek = "i32"
+
+[canonical.increments]       # price: tick size; quantity: lot size; both per instrument
+rate = "0.00000001"
+volatility = "0.00000001"
+greek = "0.00000001"

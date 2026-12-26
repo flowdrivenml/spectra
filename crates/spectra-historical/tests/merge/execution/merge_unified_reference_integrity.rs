@@ -57,7 +57,7 @@ fn trade_validator() -> UnifiedReferenceValidator {
 
 fn depth_validator() -> UnifiedReferenceValidator {
     let boundary = spectra_historical::normalize::boundary::DepthBoundaryManifest::new(
-        spectra_canonical::Exchange::Bybit,
+        spectra_canonical_v1::Exchange::Bybit,
         12,
         "BTCUSDT".into(),
         "depth".into(),

@@ -9,14 +9,14 @@ use rust_decimal::Decimal;
 
 use crate::formats::trades::DecodedTrade;
 use crate::schema::NormalizedQuantity;
-use spectra_canonical::CanonicalProfile;
-use spectra_canonical::ContextTable;
-use spectra_canonical::DepthMessage;
-use spectra_canonical::DepthProcessingOutcome;
-use spectra_canonical::Level;
-use spectra_canonical::RepresentationError;
-use spectra_canonical::StreamKey;
-use spectra_canonical::TradeRecord;
+use spectra_canonical_v1::CanonicalProfile;
+use spectra_canonical_v1::ContextTable;
+use spectra_canonical_v1::DepthMessage;
+use spectra_canonical_v1::DepthProcessingOutcome;
+use spectra_canonical_v1::Level;
+use spectra_canonical_v1::RepresentationError;
+use spectra_canonical_v1::StreamKey;
+use spectra_canonical_v1::TradeRecord;
 use spectra_instruments::QuantityEncoding;
 
 /// The quantity in the context's native unit.
@@ -104,7 +104,7 @@ pub fn encode_depth<P: CanonicalProfile>(
 fn lookup(
     contexts: &ContextTable,
     stream: StreamKey,
-) -> Result<&spectra_canonical::NumericContext, RepresentationError> {
+) -> Result<&spectra_canonical_v1::NumericContext, RepresentationError> {
     contexts
         .get(stream)
         .map(|context| &context.numeric)
@@ -112,7 +112,7 @@ fn lookup(
 }
 
 fn check_effective(
-    context: &spectra_canonical::NumericContext,
+    context: &spectra_canonical_v1::NumericContext,
     timestamp_ns: i64,
 ) -> Result<(), RepresentationError> {
     match &context.effective {

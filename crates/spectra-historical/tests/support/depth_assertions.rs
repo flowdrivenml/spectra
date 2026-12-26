@@ -16,7 +16,7 @@ use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
 
 use spectra_book::BookLevel;
 use spectra_book::BookStore;
-use spectra_canonical::BookSide;
+use spectra_canonical_v1::BookSide;
 use spectra_historical::normalize::boundary::BoundaryBookState;
 use spectra_storage::parquet::i256_to_decimal;
 use spectra_storage::parquet::read_depth_segments;
@@ -286,7 +286,7 @@ fn verify_parquet_replay(directory: &Path, boundary: &DepthBoundaryManifest, exp
 // Real-depth tests select only current prepared sources.
 // Keep the existing independent Parquet replay and boundary assertions.
 pub fn run_prepared_real_depth_test(
-    exchange: spectra_canonical::Exchange,
+    exchange: spectra_canonical_v1::Exchange,
     instrument_type: &str,
     category: &str,
     source_index: usize,
@@ -295,7 +295,7 @@ pub fn run_prepared_real_depth_test(
 }
 
 pub fn run_prepared_real_depth_family_test(
-    exchange: spectra_canonical::Exchange,
+    exchange: spectra_canonical_v1::Exchange,
     instrument_type: &str,
     category: &str,
     source_index: usize,
@@ -311,7 +311,7 @@ pub fn run_prepared_real_depth_family_test(
 }
 
 fn run_prepared_depth_impl(
-    exchange: spectra_canonical::Exchange,
+    exchange: spectra_canonical_v1::Exchange,
     instrument_type: &str,
     category: &str,
     source_index: usize,

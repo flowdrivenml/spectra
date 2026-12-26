@@ -4,8 +4,8 @@ use crate::{
 };
 use arrow_array::{Int64Array, UInt64Array};
 use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
-use spectra_canonical::DepthEventBoundary;
-use spectra_canonical::DepthSourceOperation;
+use spectra_canonical_v1::DepthEventBoundary;
+use spectra_canonical_v1::DepthSourceOperation;
 use spectra_historical::job::ContentType;
 use spectra_historical::job::MergeFileInput;
 use spectra_historical::job::MergeJobDocument;

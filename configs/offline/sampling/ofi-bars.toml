@@ -1,0 +1,5 @@
+# Status: proposed. No code reads this file.
+# Order flow imbalance bars (Generalized). Inputs: book.
+# From docs/lib/sampling; values are the website's illustrative ones, not recommendations.
+[sampling.ofi_bars]
+theta = 80                 # size units: Absolute OFI that closes a bar

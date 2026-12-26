@@ -333,7 +333,7 @@ fn validate_reference(record: &UnifiedTimelineRecord) -> Result<()> {
                 return invalid("invalid depth event boundary");
             }
 
-            if spectra_canonical::DepthSourceOperation::from_code(operation).is_none() {
+            if spectra_canonical_v1::DepthSourceOperation::from_code(operation).is_none() {
                 return invalid("invalid depth source operation");
             }
         }

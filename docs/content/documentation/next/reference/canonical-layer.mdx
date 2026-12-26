@@ -1,0 +1,223 @@
+---
+nav: Canonical layer
+status: implemented
+description: Canonical market events, numerical representations, contexts and validation in spectra-canonical.
+source: crates/spectra-canonical/src, crates/spectra-canonical/examples/extend.rs
+proposal: canonical
+---
+
+# Canonical layer
+
+`spectra-canonical` defines what market events mean and how their numbers are stored. It parses no venue format, reads no file or configuration and depends only on `thiserror` and, by default, `rust_decimal`. The normalization, merge and conversion pipelines do not use it yet; they use the [earlier types](canonical-data.mdx).
+
+## Numbers
+
+`Exact` is a decimal `mantissa * 10^-scale` (128-bit mantissa, up to 38 places). It carries values between representations and never rounds.
+
+A representation implements `Repr`:
+
+| Type | Meaning of a stored value | Exact | Accumulates into |
+| --- | --- | --- | --- |
+| `i32`, `i64`, `i128`, `u32`, `u64` | a count of increments: value = count × increment | yes | a wider integer |
+| `rust_decimal::Decimal` | the value; 28 places at most | yes | `Decimal`, refusing a sum that would round |
+| `f32`, `f64` | the nearest binary value (experimental) | no | `f64` |
+
+An increment is any positive decimal: a tick of `0.25`, a lot of `50`. A value that is not a whole number of increments is an error. `ExactRepr` bounds generic code to representations that never round.
+
+Semantic units are distinct types over a representation: `Price<T>`, `Quantity<T>`, `Notional<T>`, `Rate<T>`, `Volatility<T>`, `Greek<T>`. `Timestamp` and `DurationNs` are always `i64` nanoseconds. `OptTimestamp`, `OptDuration` and `OptSequence` mark absence with a reserved value, so they cost no extra bytes. `recode` converts between representations through `Exact`, not `Decimal`.
+
+Storage and accumulation are separate: `Repr::Sum` is the type to add into. Products, such as price times quantity, are left to the computation, which chooses its own width.
+
+## Profiles and scales
+
+A `Profile` names the representation of each unit.
+
+| Profile | Price, quantity | Notional | Rate, volatility, Greek |
+| --- | --- | --- | --- |
+| `DecimalProfile` | `Decimal` | `Decimal` | `Decimal` |
+| `CompactProfile` | `i64` | `i128` | `i64` |
+| `LightProfile` | `i32` | `i64` | `i32` |
+| `ResearchProfile` | `f64` | `f64` | `f64` |
+
+`Increments` come from the specification: tick size, lot size, their product as the notional unit, and `1e-8` for rates, volatility and Greeks unless set otherwise. `Scales<P>` holds what profile `P` needs from them. Stored numbers of two streams are comparable only if their scales are equal. `Scales` does not travel with each value, so comparing scales is the caller's duty when streams meet.
+
+`LightProfile` limits: 2³¹ ticks or lots, and about ±21 at the default rate unit, which is too small for some Greeks.
+
+## Contexts
+
+A `Catalog` holds venues, currencies, instruments, their specification revisions and streams, each behind a compact key, so events repeat no names. A `Specification` has an effective period, increments, the denomination of the stream's quantities, and contract and option terms. Revisions increase and their periods may not overlap: a new tick size is a new revision and a new stream. Exactly options carry strike, right, exercise style and an expiry.
+
+The category of an instrument is independent of the kind of event: options and futures use the ordinary trades and depth.
+
+## Headers
+
+Events are generic over a header, so a stream stores only what it needs.
+
+| Header | Bytes | Carries |
+| --- | --- | --- |
+| `Time` | 8 | event time |
+| `Ordered` | 16 | + source ordinal |
+| `Recorded` | 48 | + publication and receive times, sequence, flags |
+| `Keyed<H>` | H + 8 | + stream key, for mixed streams |
+
+Three times are kept apart: the header's **event time** (when it was observed), its **publication time** (when it was sent) and, in events that have one, an **effective** time (when it applies). Causal research may use a value only from its observation or publication, never from its effective time.
+
+## Events
+
+Every event is generic over a profile and a header, and most over an extension `X`, `()` by default and then of no size.
+
+| Family | Types | Semantics |
+| --- | --- | --- |
+| Trades | `Trade`, `AggregatedTrade` | One execution, or several reported as one. Only `Trade` is `IndividualExecution`. |
+| | `TradeFlags` | Block and retail price improvement, each yes, no or unreported. |
+| | `TradeId`, `TradeIdRange`, `OptionTradeMarks` | Extensions. |
+| Quotes | `BestBidOffer`, `TopOfBook` | Both sides, or the best of one side. `None` is an empty side. Crossed quotes are allowed. |
+| L2 depth | `DepthMessage`, `Level`, `LevelUpdate`, `OrderCount` | See below. |
+| L3 depth | `OrderEvent`, `OrderAction` | Add, modify, cancel (all or part), execute, clear. |
+| Derivatives | `OpenInterest`, `FundingEstimate`, `FundingFinalized`, `FundingSettlement`, `MarkPrice`, `IndexPrice`, `SettlementPrice`, `Liquidation` | A liquidation's side is that of the forced order. |
+| Options | `IvObservation`, `Greeks`, `OptionSummary` | Greeks are in the venue's convention. |
+| Lifecycle, status | `Lifecycle`, `MarketStatus`, `AuctionIndication` | Listing, expiry, delisting, specification change, halt, resumption, auctions. |
+
+### Depth
+
+A `DepthMessage` is one source message: its levels keep their order and apply together. Its kind is `Snapshot`, `Absolute`, `Relative`, `Bounded { per_side }` or `Reset`, and it carries the first, last and previous sequence numbers when known. A level's change is `Set`, `Add` (signed), `Delete` or `Unknown`. A missing quantity is `Unknown`, never a deletion, and `Set(0)` is invalid.
+
+The level storage is a type parameter: `Vec`, an array, a borrowed slice or a fixed-capacity vector.
+
+## Invariants
+
+`Validate` checks one record; `DepthValidator` checks a whole depth message, reusing a work buffer.
+
+- Prices and set or traded quantities are positive and finite. Venues with negative prices need their own check.
+- Volatility, open interest and auction quantities are not negative; rates may be.
+- A snapshot or bounded message holds only `Set` and `Unknown`; a relative message only `Add` and `Delete`; an absolute message `Set`, `Delete` and `Unknown`.
+- A price appears once per side in a message; a reset has no levels; a bounded message respects its bound; a sequence range does not end before it starts.
+
+Validation does not check events against a catalog, for example that option events belong to options.
+
+## Capabilities
+
+`EventTime`, `Published`, `Received`, `Sequenced`, `SourceOrdinal`, `Flagged`, `InstrumentIdentity`, `Effective`, `Priced`, `Quantified`, `AggressorSide`, `IndividualExecution`, `TradeIdentified`, `RateView`, `DepthUpdates` and `Sided`. Events implement the header capabilities their header has, so requiring `Sequenced` from a stream without sequences fails to compile.
+
+## Storage
+
+Events are plain owned records; depth levels may be borrowed or inline. `TradeColumns` stores one column per field and `DepthBatch` all levels in one buffer with message boundaries. Both reuse capacity: within it, pushing does not allocate. Arrow and Parquet layouts are not part of this crate. There is no universal event enum: a mixed stream declares its own.
+
+## Sizes
+
+Bytes on x86-64, asserted by `crates/spectra-canonical/tests/layout.rs`:
+
+| Record | lightweight | compact | decimal | research |
+| --- | --- | --- | --- | --- |
+| `Trade<_, Time>` | 24 | 32 | 48 | 32 |
+| `Level<_>` | 16 | 32 | 40 | — |
+
+A `Trade<CompactProfile, Keyed<Recorded>, TradeId>` is 88 bytes.
+
+## Extending
+
+All of the following compile from outside the crate; `cargo run -p spectra-canonical --example extend` runs them.
+
+A numerical profile:
+
+```rust file=crates/spectra-canonical/examples/extend.rs
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct AltcoinProfile;
+
+impl Profile for AltcoinProfile {
+    const NAME: &'static str = "altcoin";
+    type Price = i32;
+    type Quantity = i64;
+    type Notional = i128;
+    type Rate = i64;
+    type Volatility = i32;
+    type Greek = f64;
+}
+```
+
+A representation of your own implements `Repr`, and `ExactRepr` if it never rounds.
+
+A metadata extension is any type placed in `ext`:
+
+```rust file=crates/spectra-canonical/examples/extend.rs
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct MakerFee {
+    rate_bps: i16,
+}
+```
+
+A new event is a struct with a header, implementing the capabilities it has and `Validate`:
+
+```rust file=crates/spectra-canonical/examples/extend.rs
+/// Money held by a venue's insurance fund.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct InsuranceFund<P: Profile, H> {
+    header: H,
+    balance: Notional<P::Notional>,
+}
+
+impl<P: Profile, H: EventTime> EventTime for InsuranceFund<P, H> {
+    fn event_time(&self) -> Timestamp {
+        self.header.event_time()
+    }
+}
+
+impl<P: Profile, H> Validate for InsuranceFund<P, H> {
+    fn validate(&self) -> Result<(), Violation> {
+        match self.balance.0.sign() {
+            Some(std::cmp::Ordering::Less) => Err(Violation::Negative("balance")),
+            Some(_) => Ok(()),
+            None => Err(Violation::NotFinite("balance")),
+        }
+    }
+}
+```
+
+A new capability is a trait implemented where the data exists:
+
+```rust file=crates/spectra-canonical/examples/extend.rs
+trait MakerFeeView {
+    fn maker_fee_bps(&self) -> i16;
+}
+
+impl<P: Profile, H> MakerFeeView for Trade<P, H, MakerFee> {
+    fn maker_fee_bps(&self) -> i16 {
+        self.ext.rate_bps
+    }
+}
+
+fn highest_fee(trades: &[impl MakerFeeView]) -> Option<i16> {
+    trades.iter().map(MakerFeeView::maker_fee_bps).max()
+}
+```
+
+To add an event family to the crate itself, add a module under `crates/spectra-canonical/src/events/`, use `forward_header!` for the header capabilities, add its rules to `crates/spectra-canonical/src/validate.rs` and cover it in `crates/spectra-canonical/tests/events.rs`.
+
+## Verification and benchmarking
+
+```sh
+cargo test -p spectra-canonical
+cargo run -p spectra-canonical --example extend
+cargo run --release -p spectra-bench -- verify --suite canonical.encode
+cargo bench -p spectra-bench -- canonical.
+```
+
+The tests cover limits, round trips, scale compatibility, context rules, every family's validation, message boundaries, sizes and allocation. They do not use property-based generation.
+
+One recorded measurement, 2026-12-26, AMD Ryzen 9 9950X, release build, 10,000 trades, median of 200 iterations:
+
+| Profile | `canonical.encode` (encode, store, decode) | `canonical.accumulate` (two totals) |
+| --- | --- | --- |
+| decimal | 10.8 ns per trade | 13.9 ns per trade |
+| compact_integer | 21.2 ns | 0.45 ns |
+| lightweight | 21.5 ns | 0.50 ns |
+| research | 122 ns | 1.42 ns |
+
+Integers cost about twice as much as decimals to encode from a decimal value and are about thirty times faster to total. The research figure for encoding is mostly the conversion of floats back to decimal text. Parsing source text is not included, and no other machine or workload was measured.
+
+## Limitations
+
+- Nothing converts venue records or the earlier types into these.
+- Scale compatibility between streams is not enforced by types.
+- Cross-currency and contract valuation are not part of this crate.
+- Trade identifiers are a chosen integer type; variable-length identifiers need their own extension.

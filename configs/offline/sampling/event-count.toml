@@ -1,0 +1,5 @@
+# Status: proposed. No code reads this file.
+# Event-count bars (Generalized). Inputs: trades, book.
+# From docs/lib/sampling; values are the website's illustrative ones, not recommendations.
+[sampling.event_count]
+theta = 100                # events: Trade and book events per bar

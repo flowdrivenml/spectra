@@ -1,0 +1,7 @@
+# Status: proposed. No code reads this file.
+# Cross-venue divergence bars (Experimental). Inputs: book, two venues.
+# From docs/lib/sampling; values are the website's illustrative ones, not recommendations.
+[sampling.cross_venue_divergence]
+L = 5                      # bps: Divergence at or below which the next boundary is armed.
+H = 15                     # bps: Divergence at or above which an armed bar closes.
+maxAge = 1000              # ms: Oldest quote that may be compared.

@@ -1,0 +1,4 @@
+# Status: proposed. No code reads this file.
+# `spectra merge` also offers causal ordering, chosen in its JSON job.
+[merge]
+ordering = "causal"

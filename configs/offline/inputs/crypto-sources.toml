@@ -1,0 +1,25 @@
+# Status: supported. Read by `spectra run` when a job includes it.
+# kind: trades | depth | timeline. role: market (default) | reference (prices conversions only).
+# files are read in the order given. Optional: member (inside zip or tar.gz), enabled.
+# `rank` breaks equal timestamps: lower goes first.
+[inputs.btcusdt_trades]
+kind = "trades"
+role = "reference"
+rank = 0
+instrument = "btcusdt"
+decoding = "csv_trades"
+files = ["inputs/data/btcusdt.csv"]
+
+[inputs.ethbtc_trades]
+kind = "trades"
+rank = 1
+instrument = "ethbtc"
+decoding = "csv_trades"
+files = ["inputs/data/ethbtc.csv"]
+
+[inputs.ethbtc_book]
+kind = "depth"
+rank = 2
+instrument = "ethbtc"
+decoding = "book"
+files = ["inputs/data/ethbtc_book.jsonl"]

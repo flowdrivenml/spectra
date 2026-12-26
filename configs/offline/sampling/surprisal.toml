@@ -1,0 +1,8 @@
+# Status: proposed. No code reads this file.
+# Surprisal bars (Generalized). Inputs: trades.
+# From docs/lib/sampling; values are the website's illustrative ones, not recommendations.
+[sampling.surprisal]
+theta = 30                 # bits: Surprisal that closes a bar
+prior = 0.5                # observations: Smoothing added to each direction count
+halfLife = 100             # trades: Decay of past counts; 0 keeps all of them
+warmup = 20                # trades: Trades that train the model before contributing

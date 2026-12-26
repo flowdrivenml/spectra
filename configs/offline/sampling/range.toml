@@ -1,0 +1,5 @@
+# Status: proposed. No code reads this file.
+# Range bars (Price movement). Inputs: trades.
+# From docs/lib/sampling; values are the website's illustrative ones, not recommendations.
+[sampling.range]
+range = 5                  # price ticks: High minus low that closes

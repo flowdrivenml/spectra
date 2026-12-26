@@ -8,7 +8,7 @@ publish.workspace = true
 [dependencies]
 clap.workspace = true
 serde.workspace = true
-spectra-canonical.workspace = true
+spectra-canonical-v1.workspace = true
 spectra-merge.workspace = true
 spectra-pipeline.workspace = true
 thiserror.workspace = true

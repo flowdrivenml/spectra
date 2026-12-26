@@ -1,0 +1,6 @@
+# Status: supported. Read by `spectra run` when a job includes it.
+# Records pass between stages in memory; only the output is written.
+[execution]
+mode = "fused"
+workers = 1          # the engine is sequential; higher values have no effect
+batch_rows = 8192    # rows per output row group

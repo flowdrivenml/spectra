@@ -1,6 +1,6 @@
 use parquet::arrow::ArrowWriter;
-use spectra_canonical::DepthEventBoundary;
-use spectra_canonical::DepthSourceOperation;
+use spectra_canonical_v1::DepthEventBoundary;
+use spectra_canonical_v1::DepthSourceOperation;
 use spectra_storage::parquet::DepthEventBatchBuilder;
 use spectra_storage::parquet::IndexedDepthEvent;
 use std::{fs::File, path::Path};

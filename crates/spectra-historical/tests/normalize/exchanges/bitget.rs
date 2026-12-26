@@ -1,7 +1,7 @@
 #[cfg(feature = "historical-full-tests")]
 mod prepared_real_depth {
     use crate::support::depth_assertions::run_prepared_real_depth_test;
-    use spectra_canonical::Exchange;
+    use spectra_canonical_v1::Exchange;
 
     #[test]
     fn validates_bitget_linear_depth() {

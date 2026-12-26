@@ -1,0 +1,7 @@
+# Status: proposed. No code reads this file.
+# Choices fixed when the binary is built.
+dispatch = "static"
+instrumentation = false
+
+[canonical]
+profile = "decimal"     # decimal | compact_integer

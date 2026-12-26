@@ -6,7 +6,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-spectra-canonical.workspace = true
+spectra-canonical-v1.workspace = true
 spectra-merge.workspace = true
 spectra-numerics.workspace = true
 

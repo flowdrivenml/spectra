@@ -7,7 +7,7 @@ use arrow_array::{Array, ListArray, StructArray, UInt8Array};
 use arrow_array::{ArrayRef, Int64Array, RecordBatch, StringArray, UInt64Array, new_null_array};
 use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
 use spectra_book::BookSegment;
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::Exchange;
 use spectra_historical::job::MergeJob;
 use spectra_historical::job::MergeOperation;
 use spectra_historical::job::MergeOutput;

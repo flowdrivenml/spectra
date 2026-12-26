@@ -2,7 +2,10 @@
 
 use std::{fs, path::Path, process::Command};
 
-const EXAMPLE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../configs/examples/crypto");
+const EXAMPLE: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../migration/configs/crypto-example"
+);
 
 fn copy(from: &Path, to: &Path) {
     fs::create_dir_all(to).unwrap();

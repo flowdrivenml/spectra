@@ -4,7 +4,7 @@ use super::{
         canonical_normalization_batch, select_normalization_sample, select_normalization_tasks,
     },
 };
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::Exchange;
 use spectra_historical::config::Feed;
 use spectra_historical::config::PreparedBatch;
 use spectra_historical::config::PreparedTask;

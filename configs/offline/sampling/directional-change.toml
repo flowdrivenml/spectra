@@ -1,0 +1,5 @@
+# Status: proposed. No code reads this file.
+# Directional-change bars (Price movement). Inputs: trades.
+# From docs/lib/sampling; values are the website's illustrative ones, not recommendations.
+[sampling.directional_change]
+reversal = 4               # price ticks: Counter-trend movement that confirms a directional change

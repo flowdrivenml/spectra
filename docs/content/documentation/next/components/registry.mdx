@@ -43,7 +43,7 @@ A descriptor names the identifier, contract, category, supported profiles, requi
 
 A named profile sets both representations and an override must agree with it. Without a profile, price and quantity must both be given and name the same profile. Unknown keys are errors.
 
-```toml file=examples/components/reference.toml
+```toml file=migration/configs/components/reference.toml
 [merge]
 implementation = "binary_heap"
 ordering = "chronological"
@@ -59,11 +59,11 @@ ordering = "chronological"
 cargo run -p spectra -- components list --category merge
 cargo run -p spectra -- components show merge.binary_heap
 cargo run -p spectra -- components representations
-cargo run -p spectra -- components validate --config examples/components/compact.toml
-cargo run -p spectra -- components --format json plan --config examples/components/linear-scan.toml
+cargo run -p spectra -- components validate --config migration/configs/components/compact.toml
+cargo run -p spectra -- components --format json plan --config migration/configs/components/linear-scan.toml
 ```
 
-`validate` exits with an error for `examples/components/invalid.toml`, which contradicts its own profile.
+`validate` exits with an error for `migration/configs/components/invalid.toml`, which contradicts its own profile.
 
 ## Extending or replacing
 

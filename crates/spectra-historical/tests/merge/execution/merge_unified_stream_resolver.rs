@@ -151,7 +151,7 @@ fn rejects_duplicate_resolved_publication() {
 
 #[test]
 fn preserves_canonical_venue_codes_for_trade_and_depth_streams() {
-    use spectra_canonical::Exchange;
+    use spectra_canonical_v1::Exchange;
 
     let workspace = tempfile::tempdir().unwrap();
     let root = workspace.path();

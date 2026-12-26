@@ -251,7 +251,7 @@ fn large_parallel_consistency() {
             return false;
         }
         job.tasks
-            .retain(|task| task.exchange == spectra_canonical::Exchange::Bitget);
+            .retain(|task| task.exchange == spectra_canonical_v1::Exchange::Bitget);
         !job.tasks.is_empty()
     });
     assert!(

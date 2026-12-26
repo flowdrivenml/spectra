@@ -12,8 +12,8 @@ use super::{
 use crate::config::wire;
 use crate::job::WorkTask;
 use spectra_book::boundary::DepthBoundaryManifest;
-use spectra_canonical::DepthProcessingOutcome;
-use spectra_canonical::Trade;
+use spectra_canonical_v1::DepthProcessingOutcome;
+use spectra_canonical_v1::Trade;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;
 use spectra_normalize::schema::TargetSchema;
@@ -75,17 +75,17 @@ impl TradeSink for Trades {
 #[derive(Clone)]
 struct DepthProof {
     fingerprint: [u8; 32],
-    source: spectra_canonical::DepthSourceEventMetadata,
-    operation: spectra_canonical::DepthSourceOperation,
-    boundary: spectra_canonical::DepthEventBoundary,
+    source: spectra_canonical_v1::DepthSourceEventMetadata,
+    operation: spectra_canonical_v1::DepthSourceOperation,
+    boundary: spectra_canonical_v1::DepthEventBoundary,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 struct DepthMeta {
     index: u64,
-    source: spectra_canonical::DepthSourceEventMetadata,
-    operation: spectra_canonical::DepthSourceOperation,
-    boundary: spectra_canonical::DepthEventBoundary,
+    source: spectra_canonical_v1::DepthSourceEventMetadata,
+    operation: spectra_canonical_v1::DepthSourceOperation,
+    boundary: spectra_canonical_v1::DepthEventBoundary,
     rows: u64,
     payload_hash: u64,
 }
@@ -1511,10 +1511,10 @@ mod tests {
     #[test]
     fn snapshot_outcomes_are_atomic_and_checked_before_buffer_growth() {
         use rust_decimal::Decimal;
-        use spectra_canonical::BookSide;
-        use spectra_canonical::EventEnvelope;
-        use spectra_canonical::Exchange;
-        use spectra_canonical::L2LevelUpdate;
+        use spectra_canonical_v1::BookSide;
+        use spectra_canonical_v1::EventEnvelope;
+        use spectra_canonical_v1::Exchange;
+        use spectra_canonical_v1::L2LevelUpdate;
         let envelope = EventEnvelope {
             event_timestamp_ns: 1,
             system_timestamp_ns: None,

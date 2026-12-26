@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use super::{InstrumentSpec, NormalizationConfig};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::Exchange;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]

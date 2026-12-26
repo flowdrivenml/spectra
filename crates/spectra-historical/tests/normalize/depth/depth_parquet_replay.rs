@@ -7,8 +7,8 @@ use std::{
 use arrow_array::{Array, Decimal256Array, Int64Array, StringArray, UInt64Array};
 use spectra_book::BookLevel;
 use spectra_book::BookStore;
-use spectra_canonical::BookSide;
-use spectra_canonical::L2LevelUpdate;
+use spectra_canonical_v1::BookSide;
+use spectra_canonical_v1::L2LevelUpdate;
 use spectra_core::error::Result;
 use spectra_historical::normalize::boundary::BoundaryBookState;
 use spectra_historical::normalize::boundary::DepthBoundaryManifest;
@@ -426,7 +426,7 @@ fn verify_boundary_replay(directory: &Path, replayed_book: &BookStore, reference
 #[test]
 fn parquet_replay_matches_reference_book() {
     use crate::support::{fixtures::workload, runtime::TestRun};
-    use spectra_canonical::Exchange;
+    use spectra_canonical_v1::Exchange;
     use spectra_core::limits::LimitScope;
     use spectra_historical::job::ContentType;
     use spectra_historical::job::InstrumentKind;

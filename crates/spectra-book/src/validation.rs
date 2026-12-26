@@ -1,6 +1,6 @@
 use rust_decimal::Decimal;
 
-use spectra_canonical::Price;
+use spectra_canonical_v1::Price;
 use spectra_core::IntegrityCategory;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;

@@ -1,4 +1,4 @@
-use spectra_canonical::BookSide;
+use spectra_canonical_v1::BookSide;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;
 

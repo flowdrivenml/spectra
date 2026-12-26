@@ -1,6 +1,6 @@
 //! A rejected depth message must leave no trace in the book or the sequence.
 use serde_json::json;
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::Exchange;
 use spectra_normalize::formats::depth::DepthContext;
 use spectra_normalize::formats::depth::DepthProcessor;
 

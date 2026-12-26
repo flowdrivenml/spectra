@@ -7,8 +7,8 @@ use spectra_bench_support::{
     suite::hex,
     verify::{exact, exact_sequence},
 };
-use spectra_canonical::RepresentationError;
-use spectra_canonical::exact_count;
+use spectra_canonical_v1::RepresentationError;
+use spectra_canonical_v1::exact_count;
 use spectra_numerics::parse_decimal;
 use spectra_numerics::parse_fixed;
 

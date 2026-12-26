@@ -1,0 +1,5 @@
+# Status: proposed. No code reads this file.
+# Dollar bars (Standard). Inputs: trades.
+# From docs/lib/sampling; values are the website's illustrative ones, not recommendations.
+[sampling.dollar]
+notional = 100000          # price ticks × quantity units (linear contract, multiplier 1): Executed notional that completes a bar

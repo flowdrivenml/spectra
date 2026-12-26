@@ -1,0 +1,10 @@
+# Status: proposed. No code reads this file.
+# Which instrument feeds each source component. No live transport is defined yet.
+[sources.btcusdt-trades]
+instrument = "btcusdt"
+
+[sources.ethbtc-trades]
+instrument = "ethbtc"
+
+[sources.ethbtc-book]
+instrument = "ethbtc"

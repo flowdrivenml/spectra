@@ -3,9 +3,9 @@ use std::sync::Arc;
 use arrow_array::{ArrayRef, Decimal256Array, Int64Array, RecordBatch, StringArray, UInt64Array};
 use arrow_buffer::i256;
 
-use spectra_canonical::BookSide;
-use spectra_canonical::Exchange;
-use spectra_canonical::L2LevelUpdate;
+use spectra_canonical_v1::BookSide;
+use spectra_canonical_v1::Exchange;
+use spectra_canonical_v1::L2LevelUpdate;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;
 

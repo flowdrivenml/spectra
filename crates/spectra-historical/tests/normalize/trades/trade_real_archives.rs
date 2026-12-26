@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use csv::ByteRecord;
 
-use spectra_canonical::Trade;
+use spectra_canonical_v1::Trade;
 use spectra_core::error::SpectraError;
 use spectra_decode::CsvDecoder;
 use spectra_historical::io::source::with_source_reader;

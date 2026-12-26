@@ -1,0 +1,6 @@
+# Status: proposed. No code reads this file.
+# Time bars (Standard). Inputs: trades, timer.
+# From docs/lib/sampling; values are the website's illustrative ones, not recommendations.
+[sampling.time]
+interval = 5000            # ms of event time: Length of each interval
+# origin = 0               # ms on the event time axis: Boundaries are at origin plus whole intervals

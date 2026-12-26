@@ -1,4 +1,4 @@
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::Exchange;
 use spectra_instruments::InstrumentKind;
 
 /// Instrument matching strategy, independent of task configuration or record decoding.

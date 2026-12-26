@@ -1,7 +1,7 @@
 use spectra_normalize::formats::depth::ScalarLevelSpec;
 use spectra_normalize::formats::depth::extract_scalar_level;
 
-use spectra_canonical::BookSide;
+use spectra_canonical_v1::BookSide;
 
 use serde_json::json;
 

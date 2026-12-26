@@ -12,7 +12,7 @@ use crate::runtime::validate_processing_config;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::Exchange;
 use spectra_core::error::Result;
 use std::{
     collections::{BTreeMap, BTreeSet},

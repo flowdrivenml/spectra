@@ -11,7 +11,7 @@ use spectra_book::boundary::BoundaryContinuity;
 use spectra_book::boundary::BoundarySnapshot;
 use spectra_book::boundary::DepthBoundaryManifest;
 use spectra_book::boundary::SnapshotCoverage;
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::Exchange;
 use spectra_core::error::ResourceLimitError;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;

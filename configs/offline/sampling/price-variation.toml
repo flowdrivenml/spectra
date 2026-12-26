@@ -1,0 +1,6 @@
+# Status: proposed. No code reads this file.
+# Accumulated price variation bars (Generalized). Inputs: book.
+# From docs/lib/sampling; values are the website's illustrative ones, not recommendations.
+[sampling.price_variation]
+theta = 10                 # ticks to the power q: Variation that closes a bar
+power = 1                  # none: 1 sums absolute changes, 2 sums squared changes

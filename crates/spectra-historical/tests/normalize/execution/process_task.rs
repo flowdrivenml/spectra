@@ -2,7 +2,7 @@ use crate::support::{
     fixtures::workload,
     runtime::{Overrides, TestRun},
 };
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::Exchange;
 use spectra_core::limits::LimitScope;
 use spectra_historical::job::ContentType;
 use spectra_historical::job::InstrumentKind;

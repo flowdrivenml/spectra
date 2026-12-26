@@ -14,7 +14,7 @@ rust_decimal.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 spectra-book.workspace = true
-spectra-canonical.workspace = true
+spectra-canonical-v1.workspace = true
 spectra-core.workspace = true
 
 [dev-dependencies]

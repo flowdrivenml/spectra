@@ -1,0 +1,3 @@
+# Status: proposed. No code reads this file.
+[diagnostics]
+report = true

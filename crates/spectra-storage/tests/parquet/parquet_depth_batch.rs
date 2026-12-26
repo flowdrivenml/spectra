@@ -1,9 +1,9 @@
 use arrow_array::{Array, Decimal256Array, Int64Array, StringArray, UInt64Array};
 
-use spectra_canonical::BookSide;
-use spectra_canonical::EventEnvelope;
-use spectra_canonical::Exchange;
-use spectra_canonical::L2LevelUpdate;
+use spectra_canonical_v1::BookSide;
+use spectra_canonical_v1::EventEnvelope;
+use spectra_canonical_v1::Exchange;
+use spectra_canonical_v1::L2LevelUpdate;
 use spectra_storage::parquet::DepthBatchBuilder;
 use spectra_storage::parquet::depth_schema;
 use spectra_storage::parquet::i256_to_decimal;

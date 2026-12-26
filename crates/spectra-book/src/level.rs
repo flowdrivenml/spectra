@@ -1,4 +1,4 @@
-use spectra_canonical::Quantity;
+use spectra_canonical_v1::Quantity;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BookLevel {

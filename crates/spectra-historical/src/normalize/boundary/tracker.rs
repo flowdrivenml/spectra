@@ -1,5 +1,5 @@
 use spectra_book::SequencePolicy;
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::Exchange;
 use spectra_normalize::formats::depth::DepthEventBoundary;
 use spectra_normalize::formats::depth::DepthSourceEventMetadata;
 

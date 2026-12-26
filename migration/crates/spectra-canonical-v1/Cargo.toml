@@ -1,0 +1,19 @@
+[package]
+name = "spectra-canonical-v1"
+description = "Previous canonical types, kept for the pipelines that still use them."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+rust_decimal.workspace = true
+serde.workspace = true
+spectra-core.workspace = true
+spectra-instruments.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+spectra-numerics.workspace = true
+
+[lints]
+workspace = true

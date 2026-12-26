@@ -4,7 +4,7 @@ use crate::support::{
     normalization_fixture::{canonical_normalization_batch, select_normalization_sample},
     runtime::TestRun,
 };
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::Exchange;
 use spectra_historical::job::ContentType;
 use spectra_historical::job::InstrumentKind;
 

@@ -1,8 +1,8 @@
 //! Pure event planning, bounds and synchronization evidence. No source processing.
 use super::*;
 use serde_json::json;
-use spectra_canonical::Exchange;
-use spectra_canonical::TradeSide;
+use spectra_canonical_v1::Exchange;
+use spectra_canonical_v1::TradeSide;
 pub(super) fn event(
     source: usize,
     priority: u64,

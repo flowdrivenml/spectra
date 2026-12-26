@@ -13,7 +13,7 @@ use spectra_bench_support::{
     verify::{exact, exact_sequence},
 };
 use spectra_book::SequencePolicy;
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::Exchange;
 use spectra_instruments::ContractKind;
 use spectra_instruments::InstrumentKind;
 use spectra_instruments::InstrumentSpec;

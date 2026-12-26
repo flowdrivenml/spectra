@@ -11,10 +11,10 @@ use crate::runtime::policies::SwitchBoundary;
 use crate::runtime::policies::milliseconds;
 use spectra_book::BookLevel;
 use spectra_book::BookStore;
-use spectra_canonical::BookSide;
-use spectra_canonical::DepthEventBoundary;
-use spectra_canonical::EventEnvelope;
-use spectra_canonical::L2LevelUpdate;
+use spectra_canonical_v1::BookSide;
+use spectra_canonical_v1::DepthEventBoundary;
+use spectra_canonical_v1::EventEnvelope;
+use spectra_canonical_v1::L2LevelUpdate;
 #[derive(Clone, Copy)]
 pub(super) struct Interval {
     source: usize,
@@ -91,7 +91,7 @@ fn apply(book: &mut BookStore, outcome: &DepthProcessingOutcome) -> Result<()> {
 fn full(
     book: &BookStore,
     task: &WorkTask,
-    source: &spectra_canonical::DepthSourceEventMetadata,
+    source: &spectra_canonical_v1::DepthSourceEventMetadata,
 ) -> Vec<L2LevelUpdate> {
     let envelope = EventEnvelope {
         event_timestamp_ns: source.event_timestamp_ns,

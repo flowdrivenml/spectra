@@ -113,7 +113,7 @@ pub struct ProfileTask {
     pub input_path: std::path::PathBuf,
     pub format_profile: String,
     pub profile_fingerprint: Option<String>,
-    pub exchange: spectra_canonical::Exchange,
+    pub exchange: spectra_canonical_v1::Exchange,
     pub instrument_id: i64,
     pub symbol: String,
     pub instrument: InstrumentSpec,

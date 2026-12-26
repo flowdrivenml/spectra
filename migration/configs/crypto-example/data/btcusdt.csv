@@ -1,0 +1,3 @@
+timestamp,price,size,side,id
+1000,100000.00,0.5,buy,b1
+1005,100100.00,0.25,sell,b2

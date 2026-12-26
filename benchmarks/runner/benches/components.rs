@@ -40,8 +40,11 @@ mod trades {
 #[cfg(feature = "bench-canonical")]
 mod canonical {
     use super::*;
+    use spectra_bench::suites::canonical;
     spectra_bench!(representation, suite: trade::representation());
-    criterion_group!(benches, representation);
+    spectra_bench!(encode, suite: canonical::encode());
+    spectra_bench!(accumulate, suite: canonical::accumulate());
+    criterion_group!(benches, representation, encode, accumulate);
 }
 
 #[cfg(feature = "bench-normalize-depth")]

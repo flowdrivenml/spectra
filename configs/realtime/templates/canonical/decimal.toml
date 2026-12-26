@@ -1,0 +1,15 @@
+# Status: proposed. No code reads this file.
+# Exact decimals; needs no increments.
+# Parameter keys: [canonical] in offline/canonical
+component = "canonical.decimal"
+
+[parameters]
+# none beyond the tables below
+
+[parameters.representation]   # timestamps are always i64 nanoseconds
+price = "decimal"
+quantity = "decimal"
+notional = "decimal"
+rate = "decimal"
+volatility = "decimal"
+greek = "decimal"

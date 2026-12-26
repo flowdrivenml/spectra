@@ -1,0 +1,9 @@
+# Status: proposed. No code reads this file.
+# One realtime instance: the files that describe it, relative to this folder.
+name = "example"
+graph = "graph.toml"
+compiler = "compiler.toml"
+memory = "memory.toml"
+topology = "topology.toml"
+components = "components"
+runtime = ["runtime/instruments.toml", "runtime/sources.toml", "runtime/integrity.toml", "runtime/diagnostics.toml"]

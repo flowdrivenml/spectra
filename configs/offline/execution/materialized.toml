@@ -1,0 +1,9 @@
+# Status: supported. Read by `spectra run` when a job includes it.
+# Every stage is written to disk and read back.
+[execution]
+mode = "materialized"
+workers = 1
+batch_rows = 8192
+
+[persist]
+path = "results/intermediate"

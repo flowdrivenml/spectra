@@ -1,0 +1,23 @@
+# Status: supported. Read by `spectra run` when a job includes it.
+# tick_size: smallest price step. lot_size: smallest quantity step (needed by compact_integer).
+# Derivatives also take contract_kind, contract_value and contract_value_asset.
+# Decimals are text so no value passes through binary floating point.
+[instruments.btcusdt]
+exchange = "bybit"
+id = 1
+symbol = "BTCUSDT"
+base = "BTC"
+quote = "USDT"
+kind = "spot"
+tick_size = "0.01"
+lot_size = "0.001"
+
+[instruments.ethbtc]
+exchange = "bybit"
+id = 2
+symbol = "ETHBTC"
+base = "ETH"
+quote = "BTC"
+kind = "spot"
+tick_size = "0.00001"
+lot_size = "0.001"

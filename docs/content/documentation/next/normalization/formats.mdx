@@ -3,7 +3,7 @@ nav: Format profiles
 status: implemented
 description: The declarative profiles that describe exchange layouts, the ones included and how to add one.
 proposal: configuration/inputs-and-instruments, canonical/parameterized-types
-source: data/.config/engine/normalize/profiles, crates/spectra-historical/src/config/catalog.rs, crates/spectra-normalize/src/formats, crates/spectra-historical/src/io, crates/spectra-decode/src, crates/spectra-core/src
+source: configs/offline/normalization/profiles, crates/spectra-historical/src/config/catalog.rs, crates/spectra-normalize/src/formats, crates/spectra-historical/src/io, crates/spectra-decode/src, crates/spectra-core/src
 ---
 
 # Format profiles
@@ -25,7 +25,7 @@ That is 35 profiles. A profile describes a layout; it does not promise that a ve
 
 ## Anatomy
 
-```toml file=data/.config/engine/normalize/profiles/trades/gateio.perpetual.linear.trades.toml
+```toml file=configs/offline/normalization/profiles/trades/gateio.perpetual.linear.trades.toml
 [normalization]
 target = "trade"
 quantity_encoding = "contracts"

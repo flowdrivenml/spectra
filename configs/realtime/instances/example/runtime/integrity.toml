@@ -1,0 +1,5 @@
+# Status: proposed. No code reads this file.
+# Schema: [integrity] in offline/integrity.
+[integrity]
+reorder_window_ns = 0
+reconciliation = "none"

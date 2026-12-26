@@ -47,11 +47,11 @@ Nothing has been released or independently verified. Individual components have 
 Normalization, merging and conversion are also usable as [components](https://flowdrivenml.github.io/spectra/documentation/next/components/architecture/) in memory, selected by type or from TOML, and tested and benchmarked with the [framework in `benchmarks/`](benchmarks/README.md).
 
 ```sh
-cargo run -p spectra -- plan --config configs/examples/crypto/spectra.toml
-cargo run -p spectra -- run  --config configs/examples/crypto/spectra.toml
+cargo run -p spectra -- plan --config configs/offline/run.toml
+cargo run -p spectra -- run  --config configs/offline/run.toml
 ```
 
-The [example project](configs/examples/crypto/spectra.toml) prices two markets in USDT. [`spectra run`](https://flowdrivenml.github.io/spectra/documentation/next/reference/pipeline/) processes it in one process; the job commands `spectra normalize`, `merge` and `convert` handle historical archives with reconciliation and checkpoints. The components are [separate crates](https://flowdrivenml.github.io/spectra/documentation/next/reference/workspace/) a program can use on their own.
+The [example run](configs/offline/run.toml), described in [`configs/`](configs/README.md), prices two markets in USDT. [`spectra run`](https://flowdrivenml.github.io/spectra/documentation/next/reference/pipeline/) processes it in one process; the job commands `spectra normalize`, `merge` and `convert` handle historical archives with reconciliation and checkpoints. The components are [separate crates](https://flowdrivenml.github.io/spectra/documentation/next/reference/workspace/) a program can use on their own.
 
 ```sh
 cargo build                  # libraries and the spectra program

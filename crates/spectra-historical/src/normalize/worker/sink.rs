@@ -1,5 +1,5 @@
 use {
-    crate::normalize::boundary::DepthBoundaryManifest, spectra_canonical::Trade,
+    crate::normalize::boundary::DepthBoundaryManifest, spectra_canonical_v1::Trade,
     spectra_core::error::Result, spectra_normalize::formats::depth::DepthProcessingOutcome,
 };
 

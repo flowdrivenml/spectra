@@ -1,4 +1,4 @@
-use spectra_canonical::TradeSide;
+use spectra_canonical_v1::TradeSide;
 use spectra_core::IntegrityCategory;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;

@@ -1,0 +1,11 @@
+# Status: supported. Read by `spectra run` when a job includes it.
+# Chosen boundaries are written while records still pass in memory.
+[execution]
+mode = "hybrid"
+workers = 1
+batch_rows = 8192
+
+[persist]
+normalized = true
+merged = true
+path = "results/intermediate"

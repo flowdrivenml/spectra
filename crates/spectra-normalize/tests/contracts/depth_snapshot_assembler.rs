@@ -1,4 +1,4 @@
-use spectra_canonical::BookSide;
+use spectra_canonical_v1::BookSide;
 use spectra_normalize::formats::depth::DepthSnapshotAssembler;
 use spectra_normalize::formats::depth::transforms::ExtractedLevel;
 

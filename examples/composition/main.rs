@@ -5,11 +5,11 @@
 mod fixture;
 
 use rust_decimal::Decimal;
-use spectra_canonical::AggressorSide;
-use spectra_canonical::CompactProfile;
-use spectra_canonical::DecimalProfile;
-use spectra_canonical::QuantityView;
-use spectra_canonical::TradeSide;
+use spectra_canonical_v1::AggressorSide;
+use spectra_canonical_v1::CompactProfile;
+use spectra_canonical_v1::DecimalProfile;
+use spectra_canonical_v1::QuantityView;
+use spectra_canonical_v1::TradeSide;
 use spectra_convert::ConversionDecimal;
 use spectra_convert::ConversionGraph;
 use spectra_convert::ReferenceInstrument;
@@ -117,7 +117,7 @@ fn conversion_only() -> ConversionDecimal {
     price
 }
 
-fn pipeline<P: spectra_canonical::CanonicalProfile, H: HeadSelector>() -> Vec<Observation> {
+fn pipeline<P: spectra_canonical_v1::CanonicalProfile, H: HeadSelector>() -> Vec<Observation> {
     let request = ConversionRequest {
         target_quote: "USDT".into(),
         max_hops: 1,

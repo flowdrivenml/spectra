@@ -1,0 +1,9 @@
+# Status: supported. Read by `spectra run` when a job includes it.
+[integrity]
+reorder_window_ns = 0      # how far back in time a source may step
+reconciliation = "none"    # only value; overlapping archives need the job engine
+# book_depth_limit = 1000  # parsed, but `spectra run` rejects it today
+
+[resources]
+max_open_inputs = 64
+max_reorder_records = 100000   # per source, while reordering

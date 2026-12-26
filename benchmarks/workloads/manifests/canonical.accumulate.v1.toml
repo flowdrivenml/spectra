@@ -1,0 +1,10 @@
+[workload]
+id = "canonical.accumulate.v1"
+suite = "canonical.accumulate"
+kind = "generated"
+description = "trades with in-range prices and quantities"
+generator_version = 1
+seed = 42
+
+[workload.parameters]
+trades = 10000

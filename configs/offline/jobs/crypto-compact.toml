@@ -1,0 +1,20 @@
+# Status: supported. Read by `spectra run` when a job includes it.
+# The same data as integer ticks and lots, keeping the intermediate datasets.
+include = [
+    "inputs/crypto-instruments.toml",
+    "inputs/crypto-sources.toml",
+    "normalization/csv-trades.toml",
+    "normalization/book-absolute.toml",
+    "conversion/usdt.toml",
+    "integrity/strict.toml",
+    "output/parquet.toml",
+    "canonical/compact-integer.toml",
+    "merge/linear-scan.toml",
+    "execution/hybrid.toml",
+]
+
+[project]
+name = "crypto-compact"
+
+[output]
+path = "results/crypto-compact"    # must not exist yet

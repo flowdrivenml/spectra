@@ -1,0 +1,9 @@
+# Status: proposed. No code reads this file.
+# Parameter keys: one [decoding.<name>] table of offline/normalization
+id = "btcusdt-trades"
+component = "normalize.trade"
+
+[parameters]
+timestamp_unit = "milliseconds"
+quantity_unit = "base"
+rules = { event_timestamp = { source = "timestamp" }, price = { source = "price" }, quantity = { source = "size" }, side = { source = "side", transform = "casefold" }, trade_id = { source = "id" } }

@@ -1,10 +1,10 @@
-use spectra_canonical::BookSide;
-use spectra_canonical::DepthEventBoundary;
-use spectra_canonical::DepthProcessingOutcome;
-use spectra_canonical::DepthSourceEventMetadata;
-use spectra_canonical::EventEnvelope;
-use spectra_canonical::Exchange;
-use spectra_canonical::L2LevelUpdate;
+use spectra_canonical_v1::BookSide;
+use spectra_canonical_v1::DepthEventBoundary;
+use spectra_canonical_v1::DepthProcessingOutcome;
+use spectra_canonical_v1::DepthSourceEventMetadata;
+use spectra_canonical_v1::EventEnvelope;
+use spectra_canonical_v1::Exchange;
+use spectra_canonical_v1::L2LevelUpdate;
 use spectra_merge::*;
 fn key(timestamp_ns: i64, stream_rank: u32, task_rank: u64, event_ordinal: u64) -> MergeKey {
     MergeKey::new(timestamp_ns, stream_rank, task_rank, event_ordinal)

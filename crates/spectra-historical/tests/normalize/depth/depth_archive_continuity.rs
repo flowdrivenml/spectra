@@ -140,7 +140,7 @@ fn validate_gateio_hourly_continuity(
     category: &str,
 ) {
     use crate::support::{fixtures::workload, runtime::TestRun};
-    use spectra_canonical::Exchange;
+    use spectra_canonical_v1::Exchange;
     use spectra_historical::job::ContentType;
 
     let mut batch = workload().expect("load authoritative prepared fixture");

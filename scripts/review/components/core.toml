@@ -6,8 +6,8 @@ name = "Canonical market data"
 description = "Canonical trade, depth and L2 event representations."
 criticality = "R0"
 implementation = "implemented"
-paths = ["crates/spectra-canonical/src/capabilities.rs", "crates/spectra-canonical/src/context.rs", "crates/spectra-canonical/src/depth.rs", "crates/spectra-canonical/src/enums.rs", "crates/spectra-canonical/src/envelope.rs", "crates/spectra-canonical/src/event.rs", "crates/spectra-canonical/src/l2.rs", "crates/spectra-canonical/src/lib.rs", "crates/spectra-canonical/src/numeric.rs", "crates/spectra-canonical/src/profile.rs", "crates/spectra-canonical/src/records.rs", "crates/spectra-canonical/src/sequence.rs", "crates/spectra-canonical/src/trade.rs", "crates/spectra-canonical/src/units.rs"]
-tests = ["crates/spectra-historical/tests/normalize/equivalence.rs", "crates/spectra-canonical/tests/contracts/main.rs"]
+paths = ["migration/crates/spectra-canonical-v1/src/capabilities.rs", "migration/crates/spectra-canonical-v1/src/context.rs", "migration/crates/spectra-canonical-v1/src/depth.rs", "migration/crates/spectra-canonical-v1/src/enums.rs", "migration/crates/spectra-canonical-v1/src/envelope.rs", "migration/crates/spectra-canonical-v1/src/event.rs", "migration/crates/spectra-canonical-v1/src/l2.rs", "migration/crates/spectra-canonical-v1/src/lib.rs", "migration/crates/spectra-canonical-v1/src/numeric.rs", "migration/crates/spectra-canonical-v1/src/profile.rs", "migration/crates/spectra-canonical-v1/src/records.rs", "migration/crates/spectra-canonical-v1/src/sequence.rs", "migration/crates/spectra-canonical-v1/src/trade.rs", "migration/crates/spectra-canonical-v1/src/units.rs"]
+tests = ["crates/spectra-historical/tests/normalize/equivalence.rs", "migration/crates/spectra-canonical-v1/tests/contracts/main.rs"]
 documentation = ["docs/content/documentation/next/reference/canonical-data.mdx"]
 external = ["rust_decimal", "num-bigint", "num-integer", "num-traits"]
 
@@ -76,7 +76,7 @@ name = "Canonical validation"
 description = "Integrity observations and canonical checks that accept or reject data."
 criticality = "R0"
 implementation = "implemented"
-paths = ["crates/spectra-canonical/src/validation.rs", "crates/spectra-core/src/integrity.rs", "crates/spectra-core/src/lib.rs", "crates/spectra-core/src/observations.rs"]
+paths = ["migration/crates/spectra-canonical-v1/src/validation.rs", "crates/spectra-core/src/integrity.rs", "crates/spectra-core/src/lib.rs", "crates/spectra-core/src/observations.rs"]
 tests = ["crates/spectra-historical/tests/normalize/integrity_accounting.rs"]
 documentation = ["docs/content/documentation/next/normalization/integrity.mdx"]
 dependencies = ["core.canonical"]
@@ -163,7 +163,7 @@ description = "Cargo manifest and lock file. New or upgraded computational depen
 criticality = "R1"
 implementation = "implemented"
 documentation = ["docs/content/documentation/next/reference/workspace.mdx"]
-paths = ["Cargo.lock", "Cargo.toml", "crates/*/Cargo.toml", "apps/*/Cargo.toml", "examples/Cargo.toml", "examples/production/Cargo.toml"]
+paths = ["Cargo.lock", "Cargo.toml", "crates/*/Cargo.toml", "migration/crates/*/Cargo.toml", "apps/*/Cargo.toml", "examples/Cargo.toml", "examples/production/Cargo.toml"]
 
 [[components]]
 id = "core.project_config"
@@ -211,4 +211,65 @@ paths = ["crates/spectra-instrumentation/src/**"]
 tests = ["crates/spectra-instrumentation/tests/scopes.rs"]
 documentation = ["docs/content/documentation/next/testing/measurements.mdx"]
 dependencies = []
+provenance = { method = "ai-generated" }
+
+[[components]]
+id = "canonical.numeric"
+name = "Canonical numerics and profiles"
+description = "Exact values, representations, semantic units, profiles and scales."
+criticality = "R0"
+implementation = "implemented"
+paths = ["crates/spectra-canonical/src/numeric.rs", "crates/spectra-canonical/src/profile.rs", "crates/spectra-canonical/src/lib.rs"]
+tests = ["crates/spectra-canonical/tests/numeric.rs"]
+documentation = ["docs/content/documentation/next/reference/canonical-layer.mdx"]
+dependencies = []
+external = ["rust_decimal", "thiserror"]
+provenance = { method = "ai-generated" }
+
+[[components]]
+id = "canonical.context"
+name = "Canonical contexts"
+description = "Venues, instruments, specification revisions and streams."
+criticality = "R0"
+implementation = "implemented"
+paths = ["crates/spectra-canonical/src/context.rs"]
+tests = ["crates/spectra-canonical/tests/context.rs"]
+documentation = ["docs/content/documentation/next/reference/canonical-layer.mdx"]
+dependencies = ["canonical.numeric"]
+provenance = { method = "ai-generated" }
+
+[[components]]
+id = "canonical.events"
+name = "Canonical events and headers"
+description = "Event families, headers and capability traits."
+criticality = "R0"
+implementation = "implemented"
+paths = ["crates/spectra-canonical/src/events/**", "crates/spectra-canonical/src/header.rs", "crates/spectra-canonical/src/capability.rs", "crates/spectra-canonical/examples/extend.rs"]
+tests = ["crates/spectra-canonical/tests/events.rs"]
+documentation = ["docs/content/documentation/next/reference/canonical-layer.mdx"]
+dependencies = ["canonical.numeric", "canonical.context"]
+provenance = { method = "ai-generated" }
+
+[[components]]
+id = "canonical.validation"
+name = "Canonical validation"
+description = "Structural and numerical rules for records and depth messages."
+criticality = "R0"
+implementation = "implemented"
+paths = ["crates/spectra-canonical/src/validate.rs"]
+tests = ["crates/spectra-canonical/tests/events.rs"]
+documentation = ["docs/content/documentation/next/reference/canonical-layer.mdx"]
+dependencies = ["canonical.events"]
+provenance = { method = "ai-generated" }
+
+[[components]]
+id = "canonical.storage"
+name = "Canonical column and batch storage"
+description = "Trade columns, depth batches, record sizes and allocation behaviour."
+criticality = "R1"
+implementation = "implemented"
+paths = ["crates/spectra-canonical/src/batch.rs"]
+tests = ["crates/spectra-canonical/tests/layout.rs", "crates/spectra-canonical/tests/events.rs"]
+documentation = ["docs/content/documentation/next/reference/canonical-layer.mdx"]
+dependencies = ["canonical.events"]
 provenance = { method = "ai-generated" }

@@ -1,0 +1,15 @@
+# Status: proposed. No code reads this file.
+# Experimental f64; rounds. Not for records of truth.
+# Parameter keys: [canonical] in offline/canonical
+component = "canonical.research"
+
+[parameters]
+# none beyond the tables below
+
+[parameters.representation]   # timestamps are always i64 nanoseconds
+price = "f64"
+quantity = "f64"
+notional = "f64"
+rate = "f64"
+volatility = "f64"
+greek = "f64"

@@ -7,7 +7,7 @@ use super::{
     worker::DepthSink,
 };
 use spectra_book::boundary::DepthBoundaryManifest;
-use spectra_canonical::DepthProcessingOutcome;
+use spectra_canonical_v1::DepthProcessingOutcome;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;
 use spectra_storage::parquet::ParquetDepthWriter;
@@ -176,7 +176,7 @@ pub(crate) fn validate<F: FnMut(&spectra_storage::parquet::DepthSourceBoundary) 
     mut check_source: F,
 ) -> Result<()> {
     use crate::merge::DepthEventCursor;
-    use spectra_canonical::DepthEventBoundary;
+    use spectra_canonical_v1::DepthEventBoundary;
     use spectra_storage::parquet::read_depth_segments;
     use spectra_storage::parquet::visit_depth_stream_boundaries;
     let segments = read_depth_segments(directory)?;

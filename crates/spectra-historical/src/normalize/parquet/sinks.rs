@@ -1,7 +1,7 @@
 use crate::normalize::worker::DepthSink;
 use crate::normalize::worker::TradeSink;
 use spectra_book::boundary::DepthBoundaryManifest;
-use spectra_canonical::Trade;
+use spectra_canonical_v1::Trade;
 use spectra_core::error::Result;
 use spectra_normalize::formats::depth::DepthProcessingOutcome;
 use spectra_storage::parquet::ParquetDepthWriter;

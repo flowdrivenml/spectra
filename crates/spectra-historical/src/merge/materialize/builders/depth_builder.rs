@@ -80,7 +80,7 @@ impl PhysicalDepthBatchBuilder {
             if reference.event_boundary.unwrap() > 1
                 || reference
                     .source_operation
-                    .and_then(spectra_canonical::DepthSourceOperation::from_code)
+                    .and_then(spectra_canonical_v1::DepthSourceOperation::from_code)
                     .is_none()
             {
                 return invalid("invalid depth boundary or source operation");

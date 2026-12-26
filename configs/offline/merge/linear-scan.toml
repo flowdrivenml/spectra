@@ -1,0 +1,5 @@
+# Status: supported. Read by `spectra run` when a job includes it.
+# O(streams) per event.
+[merge]
+implementation = "linear_scan"
+ordering = "chronological"    # the only value this pipeline accepts

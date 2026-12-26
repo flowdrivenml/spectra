@@ -1,7 +1,7 @@
 //! Bounded, deferred source reconciliation. Nothing is emitted before every
 //! participating source has been observed and precedence can no longer change.
 use serde::{Deserialize, Serialize};
-use spectra_canonical::Trade;
+use spectra_canonical_v1::Trade;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;
 use spectra_core::limits;
@@ -147,7 +147,7 @@ pub(crate) struct TradeEntry {
     pub trade: Trade,
 }
 pub(super) fn reliable_identity(trade: &Trade) -> bool {
-    use spectra_canonical::Exchange;
+    use spectra_canonical_v1::Exchange;
     let Some(id) = trade.trade_id.as_ref() else {
         return false;
     };

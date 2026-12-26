@@ -1,0 +1,21 @@
+# Status: supported. Read by `spectra run` when a job includes it.
+# price: integer ticks (i64). quantity: integer lots (i64). timestamp: unix_ns_i64.
+# Values off the tick or lot grid are rejected. Every instrument needs lot_size.
+# Counts of ticks, lots and fixed rate units; off-grid values are rejected.
+# In code: spectra_canonical::CompactProfile.
+[canonical]
+profile = "compact_integer"
+
+# What the profile stands for (proposed keys; `spectra run` does not accept them):
+# [canonical.representation]   # timestamps are always i64 nanoseconds
+# price = "i64"
+# quantity = "i64"
+# notional = "i128"
+# rate = "i64"
+# volatility = "i64"
+# greek = "i64"
+#
+# [canonical.increments]       # price: tick size; quantity: lot size; both per instrument
+# rate = "0.00000001"
+# volatility = "0.00000001"
+# greek = "0.00000001"

@@ -72,7 +72,7 @@ name = "Source format profiles"
 description = "Per-venue TOML profiles: columns, units, timestamp and side semantics."
 criticality = "R0"
 implementation = "implemented"
-paths = ["data/**"]
+paths = ["data/**", "configs/offline/normalization/profiles/**"]
 tests = ["crates/spectra-historical/tests/normalize/exchanges/**", "crates/spectra-historical/tests/normalize/profiles.rs"]
 dependencies = ["normalization.trade_parsing", "normalization.depth_parsing"]
 

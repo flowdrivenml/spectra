@@ -4,8 +4,8 @@ use crate::normalize::metrics::ScopedIntegrityMetrics;
 use crate::normalize::metrics::TaskMetrics;
 use crate::normalize::resolve_sequence_policy;
 use crate::normalize::worker::*;
-use spectra_canonical::L2LevelUpdate;
-use spectra_canonical::Trade;
+use spectra_canonical_v1::L2LevelUpdate;
+use spectra_canonical_v1::Trade;
 use std::io::Write;
 fn root() -> PathBuf {
     PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."))
@@ -310,7 +310,7 @@ fn resolved_trade_worker_has_independent_canonical_expectations() {
     assert_eq!(t.quantity_base, Some("0.25".parse().unwrap()));
     assert_eq!(t.quantity_quote, Some(Decimal::from(25)));
     assert_eq!(t.is_rpi, Some(true));
-    assert_eq!(t.side, spectra_canonical::TradeSide::Sell);
+    assert_eq!(t.side, spectra_canonical_v1::TradeSide::Sell);
 }
 #[test]
 fn gate_snapshot_feed_uses_observed_json_object_levels() {

@@ -161,7 +161,7 @@ fn builds_generated_parallel_merge_manifest() {
 
 #[test]
 fn depth_manifest_preserves_a_manual_venue_code() {
-    use spectra_canonical::Exchange;
+    use spectra_canonical_v1::Exchange;
 
     let workspace = tempfile::tempdir().unwrap();
     let input = crate::publication::depth_publication(workspace.path(), 105);

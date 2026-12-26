@@ -1,0 +1,6 @@
+# Status: proposed. No code reads this file.
+# Parameter keys: [merge] in offline/merge
+component = "merge.linear_scan"
+
+[parameters]
+ordering = "chronological"

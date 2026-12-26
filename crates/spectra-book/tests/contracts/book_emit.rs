@@ -1,9 +1,9 @@
 use spectra_book::BookLevel;
 use spectra_book::BookStore;
 use spectra_book::emit_l2_changes;
-use spectra_canonical::BookSide;
-use spectra_canonical::EventEnvelope;
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::BookSide;
+use spectra_canonical_v1::EventEnvelope;
+use spectra_canonical_v1::Exchange;
 
 use rust_decimal::Decimal;
 

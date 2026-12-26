@@ -66,7 +66,8 @@ const projectPipeline: GraphSpec = {
     dataset: {
       kind: "output",
       label: "Dataset",
-      summary: "Parquet and a manifest, renamed into place when the run succeeds.",
+      summary:
+        "Parquet and a manifest, renamed into place when the run succeeds.",
     },
   },
   edges: [

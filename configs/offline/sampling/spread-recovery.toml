@@ -1,0 +1,6 @@
+# Status: proposed. No code reads this file.
+# Spread recovery bars (Experimental). Inputs: book.
+# From docs/lib/sampling; values are the website's illustrative ones, not recommendations.
+[sampling.spread_recovery]
+L = 1                      # ticks: Spread at or below which the market counts as normal.
+H = 3                      # ticks: Spread at or above which an episode starts.

@@ -1,0 +1,5 @@
+# Status: proposed. No code reads this file.
+# Tick bars (Standard). Inputs: trades.
+# From docs/lib/sampling; values are the website's illustrative ones, not recommendations.
+[sampling.tick]
+trades = 20                # trade records: Number of trade records that completes a bar

@@ -8,16 +8,16 @@
 use rust_decimal::Decimal;
 use serde::Serialize;
 
-use spectra_canonical::BookSide;
-use spectra_canonical::CanonicalProfile;
-use spectra_canonical::ContextTable;
-use spectra_canonical::DepthMessage;
-use spectra_canonical::DepthProcessingOutcome;
-use spectra_canonical::DepthSourceOperation;
-use spectra_canonical::RepresentationError;
-use spectra_canonical::StreamKey;
-use spectra_canonical::TradeRecord;
-use spectra_canonical::TradeSide;
+use spectra_canonical_v1::BookSide;
+use spectra_canonical_v1::CanonicalProfile;
+use spectra_canonical_v1::ContextTable;
+use spectra_canonical_v1::DepthMessage;
+use spectra_canonical_v1::DepthProcessingOutcome;
+use spectra_canonical_v1::DepthSourceOperation;
+use spectra_canonical_v1::RepresentationError;
+use spectra_canonical_v1::StreamKey;
+use spectra_canonical_v1::TradeRecord;
+use spectra_canonical_v1::TradeSide;
 use spectra_convert::ConversionDecimal;
 use spectra_convert::ConversionGraph;
 use spectra_convert::ConversionPath;

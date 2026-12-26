@@ -541,7 +541,9 @@ impl Spool {
             spool: Some(self),
         })
     }
-    pub fn depth_reader(&self) -> Result<SpoolReader<spectra_canonical::DepthProcessingOutcome>> {
+    pub fn depth_reader(
+        &self,
+    ) -> Result<SpoolReader<spectra_canonical_v1::DepthProcessingOutcome>> {
         let mut r = self.reader()?;
         r.decode = super::typed_depth::decode;
         r.allocation = super::typed_depth::allocation;
@@ -805,7 +807,10 @@ impl SpoolWriter {
         serialize(&mut self.payload, value)?;
         self.write_frame()
     }
-    pub fn push_depth(&mut self, value: &spectra_canonical::DepthProcessingOutcome) -> Result<()> {
+    pub fn push_depth(
+        &mut self,
+        value: &spectra_canonical_v1::DepthProcessingOutcome,
+    ) -> Result<()> {
         if !self.spool.0.workspace.0.typed_depth.get() {
             return self.push(value);
         }
@@ -1229,7 +1234,7 @@ mod tests {
         let t = &mut entry.trade;
         t.envelope.system_timestamp_ns = Some(-1);
         t.sequence = Some(u64::MAX);
-        t.side = spectra_canonical::TradeSide::Sell;
+        t.side = spectra_canonical_v1::TradeSide::Sell;
         t.price = decimal;
         t.quantity_base = Some(decimal);
         t.quantity_quote = Some(decimal);

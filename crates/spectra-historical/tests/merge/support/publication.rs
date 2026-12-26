@@ -2,9 +2,9 @@
 use crate::batches::{canonical_depth, canonical_trades, write_depth_events, write_parquet};
 use serde_json::json;
 use spectra_book::BookSegment;
-use spectra_canonical::DepthEventBoundary;
-use spectra_canonical::DepthSourceOperation;
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::DepthEventBoundary;
+use spectra_canonical_v1::DepthSourceOperation;
+use spectra_canonical_v1::Exchange;
 use spectra_historical::job::ContentType;
 use spectra_historical::job::MergeFileInput;
 use spectra_historical::job::MergeJobDocument;

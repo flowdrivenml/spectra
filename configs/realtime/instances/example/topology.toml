@@ -1,0 +1,5 @@
+# Status: proposed. No code reads this file.
+# Placement. One thread, matching today's sequential engine.
+[[threads]]
+name = "main"
+components = ["btcusdt-trades", "ethbtc-trades", "ethbtc-book", "merge", "reference", "conversion"]

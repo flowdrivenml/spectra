@@ -5,7 +5,7 @@ use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
 
 use crate::support::{fixtures::workload, runtime::TestRun};
 
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::Exchange;
 use spectra_historical::job::ContentType;
 use spectra_historical::job::InstrumentKind;
 use spectra_historical::normalize::ProcessingStatus;

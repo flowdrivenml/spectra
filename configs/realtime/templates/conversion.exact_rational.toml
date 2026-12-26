@@ -1,0 +1,7 @@
+# Status: proposed. No code reads this file.
+# Parameter keys: [conversion] in offline/conversion
+component = "conversion.exact_rational"
+
+[parameters]
+target_quote = "USDT"
+max_hops = 2

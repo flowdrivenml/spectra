@@ -1,7 +1,7 @@
 use spectra_book::BookChange;
 use spectra_book::BookLevel;
 use spectra_book::BookStore;
-use spectra_canonical::BookSide;
+use spectra_canonical_v1::BookSide;
 
 use rust_decimal::Decimal;
 

@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::support::migration::configuration as load_processing_config;
-use spectra_canonical::Trade;
+use spectra_canonical_v1::Trade;
 use spectra_core::error::Result;
 use spectra_historical::job::WorkTask;
 use spectra_historical::normalize::metrics::IntegrityCategory;

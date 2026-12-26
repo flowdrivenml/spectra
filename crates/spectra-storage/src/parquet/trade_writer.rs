@@ -10,7 +10,7 @@ use parquet::{
 };
 
 use crate::config::ParquetResourceConfig;
-use spectra_canonical::Trade;
+use spectra_canonical_v1::Trade;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;
 

@@ -1,0 +1,20 @@
+# Status: proposed. No code reads this file.
+# Counts of ticks, lots and fixed rate units; off-grid values are rejected.
+# Parameter keys: [canonical] in offline/canonical
+component = "canonical.compact_integer"
+
+[parameters]
+# none beyond the tables below
+
+[parameters.representation]   # timestamps are always i64 nanoseconds
+price = "i64"
+quantity = "i64"
+notional = "i128"
+rate = "i64"
+volatility = "i64"
+greek = "i64"
+
+[parameters.increments]       # price: tick size; quantity: lot size; both per instrument
+rate = "0.00000001"
+volatility = "0.00000001"
+greek = "0.00000001"

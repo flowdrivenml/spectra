@@ -1,0 +1,22 @@
+# Status: supported. Read by `spectra run` when a job includes it.
+# Snapshot and delta messages with absolute levels. sequence_policy: consecutive | ranged | unsequenced.
+[decoding.book]
+timestamp_unit = "milliseconds"
+quantity_unit = "base"
+sequence_policy = "consecutive"
+
+[[decoding.book.depth_rules]]
+event_filter = { source = "type", equals = "snapshot" }
+event_timestamp = { source = "ts" }
+bids = { source = "b", price_index = 0, quantity_index = 1 }
+asks = { source = "a", price_index = 0, quantity_index = 1 }
+sequence_start = { source = "u" }
+snapshot = { type = "single_event" }
+
+[[decoding.book.depth_rules]]
+event_filter = { source = "type", equals = "delta" }
+event_timestamp = { source = "ts" }
+bids = { source = "b", price_index = 0, quantity_index = 1 }
+asks = { source = "a", price_index = 0, quantity_index = 1 }
+sequence_start = { source = "u" }
+update_semantics = { type = "absolute_level", zero_quantity = "delete", nonzero_quantity = "set" }

@@ -14,8 +14,8 @@ use std::{
 use crate::config::ParquetResourceConfig;
 use spectra_book::BookSegment;
 use spectra_book::SegmentTracker;
-use spectra_canonical::DepthEventBoundary;
-use spectra_canonical::DepthProcessingOutcome;
+use spectra_canonical_v1::DepthEventBoundary;
+use spectra_canonical_v1::DepthProcessingOutcome;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;
 
@@ -447,7 +447,7 @@ impl ParquetDepthWriter {
     // Estimate canonical level memory
     // -------------------------------------------------------------------------
 
-    fn estimate_level_bytes(level: &spectra_canonical::L2LevelUpdate) -> u64 {
+    fn estimate_level_bytes(level: &spectra_canonical_v1::L2LevelUpdate) -> u64 {
         // Approximate Arrow memory consumption, not compressed file size.
         128 + level.envelope.symbol.len() as u64 + level.envelope.stream_id.len() as u64
     }

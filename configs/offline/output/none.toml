@@ -1,0 +1,4 @@
+# Status: supported. Read by `spectra run` when a job includes it.
+# Process and report without writing a dataset.
+[output]
+kind = "none"

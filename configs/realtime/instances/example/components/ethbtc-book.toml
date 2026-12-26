@@ -1,0 +1,10 @@
+# Status: proposed. No code reads this file.
+# Parameter keys: one [decoding.<name>] table of offline/normalization
+id = "ethbtc-book"
+component = "normalize.depth"
+
+[parameters]
+timestamp_unit = "milliseconds"
+quantity_unit = "base"
+sequence_policy = "consecutive"
+depth_rules = [{ event_filter = { source = "type", equals = "snapshot" }, event_timestamp = { source = "ts" }, bids = { source = "b", price_index = 0, quantity_index = 1 }, asks = { source = "a", price_index = 0, quantity_index = 1 }, sequence_start = { source = "u" }, snapshot = { type = "single_event" } }, { event_filter = { source = "type", equals = "delta" }, event_timestamp = { source = "ts" }, bids = { source = "b", price_index = 0, quantity_index = 1 }, asks = { source = "a", price_index = 0, quantity_index = 1 }, sequence_start = { source = "u" }, update_semantics = { type = "absolute_level", zero_quantity = "delete", nonzero_quantity = "set" } }]

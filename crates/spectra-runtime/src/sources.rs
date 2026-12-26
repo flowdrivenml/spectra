@@ -10,7 +10,7 @@ use std::{
 
 use csv::ByteRecord;
 use sha2::{Digest, Sha256};
-use spectra_canonical::StreamContext;
+use spectra_canonical_v1::StreamContext;
 use spectra_normalize::formats::{
     depth::{DepthContext, DepthProcessor},
     trades::{TradeContext, TradeProcessor},

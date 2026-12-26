@@ -1,0 +1,13 @@
+# Status: supported. A complete document for `spectra convert`, not a job fragment:
+#   spectra convert --runtime-settings configs/offline/execution/job-convert.toml
+schema_version = 1
+
+[resources]
+workers = 1
+memory_limit_mb = 1024
+max_open_files = 64
+
+[parquet]
+row_group_target_mb = 64
+file_target_mb = 256
+compression_level = 3     # zstd, 1 to 22

@@ -6,10 +6,10 @@ use std::{
 
 use arrow_array::{Array, Int64Array, UInt8Array, UInt64Array};
 
-use spectra_canonical::BookSide;
-use spectra_canonical::EventEnvelope;
-use spectra_canonical::Exchange;
-use spectra_canonical::L2LevelUpdate;
+use spectra_canonical_v1::BookSide;
+use spectra_canonical_v1::EventEnvelope;
+use spectra_canonical_v1::Exchange;
+use spectra_canonical_v1::L2LevelUpdate;
 use spectra_normalize::formats::depth::DepthProcessingOutcome;
 use spectra_normalize::formats::depth::DepthSourceEventMetadata;
 use spectra_storage::config::ParquetResourceConfig;

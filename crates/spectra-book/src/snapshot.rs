@@ -2,8 +2,8 @@ use std::collections::BTreeMap;
 
 use rust_decimal::Decimal;
 
-use spectra_canonical::BookSide;
-use spectra_canonical::Price;
+use spectra_canonical_v1::BookSide;
+use spectra_canonical_v1::Price;
 use spectra_core::error::Result;
 
 use super::{

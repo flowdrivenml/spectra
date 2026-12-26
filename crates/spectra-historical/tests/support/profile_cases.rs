@@ -484,7 +484,7 @@ pub fn synthetic(id: &str, units: Units) -> TestResult<()> {
 #[cfg(feature = "historical-real-tests")]
 pub fn binance_linear_prefix() -> TestResult<()> {
     use super::fixtures::{profile_source, workload};
-    use spectra_canonical::Exchange;
+    use spectra_canonical_v1::Exchange;
     use spectra_historical::job::ContentType;
     use spectra_historical::job::InstrumentKind;
     let b = workload()?;

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::Exchange;
 
 use super::{fingerprint::fingerprint_book, state::BoundaryBookState};
 

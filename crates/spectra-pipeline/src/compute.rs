@@ -1,9 +1,9 @@
 //! Small computations over the capability traits. They work on any record that
 //! provides the views they ask for, including application-defined ones.
 
-use spectra_canonical::AggressorSide;
-use spectra_canonical::QuantityView;
-use spectra_canonical::TradeSide;
+use spectra_canonical_v1::AggressorSide;
+use spectra_canonical_v1::QuantityView;
+use spectra_canonical_v1::TradeSide;
 
 /// Bought, sold and unknown-side volume of records sharing one quantity unit.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]

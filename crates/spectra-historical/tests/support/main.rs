@@ -1,6 +1,6 @@
 #[path = "mod.rs"]
 mod support;
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::Exchange;
 use spectra_historical::job::ContentType;
 use spectra_historical::job::InstrumentKind;
 use support::{TestResult, fixtures::*, runtime::*};

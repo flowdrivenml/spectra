@@ -5,7 +5,7 @@ use crate::support::{
     runtime::TestRun,
 };
 use serde_json::{Value, json};
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::Exchange;
 use spectra_historical::config::PreparedBatch;
 use spectra_historical::job::ContentType;
 use spectra_historical::job::InstrumentKind;

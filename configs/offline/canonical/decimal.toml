@@ -1,0 +1,15 @@
+# Status: supported. Read by `spectra run` when a job includes it.
+# price: exact decimal. quantity: exact decimal. timestamp: unix_ns_i64.
+# Exact decimals; needs no increments.
+# In code: spectra_canonical::DecimalProfile.
+[canonical]
+profile = "decimal"
+
+# What the profile stands for (proposed keys; `spectra run` does not accept them):
+# [canonical.representation]   # timestamps are always i64 nanoseconds
+# price = "decimal"
+# quantity = "decimal"
+# notional = "decimal"
+# rate = "decimal"
+# volatility = "decimal"
+# greek = "decimal"

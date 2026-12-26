@@ -2,8 +2,8 @@ use rust_decimal::Decimal;
 use serde_json::Value;
 
 use rust_decimal::prelude::ToPrimitive;
-use spectra_canonical::Price;
-use spectra_canonical::Quantity;
+use spectra_canonical_v1::Price;
+use spectra_canonical_v1::Quantity;
 use spectra_core::IntegrityCategory;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;

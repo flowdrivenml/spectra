@@ -1,6 +1,6 @@
 //! Registration, selection, diagnostics and parity with direct execution.
-use spectra_canonical::CompactProfile;
-use spectra_canonical::DecimalProfile;
+use spectra_canonical_v1::CompactProfile;
+use spectra_canonical_v1::DecimalProfile;
 use spectra_merge::BinaryHeapSelector;
 use spectra_merge::LinearScanSelector;
 use spectra_pipeline::Observation;
@@ -93,10 +93,10 @@ fn compact_profile_reports_missing_context_before_processing() {
         .unwrap()
         .prepare()
         .unwrap();
-    let mut contexts = spectra_canonical::ContextTable::default();
+    let mut contexts = spectra_canonical_v1::ContextTable::default();
     let mut stream = fixture::input()
         .contexts
-        .get(spectra_canonical::StreamKey(0))
+        .get(spectra_canonical_v1::StreamKey(0))
         .unwrap()
         .clone();
     stream.numeric.lot_size = None;
@@ -123,19 +123,19 @@ fn registration_is_deterministic_and_rejects_duplicates() {
 fn example_configurations_behave_as_their_comments_say() {
     for (text, valid) in [
         (
-            include_str!("../../../../examples/components/reference.toml"),
+            include_str!("../../../../migration/configs/components/reference.toml"),
             true,
         ),
         (
-            include_str!("../../../../examples/components/compact.toml"),
+            include_str!("../../../../migration/configs/components/compact.toml"),
             true,
         ),
         (
-            include_str!("../../../../examples/components/linear-scan.toml"),
+            include_str!("../../../../migration/configs/components/linear-scan.toml"),
             true,
         ),
         (
-            include_str!("../../../../examples/components/invalid.toml"),
+            include_str!("../../../../migration/configs/components/invalid.toml"),
             false,
         ),
     ] {

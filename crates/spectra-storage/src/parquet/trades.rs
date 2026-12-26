@@ -5,9 +5,9 @@ use arrow_array::{
 };
 use arrow_buffer::i256;
 
-use spectra_canonical::Exchange;
-use spectra_canonical::Trade;
-use spectra_canonical::TradeSide;
+use spectra_canonical_v1::Exchange;
+use spectra_canonical_v1::Trade;
+use spectra_canonical_v1::TradeSide;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;
 

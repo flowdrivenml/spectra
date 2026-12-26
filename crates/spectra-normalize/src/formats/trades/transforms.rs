@@ -2,7 +2,7 @@ use rust_decimal::Decimal;
 use serde_json::Value;
 
 use crate::schema::parse_buy_sell;
-use spectra_canonical::TradeSide;
+use spectra_canonical_v1::TradeSide;
 use spectra_core::IntegrityCategory;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;

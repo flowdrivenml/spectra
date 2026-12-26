@@ -1,6 +1,6 @@
 use crate::support;
 
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::Exchange;
 use spectra_normalize::formats::depth::DepthContext;
 use spectra_normalize::formats::depth::DepthEventBoundary;
 use spectra_normalize::formats::depth::DepthProcessingOutcome;

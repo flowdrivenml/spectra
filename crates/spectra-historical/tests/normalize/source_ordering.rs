@@ -2,8 +2,8 @@ use super::{
     integrity_accounting::{allow, input, subset},
     support::runtime::*,
 };
-use spectra_canonical::L2LevelUpdate;
-use spectra_canonical::Trade;
+use spectra_canonical_v1::L2LevelUpdate;
+use spectra_canonical_v1::Trade;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;
 use spectra_historical::config::*;
@@ -358,7 +358,7 @@ fn corrupt_jsonl_gzip_terminates_instead_of_becoming_repeated_parse_errors() {
     let source = super::support::fixtures::workload().unwrap();
     let mut b = super::support::fixtures::profile_source(
         &source,
-        spectra_canonical::Exchange::GateIo,
+        spectra_canonical_v1::Exchange::GateIo,
         InstrumentKind::Perpetual,
         "linear",
         ContentType::Depth,
@@ -467,7 +467,7 @@ fn unrelated_jobs_keep_independent_failure_boundaries() {
 #[test]
 fn independent_family_streams_do_not_share_timestamp_watermarks() {
     use super::support::fixtures::*;
-    use spectra_canonical::Exchange;
+    use spectra_canonical_v1::Exchange;
     let original = workload().unwrap();
     let mut b = super::support::fixtures::profile_source(
         &original,
@@ -619,7 +619,7 @@ fn independent_family_streams_do_not_share_timestamp_watermarks() {
 #[test]
 fn unsupported_stateful_sorting_is_rejected_explicitly() {
     use super::support::fixtures::*;
-    use spectra_canonical::Exchange;
+    use spectra_canonical_v1::Exchange;
     let original = workload().unwrap();
     let mut b = super::support::fixtures::profile_source(
         &original,
@@ -686,7 +686,7 @@ fn zip_member_crc_failure_and_damaged_workbook_are_terminal() {
     assert!(matches!(result, Err(SpectraError::SourceRead { .. })));
     run.finish(&Ok(())).unwrap();
     use super::support::fixtures::*;
-    use spectra_canonical::Exchange;
+    use spectra_canonical_v1::Exchange;
     let original = workload().unwrap();
     let mut b = super::support::fixtures::profile_source(
         &original,

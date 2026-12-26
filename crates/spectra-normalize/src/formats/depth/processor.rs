@@ -21,10 +21,10 @@ use spectra_book::BookStore;
 use spectra_book::SequencePolicy;
 use spectra_book::SequenceTracker;
 use spectra_book::emit_l2_changes;
-use spectra_canonical::EventEnvelope;
-use spectra_canonical::Exchange;
-use spectra_canonical::L2LevelUpdate;
-use spectra_canonical::validation::validate_l2_level_update;
+use spectra_canonical_v1::EventEnvelope;
+use spectra_canonical_v1::Exchange;
+use spectra_canonical_v1::L2LevelUpdate;
+use spectra_canonical_v1::validation::validate_l2_level_update;
 use spectra_core::IntegrityCategory;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;
@@ -585,7 +585,7 @@ impl DepthProcessor {
     ) -> Result<(
         i64,
         Option<u64>,
-        spectra_canonical::BookSide,
+        spectra_canonical_v1::BookSide,
         ExtractedLevel,
     )> {
         let mut matched = None;

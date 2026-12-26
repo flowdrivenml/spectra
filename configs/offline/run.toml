@@ -1,0 +1,11 @@
+# Status: supported. Entry file of an offline run:
+#   spectra plan --config configs/offline/run.toml
+#   spectra run  --config configs/offline/run.toml
+# All relative paths, in every file below, start from configs/offline/.
+schema_version = 1
+
+# The job to run. Copy this file to keep a second selection.
+pipeline = "jobs/crypto-example.toml"
+
+[diagnostics]
+report = true           # print the run report

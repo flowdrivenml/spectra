@@ -1,0 +1,4 @@
+# Status: supported. Read by `spectra run` when a job includes it.
+# The job sets output.path.
+[output]
+kind = "parquet"

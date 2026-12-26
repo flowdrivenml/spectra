@@ -2,8 +2,8 @@ use rust_decimal::Decimal;
 
 use spectra_book::BookLevel;
 use spectra_book::BookStore;
-use spectra_canonical::BookSide;
-use spectra_canonical::Price;
+use spectra_canonical_v1::BookSide;
+use spectra_canonical_v1::Price;
 
 fn decimal(value: &str) -> Decimal {
     value.parse().unwrap()

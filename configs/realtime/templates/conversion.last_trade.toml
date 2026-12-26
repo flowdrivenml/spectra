@@ -1,0 +1,6 @@
+# Status: proposed. No code reads this file.
+# Parameter keys: [conversion] in offline/conversion
+component = "conversion.last_trade"
+
+[parameters]
+max_staleness_ns = 60_000_000_000

@@ -1,0 +1,5 @@
+# Status: proposed. No code reads this file.
+# CUSUM event bars (Price movement). Inputs: trades.
+# From docs/lib/sampling; values are the website's illustrative ones, not recommendations.
+[sampling.cusum]
+threshold = 5              # price ticks: Size of either cumulative sum that signals an event

@@ -1,5 +1,5 @@
 use crate::publication::depth_publication;
-use spectra_canonical::DepthEventBoundary;
+use spectra_canonical_v1::DepthEventBoundary;
 use spectra_historical::merge::DepthEventCursor;
 use spectra_historical::merge::build_depth_inventory;
 

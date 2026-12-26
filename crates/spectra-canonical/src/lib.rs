@@ -1,47 +1,37 @@
-//! Canonical trade and level-update types shared by all stages.
+//! Spectra's canonical data layer: what market events mean and how their
+//! numbers are represented.
+//!
+//! - [`numeric`]: exact values, representations and semantic units;
+//! - [`profile`]: which representation each unit uses, and its scales;
+//! - [`context`]: venues, instruments, specification revisions and streams;
+//! - [`header`]: per-event times, ordering and identity;
+//! - [`events`]: the event families;
+//! - [`capability`]: the narrow traits computations ask for;
+//! - [`validate`]: structural and numerical rules;
+//! - [`batch`]: column and batch storage.
+//!
+//! Events are generic over a [`Profile`] and a header, so a stream carries only
+//! the fields it needs. There is no universal event enum: a mixed stream
+//! declares its own.
+//!
+//! Nothing here reads files, parses venue formats or selects anything at run
+//! time.
 
-mod enums;
-mod envelope;
-mod event;
-mod l2;
-mod numeric;
-mod sequence;
-mod trade;
+pub mod batch;
+pub mod capability;
+pub mod context;
+pub mod events;
+pub mod header;
+pub mod numeric;
+pub mod profile;
+pub mod validate;
 
-pub use enums::{BookSide, Exchange, TradeSide};
-
-pub use envelope::EventEnvelope;
-pub use event::CanonicalEvent;
-
-pub use l2::L2LevelUpdate;
-
-pub use numeric::{ImpliedVolatility, Price, Quantity, TimestampNs};
-
-pub use sequence::SequenceMetadata;
-pub use trade::Trade;
-
-mod depth;
-pub use depth::{
-    DepthEventBoundary, DepthProcessingOutcome, DepthSourceEventMetadata, DepthSourceOperation,
+pub use capability::*;
+pub use header::{EventFlags, Keyed, Ordered, Recorded, Time};
+pub use numeric::{
+    DurationNs, Exact, ExactRepr, Greek, Notional, NumericError, OptDuration, OptSequence,
+    OptTimestamp, Price, Quantity, Rate, Repr, Timestamp, Volatility,
 };
-
-mod capabilities;
-mod context;
-mod profile;
-mod records;
-mod units;
-
-pub use capabilities::{
-    AggressorSide, EventTime, PriceView, QuantityView, SequenceView, VisitLevels,
-};
-pub use context::{ContextTable, NumericContext, StreamContext, StreamKey};
-pub use profile::{
-    CanonicalProfile, CompactProfile, DecimalProfile, RepresentationError, exact_count,
-};
-pub use records::{DepthMessage, Level, TradeRecord};
-pub use units::{
-    BaseQuantity, ContractQuantity, ConversionRate, DurationNs, Lots, Notional, PriceTicks,
-    QuantityLots, QuoteQuantity, ScaleId, Ticks,
-};
-
-pub mod validation;
+#[cfg(feature = "decimal")]
+pub use profile::DecimalProfile;
+pub use profile::{CompactProfile, Increments, LightProfile, Profile, ResearchProfile, Scales};

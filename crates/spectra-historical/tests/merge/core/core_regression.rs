@@ -1,5 +1,5 @@
-use spectra_canonical::DepthEventBoundary;
-use spectra_canonical::DepthSourceOperation;
+use spectra_canonical_v1::DepthEventBoundary;
+use spectra_canonical_v1::DepthSourceOperation;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;
 use spectra_historical::merge::*;

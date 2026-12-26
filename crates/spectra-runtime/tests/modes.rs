@@ -11,7 +11,10 @@ use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
 use spectra_config::resolve;
 use spectra_runtime::{Report, RunError, execute, plan, read_manifest};
 
-const EXAMPLE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../configs/examples/crypto");
+const EXAMPLE: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../migration/configs/crypto-example"
+);
 
 fn project() -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();

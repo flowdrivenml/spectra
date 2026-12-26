@@ -1,0 +1,9 @@
+# Status: proposed. No code reads this file.
+# Parameter keys: one [decoding.<name>] table of offline/normalization
+component = "normalize.depth"
+
+[parameters]
+timestamp_unit = "milliseconds"
+quantity_unit = "base"
+sequence_policy = "consecutive"   # consecutive | ranged | unsequenced
+# depth_rules = [ one rule per message kind ]

@@ -1,5 +1,5 @@
 use crate::support::migration::configuration as load_processing_config;
-use spectra_canonical::Trade;
+use spectra_canonical_v1::Trade;
 use spectra_core::error::Result;
 use spectra_historical::io::container::SourceContainer;
 use spectra_historical::job::IntegrityAction;

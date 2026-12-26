@@ -1,0 +1,7 @@
+# Status: proposed. No code reads this file.
+# Parameter keys: [merge] in offline/merge
+id = "merge"
+component = "merge.binary_heap"
+
+[parameters]
+ordering = "chronological"

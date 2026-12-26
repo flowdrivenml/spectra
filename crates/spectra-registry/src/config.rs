@@ -3,10 +3,10 @@
 use serde::{Deserialize, Serialize};
 
 use super::{Capability, Registry, RegistryError};
-use spectra_canonical::CanonicalProfile;
-use spectra_canonical::CompactProfile;
-use spectra_canonical::ContextTable;
-use spectra_canonical::DecimalProfile;
+use spectra_canonical_v1::CanonicalProfile;
+use spectra_canonical_v1::CompactProfile;
+use spectra_canonical_v1::ContextTable;
+use spectra_canonical_v1::DecimalProfile;
 use spectra_merge::BinaryHeapSelector;
 use spectra_merge::HeadSelector;
 use spectra_merge::LinearScanSelector;
@@ -285,7 +285,7 @@ impl PreparedPipeline {
         }
         for index in 0..contexts.len() {
             let stream = contexts
-                .get(spectra_canonical::StreamKey(index as u32))
+                .get(spectra_canonical_v1::StreamKey(index as u32))
                 .expect("keys are dense");
             CompactProfile::supports(&stream.numeric).map_err(|error| {
                 RegistryError::MissingContext(format!("stream {}: {error}", stream.stream_id))

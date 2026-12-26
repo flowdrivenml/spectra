@@ -17,20 +17,20 @@ bench-all = [
     "bench-conversion",
     "bench-pipeline",
 ]
-bench-numerics = ["dep:rust_decimal", "dep:spectra-canonical", "dep:spectra-instruments", "dep:spectra-normalize", "dep:spectra-numerics"]
+bench-numerics = ["dep:rust_decimal", "dep:spectra-canonical-v1", "dep:spectra-instruments", "dep:spectra-normalize", "dep:spectra-numerics"]
 bench-normalize-trades = [
     "dep:rust_decimal",
     "dep:csv",
-    "dep:spectra-canonical",
+    "dep:spectra-canonical-v1",
     "dep:spectra-instruments",
     "dep:spectra-normalize",
     "dep:spectra-numerics",
 ]
-bench-canonical = ["bench-normalize-trades"]
+bench-canonical = ["bench-normalize-trades", "dep:spectra-canonical"]
 bench-normalize-depth = [
     "dep:rust_decimal",
     "dep:spectra-book",
-    "dep:spectra-canonical",
+    "dep:spectra-canonical-v1",
     "dep:spectra-instruments",
     "dep:spectra-normalize",
     "dep:spectra-numerics",
@@ -39,7 +39,7 @@ bench-merging = ["dep:spectra-merge"]
 bench-conversion = ["dep:rust_decimal", "dep:num-bigint", "dep:spectra-convert", "dep:spectra-instruments"]
 bench-pipeline = [
     "dep:rust_decimal",
-    "dep:spectra-canonical",
+    "dep:spectra-canonical-v1",
     "dep:spectra-instruments",
     "dep:spectra-merge",
     "dep:spectra-normalize",
@@ -60,6 +60,7 @@ sha2.workspace = true
 spectra-bench-support.workspace = true
 spectra-book = { workspace = true, optional = true }
 spectra-canonical = { workspace = true, optional = true }
+spectra-canonical-v1 = { workspace = true, optional = true }
 spectra-convert = { workspace = true, optional = true }
 spectra-instruments = { workspace = true, optional = true }
 spectra-merge = { workspace = true, optional = true }
@@ -73,7 +74,7 @@ criterion = { version = "0.8", default-features = false, features = ["cargo_benc
 proptest.workspace = true
 spectra-bench-support = { workspace = true, features = ["criterion"] }
 spectra-book.workspace = true
-spectra-canonical.workspace = true
+spectra-canonical-v1.workspace = true
 spectra-instruments.workspace = true
 spectra-merge.workspace = true
 spectra-registry.workspace = true

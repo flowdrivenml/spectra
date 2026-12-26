@@ -1,0 +1,5 @@
+# Status: proposed. No code reads this file.
+# Two-sided volume-at-price bars (Experimental). Inputs: trades.
+# From docs/lib/sampling; values are the website's illustrative ones, not recommendations.
+[sampling.two_sided_volume]
+Q = 20                     # units: Overlapping volume that closes a bar.

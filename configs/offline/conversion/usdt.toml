@@ -1,0 +1,7 @@
+# Status: supported. Read by `spectra run` when a job includes it.
+# Leave conversion out of a job to keep source currencies.
+# Rates are exact ratios; only strictly earlier reference trades are used.
+[conversion]
+target_quote = "USDT"
+max_hops = 2                        # 1 to 8
+max_staleness_ns = 60_000_000_000   # 60 s

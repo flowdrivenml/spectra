@@ -1,0 +1,20 @@
+# Status: proposed. No code reads this file.
+# 32-bit counts for narrow ranges; check that prices and quantities fit.
+# Parameter keys: [canonical] in offline/canonical
+component = "canonical.lightweight"
+
+[parameters]
+# none beyond the tables below
+
+[parameters.representation]   # timestamps are always i64 nanoseconds
+price = "i32"
+quantity = "i32"
+notional = "i64"
+rate = "i32"
+volatility = "i32"
+greek = "i32"
+
+[parameters.increments]       # price: tick size; quantity: lot size; both per instrument
+rate = "0.00000001"
+volatility = "0.00000001"
+greek = "0.00000001"

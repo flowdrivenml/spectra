@@ -1,6 +1,8 @@
 //! One module per computation. To add one, write `pub fn suite()` in a module
 //! and list it in [`all`].
 
+#[cfg(feature = "bench-canonical")]
+pub mod canonical;
 #[cfg(feature = "bench-conversion")]
 pub mod conversion;
 #[cfg(feature = "bench-numerics")]
@@ -51,7 +53,11 @@ pub fn all() -> Result<SuiteSet, String> {
     #[cfg(feature = "bench-normalize-trades")]
     set.add(trade::trade())?;
     #[cfg(feature = "bench-canonical")]
-    set.add(trade::representation())?;
+    {
+        set.add(trade::representation())?;
+        set.add(canonical::encode())?;
+        set.add(canonical::accumulate())?;
+    }
     #[cfg(feature = "bench-normalize-depth")]
     set.add(depth::depth())?;
     #[cfg(feature = "bench-merging")]

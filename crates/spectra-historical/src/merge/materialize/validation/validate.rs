@@ -535,7 +535,7 @@ fn validate_depth_metadata(boundary: u8, operation: u8) -> Result<()> {
         return invalid("invalid physical depth event boundary");
     }
 
-    if spectra_canonical::DepthSourceOperation::from_code(operation).is_none() {
+    if spectra_canonical_v1::DepthSourceOperation::from_code(operation).is_none() {
         return invalid("invalid physical depth source operation");
     }
 

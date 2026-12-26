@@ -12,7 +12,7 @@ use crate::config::wire;
 use crate::job::ProcessingJob;
 use crate::job::WorkTask;
 use serde::{Deserialize, Serialize};
-use spectra_canonical::Trade;
+use spectra_canonical_v1::Trade;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;
 use spectra_normalize::schema::TargetSchema;
@@ -250,16 +250,18 @@ fn estimate_with_preparations(
                         n.checked_add(
                             if task.normalizations[0].target_schema == TargetSchema::Depth {
                                 config
-                                    .resources
-                                    .normalization_limits
-                                    .depth_levels
-                                    .checked_mul(
-                                        3 * (std::mem::size_of::<spectra_canonical::L2LevelUpdate>()
-                                            as u64
-                                            + task.symbol.len() as u64
-                                            + task.stream_id.0.len() as u64
-                                            + 256),
-                                    )?
+                                        .resources
+                                        .normalization_limits
+                                        .depth_levels
+                                        .checked_mul(
+                                            3 * (std::mem::size_of::<
+                                                spectra_canonical_v1::L2LevelUpdate,
+                                            >()
+                                                as u64
+                                                + task.symbol.len() as u64
+                                                + task.stream_id.0.len() as u64
+                                                + 256),
+                                        )?
                             } else {
                                 config
                                     .resources
@@ -553,7 +555,7 @@ mod tests {
             let mut job = base.clone();
             let task = &mut job.tasks[1];
             match dimension {
-                0 => task.exchange = spectra_canonical::Exchange::Okx,
+                0 => task.exchange = spectra_canonical_v1::Exchange::Okx,
                 1 => task.instrument_id += 1,
                 2 => task.symbol = "ETHUSDT".into(),
                 3 => {

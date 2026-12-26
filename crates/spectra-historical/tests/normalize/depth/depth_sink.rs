@@ -1,8 +1,8 @@
 use spectra_book::SegmentTracker;
-use spectra_canonical::BookSide;
-use spectra_canonical::EventEnvelope;
-use spectra_canonical::Exchange;
-use spectra_canonical::L2LevelUpdate;
+use spectra_canonical_v1::BookSide;
+use spectra_canonical_v1::EventEnvelope;
+use spectra_canonical_v1::Exchange;
+use spectra_canonical_v1::L2LevelUpdate;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;
 use spectra_historical::normalize::worker::DepthSink;

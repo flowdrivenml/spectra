@@ -1,0 +1,19 @@
+# Status: proposed. No code reads this file.
+# Absorption imbalance bars (Absorption). Inputs: trades, book.
+# From docs/lib/sampling; values are the website's illustrative ones, not recommendations.
+[sampling.absorption_imbalance]
+hV = 20                    # trades: Memory of buy and sell volume used by Dom
+hSigma = 20                # trades: Memory of the typical absolute mid change
+levels = 5                 # levels: Book levels summed on each side
+lambdaD = 0.5              # 1 / tick: Exponential down-weighting with distance from the mid
+beta = 2                   # none: Slope of the logistic depth gate; 0 makes the gate 0.5
+gamma = 1                  # none: Penalty for net loss of depth on the consumed side; 0 disables the gate
+gateSign = 1               # none: 1 is the basic form's gate; -1 is the opposite-side variant; 0 is constant 0.5
+warmup = 10                # scored trades: Impulses that update state but are not accumulated (demonstration rule)
+hT = 5                     # bars: Memory of past bar lengths in scored trades
+hA = 50                    # scored trades: Memory of the impulse expectations
+tInit = 10                 # scored trades: Starting value of the expected bar length
+floor = 3                  # size units: Lower bound on the threshold (not in the basic form)
+# minTrades = 1            # scored trades: Shortest bar allowed to close
+# minVolume = 0            # size units: Scored volume required before closing
+muInit = 0.3               # size units: Starting value of the signed impulse expectation

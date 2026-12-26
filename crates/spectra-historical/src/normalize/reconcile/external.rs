@@ -54,8 +54,8 @@ fn validate_run_order(previous: &TradeEntry, current: &TradeEntry, stage: &str) 
     }
     Ok(())
 }
-fn exchange_order(exchange: &spectra_canonical::Exchange) -> (u8, &str) {
-    use spectra_canonical::Exchange::*;
+fn exchange_order(exchange: &spectra_canonical_v1::Exchange) -> (u8, &str) {
+    use spectra_canonical_v1::Exchange::*;
     match exchange {
         Bybit => (0, ""),
         Binance => (1, ""),
@@ -1259,7 +1259,7 @@ mod tests {
     }
     #[test]
     fn identity_domain_and_missing_id_failures_match_reference() {
-        use spectra_canonical::Exchange;
+        use spectra_canonical_v1::Exchange;
         for case in 0..6 {
             let mut a = event(0, 0, 10, Some("ID"), 1);
             let mut b = event(1, 1, 10, Some("ID"), 1);
@@ -1342,7 +1342,7 @@ mod tests {
             event(2, 2, 300, Some("1"), 3),
         ];
         for entry in &mut input {
-            entry.trade.envelope.exchange = spectra_canonical::Exchange::Bybit;
+            entry.trade.envelope.exchange = spectra_canonical_v1::Exchange::Bybit;
         }
         let mut observed = observations(&input);
         let reference = reconcile_trades(input.clone(), &mut observed).unwrap_err();

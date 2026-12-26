@@ -1,7 +1,7 @@
 //! Small synthetic records, production resolution, no real archive requirements.
 use super::support::{fixtures::*, runtime::*};
-use spectra_canonical::Exchange;
-use spectra_canonical::Trade;
+use spectra_canonical_v1::Exchange;
+use spectra_canonical_v1::Trade;
 use spectra_core::error::Result;
 use spectra_historical::config::Feed;
 use spectra_historical::config::PreparedBatch;

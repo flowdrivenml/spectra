@@ -2,9 +2,9 @@ use csv::ByteRecord;
 
 use crate::schema::NormalizationConfig;
 use crate::schema::parse_buy_sell;
-use spectra_canonical::EventEnvelope;
-use spectra_canonical::Exchange;
-use spectra_canonical::Trade;
+use spectra_canonical_v1::EventEnvelope;
+use spectra_canonical_v1::Exchange;
+use spectra_canonical_v1::Trade;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;
 use spectra_instruments::QuantityEncoding;
@@ -234,7 +234,7 @@ mod tests {
 
     use super::*;
     use crate::schema::TargetSchema;
-    use spectra_canonical::TradeSide;
+    use spectra_canonical_v1::TradeSide;
     use spectra_numerics::TimestampEncoding;
 
     fn test_spec() -> CsvTradeSpec {

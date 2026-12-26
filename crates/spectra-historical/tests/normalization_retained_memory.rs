@@ -1,6 +1,6 @@
 //! Synthetic lifetime/overflow regressions. No real archive is opened by these tests.
 use spectra_book::boundary::*;
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::Exchange;
 use spectra_core::error::SpectraError;
 use spectra_core::limits::NormalizationLimits;
 use spectra_historical as fixture_engine;

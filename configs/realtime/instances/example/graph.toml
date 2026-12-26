@@ -1,0 +1,29 @@
+# Status: proposed. No code reads this file.
+# Connectivity only; parameters are in components/<id>.toml.
+# `rank` breaks equal timestamps at the merge: lower goes first.
+[[edges]]
+from = "btcusdt-trades"
+to = "reference"
+
+[[edges]]
+from = "btcusdt-trades"
+to = "merge"
+rank = 0
+
+[[edges]]
+from = "ethbtc-trades"
+to = "merge"
+rank = 1
+
+[[edges]]
+from = "ethbtc-book"
+to = "merge"
+rank = 2
+
+[[edges]]
+from = "merge"
+to = "conversion"
+
+[[edges]]
+from = "reference"
+to = "conversion"

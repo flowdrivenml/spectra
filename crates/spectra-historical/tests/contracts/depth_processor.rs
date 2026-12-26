@@ -1,6 +1,6 @@
 use crate::support;
 
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::Exchange;
 use spectra_normalize::formats::depth::DepthContext;
 use spectra_normalize::formats::depth::DepthProcessor;
 
@@ -213,7 +213,7 @@ fn invalidation_requires_new_snapshot() {
 #[test]
 fn bounded_observations_preserve_repeated_and_sparse_sequences() {
     use spectra_book::SequencePolicy;
-    use spectra_canonical::DepthSourceOperation;
+    use spectra_canonical_v1::DepthSourceOperation;
     use spectra_instruments::InstrumentKind;
     use spectra_instruments::InstrumentSpec;
     use spectra_instruments::QuantityEncoding;

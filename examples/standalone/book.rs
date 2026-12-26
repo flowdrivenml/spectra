@@ -3,7 +3,7 @@
 
 use rust_decimal::Decimal;
 use spectra_book::{BookLevel, BookStore};
-use spectra_canonical::BookSide;
+use spectra_canonical_v1::BookSide;
 
 fn level(quantity: i64) -> BookLevel {
     BookLevel {

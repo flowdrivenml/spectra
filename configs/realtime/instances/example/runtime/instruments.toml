@@ -1,0 +1,21 @@
+# Status: proposed. No code reads this file.
+# Schema: offline/inputs instruments.
+[instruments.btcusdt]
+exchange = "bybit"
+id = 1
+symbol = "BTCUSDT"
+base = "BTC"
+quote = "USDT"
+kind = "spot"
+tick_size = "0.01"
+lot_size = "0.001"
+
+[instruments.ethbtc]
+exchange = "bybit"
+id = 2
+symbol = "ETHBTC"
+base = "ETH"
+quote = "BTC"
+kind = "spot"
+tick_size = "0.00001"
+lot_size = "0.001"

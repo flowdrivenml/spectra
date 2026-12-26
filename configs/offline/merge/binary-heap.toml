@@ -1,0 +1,5 @@
+# Status: supported. Read by `spectra run` when a job includes it.
+# O(log streams) per event.
+[merge]
+implementation = "binary_heap"
+ordering = "chronological"    # the only value this pipeline accepts

@@ -1,0 +1,20 @@
+# Status: supported. Read by `spectra run` when a job includes it.
+# ETHBTC trades and book priced in USDT through BTCUSDT trades.
+include = [
+    "inputs/crypto-instruments.toml",
+    "inputs/crypto-sources.toml",
+    "normalization/csv-trades.toml",
+    "normalization/book-absolute.toml",
+    "conversion/usdt.toml",
+    "integrity/strict.toml",
+    "output/parquet.toml",
+    "canonical/decimal.toml",
+    "merge/binary-heap.toml",
+    "execution/fused.toml",
+]
+
+[project]
+name = "crypto-example"
+
+[output]
+path = "results/crypto-example"    # must not exist yet

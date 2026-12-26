@@ -1,0 +1,95 @@
+# Status: supported. A complete document for the job engine, not a job fragment:
+#   spectra normalize --runtime-settings configs/offline/integrity/job-normalize.toml --project-root .
+# (pass it to a run with --config). Values are the defaults or the tested fixture's.
+schema_version = 1
+merge_fan_in = 8
+scratch_format = "json"        # json | typed_trades | typed_events
+scratch_codec = "zlib"         # zlib | uncompressed
+
+[diagnostics]
+mode = "disabled"              # disabled | basic | detailed
+interval_ms = 1000
+
+[resources]
+workers = 1
+memory_budget_bytes = 1073741824     # 1 GiB
+scratch_path = "data/.work/normalize"
+scratch_budget_bytes = 1073741824
+
+[resources.parquet]
+row_group_target_bytes = 67108864    # 64 MiB
+file_target_bytes = 268435456        # 256 MiB
+
+[resources.normalization_limits]
+workbook_bytes = 8388608
+workbook_xml_bytes = 16777216
+workbook_rows = 25000
+record_bytes = 1048576
+depth_levels = 25000
+metric_entries = 4096
+open_files = 64
+reconciliation_bytes = 67108864
+
+[reconciliation.trades]
+overlap_policy = "strict"            # strict | prefer_source
+
+[reconciliation.trades.prefer_source]
+selection = "earlier"                # earlier | later
+on_unique_data_loss = "fail"         # fail | mark_degraded
+max_excluded_events = 0
+minimum_samples = 0
+
+[reconciliation.depth]
+overlap_policy = "strict"            # strict | snapshot_recovery | prefer_source
+
+[reconciliation.depth.prefer_source]
+selection = "earlier"
+switch_boundary = "snapshot"         # snapshot | source_boundary
+on_unique_data_loss = "fail"
+max_excluded_events = 0
+minimum_samples = 0
+
+[timestamp_regression.trades]
+policy = "strict"                    # strict | preserve | reorder | discard
+max_regression_ms = 0
+max_reorder_window_ms = 0
+max_discarded_events = 0
+minimum_samples = 0
+
+[timestamp_regression.depth]
+policy = "strict"                    # strict | preserve | snapshot_recovery
+max_regression_ms = 0
+require_sequence_continuity = true   # cannot be disabled
+require_recovery_snapshot = true     # cannot be disabled
+max_discarded_events = 0
+
+[integrity_policy]
+enabled = true
+
+[integrity_policy.parse_failure]
+action = "fail"       # fail | degrade
+max_count = 0         # also available: max_rate
+
+[integrity_policy.invalid_record]
+action = "fail"       # fail | degrade
+max_count = 0         # also available: max_rate
+
+[integrity_policy.sequence_gap]
+action = "fail"       # fail | degrade
+max_count = 0         # also available: max_rate
+
+[integrity_policy.timestamp_regression]
+action = "fail"       # fail | degrade
+max_count = 0         # also available: max_rate
+
+[integrity_policy.missing_snapshot]
+action = "fail"       # fail | degrade
+max_count = 0         # also available: max_rate
+
+[integrity_policy.invalid_book]
+action = "fail"       # fail | degrade
+max_count = 0         # also available: max_rate
+
+[integrity_policy.transformation_failure]
+action = "fail"       # fail | degrade
+max_count = 0         # also available: max_rate

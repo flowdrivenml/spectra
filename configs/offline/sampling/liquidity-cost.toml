@@ -1,0 +1,6 @@
+# Status: proposed. No code reads this file.
+# Liquidity cost displacement bars (Experimental). Inputs: book.
+# From docs/lib/sampling; values are the website's illustrative ones, not recommendations.
+[sampling.liquidity_cost]
+Q = 10                     # units: Quantity whose displayed execution cost is measured.
+K = 1                      # ticks: Change in cost, on either side, that closes a bar.

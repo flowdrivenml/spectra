@@ -210,7 +210,7 @@ impl FormatCatalog {
                 if !identity_token(&p.format_code.to_lowercase()) {
                     return Err(invalid("invalid format_code"));
                 }
-                if spectra_canonical::Exchange::from_code(&p.exchange).is_none() {
+                if spectra_canonical_v1::Exchange::from_code(&p.exchange).is_none() {
                     return Err(invalid("invalid execution venue code"));
                 }
                 let expected = format!(

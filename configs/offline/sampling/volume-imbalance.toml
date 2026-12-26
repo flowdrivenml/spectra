@@ -1,0 +1,12 @@
+# Status: proposed. No code reads this file.
+# Volume imbalance bars (Imbalance). Inputs: trades.
+# From docs/lib/sampling; values are the website's illustrative ones, not recommendations.
+[sampling.volume_imbalance]
+signSource = 0             # 0 tick rule, 1 aggressor side: Where the trade direction comes from
+halfLifeBars = 10          # closed bars: Memory of the expected number of signed trades per bar
+halfLifeTrades = 50        # signed trades: Memory of the expected per-trade quantities
+initialTrades = 20         # signed trades: Expected bar length before any bar has closed
+minTrades = 2              # signed trades: Shortest bar permitted to close
+# minVolume = 0            # base units: Signed volume required before the bar may close
+# fixed = 0                # base units: Constant threshold; 0 selects the adaptive rule
+initialMean = 1            # base units per signed trade: Expected signed contribution of one trade before any data

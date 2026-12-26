@@ -1,7 +1,7 @@
 //! Trade normalization and representation encoding.
 
 use spectra_bench_support::{case, stateless};
-use spectra_canonical::TradeSide;
+use spectra_canonical_v1::TradeSide;
 use std::{
     hash::{Hash, Hasher},
     sync::Arc,
@@ -14,15 +14,15 @@ use spectra_bench_support::{
     Mismatch, ParameterSpec, Suite, Work, spectra_suite,
     verify::{exact, exact_sequence},
 };
-use spectra_canonical::CanonicalProfile;
-use spectra_canonical::CompactProfile;
-use spectra_canonical::ContextTable;
-use spectra_canonical::DecimalProfile;
-use spectra_canonical::Exchange;
-use spectra_canonical::NumericContext;
-use spectra_canonical::StreamContext;
-use spectra_canonical::StreamKey;
-use spectra_canonical::TradeRecord;
+use spectra_canonical_v1::CanonicalProfile;
+use spectra_canonical_v1::CompactProfile;
+use spectra_canonical_v1::ContextTable;
+use spectra_canonical_v1::DecimalProfile;
+use spectra_canonical_v1::Exchange;
+use spectra_canonical_v1::NumericContext;
+use spectra_canonical_v1::StreamContext;
+use spectra_canonical_v1::StreamKey;
+use spectra_canonical_v1::TradeRecord;
 use spectra_instruments::ContractKind;
 use spectra_instruments::InstrumentKind;
 use spectra_instruments::InstrumentSpec;

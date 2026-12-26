@@ -145,7 +145,7 @@ impl<'a> TimestampOrder<'a> {
         &mut self,
         metrics: &mut TaskMetrics,
         record: u64,
-        source: &spectra_canonical::DepthSourceEventMetadata,
+        source: &spectra_canonical_v1::DepthSourceEventMetadata,
         snapshot: bool,
     ) -> Result<()> {
         if snapshot

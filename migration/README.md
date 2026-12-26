@@ -22,3 +22,14 @@ Not moved: the job engine stays one crate, `spectra-historical`.
 `spectra run` does not yet do what the job commands do: overlap
 reconciliation, checkpoints, coverage evidence, XLSX and scalar snapshot
 sources.
+
+## Old configurations
+
+[`configs/`](../configs/README.md) replaces these. They are kept unchanged:
+
+| Folder | What it is | State |
+| --- | --- | --- |
+| `configs/crypto-example` | the first project layout | obsolete; still runs, and tests use it |
+| `configs/components` | component selection for `spectra components` | its schema differs from the project's; that command still reads it |
+
+To bring one back, express its settings as profiles under `configs/offline/`.

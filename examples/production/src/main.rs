@@ -4,7 +4,7 @@
 //!
 //! `cargo tree -p spectra-example-production -e normal` lists what it builds.
 
-use spectra_canonical::Ticks;
+use spectra_canonical_v1::Ticks;
 use spectra_merge::{BinaryHeapSelector, IterSource, MergePoll, Merger, SourceOrder};
 use spectra_numerics::parse_fixed;
 

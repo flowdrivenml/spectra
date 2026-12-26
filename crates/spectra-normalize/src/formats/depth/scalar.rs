@@ -1,7 +1,7 @@
 use rust_decimal::Decimal;
 use serde_json::Value;
 
-use spectra_canonical::BookSide;
+use spectra_canonical_v1::BookSide;
 use spectra_core::IntegrityCategory;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;

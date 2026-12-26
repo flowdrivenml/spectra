@@ -2,7 +2,7 @@ use rust_decimal::Decimal;
 
 use spectra_book::BookLevel;
 use spectra_book::BookStore;
-use spectra_canonical::BookSide;
+use spectra_canonical_v1::BookSide;
 use spectra_instruments::ContractKind;
 use spectra_instruments::InstrumentKind;
 use spectra_instruments::InstrumentSpec;

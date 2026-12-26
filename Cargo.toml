@@ -3,9 +3,9 @@
 
 [workspace]
 resolver = "3"
-members = ["crates/*", "apps/*", "examples", "examples/production", "benchmarks/support", "benchmarks/runner"]
+members = ["crates/*", "migration/crates/*", "apps/*", "examples", "examples/production", "benchmarks/support", "benchmarks/runner"]
 # Benchmarking stays out of ordinary builds.
-default-members = ["crates/*", "apps/*"]
+default-members = ["crates/*", "migration/crates/*", "apps/*"]
 
 [workspace.package]
 version = "0.1.0"
@@ -25,6 +25,7 @@ spectra-core = { path = "crates/spectra-core" }
 spectra-numerics = { path = "crates/spectra-numerics" }
 spectra-instruments = { path = "crates/spectra-instruments" }
 spectra-canonical = { path = "crates/spectra-canonical" }
+spectra-canonical-v1 = { path = "migration/crates/spectra-canonical-v1" }
 spectra-book = { path = "crates/spectra-book" }
 spectra-decode = { path = "crates/spectra-decode" }
 spectra-merge = { path = "crates/spectra-merge" }

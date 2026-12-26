@@ -1,7 +1,7 @@
 //! Depth payload [0,2], v1. One envelope per atomic event; source metadata is
 //! independent and exact. Compression/framing/checksums remain spool concerns.
 use super::typed::{Input, decimal, optional, string, write_exchange};
-use spectra_canonical::*;
+use spectra_canonical_v1::*;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;
 use std::io::{self, Write};

@@ -2,7 +2,7 @@
 nav: Canonical architecture
 status: implemented
 description: Semantic contracts, the two canonical profiles, stream context and the capability traits that processing code asks for.
-source: crates/spectra-canonical/src, crates/spectra-normalize/src/kernels, crates/spectra-pipeline/src
+source: migration/crates/spectra-canonical-v1/src, crates/spectra-normalize/src/kernels, crates/spectra-pipeline/src
 ---
 
 # Canonical architecture
@@ -81,7 +81,7 @@ A new profile implements `CanonicalProfile`: two associated types, a support che
 ## Verification and benchmarking
 
 ```sh
-cargo test -p spectra-registry -p spectra-convert -p spectra-canonical
+cargo test -p spectra-registry -p spectra-convert -p spectra-canonical-v1
 cargo bench -p spectra-bench -- representation.encode_trade
 ```
 

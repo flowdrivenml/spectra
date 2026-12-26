@@ -4,7 +4,7 @@ use crate::schema::normalize_quantity;
 use spectra_book::BookChange;
 use spectra_book::BookLevel;
 use spectra_book::BookStore;
-use spectra_canonical::BookSide;
+use spectra_canonical_v1::BookSide;
 use spectra_core::IntegrityCategory;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;

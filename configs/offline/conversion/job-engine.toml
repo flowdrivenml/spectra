@@ -1,0 +1,9 @@
+# Status: proposed. No code reads this file.
+# Parameters of the job engine (`spectra convert`), which takes them in a prepared
+# JSON job. Its defaults differ from the pipeline's.
+[conversion]
+price_source = "last_trade"   # only value
+path_policy = "all"           # all (default) | primary
+max_hops = 3                  # job engine default; the pipeline's is 2
+# target_quote and max_staleness_ns have no default there.
+# instrument_kinds, references and reference_merge are optional.

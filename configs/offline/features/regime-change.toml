@@ -1,0 +1,10 @@
+# Status: proposed. No code reads this file.
+# Example parameters from docs/lib/features/demos (illustrative). No feature engine exists.
+
+[features."regimes/two-sided-cusum"]
+k = 0.5
+h = 3
+
+[features."regimes/distribution-shift"]
+n = 4
+m = 4

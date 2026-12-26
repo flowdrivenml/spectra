@@ -5,7 +5,7 @@ use std::{collections::BTreeSet, path::PathBuf};
 use serde::Serialize;
 use serde_json::json;
 use spectra_book::SequencePolicy;
-use spectra_canonical::{Exchange, NumericContext, StreamContext};
+use spectra_canonical_v1::{Exchange, NumericContext, StreamContext};
 use spectra_config::{Decoding, Input, InputKind, InstrumentEntry, Mode, Resolved, Role};
 use spectra_instruments::InstrumentSpec;
 use spectra_normalize::schema::{NormalizationConfig, TargetSchema};

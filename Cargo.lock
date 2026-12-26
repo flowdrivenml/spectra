@@ -4038,7 +4038,7 @@ dependencies = [
  "serde_json",
  "sha2 0.11.1",
  "spectra-book",
- "spectra-canonical",
+ "spectra-canonical-v1",
  "spectra-config",
  "spectra-convert",
  "spectra-core",
@@ -4073,6 +4073,7 @@ dependencies = [
  "spectra-bench-support",
  "spectra-book",
  "spectra-canonical",
+ "spectra-canonical-v1",
  "spectra-convert",
  "spectra-instruments",
  "spectra-merge",
@@ -4099,12 +4100,21 @@ dependencies = [
  "rust_decimal",
  "serde",
  "sha2 0.11.1",
- "spectra-canonical",
+ "spectra-canonical-v1",
  "spectra-core",
 ]
 
 [[package]]
 name = "spectra-canonical"
+version = "0.1.0"
+dependencies = [
+ "arrayvec",
+ "rust_decimal",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "spectra-canonical-v1"
 version = "0.1.0"
 dependencies = [
  "rust_decimal",
@@ -4167,7 +4177,7 @@ dependencies = [
 name = "spectra-example-production"
 version = "0.1.0"
 dependencies = [
- "spectra-canonical",
+ "spectra-canonical-v1",
  "spectra-merge",
  "spectra-numerics",
 ]
@@ -4184,7 +4194,7 @@ dependencies = [
  "rust_decimal",
  "serde_json",
  "spectra-book",
- "spectra-canonical",
+ "spectra-canonical-v1",
  "spectra-convert",
  "spectra-core",
  "spectra-instruments",
@@ -4216,7 +4226,7 @@ dependencies = [
  "serde_json",
  "sha2 0.11.1",
  "spectra-book",
- "spectra-canonical",
+ "spectra-canonical-v1",
  "spectra-convert",
  "spectra-core",
  "spectra-decode",
@@ -4249,7 +4259,7 @@ dependencies = [
 name = "spectra-merge"
 version = "0.1.0"
 dependencies = [
- "spectra-canonical",
+ "spectra-canonical-v1",
  "thiserror 2.0.21",
 ]
 
@@ -4262,7 +4272,7 @@ dependencies = [
  "serde",
  "serde_json",
  "spectra-book",
- "spectra-canonical",
+ "spectra-canonical-v1",
  "spectra-core",
  "spectra-instruments",
  "spectra-numerics",
@@ -4284,7 +4294,7 @@ version = "0.1.0"
 dependencies = [
  "rust_decimal",
  "serde",
- "spectra-canonical",
+ "spectra-canonical-v1",
  "spectra-convert",
  "spectra-core",
  "spectra-instruments",
@@ -4303,7 +4313,7 @@ dependencies = [
  "serde",
  "serde_json",
  "spectra-book",
- "spectra-canonical",
+ "spectra-canonical-v1",
  "spectra-convert",
  "spectra-core",
  "spectra-instruments",
@@ -4331,7 +4341,7 @@ dependencies = [
  "serde_json",
  "sha2 0.11.1",
  "spectra-book",
- "spectra-canonical",
+ "spectra-canonical-v1",
  "spectra-config",
  "spectra-convert",
  "spectra-decode",
@@ -4358,7 +4368,7 @@ dependencies = [
  "serde",
  "serde_json",
  "spectra-book",
- "spectra-canonical",
+ "spectra-canonical-v1",
  "spectra-core",
  "spectra-normalize",
 ]

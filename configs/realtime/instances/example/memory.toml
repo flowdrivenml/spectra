@@ -1,0 +1,10 @@
+# Status: proposed. No code reads this file.
+# Bounds, with the offline defaults. Nothing enforces them in realtime.
+[integrity]
+book_depth_limit = 200           # the venue feed's maximum per side
+
+[resources]
+max_reorder_records = 100000     # per source
+
+[execution]
+batch_rows = 8192                # rows per output batch

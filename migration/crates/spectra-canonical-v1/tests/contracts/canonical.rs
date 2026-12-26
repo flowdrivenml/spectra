@@ -1,13 +1,13 @@
 //! Exact representation conversion: round trips and every rejection.
 use rust_decimal::Decimal;
-use spectra_canonical::CanonicalProfile;
-use spectra_canonical::CompactProfile;
-use spectra_canonical::ContextTable;
-use spectra_canonical::DecimalProfile;
-use spectra_canonical::Exchange;
-use spectra_canonical::NumericContext;
-use spectra_canonical::RepresentationError as Error;
-use spectra_canonical::StreamContext;
+use spectra_canonical_v1::CanonicalProfile;
+use spectra_canonical_v1::CompactProfile;
+use spectra_canonical_v1::ContextTable;
+use spectra_canonical_v1::DecimalProfile;
+use spectra_canonical_v1::Exchange;
+use spectra_canonical_v1::NumericContext;
+use spectra_canonical_v1::RepresentationError as Error;
+use spectra_canonical_v1::StreamContext;
 use spectra_instruments::InstrumentKind;
 use spectra_instruments::InstrumentSpec;
 use spectra_instruments::QuantityEncoding;
@@ -148,11 +148,11 @@ fn fixed_point_parser_agrees_with_the_decimal_parser() {
 /// Recorded sizes, so a layout change is noticed and the documentation updated.
 #[test]
 fn record_sizes() {
-    use spectra_canonical::Level;
-    use spectra_canonical::Lots;
-    use spectra_canonical::Ticks;
-    use spectra_canonical::Trade;
-    use spectra_canonical::TradeRecord;
+    use spectra_canonical_v1::Level;
+    use spectra_canonical_v1::Lots;
+    use spectra_canonical_v1::Ticks;
+    use spectra_canonical_v1::Trade;
+    use spectra_canonical_v1::TradeRecord;
     assert_eq!(
         (
             size_of::<Trade>(),

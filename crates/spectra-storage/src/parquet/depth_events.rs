@@ -2,9 +2,9 @@ use std::sync::Arc;
 
 use arrow_array::{ArrayRef, Int64Array, RecordBatch, UInt8Array, UInt64Array};
 
-use spectra_canonical::DepthEventBoundary;
-use spectra_canonical::DepthProcessingOutcome;
-use spectra_canonical::DepthSourceOperation;
+use spectra_canonical_v1::DepthEventBoundary;
+use spectra_canonical_v1::DepthProcessingOutcome;
+use spectra_canonical_v1::DepthSourceOperation;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;
 

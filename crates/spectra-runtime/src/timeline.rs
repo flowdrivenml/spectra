@@ -28,7 +28,7 @@ use parquet::{
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use sha2::Digest;
-use spectra_canonical::{
+use spectra_canonical_v1::{
     BookSide, DepthEventBoundary, DepthProcessingOutcome, DepthSourceEventMetadata,
     DepthSourceOperation, EventEnvelope, L2LevelUpdate, StreamContext, TradeSide,
 };

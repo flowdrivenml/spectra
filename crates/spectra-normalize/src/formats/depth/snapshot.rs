@@ -2,7 +2,7 @@ use crate::schema::normalize_quantity;
 use spectra_book::BookChange;
 use spectra_book::BookLevel;
 use spectra_book::BookStore;
-use spectra_canonical::Price;
+use spectra_canonical_v1::Price;
 use spectra_core::error::Result;
 use spectra_instruments::InstrumentSpec;
 use spectra_instruments::QuantityEncoding;

@@ -10,12 +10,12 @@ use spectra_bench_support::{
     BoxedCase, Mismatch, ParameterSpec, Suite, Work, case, spectra_suite, stateless,
     verify::exact_sequence,
 };
-use spectra_canonical::ContextTable;
-use spectra_canonical::DecimalProfile;
-use spectra_canonical::Exchange;
-use spectra_canonical::NumericContext;
-use spectra_canonical::StreamContext;
-use spectra_canonical::TradeSide;
+use spectra_canonical_v1::ContextTable;
+use spectra_canonical_v1::DecimalProfile;
+use spectra_canonical_v1::Exchange;
+use spectra_canonical_v1::NumericContext;
+use spectra_canonical_v1::StreamContext;
+use spectra_canonical_v1::TradeSide;
 use spectra_instruments::InstrumentKind;
 use spectra_instruments::InstrumentSpec;
 use spectra_instruments::QuantityEncoding;

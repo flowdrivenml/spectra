@@ -10,8 +10,8 @@ use super::{
     worker::{DepthSink, TradeSink},
 };
 use crate::job::WorkTask;
-use spectra_canonical::DepthProcessingOutcome;
-use spectra_canonical::Trade;
+use spectra_canonical_v1::DepthProcessingOutcome;
+use spectra_canonical_v1::Trade;
 use spectra_core::error::Result;
 use spectra_core::error::SpectraError;
 use spectra_core::limits::LimitScope;

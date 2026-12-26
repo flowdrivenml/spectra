@@ -1,7 +1,7 @@
-use spectra_canonical::BookSide;
-use spectra_canonical::EventEnvelope;
-use spectra_canonical::L2LevelUpdate;
-use spectra_canonical::Price;
+use spectra_canonical_v1::BookSide;
+use spectra_canonical_v1::EventEnvelope;
+use spectra_canonical_v1::L2LevelUpdate;
+use spectra_canonical_v1::Price;
 
 use super::BookLevel;
 

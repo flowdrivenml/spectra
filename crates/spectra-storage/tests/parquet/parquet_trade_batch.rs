@@ -2,10 +2,10 @@
 
 use arrow_array::{Array, BooleanArray, Decimal256Array, Int64Array, StringArray, UInt64Array};
 
-use spectra_canonical::EventEnvelope;
-use spectra_canonical::Exchange;
-use spectra_canonical::Trade;
-use spectra_canonical::TradeSide;
+use spectra_canonical_v1::EventEnvelope;
+use spectra_canonical_v1::Exchange;
+use spectra_canonical_v1::Trade;
+use spectra_canonical_v1::TradeSide;
 use spectra_storage::parquet::TradeBatchBuilder;
 use spectra_storage::parquet::decimal_to_i256;
 use spectra_storage::parquet::trade_schema;

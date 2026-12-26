@@ -1,8 +1,8 @@
 use crate::support::{fixtures::workload, runtime::TestRun};
 
 use spectra_book::SegmentTracker;
-use spectra_canonical::Exchange;
-use spectra_canonical::L2LevelUpdate;
+use spectra_canonical_v1::Exchange;
+use spectra_canonical_v1::L2LevelUpdate;
 use spectra_core::error::Result;
 use spectra_core::limits::LimitScope;
 use spectra_historical::job::ContentType;
@@ -80,11 +80,11 @@ impl DepthSink for CountingDepthSink {
             self.levels_written += 1;
 
             match level.side {
-                spectra_canonical::BookSide::Bid => {
+                spectra_canonical_v1::BookSide::Bid => {
                     self.bid_updates += 1;
                 }
 
-                spectra_canonical::BookSide::Ask => {
+                spectra_canonical_v1::BookSide::Ask => {
                     self.ask_updates += 1;
                 }
             }

@@ -51,20 +51,33 @@ Three tables are named by the project: `instruments.<name>`, `decoding.<name>` a
 
 ## Usage
 
-The entry file of the example project:
+The repository's offline tree is described in `configs/README.md`. Its entry file, `configs/offline/run.toml`, names a job as its `pipeline`, and the job includes one profile per stage:
 
-```toml file=configs/examples/crypto/spectra.toml
-schema_version = 1
-pipeline = "config/pipeline.toml"
+```toml file=configs/offline/jobs/crypto-example.toml
+# Status: supported. Read by `spectra run` when a job includes it.
+# ETHBTC trades and book priced in USDT through BTCUSDT trades.
 include = [
-    "config/instruments.toml",
-    "config/decoding.toml",
-    "config/inputs.toml",
+    "inputs/crypto-instruments.toml",
+    "inputs/crypto-sources.toml",
+    "normalization/csv-trades.toml",
+    "normalization/book-absolute.toml",
+    "conversion/usdt.toml",
+    "integrity/strict.toml",
+    "output/parquet.toml",
+    "canonical/decimal.toml",
+    "merge/binary-heap.toml",
+    "execution/fused.toml",
 ]
+
+[project]
+name = "crypto-example"
+
+[output]
+path = "results/crypto-example"    # must not exist yet
 ```
 
 ```sh
-cargo run -p spectra -- config explain --config configs/examples/crypto/spectra.toml merge
+cargo run -p spectra -- config explain --config configs/offline/run.toml merge
 ```
 
 ## API

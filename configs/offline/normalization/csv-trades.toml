@@ -1,0 +1,12 @@
+# Status: supported. Read by `spectra run` when a job includes it.
+# timestamp_unit and quantity_unit describe the source; rules name its columns.
+[decoding.csv_trades]
+timestamp_unit = "milliseconds"
+quantity_unit = "base"
+
+[decoding.csv_trades.rules]
+event_timestamp = { source = "timestamp" }
+price = { source = "price" }
+quantity = { source = "size" }
+side = { source = "side", transform = "casefold" }
+trade_id = { source = "id" }

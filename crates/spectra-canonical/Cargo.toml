@@ -1,19 +1,22 @@
 [package]
 name = "spectra-canonical"
-description = "Market data contracts and representation profiles."
+description = "Canonical market events, numerical representations and contexts."
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[features]
+default = ["decimal"]
+# The exact decimal representation and `DecimalProfile`.
+decimal = ["dep:rust_decimal"]
+
 [dependencies]
-rust_decimal.workspace = true
-serde.workspace = true
-spectra-core.workspace = true
-spectra-instruments.workspace = true
+rust_decimal = { version = "1.43.0", default-features = false, features = ["std"], optional = true }
 thiserror.workspace = true
 
 [dev-dependencies]
-spectra-numerics.workspace = true
+# Only to show that fixed-capacity storage works as depth levels.
+arrayvec = "0.7"
 
 [lints]
 workspace = true

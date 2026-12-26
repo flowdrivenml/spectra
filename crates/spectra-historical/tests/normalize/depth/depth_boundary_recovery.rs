@@ -1,7 +1,7 @@
 use rust_decimal::Decimal;
 
 use spectra_book::SequencePolicy;
-use spectra_canonical::Exchange;
+use spectra_canonical_v1::Exchange;
 use spectra_historical::normalize::boundary::BoundaryBookLevel;
 use spectra_historical::normalize::boundary::BoundaryBookState;
 use spectra_historical::normalize::boundary::BoundaryContinuity;
