@@ -1,0 +1,30 @@
+---
+status: exploratory
+description: Computed features drawn over or under price on one time axis.
+---
+# Feature overlays
+
+Lines, bands or markers for feature values over a price chart. The original research observed that this does not scale to hundreds of features, which motivates [scientific visual analytics](../methods/index.mdx).
+
+| Aspect | Feature overlays |
+| --- | --- |
+| Preserves | Values and their timing relative to price |
+| Discards | The inputs of the feature, and relations between features beyond a few |
+| Required data | Feature output with availability and validity |
+| Aggregation | Align by availability time; downsample keeping minimum and maximum |
+| Temporal resolution | The feature's own clock |
+| Spatial (price) resolution | Only for price-valued features |
+
+## Limitations
+
+A second axis can be scaled to suggest almost any relationship. Few overlays stay readable.
+
+## Common interpretation errors
+
+- Plotting at event time a value that was available later.
+- Drawing through invalid periods.
+- Choosing among dozens of features by which looks best on the visible window.
+
+## Use as a baseline
+
+The everyday baseline for feature debugging. See the [catalogue](../market-views.mdx).

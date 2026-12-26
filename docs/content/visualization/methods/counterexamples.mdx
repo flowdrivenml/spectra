@@ -1,0 +1,49 @@
+---
+status: exploratory
+description: Show where an apparent pattern failed next to where it worked.
+---
+# Counterexample explorer
+
+Method 15 of the [17 recovered methodologies](index.mdx). **Original proposal:** successful and failing cases side by side with windows, fingerprints, distributions and nearest successful and failing neighbours, explicitly to avoid visual confirmation bias. **Added here:** misses and a written rule fixed before viewing.
+
+## Research questions
+
+When the condition held, how often did the expected outcome not follow? What differed? How often did the outcome occur without the condition?
+
+## Required inputs
+
+A precise condition $c_t$ computable at $t$, an outcome definition $y_t$ with horizon, and the full population of times.
+
+## Mathematical foundations
+
+The four counts of $c$ against $y$ give precision $\Pr(y\mid c)$, recall $\Pr(c\mid y)$ and the base rate $\Pr(y)$. The lift $\Pr(y\mid c)/\Pr(y)$ is meaningless without the counts. Neighbours of a success that failed are found with the distance of the [analogue browser](analogues.mdx).
+
+## Visual encoding
+
+A two by two layout: held and followed, held and did not, not held but happened, neither (sampled). Cases are drawn with identical scales and sampled at random with the seed shown; hand-picked order is not available as a default.
+
+## Interaction model
+
+Fix the rule, then reveal outcomes; step through paired cases; open the [distribution](distributions.mdx) of any feature for successes against failures.
+
+## Computational requirements
+
+$O(n)$ to label the population; neighbour pairing adds a search per displayed case.
+
+## Causality
+
+Conditions use only information available at $t$; outcomes are revealed afterwards. Editing the rule after seeing failures creates a new hypothesis that needs new data.
+
+## Limitations
+
+Outcome thresholds are choices that move cases between cells. Failures that differ visibly may differ by chance.
+
+## Possible implementation
+
+Spectra (proposed): population extraction and paired window views. FinThesis (proposed): rule registration and study records.
+
+## References
+
+- Wason, P. C. (1960). On the failure to eliminate hypotheses in a conceptual task. *Quarterly Journal of Experimental Psychology*, 12(3), 129–140.
+
+Experimental view: [counterexample explorer](../experimental/counterexample-explorer.mdx).

@@ -1,0 +1,32 @@
+---
+status: exploratory
+description: Resting size over price and time as colour.
+---
+# Depth heatmaps
+
+A matrix with price rows, time columns and colour for resting size, usually with trades overlaid. A proper cell value is the time-weighted depth over the column interval $[t_0,t_1)$:
+
+$$\bar q(p)=\frac{1}{t_1-t_0}\int_{t_0}^{t_1}q(p,u)\,du$$
+
+| Aspect | Depth heatmaps |
+| --- | --- |
+| Preserves | Where size rested and roughly when |
+| Discards | Changes within a cell, additions against cancellations, queue identity |
+| Required data | Book updates and continuity information |
+| Aggregation | Time-weighted by cell, or last state; the choice is stated |
+| Temporal resolution | Column width |
+| Spatial (price) resolution | Tick or price bucket |
+
+## Limitations
+
+Colour scales are usually clipped or logarithmic; both need a legend. Unobserved, out of coverage and zero must look different. See [time-weighted depth](../../features/spatial/time-weighted-depth.mdx).
+
+## Common interpretation errors
+
+- Following a bright band as if it were one order.
+- Recolouring history when the scale is normalized over the visible window, which uses later data.
+- Reading vanished size as spoofing: L2 data cannot show intent.
+
+## Use as a baseline
+
+The main baseline for every experimental liquidity memory view. See the [catalogue](../market-views.mdx).

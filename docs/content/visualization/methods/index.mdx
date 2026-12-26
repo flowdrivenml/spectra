@@ -1,0 +1,55 @@
+---
+status: exploratory
+nav: Scientific visual analytics
+description: The 17 recovered methodologies for exploring hundreds of features without plotting each one against price.
+---
+# Scientific visual analytics
+
+The original research stated the problem directly: explore very large numbers of generated variables **without plotting every variable against price individually**. Visualization should help compress, organize, navigate, compare and discover.
+
+The 17 methodologies below come from the [original visualization notes](../existing-research.mdx). Nothing on these pages is implemented in Spectra.
+
+## The methods
+
+| # | Method | Main question | Proposed home |
+| --- | --- | --- | --- |
+| 1 | [State maps](state-maps.mdx) | What shape does the set of states have? | Primitives in Spectra, fitting in FinThesis |
+| 2 | [Clusters and regimes](regimes.mdx) | Do kinds of state recur? | Both |
+| 3 | [Feature heatmaps](feature-heatmaps.mdx) | What moves together over time? | Spectra |
+| 4 | [Fingerprints](fingerprints.mdx) | How do two moments or groups differ? | Spectra layout, FinThesis statistics |
+| 5 | [Analogue browser](analogues.mdx) | Has this happened before? | Both |
+| 6 | [Motif discovery](motifs.mdx) | Which sequences repeat? | FinThesis |
+| 7 | [Event studies](event-studies.mdx) | What tends to follow an event? | FinThesis |
+| 8 | [Information decay](information-decay.mdx) | At which horizons does a relation hold? | FinThesis |
+| 9 | [Similarity maps](similarity-maps.mdx) | Which features are redundant? | FinThesis |
+| 10 | [Feature networks](feature-networks.mdx) | Which families and isolates exist? | FinThesis |
+| 11 | [Parallel coordinates](parallel-coordinates.mdx) | Which combinations co-occur? | Spectra primitive |
+| 12 | [Interaction surfaces](interaction-surfaces.mdx) | Does A depend on B? | FinThesis |
+| 13 | [Parameter optimization](parameter-optimization.mdx) | Is the optimum robust? | FinThesis |
+| 14 | [Linked views](linked-views.mdx) | How does a selection look elsewhere? | Spectra selection model |
+| 15 | [Counterexample explorer](counterexamples.mdx) | When did it fail? | Both |
+| 16 | [Distribution explorer](distributions.mdx) | Where do groups differ? | Both |
+| 17 | [Activation raster](activation-raster.mdx) | What is unusual, and when? | Spectra |
+
+## Dividing the work
+
+The proposed rule: **Spectra** owns what must be identical in replay and incremental use (data interfaces, causal normalization, distances, selection, cursor, rendering primitives). **FinThesis** owns research workflow (fitting embeddings and clusters, outcome studies, optimization, notebooks and dashboards) and reuses those primitives.
+
+The draft proposed to keep visualization entirely in Python (Plotly, Dash, Lightweight Charts, UMAP, HDBSCAN, STUMPY, scikit-learn, NetworkX). Spectra now investigates a Rust-native renderer. The two are compatible if both consume the same columnar datasets: Python remains the place for scientific fitting, and its results return as columns.
+
+```mermaid Proposed data flow between the engine, research code and views
+flowchart LR
+  E["Spectra features with availability times"] --> T["Columnar datasets"]
+  T --> P["FinThesis research in Python"]
+  P -- fitted columns and labels --> T
+  T --> R["Shared primitives and views"]
+  P --> R
+```
+
+## Conventions shared by all 17
+
+- An observation has an identifier, an event time, an availability time and a validity flag per value.
+- Missing is never zero. Undefined scores stay undefined.
+- Scaling, embeddings, clusters and bins are **fitted on earlier data** before being applied; otherwise the view is labelled retrospective.
+- Future outcomes are stored apart from features, with the time they became known.
+- A pattern seen in a picture is a hypothesis, not a predictive signal. Each view must lead back to numbers.

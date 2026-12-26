@@ -1,23 +1,60 @@
 ---
-status: exploratory
-nav: Rendering architecture
-description: Candidate rendering technologies and their trade-offs.
+status: proposed
+nav: Rendering technologies
+description: Rust rendering libraries compared from their own sources, and the recommended minimal stack.
 ---
 # Rendering architecture
 
-No technology is selected.
+The recommendation is a small stack: **wgpu** for custom drawing, **egui with eframe** for controls and windows, **Ratatui** for the terminal, and `ratatui-image` only if terminal images prove useful. It is a proposal, tested so far by one [isolated prototype](engine/prototype.mdx).
 
-| Option | Advantages | Limitations |
-| --- | --- | --- |
-| Canvas 2D | Simple, widely supported | CPU-bound at high element counts |
-| WebGL | GPU drawing for heatmaps and many points | Lower-level, text is awkward |
-| WebGPU | Modern compute and rendering | Support varies by browser and system |
-| Rust processing | Same code as the engine | Needs a transport to the interface |
-| WebAssembly | Engine logic in the browser | Memory limits, copying at the boundary, limited threads |
-| React interface | Matches existing FinThesis and documentation code | Unsuited to per-event redraws |
+## What was compared
 
-## Data transfer and decoupling
+Versions, licences and dates were read from the crates.io API and each project's repository on 2026-12-26. They will age; check again before adopting anything.
 
-Columnar batches, such as Arrow, can move to the view with little conversion. Computation and rendering run separately, joined by a bounded buffer, so that either can be replaced.
+| Library | Latest release (date) | Licence | What it offers here | Limits for this use |
+| --- | --- | --- | --- | --- |
+| [wgpu](https://github.com/gfx-rs/wgpu) | 31.0.1 (2026-12-05) | MIT or Apache-2.0 | Safe Rust GPU API: WGSL shaders, instancing, compute, textures, offscreen targets; Vulkan, Metal, D3D12, OpenGL, WebGPU and WebGL2 | No text, widgets or axes. The project states a breaking release every three months; WGSL and WebGPU are still working drafts. WebGL2 and OpenGL are best effort |
+| [egui / eframe](https://github.com/emilk/egui) | 0.38.1 (2026-12-15) | MIT or Apache-2.0 | Immediate-mode controls, native and web, paint callbacks that run a custom wgpu pipeline inside a panel | Its README warns that upgrades break code. Layout is recomputed each frame. A web build draws to one canvas, so page search and accessibility suffer |
+| [egui_dock](https://github.com/anhosh/egui_dock), [egui_tiles](https://github.com/rerun-io/egui_crates), [egui_plot](https://github.com/emilk/egui_plot) | 0.23.0, 0.19.0, 0.39.0 (2026-12) | MIT; MIT or Apache-2.0 | Dockable and tiled panels; simple line and scatter plots | Separate crates that must track egui releases |
+| [Vello](https://github.com/linebender/vello) | vello 0.12.1, vello_cpu 0.5.0 (2026-12-07) | Apache-2.0 or MIT | High-quality 2D vector paths, for annotations and export | The README calls the CPU renderer the most mature and the compute renderer experimental; the GPU sparse-strip renderer is still maturing. No charts, no 3D |
+| [Nannou](https://github.com/nannou-org/nannou) | 0.20.0 (2026-06-22) | MIT or Apache-2.0 per crates.io | Creative coding with a drawing API over wgpu; quick sketches of new encodings | README: "still early days". An application framework with its own loop, not a component to embed |
+| [Bevy](https://github.com/bevyengine/bevy) | 0.20.1 (2026-10-28) | MIT or Apache-2.0 | Full 2D and 3D engine with cameras, meshes and picking | README: early stages, breaking releases about every three months. Entity system and asset pipeline are more than a viewer needs |
+| [Rerun](https://github.com/rerun-io/rerun) | 0.47.0 (2026-12-16) | MIT or Apache-2.0 | A ready viewer for time-indexed multimodal data, with Rust and Python logging and dataframe queries | README warns to expect breaking changes. Its data model and viewer are its own; market-specific encodings, causal hiding and validity patterns would have to fit them |
+| [Plotters](https://github.com/plotters-rs/plotters) | 0.3.7 (2024-09-08) | MIT | Static plots to bitmap, SVG or canvas, for reports | CPU drawing; not for large interactive fields. No release in over two years, though the repository had commits in 2026 |
+| [iced](https://github.com/iced-rs/iced) | 0.14.0 (2025-12-07) | MIT | Retained, Elm-style GUI with wgpu and software renderers | README: experimental software. Would replace egui, not complement it |
+| [Macroquad](https://github.com/not-fl3/macroquad) | 0.4.16 (2026-07-30) | MIT or Apache-2.0 | Very small 2D drawing, easy WebAssembly | Game-oriented; no compute shaders in its drawing model, no GUI toolkit of egui's scope |
+| [kiss3d](https://github.com/dimforge/kiss3d), [three-d](https://github.com/asny/three-d) | 0.47.0, 0.19.0 (2026) | BSD-3-Clause, MIT | Quick 3D scientific views | A second rendering abstraction beside wgpu or OpenGL |
+| [Ratatui](https://github.com/ratatui/ratatui) | 0.30.2 (2026-06-19) | MIT | Cell grid, braille and block characters; works over SSH | Resolution is the character cell |
+| [ratatui-image](https://github.com/ratatui/ratatui-image) | 12.0.0 (2026-12-04) | MIT | Images in a Ratatui layout through Kitty, Sixel or iTerm2 protocols, with a half-block fallback | Encoding is blocking unless moved to another thread; see [terminal integration](engine/terminal.mdx) |
 
-A practical experiment: render a depth heatmap of one recorded hour with Canvas and WebGL, and measure frame time and memory before choosing.
+## Recommended stack
+
+```mermaid Proposed minimal rendering stack
+flowchart TB
+  view[View model and projections] --> cells[Ratatui cell renderer]
+  view --> scene[Scene: layers, scales, legends]
+  scene --> gpu[wgpu pipelines and WGSL]
+  scene --> gui[egui controls through eframe]
+  gui --> window[Native window]
+  gpu --> window
+  gpu --> png[Offscreen image]
+  png -.-> term[Terminal image protocol]
+```
+
+| Decision | Reason |
+| --- | --- |
+| wgpu is the only GPU abstraction | New encodings need their own shaders; one buffer and pipeline model to learn |
+| eframe supplies windows, input and controls | It uses wgpu by default, so one device draws both |
+| Use the wgpu version that egui uses | On the date above eframe 0.38.1 required wgpu 30 while wgpu had released 31 |
+| Heavy dependencies stay optional | The library and command line must build without any graphics crate |
+| Python stays for research | Views export the underlying columns (Arrow or Parquet), so Matplotlib, Plotly or a notebook can reproduce and extend any figure |
+
+Not proposed now: **Vello** (revisit for annotation-heavy or publication export), **Bevy** (revisit only if 3D scenes become central), **Rerun** (worth a separate experiment as an external inspector fed by exported data), Nannou for throwaway sketches outside the repository.
+
+## GPU requirements
+
+Native use needs a Vulkan, Metal or D3D12 capable adapter, or OpenGL in best-effort mode. The prototype reads a storage buffer in the fragment stage, which WebGL2 does not offer, so a browser build of it would need WebGPU. Terminal cell views need no GPU at all, and no computational result may depend on one. See also [CPU and GPU](../benchmarking/cpu-and-gpu.mdx).
+
+## Website demonstrations
+
+The documentation demonstrations are HTML, SVG or canvas code written for the site. They share definitions with this proposal, not code with a Rust renderer. Compiling the prototype's state code to WebAssembly is plausible, since it has no graphics dependency, but it has **not been attempted**: the `wasm32` target and bindings tooling were not set up. The static GitHub Pages deployment is unaffected.

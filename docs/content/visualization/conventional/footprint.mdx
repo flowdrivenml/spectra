@@ -1,0 +1,30 @@
+---
+status: exploratory
+description: Bid-side and ask-side traded volume by price inside each bar.
+---
+# Footprint charts
+
+Each bar is split into price levels showing volume executed against bids and against asks, $v^{bid}_p$ and $v^{ask}_p$. The original FinThesis footprint note derives a large family of features from this table.
+
+| Aspect | Footprint charts |
+| --- | --- |
+| Preserves | Volume by price and aggressor side per bar |
+| Discards | Order within the bar, resting liquidity, individual orders |
+| Required data | Trades with aggressor side |
+| Aggregation | Sum per bar, price bucket and side |
+| Temporal resolution | One bar |
+| Spatial (price) resolution | Tick or bucket |
+
+## Limitations
+
+Dense tables are hard to scan and need large marks. See the [footprint representation](../../features/footprint/representation.mdx).
+
+## Common interpretation errors
+
+- Comparing bid and ask at the same price as if they competed simultaneously.
+- Calling two-sided volume absorption; it is a heuristic.
+- Reading diagonal imbalance rules as standard: thresholds are choices.
+
+## Use as a baseline
+
+The reference for price-by-side aggregation; new views should say what they reveal that the table does not. See the [catalogue](../market-views.mdx).

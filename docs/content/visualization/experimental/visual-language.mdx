@@ -1,0 +1,49 @@
+---
+status: exploratory
+nav: Visual language
+description: The Spectra identity applied to charts, with colour scales and encodings that do not rely on colour alone.
+---
+# Visual language
+
+The site's identity stays: deep Bordeaux, dark burgundy, antique gold, ivory type, the triangular emblem and restrained atmosphere. It frames the charts. Inside them, colour is chosen for what it must communicate, in a small fixed vocabulary.
+
+## Meanings
+
+| Meaning | Colour | Second channel |
+| --- | --- | --- |
+| Aggressive buying | Blue `#3b87cc` | Upward triangle; extends up or right |
+| Aggressive selling | Orange `#c4621c` | Downward triangle; extends down or left |
+| Resting bids | Blue | Left of zero; below the mid |
+| Resting offers | Orange | Right of zero; above the mid |
+| Historical liquidity or activity | Bordeaux to ivory ramp | Position along time |
+| Absorption (estimated) | Plum `#b04a86` | Own panel; named as an estimate |
+| Inferred or estimated relation | Gold or plum | Dashed line |
+| Unobserved or interrupted | No colour | Diagonal hatching |
+| Observed and empty | Background | No hatching |
+| Censored or pending | Side colour | Outline only |
+| Selected | Ivory on dark, near black on light | Double outline, ring and a text readout |
+
+Aggressive and resting quantities share the side colour on purpose: one hue means one side. They are never stacked in one mark.
+
+## Scales
+
+| Kind | Use | Construction |
+| --- | --- | --- |
+| Sequential | Magnitude | Luminance rises monotonically from the surface; reversed in the light theme |
+| Single hue | Print and reduced colour vision | Ink density |
+| Diverging | Signed quantities | Blue and orange with a neutral midpoint at zero |
+| Cyclic | Phase | Not used: the [dial](phase-folded-dial.mdx) encodes phase as angle instead |
+
+The three categorical colours were checked against both themes' card surfaces for separation under simulated colour-vision deficiencies and for contrast of at least 3 to 1. The sequential ramp passes through several hues with monotonic lightness, but it has not been measured for perceptual uniformity; an engine should adopt a measured map such as those of the viridis family, or construct one in a perceptual space and test it.
+
+## Magnitude
+
+Area, volume and opacity are read less accurately than position and length. Depth is non-linear in most views because a few large levels dominate: the scaling (linear, square root, logarithmic, rank) is a visible control, and the number is always available. Where two displays are compared they need the same scale; the per-panel maxima used in the side-by-side twins differ, so compare their values, not their shades.
+
+## What to avoid
+
+Exchange-dashboard green and red, glowing effects that change apparent magnitude, rainbow scales, and decorative motion. Animation appears only as replay of events.
+
+## References
+
+Cleveland and McGill, *Graphical perception*, JASA 79 (1984).

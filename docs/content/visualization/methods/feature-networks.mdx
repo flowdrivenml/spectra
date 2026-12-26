@@ -1,0 +1,50 @@
+---
+status: exploratory
+description: Variables as nodes and strong relationships as edges, to find families and isolates.
+---
+# Feature networks
+
+Method 10 of the [17 recovered methodologies](index.mdx). **Original proposal:** a graph of variables with NetworkX layouts to reveal families, redundant groups and isolated variables. **Added here:** the edge rule and its sensitivity are part of the picture.
+
+## Research questions
+
+Which groups of features hang together? Which carry something no other does? Do relationships appear or vanish between periods?
+
+## Required inputs
+
+The similarity matrix of [similarity maps](similarity-maps.mdx) and an edge rule.
+
+## Mathematical foundations
+
+An edge joins $f$ and $g$ when $\lvert C_{fg}\rvert\ge\tau$. Alternatives that need no single threshold are the $k$ strongest neighbours of each node, or a minimum spanning tree on $\sqrt{2(1-C_{fg})}$. Partial correlation, from a regularized inverse covariance, asks whether a link remains once the other variables are held fixed.
+
+This is a graph of features. It is not the [computational graph](../../execution/computational-graph.mdx) of dependencies, and no edge shows that one variable drives another.
+
+## Visual encoding
+
+Node position comes from a force layout and has no unit. Edge width encodes strength, line style the sign. Node size stays fixed unless it encodes one stated quantity. Keep positions when the threshold or period changes, so that differences are visible.
+
+## Interaction model
+
+Slide $\tau$, select a node to list neighbours with values, collapse a community, jump to the matrix view.
+
+## Computational requirements
+
+$O(d^2)$ edges to evaluate; force layouts cost $O(d^2)$ per iteration without approximation.
+
+## Causality
+
+Same as the underlying similarities: full-period networks are descriptive.
+
+## Limitations
+
+Layout distance suggests meaning it does not have. Components change abruptly with $\tau$. Dense graphs become unreadable beyond a few hundred edges.
+
+## Possible implementation
+
+Spectra (proposed): node, edge and label primitives. FinThesis (proposed): NetworkX construction and layouts.
+
+## References
+
+- Fruchterman, T. M. J. and Reingold, E. M. (1991). Graph drawing by force-directed placement. *Software: Practice and Experience*, 21(11), 1129–1164.
+- Friedman, J., Hastie, T. and Tibshirani, R. (2008). Sparse inverse covariance estimation with the graphical lasso. *Biostatistics*, 9, 432–441.

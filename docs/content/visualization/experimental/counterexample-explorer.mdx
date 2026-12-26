@@ -1,0 +1,35 @@
+---
+status: exploratory
+nav: Counterexample explorer
+description: Similar conditions with different continuations, showing every neighbour including the awkward ones.
+---
+# Counterexample explorer
+
+**Origin.** *Counterexample explorer* in the original note *Visualization and Exploratory Analysis Ideas* (`engineering/draft/spectra/archive/`), proposed to counter visual confirmation bias. General method: [counterexamples](../methods/counterexamples.mdx).
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor. It is **not** the visualization engine.
+
+<VizDemo view="counterexamples" />
+
+## Definition
+
+Take the $k$ nearest earlier states of the query, chosen by distance **before** any outcome is looked at. For each, the outcome is $m_{s+h}-m_s$, which is complete because $s+h\le t$. Group as rose, fell or ambiguous with a declared band $\delta$. Where groups differ, show the difference in standard units:
+
+$$
+X_{s_1}-X_{s_2}
+$$
+
+## Rules of the view
+
+- All $k$ neighbours are listed. None is removed for being unhelpful.
+- Outcomes are hidden until revealed, and revealing does not change the selection.
+- Ambiguous outcomes are a group of their own, not rounded into one side.
+- When no contradiction is present the view says so, and that this proves nothing.
+
+## Limitations
+
+Eight neighbours are far too few for any estimate of frequencies. A feature difference between two cases is a lead for research, not an explanation. Repeatedly browsing and adjusting the features until the groups separate is fitting by eye.
+
+Method and research background: [counterexamples](../methods/counterexamples.mdx).

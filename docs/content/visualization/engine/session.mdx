@@ -1,0 +1,47 @@
+---
+status: proposed
+nav: Session and synchronization
+description: One logical visualization session shared by terminal, windows and future interfaces.
+---
+# Shared interaction and synchronization
+
+Every interface edits one logical **session**. Interfaces are views of it, so closing one loses nothing.
+
+## Session state
+
+| Group | Fields | Changed by |
+| --- | --- | --- |
+| Identity | dataset, run, configuration fingerprint | Opening a view |
+| Position | event index, replay time, speed, causal flag, active clock | Replay controls |
+| Window | instruments, visible time interval, price range, spatial resolution, memory horizon | Navigation |
+| Content | active features and layers, colour configuration | Configuration |
+| Attention | selected observations, annotation revision | Pointing and drawing |
+| Per window | camera, panel layout | That window only |
+
+Changes fall in two classes. **View changes** (pan, zoom, selection) are applied by the interface itself. **Computation changes** (resolution, half-life, features) are requests to the owner of the run; the view shows the old result, labelled stale, until the new one arrives.
+
+## Protocol
+
+```mermaid Proposed synchronization between owner and viewers
+flowchart LR
+  owner[Session owner] -->|snapshot with revision| viewer[Viewer]
+  owner -->|ordered deltas| viewer
+  viewer -->|typed commands| owner
+  owner -. too far behind .-> viewer
+```
+
+- Every change increments a revision. A command names the revision it was based on; a stale one is rejected rather than merged.
+- One writer for the replay position at a time; others follow. Which window leads is visible.
+- A version mismatch refuses to attach and says why.
+
+## Transport
+
+| Mechanism | Fits | Cost or risk |
+| --- | --- | --- |
+| In-process channels and shared immutable data (`Arc`) | One process, first version | Viewer cannot outlive the run |
+| Bounded queues | Between computation and view threads | Needs a stated overflow rule |
+| Unix domain socket | Separate viewer process on one machine | Serialization, permissions, stale socket files; not available in the same form everywhere |
+| Shared memory | Large columns without copying | Lifetime and versioning are hard; only if a measurement shows the socket is the limit |
+| Network service | Not proposed | Mandatory infrastructure and an access problem |
+
+Recommendation: start with in-process channels behind a snapshot and delta interface, then put the same messages on a Unix socket when a separate window is needed, as [terminal architecture](../../terminal/architecture.mdx) proposes for runs. Columnar payloads can use Arrow IPC, which the crate already depends on. Nothing listens on a network port.

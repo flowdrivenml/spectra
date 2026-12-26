@@ -1,0 +1,52 @@
+---
+status: exploratory
+description: Compare what follows many defined events across future horizons.
+---
+# Event study heatmaps
+
+Method 7 of the [17 recovered methodologies](index.mdx). **Original proposal:** detect interesting events automatically and tabulate events against future horizons so that hundreds of variables or events compare at once. **Established method:** the event study. **Added here:** uncertainty, counts and a baseline in every cell.
+
+## Research questions
+
+After event type $e$, how does the outcome at horizon $h$ differ from ordinary times? Is it consistent across periods and instruments?
+
+## Required inputs
+
+Event times with their availability, a response series (for example mid price), and a matched control sample.
+
+## Mathematical foundations
+
+For event times $T_e$ and response $r_{t,h}=\ln(M_{t+h}/M_t)$, the cell value is
+
+$$A_{e,h}=\frac1{\lvert T_e\rvert}\sum_{t\in T_e}r_{t,h}-\frac1{\lvert C_e\rvert}\sum_{t\in C_e}r_{t,h}$$
+
+with controls $C_e$ matched on, say, time of day and volatility. Overlapping horizons make observations dependent; estimate intervals with a block bootstrap.
+
+## Visual encoding
+
+Rows are events, columns horizons on a labelled, possibly logarithmic axis, colour diverging around zero. Cell text or size of an inner mark gives the count; hatching marks intervals that include zero or counts below a declared minimum.
+
+## Interaction model
+
+Open a cell to see the distribution and individual paths, including the [counterexamples](counterexamples.mdx).
+
+## Computational requirements
+
+$O(\lvert T_e\rvert\,H)$ per event type; bootstrap multiplies by the number of resamples.
+
+## Causality
+
+Events must be defined from information available at $t$. The response lies in the future by construction: these are analysis results with a known-at time of $t+h$, never features.
+
+## Limitations
+
+Many events times many horizons is heavy multiple testing. Clustered events are not independent. A mean can be driven by a few observations. Returns ignore costs and the ability to trade.
+
+## Possible implementation
+
+Spectra (proposed): event marking and aligned window extraction. FinThesis (proposed): the statistics, with Polars, NumPy and Plotly as in the draft.
+
+## References
+
+- MacKinlay, A. C. (1997). Event studies in economics and finance. *Journal of Economic Literature*, 35(1), 13–39.
+- Benjamini, Y. and Hochberg, Y. (1995). Controlling the false discovery rate. *Journal of the Royal Statistical Society B*, 57, 289–300.

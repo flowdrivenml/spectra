@@ -1,0 +1,48 @@
+---
+status: exploratory
+description: Compare the distribution of any variable across selected groups.
+---
+# Distribution explorer
+
+Method 16 of the [17 recovered methodologies](index.mdx). **Original proposal:** histograms, density plots, ECDF, violin, box and ridgeline plots for any selected group, especially regions of high-dimensional space. **Added here:** ECDF as the default comparison.
+
+## Research questions
+
+Do two groups differ, and where: centre, spread, tails or modes?
+
+## Required inputs
+
+A variable, two or more groups of observation identifiers, and validity counts.
+
+## Mathematical foundations
+
+The empirical distribution function $\hat F_n(x)=\frac1n\sum_i\mathbf 1[x_i\le x]$ needs no smoothing. The largest gap $D=\sup_x\lvert\hat F_A(x)-\hat F_B(x)\rvert$ is a useful summary; the usual Kolmogorov–Smirnov p-values assume independent samples, which market series generally are not. A kernel density depends on its bandwidth, and a histogram on its bin edges; both are displayed.
+
+## Visual encoding
+
+ECDF overlays by default; histograms with shared edges; ridgelines for many groups with a common scale. Every group shows $n$, the number missing and the extremes. Heavy tails get a second panel on a log scale, not silent clipping.
+
+## Interaction model
+
+Switch representation, adjust bins or bandwidth, brush a range to select those observations.
+
+## Computational requirements
+
+$O(n\log n)$ to sort once; streaming views use quantile sketches with a stated error.
+
+## Causality
+
+A group chosen with hindsight gives a hindsight distribution. A reference used for percentiles online must be trailing.
+
+## Limitations
+
+Densities can put mass where none is possible. Box and violin plots hide multimodality or invent it. Dependence reduces the effective sample size well below $n$.
+
+## Possible implementation
+
+Spectra (proposed): [quantile](../../features/operators/quantile.mdx) and [histogram](../../features/operators/histogram.mdx) operators. FinThesis (proposed): SciPy and Plotly figures.
+
+## References
+
+- Silverman, B. W. (1986). *Density Estimation for Statistics and Data Analysis*. Chapman and Hall.
+- Freedman, D. and Diaconis, P. (1981). On the histogram as a density estimator. *Zeitschrift für Wahrscheinlichkeitstheorie und verwandte Gebiete*, 57, 453–476.

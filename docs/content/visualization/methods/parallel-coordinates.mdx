@@ -1,0 +1,47 @@
+---
+status: exploratory
+description: Each observation is a polyline across several axes, filtered by brushing.
+---
+# Parallel coordinates
+
+Method 11 of the [17 recovered methodologies](index.mdx). **Original proposal:** lines crossing multiple variable axes with an outcome axis, for parameter searches, selected subsets and combinations of conditions. **Established method:** Inselberg's parallel coordinates.
+
+## Research questions
+
+Which combinations of ranges go together? What do the best trials, or the observations in a selection, have in common?
+
+## Required inputs
+
+A table of observations or trials with a handful of numeric columns, typically up to about a dozen.
+
+## Mathematical foundations
+
+Observation $x_i\in\mathbb R^d$ is drawn through the points $(j, s_j(x_{ij}))$ for axes $j=1..d$, with each axis scaled by its own declared map $s_j$. A brush on axis $j$ is an interval $I_j$; the selection is $\{i : x_{ij}\in I_j \text{ for every brushed } j\}$.
+
+## Visual encoding
+
+Axes carry their units and ranges. Lines use low opacity or density shading; the selection is drawn on top. A missing value leaves a visible break or passes through a separate rail below the axis, never through zero.
+
+## Interaction model
+
+Brush several axes, reorder and invert axes, send the selection to [linked views](linked-views.mdx).
+
+## Computational requirements
+
+$O(nd)$ per redraw; beyond roughly tens of thousands of lines, aggregate into per-segment density on the GPU.
+
+## Causality
+
+Columns that are future outcomes must be labelled as such. Brushing on an outcome and reading off feature ranges is in-sample selection.
+
+## Limitations
+
+Only adjacent axes are compared easily, so order matters. Crossing lines clutter quickly. Independent axis scaling exaggerates small differences.
+
+## Possible implementation
+
+Spectra (proposed): polyline and density primitives, shared brush predicates. FinThesis (proposed): Plotly parallel coordinates over studies.
+
+## References
+
+- Inselberg, A. (1985). The plane with parallel coordinates. *The Visual Computer*, 1, 69–91.

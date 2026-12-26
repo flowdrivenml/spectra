@@ -1,0 +1,112 @@
+---
+status: proposed
+nav: Configuration
+description: Scenes, views, layers, bindings, mappings and replay settings in the unified TOML configuration.
+---
+# Visualization configuration
+
+Visualization settings are part of the [unified configuration](../../configuration/index.mdx): the same schema, layering and validator. Proposed syntax; nothing reads it except the documentation's reference validator.
+
+## Example
+
+This file is layered as a pipeline over the minimal project example and is checked by a unit test.
+
+```toml
+# A pipeline layer adding one view over the minimal example. Proposed syntax.
+schema_version = 1
+
+[input]
+depth = "data/depth.parquet"
+depth_updates = "absolute"
+
+[visualization]
+presentation = "native_window"
+backend = "wgpu"
+refresh_hz = 60
+annotations = "annotations/btc.jsonl"
+
+[visualization.replay]
+mode = "historical"
+speed = 4.0
+causal = true
+checkpoint_interval = "1m"
+
+[visualization.views.main]
+instrument = "example.perpetual.linear.BTC-USDT"
+coordinate = "absolute_ticks"
+clock = "physical_time"
+layers = ["liquidity", "pressure", "absorption", "levels"]
+link = ["time", "price", "selection"]
+
+[visualization.views.features]
+instrument = "example.perpetual.linear.BTC-USDT"
+layers = ["raster"]
+link = ["time", "selection"]
+
+[visualization.layers.liquidity]
+kind = "historical_liquidity"
+memory = "15m"
+resolution_ticks = 2
+full_scale = 25.0 # BTC, chosen before looking at the replayed data
+
+[visualization.layers.pressure]
+kind = "execution_pressure"
+memory = "5m"
+color_scale = "diverging"
+normalization = "trailing_rank"
+
+[visualization.layers.absorption]
+kind = "absorption"
+opacity = 0.7
+
+[visualization.layers.levels]
+kind = "support_resistance"
+source = "historical_execution"
+
+[visualization.layers.raster]
+kind = "feature_raster"
+features = ["delta", "volatility"]
+normalization = "trailing_rank"
+```
+
+## Model
+
+| Concept | Where it lives |
+| --- | --- |
+| Scene | The set of `visualization.views.*` tables of one configuration |
+| Viewport | One view: instrument, price coordinate, clock and layer order |
+| Layer | `visualization.layers.<name>`: a registered kind with parameters |
+| Data binding | A layer's `features` or `source` names [feature](../../configuration/analytics.mdx) tables, so the planner knows what to compute |
+| Visual mapping | `color_scale`, `normalization`, `full_scale`, `opacity` |
+| Rendering parameters | `presentation`, `backend`, `refresh_hz` |
+| Theme | `theme` |
+| Interaction rules, shared selections | `link` on each view |
+| Layout persistence | A separate file named by `layout`, written by the application |
+| Drawings | A separate file named by `annotations` |
+
+Changes from the illustrative syntax in the original request: layers and views are **named tables** rather than arrays, so that layers can be referenced, overridden one key at a time and validated individually, as `sampling` and `features` tables already are. Pixel positions, window sizes and camera state are not configuration.
+
+A layer's `memory` is a half-life of historical state. It changes computed values, so its change class is `reinitialization`, unlike opacity or pan and zoom.
+
+## Fields
+
+<ConfigFields sections="visualization" />
+
+## Constraints
+
+| Rule | Effect |
+| --- | --- |
+| `causal_replay_normalization` | `full_sample` normalization is refused while `replay.causal` is true |
+| `cells_renderer`, `pixel_renderer` | The renderer must match the presentation |
+| `book_layers_need_depth` | Liquidity and absorption layers need depth input |
+
+```toml
+# invalid: causal_replay_normalization
+[visualization.layers.pressure]
+kind = "execution_pressure"
+normalization = "full_sample"
+```
+
+## Editing from the terminal
+
+The [configuration editor](../../terminal/configuration-editor.mdx) would generate forms for these fields from the schema, like any other. The current terminal demonstration does not show them.

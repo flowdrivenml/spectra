@@ -1,0 +1,29 @@
+---
+status: exploratory
+description: A scrolling list of executions.
+---
+# Time and sales
+
+One row per trade: time, price, size, aggressor side.
+
+| Aspect | Time and sales |
+| --- | --- |
+| Preserves | Exact values and feed order |
+| Discards | Overview, shape, book context |
+| Required data | Trades |
+| Aggregation | None, or merging rows at one time and price, which must be declared |
+| Temporal resolution | Every record |
+| Spatial (price) resolution | Exact |
+
+## Limitations
+
+At high rates rows pass faster than they can be read; a display may skip frames but should say how many rows it skipped.
+
+## Common interpretation errors
+
+- Assuming each row is one order.
+- Judging pace from scroll speed when the view throttles.
+
+## Use as a baseline
+
+The numerical inspection that every graphical view should be able to open. See the [catalogue](../market-views.mdx).

@@ -1,0 +1,64 @@
+---
+status: exploratory
+nav: Liquidity age pyramid (new)
+description: Current depth split by how long each level has been occupied, bids against offers.
+---
+# Liquidity age pyramid
+
+<Callout type="research" title="New concept">
+Introduced by this proposal. It does not come from the original research notes. The technique it borrows from population pyramids in demography is established; its use on market data here is untested.
+</Callout>
+
+## Market phenomenon
+
+Two books with equal depth can be made of long-standing levels or of levels that have just appeared.
+
+## Required observations
+
+Level-2 updates and coverage.
+
+## Mathematical representation
+
+$$
+N^{\text{side}}_a(t)=\sum_{p:\ \text{age}_t(p)\in a} q_t(p)
+$$
+
+over age cohorts $a$ of the current level spells. Levels with unknown start are counted in their observed cohort and reported, because their true age is at least that.
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor.
+
+<VizDemo view="pyramid" />
+
+## Visual encoding
+
+Age upwards, size outwards, bids left and offers right.
+
+## Interaction
+
+Move the cursor and watch cohorts age. The twins differ although their final books match.
+
+## Potential advantage over conventional charts
+
+Depth charts and ladders discard age entirely.
+
+## Computational complexity
+
+$O(P)$ per displayed frame.
+
+## Rendering approach
+
+Eight rectangles; small multiples for several times or venues.
+
+## Potential misinterpretation
+
+This is level age, not order age. Depth at an old level may consist of orders placed a moment ago.
+
+## Proposed verification experiment
+
+Test whether the age mix of depth near the mid adds anything to depth alone in explaining later depletion, on recordings not used to choose the cohorts.
+
+## References
+
+Preston, Heuveline and Guillot, *Demography: Measuring and Modeling Population Processes* (2001).

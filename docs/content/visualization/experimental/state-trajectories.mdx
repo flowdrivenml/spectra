@@ -1,0 +1,52 @@
+---
+status: exploratory
+nav: State trajectories
+description: A feature vector drawn as a path through a reduced space, with offline fitting kept apart.
+---
+# Market state trajectories
+
+**Origin.** *High-dimensional state map* and *cluster visualization* in the original note *Visualization and Exploratory Analysis Ideas*, and the state representation of the clocks and state-space note (`engineering/draft/spectra/`).
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor. It is **not** the visualization engine.
+
+<VizDemo view="trajectories" />
+
+## Definition
+
+$X_t\in\mathbb R^d$ collects smoothed signed flow, imbalance, depth, book updates, trade count, absolute and signed mid change and withdrawals, standardized with mean and deviation from a warm-up of the first 35 seconds, then frozen. Principal components $w_1,w_2$ of the warm-up sample give
+
+$$
+z_t=\bigl(w_1^\top(X_t-\bar X),\ w_2^\top(X_t-\bar X)\bigr)
+$$
+
+State velocity is $\lVert z_t-z_{t-1}\rVert$ per second; long segments are fast changes.
+
+## Causal and offline views
+
+| View | Fitted on | Usable in a causal replay |
+| --- | --- | --- |
+| Frozen warm-up PCA | First 35 s | Yes, from second 35 |
+| Offline PCA | Everything shown | No: later data rotates earlier points |
+| Direct projection | Nothing but the warm-up scale | Yes, and the axes keep their meaning |
+
+Switch between them and watch the same seconds move.
+
+## Embeddings not demonstrated
+
+UMAP and diffusion maps preserve neighbourhoods rather than global distance, depend on parameters and random initialization, and can show clusters that are artefacts. They belong to an offline research view with the fit, seed and version recorded. Clustering and regime colouring are covered by [regimes](../methods/regimes.mdx) and [state maps](../methods/state-maps.mdx). Three-dimensional trajectories are discussed with the [other three-dimensional forms](three-dimensional.mdx).
+
+## Cost
+
+Projection is $O(d)$ per observation once axes are fixed; fitting PCA is $O(nd^2)$ plus the decomposition.
+
+## Limitations
+
+Two components hide the rest of the variance, which the view reports. Distance on screen is not distance in $\mathbb R^d$. Standardization from a quiet warm-up can make a later regime look extreme.
+
+## References
+
+Jolliffe, *Principal Component Analysis*, 2nd ed. (2002); McInnes, Healy and Melville, *UMAP*, arXiv:1802.03426; Coifman and Lafon, *Diffusion maps*, Applied and Computational Harmonic Analysis 21 (2006).
+
+Method and research background: [state maps](../methods/state-maps.mdx).

@@ -1,0 +1,30 @@
+---
+status: exploratory
+description: Forced closures marked at their time and price.
+---
+# Liquidations
+
+Marks for published liquidation orders, sized by quantity, or summed by price. See [liquidations](../../features/structural/liquidations.mdx) and [liquidation profile](../../features/derivatives/liquidation-profile.mdx).
+
+| Aspect | Liquidations |
+| --- | --- |
+| Preserves | Reported forced orders with side and size |
+| Discards | Events the venue does not publish, positions still at risk |
+| Required data | Venue liquidation feed, with its publication rules |
+| Aggregation | Optional buckets by time and price |
+| Temporal resolution | Feed timestamp, possibly throttled |
+| Spatial (price) resolution | Order or fill price as published |
+
+## Limitations
+
+Some feeds publish only a subset, so totals can be lower bounds. Side conventions differ between venues.
+
+## Common interpretation errors
+
+- Treating the feed as complete.
+- Confusing order side with the position that was closed.
+- Presenting estimated liquidation *levels* as observed data.
+
+## Use as a baseline
+
+The observed events against which any estimate must be checked. See the [catalogue](../market-views.mdx).

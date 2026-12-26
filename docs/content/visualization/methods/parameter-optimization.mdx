@@ -1,0 +1,48 @@
+---
+status: exploratory
+description: Inspect the whole set of trials, not only the winner.
+---
+# Parameter optimization visualization
+
+Method 13 of the [17 recovered methodologies](index.mdx). **Original proposal:** parameter heatmaps, 3D surfaces, parallel coordinates and trial-history plots, using Optuna and Plotly. **Added here:** trial count, failed trials and held-out results always on screen.
+
+## Research questions
+
+Is the best setting on a plateau or an isolated spike? Which parameters matter? Would the ranking hold on another period?
+
+## Required inputs
+
+A trial table: parameters, objective on each split, status, cost and configuration identity. See [parameter sweeps](../../execution/parameter-sweeps.mdx).
+
+## Mathematical foundations
+
+Trial history plots $J_k$ and the running best $J^\star_k=\max_{i\le k}J_i$. The running best rises even when every trial is noise: the expected maximum of $N$ independent standard normal scores grows roughly like $\sqrt{2\ln N}$. Rank correlation of $J$ between selection and held-out periods is a direct check on transfer.
+
+## Visual encoding
+
+Parameter A by parameter B heatmap with untried cells blank and failed trials marked; history with running best; parallel coordinates; a scatter of selection against held-out objective. A slice through other parameters must say which values are fixed or how they were aggregated.
+
+## Interaction model
+
+Filter trials, compare two configurations, open the underlying run.
+
+## Computational requirements
+
+Plotting is $O(N)$ in trials; the cost is the trials themselves. Performance tuning of the engine is a separate subject under [benchmarking](../../benchmarking/multi-objective.mdx).
+
+## Causality
+
+The optimiser must not see the final evaluation period. Once it has been looked at and acted on, it is no longer held out.
+
+## Limitations
+
+Adaptive samplers leave uneven coverage, which distorts surfaces and importance estimates. Interpolated surfaces suggest optima that were never run.
+
+## Possible implementation
+
+Spectra (proposed): run identity and result tables. FinThesis (proposed): Optuna studies and their plots; shared primitives for heatmaps and coordinates.
+
+## References
+
+- Akiba, T. and others (2019). Optuna: a next-generation hyperparameter optimization framework. *KDD*.
+- Bailey, D. H., Borwein, J., López de Prado, M. and Zhu, Q. J. (2017). The probability of backtest overfitting. *Journal of Computational Finance*, 20(4).

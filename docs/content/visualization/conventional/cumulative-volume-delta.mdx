@@ -1,0 +1,30 @@
+---
+status: exploratory
+description: Running sum of signed volume.
+---
+# Cumulative volume delta
+
+$\mathrm{CVD}_t=\sum_{i\le t} s_i q_i$ with aggressor sign $s_i\in\{-1,+1\}$, from a declared reset point.
+
+| Aspect | Cumulative volume delta |
+| --- | --- |
+| Preserves | Net aggressor volume since the reset |
+| Discards | Gross volume, price of execution, resting side |
+| Required data | Trades with side |
+| Aggregation | Cumulative sum, sampled for display |
+| Temporal resolution | Each trade |
+| Spatial (price) resolution | None: price is collapsed |
+
+## Limitations
+
+The level depends on the start point; only changes are meaningful. A gap breaks the sum. See [cumulative volume delta](../../features/order-flow/cumulative-volume-delta.mdx).
+
+## Common interpretation errors
+
+- Treating a price and CVD divergence as a reversal signal without evidence.
+- Choosing axis scales that manufacture agreement or divergence.
+- Comparing levels across instruments.
+
+## Use as a baseline
+
+A one-dimensional baseline for execution pressure views. See the [catalogue](../market-views.mdx).

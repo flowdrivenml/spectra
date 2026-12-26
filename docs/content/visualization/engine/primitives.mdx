@@ -1,0 +1,68 @@
+---
+status: proposed
+nav: Primitives and encodings
+description: Composable drawing primitives, what each visual property means mathematically, and where perception limits it.
+---
+# Visualization primitives
+
+Chart types are compositions, not building blocks. A new representation should be a new combination of primitives and mappings, or one new primitive, never a new renderer.
+
+## Catalogue
+
+| Group | Primitives | Typical GPU form |
+| --- | --- | --- |
+| Marks | points, glyphs, rectangles, cells, text | Instanced quads |
+| Paths | lines, polylines, curves, arrows, vectors, temporal trails | Expanded strips |
+| Areas | polygons, bands, ribbons, contour lines | Triangulated meshes |
+| Fields | heatmaps, textures, scalar, vector and density fields | Texture or storage buffer read per pixel |
+| Structures | graphs, surfaces, meshes, volumes | Meshes with depth; volumes by ray marching |
+| Dynamic | particle systems, dynamic annotations | Compute or vertex animation |
+
+Particle motion and flow animation draw the eye and imply objects that move. Use them only where particles represent countable events, and say what a particle is.
+
+## A layer is a mapping
+
+A layer takes rows of data $r$ and assigns each visual property $c$ through a scale:
+
+$$
+v_c(r) = R_c\!\left( \operatorname{clip}_{[0,1]} \frac{T(x_c(r)) - T(d_{\min})}{T(d_{\max}) - T(d_{\min})} \right)
+$$
+
+where $x_c$ is the quantity bound to the channel, $T$ a transform (identity, signed logarithm, rank), $[d_{\min}, d_{\max}]$ the domain and $R_c$ the range in pixels or colour. The legend shows $x_c$, its unit, $T$, the domain and whether values were clipped. The domain is fixed or taken from past observations only during [causal replay](../replay.mdx).
+
+## Properties and their meaning
+
+| Property | Reads as | Suitable for | Perceptual limit |
+| --- | --- | --- | --- |
+| Horizontal, vertical position | $x = a + b\,t$ | The two most important quantities | Most accurate channel; spend it first |
+| Depth, 3D position | Projected coordinate | A third dimension with rotation | Perspective and occlusion make values unreadable from one view |
+| Width, height | Length $\propto$ value | Quantities from a common baseline | Stacked segments without a baseline are read poorly |
+| Radius, area | Area $\propto$ value, so $r = \sqrt{A/\pi}$ | Trade size | Areas are judged less accurately than lengths; radius proportional to value exaggerates quadratically |
+| Volume | Volume $\propto$ value | Avoid | Judged worse than area |
+| Colour hue | Category | Side, state | Few categories; never the only carrier |
+| Lightness | Ordered magnitude | Heatmaps with a perceptually uniform map | Neighbours change apparent lightness |
+| Opacity | $C = \alpha C_{\text{front}} + (1-\alpha) C_{\text{back}}$ | De-emphasis | Blends cannot be decoded back into two values; order matters |
+| Orientation | Angle of a direction | Vector fields | Cyclic; use only for cyclic or directional quantities |
+| Curvature | Bend of a path | Rarely | Hard to compare |
+| Velocity, animation | Motion per frame | Change over replay | Vanishes on pause or in print; offer a static form |
+| Lifetime | Duration on screen or in data | Trails, fading memory | State the decay law, for example $\alpha = 2^{-\Delta t / h}$ |
+| Texture, hatching | Pattern density or type | Validity, a second magnitude | Aliases when cells are only a few pixels |
+
+Cleveland and McGill's experiments, *Graphical Perception* (Journal of the American Statistical Association, 1984), are the usual basis for ranking position above length, angle and area. They studied static charts, not these fields, so the ranking is a starting point to test, not a result for market views.
+
+## Reserved encodings
+
+So that views read alike, proposed for all of them:
+
+| Meaning | Encoding | Not by colour alone |
+| --- | --- | --- |
+| Buying, resting bids | Blue | Below the mid, or upward marks |
+| Selling, resting asks | Orange | Above the mid, or downward marks |
+| Historical memory | Wine to antique gold | Drawn beneath present values |
+| Absorption (estimated) | Gold outline | Outline and label |
+| Feed gap | Grey crossed stripes | Pattern |
+| Outside observed depth | Grey dots | Pattern |
+| Estimated or inferred | Dashed edge | Pattern |
+| Selection | White outline | Shape |
+
+Unobserved is never zero and never the lowest colour of a scale. The palette's colour-vision behaviour has not been tested with users.

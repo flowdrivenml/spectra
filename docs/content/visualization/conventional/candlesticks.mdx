@@ -1,0 +1,35 @@
+---
+status: exploratory
+description: Open, high, low and close per sample drawn as body and wicks.
+---
+# Candlestick charts
+
+For the trades in one sample, a body spans open $O$ to close $C$ and wicks reach the high $H$ and low $L$. The original research catalogues candle geometry as features: $R=H-L$, body $B=C-O$, upper wick $H-\max(O,C)$, lower wick $\min(O,C)-L$.
+
+| Aspect | Candlestick charts |
+| --- | --- |
+| Preserves | Four prices per sample and their order in the sense of first and last |
+| Discards | Path inside the sample, order of high and low, volume, side, the book |
+| Required data | Trades (or a quote series, stated) |
+| Aggregation | First, max, min, last over each sample of a declared clock |
+| Temporal resolution | One sample; wall-clock duration varies on activity clocks |
+| Spatial (price) resolution | Exact ticks, limited by pixels |
+
+## Limitations
+
+A sample with no trades has no candle: it is not a flat candle at the previous close. A long sample can hide any number of reversals.
+
+## Common interpretation errors
+
+- Reading a wick as rejection without knowing what traded there.
+- Comparing bodies across time frames or scales.
+- Treating named patterns as established signals.
+- Using a candle before its sample has closed.
+
+## Use as a baseline
+
+Any alternative must show what it adds beyond $O, H, L, C$ on the same samples. See the [catalogue](../market-views.mdx).
+
+## References
+
+- Nison, S. (1991). *Japanese Candlestick Charting Techniques*. New York Institute of Finance.

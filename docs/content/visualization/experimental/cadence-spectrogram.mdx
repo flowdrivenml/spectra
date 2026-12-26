@@ -1,0 +1,64 @@
+---
+status: exploratory
+nav: Cadence spectrogram (new)
+description: Period against time for execution flow, exposing schedules that repeat.
+---
+# Cadence spectrogram
+
+<Callout type="research" title="New concept">
+Introduced by this proposal. It does not come from the original research notes. The technique it borrows from signal processing is established; its use on market data here is untested.
+</Callout>
+
+## Market phenomenon
+
+Executions repeating on a schedule, such as sliced orders, hidden inside a busy tape. Periodic execution detection is raised in the original draft on TWAP detection; the spectral view is new here.
+
+## Required observations
+
+Time-stamped trades with side, or book update counts.
+
+## Mathematical representation
+
+Over the trailing window of $N=48$ seconds with mean $\bar x$:
+
+$$
+A_t(P)=\frac{2}{N}\Bigl\lvert\sum_{s=t-N+1}^{t}(x_s-\bar x)\,e^{-2\pi i s/P}\Bigr\rvert
+$$
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor.
+
+<VizDemo view="cadence" />
+
+## Visual encoding
+
+Time across, period up, brightness amplitude. Cells before the window is full are hatched.
+
+## Interaction
+
+Choose bought, sold or update counts and read any cell. The repeating scenario contains an 8-second purchase inside a slower cycle.
+
+## Potential advantage over conventional charts
+
+A tape or a volume histogram shows bursts; it does not say that they recur every $P$ seconds, especially when they are small against other flow.
+
+## Computational complexity
+
+$O(N)$ per period per step by direct sum, or $O(1)$ with a sliding transform.
+
+## Rendering approach
+
+A scrolling texture, one new column per step.
+
+## Potential misinterpretation
+
+A square-like rhythm produces harmonics that are not separate schedules. Sampling at one second aliases anything faster than two seconds. Exchange timers and funding cycles are periodic without any execution algorithm.
+
+## Proposed verification experiment
+
+Inject schedules of known period and size into recorded flow and measure the detection rate against the false-alarm rate on unaltered data, including jittered schedules.
+
+## References
+
+Welch, *The use of fast Fourier transform for the estimation of power spectra*, IEEE Transactions on Audio and Electroacoustics 15 (1967). Original draft: `engineering/draft/spectra/features/twap periodic execution detection.md`.

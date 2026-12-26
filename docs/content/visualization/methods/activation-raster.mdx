@@ -1,0 +1,54 @@
+---
+status: exploratory
+description: Hundreds of features against time in one zoomable matrix with price above.
+---
+# Time × feature activation raster
+
+Method 17 of the [17 recovered methodologies](index.mdx). **Original proposal:** a very large interactive matrix with zoom, period selection, row sorting and clustering, filtering and price above it, using Plotly, Dash and SciPy. It differs from the [feature heatmap](feature-heatmaps.mdx) in scale and in being organised around **activation**: when something is unusual. **Added here:** an explicit activation definition.
+
+## Research questions
+
+What lit up around this move, and in which order? Which features rarely activate together?
+
+## Required inputs
+
+Many normalized feature series on one declared clock, with validity, and a price series for orientation.
+
+## Mathematical foundations
+
+One definition of activation uses a trailing score $z_{f,t}$:
+
+$$a_{f,t}=\mathbf 1[\lvert z_{f,t}\rvert\ge\theta_f]$$
+
+A screen column covering samples $B$ then shows the activated share $\frac{1}{\lvert B_v\rvert}\sum_{t\in B_v}a_{f,t}$ over the valid samples $B_v$, or the maximum magnitude. Which one is stated in the legend.
+
+## Visual encoding
+
+A price panel on the same time axis, rows grouped by family, sequential colour for activation share, sign by a separate mark when needed, hatching for invalid. Row labels collapse into group bands when too small to read.
+
+## Interaction model
+
+Zoom, select a period to re-rank rows by activity inside it, cluster rows, pin rows, open a feature's specification.
+
+## Computational requirements
+
+$d=1000$ features over $n=10^6$ samples is $10^9$ cells, 4 GB as 32-bit floats, so tiles at several resolutions are needed. These numbers are arithmetic, not measurements.
+
+## Causality
+
+Scores trail. Sorting rows by what happens after a selected time is a retrospective view and labelled so.
+
+## Limitations
+
+Thresholds create events from continuous values. With hundreds of rows something is always active. Vertical alignment within one column says nothing about order inside that column.
+
+## Possible implementation
+
+Spectra (proposed): tiled matrix textures on the GPU and incremental columns; a candidate flagship view of the native and terminal interfaces. FinThesis (proposed): row clustering and research exports.
+
+## References
+
+- Gerstein, G. L. and Kiang, N. Y.-S. (1960). An approach to the quantitative analysis of electrophysiological data from single neurons. *Biophysical Journal*, 1, 15–28. The raster display in neuroscience.
+- Keim, D. A. (2000). Designing pixel-oriented visualization techniques. *IEEE Transactions on Visualization and Computer Graphics*, 6(1), 59–78.
+
+Experimental view: [activation raster](../experimental/activation-raster.mdx).

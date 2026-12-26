@@ -1,0 +1,34 @@
+---
+status: exploratory
+description: Current bid and ask size at each price level.
+---
+# Order book ladder
+
+A price axis with resting bid and ask quantity per level, at one moment.
+
+| Aspect | Order book ladder |
+| --- | --- |
+| Preserves | Visible size per price now, spread |
+| Discards | All history, queue order and individual orders in L2, levels beyond published depth |
+| Required data | A reconstructed [book](../../features/spatial/spatial-state.mdx) with continuity checks |
+| Aggregation | Optional price grouping, which changes apparent walls |
+| Temporal resolution | Latest applied update |
+| Spatial (price) resolution | Tick or group |
+
+## Limitations
+
+Flicker hides churn between frames. After a gap the ladder is invalid until resynchronised.
+
+## Common interpretation errors
+
+- Reading resting size as intention to trade.
+- Treating a size decrease as cancellation when it may be execution.
+- Assuming an empty row beyond coverage is empty.
+
+## Use as a baseline
+
+The instantaneous state that history-based views extend. See the [catalogue](../market-views.mdx).
+
+## References
+
+- Gould, M. D. and others (2013). Limit order books. *Quantitative Finance*, 13(11), 1709–1742.

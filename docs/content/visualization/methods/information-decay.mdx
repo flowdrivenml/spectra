@@ -1,0 +1,52 @@
+---
+status: exploratory
+description: How the relationship between each feature and later outcomes changes with horizon.
+---
+# Information-decay maps
+
+Method 8 of the [17 recovered methodologies](index.mdx). **Original proposal:** a variables by horizon heatmap to find short-lived, delayed, persistent and horizon-dependent effects. **Related established work:** response functions in market microstructure.
+
+## Research questions
+
+For which horizons does a feature relate to what follows, and how fast does that fade?
+
+## Required inputs
+
+Features at $t$, returns or other outcomes over $(t+\ell, t+\ell+w]$, and period splits.
+
+## Mathematical foundations
+
+One simple measure is the rank correlation
+
+$$\rho_f(h)=\operatorname{corr}_S\big(x_{f,t},\,r_{t,h}\big)$$
+
+Cumulative returns over $(t,t+h]$ overlap, so an early effect stays visible at long horizons. To separate delay from persistence use non-overlapping intervals $(t+h_{k-1},t+h_k]$. Mutual information can capture non-monotone relations but is biased upward in small samples; compare it with a shuffled baseline. See [response function](../../features/impact/response-function.mdx).
+
+## Visual encoding
+
+Rows are features, columns horizons with a labelled scale, colour diverging for correlation and sequential for information. A side column shows stability: the share of periods with the same sign.
+
+## Interaction model
+
+Sort by peak horizon; open a row as a line with intervals; switch between cumulative and incremental.
+
+## Computational requirements
+
+$O(d\,H\,n\log n)$ for rank correlations.
+
+## Causality
+
+Uses future values by definition. Selecting features from the map and testing them on the same period is look-ahead in the research process: confirm on a later one.
+
+## Limitations
+
+Weak correlations are typical and intervals are wide when horizons overlap. Association is not causation and says nothing about tradability.
+
+## Possible implementation
+
+Spectra (proposed): horizon-aligned outcome columns marked with their known-at time. FinThesis (proposed): the study and figure.
+
+## References
+
+- Bouchaud, J.-P., Gefen, Y., Potters, M. and Wyart, M. (2004). Fluctuations and response in financial markets. *Quantitative Finance*, 4(2), 176–190.
+- Kraskov, A., Stögbauer, H. and Grassberger, P. (2004). Estimating mutual information. *Physical Review E*, 69, 066138.

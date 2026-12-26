@@ -220,14 +220,18 @@ export function resolve(source: Source): Resolution {
     explicit.set(key, { ...origin, value: plain(origin.value) });
   }
 
-  // Instance names of the named tables, such as sampling.<name>.
-  const names = (section: string) => [
+  // Instance names of the named tables under a prefix, such as
+  // sampling.<name> or visualization.layers.<name>.
+  const names = (prefix: string) => [
     ...new Set(
       [...explicit.keys()]
-        .filter((k) => k.startsWith(section + "."))
-        .map((k) => k.split(".")[1]),
+        .filter((k) => k.startsWith(prefix + "."))
+        .map((k) => k.slice(prefix.length + 1).split(".")[0]),
     ),
   ];
+  const table = (id: string) => id.slice(0, id.indexOf(".*"));
+  const nameIn = (id: string, key: string) =>
+    key.split(".")[id.split(".").indexOf("*")];
   const bind = (id: string, name?: string) =>
     name ? id.replace("*", name) : id;
 
@@ -236,7 +240,7 @@ export function resolve(source: Source): Resolution {
     if (set) return set.value;
     const field = fieldFor(key);
     if (field?.default === undefined) return;
-    const name = field.id.includes("*") ? key.split(".")[1] : undefined;
+    const name = field.id.includes("*") ? nameIn(field.id, key) : undefined;
     return available(field, name) ? field.default : undefined;
   };
   const holds = (c: Condition, name?: string): boolean => {
@@ -254,7 +258,9 @@ export function resolve(source: Source): Resolution {
     const section = schema.sections.find(
       (s) => s.id === field.id.split(".")[0],
     );
-    const instances = field.id.includes("*") ? names(section!.id) : [undefined];
+    const instances = field.id.includes("*")
+      ? names(table(field.id))
+      : [undefined];
     for (const name of instances) {
       const key = bind(field.id, name);
       const set = explicit.get(key);
@@ -277,8 +283,10 @@ export function resolve(source: Source): Resolution {
         (!section || section.required || names(section.id).length || name)
       )
         errors.push(`${key}: required`);
-      if (field.ref && set && !names(field.ref).includes(String(set.value)))
-        errors.push(`${key}: no ${field.ref} table named ${set.value}`);
+      if (field.ref && set)
+        for (const target of [set.value].flat())
+          if (!names(field.ref).includes(String(target)))
+            errors.push(`${key}: no ${field.ref} table named ${target}`);
     }
   }
 
@@ -286,7 +294,7 @@ export function resolve(source: Source): Resolution {
     const wildcard = [...rule.when, ...rule.require]
       .map((c) => ("field" in c ? c.field : ""))
       .find((id) => id.includes("*"));
-    const instances = wildcard ? names(wildcard.split(".")[0]) : [undefined];
+    const instances = wildcard ? names(table(wildcard)) : [undefined];
     for (const name of instances)
       if (
         rule.when.every((c) => holds(c, name)) &&

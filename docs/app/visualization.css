@@ -1,0 +1,148 @@
+/* Experimental visualizations. Builds on the .lab panel.
+   Sides and estimates keep their own hues in both themes; see visual language. */
+.viz {
+  --viz-buy: #3b87cc;
+  --viz-sell: #c4621c;
+  --viz-absorption: #b04a86;
+  min-width: 0;
+}
+.viz figure {
+  margin: 0;
+  min-width: 0;
+}
+.viz-field canvas {
+  display: block;
+  border: 1px solid var(--line);
+  cursor: crosshair;
+}
+.viz-field,
+.viz-plot {
+  min-width: 0;
+  margin-bottom: 0.6rem;
+}
+.viz canvas:focus-visible,
+.lab.viz svg:focus-visible {
+  outline: 2px solid var(--focus, var(--primary));
+  outline-offset: 2px;
+}
+.viz p.viz-readout,
+.viz p.viz-caption,
+.viz .viz-note {
+  margin: 0.25rem 0;
+  font-size: 0.78rem;
+  color: var(--color-fd-muted-foreground);
+}
+.viz p.viz-readout {
+  min-height: 1.4em;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+}
+.viz-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 0.8rem;
+  align-items: start;
+}
+.viz-pair > * {
+  min-width: 0;
+}
+.viz-square {
+  max-width: 44rem;
+}
+.viz .lab-controls label,
+.viz .lab-params label,
+.viz select {
+  max-width: 100%;
+}
+.viz input[type="range"] {
+  max-width: 100%;
+}
+/* These plots are drawn at their measured width, so text needs no upscaling. */
+.lab.viz svg text {
+  font-size: 11px;
+}
+.lab.viz svg .viz-axis line {
+  stroke: var(--line);
+}
+.lab.viz svg .viz-title {
+  text-anchor: middle;
+}
+.lab.viz svg rect,
+.lab.viz svg circle,
+.lab.viz svg path[class^="viz-"],
+.lab.viz svg line[class^="viz-"] {
+  --tone: var(--gold);
+}
+.lab.viz svg :is(rect, circle, path, line).viz-buy,
+.viz-key.viz-buy {
+  --tone: var(--viz-buy);
+}
+.lab.viz svg :is(rect, circle, path, line).viz-sell,
+.viz-key.viz-sell {
+  --tone: var(--viz-sell);
+}
+.lab.viz svg :is(rect, circle, path, line).viz-absorption,
+.viz-key.viz-absorption {
+  --tone: var(--viz-absorption);
+}
+.lab.viz svg :is(rect, circle, path, line).viz-gold,
+.viz-key.viz-gold {
+  --tone: var(--gold);
+}
+.lab.viz svg :is(rect, circle, path, line).viz-ink,
+.viz-key.viz-ink {
+  --tone: var(--heading);
+}
+.lab.viz svg :is(rect, circle, path, line).viz-quiet,
+.viz-key.viz-quiet {
+  --tone: var(--strong);
+}
+.lab.viz svg rect[class^="viz-"],
+.lab.viz svg circle[class^="viz-"],
+.lab.viz svg path[class^="viz-"] {
+  fill: var(--tone);
+  cursor: pointer;
+}
+.lab.viz svg :is(path, line).viz-line {
+  fill: none;
+  stroke: var(--tone);
+}
+.lab.viz svg .viz-hollow {
+  fill: transparent;
+  stroke: var(--tone);
+  stroke-width: 1.4;
+}
+.lab.viz svg [data-chosen],
+.lab.viz svg .viz-cursor {
+  stroke: var(--heading);
+  stroke-width: 2;
+}
+.lab.viz svg circle.viz-cursor {
+  fill: none;
+}
+.viz-key {
+  margin-left: 0.8rem;
+  white-space: nowrap;
+}
+.viz-key::before {
+  content: "";
+  display: inline-block;
+  width: 1.1rem;
+  margin-right: 0.3rem;
+  border-top: 2px solid var(--tone);
+  vertical-align: middle;
+}
+.viz-key.viz-dashed::before {
+  border-top-style: dashed;
+}
+.viz-snapshot figcaption {
+  font-weight: 600;
+  margin: 0.4rem 0 0;
+}
+.viz table {
+  font-size: 0.75rem;
+}
+.viz h4 {
+  margin-top: 0.4rem;
+}

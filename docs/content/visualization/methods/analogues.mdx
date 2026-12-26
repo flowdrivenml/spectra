@@ -1,0 +1,54 @@
+---
+status: exploratory
+description: Find the past windows closest to a chosen state and show them with what followed.
+---
+# Historical analogue browser
+
+Method 5 of the [17 recovered methodologies](index.mdx). **Original proposal:** select an observation, find nearest neighbours in high-dimensional space, show their windows, subsequent paths, distances and outcome distributions; scikit-learn first, FAISS for large data. **Established idea:** analogue forecasting. **Added here:** an embargo, a causal search horizon and a baseline.
+
+## Research questions
+
+Has something like this happened before? How varied was what came next, compared with what comes next from a random time?
+
+## Required inputs
+
+A query state or window, an archive of earlier states, a distance, and outcome paths stored separately from the features.
+
+## Mathematical foundations
+
+For query $q$ at time $t$, the eligible set is
+
+$$E_t=\{\,i : t_i+h\le t-\text{embargo}\,\}$$
+
+so that each candidate's outcome over horizon $h$ had completed. Return the $k$ smallest $d(q,x_i)$ after discarding candidates whose windows overlap an already chosen one. Distances: [Euclidean](../../features/geometry/euclidean-distance.mdx), [Mahalanobis](../../features/geometry/mahalanobis-distance.mdx) or [dynamic time warping](../../features/geometry/dynamic-time-warping.mdx) for windows.
+
+## Visual encoding
+
+Query on top, matches ranked below on a shared relative time axis; the observed part and the subsequent part separated by a marked boundary. Show each distance, and the outcome fan of the matches over the fan of a matched random sample.
+
+## Interaction model
+
+Change the distance, features or $k$; pin a match; open any match in replay.
+
+## Computational requirements
+
+Exact search is $O(n\,d)$ per query for point states. Subsequence search uses lower bounds or an index. Archive size drives memory.
+
+## Causality
+
+Eligibility as above. Outcomes are drawn only after the boundary and never influence matching. Scaling is fitted on data before $t$.
+
+## Limitations
+
+A nearest neighbour always exists, however far; show the distance relative to typical neighbour distances. In high dimensions distances concentrate. Few, clustered matches give a narrow fan that means little.
+
+## Possible implementation
+
+Spectra (proposed): distance functions, a deterministic exact search and the window display. FinThesis (proposed): approximate indexes (FAISS) and outcome studies.
+
+## References
+
+- Lorenz, E. N. (1969). Atmospheric predictability as revealed by naturally occurring analogues. *Journal of the Atmospheric Sciences*, 26, 636–646.
+- Rakthanmanon, T. and others (2012). Searching and mining trillions of time series subsequences under dynamic time warping. *KDD*.
+
+Experimental view: [analogue explorer](../experimental/analogue-explorer.mdx).

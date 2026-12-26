@@ -1,0 +1,30 @@
+---
+status: exploratory
+description: Outstanding derivative contracts over time.
+---
+# Open interest
+
+A line or bars of open interest, optionally with its change. See [open interest](../../features/structural/open-interest.mdx).
+
+| Aspect | Open interest |
+| --- | --- |
+| Preserves | Number or value of open contracts as published |
+| Discards | Who opened or closed, and direction: every contract has a long and a short |
+| Required data | Venue publications with observation and receipt times |
+| Aggregation | Venue-defined; join as of receipt |
+| Temporal resolution | Publication cadence, often far slower than trades |
+| Spatial (price) resolution | None |
+
+## Limitations
+
+Units differ between linear and inverse contracts and venues. Stepping between publications is not measured activity.
+
+## Common interpretation errors
+
+- Rising open interest is not net buying.
+- Notional open interest moves with price alone.
+- Interpolating between publications leaks the next value backwards.
+
+## Use as a baseline
+
+Context series: draw as steps with the age of the value. See the [catalogue](../market-views.mdx).

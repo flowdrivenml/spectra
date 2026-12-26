@@ -1,0 +1,66 @@
+---
+status: exploratory
+nav: Depth budget river (new)
+description: Additions, consumption and withdrawal as separate flows that account for every change of depth.
+---
+# Depth budget river
+
+<Callout type="research" title="New concept">
+Introduced by this proposal. It does not come from the original research notes. The technique it borrows from stacked-flow graphics used for budgets is established; its use on market data here is untested.
+</Callout>
+
+## Market phenomenon
+
+Depth can be unchanged while much is added and removed, and can fall by execution or by cancellation.
+
+## Required observations
+
+Level-2 updates, trades and coverage.
+
+## Mathematical representation
+
+The observed depth $Q_t$ satisfies an exact identity:
+
+$$
+Q_t-Q_{t-1}=A_t-C_t-W_t+E_t
+$$
+
+with additions $A$, consumption $C$ (reductions matched to trades), withdrawal $W$ (the rest) and $E_t$ depth entering minus leaving coverage. A unit test checks it on every demonstration stream.
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor.
+
+<VizDemo view="river" />
+
+## Visual encoding
+
+Additions above the axis; consumption (filled) and withdrawal (outlined) below. Coverage changes are drawn separately so that they are not read as activity.
+
+## Interaction
+
+Select a bar for the quantity and the depth after it. The withdrawal scenario shows depth leaving without trades.
+
+## Potential advantage over conventional charts
+
+A depth line shows only the net. This shows which process made it.
+
+## Computational complexity
+
+$O(1)$ per update.
+
+## Rendering approach
+
+Two instanced bar layers; aggregate by summing, never averaging, so that the identity survives zooming.
+
+## Potential misinterpretation
+
+Withdrawal is a residual: feed batching or a missed trade moves quantity between consumption and withdrawal.
+
+## Proposed verification experiment
+
+On order-level data, where cancellations are labelled, measure how far the Level-2 residual departs from true cancellations as feed batching increases.
+
+## References
+
+Byron and Wattenberg, *Stacked graphs: geometry and aesthetics*, IEEE TVCG 14 (2008). Related: [liquidity consumption](../../features/liquidity/liquidity-consumption.mdx), [net liquidity change](../../features/liquidity/net-liquidity-change.mdx).

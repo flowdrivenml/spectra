@@ -1,0 +1,34 @@
+---
+status: exploratory
+description: Net change of best-level supply and demand, aligned with price.
+---
+# Order flow imbalance
+
+Order flow imbalance (OFI) sums signed changes of the best bid and ask queues over an interval, following Cont, Kukanov and Stoikov. The exact event contribution is on the [feature page](../../features/order-flow/order-flow-imbalance.mdx). It is not trade imbalance.
+
+| Aspect | Order flow imbalance |
+| --- | --- |
+| Preserves | Net pressure from additions, cancellations and executions at the best prices |
+| Discards | Which of the three caused it, deeper levels (unless multi-level) |
+| Required data | Best bid and ask updates with sizes |
+| Aggregation | Sum per interval, drawn as bars or a line |
+| Temporal resolution | The interval |
+| Spatial (price) resolution | Best level, or several separately |
+
+## Limitations
+
+Depends on feed publication frequency. Its scale depends on typical depth.
+
+## Common interpretation errors
+
+- Presenting the contemporaneous relation with price change as a forecast.
+- Booking a whole feed outage into one update.
+- Confusing OFI with volume delta.
+
+## Use as a baseline
+
+The established quantitative baseline for pressure and response views. See the [catalogue](../market-views.mdx).
+
+## References
+
+- Cont, R., Kukanov, A. and Stoikov, S. (2014). The price impact of order book events. *Journal of Financial Econometrics*, 12(1), 47–88.

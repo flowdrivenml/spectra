@@ -1,0 +1,88 @@
+---
+status: proposed
+nav: Architecture
+description: Separating market computation from rendering, the data interface between them, and the supported sources.
+---
+# Visualization architecture
+
+The engine computes; the view displays. A view consumes observations and feature states and can never decide what is computed or at what resolution. No component on this page exists in Spectra yet.
+
+```mermaid Proposed architecture from events to pixels
+flowchart TB
+  subgraph Computation
+    source[Market event source] --> canonical[Canonical data interface]
+    canonical --> state[Market state reconstruction]
+    state --> features[Feature computation]
+  end
+  subgraph Views
+    data[Visualization data interface] --> projection[Spatial and temporal projections]
+    projection --> scene[Scene construction]
+    scene --> backend[Rendering backend]
+  end
+  features --> data
+  state --> data
+  external[External state or feature provider] --> data
+  files[(Precomputed feature datasets)] --> data
+  input[User interaction] --> controller[Interaction controller]
+  controller --> projection
+  controller --> replay[Replay controller]
+  replay -. position and checkpoints .-> source
+  backend -. picking .-> controller
+```
+
+The only arrow back into computation is from the replay controller, and it carries a position, never a resolution or a frame rate.
+
+## Components
+
+| Component | Input | Output | Owns |
+| --- | --- | --- | --- |
+| Event source | Files or an external feed | Ordered events with validity | Reading, not interpretation |
+| Canonical interface | Source records | [Canonical](../../canonical/index.mdx) trades and depth | Semantics and units |
+| State reconstruction | Canonical events | Book and instrument state | Sequence checks, gaps |
+| Feature computation | State and events | Feature values with validity and availability time | The [computational graph](../../execution/computational-graph.mdx) |
+| Data interface | State, features, datasets | Versioned snapshots and deltas | What a view may read |
+| Projection | Observations | Positions in view coordinates | Clock, price coordinate, aggregation |
+| Scene | Projected data | Layers of [primitives](primitives.mdx) and legends | Encodings |
+| Backend | Scene | Cells, pixels or a file | GPU resources |
+| Interaction controller | Keys and pointer | View state changes, selections | Nothing computed |
+| Replay controller | Commands | Cursor position | [Checkpoints](../replay.mdx) |
+
+## The data interface
+
+A layer declares what it needs; the planner then knows which features must be computed for a view. Proposed shape:
+
+```rust
+// Proposed. Not implemented.
+pub struct Requirements {
+    pub streams: Vec<StreamKind>,   // trades, depth
+    pub features: Vec<FeatureId>,   // nodes in the computational graph
+    pub history: Span,              // how far back a first frame needs
+}
+
+pub trait ViewData {
+    /// Immutable columns for a range, clipped to the causal horizon.
+    fn snapshot(&self, range: Range, horizon: EventIndex) -> Snapshot;
+    /// Changes after `since`; `None` means: take a new snapshot.
+    fn delta(&self, since: Revision) -> Option<Delta>;
+}
+```
+
+Every value carries **event time**, **availability time**, **validity** (observed, gap, outside coverage, warming up) and **provenance** (observed, inferred, estimated).
+
+## Sources the interface must cover
+
+| Source | Note |
+| --- | --- |
+| Historical data | Full seek |
+| Historical replay | Cursor and causal horizon |
+| Incrementally supplied events | Seek only within what has arrived; see [incremental display](../realtime.mdx) |
+| Precomputed feature datasets | Availability times must be stored; without them a dataset is offline only |
+| External state providers | Labelled as external; Spectra cannot verify their causality |
+| Several instruments and exchanges | One ordering key; feed resolution shown per stream |
+| Several sampling clocks | Clocks are projections over the same events |
+
+Latensia, a separate project of the same author, records and runs live streams; it could be one external source. Spectra would consume its output through this interface and take no dependency on it.
+
+## Buffering and the refresh rate
+
+Queues are bounded, views drop frames and never events, and a viewer that loses a delta takes a new snapshot. The full rules are under [incremental display](../realtime.mdx). Decision [D008](../../decisions/index.mdx#d008-visualization-engine-boundaries) on how much of this Spectra should own remains open.

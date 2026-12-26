@@ -1,0 +1,44 @@
+---
+status: exploratory
+nav: Activation raster
+description: Hundreds of synchronized feature series as rows, with linked inspection of the market behind them.
+---
+# Feature activation raster
+
+**Origin.** *Time by feature activation raster* in the original note *Visualization and Exploratory Analysis Ideas* (`engineering/draft/spectra/archive/`), proposed there to avoid plotting every variable against price. The general method is under [activation raster](../methods/activation-raster.mdx).
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor. It is **not** the visualization engine.
+
+<VizDemo view="raster" />
+
+## Definition
+
+Rows are features, columns observations. The demonstration derives 140 rows from 14 base series: trailing means over five horizons and their changes. Each row is normalized using its own past only:
+
+| Method | Value in [-1, 1] |
+| --- | --- |
+| Percentile | Rank among past values |
+| Robust z | $(x-\mathrm{med})/(3\cdot 1.4826\cdot\mathrm{MAD})$, clipped |
+| Linear | Position within the past minimum and maximum |
+
+The summary line is the share of defined rows with absolute value at least 0.8, a simple measure of coordinated activity.
+
+## Encoding and interaction
+
+Blue is high, orange low, neutral in the middle; undefined is hatched. Order rows by family, or by a greedy nearest-neighbour chain computed up to the cursor. Full hierarchical clustering with a dendrogram would replace the chain. Filter a family, keep only unusual values, and select any cell: the executions and book of that second appear below.
+
+## Scale
+
+Thousands of rows and millions of columns need aggregation before drawing. Averaging a column hides a short extreme, so an engine should keep minimum, maximum and count per cell, and say which is drawn. A texture upload per new column is the natural GPU form.
+
+## Causality
+
+Normalization and ordering use data up to the cursor. Ordering by similarity can rearrange rows as time advances; freeze it for a stable picture.
+
+## Limitations
+
+Many rows here are transformations of each other, so simultaneous activation is partly arithmetic. With hundreds of rows, unusual values occur somewhere at all times.
+
+Method and research background: [activation raster](../methods/activation-raster.mdx).

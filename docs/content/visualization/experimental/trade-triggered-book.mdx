@@ -1,0 +1,66 @@
+---
+status: exploratory
+nav: Trade-triggered book average (new)
+description: The average change of depth around large executions, by lag and by relative price.
+---
+# Trade-triggered book average
+
+<Callout type="research" title="New concept">
+Introduced by this proposal. It does not come from the original research notes. The technique it borrows from the spike-triggered average of neuroscience is established; its use on market data here is untested.
+</Callout>
+
+## Market phenomenon
+
+What the book typically does just before and after a large execution, ahead of the price and behind it.
+
+## Required observations
+
+Trades and a depth history.
+
+## Mathematical representation
+
+For executions $e$ of at least $\theta$ units at price $p_e$, step $t_e$, with sign $\sigma_e$:
+
+$$
+G(\ell,r)=\frac{1}{\lvert E_{\ell r}\rvert}\sum_{e\in E_{\ell r}}\bigl[q_{t_e+\ell}(p_e+\sigma_e r)-q_{t_e-1}(p_e+\sigma_e r)\bigr]
+$$
+
+$E_{\ell r}$ holds the events whose lag $\ell$ is already observed at that price: $t_e+\ell\le t$.
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor.
+
+<VizDemo view="triggered" />
+
+## Visual encoding
+
+Lag across, ticks in the aggressor's direction up; blue depth rose, orange it fell. Buys and sells are folded together by the sign.
+
+## Interaction
+
+Set the trigger size; the number of events is shown.
+
+## Potential advantage over conventional charts
+
+A single trade on a heatmap is noise. Averaging aligned events can show a repeated reaction that no single instance shows clearly.
+
+## Computational complexity
+
+$O(\lvert E\rvert LR)$, or $O(LR)$ per new observation with running sums.
+
+## Rendering approach
+
+A small static field.
+
+## Potential misinterpretation
+
+Later lags have fewer events. Averages hide opposite behaviours that cancel, and clustered trades share windows. The pattern before the trade is selection, not prediction.
+
+## Proposed verification experiment
+
+Compare with the same average triggered at random times matched for activity and spread, with intervals from a block bootstrap.
+
+## References
+
+Dayan and Abbott, *Theoretical Neuroscience* (2001), for triggered averages.

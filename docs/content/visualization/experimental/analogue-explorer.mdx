@@ -1,0 +1,46 @@
+---
+status: exploratory
+nav: Analogue explorer
+description: Retrieval of similar past states and sequences, separate from any evaluation of outcomes.
+---
+# Historical market analogue explorer
+
+**Origin.** *Historical analogue browser* and *motif discovery* in the original note *Visualization and Exploratory Analysis Ideas* (`engineering/draft/spectra/archive/`). General methods: [analogues](../methods/analogues.mdx) and [motifs](../methods/motifs.mdx).
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor. It is **not** the visualization engine.
+
+<VizDemo view="analogues" />
+
+## Definition
+
+For query time $t$ and sequence length $L$:
+
+$$
+d(t,s)=\frac1L\sum_{k=0}^{L-1}\lVert X_{t-k}-X_{s-k}\rVert_2,\qquad s\le t-\max(g,h)
+$$
+
+with separation $g$ between accepted matches, so that one episode is not returned five times, and outcome horizon $h$, so that every match is already complete at $t$. Single states are $L=1$. Dynamic time warping would allow sequences that differ in speed; a matrix profile finds motifs and the most unusual sequence without choosing a query.
+
+## What is shown
+
+The paths of the matches **before** the matched moment, the query, and the books of both. What happened afterwards is deliberately not drawn here: that is the [counterexample explorer](counterexample-explorer.mdx), behind an explicit action.
+
+## Boundary with FinThesis
+
+Spectra would provide the state vectors, distances and retrieval over its own recordings. Optimizing the distance, choosing features by outcome and testing whether analogues predict anything belong to research tooling in FinThesis.
+
+## Cost
+
+Brute force is $O(n d L)$ per query. Larger histories need an index; approximate indexes must report that they are approximate.
+
+## Limitations
+
+The nearest neighbour always exists, however far: read the distance. High-dimensional distances concentrate. Scales fixed on a quiet warm-up let one volatile feature dominate later.
+
+## References
+
+Sakoe and Chiba, *Dynamic programming algorithm optimization for spoken word recognition*, IEEE TASSP 26 (1978); Yeh et al., *Matrix profile I*, IEEE ICDM (2016).
+
+Method and research background: [analogues](../methods/analogues.mdx).

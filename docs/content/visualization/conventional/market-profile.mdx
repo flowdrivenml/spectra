@@ -1,0 +1,33 @@
+---
+status: exploratory
+description: Time spent at each price, shown as time-price opportunities.
+---
+# Market profiles
+
+Time is cut into brackets (classically 30 minutes); each price visited in a bracket receives one mark, so row length counts brackets that traded there.
+
+| Aspect | Market profiles |
+| --- | --- |
+| Preserves | Which prices were visited in which brackets |
+| Discards | Volume, side, how long within a bracket |
+| Required data | Trade or price ranges per bracket |
+| Aggregation | One mark per price and bracket |
+| Temporal resolution | One bracket |
+| Spatial (price) resolution | Chosen row size |
+
+## Limitations
+
+It measures presence, not volume: one trade and ten thousand trades give the same mark. Session boundaries are a convention in continuous markets. See [time-price opportunity](../../features/support-resistance/time-price-opportunity.mdx).
+
+## Common interpretation errors
+
+- Confusing it with a volume profile.
+- Reading developing value areas with the knowledge of the final one.
+
+## Use as a baseline
+
+A time-based counterpart to the volume profile. See the [catalogue](../market-views.mdx).
+
+## References
+
+- Steidlmayer, J. P. and Koy, K. (1986). *Markets and Market Logic*. Porcupine Press.

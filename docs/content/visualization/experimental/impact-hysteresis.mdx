@@ -1,0 +1,64 @@
+---
+status: exploratory
+nav: Impact hysteresis loop (new)
+description: Price against cumulative signed volume, where an open or wide loop shows path dependence.
+---
+# Impact hysteresis loop
+
+<Callout type="research" title="New concept">
+Introduced by this proposal. It does not come from the original research notes. The technique it borrows from the study of hysteresis in materials is established; its use on market data here is untested.
+</Callout>
+
+## Market phenomenon
+
+Whether the price returns when the net quantity traded returns, or follows a different path back.
+
+## Required observations
+
+Trades with aggressor side and the mid.
+
+## Mathematical representation
+
+With $q_t=\sum_{s\le t}(b_s-s_s)$, draw $(q_t,m_t)$. The signed area of the path closed by a chord is
+
+$$
+\mathcal A=\frac12\sum_i (q_i m_{i+1}-q_{i+1} m_i)
+$$
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor.
+
+<VizDemo view="hysteresis" />
+
+## Visual encoding
+
+A connected path in volume-price coordinates, the current second ringed. Time is the order along the path.
+
+## Interaction
+
+Restrict to a trailing window and select points to see the book there.
+
+## Potential advantage over conventional charts
+
+A price chart and a cumulative delta chart placed one above the other leave the reader to match them by time; this shows their relation directly.
+
+## Computational complexity
+
+$O(1)$ per step.
+
+## Rendering approach
+
+One polyline with time-dependent opacity; instanced points for picking.
+
+## Potential misinterpretation
+
+The physical analogy is only visual: there is no energy and no law that loops must close. The area depends on the window, the start point and on moves unrelated to trading.
+
+## Proposed verification experiment
+
+Compare loop areas on recorded data with those from the same trade signs in shuffled order, holding volatility fixed.
+
+## References
+
+Bertotti, *Hysteresis in Magnetism* (1998), for the borrowed form. Related: [phase space](pressure-response-phase-space.mdx), [cumulative volume delta](../conventional/cumulative-volume-delta.mdx).

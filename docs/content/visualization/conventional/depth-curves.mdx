@@ -1,0 +1,30 @@
+---
+status: exploratory
+description: Cumulative resting size against price or distance from mid.
+---
+# Depth curves
+
+$D^{b}(x)=\sum_{p\ge M-x} q^b_p$ for bids and $D^{a}(x)=\sum_{p\le M+x} q^a_p$ for asks, with mid $M$ and distance $x$.
+
+| Aspect | Depth curves |
+| --- | --- |
+| Preserves | Visible size available within each distance |
+| Discards | Which price holds it (only as steps), history, hidden liquidity |
+| Required data | Book state |
+| Aggregation | Cumulative sum; optionally a time average |
+| Temporal resolution | One snapshot or average window |
+| Spatial (price) resolution | Tick; often expressed in basis points |
+
+## Limitations
+
+Curves end at the published depth, not at the market's depth. See [cumulative depth curve](../../features/spatial/cumulative-depth-curve.mdx).
+
+## Common interpretation errors
+
+- Treating the curve as guaranteed execution cost.
+- Comparing venues with different published coverage.
+- Letting a distant large order set the axis and flatten the rest.
+
+## Use as a baseline
+
+The baseline for claims about liquidity shape and slope. See the [catalogue](../market-views.mdx).

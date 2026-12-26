@@ -1,0 +1,51 @@
+---
+status: proposed
+nav: Drawings and annotations
+description: Drawings stored in market coordinates with creation time and revision history, safe for causal replay.
+---
+# Drawings and annotations
+
+## Source research
+
+The FinThesis notes `engineering/design/lab/trendline-confluence.md` and `engineering/design/lab/price-action.md` (commit `e8e191b`) propose capturing a trader's drawing process during replay: hide future observations across timeframes, keep drawings across zoom and interval changes, store a stable ID, revision, action and time and price anchors, preserve edits as events, and treat a line drawn now through two old lows as **usable now**. They record explicit passes and leave unreviewed bars unlabelled. Those ideas are kept here. Their classification experiment belongs to FinThesis.
+
+## Kinds
+
+Trendlines, horizontal levels, support and resistance regions, channels, rectangles, event markers, text, measurements, market-state bookmarks and feature annotations. A computed [support or resistance](../../features/support-resistance/index.mdx) region is a feature, not a drawing; it can be pinned as a drawing, which records its source.
+
+## Stored form
+
+Anchors are market coordinates, never pixels. Proposed record, one per revision:
+
+| Field | Meaning |
+| --- | --- |
+| `id`, `revision` | Stable identity and edit counter |
+| `action` | create, edit or delete; records are appended, not rewritten |
+| `created_wall` | When the author made it |
+| `created_position` | Replay event index and causal flag at that moment |
+| `instrument`, `price_coordinate` | What the prices refer to |
+| `anchors` | (event time, price in ticks or exact decimal), with placement: wick, body or free |
+| `extension`, `tolerance`, `label`, `author` | Geometry and notes |
+| `derived_from` | Feature and parameters, if pinned |
+
+A line through $(t_1, p_1)$ and $(t_2, p_2)$ is $p(t) = p_1 + (p_2 - p_1)\frac{t - t_1}{t_2 - t_1}$ in physical time.
+
+| Change of view | Behaviour |
+| --- | --- |
+| Zoom, screen size, layout, timeframe | Unchanged: anchors are data coordinates |
+| Another clock | Anchors map through their event times. A straight line in time is generally **not** straight in volume or trade count, so it is drawn as the mapped curve |
+| Clock undefined for an anchor, or relative price coordinate | Not drawn, with a notice; never silently refitted |
+
+## Availability
+
+During causal replay a revision is visible only from its `created_position`, and a later edit or deletion takes effect only from its own. A drawing made with the future visible (causal flag off) is marked **hindsight** and excluded from causal review and from research exports by default.
+
+```mermaid Proposed life of one drawing
+stateDiagram-v2
+  [*] --> Active: create
+  Active --> Active: edit appends a revision
+  Active --> Deleted: delete appends a record
+  Deleted --> [*]
+```
+
+So editing a line today cannot change what a past decision saw: a decision record stores the replay cutoff and the line revisions it used.

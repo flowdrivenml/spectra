@@ -1,0 +1,29 @@
+---
+status: exploratory
+description: Executed volume by price over a window.
+---
+# Volume profiles
+
+$V(p)=\sum_{i:p_i=p} q_i$ over a window, drawn as horizontal bars. The point of control is the price with the largest $V$.
+
+| Aspect | Volume profiles |
+| --- | --- |
+| Preserves | Total traded volume at each price |
+| Discards | When it traded, order, side unless split, resting liquidity |
+| Required data | Trades |
+| Aggregation | Sum by price bucket over a window |
+| Temporal resolution | The whole window |
+| Spatial (price) resolution | Tick or bucket |
+
+## Limitations
+
+Window and bucket choices move the peaks. See [historical volume profile](../../features/support-resistance/historical-volume-profile.mdx), [point of control](../../features/support-resistance/point-of-control.mdx), [value area](../../features/support-resistance/value-area.mdx).
+
+## Common interpretation errors
+
+- Calling a high volume price support before testing it.
+- Showing a session's final profile at an earlier moment in that session.
+
+## Use as a baseline
+
+The baseline for any historical spatial memory of executions. See the [catalogue](../market-views.mdx).

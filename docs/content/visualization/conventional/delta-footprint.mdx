@@ -1,0 +1,34 @@
+---
+status: exploratory
+description: Signed traded volume by price inside each bar.
+---
+# Delta footprints
+
+Each level shows $\delta_p=v^{ask}_p-v^{bid}_p$ (buyer-initiated minus seller-initiated) with a diverging encoding and a sign.
+
+| Aspect | Delta footprints |
+| --- | --- |
+| Preserves | Net aggressor volume by price per bar |
+| Discards | Gross volume: $100-90$ and $10-0$ look alike; order within the bar |
+| Required data | Trades with aggressor side |
+| Aggregation | Difference of the two sums |
+| Temporal resolution | One bar |
+| Spatial (price) resolution | Tick or bucket |
+
+## Limitations
+
+Always offer total volume beside delta. See [total delta](../../features/footprint/total-delta.mdx).
+
+## Common interpretation errors
+
+- Positive delta does not require price to rise.
+- Small delta is not low activity.
+- Inferred trade side, when the feed gives none, adds error that the chart does not show.
+
+## Use as a baseline
+
+Compare with the full [footprint](footprint.mdx) to see what netting removes. See the [catalogue](../market-views.mdx).
+
+## References
+
+- Lee, C. M. C. and Ready, M. J. (1991). Inferring trade direction from intraday data. *Journal of Finance*, 46(2), 733–746.

@@ -1,0 +1,67 @@
+---
+status: exploratory
+nav: Custom visualizations
+description: How a contributor could add a representation without changing the rendering engine.
+---
+# Developing custom visualizations
+
+The aim: a new representation is one module that declares what it needs, turns data into drawing commands and answers questions about what it drew. The interfaces below are **proposed**; none exists, and the [prototype](prototype.mdx) does not implement them.
+
+## Interfaces
+
+```rust
+// Proposed.
+pub trait Layer {
+    /// Configuration kind, such as "historical_liquidity".
+    fn kind(&self) -> &'static str;
+    /// Streams, features and history the planner must provide.
+    fn requires(&self, config: &LayerConfig) -> Requirements;
+    /// Scene construction without a GPU: state from observations.
+    fn reset(&mut self, snapshot: &Snapshot);
+    fn apply(&mut self, delta: &Delta);
+    /// Backend-neutral description of what to draw in this view.
+    fn scene(&self, view: &ViewState, out: &mut Scene);
+    /// Values behind a point, in data coordinates.
+    fn pick(&self, at: DataPoint) -> Option<Inspection>;
+    fn export(&self, range: Range) -> Columns;
+}
+
+/// Only layers that need their own shader implement this.
+pub trait GpuLayer: Layer {
+    fn create(&mut self, device: &Device, target: TextureFormat);
+    fn upload(&mut self, queue: &Queue);
+    fn draw<'a>(&'a self, pass: &mut RenderPass<'a>);
+}
+
+pub trait Checkpoint {
+    fn save(&self) -> Vec<u8>;
+    fn restore(&mut self, bytes: &[u8]) -> Result<(), Incompatible>;
+}
+```
+
+| Concern | Who handles it |
+| --- | --- |
+| Camera, pan, zoom, axes, legends | The engine; a layer receives a `ViewState` |
+| Pointer and keys | The engine converts them to data coordinates and selections; a layer may declare extra controls |
+| Data access and causal clipping | The data interface; a layer cannot read past the horizon |
+| Cells or pixels | A layer emitting only common [primitives](primitives.mdx) works in terminal and window |
+| Numeric inspection | `pick`, required for every layer |
+
+## Adding a layer
+
+1. Define the mathematics and say which quantities are observed, inferred or estimated.
+2. Declare `requires`. If a feature is missing, add it to the computational graph, not to the layer.
+3. Implement `reset`, `apply` and `scene` on plain data. Test that applying deltas equals resetting from the later snapshot, and that a prefix of the input gives the same earlier values.
+4. Add `GpuLayer` only if the primitives cannot express it.
+5. Implement `pick` and `export`, and document the [integrity checklist](integrity.mdx).
+6. Register the kind, and add its fields to the [schema](configuration.mdx).
+
+Registration at compile time matches how other components are proposed in the [component registry](../../benchmarking/component-registry.mdx). Loading plugins at run time is not proposed: Rust has no stable ABI for it.
+
+**Rendering never holds authoritative state.** Everything a layer keeps must be rebuildable from a snapshot and deltas, so it can be discarded at any time.
+
+## Open questions
+
+- Is a backend-neutral scene rich enough to be worth it, or will every interesting layer need a shader?
+- How should two layers share one computed field without computing it twice?
+- Can WebAssembly layers give run-time extension at an acceptable copying cost?

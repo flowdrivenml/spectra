@@ -15,6 +15,7 @@ import "./bench-systems.css";
 import "./features.css";
 import "./diagram.css";
 import "./canonical.css";
+import "./visualization.css";
 
 export const metadata = {
   title: { default: "Spectra", template: "%s · Spectra" },

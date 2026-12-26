@@ -1,0 +1,50 @@
+---
+status: exploratory
+nav: Liquidity flow
+description: Changes between two depth distributions drawn as an inferred transport correspondence.
+---
+# Liquidity flow
+
+**Origin.** Proposed in the engine's specification; the underlying distances are suggested in the original clocks and state-space note, which mentions transport and unbalanced transport for depth.
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor. It is **not** the visualization engine.
+
+<VizDemo view="flow" />
+
+## Definition
+
+Let $a_p=q_{t-h}(p)$ and $b_p=q_t(p)$ on one side, over prices observed at both times. Mass that stays is $\min(a_p,b_p)$. The surplus $s_p=(a_p-b_p)^+$ and deficit $d_p=(b_p-a_p)^+$ are matched up to
+
+$$
+\mu=\min\Bigl(\sum_p s_p,\ \sum_p d_p\Bigr)
+$$
+
+The larger of the two is scaled to total $\mu$, and the two are coupled in price order, which is optimal for cost $\lvert i-j\rvert$ between distributions of equal mass on a line. The unmatched remainder **appeared** or **disappeared**. The reported work is $\sum \pi_{ij}\lvert i-j\rvert$.
+
+The scaling is a declared heuristic. A full unbalanced optimal transport would choose, for each unit, between moving it and removing and creating it, with a penalty that is one more parameter.
+
+<Callout type="warning" title="Inference, not observation">
+Level-2 data does not identify orders. A dashed curve from 101 to 103 means that a minimal-cost correspondence assigns mass that way. It does not mean that any order moved.
+</Callout>
+
+## Encoding and interaction
+
+Two columns of circles, area growing with size, joined by dashed curves whose width grows with matched mass. Dashes mark the estimate. Choose the earlier time and the side.
+
+## Causality
+
+Both snapshots are at or before the cursor. No flow is computed if either is unknown.
+
+## Cost
+
+$O(L)$ for $L$ prices in one dimension. Entropy-regularized unbalanced transport would cost $O(L^2)$ per iteration.
+
+## Limitations
+
+The picture depends on the lag: a long lag matches unrelated changes, a short one shows mostly nothing. Prices entering or leaving coverage are excluded, so a moving market can hide part of the change. Animated particles would strengthen the false impression of movement, so none are used.
+
+## Alternatives and references
+
+Apparent migration can also be read from [depth centre of mass](../../features/spatial/depth-center-of-mass.mdx) or [liquidity migration](../../features/geometry/liquidity-migration.mdx); gradients are shown by the [book schlieren](book-schlieren.mdx). Peyré and Cuturi, *Computational Optimal Transport* (2019); Chizat, Peyré, Schmitzer and Vialard, *Scaling algorithms for unbalanced optimal transport problems*, Mathematics of Computation 87 (2018).

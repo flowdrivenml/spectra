@@ -1,0 +1,64 @@
+---
+status: exploratory
+nav: Liquidity memory field
+description: Price levels keep their history in a spatial field, including while they are empty.
+---
+# Historical liquidity memory field
+
+**Origin.** The original draft *Cumulative Spatial Liquidity History* (`engineering/draft/spectra/`) asks for a cumulative state at every price, depleted levels included, separate from sampling. The visual encodings below are this proposal's.
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor. It is **not** the visualization engine.
+
+<VizDemo view="memory" />
+
+The demonstration opens on the two twin streams. Their final books are identical; their fields are not. In twin A a large offer at 103 rests throughout. In twin B it appears near the end, over a churning book. Set brightness to the current size and opacity to decayed depth, or texture to turnover.
+
+## Definition
+
+For price $p$ with displayed size $q_t(p)$, observed at steps $t\in O_p$, and retention $\lambda = 2^{-1/H}$ for half-life $H$:
+
+$$
+M_t(p)=\lambda M_{t'}(p)+(1-\lambda)\,q_t(p),\qquad t'=\max\{s\in O_p: s<t\}
+$$
+
+$$
+\text{occupancy}_t(p)=\frac{\#\{s\in O_p: s\le t,\ q_s(p)>0\}}{\#\{s\in O_p: s\le t\}},\qquad
+\text{turnover}_t(p)=\frac{R_t(p)}{\bar q_t(p)}
+$$
+
+$R_t(p)$ is the cumulative observed reduction and $\bar q_t(p)$ the mean observed size. Cumulative additions, removals, execution and replenishment, the peak, the age of the current spell and the time since last observation or depletion are kept alongside. Every one is a function of events up to $t$. Unobserved steps do not decay the memory: the last value is retained and marked as stale by the time since observation.
+
+## Encoding
+
+| Channel | Default quantity | Caution |
+| --- | --- | --- |
+| Vertical position | Price | Exact |
+| Horizontal position | Time | Sampled once per second here; the engine would process every event |
+| Brightness | Displayed size | Square root by default; state the scaling |
+| Opacity | Decayed depth or occupancy | Low opacity and low brightness are easy to confuse |
+| Colour | Share of occupied time as bid or offer | Sides also differ by position around the mid |
+| Diagonal strokes | Turnover, one or two directions | Readable only in large cells |
+| Hatching | Outside observed coverage, or feed interrupted | Never the same as empty |
+
+Empty observed levels are drawn as plain background. A level outside the published depth, or during an interruption, is hatched: nothing is known about it.
+
+## Interaction
+
+Choose the quantity behind each channel, change the half-life, price step and time step, and move the selection with the arrow keys to read exact values.
+
+## Cost
+
+One state record per price ever touched, updated in $O(1)$ per level update. Drawing costs one cell per visible price and time column, so it is bounded by the viewport after aggregation, not by the number of events. In a native renderer the field is a texture updated one column at a time.
+
+## Limitations
+
+- Displayed quantity is not intent, and a level is not an order.
+- A memory with one half-life hides structure at other horizons.
+- Additions and reductions that cancel inside one feed update are invisible.
+- Combining four channels at once can exceed what a viewer can separate; start with two.
+
+## Related
+
+[Cumulative liquidity history](../../features/spatial/cumulative-liquidity-history.mdx), [multi-scale liquidity memory](../../features/spatial/multi-scale-liquidity-memory.mdx), [conventional depth heatmap](../conventional/depth-heatmap.mdx).

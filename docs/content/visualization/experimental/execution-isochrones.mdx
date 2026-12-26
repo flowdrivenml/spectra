@@ -1,0 +1,64 @@
+---
+status: exploratory
+nav: Execution isochrones (new)
+description: Contour bands of the time since each price last traded, as in isochrone maps.
+---
+# Execution isochrones
+
+<Callout type="research" title="New concept">
+Introduced by this proposal. It does not come from the original research notes. The technique it borrows from isochrone mapping in geography is established; its use on market data here is untested.
+</Callout>
+
+## Market phenomenon
+
+Which prices have been revisited recently, and where the market has not traded for a long while.
+
+## Required observations
+
+Trades.
+
+## Mathematical representation
+
+$$
+\tau_t(p)=t-\max\{s\le t: b_s(p)+s_s(p)>0\}
+$$
+
+undefined where nothing has traded. Bands at 2, 5, 15, 30 and 60 seconds form the contours.
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor.
+
+<VizDemo view="isochrones" />
+
+## Visual encoding
+
+Brighter is more recent; band edges are the isochrones. Prices never traded are hatched.
+
+## Interaction
+
+Read the exact age in any cell.
+
+## Potential advantage over conventional charts
+
+A volume profile says how much traded at a price, not how long ago. This keeps recency readable without choosing a decay rate.
+
+## Computational complexity
+
+$O(1)$ per trade, $O(P)$ per column.
+
+## Rendering approach
+
+A texture of last-trade times with banding in the fragment shader, so that no per-frame update is needed as time passes.
+
+## Potential misinterpretation
+
+Recency is not significance: one small trade resets the age. Contours are horizontal by construction once a price is left, and are not a physical wavefront.
+
+## Proposed verification experiment
+
+Compare the response on revisiting a price across age bands, matched for traded volume, on data held out from the choice of bands.
+
+## References
+
+Galton, *On the construction of isochronic passage-charts*, Proceedings of the Royal Geographical Society 3 (1881). Related: [unrevisited activity](../../features/support-resistance/unrevisited-activity.mdx).

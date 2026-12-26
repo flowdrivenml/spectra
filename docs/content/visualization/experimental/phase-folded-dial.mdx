@@ -1,0 +1,66 @@
+---
+status: exploratory
+nav: Phase-folded execution dial (new)
+description: Execution quantity folded onto a candidate period and drawn as a dial with a resultant vector.
+---
+# Phase-folded execution dial
+
+<Callout type="research" title="New concept">
+Introduced by this proposal. It does not come from the original research notes. The technique it borrows from pulsar and variable-star astronomy, where light curves are folded on a trial period is established; its use on market data here is untested.
+</Callout>
+
+## Market phenomenon
+
+Whether activity concentrates at one phase of a candidate cycle.
+
+## Required observations
+
+Time-stamped trades.
+
+## Mathematical representation
+
+For period $P$, bin $v_k=\sum_{t\equiv k \pmod P} x_t$ and compute the resultant length
+
+$$
+R(P)=\frac{\bigl\lvert\sum_k v_k e^{2\pi i k/P}\bigr\rvert}{\sum_k v_k}\in[0,1]
+$$
+
+Zero is uniform over the cycle; one is all activity at a single phase.
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor.
+
+<VizDemo view="phasefold" />
+
+## Visual encoding
+
+Spokes around the dial are quantity by phase; the light line is the resultant. The second plot scans all candidate periods.
+
+## Interaction
+
+Choose the period and side. Change the period slightly and see concentration disappear.
+
+## Potential advantage over conventional charts
+
+It shows **when in the cycle** activity happens, which the [spectrogram](cadence-spectrogram.mdx) does not.
+
+## Computational complexity
+
+$O(n)$ per period, $O(1)$ per new event with running sums.
+
+## Rendering approach
+
+A few lines; many instruments as small multiples.
+
+## Potential misinterpretation
+
+Scanning many periods finds some concentration by chance, and a long period with few cycles gives high values easily. Phase follows the chosen time origin.
+
+## Proposed verification experiment
+
+Use surrogate data with the same counts and shuffled times to set the level that $R$ exceeds by chance for the scanned periods.
+
+## References
+
+Stellingwerf, *Period determination using phase dispersion minimization*, Astrophysical Journal 224 (1978); Mardia and Jupp, *Directional Statistics* (2000).

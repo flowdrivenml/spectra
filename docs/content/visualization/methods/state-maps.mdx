@@ -1,0 +1,65 @@
+---
+status: exploratory
+description: Project many-feature market observations into two dimensions and explore them as points.
+---
+# High-dimensional market state maps
+
+Method 1 of the [17 recovered methodologies](index.mdx). **Original proposal:** compress many variables into two dimensions with PCA or UMAP (t-SNE occasionally), one point per observation, coloured by any variable, future outcome or time, with lasso selection. **Established methods:** the three projections. **Added here:** explicit frozen fits and per-point distortion reporting.
+
+## Research questions
+
+Do observations form separated groups or a continuum? Where do rare states sit? Does an outcome concentrate in one region, and does that survive on later data?
+
+## Required inputs
+
+A matrix $X\in\mathbb R^{n\times d}$ of [state vectors](../../features/geometry/state-vector.mdx) with validity and availability times, a declared scaling, and optionally colour variables kept out of $X$.
+
+## Mathematical foundations
+
+PCA takes the leading eigenvectors $W\in\mathbb R^{d\times 2}$ of the covariance of the scaled training data and plots $z_i=W^\top(x_i-\mu)$. The retained share of variance is $(\lambda_1+\lambda_2)/\sum_j\lambda_j$.
+
+t-SNE and UMAP instead optimise point positions so that neighbourhoods in $\mathbb R^d$ are preserved. A useful local diagnostic for point $i$ is the neighbour overlap
+
+$$q_i=\frac{\lvert N_k^{d}(i)\cap N_k^{2}(i)\rvert}{k}$$
+
+where $N_k^{d}$ and $N_k^{2}$ are the $k$ nearest neighbours before and after projection.
+
+## Visual encoding
+
+| Mark | Meaning |
+| --- | --- |
+| Position | Projected coordinates. Only PCA axes have a linear meaning |
+| Colour | One chosen variable, sequential or diverging; time uses a sequential scale |
+| Opacity or outline | $q_i$, so that poorly preserved neighbourhoods are visible |
+| Shape | Selected, or outside the fitted period |
+
+At high point counts use density tiles; keep a separate layer for rare points so aggregation cannot hide them.
+
+## Interaction model
+
+Lasso a region, then inspect its rows, compare it with the rest in the [distribution explorer](distributions.mdx), or jump to the time windows. Selection is a set of observation identifiers, shared through [linked views](linked-views.mdx).
+
+## Computational requirements
+
+PCA: about $O(nd^2+d^3)$ to fit and $O(d)$ per new point. Neighbour-graph methods need an approximate nearest-neighbour index and iterative optimisation; record the random seed, since layouts differ between runs.
+
+## Causality
+
+Scaling and projection must be fitted on an earlier period and then applied forward. A map fitted on the whole history is a retrospective description and must say so. Colouring by future outcome is analysis only: such a colour is known at $t+h$, not at $t$.
+
+## Limitations
+
+Distances between far-apart t-SNE or UMAP groups, group sizes and densities are not reliable quantities. Apparent clusters can appear in noise. Overlapping windows place consecutive observations next to each other and draw trails that are not structure.
+
+## Possible implementation
+
+Spectra (proposed): state matrix export, point and density [primitives](../index.mdx), selection by identifier. FinThesis (proposed): fitting with scikit-learn and umap-learn, as the original draft suggests; coordinates come back as ordinary columns.
+
+## References
+
+- Hotelling, H. (1933). Analysis of a complex of statistical variables into principal components. *Journal of Educational Psychology*, 24.
+- van der Maaten, L. and Hinton, G. (2008). Visualizing data using t-SNE. *Journal of Machine Learning Research*, 9, 2579–2605.
+- McInnes, L., Healy, J. and Melville, J. (2018). UMAP. [arXiv:1802.03426](https://arxiv.org/abs/1802.03426).
+- Wattenberg, M., Viégas, F. and Johnson, I. (2016). How to use t-SNE effectively. *Distill*.
+
+Experimental view: [state trajectories](../experimental/state-trajectories.mdx).

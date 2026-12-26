@@ -1,0 +1,54 @@
+---
+status: exploratory
+description: Find repeated subsequences, and unusual ones with no close match.
+---
+# Motif discovery
+
+Method 6 of the [17 recovered methodologies](index.mdx). **Original proposal:** search for repeated multidimensional sequences with STUMPY, show motif groups, scores, overlaid occurrences and subsequent behaviour, and also search for discords. **Established method:** the matrix profile.
+
+## Research questions
+
+Which short patterns recur? Which stretches are unlike everything else?
+
+## Required inputs
+
+One or several aligned series on a stated clock, and a window length $m$.
+
+## Mathematical foundations
+
+With z-normalized subsequences $\hat T_{i,m}$, the matrix profile is
+
+$$P_i=\min_{j\,:\,\lvert i-j\rvert>e}\lVert\hat T_{i,m}-\hat T_{j,m}\rVert_2$$
+
+with exclusion $e$ to remove trivial matches. Small values mark motifs, large values discords. The **left** matrix profile restricts $j<i-e$ and therefore only uses the past. Constant windows cannot be z-normalized and need an explicit rule.
+
+## Visual encoding
+
+The series with occurrences shaded and labelled, the profile beneath, and an overlay of all members of a motif on relative time, both normalized and in original units.
+
+## Interaction model
+
+Choose $m$ and channels; click a profile minimum to see its partners; step through occurrences.
+
+## Computational requirements
+
+Exact univariate profiles are $O(n^2)$ time and $O(n)$ memory with known fast algorithms; multivariate variants multiply by the number of channels. GPU implementations exist in STUMPY.
+
+## Causality
+
+Use the left profile for anything presented as known at the time. The ordinary profile pairs a window with future ones.
+
+## Limitations
+
+Z-normalization removes level and size, so a tiny wiggle can match a large move. The window length is a strong choice. Noise always has a closest pair.
+
+## Possible implementation
+
+Spectra (proposed): overlay and profile rendering; possibly an incremental left profile later. FinThesis (proposed): STUMPY studies.
+
+## References
+
+- Yeh, C.-C. M. and others (2016). Matrix profile I. *IEEE International Conference on Data Mining*.
+- Law, S. M. (2019). STUMPY: a powerful and scalable Python library for time series data mining. *Journal of Open Source Software*, 4(39), 1504.
+
+Experimental view: [recurrence](../experimental/recurrence.mdx).

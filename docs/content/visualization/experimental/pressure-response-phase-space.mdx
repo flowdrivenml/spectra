@@ -1,0 +1,44 @@
+---
+status: exploratory
+nav: Pressure-response phase space
+description: Signed execution pressure against price response, with time as the order of a trajectory.
+---
+# Pressure and response phase space
+
+**Origin.** Proposed in the engine's specification, building on the state-space direction of the original clocks and state-space note.
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor. It is **not** the visualization engine.
+
+<VizDemo view="phase" />
+
+## Definition
+
+Over a trailing window $W$ with bought and sold quantity $B_W$, $S_W$:
+
+$$
+x_t=\frac{B_W-S_W}{B_W+S_W},\qquad y_t=m_t-m_{t-W}
+$$
+
+with $x_t=0$ when nothing traded. Both use only the window ending at $t$. Consecutive points are joined; an interruption breaks the path.
+
+## Encoding and interaction
+
+The price chart and the trajectory are linked: select a point and it is circled in both, and the book and executions of that second are shown below. Point size follows the spread. The current second is light.
+
+## Reading it
+
+Points far right and near the horizontal axis are buying that did not move the price. A loop means that the response lagged the pressure and then reversed: the [impact hysteresis loop](impact-hysteresis.mdx) studies that shape with cumulative volume.
+
+## Cost
+
+$O(1)$ per step with running sums; $O(n)$ points to draw, to be replaced by density contours when $n$ is large.
+
+## Limitations
+
+Overlapping windows make neighbouring points strongly dependent, so smooth paths are partly arithmetic. The ratio $x$ loses the amount traded. Density in this plane is not a probability of anything future.
+
+## Related
+
+[Kyle lambda and response features](../../features/liquidity-and-impact.mdx), [state trajectories](state-trajectories.mdx).

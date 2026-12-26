@@ -1,15 +1,15 @@
 ---
 status: exploratory
 nav: Visualization overview
-description: A future component for inspecting market behaviour and computed features.
+description: A future engine for representing market microstructure in conventional and new ways.
 ---
 # Visualization engine
 
-A future architectural component. Nothing described here exists.
+A future architectural component. The engine does not exist; these pages are its proposal.
 
 ## Why
 
-Numbers in a table do not show whether a book was rebuilt correctly, why a bar closed, or what happened around an unusual feature value. A reusable view over events, state and features would help with debugging and research, and could be embedded by independent applications such as a FinThesis workspace.
+Numbers in a table do not show whether a book was rebuilt correctly, why a bar closed, or what happened around an unusual feature value. The established views answer some of this. The larger ambition is to let researchers decide how market information is represented: price against physical time is one projection of a much richer state. [The philosophy](philosophy.mdx) sets out what follows from that.
 
 ## Inputs it could consume
 
@@ -17,11 +17,33 @@ Historical recordings, canonical event streams, order book states, computed feat
 
 <Diagram name="visualization" />
 
-## Parts
-
-- [Historical market replay](replay.mdx), with a concept demonstration.
-- [Market views](market-views.mdx).
-- [Real-time display](realtime.mdx).
-- [Rendering approaches](rendering.mdx).
-
 The engine computes; the view displays. The view must never decide what is computed or at what resolution. See [D008](../decisions/index.mdx#d008-visualization-engine-boundaries).
+
+## Sections
+
+| Area | Pages |
+| --- | --- |
+| Foundations | [Philosophy](philosophy.mdx), [existing research](existing-research.mdx) |
+| Market replay | [Historical replay](replay.mdx), [real-time display](realtime.mdx) |
+| Conventional views | [Baseline catalogue](market-views.mdx), 21 techniques |
+| Scientific visual analytics | [The 17 recovered methods](methods/index.mdx) |
+| Rendering | [Rendering approaches](rendering.mdx) |
+
+## Reading the status of an idea
+
+Pages say which of three origins an idea has.
+
+| Origin | Meaning |
+| --- | --- |
+| Original proposal | Written in the FinThesis or Spectra research notes |
+| Established method | Published visualization or statistical technique |
+| Added here | New in this documentation, untested |
+
+No page claims that a visual pattern predicts anything.
+
+## Further sections
+
+- [Engine architecture](engine/architecture.mdx) and [rendering stack](rendering.mdx)
+- [Experimental visualizations](experimental/index.mdx)
+- [Visualization laboratory](laboratory.mdx)
+- [Native prototype](engine/prototype.mdx)

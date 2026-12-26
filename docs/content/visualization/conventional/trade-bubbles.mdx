@@ -1,0 +1,34 @@
+---
+status: exploratory
+description: Executions as circles whose area encodes size.
+---
+# Trade bubbles
+
+A [trade scatter](trade-scatter.mdx) with mark **area** proportional to size, so $r\propto\sqrt{q}$. Scaling radius by size would exaggerate large trades quadratically.
+
+| Aspect | Trade bubbles |
+| --- | --- |
+| Preserves | Time, price, side, approximate size |
+| Discards | Small trades under large ones, exact size |
+| Required data | Trades with side and size |
+| Aggregation | Often merged by time and price bucket; the merge rule changes the picture |
+| Temporal resolution | Feed timestamp, or the merge window |
+| Spatial (price) resolution | Tick or bucket |
+
+## Limitations
+
+Area is judged imprecisely. A minimum radius and a size cap distort both ends; show a legend and mark capped values.
+
+## Common interpretation errors
+
+- Treating a large bubble as one participant.
+- Comparing sizes across instruments with different units.
+- Inferring intent from colour: aggressor side is not a forecast.
+
+## Use as a baseline
+
+Judge experimental pressure views against what bubbles already show about size and side. See the [catalogue](../market-views.mdx).
+
+## References
+
+- Cleveland, W. S. and McGill, R. (1984). Graphical perception. *Journal of the American Statistical Association*, 79, 531–554.

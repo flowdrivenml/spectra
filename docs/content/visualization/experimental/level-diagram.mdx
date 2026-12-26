@@ -1,0 +1,60 @@
+---
+status: exploratory
+nav: Level persistence diagram (new)
+description: One mark per price, placed by persistence and turnover, in the manner of an astronomical classification diagram.
+---
+# Level persistence diagram
+
+<Callout type="research" title="New concept">
+Introduced by this proposal. It does not come from the original research notes. The technique it borrows from astronomy is established; its use on market data here is untested.
+</Callout>
+
+## Market phenomenon
+
+Price levels with the same size now can have been stable, churning, or briefly present. These are different kinds of level.
+
+## Required observations
+
+Level-2 updates with known coverage.
+
+## Mathematical representation
+
+For each price, $x=$ occupancy and $y=\log_{10}(1+R/\bar q)$, with $R$ cumulative reductions and $\bar q$ mean observed size, as defined for the [memory field](liquidity-memory-field.mdx).
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor.
+
+<VizDemo view="levels" />
+
+## Visual encoding
+
+Position carries the two measures; marker area the current size; colour the usual side; a ring marks a price not currently observed.
+
+## Interaction
+
+Select a mark for its price and values. In the twins, find price 103 on both sides.
+
+## Potential advantage over conventional charts
+
+A ladder or heatmap orders levels by price. This orders them by behaviour, so unusual levels separate from the rest wherever they are.
+
+## Computational complexity
+
+$O(1)$ per update, $O(P)$ marks for $P$ prices.
+
+## Rendering approach
+
+Instanced points; trails over time show a level changing class.
+
+## Potential misinterpretation
+
+Absolute prices far from the market have little observation time and extreme occupancy values. Classes are not discovered by the diagram: clusters may reflect the feed or the generator.
+
+## Proposed verification experiment
+
+Fix regions of the plane in advance on one recording, then test whether levels in different regions differ in subsequent survival on another.
+
+## References
+
+Russell, *Relations between the spectra and other characteristics of the stars*, Popular Astronomy 22 (1914), for the classic two-quantity classification diagram.

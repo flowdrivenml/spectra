@@ -107,6 +107,12 @@
       "title": "Optimization",
       "required": false,
       "named": false
+    },
+    {
+      "id": "visualization",
+      "title": "Visualization",
+      "required": false,
+      "named": false
     }
   ],
   "fields": [
@@ -1268,6 +1274,362 @@
       "optimizable": false,
       "unit": "bytes",
       "min": 1048576
+    },
+    {
+      "id": "visualization.presentation",
+      "label": "Presentation",
+      "type": "enum",
+      "description": "Where views are drawn.",
+      "effect": "Terminal cells need no graphics support.",
+      "change": "initialization",
+      "doc": "visualization/engine/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": ["terminal_cells", "terminal_image", "native_window"],
+      "default": "terminal_cells"
+    },
+    {
+      "id": "visualization.backend",
+      "label": "Renderer",
+      "type": "enum",
+      "description": "Drawing implementation. auto takes what the presentation needs.",
+      "effect": "Changes how pixels are produced, never computed values.",
+      "change": "implementation",
+      "doc": "visualization/engine/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": ["auto", "cells", "wgpu"],
+      "default": "auto"
+    },
+    {
+      "id": "visualization.refresh_hz",
+      "label": "Refresh limit",
+      "type": "integer",
+      "description": "Upper bound on redraws per second.",
+      "effect": "Frames are skipped; no event or value is.",
+      "change": "runtime",
+      "doc": "visualization/engine/configuration",
+      "required": false,
+      "optimizable": false,
+      "unit": "Hz",
+      "min": 1,
+      "max": 240,
+      "default": 30
+    },
+    {
+      "id": "visualization.theme",
+      "label": "Theme",
+      "type": "enum",
+      "description": "Named colour and typography set.",
+      "effect": "Appearance only.",
+      "change": "runtime",
+      "doc": "visualization/engine/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": ["spectra", "high_contrast"],
+      "default": "spectra"
+    },
+    {
+      "id": "visualization.annotations",
+      "label": "Annotation file",
+      "type": "path",
+      "description": "File holding drawings and bookmarks in market coordinates.",
+      "effect": "Drawings are loaded from and appended to it.",
+      "change": "initialization",
+      "doc": "visualization/engine/configuration",
+      "required": false,
+      "optimizable": false
+    },
+    {
+      "id": "visualization.layout",
+      "label": "Layout file",
+      "type": "path",
+      "description": "File holding window and panel placement.",
+      "effect": "Restores the arrangement; no effect on values.",
+      "change": "runtime",
+      "doc": "visualization/engine/configuration",
+      "required": false,
+      "optimizable": false
+    },
+    {
+      "id": "visualization.replay.mode",
+      "label": "Replay source",
+      "type": "enum",
+      "description": "Recorded data or events supplied as they arrive.",
+      "effect": "Incremental sources cannot seek past what was received.",
+      "change": "initialization",
+      "doc": "visualization/engine/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": ["historical", "incremental"],
+      "default": "historical"
+    },
+    {
+      "id": "visualization.replay.speed",
+      "label": "Playback speed",
+      "type": "number",
+      "description": "Multiple of recorded event time.",
+      "effect": "Pacing only.",
+      "change": "runtime",
+      "doc": "visualization/engine/configuration",
+      "required": false,
+      "optimizable": false,
+      "unit": "x",
+      "exclusive_min": 0,
+      "default": 1
+    },
+    {
+      "id": "visualization.replay.causal",
+      "label": "Causal replay",
+      "type": "boolean",
+      "description": "Hide everything that was not available at the cursor.",
+      "effect": "Future observations and later revisions are not shown.",
+      "change": "initialization",
+      "doc": "visualization/engine/configuration",
+      "required": false,
+      "optimizable": false,
+      "default": true
+    },
+    {
+      "id": "visualization.replay.checkpoint_interval",
+      "label": "Checkpoint spacing",
+      "type": "duration",
+      "description": "Event time between stored replay states.",
+      "effect": "Shorter spacing costs memory and shortens seeking.",
+      "change": "initialization",
+      "doc": "visualization/engine/configuration",
+      "required": false,
+      "optimizable": false,
+      "default": "5m"
+    },
+    {
+      "id": "visualization.views.*.instrument",
+      "label": "Instrument",
+      "type": "string",
+      "description": "Instrument shown by the view.",
+      "effect": "Selects the data.",
+      "change": "runtime",
+      "doc": "visualization/engine/configuration",
+      "required": true,
+      "optimizable": false
+    },
+    {
+      "id": "visualization.views.*.coordinate",
+      "label": "Price coordinate",
+      "type": "enum",
+      "description": "Meaning of the vertical position.",
+      "effect": "Relative coordinates move history with the mid price.",
+      "change": "runtime",
+      "doc": "visualization/engine/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": ["absolute_ticks", "mid_relative_ticks", "basis_points"],
+      "default": "absolute_ticks"
+    },
+    {
+      "id": "visualization.views.*.clock",
+      "label": "Horizontal clock",
+      "type": "enum",
+      "description": "Meaning of the horizontal position.",
+      "effect": "Changes spacing, not values or availability.",
+      "change": "runtime",
+      "doc": "visualization/engine/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": [
+        "physical_time",
+        "trade_count",
+        "volume",
+        "notional",
+        "book_updates"
+      ],
+      "default": "physical_time"
+    },
+    {
+      "id": "visualization.views.*.layers",
+      "label": "Layers",
+      "type": "list",
+      "description": "Layer tables drawn in order, first at the back.",
+      "effect": "Decides what is drawn and which features are required.",
+      "change": "runtime",
+      "doc": "visualization/engine/configuration",
+      "required": true,
+      "optimizable": false,
+      "ref": "visualization.layers"
+    },
+    {
+      "id": "visualization.views.*.link",
+      "label": "Shared state",
+      "type": "list",
+      "description": "State this view shares with other views of the session.",
+      "effect": "Linked views move and select together.",
+      "change": "runtime",
+      "doc": "visualization/engine/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": ["time", "price", "selection", "clock"],
+      "default": ["time", "selection"]
+    },
+    {
+      "id": "visualization.layers.*.kind",
+      "label": "Layer kind",
+      "type": "enum",
+      "description": "Registered visual representation.",
+      "effect": "Declares the data and features the layer needs.",
+      "change": "initialization",
+      "doc": "visualization/engine/configuration",
+      "required": true,
+      "optimizable": false,
+      "values": [
+        "historical_liquidity",
+        "execution_pressure",
+        "absorption",
+        "support_resistance",
+        "feature_raster"
+      ]
+    },
+    {
+      "id": "visualization.layers.*.memory",
+      "label": "Memory half-life",
+      "type": "duration",
+      "description": "Half-life of the layer's historical state.",
+      "effect": "Longer keeps older activity visible.",
+      "change": "reinitialization",
+      "doc": "visualization/engine/configuration",
+      "required": false,
+      "optimizable": false,
+      "default": "5m",
+      "available_when": [
+        {
+          "field": "visualization.layers.*.kind",
+          "in": [
+            "historical_liquidity",
+            "execution_pressure",
+            "absorption",
+            "support_resistance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "visualization.layers.*.resolution_ticks",
+      "label": "Price resolution",
+      "type": "integer",
+      "description": "Ticks summed into one row.",
+      "effect": "Coarser rows hide structure inside a row.",
+      "change": "reinitialization",
+      "doc": "visualization/engine/configuration",
+      "required": false,
+      "optimizable": false,
+      "unit": "ticks",
+      "min": 1,
+      "default": 1,
+      "available_when": [
+        {
+          "field": "visualization.layers.*.kind",
+          "in": [
+            "historical_liquidity",
+            "execution_pressure",
+            "absorption",
+            "support_resistance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "visualization.layers.*.source",
+      "label": "Level source",
+      "type": "enum",
+      "description": "What support and resistance regions are derived from.",
+      "effect": "Selects the required feature.",
+      "change": "reinitialization",
+      "doc": "visualization/engine/configuration",
+      "required": true,
+      "optimizable": false,
+      "values": ["historical_execution", "historical_liquidity"],
+      "available_when": [
+        {
+          "field": "visualization.layers.*.kind",
+          "in": ["support_resistance"]
+        }
+      ]
+    },
+    {
+      "id": "visualization.layers.*.features",
+      "label": "Feature rows",
+      "type": "list",
+      "description": "Feature tables bound to the raster rows.",
+      "effect": "The planner must compute them.",
+      "change": "reinitialization",
+      "doc": "visualization/engine/configuration",
+      "required": true,
+      "optimizable": false,
+      "ref": "features",
+      "available_when": [
+        {
+          "field": "visualization.layers.*.kind",
+          "in": ["feature_raster"]
+        }
+      ]
+    },
+    {
+      "id": "visualization.layers.*.opacity",
+      "label": "Opacity",
+      "type": "number",
+      "description": "Blend weight of the layer.",
+      "effect": "Appearance only; blended colours cannot be read back as values.",
+      "change": "runtime",
+      "doc": "visualization/engine/configuration",
+      "required": false,
+      "optimizable": false,
+      "unit": "fraction",
+      "min": 0,
+      "max": 1,
+      "default": 1
+    },
+    {
+      "id": "visualization.layers.*.color_scale",
+      "label": "Colour scale",
+      "type": "enum",
+      "description": "Family of the colour map.",
+      "effect": "Diverging needs a meaningful midpoint.",
+      "change": "runtime",
+      "doc": "visualization/engine/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": ["sequential", "diverging"],
+      "default": "sequential"
+    },
+    {
+      "id": "visualization.layers.*.normalization",
+      "label": "Normalization",
+      "type": "enum",
+      "description": "How values map to the colour or brightness range.",
+      "effect": "full_sample uses later observations.",
+      "change": "runtime",
+      "doc": "visualization/engine/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": ["fixed", "trailing_rank", "full_sample"],
+      "default": "fixed"
+    },
+    {
+      "id": "visualization.layers.*.full_scale",
+      "label": "Full-scale value",
+      "type": "number",
+      "description": "Value shown at full intensity under fixed normalization.",
+      "effect": "Larger values are clipped and marked.",
+      "change": "runtime",
+      "doc": "visualization/engine/configuration",
+      "required": false,
+      "optimizable": false,
+      "exclusive_min": 0,
+      "available_when": [
+        {
+          "field": "visualization.layers.*.normalization",
+          "in": ["fixed"]
+        }
+      ]
     }
   ],
   "rules": [
@@ -1335,6 +1697,70 @@
       ],
       "require": [{ "field": "input.depth", "present": true }],
       "message": "This feature reads quotes or depth and needs input.depth."
+    },
+    {
+      "id": "causal_replay_normalization",
+      "when": [
+        {
+          "field": "visualization.replay.causal",
+          "in": [true]
+        }
+      ],
+      "require": [
+        {
+          "field": "visualization.layers.*.normalization",
+          "in": ["fixed", "trailing_rank"]
+        }
+      ],
+      "message": "Causal replay cannot normalize with statistics of the whole sample."
+    },
+    {
+      "id": "cells_renderer",
+      "when": [
+        {
+          "field": "visualization.presentation",
+          "in": ["terminal_cells"]
+        }
+      ],
+      "require": [
+        {
+          "field": "visualization.backend",
+          "in": ["auto", "cells"]
+        }
+      ],
+      "message": "Terminal cells are drawn by the cell renderer."
+    },
+    {
+      "id": "pixel_renderer",
+      "when": [
+        {
+          "field": "visualization.presentation",
+          "in": ["terminal_image", "native_window"]
+        }
+      ],
+      "require": [
+        {
+          "field": "visualization.backend",
+          "in": ["auto", "wgpu"]
+        }
+      ],
+      "message": "Images and windows are drawn with wgpu."
+    },
+    {
+      "id": "book_layers_need_depth",
+      "when": [
+        {
+          "field": "visualization.layers.*.kind",
+          "in": ["historical_liquidity", "absorption"]
+        }
+      ],
+      "require": [
+        {
+          "field": "input.depth",
+          "present": true
+        }
+      ],
+      "message": "Liquidity and absorption layers need input.depth."
     }
   ]
 }

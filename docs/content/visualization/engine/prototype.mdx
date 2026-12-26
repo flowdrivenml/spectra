@@ -1,0 +1,68 @@
+---
+status: exploratory
+nav: Native prototype
+description: A small wgpu and egui program drawing a historical liquidity field, what it shows and what was not verified.
+note: Isolated prototype on generated data, not the visualization engine
+---
+# Native rendering prototype
+
+One example program in `examples/visualization/`, built only with the non-default cargo feature `visualization`, so ordinary builds and tests compile no graphics crate. It asks one question: can a custom encoding over historical state be drawn and explored with wgpu inside an egui window? It can. It does not answer any performance question about a production engine.
+
+![Offscreen render of the prototype: price rows against samples, three rows with equal final quantity and different histories, a feed gap and unpublished depth](../../assets/visualization/field-prototype.png)
+
+```sh
+cargo run --release --features visualization --example visualization
+cargo test --features visualization --example visualization
+cargo run --release --features visualization --example visualization -- --png field.png --bench 500
+```
+
+`--png` renders the whole interface without a window. `--frames N` opens a window and closes it after N frames.
+
+## The field
+
+For each price row and sample $k$, with $a = 2^{-1/h}$ for half-life $h$ and displayed quantity $D_k$:
+
+$$
+M_k = a M_{k-1} + (1-a) D_k, \qquad
+T_k = a T_{k-1} + (1-a)\,|D_k - D_{k-1}|
+$$
+
+While a row is unobserved, $M$ and $T$ are held, and the first observation afterwards adds no turnover, because the change across the unknown span is unknown. Age restarts and is shown as a lower bound.
+
+| Channel | Quantity | Kind |
+| --- | --- | --- |
+| Brightness | $D_k$ against a fixed full scale | Observed (generated) |
+| Wine to gold underlay | $M_k$ | Derived |
+| Diagonal hatch density | $T_k$ | Derived; net change only, so offsetting changes between samples are lost |
+| Blue or orange | Share of $M_k$ formed on the bid side | Derived |
+| Ivory dashes | Best ask row | Observed |
+| Crossed stripes, dots | Feed gap, beyond the published 40 levels | Validity |
+
+Coarser price resolution sums rows; a group with any unpublished row is unobserved, since a partial sum would understate liquidity.
+
+## The demonstration data
+
+Three bid rows end with the identical quantity 40: one present throughout, one that appeared twelve samples before the end, one repeatedly reduced to 6 and restored. A last-snapshot ladder cannot tell them apart. In the field the first is a long solid gold-backed band, the second a short segment, the third a hatched band. An ask of 48 is withdrawn at sample 300 and leaves fading memory on an empty, observed level.
+
+## Structure
+
+| File | Content |
+| --- | --- |
+| `data.rs` | Deterministic generated samples |
+| `field.rs` | State, checkpointable row state, view transform, replay cursor; no graphics |
+| `render.rs`, `field.wgsl` | One pipeline; a storage buffer of 20-byte cells and a 64-byte uniform |
+| `app.rs` | egui controls, pan and zoom, picking, numeric inspection |
+| `offscreen.rs` | Headless frame, PNG and timing |
+
+Pan, zoom, layer selection and replay change only the uniform. Half-life and resolution recompute the field on the CPU and upload it again. Tests cover determinism, the three histories, empty against unobserved, prefix equality, checkpoint continuation, aggregation, zoom anchoring and replay pacing.
+
+## Verified and not verified
+
+| Checked on one Linux machine | Not checked |
+| --- | --- |
+| Offscreen render through Vulkan, inspected by eye | Appearance in a real desktop window |
+| A window opened, drew 60 frames and closed under a virtual X server | Mouse drag, scroll zoom and key handling by hand |
+| Unit tests of state and view arithmetic | macOS, Windows, Wayland, integrated GPUs |
+| | A WebAssembly build |
+
+The field has 512 by 128 cells, far below the millions of events the [benchmarks](benchmarks.mdx) would need. All data is uploaded, including samples after the cursor, which the shader hides; a real causal mode should not send them to the viewer at all.

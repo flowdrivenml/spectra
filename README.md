@@ -143,6 +143,14 @@ cargo run --example terminal
 
 The same screens can be tried in the [web preview](https://flowdrivenml.github.io/spectra/terminal/preview/). The proposed [canonical data architecture](https://flowdrivenml.github.io/spectra/canonical/) and [TOML configuration](https://flowdrivenml.github.io/spectra/configuration/) are design documents; the crate does not read that configuration yet.
 
+## Visualization
+
+The [visualization section](https://flowdrivenml.github.io/spectra/visualization/) proposes conventional and experimental views of market data, with a [browser laboratory](https://flowdrivenml.github.io/spectra/visualization/laboratory/) on invented data. A small native prototype draws a historical liquidity field with wgpu; its dependencies are only built when asked for:
+
+```sh
+cargo run --release --features visualization --example visualization
+```
+
 ## Experimental market data
 
 You can already download real historical trades and order book updates with the [acquisition scripts](scripts/acquisition/README.md), which use FinThesis. They are working utilities, separate from the proposed Spectra engine.

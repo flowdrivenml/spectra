@@ -1,0 +1,44 @@
+---
+status: exploratory
+nav: Three-dimensional forms
+description: When a third spatial axis helps, what it costs, and the flat alternative beside every surface.
+---
+# Three-dimensional representations
+
+**Origin.** Three-dimensional plots and parameter surfaces appear in the original note *Visualization and Exploratory Analysis Ideas*; the market coordinate systems are from the engine's specification.
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor. It is **not** the visualization engine.
+
+<VizDemo view="surface" />
+
+## Demonstrated surface
+
+$$
+z(p,H)=V_t^{(H)}(p)
+$$
+
+Executed activity over price and memory half-life $H$, drawn as a wireframe under an orthographic projection with rotation and tilt, next to the same numbers as a flat field and one cross-section.
+
+## Candidate coordinate systems
+
+| Axes | Question | Flat alternative that usually suffices |
+| --- | --- | --- |
+| Time, price, liquidity | Shape of depth through time | Heatmap with contours |
+| Time, price, execution or absorption | Where activity concentrates | Heatmap |
+| Price, horizon, activity | Which memory scale holds a structure | Field and cross-sections (shown) |
+| Three features | Joint shape of a state cloud | Scatter matrix, linked brushing |
+| Multi-venue liquidity | Differences between venues | Small multiples and a difference field |
+
+## Assessment
+
+Perspective changes apparent size with distance, surfaces hide what is behind them, and heights on a tilted plane are hard to compare. In the demonstration the flat field answers *at which half-life is the peak* faster and more exactly. The surface is better for a first impression of how ridges merge across horizons. This judgement has not been tested with users; a proposed test gives participants lookup and comparison tasks in both forms and measures error and time.
+
+## Rendering
+
+A native form would use a wgpu vertex buffer over a regular grid, orthographic by default, with slicing and contour extraction. Volumetric ray casting is not proposed until a question needs it.
+
+## Reference
+
+Munzner, *Visualization Analysis and Design* (2014), on the costs of unjustified 3D.

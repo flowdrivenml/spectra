@@ -33,6 +33,7 @@ import { systems } from "./benchmark/systems";
 import { features } from "./features";
 import { canonical } from "./canonical";
 import { configuration } from "./configuration";
+import { visualization } from "./visualization";
 import { ParameterTable, Provenance, WorkedExample } from "./sampling/spec";
 import { SchedulingDemo } from "./interactive/scheduling";
 import { ReplayDemo } from "./interactive/replay";
@@ -149,6 +150,7 @@ export async function renderPage(file: string) {
     ...features,
     ...canonical,
     ...configuration,
+    ...visualization,
     ParameterTable,
     Provenance,
     WorkedExample,

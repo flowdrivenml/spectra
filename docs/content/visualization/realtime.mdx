@@ -1,21 +1,55 @@
 ---
-status: exploratory
-nav: Real-time display
-description: Displaying incrementally supplied data without letting the screen affect computation.
+status: proposed
+nav: Incremental display
+description: Bounded buffers, backpressure, incremental updates, visual aggregation and resynchronization.
 ---
 # Real-time visualization
 
-Data would be supplied by an external system. Spectra needs no exchange or execution infrastructure for this.
-
-| Topic | Direction |
-| --- | --- |
-| Incremental updates | Send changes, not the whole chart |
-| Visual buffers | Bounded; old detail is aggregated or dropped from the view |
-| High-rate ingestion | Compute on every event, separately from drawing |
-| Rendering frequency | Tied to the display, not to the feed |
-| Aggregation for display | Per pixel column, keeping minimum and maximum |
-| Event time and display time | Shown separately; lag is visible |
-| Backpressure | A slow view drops frames, never events needed by computation |
-| Interruptions | Shown as gaps and invalid state, then recovery |
+Data would be supplied by an external system, such as a recorder or live client in Latensia or any other application. Spectra stays free of exchange connectivity: it accepts events through the same input interface as recorded data.
 
 **Correctness is independent of refresh rate.** A feature value at a given event must be the same whether the screen drew every event, one in a thousand, or nothing.
+
+## Two rates
+
+Computation consumes every event in order. The display asks for the latest state at most `refresh_hz` times a second.
+
+```mermaid Proposed flow from events to frames
+flowchart LR
+  src[Event source] --> q[Bounded input queue]
+  q --> core[State and features]
+  core --> acc[Column accumulator]
+  acc --> ring[Bounded column ring]
+  ring --> frame[Frame builder]
+  frame --> screen[Screen]
+  screen -. skips frames .-> frame
+```
+
+| Buffer | When it is full | Why |
+| --- | --- | --- |
+| Input queue, before computation | The source blocks, or the run reports loss and marks state invalid | Dropping silently would change results |
+| Column ring, after computation | The oldest columns leave the live view; they remain in storage | Old detail can be rebuilt by replay |
+| Frames | The pending frame is replaced by the newer one | A frame is disposable |
+| Errors and state changes | Never dropped | A viewer must learn that data is invalid |
+
+A slow viewer therefore applies no backpressure to computation. A slow computation does apply it to a historical source; an external live source cannot be paused, so its policy is to declare a gap and resynchronize.
+
+## Incremental updates
+
+- A closed column is immutable. Only the open column changes, so a renderer uploads one column instead of the whole field.
+- Changing the half-life, resolution or normalization recomputes history. That is a request to the computation side, not a redraw.
+- Pan, zoom, layer visibility and cursor movement change only view parameters.
+
+## Visual aggregation
+
+When several samples fall into one pixel column, the view must say which statistic it shows. Averaging alone hides extremes.
+
+| Quantity | Per-pixel reduction | Also kept |
+| --- | --- | --- |
+| Price | first, minimum, maximum, last | |
+| Executed volume | sum | maximum single execution |
+| Displayed depth | time-weighted mean | maximum, and time unobserved |
+| Validity | invalid if any part is invalid | invalid share |
+
+## Resynchronization
+
+A viewer that attaches late or falls behind requests a **snapshot** with a sequence number, then applies **deltas** from that number on. A missing delta means requesting a new snapshot, not interpolating. An interruption of the source itself appears as a gap with invalid state until a new book snapshot initializes it. See [session and synchronization](engine/session.mdx).

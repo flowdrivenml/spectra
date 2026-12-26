@@ -1,11 +1,11 @@
 ---
-status: exploratory
+status: proposed
 nav: Historical replay
-description: Deterministic replay, seeking, checkpoints and feature inspection, with a concept demonstration.
+description: Deterministic replay, stepping, seeking, checkpoints, causal restriction and gaps.
 ---
 # Historical market replay
 
-Replay re-runs recorded events through the same state and feature code, at a chosen speed.
+Replay re-runs recorded events through the same state and feature code that an offline run uses, and lets a reader stop anywhere. No replay engine exists in Spectra. The [crate](../foundations/finthesis-extraction-map.mdx) holds normalization, merge and conversion copied from FinThesis, whose merged, ordered output is the natural replay input.
 
 ## Concept demonstration
 
@@ -13,17 +13,61 @@ This is website code over invented events. It is **not** the visualization engin
 
 <ReplayDemo />
 
-## Capabilities to explore
+## The position
 
-| Capability | Consideration |
+The cursor is an **event index** in the canonical ordered stream, not a timestamp: several events can share a time, and the merge tie-break decides their order. A timestamp request resolves to the last event at or before it.
+
+| Operation | Definition |
 | --- | --- |
-| Deterministic replay | Same events, same order, same state |
-| Speed, pause and step | Speed changes wall-clock pacing only, never results |
-| Time navigation and seeking | Needs checkpoints; restore, then apply events forward |
-| State reconstruction | From a snapshot plus updates within one segment |
-| Synchronized trades and depth | Show the tie-break rule that orders them |
-| Feature inspection | Value, state and validity at the cursor |
-| Historical availability | Show what was knowable then, not what is known now |
-| Gaps | Visible as gaps, never interpolated |
+| Play, pause | Move the cursor at `speed` times recorded event time, or stop |
+| Maximum speed | Apply events as fast as computation allows; draw when a frame is due |
+| Step forward | Apply one event, or all events of one timestamp, as selected |
+| Step backward | Seek to the previous position |
+| Jump to timestamp | Last event with time at or before it |
+| Jump to bar | First event after the chosen clock's boundary |
+| Jump to threshold | First later event where a feature crosses a value, from an index built by a full pass |
+| Jump to unusual activity | A threshold jump on a rank computed from past observations only |
 
-Checkpoint spacing trades storage for seek time. Stepping backwards is a seek to the previous event.
+A threshold index is computed over all data. In causal mode it may navigate forward by computing up to the hit, but must not list future hits.
+
+**Speed never changes results.** State after event *n* is a function of the initial state, the events 0 to *n* and the configuration. Wall-clock time is not an input; features that need time use event time.
+
+## Checkpoints and seeking
+
+Restore the latest checkpoint at or before the target, then apply events forward. A checkpoint must hold everything the next event needs:
+
+- order book levels and sequence tracker state;
+- every stateful feature and sampling accumulator, including warmup progress and validity;
+- the event index, segment identity and configuration fingerprint.
+
+With checkpoints every $k$ events, a seek to a uniformly chosen position replays about $k/2$ events on average and at most $k-1$. For $N$ events with checkpoint size $S$:
+
+$$
+\text{storage} \approx \left\lceil \tfrac{N}{k} \right\rceil S,
+\qquad
+\text{seek time} \approx t_{\text{restore}}(S) + \tfrac{k}{2}\, t_{\text{event}} .
+$$
+
+$S$ grows with book depth, window features and raster history, so it must be measured per pipeline; this page claims no value. Checkpoints can be built lazily during the first pass and thinned when a memory budget is reached. A checkpoint from another configuration or build is rejected, not adapted.
+
+A book segment start is a natural checkpoint, because state there does not depend on earlier events. The copied merge code already records resume positions (`MergeCheckpoint` in `src/merge/depth/checkpoint.rs`: dataset, task, segment, time and canonical row offset). Those are positions in the data, **not** snapshots of book or feature state.
+
+## Causal restriction
+
+| In causal mode | Rule |
+| --- | --- |
+| Observations after the cursor | Not drawn, not listed, not used in scales or ranks |
+| Delayed measures | Appear only when the confirming observations have been replayed, and are drawn at the time they became known with a mark back to the event they describe |
+| Revised values | The earlier value stays visible as what was known then |
+| [Drawings](engine/annotations.mdx) | Shown from their creation time |
+| Fitted models and embeddings | Only those fitted on data before the cursor |
+
+Hiding pixels is not enough: an axis range or colour scale fitted to the whole file also leaks the future.
+
+## Several instruments and clocks
+
+Instruments are ordered by one documented key, event time then stream rank then sequence, and replayed by one cursor. Feeds with different resolutions must be labelled, since a faster feed can look more active only because it shows more. Each [clock](../features/clocks/index.mdx) counts over the same events, so switching the horizontal clock moves marks without changing their values; see [canonical time](../canonical/time.mdx).
+
+## Gaps
+
+A gap is a span, drawn as a pattern across the affected rows. State is invalid until the next initialization. No value is interpolated, and seeking into a gap lands on an explicit invalid state.

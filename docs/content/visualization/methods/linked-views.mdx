@@ -1,0 +1,63 @@
+---
+status: exploratory
+description: One selection shared by several coordinated views.
+---
+# Linked and cross-filtered views
+
+Method 14 of the [17 recovered methodologies](index.mdx). **Original proposal:** a state map, a time window, a feature heatmap and a distribution in which selecting in one updates all, built with Plotly and Dash; it was expected to become the main exploratory interface. **Established practice:** brushing and coordinated multiple views.
+
+## Research questions
+
+What do the selected observations look like from every other side?
+
+## Required inputs
+
+Views over data sharing stable observation identifiers and a common time definition.
+
+## Mathematical foundations
+
+Each view $v$ contributes a predicate $\pi_v$ over observations. With cross-filtering, view $v$ displays
+
+$$S_v=\{\,i : \pi_u(i)\text{ for all }u\ne v\,\}$$
+
+so a view is filtered by the others but not by its own brush.
+
+## Visual encoding
+
+```mermaid Selection flows through identifiers, not through pixels
+flowchart LR
+  M["State map"] --> S["Selection: identifiers and time ranges"]
+  H["Feature heatmap"] --> S
+  D["Distributions"] --> S
+  S --> M
+  S --> H
+  S --> D
+  S --> W["Price window"]
+```
+
+Selected data keeps one highlight style everywhere; unselected data stays visible but subdued, so the reference population is never lost. Every panel shows how many observations it holds.
+
+## Interaction model
+
+Brush, combine brushes, clear, save a named selection with its query definition, step through selected time ranges.
+
+## Computational requirements
+
+Cross-filtering needs fast re-aggregation: precomputed bin indices or bitsets make an update $O(n)$ or better. Aim to update incrementally while dragging and finish exactly on release.
+
+## Causality
+
+Views at different availability times can be linked retrospectively. In replay, every view is cut at the replay cursor.
+
+## Limitations
+
+Linked exploration makes it easy to keep refining a selection until something appears. Aggregated marks cannot always be mapped back to single observations.
+
+## Possible implementation
+
+Spectra (proposed): a selection model and replay cursor shared by native, terminal and web views. FinThesis (proposed): dashboards, whether Dash as drafted or clients of the shared model.
+
+## References
+
+- Becker, R. A. and Cleveland, W. S. (1987). Brushing scatterplots. *Technometrics*, 29(2), 127–142.
+- Roberts, J. C. (2007). State of the art: coordinated and multiple views in exploratory visualization. *Coordinated and Multiple Views in Exploratory Visualization*.

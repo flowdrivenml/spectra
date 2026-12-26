@@ -1,0 +1,30 @@
+---
+status: exploratory
+description: Every execution as a point at its time and price.
+---
+# Trade scatter plots
+
+One point per trade record at $(t_i, p_i)$, with shape or colour for aggressor side.
+
+| Aspect | Trade scatter plots |
+| --- | --- |
+| Preserves | Each execution's time, price and side |
+| Discards | Size unless encoded, book state, order of equal-timestamp records beyond feed order |
+| Required data | Trade records with aggressor side |
+| Aggregation | None until points exceed pixels; then a density with a declared rule |
+| Temporal resolution | Feed timestamp |
+| Spatial (price) resolution | Exact tick |
+
+## Limitations
+
+Overplotting hides counts. A record can be an aggregate of several fills, depending on the feed.
+
+## Common interpretation errors
+
+- Counting points as orders.
+- Reading vertical stacks at one timestamp as separate decisions, when one order may have walked the book.
+- Treating empty pixels as no activity during a gap.
+
+## Use as a baseline
+
+The least aggregated view of trades: the reference against which trade aggregations are judged. See the [catalogue](../market-views.mdx).

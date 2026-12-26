@@ -1,0 +1,52 @@
+---
+status: exploratory
+description: How an outcome varies jointly with two variables.
+---
+# Interaction surfaces
+
+Method 12 of the [17 recovered methodologies](index.mdx). **Original proposal:** variable A by variable B against a result, as heatmaps, contour plots or 3D surfaces. **Added here:** support counts and a measure that separates interaction from two additive effects.
+
+## Research questions
+
+Does the effect of A depend on the level of B? Is the pattern supported by enough data?
+
+## Required inputs
+
+Two variables, one outcome, and a binning fixed in advance, often by quantiles of an earlier period.
+
+## Mathematical foundations
+
+With cell means $m_{ab}$, the part not explained by the two variables separately is
+
+$$I_{ab}=m_{ab}-m_{a\cdot}-m_{\cdot b}+m_{\cdot\cdot}$$
+
+with $m_{a\cdot}$, $m_{\cdot b}$ and $m_{\cdot\cdot}$ the unweighted row, column and overall means of cells. It is zero for an additive table. For fitted models, partial dependence and accumulated local effects play a similar role.
+
+## Visual encoding
+
+A heatmap of $m_{ab}$ with counts, a second of $I_{ab}$ with a diverging scale, contours only where data exists. A 3D surface is optional and always paired with the flat view, because perspective hides and distorts values. Empty cells stay empty.
+
+## Interaction model
+
+Choose variables and bins, click a cell for its observations, animate over periods to check stability.
+
+## Computational requirements
+
+$O(n)$ per pair once bin edges exist; screening all pairs is $O(nd^2)$.
+
+## Causality
+
+Fit bin edges on earlier data. Outcomes are future quantities. Screening many pairs and showing the best one is selection that needs out-of-period confirmation.
+
+## Limitations
+
+Interpolation and smoothing invent values where there are none. Correlated variables leave corners unpopulated. Cell means hide spread.
+
+## Possible implementation
+
+Spectra (proposed): grid, contour and surface primitives. FinThesis (proposed): binning and model-based effects.
+
+## References
+
+- Friedman, J. H. (2001). Greedy function approximation: a gradient boosting machine. *Annals of Statistics*, 29(5), 1189–1232.
+- Apley, D. W. and Zhu, J. (2020). Visualizing the effects of predictor variables in black box supervised learning models. *Journal of the Royal Statistical Society B*, 82(4), 1059–1086.

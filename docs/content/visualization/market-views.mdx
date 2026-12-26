@@ -1,21 +1,67 @@
 ---
 status: exploratory
-nav: Market views
-description: Candidate visual representations of price, liquidity, flow and cross-market behaviour.
+nav: Conventional market views
+description: Baseline catalogue of established representations and what each keeps and loses.
 ---
-# Market visualization
+# Conventional market views
 
-| View | Shows | Needs |
-| --- | --- | --- |
-| Candlesticks | OHLC per sample | Any clock |
-| Alternative bars | Activity and imbalance bars, side by side | [Sampling](../features/sampling/index.mdx) |
-| Order book ladder | Current levels | Book state |
-| Depth heatmap and liquidity history | Depth over price and time | Time-weighted depth |
-| Trade bubbles | Size and side of executions | Trades |
-| Footprint and volume profile | Volume by price | [Spatial features](../features/spatial.mdx) |
-| Bid and ask distributions | Liquidity shape | Bucketed depth |
-| OFI, toxicity and impact | Feature series aligned to price | Feature output |
-| Multi-instrument and cross-exchange | Synchronized panels | An explicit alignment rule |
+Spectra should support the established representations. They are also the **baselines** against which experimental ones are judged: each page says what the technique preserves and discards, what it needs and how it is misread.
+
+## Price and samples
+
+| View | Shows |
+| --- | --- |
+| [Candlesticks](conventional/candlesticks.mdx) | OHLC per sample |
+| [OHLC bars](conventional/ohlc-bars.mdx) | Same data, lighter mark |
+| [Alternative bars](conventional/alternative-bars.mdx) | Activity, imbalance and movement clocks |
+
+## Executions
+
+| View | Shows |
+| --- | --- |
+| [Trade scatter](conventional/trade-scatter.mdx) | Every record |
+| [Trade bubbles](conventional/trade-bubbles.mdx) | Size as area |
+| [Time and sales](conventional/time-and-sales.mdx) | Exact rows |
+
+## Resting liquidity
+
+| View | Shows |
+| --- | --- |
+| [Order book ladder](conventional/order-book-ladder.mdx) | Current levels |
+| [Depth curves](conventional/depth-curves.mdx) | Cumulative size by distance |
+| [Depth heatmap](conventional/depth-heatmap.mdx) | Depth over price and time |
+| [Bid and ask distributions](conventional/liquidity-distributions.mdx) | Shape of each side |
+
+## Activity by price
+
+| View | Shows |
+| --- | --- |
+| [Volume profile](conventional/volume-profile.mdx) | Volume by price |
+| [Market profile](conventional/market-profile.mdx) | Time brackets by price |
+| [Footprint](conventional/footprint.mdx) | Side volume by price and bar |
+| [Delta footprint](conventional/delta-footprint.mdx) | Signed volume by price |
+
+## Flow
+
+| View | Shows |
+| --- | --- |
+| [Cumulative volume delta](conventional/cumulative-volume-delta.mdx) | Running signed volume |
+| [Order flow imbalance](conventional/order-flow-imbalance.mdx) | Best-level supply and demand changes |
+
+## Derivatives and cross-market
+
+| View | Shows |
+| --- | --- |
+| [Open interest](conventional/open-interest.mdx) | Outstanding contracts |
+| [Funding rates](conventional/funding-rates.mdx) | Perpetual payments |
+| [Liquidations](conventional/liquidations.mdx) | Forced orders |
+| [Cross-market spreads](conventional/cross-market-spreads.mdx) | Differences between venues |
+
+## Computed series
+
+| View | Shows |
+| --- | --- |
+| [Feature overlays](conventional/feature-overlays.mdx) | Features against price |
 
 ## Principles
 
@@ -23,3 +69,7 @@ description: Candidate visual representations of price, liquidity, flow and cros
 - Mark invalid and missing data.
 - Downsampling must preserve extremes, or say that it does not.
 - Cross-exchange panels must state that feed resolutions differ: a faster feed can look more active only because it shows more.
+
+## Comparing an experimental view with a baseline
+
+Use the same events, the same availability cut and the same screen area. State the question first, then check whether the new view answers it more correctly or faster than the baseline. A more striking picture is not a result.

@@ -1,0 +1,55 @@
+---
+status: exploratory
+nav: Absorption and response
+description: Aggressive quantity, replenishment and the price response that follows, shown only once observable.
+---
+# Absorption and market resistance
+
+**Origin.** The absorption grid is part of the original feature drafts (`engineering/draft/spectra/features/lB_spatial_grid_absorption.md`). The paired display and the pending state are this proposal's.
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor. It is **not** the visualization engine.
+
+<VizDemo view="absorption" />
+
+Open *Change the market*: trade size, resting liquidity and the share of consumed size that is replenished can each be changed on their own, and every chart follows.
+
+## Definition
+
+For a step $t$ with net aggressive quantity $Q_t$ and aggressor sign $\sigma_t\in\{-1,+1\}$, the response over horizon $h$ is
+
+$$
+d_t(h)=\sigma_t\,\bigl(m_{t+h}-m_{t-1}\bigr),\qquad
+a_t(h)=\frac{Q_t}{Q_t+\kappa\,\max(0,d_t(h))}
+$$
+
+$a$ is an **estimated** absorption score in $(0,1]$ with $\kappa=10$ units per tick, an illustrative choice. A score near one means a large quantity moved the price little. It does not identify who absorbed, or why.
+
+<Callout type="important" title="Availability">
+$d_t(h)$ exists only from step $t+h$. Before that the response is **pending**: the bar is outlined and no point is drawn. A research replay that filled it in early would leak the future.
+</Callout>
+
+## Cases the pair of charts separates
+
+| Case | Quantity | Movement | Also visible |
+| --- | --- | --- | --- |
+| Large volume, substantial movement | Large | Large | Low score |
+| Large volume, limited movement | Large | Small | High score |
+| Small volume, substantial movement | Small | Large | Look at withdrawals |
+| Repeated replenishment | Large | Small | Large markers, replenished far above displayed size |
+| Withdrawal before movement | Small | Large | Withdrawn quantity in the tooltip |
+
+Try the replenishment, buying and withdrawal scenarios for the second, first and third rows.
+
+## Cost
+
+$O(h)$ per response, or $O(1)$ with running sums. Pending responses are a queue of length at most $h$ steps.
+
+## Limitations
+
+The horizon changes the answer. Other traders and news move the price inside the window, so the score is not causal attribution. Consumption and cancellation are separated by matching reductions to reported trades, which fails when a feed batches both.
+
+## Related
+
+[Absorption state](../../features/liquidity/absorption-state.mdx), [gated absorption](../../features/support-resistance/gated-absorption.mdx), [depth budget river](depth-budget-river.mdx).

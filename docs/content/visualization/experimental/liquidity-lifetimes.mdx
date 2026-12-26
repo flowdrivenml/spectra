@@ -1,0 +1,48 @@
+---
+status: exploratory
+nav: Liquidity persistence
+description: Each observed spell of a price level holding size, drawn as an object with censoring marked.
+---
+# Liquidity birth, death and persistence
+
+**Origin.** Level births, deaths, lifetime, occupancy and persistence are listed in the original draft *Cumulative Spatial Liquidity History* (`engineering/draft/spectra/`).
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor. It is **not** the visualization engine.
+
+<VizDemo view="lifetimes" />
+
+In the twins, two ribbons at 103 end at the same size. One is long and one is short: current quantity does not show this, a lifetime ribbon does.
+
+## Definition
+
+A **spell** at price $p$ is a maximal run of observations with $q_t(p)>0$ on one side of the book. It records birth $b$, last observation $\ell$, peak size, integrated quantity $\int q\,dt$, updates, executed and replenished quantity, and how it ended. Its observed lifetime is $\ell-b+1$.
+
+A spell is **censored** when the level leaves coverage, the feed is interrupted, or the cursor is reached. It has an **unknown start** when size was already present at first sight. The survival curve is the Kaplan-Meier estimate over lifetimes $d$:
+
+$$
+\hat S(d)=\prod_{d_i\le d}\Bigl(1-\frac{e_i}{n_i}\Bigr)
+$$
+
+where $e_i$ spells are observed to empty at lifetime $d_i$ and $n_i$ are at risk. Censored spells count in $n_i$ and never in $e_i$. Unknown starts make the true lifetime longer than shown; the estimate here does not correct for that left truncation.
+
+## Encoding and interaction
+
+Price is vertical, time horizontal; a ribbon spans the spell. Blue ribbons are bids and orange are offers. Filled means the start was seen; outlined means unknown start or censored end. Opacity follows the peak. Select a ribbon, or step through them with the arrow keys, for all its quantities.
+
+## Causality
+
+A spell's ending is assigned when it is observed, so an open ribbon at the cursor says nothing about how long it will last.
+
+## Cost
+
+$O(1)$ per level update and one record per spell. The survival curve sorts spells; it is recomputed on demand, not per event.
+
+## Limitations
+
+A level spell is not an order lifetime: orders can be replaced entirely while the level stays occupied. A coarse feed merges brief disappearances. Lifetimes near the edge of coverage are systematically censored, which biases comparisons across distances from the mid.
+
+## References
+
+Kaplan and Meier, *Nonparametric estimation from incomplete observations*, JASA 53 (1958). Related features: [observed lifetime](../../features/spatial/observed-lifetime.mdx), [level birth](../../features/spatial/level-birth.mdx).

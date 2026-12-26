@@ -1,0 +1,30 @@
+---
+status: exploratory
+nav: Multi-scale zones
+description: Activity peaks at several memory horizons side by side, with agreement shown.
+---
+# Multi-scale spatial support and resistance
+
+**Origin.** The proposed [spatial support and resistance](../../features/support-resistance/index.mdx) family; this view only arranges its measurements.
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor. It is **not** the visualization engine.
+
+<VizDemo view="zones" />
+
+## Definition
+
+For half-lives $H\in\{8,30,120\}$ seconds, smooth the decayed executed quantity over price with a Gaussian of width $\sigma$ and take local maxima above 40% of the profile's maximum. A peak agrees across horizons when another horizon has a peak within one tick.
+
+## Encoding
+
+One column per horizon, a bar at each peak, opacity growing with the number of agreeing horizons, and the current mid as a line. The profiles are plotted below.
+
+## Causality
+
+Profiles and peaks use executions up to the cursor. Peaks appear, move and vanish as data arrives; a chart that drew today's peaks across the past would be wrong.
+
+## Limitations
+
+The threshold and smoothing decide how many peaks exist. A peak is past activity, and reading it as support or resistance is a hypothesis. The dedicated laboratory with zone detectors and transitions is [here](../../features/support-resistance/laboratory.mdx); see also [zone detection](../../features/support-resistance/zone-detection.mdx).

@@ -1,0 +1,53 @@
+---
+status: proposed
+nav: Terminal integration
+description: Three presentation modes, from character cells through terminal images to a native GPU window.
+---
+# Visualization in Spectra Terminal
+
+[Spectra Terminal](../../terminal/index.mdx) remains the controller. A view can be shown three ways, and only the first is ever required.
+
+```mermaid Proposed choice of presentation mode
+flowchart TB
+  ask[Open a view] --> want{Window requested and display available?}
+  want -->|yes| win[Mode C: native window]
+  want -->|no| img{Graphics protocol confirmed?}
+  img -->|yes| term[Mode B: image in the terminal]
+  img -->|no| cells[Mode A: character cells]
+```
+
+## Mode A: character cells
+
+Ratatui draws braille plots, compact candlesticks, depth ladders, volume distributions, small activation matrices and heatmaps, histograms, sparklines, pressure profiles and pipeline diagnostics. Limits: a braille cell is 2 by 4 dots but has one foreground colour, and a heatmap gets one or two values per cell (half blocks). A cell view must still mark gaps (`╳`) and outside coverage (`·`) with characters. This works over SSH and in any multiplexer. The existing [terminal demonstration](../../terminal/preview.mdx) has no market views yet.
+
+## Mode B: images inside the terminal
+
+Frames are rendered offscreen and sent through a graphics protocol, for example with `ratatui-image`.
+
+| Matter | What the sources say | Consequence |
+| --- | --- | --- |
+| Protocols | ratatui-image supports [Kitty](https://sw.kovidgoyal.net/kitty/graphics-protocol/), Sixel and iTerm2, queries the terminal and falls back to half blocks | Detection, not a list of terminal names |
+| Ghostty | Its [feature page](https://ghostty.org/docs/features) lists the Kitty graphics protocol; it does not mention Sixel | Kitty path first |
+| tmux | 3.3 and later need `allow-passthrough` for passthrough sequences; Sixel needs a build with it enabled. The development change log for 3.9 announces Kitty images; the latest release on 2026-12-26 was 3.8a | Treat tmux as unsupported until tested |
+| Encoding cost | ratatui-image documents that resizing and encoding block and should run on another thread | Never encode on the input thread |
+| Remote sessions | Kitty's shared memory and file transfers need the same machine; over SSH pixels travel in the escape stream | Bandwidth limits the rate |
+
+A raw RGBA frame of 1280 by 800 pixels is $1280 \cdot 800 \cdot 4 = 4{,}096{,}000$ bytes before base64, which adds a third; at 30 frames a second that is about 164 MB/s uncompressed. Compression lowers it by a data-dependent amount. This mode is therefore proposed for **still or slowly updated frames**, such as a paused replay or a finished result, not for high-frequency animation. No measurement has been made.
+
+## Mode C: native window
+
+A wgpu window opened on request, never automatically. In the illustrative workflow, pressing `V` on an active run opens its view (the demonstration's lower-case `v` already means validate).
+
+| Question | Proposed answer |
+| --- | --- |
+| Process | A separate viewer process, so a driver fault or closed window cannot stop a computation |
+| Connection | A local socket carrying [snapshots and deltas](session.mdx) |
+| Closing and reopening | The viewer is stateless apart from layout; it reattaches and takes a snapshot |
+| Several windows | Each subscribes to the session; linked state moves together |
+| No display (SSH, container) | Say so and offer modes A or B, or an image export |
+
+All three share the dataset, instrument, playback position, computational graph, feature configuration, visible interval, selection and view parameters through the [session](session.mdx). None of these is owned by a particular window.
+
+## What is verified
+
+Only the native window and offscreen rendering were exercised, by the [prototype](prototype.mdx). Modes A and B, the session protocol and the shortcut are design only; no terminal or multiplexer was tested for this page.

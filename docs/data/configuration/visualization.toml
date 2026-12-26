@@ -1,0 +1,55 @@
+# A pipeline layer adding one view over the minimal example. Proposed syntax.
+schema_version = 1
+
+[input]
+depth = "data/depth.parquet"
+depth_updates = "absolute"
+
+[visualization]
+presentation = "native_window"
+backend = "wgpu"
+refresh_hz = 60
+annotations = "annotations/btc.jsonl"
+
+[visualization.replay]
+mode = "historical"
+speed = 4.0
+causal = true
+checkpoint_interval = "1m"
+
+[visualization.views.main]
+instrument = "example.perpetual.linear.BTC-USDT"
+coordinate = "absolute_ticks"
+clock = "physical_time"
+layers = ["liquidity", "pressure", "absorption", "levels"]
+link = ["time", "price", "selection"]
+
+[visualization.views.features]
+instrument = "example.perpetual.linear.BTC-USDT"
+layers = ["raster"]
+link = ["time", "selection"]
+
+[visualization.layers.liquidity]
+kind = "historical_liquidity"
+memory = "15m"
+resolution_ticks = 2
+full_scale = 25.0 # BTC, chosen before looking at the replayed data
+
+[visualization.layers.pressure]
+kind = "execution_pressure"
+memory = "5m"
+color_scale = "diverging"
+normalization = "trailing_rank"
+
+[visualization.layers.absorption]
+kind = "absorption"
+opacity = 0.7
+
+[visualization.layers.levels]
+kind = "support_resistance"
+source = "historical_execution"
+
+[visualization.layers.raster]
+kind = "feature_raster"
+features = ["delta", "volatility"]
+normalization = "trailing_rank"

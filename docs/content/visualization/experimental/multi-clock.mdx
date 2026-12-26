@@ -1,0 +1,59 @@
+---
+status: exploratory
+nav: Multi-clock view
+description: Several market clocks over one event stream, with a switchable horizontal coordinate.
+---
+# Multi-clock visualization
+
+**Origin.** The original author's note *Market Clocks and State-Space Analysis* (`engineering/draft/spectra/`) proposes these clocks, simultaneous analysis of their divergence, and the hypothesis demonstrated here.
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor. It is **not** the visualization engine.
+
+<VizDemo view="clocks" />
+
+The demonstration opens on the scenario for the author's hypothesis: order book activity accelerates, traded volume stays flat and visible depth falls. The price barely moves. On a price chart in physical time there is little to see.
+
+## Definition
+
+A clock is a non-decreasing function $C(t)=\sum_{s\le t} f(e_s)$ of the events. It ticks when $C$ crosses a multiple of a **fixed** threshold $\theta$:
+
+$$
+\tau_{k}=\inf\{t: C(t)\ge k\theta\}
+$$
+
+| Clock | Increment |
+| --- | --- |
+| Physical time | 1 per second |
+| Trade count, volume, notional | From executions |
+| Book updates | Level changes published |
+| Price variation | Absolute mid change |
+| Liquidity turnover | Additions plus consumption plus withdrawal |
+| Surprisal | $-\log_2 \hat p$ of the trade's side and size class, with $\hat p$ estimated from earlier trades only |
+
+Relative velocity compares the rate over the last $h$ seconds with the rate over the $4h$ before:
+
+$$
+\rho_t=\frac{C(t)-C(t-h)}{\tfrac14\bigl(C(t-h)-C(t-5h)\bigr)}
+$$
+
+## Encoding and interaction
+
+One row of ticks per clock; dense ticks mean a fast clock. Choosing another horizontal axis warps every panel so that equal distance means equal activity of that kind. Spacing between clocks then shows divergence directly.
+
+## Causality
+
+Thresholds are chosen in advance. A threshold derived from the run's total activity would move every earlier tick when later data arrived.
+
+## Cost
+
+$O(1)$ per event per clock. Switching the axis is a reprojection of stored coordinates.
+
+## Limitations
+
+A warped axis distorts duration; keep the seconds readable. Seconds where a clock does not advance collapse onto one position. Book update counts depend on the venue's publication rate, so they are not comparable across venues. The hypothesis itself is untested: see [activity and liquidity instability](../../features/clocks/activity-liquidity-instability.mdx).
+
+## Related
+
+[Market clocks](../../features/sampling/market-clocks.mdx), [clock features](../../features/clocks/index.mdx), [alternative bars](../conventional/alternative-bars.mdx).

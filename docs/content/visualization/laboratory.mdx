@@ -1,0 +1,34 @@
+---
+status: exploratory
+nav: Visualization laboratory
+description: One market stream seen through many representations, with causal replay and adjustable events.
+wide: true
+---
+# Experimental Visualization Laboratory
+
+The same invented market, seen in different ways. Choose a method and a scenario, move through time, and change the market: every view recomputes from the same events. This is website code. It is **not** the Spectra engine, and nothing shown was observed on any exchange.
+
+<VisualizationLab />
+
+## How it works
+
+One generator writes a deterministic stream of level updates, trades, coverage changes and interruptions. A replay rebuilds the book from those events only, up to the second under the cursor, and each view is computed from that replay. Playback speed changes pacing, never a number. The generator's hidden book is not visible to any view.
+
+| Scenario | What to look for |
+| --- | --- |
+| Twins A and B | Identical final books, different histories: [memory field](experimental/liquidity-memory-field.mdx), [age pyramid](experimental/age-pyramid.mdx) |
+| Rapid replenishment | Much volume, no movement: [refill records](experimental/refill-record-section.mdx) |
+| Persistent buying | One-sided pressure: [pressure field](experimental/execution-pressure-field.mdx) |
+| Liquidity withdrawal | Fast movement on little volume: [depth budget](experimental/depth-budget-river.mdx) |
+| Busy book | Activity without movement and diverging clocks: [multi-clock](experimental/multi-clock.mdx) |
+| Repeating pattern | [Recurrence](experimental/recurrence.mdx), [cadence](experimental/cadence-spectrogram.mdx) |
+| Regime transitions | [Trajectories](experimental/state-trajectories.mdx), [raster](experimental/activation-raster.mdx) |
+| Feed interruption | Hatched unknown state and censored spells |
+
+## Using it with a keyboard
+
+All controls are native. A focused field moves its selected cell with the arrow keys (Shift for ten) and reads it out below. A focused plot steps through its marks with the left and right arrows.
+
+## Simplifications
+
+Time is one-second steps, prices are integer ticks from 80 to 120, coverage is eight ticks beyond each best price, and the market is a script rather than a model of traders. Definitions, causality rules and limitations are on the [experimental view pages](experimental/index.mdx).

@@ -1,0 +1,57 @@
+---
+status: exploratory
+nav: Recurrence
+description: Recurrence plots of the state vector, linked to the two market windows behind each point.
+---
+# Market recurrence
+
+**Origin.** Recurrence quantification with these measures is proposed in the original note *Market Clocks and State-Space Analysis* (`engineering/draft/spectra/`).
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor. It is **not** the visualization engine.
+
+<VizDemo view="recurrence" />
+
+## Definition
+
+With standardized states $X_t$, radius $\epsilon$ and Theiler window $w$:
+
+$$
+D_{ij}=\lVert X_i-X_j\rVert_2,\qquad
+R_{ij}=\mathbf 1[D_{ij}\le\epsilon]\;\mathbf 1[\lvert i-j\rvert>w]
+$$
+
+Recurrence rate is the share of recurrent points among eligible pairs. Determinism is the share of recurrent points on diagonal lines of length at least two; laminarity the same for vertical lines. The window removes the trivial recurrence of neighbouring seconds.
+
+## Variants
+
+| Variant | Definition | Use |
+| --- | --- | --- |
+| Cross-recurrence | $\mathbf 1[\lVert X_i-Y_j\rVert\le\epsilon]$ for two streams | Compare instruments or periods |
+| Joint recurrence | $R^X_{ij}R^Y_{ij}$ | Times at which both systems recur together |
+| Fixed rate | Choose $\epsilon$ for a target rate | Comparable plots; the rate may be unattainable with ties |
+
+The demonstration shows the auto-recurrence only.
+
+## Encoding and interaction
+
+Both axes are time. Undefined cells (warm-up, interruption, excluded band) are hatched, not zero. Select a point with a click or the arrow keys: both windows are shown side by side. In the repeating scenario, diagonal lines appear at the period of the script.
+
+## Causality
+
+Each cell uses two past states and scales frozen after warm-up. Moving the cursor adds rows and columns without changing old ones.
+
+## Cost
+
+$O(n^2d)$ for $n$ states; incrementally $O(nd)$ per new state and $O(n^2)$ memory unless sparse or windowed. A GPU compute pass suits the dense case.
+
+## Limitations
+
+Overlapping smoothing windows create short diagonals by themselves. Results depend on $\epsilon$, the norm, the features and the window. Recurrence does not imply that the continuation will recur.
+
+## References
+
+Eckmann, Kamphorst and Ruelle, *Recurrence plots of dynamical systems*, Europhysics Letters 4 (1987); Marwan, Romano, Thiel and Kurths, *Recurrence plots for the analysis of complex systems*, Physics Reports 438 (2007). Features: [recurrence matrix](../../features/geometry/recurrence-matrix.mdx), [determinism](../../features/geometry/determinism.mdx), [cross-recurrence](../../features/geometry/cross-recurrence.mdx).
+
+Method and research background: [motifs](../methods/motifs.mdx).

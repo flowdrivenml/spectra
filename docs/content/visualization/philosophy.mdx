@@ -1,0 +1,42 @@
+---
+status: exploratory
+nav: Visualization philosophy
+description: Compression, comparison and traceability instead of one more line over price.
+---
+# Visualization philosophy
+
+## The starting problem
+
+The original research set the goal of exploring very large numbers of generated variables without plotting each one against price. A hundred features on a hundred price charts are not an analysis. The [original notes](existing-research.mdx) proposed a funnel instead:
+
+```mermaid Proposed research funnel from many variables to close inspection
+flowchart TD
+  V["Many variables"] --> C["Compress and compare: maps, matrices, clusters, similarity"]
+  C --> S["Select an interesting subset"]
+  S --> D["Inspect in detailed market views"]
+  D --> N["Trace to events and calculations"]
+  N --> V
+```
+
+## Principles
+
+| Principle | Consequence |
+| --- | --- |
+| Price over time is one projection | State space, activity clocks, price memory and relations between features are equally valid coordinates |
+| Conventional views are baselines | A new representation states what it shows that a [baseline](market-views.mdx) does not |
+| Every mark is traceable | Selection leads to values, source events and the calculation |
+| Availability is visible | Replay shows what was knowable; hindsight views are labelled |
+| Observed, inferred, estimated | The three are encoded differently and named |
+| Missing is not zero | Gaps, warm-up and coverage limits are drawn as what they are |
+| Looking is not testing | Visual discovery creates hypotheses; later data tests them |
+| Extensible | Contributors add representations without rewriting the renderer |
+
+## What a new representation must state
+
+1. The mathematical definition of every displayed quantity.
+2. The mapping from quantities to position, length, colour and other channels.
+3. What is lost by aggregation or projection.
+4. When each value becomes known.
+5. A question it helps answer better than a baseline, and how that would be tested.
+
+Perception matters to the third point: position on a common scale is read more accurately than area, and area better than colour shade (Cleveland and McGill, 1984, *Journal of the American Statistical Association*, 79, 531–554). Exact values therefore stay one selection away.

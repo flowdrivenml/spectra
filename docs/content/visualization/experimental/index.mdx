@@ -1,0 +1,60 @@
+---
+status: exploratory
+nav: Experimental views
+description: Proposed alternative representations of market microstructure, with definitions, causality rules and demonstrations.
+---
+# Experimental market visualizations
+
+Price against physical time is one projection of the market state. These pages propose others, each with a mathematical definition, a statement of what is observed and what is inferred, and a demonstration on invented data. Try them together in the [Visualization Laboratory](../laboratory.mdx). The shared encodings are in the [visual language](visual-language.mdx).
+
+Nothing here is implemented in the engine, and no view is evidence that a pattern predicts anything.
+
+## Specified concepts
+
+| View | Makes visible |
+| --- | --- |
+| [Liquidity memory field](liquidity-memory-field.mdx) | History of each price, including empty ones |
+| [Liquidity persistence](liquidity-lifetimes.mdx) | Spells of levels and their censoring |
+| [Liquidity flow](liquidity-flow.mdx) | Inferred redistribution of depth |
+| [Execution pressure field](execution-pressure-field.mdx) | Buying and selling memory by price |
+| [Absorption and response](absorption-response.mdx) | Quantity against later movement |
+| [Pressure-response phase space](pressure-response-phase-space.mdx) | Trajectory without a time axis |
+| [Multi-clock view](multi-clock.mdx) | Divergence of market clocks |
+| [State trajectories](state-trajectories.mdx) | Paths through feature space |
+| [Recurrence](recurrence.mdx) | Return to similar states |
+| [State fingerprints](state-fingerprints.mdx) | One moment across features and horizons |
+| [Activation raster](activation-raster.mdx) | Hundreds of features at once |
+| [Analogue explorer](analogue-explorer.mdx) | Similar past states and sequences |
+| [Counterexample explorer](counterexample-explorer.mdx) | Similar states, different continuations |
+| [Three-dimensional forms](three-dimensional.mdx) | Surfaces and their flat alternatives |
+| [Multi-scale zones](multi-scale-zones.mdx) | Activity peaks across horizons |
+
+## New concepts
+
+Introduced by this proposal, adapting techniques from other fields. All twelve have demonstrations.
+
+| Concept | Borrowed from | Phenomenon |
+| --- | --- | --- |
+| [Refill record section](refill-record-section.mdx) | Seismology | Recovery after consumption |
+| [Level persistence diagram](level-diagram.mdx) | Astronomy | Kinds of price level |
+| [Depth persistence barcode](depth-barcode.mdx) | Topology | Walls against ripples |
+| [Cadence spectrogram](cadence-spectrogram.mdx) | Signal processing | Scheduled execution |
+| [Depth budget river](depth-budget-river.mdx) | Flow budgets | Source of depth changes |
+| [Impact hysteresis loop](impact-hysteresis.mdx) | Materials | Path dependence of price |
+| [Book schlieren](book-schlieren.mdx) | Fluid dynamics | Fronts of change |
+| [Liquidity age pyramid](age-pyramid.mdx) | Demography | Age mix of depth |
+| [Execution isochrones](execution-isochrones.mdx) | Geography | Recency by price |
+| [Phase-folded dial](phase-folded-dial.mdx) | Pulsar timing | Phase of a cycle |
+| [Trade-triggered book average](trade-triggered-book.mdx) | Neuroscience | Typical reaction of the book |
+| [Flow-response correlogram](flow-response-correlogram.mdx) | Neuroscience | Lead and lag over time |
+
+## Which to evaluate first
+
+As a judgement, not a result: the liquidity memory field, the refill record section, the depth budget river and the multi-clock view. Each shows something a conventional chart discards, needs only Level-2 updates and trades, and has a cheap incremental state. Conventional [market views](../market-views.mdx) are the baselines any of them must be compared against.
+
+## Common rules
+
+- A view computes from events up to its cursor. Offline fits are labelled.
+- Unobserved is not zero, and an interruption is not an empty book.
+- Inferred and estimated quantities are dashed or named as such.
+- Every mark or cell can be read as a number.

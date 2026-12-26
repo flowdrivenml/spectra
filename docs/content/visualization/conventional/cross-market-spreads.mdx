@@ -1,0 +1,30 @@
+---
+status: exploratory
+description: Price difference between venues or instruments over time.
+---
+# Cross-market spreads
+
+$s_t=M^{(1)}_t-M^{(2)}_t$, or the log ratio in basis points, using for each market the last value **received** by $t$. See [venue price difference](../../features/cross-market/venue-price-difference.mdx).
+
+| Aspect | Cross-market spreads |
+| --- | --- |
+| Preserves | Difference of the chosen prices |
+| Discards | The two price levels, the age of each quote, executability |
+| Required data | Two or more streams on an explicit alignment rule, matching units |
+| Aggregation | As-of join with a staleness limit |
+| Temporal resolution | The slower stream |
+| Spatial (price) resolution | Tick of each market |
+
+## Limitations
+
+Clock offsets between venues can create apparent leads. Quote currencies and contract types may differ.
+
+## Common interpretation errors
+
+- Reading a mid difference as arbitrage, ignoring spread, fees, size and latency.
+- Forward-filling a dead feed.
+- Inferring lead and lag from receipt differences between feeds of different speeds.
+
+## Use as a baseline
+
+Show both prices and quote age beside the spread. See the [catalogue](../market-views.mdx).

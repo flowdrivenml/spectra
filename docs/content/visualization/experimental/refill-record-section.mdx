@@ -1,0 +1,66 @@
+---
+status: exploratory
+nav: Refill record section (new)
+description: Depth at a price after each consumption, one aligned trace per event, as in a seismic record section.
+---
+# Refill record section
+
+<Callout type="research" title="New concept">
+Introduced by this proposal. It does not come from the original research notes. The technique it borrows from seismology is established; its use on market data here is untested.
+</Callout>
+
+## Market phenomenon
+
+How quickly, and how far, a price level is restored after executions remove part of it, and whether this changes with price or time.
+
+## Required observations
+
+Level-2 updates and trades with aggressor side, to separate consumption from cancellation.
+
+## Mathematical representation
+
+For a consumption of $c$ units at price $p$ and step $t_0$, the trace is
+
+$$
+g(k)=\frac{q_{t_0+k}(p)}{q_{t_0-1}(p)},\qquad k=0,\dots,14
+$$
+
+and the recovery time is $\tau=\min\{k: g(k)\ge 0.8\}$, **censored** if not reached within the observed lags.
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor.
+
+<VizDemo view="refill" />
+
+## Visual encoding
+
+Traces are aligned at the consumption, so the horizontal axis is lag, not time. Each is offset to its price. A dot marks recovery; orange traces have not recovered.
+
+## Interaction
+
+Set the smallest consumption to include; select a dot for the event and its recovery time. Compare the replenishment and buying scenarios.
+
+## Potential advantage over conventional charts
+
+A depth heatmap shows a level staying bright, but not whether it was repeatedly emptied and refilled within each second, nor how long each refill took.
+
+## Computational complexity
+
+$O(k)$ per event for $k$ lags; events are a small share of updates.
+
+## Rendering approach
+
+Instanced polylines with one instance per event; older events fade. Density shading replaces individual traces above a few hundred.
+
+## Potential misinterpretation
+
+Refills are not necessarily the same participant, and fast refilling is not proof of a hidden order. Events closer than the lag span share observations.
+
+## Proposed verification experiment
+
+On recorded data, compare the recovery-time distribution of consumed levels with that of equally sized cancellations at matched distance from the mid. If they do not differ, the view shows nothing specific to execution.
+
+## References
+
+Aki and Richards, *Quantitative Seismology*, 2nd ed. (2002), for record sections. Related features: [depth recovery](../../features/liquidity/depth-recovery.mdx), [recovery duration](../../features/support-resistance/recovery-duration.mdx).

@@ -1,0 +1,55 @@
+---
+status: exploratory
+nav: Execution pressure field
+description: Decayed buyer- and seller-initiated execution kept by price, shown separately and combined.
+---
+# Aggressive execution pressure field
+
+**Origin.** Spatial state accumulating trade activity by price with exponential memory is described in the original note *Continuous State Shapes* (`engineering/draft/spectra/archive/`). The construction builds on the proposed [spatial support and resistance](../../features/support-resistance/index.mdx) infrastructure.
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor. It is **not** the visualization engine.
+
+<VizDemo view="pressure" />
+
+## Definition
+
+With buyer- and seller-initiated quantity $b_t(p)$, $s_t(p)$ executed at price $p$ during step $t$, and $\lambda=2^{-1/H}$:
+
+$$
+B_t(p)=\lambda B_{t-1}(p)+b_t(p),\qquad S_t(p)=\lambda S_{t-1}(p)+s_t(p)
+$$
+
+$$
+V_t=B_t+S_t,\qquad \Delta_t=B_t-S_t,\qquad A_t=\Delta_t/V_t
+$$
+
+Optional distance weighting multiplies each column by $e^{-\lvert p-m_t\rvert/\ell}$ with the mid $m_t$ of that same step, never the current one.
+
+## Reading the field
+
+| Situation | Total $V$ | Difference $\Delta$ and asymmetry $A$ |
+| --- | --- | --- |
+| High activity, balanced | Large | Both near zero |
+| High activity, directional | Large | Both large in magnitude |
+| Low activity, directional | Small | $\Delta$ small, $A$ near one |
+| History without current depth | Large | Compare with the depth in the [memory field](liquidity-memory-field.mdx) |
+
+$A$ on its own is misleading where $V$ is tiny, which is why cells below a small mass are drawn as balanced; read it together with $V$.
+
+## Encoding and interaction
+
+Blue is net buying, orange net selling, with a neutral midpoint. The mirrored profile below the field repeats the split by direction rather than colour: buying extends right, selling left. Change the quantity, half-life, price and time step, scaling and distance weighting.
+
+## Cost
+
+$O(1)$ per trade with lazy decay per price; a column costs one pass over the visible prices.
+
+## Limitations
+
+Aggressor side must be known from the feed. Decay means that the field is not a volume profile: old activity fades whether or not it still matters. Several half-lives can disagree; [multi-scale zones](multi-scale-zones.mdx) shows them together.
+
+## Related
+
+[Execution memory](../../features/support-resistance/execution-memory.mdx), [decay and memory](../../features/support-resistance/decay-and-memory.mdx), conventional [footprint](../conventional/footprint.mdx) and [volume profile](../conventional/volume-profile.mdx).

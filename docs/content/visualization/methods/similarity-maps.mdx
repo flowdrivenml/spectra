@@ -1,0 +1,49 @@
+---
+status: exploratory
+description: Reveal redundant and related features with ordered matrices and dendrograms.
+---
+# Correlation and similarity maps
+
+Method 9 of the [17 recovered methodologies](index.mdx). **Original proposal:** variable by variable correlation heatmaps, hierarchically clustered heatmaps and dendrograms, using SciPy. **Established methods:** all three.
+
+## Research questions
+
+Which features are near duplicates? What families exist in the data rather than in the names? Does the structure change over time?
+
+## Required inputs
+
+Feature columns over a stated period, with pairwise-complete counts.
+
+## Mathematical foundations
+
+With correlation $C_{fg}$, a common dissimilarity that keeps sign information is $\delta_{fg}=\sqrt{2(1-C_{fg})}$, a metric on standardized series. To treat strong negative correlation as redundancy use $1-\lvert C_{fg}\rvert$ instead and say so. Hierarchical clustering with a declared linkage gives a tree; optimal leaf ordering arranges leaves so neighbours are similar.
+
+## Visual encoding
+
+A symmetric matrix with diverging colour centred at zero, rows and columns in dendrogram order, the tree beside it. Cells with too few joint observations are hatched. A second panel shows the difference between two periods under the same order.
+
+## Interaction model
+
+Cut the tree to group features, click a cell to see the scatter plot, send a group to [parallel coordinates](parallel-coordinates.mdx).
+
+## Computational requirements
+
+$O(nd^2)$ for Pearson correlations; clustering is at least $O(d^2)$.
+
+## Causality
+
+An ordering or correlation computed on the whole history is descriptive. For online redundancy use trailing [rolling correlation](../../features/statistics/rolling-correlation.mdx).
+
+## Limitations
+
+Pearson sees only linear relations and is sensitive to outliers. Shared trends create spurious correlation. With $n$ small relative to $d$, much of the matrix is noise. Adjacency depends on the linkage and leaf order.
+
+## Possible implementation
+
+Spectra (proposed): matrix rendering and streaming covariance. FinThesis (proposed): SciPy clustering and Plotly figures.
+
+## References
+
+- Mantegna, R. N. (1999). Hierarchical structure in financial markets. *European Physical Journal B*, 11, 193–197.
+- Laloux, L., Cizeau, P., Bouchaud, J.-P. and Potters, M. (1999). Noise dressing of financial correlation matrices. *Physical Review Letters*, 83, 1467.
+- Bar-Joseph, Z., Gifford, D. K. and Jaakkola, T. S. (2001). Fast optimal leaf ordering for hierarchical clustering. *Bioinformatics*, 17, S22–S29.

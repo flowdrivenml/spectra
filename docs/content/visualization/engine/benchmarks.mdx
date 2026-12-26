@@ -1,0 +1,53 @@
+---
+status: proposed
+nav: Rendering performance
+description: Rendering comparisons, metrics and workloads, inside the benchmarking framework.
+---
+# Rendering benchmarks
+
+Rendering performance belongs in [Benchmarking and autotuning](../../benchmarking/index.mdx): same trial records, environment capture and [reproducibility](../../benchmarking/reproducibility.mdx) rules. **No rendering benchmark result is published here.** None of the comparisons below has been run.
+
+Computational throughput (events per second) and display rate (frames per second) are separate results. A faster renderer must not change a computed value, and a dropped frame is not a dropped event.
+
+## Comparisons
+
+| Comparison | Held equal |
+| --- | --- |
+| wgpu against a CPU rasterizer | Scene, resolution, image tolerance |
+| Cell buffer layouts, storage buffer against textures | Field size and visible range |
+| Instanced quads against per-pixel field shader | Visible cells and encodings |
+| One-column upload against full upload | Update rate |
+| Incremental redraw against complete redraw | Final image |
+| Shader variants | Output within tolerance |
+| Spatial index or grid against linear scan for picking and culling | Identical hits |
+| View-dependent aggregation levels | Stated reduction, extremes preserved |
+| Terminal image protocols against cells and native window | Content and size |
+
+## Metrics
+
+| Metric | How it would be taken |
+| --- | --- |
+| Frame time, p50, p95, p99, maximum | CPU timestamps around a frame; GPU timestamp queries for passes |
+| Event-to-display latency | Event ingest time to presentation of the first frame containing it; presentation time is platform dependent and may only be bounded |
+| CPU and GPU memory | Process RSS; accounted buffer and texture sizes, plus driver tools |
+| CPU and GPU utilization | Operating system counters and vendor tools |
+| Upload bandwidth | Bytes written per second |
+| Visible primitives | Count after culling |
+| Picking latency | Pointer event to inspection result |
+| Dropped frames | Frames due but not presented |
+| Reconstruction time | Seek to a position from the nearest checkpoint |
+| Memory over long replay | RSS sampled across the run; growth must level off |
+
+## Workloads
+
+| Workload | Purpose |
+| --- | --- |
+| Inspection window, thousands of events | Interactive latency |
+| One hour, high-update book | Field upload and aggregation |
+| Millions of events | Overview reduction, checkpoint memory, seek |
+| Thousands of feature rows | Raster and text limits |
+| Gap-heavy and bursty data | Correct rendering of validity under load |
+
+Use recorded data with its source stated, or generated data labelled as such. Compare images with a tolerance, since GPUs and drivers round differently, and compare **values** exactly.
+
+The [prototype](prototype.mdx) can time offscreen frames with `--bench`. That measures one small field on one machine, without presentation or event ingestion, and is a smoke check, not a benchmark.

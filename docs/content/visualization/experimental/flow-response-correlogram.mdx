@@ -1,0 +1,66 @@
+---
+status: exploratory
+nav: Flow and response correlogram (new)
+description: Lagged correlation of signed flow and price change as a carpet over time.
+---
+# Flow and response correlogram
+
+<Callout type="research" title="New concept">
+Introduced by this proposal. It does not come from the original research notes. The technique it borrows from cross-correlograms in neuroscience is established; its use on market data here is untested.
+</Callout>
+
+## Market phenomenon
+
+Whether price changes follow signed flow, coincide with it or precede it, and whether that relation changes over time.
+
+## Required observations
+
+Trades with side and the mid. A second venue or instrument can replace the price series.
+
+## Mathematical representation
+
+Over a trailing window, the Pearson correlation
+
+$$
+\rho_t(\ell)=\mathrm{corr}\bigl(x_{s-\ell},\ \Delta m_s\bigr),\qquad s\in(t-W,t]
+$$
+
+using only indices up to $t$. Positive $\ell$ means price follows flow.
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor.
+
+<VizDemo view="correlogram" />
+
+## Visual encoding
+
+Time across, lag up, blue positive and orange negative. Windows with too few pairs or no variation are hatched.
+
+## Interaction
+
+Change the window and read any cell; the mid is shown beneath.
+
+## Potential advantage over conventional charts
+
+Overlaying two series invites seeing lead and lag by eye; here each lag is computed and its stability over time is visible.
+
+## Computational complexity
+
+$O(L)$ per step with running sums for $L$ lags.
+
+## Rendering approach
+
+A scrolling texture.
+
+## Potential misinterpretation
+
+Correlation is not causation or predictability after costs. Short windows are noisy. Asynchronous venues need care: a faster feed can appear to lead.
+
+## Proposed verification experiment
+
+Shuffle whole blocks to obtain a reference band, and compare with a Hayashi-Yoshida estimator for asynchronous series.
+
+## References
+
+Aertsen, Gerstein, Habib and Palm, *Dynamics of neuronal firing correlation*, Journal of Neurophysiology 61 (1989); Hayashi and Yoshida, *On covariance estimation of non-synchronously observed diffusion processes*, Bernoulli 11 (2005).

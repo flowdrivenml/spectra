@@ -1,0 +1,53 @@
+---
+status: exploratory
+description: A compact, fixed-layout matrix that characterises one observation or one group for comparison.
+---
+# Feature fingerprints
+
+Method 4 of the [17 recovered methodologies](index.mdx). **Original proposal:** represent an observation or group as a small heatmap, for example groups by short, medium and long horizon, to compare A with B, cluster with cluster, selection with rest or period with period. **Added here:** a versioned layout and an explicit difference view.
+
+## Research questions
+
+How does this moment differ from another? What distinguishes a selected group from everything else, and at which horizons?
+
+## Required inputs
+
+Feature values arranged by two declared attributes, usually family and horizon, plus a fixed reference population.
+
+## Mathematical foundations
+
+For a group $A$ and a reference $B$, one standardized difference per cell is
+
+$$\Delta_{f}=\frac{\operatorname{med}_{A}x_f-\operatorname{med}_{B}x_f}{1.4826\,\operatorname{MAD}_{B}x_f}$$
+
+or, free of scale, the probability $\Pr(a>b)+\tfrac12\Pr(a=b)$ for draws $a\in A$, $b\in B$.
+
+## Visual encoding
+
+A grid whose layout never changes within a version: rows are families, columns horizons, colour is the reference percentile or $\Delta_f$. Each cell carries its sample count; empty combinations stay blank and marked. A comparison shows A, B and A minus B side by side.
+
+## Interaction model
+
+Pick A and B from any linked selection; sort by $\lvert\Delta_f\rvert$ in a list beside the grid while the grid itself keeps its layout.
+
+## Computational requirements
+
+$O(d\,n\log n)$ for medians, or approximate with quantile sketches. Rendering is trivial.
+
+## Causality
+
+The reference population must precede the observation for any claim about what was known. Choosing group A by its outcome makes the fingerprint a description of hindsight.
+
+## Limitations
+
+Two different distributions can share a median. With hundreds of cells some large differences occur by chance. A familiar pattern of colours is not a similarity measure.
+
+## Possible implementation
+
+Spectra (proposed): layout definition in configuration and a glyph-grid primitive usable in the terminal and native views. FinThesis (proposed): group statistics over study results.
+
+## References
+
+- Keim, D. A. (2000). Designing pixel-oriented visualization techniques: theory and applications. *IEEE Transactions on Visualization and Computer Graphics*, 6(1), 59–78.
+
+Experimental view: [state fingerprints](../experimental/state-fingerprints.mdx).

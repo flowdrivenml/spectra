@@ -1,0 +1,66 @@
+---
+status: exploratory
+nav: Depth persistence barcode (new)
+description: Topological persistence of the peaks in a depth profile, separating walls from ripples.
+---
+# Depth persistence barcode
+
+<Callout type="research" title="New concept">
+Introduced by this proposal. It does not come from the original research notes. The technique it borrows from topological data analysis is established; its use on market data here is untested.
+</Callout>
+
+## Market phenomenon
+
+Which concentrations of liquidity stand out from their surroundings, without choosing a size threshold or smoothing width.
+
+## Required observations
+
+A depth profile on one side of the book.
+
+## Mathematical representation
+
+Sweep a level $u$ downwards through the profile $f(p)$. The set $\{p: f(p)\ge u\}$ gains a component at each peak and merges components at saddles; on a merge the lower peak dies. Each peak gets
+
+$$
+\text{persistence}=f_{\text{birth}}-f_{\text{death}}
+$$
+
+This is 0-dimensional superlevel-set persistence.
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor.
+
+<VizDemo view="barcode" />
+
+## Visual encoding
+
+One horizontal bar per peak from merge height to peak height, longest first. The lower chart follows the three largest over time.
+
+## Interaction
+
+Choose the side and select a bar for its price. Short bars are ripples.
+
+## Potential advantage over conventional charts
+
+A wall is usually judged by eye or by a multiple of average depth. Persistence gives a threshold-free ranking that is stable under small perturbations of the profile.
+
+## Computational complexity
+
+$O(L\log L)$ for sorting $L$ prices, then near-linear union-find.
+
+## Rendering approach
+
+Rectangles; recomputed only when the profile changes, or once per displayed frame.
+
+## Potential misinterpretation
+
+Persistence ranks shape, not importance. The edge of coverage cuts components and can create or remove a peak. The bars of different moments are not automatically matched to each other.
+
+## Proposed verification experiment
+
+Compare the persistence ranking with a fixed-multiple wall detector on their stability when one feed update is removed or the grid is changed.
+
+## References
+
+Edelsbrunner, Letscher and Zomorodian, *Topological persistence and simplification*, Discrete and Computational Geometry 28 (2002); Ghrist, *Barcodes: the persistent topology of data*, Bulletin of the AMS 45 (2008). Related: [persistence entropy](../../features/geometry/persistence-entropy.mdx).

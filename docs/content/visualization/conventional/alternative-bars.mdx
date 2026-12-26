@@ -1,0 +1,30 @@
+---
+status: exploratory
+description: OHLC marks over samples closed by activity, imbalance or price movement.
+---
+# Alternative bars
+
+Bars closed by ticks, volume, notional, imbalance, runs or price movement, drawn like candles. The definitions are in [sampling](../../features/sampling/index.mdx) and are not repeated here.
+
+| Aspect | Alternative bars |
+| --- | --- |
+| Preserves | OHLC per sample and a roughly constant amount of the clock quantity (threshold overshoot aside) |
+| Discards | Wall-clock duration and arrival rate, unless drawn separately |
+| Required data | Trades; some rules need the book |
+| Aggregation | Cumulate the rule's quantity until the threshold |
+| Temporal resolution | Irregular by construction |
+| Spatial (price) resolution | As for candles |
+
+## Limitations
+
+Equal horizontal spacing hides time. Thresholds calibrated on a whole period use the future. Two instruments' bars do not align.
+
+## Common interpretation errors
+
+- Reading slope per bar as speed.
+- Claiming better statistics without testing on the dataset at hand.
+- Overlaying a time-indexed series without an explicit join by availability.
+
+## Use as a baseline
+
+Compare clocks on the same interval with duration shown under each bar. See the [catalogue](../market-views.mdx).

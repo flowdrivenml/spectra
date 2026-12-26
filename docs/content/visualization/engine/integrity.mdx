@@ -1,0 +1,46 @@
+---
+status: proposed
+nav: Scientific integrity
+description: What every view must state, the errors to avoid and how a visual pattern is traced to numbers.
+---
+# Scientific and visual integrity
+
+A picture persuades faster than a table. Every view carries the obligations below.
+
+## Each view states
+
+| Statement | Example for a liquidity field |
+| --- | --- |
+| What each visual dimension represents | Height is price, brightness is displayed quantity |
+| Directly observed | Published level quantities, executions |
+| Inferred | Aggressor side where the feed does not give it |
+| Estimated | Absorption, hidden liquidity |
+| Depends on future information | A response measured after an event; an embedding fitted on the whole day |
+| Transformations | Half-life, rank, logarithm, clipping |
+| Lost by aggregation | Changes within a bucket, order of events inside it |
+
+## Errors to avoid
+
+| Do not | Instead |
+| --- | --- |
+| Smooth across missing observations | Break the line and pattern the span |
+| Draw missing data as zero | Separate encodings for empty, gap and outside coverage |
+| Animate L2 changes as orders moving between prices | Show appearance and disappearance; label a transport plan as a computed correspondence |
+| Encode quantity as radius or volume | Area proportional to value, or length |
+| Normalize history with statistics from later data | Fixed or trailing normalization in causal mode |
+| Hide extremes when downsampling | Keep maxima and mark clipping |
+| Present a pattern as a signal | State that evaluation belongs to out-of-sample study |
+
+Aggregate L2 quantity cannot separate cancellation from execution by itself, and says nothing about individual order lifetimes. A persisting price level is not a persisting order.
+
+## Traceability
+
+Selecting any mark shows its exact values, units, sample range, validity, the features and parameters that produced it and, where feasible, the underlying events. Terminal modes provide the same through a details panel. A view that cannot answer "which calculation made this pixel" is not finished.
+
+## Review questions for a new encoding
+
+1. Can a reader recover the value within the accuracy the question needs?
+2. Do two inputs that should differ look different, and two that are equal look equal?
+3. Does it still work in greyscale and without motion?
+4. What does it look like on random data? Apparent structure there is a warning.
+5. Which conventional view is the baseline, and what does the new one add?

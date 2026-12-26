@@ -1,0 +1,60 @@
+---
+status: exploratory
+description: Variables as rows and observations as columns, on a declared common scale.
+---
+# Feature heatmaps
+
+Method 3 of the [17 recovered methodologies](index.mdx). **Original proposal:** replace dozens of separate lines with one matrix, using z-score, robust z-score, percentile, rank or normalized value. **Established method:** the heat map. **Added here:** invalid cells and clipping as visible states.
+
+## Research questions
+
+Which variables move together? Where are unusual stretches? What changed around a selected moment?
+
+## Required inputs
+
+Feature columns with validity and availability, and a normalization chosen per matrix.
+
+## Mathematical foundations
+
+With a trailing window of values ending before $t$, a robust score is
+
+$$z_{f,t}=\frac{x_{f,t}-\operatorname{med}_f}{1.4826\,\operatorname{MAD}_f}$$
+
+and a percentile is the share of the reference window not exceeding $x_{f,t}$. When the MAD is zero the score is undefined, not zero. See [normalization](../../features/operators/normalization.mdx) and [robust z-score](../../features/statistics/robust-z-score.mdx).
+
+## Visual encoding
+
+| Element | Meaning |
+| --- | --- |
+| Row | Feature, with its unit and scaling in the label |
+| Column | Sample, labelled with its clock |
+| Colour | Diverging scale centred at zero for scores; sequential for percentiles |
+| Hatching | Invalid, warming up or missing |
+| Edge marker | Value clipped by the colour range |
+
+A cell always reports the raw value on inspection. When several samples share a pixel, show a declared statistic, such as the value of largest magnitude, never an unannounced average.
+
+## Interaction model
+
+Scroll and zoom in time, reorder or filter rows, click a cell for raw value, reference window and feature specification.
+
+## Computational requirements
+
+$O(d\,w)$ per new column for rolling medians with sorted windows of width $w$ (lower with indexed structures). Screen output is bounded by pixels; precompute a tile pyramid for long histories.
+
+## Causality
+
+Trailing normalization only. Whole-period z-scores put later volatility into earlier colours and are allowed only when labelled retrospective.
+
+## Limitations
+
+Colour is read far less precisely than position. Row order shapes what looks related. A common scale hides units and absolute size.
+
+## Possible implementation
+
+Spectra (proposed): matrix texture primitive, causal normalizers and level-of-detail tiles. FinThesis (proposed): research figures with Plotly, as originally planned, over the same exported matrix.
+
+## References
+
+- Wilkinson, L. and Friendly, M. (2009). The history of the cluster heat map. *The American Statistician*, 63(2), 179–184.
+- Cleveland, W. S. and McGill, R. (1984). Graphical perception. *Journal of the American Statistical Association*, 79, 531–554.

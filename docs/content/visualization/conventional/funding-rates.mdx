@@ -1,0 +1,30 @@
+---
+status: exploratory
+description: Periodic payment rate between perpetual long and short positions.
+---
+# Funding rates
+
+A step series of the funding rate, distinguishing the predicted rate from the settled one. See [funding rate](../../features/structural/funding-rate.mdx).
+
+| Aspect | Funding rates |
+| --- | --- |
+| Preserves | The published rate and its settlement times |
+| Discards | Position sizes, the premium path that produced it |
+| Required data | Venue publications, interval and sign convention |
+| Aggregation | None; annualisation is a stated transformation |
+| Temporal resolution | Publication and settlement cadence |
+| Spatial (price) resolution | None |
+
+## Limitations
+
+Intervals and formulas differ by venue and can change.
+
+## Common interpretation errors
+
+- Comparing rates with different intervals directly.
+- Showing the settled value before it was known.
+- Reading a positive rate as a price forecast.
+
+## Use as a baseline
+
+Context series for cross-venue and derivative views. See the [catalogue](../market-views.mdx).

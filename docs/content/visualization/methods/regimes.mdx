@@ -1,0 +1,57 @@
+---
+status: exploratory
+description: Show groups found in high-dimensional states, their transitions, stability and representative members.
+---
+# Cluster and regime visualization
+
+Method 2 of the [17 recovered methodologies](index.mdx). **Original proposal:** HDBSCAN and scikit-learn clustering shown as cluster-coloured UMAP, sizes, transitions, distributions, similarity and representatives; HDBSCAN was preferred because it may leave observations unassigned. **Added here:** stability across refits as a displayed quantity.
+
+## Research questions
+
+Do recurring kinds of market state exist? How long do they last and what follows what? Is a group stable when the period or the parameters change?
+
+## Required inputs
+
+The same $X$ as for [state maps](state-maps.mdx), observation order with gaps marked, and a distance definition.
+
+## Mathematical foundations
+
+HDBSCAN builds a hierarchy from the mutual reachability distance
+
+$$d_{\text{mreach}}(a,b)=\max\{\text{core}_k(a),\text{core}_k(b),d(a,b)\}$$
+
+and keeps the clusters that persist over density levels; other points are labelled noise. For a label sequence $c_t$, the empirical transition matrix is $\hat P_{ab}=n_{ab}/\sum_{b'}n_{ab'}$, counting only consecutive valid observations. Agreement between two clusterings of the same points can be measured by the adjusted Rand index.
+
+A cluster is a property of the data and the method. Calling it a market *regime* is an interpretation that needs persistence and out-of-period evidence.
+
+## Visual encoding
+
+- A time ribbon with one segment per run of equal label; noise and gaps drawn distinctly, with patterns as well as colour.
+- A transition matrix heatmap with counts in each cell.
+- Per cluster: size, dwell-time distribution, medoid observation, feature summary relative to all data.
+
+## Interaction model
+
+Select a cluster to highlight its times on the ribbon and its points on the map; select a transition cell to list the moments it occurred.
+
+## Computational requirements
+
+Exact density clustering can be quadratic in $n$; subsample for exploration and state that it was done. Transition counting is $O(n)$.
+
+## Causality
+
+Fitting clusters on the full history lets later observations define earlier labels. A label usable at time $t$ comes from a model fitted before $t$, with out-of-sample assignment. Smoothed labels use the future and must be marked.
+
+## Limitations
+
+Cluster numbering is arbitrary across fits. Autocorrelation makes dwell times and transitions look more structured than independent samples would. Parameters such as minimum cluster size change the answer.
+
+## Possible implementation
+
+Spectra (proposed): ribbon and matrix rendering of any integer label column; online regime [features](../../features/regimes/index.mdx) can feed it. FinThesis (proposed): clustering and stability studies in Python.
+
+## References
+
+- Campello, R., Moulavi, D. and Sander, J. (2013). Density-based clustering based on hierarchical density estimates. *PAKDD*.
+- Hubert, L. and Arabie, P. (1985). Comparing partitions. *Journal of Classification*, 2, 193–218.
+- Hennig, C. (2007). Cluster-wise assessment of cluster stability. *Computational Statistics and Data Analysis*, 52, 258–271.

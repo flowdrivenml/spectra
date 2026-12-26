@@ -1,0 +1,29 @@
+---
+status: exploratory
+description: Open, high, low and close as a vertical line with two ticks.
+---
+# OHLC charts
+
+A vertical segment from low to high, a left tick at the open and a right tick at the close. The information is the same as in a [candlestick](candlesticks.mdx); only the encoding differs.
+
+| Aspect | OHLC charts |
+| --- | --- |
+| Preserves | Open, high, low, close |
+| Discards | Path inside the sample, volume, side, book |
+| Required data | Trades |
+| Aggregation | Same as candlesticks |
+| Temporal resolution | One sample |
+| Spatial (price) resolution | Exact ticks; narrower marks allow more samples per screen |
+
+## Limitations
+
+Direction is read from tick positions, which is slower than a filled body and fragile at small sizes.
+
+## Common interpretation errors
+
+- Assuming OHLC bars carry more or different information than candles.
+- Losing which tick is open when marks are compressed to one pixel.
+
+## Use as a baseline
+
+A monochrome, compact baseline that does not rely on colour. See the [catalogue](../market-views.mdx).

@@ -1,0 +1,64 @@
+---
+status: exploratory
+nav: Book schlieren (new)
+description: Gradients of displayed depth in time and price, so that fronts of change stand out.
+---
+# Book schlieren
+
+<Callout type="research" title="New concept">
+Introduced by this proposal. It does not come from the original research notes. The technique it borrows from schlieren photography in fluid dynamics, which shows gradients of density is established; its use on market data here is untested.
+</Callout>
+
+## Market phenomenon
+
+Coordinated changes: a band of offers being pulled, a wall arriving, a front that moves with the price.
+
+## Required observations
+
+A depth history with coverage.
+
+## Mathematical representation
+
+$$
+\partial_t q\approx q_t(p)-q_{t-1}(p),\qquad \partial_p q\approx\tfrac12\bigl(q_t(p+1)-q_t(p-1)\bigr)
+$$
+
+and $\lVert\nabla q\rVert=\sqrt{(\partial_t q)^2+(\partial_p q)^2}$. A cell next to unobserved depth is undefined, so the edge of coverage does not appear as a front.
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor.
+
+<VizDemo view="schlieren" />
+
+## Visual encoding
+
+Signed gradients use the diverging scale; the magnitude uses the sequential one. Static liquidity disappears, only change remains.
+
+## Interaction
+
+Choose the direction of the gradient and read any cell.
+
+## Potential advantage over conventional charts
+
+In a heatmap a large static wall dominates the colour range and small coordinated changes are lost.
+
+## Computational complexity
+
+$O(L)$ per step; a fragment shader over the depth texture in a native renderer.
+
+## Rendering approach
+
+A single textured quad with the difference computed on the GPU.
+
+## Potential misinterpretation
+
+A front is not motion. The two derivatives have different units per cell, so their magnitude depends on the chosen time and price steps.
+
+## Proposed verification experiment
+
+Time how quickly and accurately viewers locate injected withdrawals in the schlieren view and in a heatmap of the same data.
+
+## References
+
+Settles, *Schlieren and Shadowgraph Techniques* (2001).

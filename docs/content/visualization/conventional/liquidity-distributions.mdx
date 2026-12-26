@@ -1,0 +1,34 @@
+---
+status: exploratory
+description: Histograms of resting size by distance from mid, per side.
+---
+# Bid and ask liquidity distributions
+
+Resting size per bucket of distance from mid, bids and asks mirrored, optionally normalized to shares $\pi_k=q_k/\sum_j q_j$.
+
+| Aspect | Bid and ask liquidity distributions |
+| --- | --- |
+| Preserves | Shape of each side within coverage |
+| Discards | Time, and absolute size if normalized |
+| Required data | Book state |
+| Aggregation | Bucket in basis points or ticks; time-average over a window |
+| Temporal resolution | Snapshot or window |
+| Spatial (price) resolution | Bucket width |
+
+## Limitations
+
+Normalization makes a thin and a deep book look identical. See [bid](../../features/spatial/bid-depth-profile.mdx) and [ask depth profiles](../../features/spatial/ask-depth-profile.mdx).
+
+## Common interpretation errors
+
+- Comparing shares without total size.
+- Treating a bucket beyond coverage as empty.
+- Averaging prices relative to a moving mid without saying that the reference moved.
+
+## Use as a baseline
+
+The baseline for shape and migration representations. See the [catalogue](../market-views.mdx).
+
+## References
+
+- Bouchaud, J.-P., Mézard, M. and Potters, M. (2002). Statistical properties of stock order books. *Quantitative Finance*, 2(4), 251–256.

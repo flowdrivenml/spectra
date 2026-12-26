@@ -1,0 +1,42 @@
+---
+status: exploratory
+nav: State fingerprints
+description: One observation as a matrix of feature groups by memory horizon, with exact values on inspection.
+---
+# Market state fingerprints
+
+**Origin.** *Feature fingerprints* in the original note *Visualization and Exploratory Analysis Ideas* (`engineering/draft/spectra/archive/`). The general method is described under [fingerprints](../methods/fingerprints.mdx); this page is the market encoding.
+
+## Demonstration
+
+Website code over invented events, replayed only up to the cursor. It is **not** the visualization engine.
+
+<VizDemo view="fingerprints" />
+
+## Definition
+
+For feature $k$ and horizon $h$, let $f^{(h)}_{k,t}$ be its trailing mean. The cell shows its percentile rank among its own past values, mapped to $[-1,1]$:
+
+$$
+F_t(k,h)=\frac{2}{n}\Bigl(\#\{s\le t: f_s<f_t\}+\tfrac12\#\{s\le t: f_s=f_t\}\Bigr)-1
+$$
+
+The difference fingerprint of two times is $\tfrac12\bigl(F_{t_1}-F_{t_2}\bigr)$.
+
+## Encoding
+
+Rows are features grouped as order flow, intensity, liquidity, absorption, toxicity, volatility and spatial structure; columns are horizons of 1 to 40 seconds. A matrix is preferred to a radial glyph: position along a common scale is read more accurately than angle or area, and a radial order suggests neighbourhoods that do not exist. Small multiples of this matrix compare several moments. Complexity and price impact groups are not in the demonstration.
+
+## Interaction
+
+Move the cursor, compare with an earlier second, and read the raw value and its encoding for any cell.
+
+## Cost
+
+$O(1)$ per cell from running sums; percentile ranks need an ordered structure, $O(\log n)$ per update.
+
+## Limitations
+
+Ranks hide magnitudes and early ranks rest on few observations. A missing window is hatched. Similar fingerprints of averaged features can come from very different event sequences.
+
+Method and research background: [fingerprints](../methods/fingerprints.mdx).
