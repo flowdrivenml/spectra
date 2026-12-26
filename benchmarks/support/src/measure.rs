@@ -18,15 +18,19 @@ pub enum Metric {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Measurement {
-    /// Wall time of each measured run, in order.
+    /// Wall time of each `execute` call, in order.
     pub samples_ns: Vec<u64>,
-    /// Process CPU time over all measured runs, preparation included.
+    /// Process CPU time over the whole loop, preparation and drops included.
     pub cpu_ns: Metric,
     /// Peak resident memory of the whole process, not of the kernel alone.
     pub peak_rss_bytes: Metric,
-    /// Allocations inside the last measured run.
+    /// Allocations during `execute`: the median over samples. Counters are
+    /// process-wide, so the runner measures on one thread.
     pub allocations: Metric,
     pub allocated_bytes: Metric,
+    /// The same for building the state and for dropping state and output.
+    pub prepare_allocations: Metric,
+    pub drop_allocations: Metric,
 }
 
 static ALLOCATIONS: AtomicU64 = AtomicU64::new(0);
@@ -80,32 +84,53 @@ fn cpu_ns() -> Option<u64> {
     text.split_whitespace().next()?.parse().ok()
 }
 
-/// `prepare` runs outside the timer, once per sample, so state is never reused.
-pub fn run<O>(
+fn counters() -> (u64, u64) {
+    (ALLOCATIONS.load(Relaxed), ALLOCATED.load(Relaxed))
+}
+
+fn median(mut values: Vec<u64>) -> u64 {
+    values.sort_unstable();
+    values.get(values.len() / 2).copied().unwrap_or_default()
+}
+
+/// Only `execute` is timed. `prepare` runs once per sample, so state is never
+/// reused; output and state are dropped after the timer stops.
+pub fn run<S, O>(
     warmup: u32,
     iterations: u32,
-    mut prepare: impl FnMut() -> Box<dyn FnOnce() -> O>,
+    mut prepare: impl FnMut() -> S,
+    mut execute: impl FnMut(&mut S) -> O,
 ) -> Measurement {
     for _ in 0..warmup {
-        black_box(prepare()());
+        black_box(execute(&mut prepare()));
     }
-    let mut samples_ns = Vec::with_capacity(iterations as usize);
-    let (mut allocations, mut bytes) = (0, 0);
+    let count = iterations as usize;
+    let mut samples_ns = Vec::with_capacity(count);
+    let [mut prepared, mut calls, mut bytes, mut dropped] =
+        std::array::from_fn(|_| Vec::with_capacity(count));
     let cpu_before = cpu_ns();
     for _ in 0..iterations {
-        let run = prepare();
-        let before = (ALLOCATIONS.load(Relaxed), ALLOCATED.load(Relaxed));
+        let start_prepare = counters();
+        let mut state = prepare();
+        let before = counters();
         let start = Instant::now();
-        let output = black_box(run());
+        let output = black_box(execute(&mut state));
         let elapsed = start.elapsed();
-        allocations = ALLOCATIONS.load(Relaxed) - before.0;
-        bytes = ALLOCATED.load(Relaxed) - before.1;
+        let after = counters();
         drop(output);
+        drop(state);
+        let end = counters();
         samples_ns.push(u64::try_from(elapsed.as_nanos()).unwrap_or(u64::MAX));
+        prepared.push(before.0 - start_prepare.0);
+        calls.push(after.0 - before.0);
+        bytes.push(after.1 - before.1);
+        dropped.push(end.0 - after.0);
     }
-    let counted = |value| {
+    let counted = |values| {
         if INSTALLED.load(Relaxed) {
-            Metric::Value { value }
+            Metric::Value {
+                value: median(values),
+            }
         } else {
             Metric::Unavailable {
                 unavailable: "built without allocation counting",
@@ -123,7 +148,9 @@ pub fn run<O>(
             },
         },
         peak_rss_bytes: status_kb("VmHWM:"),
-        allocations: counted(allocations),
+        allocations: counted(calls),
         allocated_bytes: counted(bytes),
+        prepare_allocations: counted(prepared),
+        drop_allocations: counted(dropped),
     }
 }

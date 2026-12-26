@@ -10,6 +10,7 @@ import polars as pl
 import pytest
 
 from spectra_bench import IncompatibleError, ResumeError, Runner, Store, Study, StudyError
+from spectra_bench.runner import RunnerError
 from spectra_bench import comparison, parameters
 from spectra_bench.cli import main
 
@@ -215,3 +216,59 @@ def test_real_runner_end_to_end(tmp_path, capsys):
     assert "linear_scan" in merge.report().read_text()
     assert main(["--results", str(tmp_path), "reproduce", merge.records()[0]["trial_id"]]) == 0
     assert json.loads(capsys.readouterr().out)["status"] == "verified"
+
+
+def test_equal_configurations_in_two_studies_have_distinct_trials(tmp_path):
+    first = fake_study(tmp_path, repetitions=2).run()
+    second = fake_study(tmp_path, repetitions=2).seed(7).run()
+    third = fake_study(tmp_path, repetitions=2).run()
+    ids = [r["trial_id"] for s in (first, second, third) for r in s.records()]
+    assert len(set(ids)) == len(ids)
+    store = Store(tmp_path)
+    assert all(store.find_trial(r["trial_id"]) == third.study_id for r in third.records())
+
+
+@pytest.mark.parametrize(
+    "change, field",
+    [
+        ({"contract": "fake.v2"}, "contract"),
+        ({"workload": {"input_sha256": "input-1", "generator_version": 2}}, "workload"),
+        ({"measurement_settings": {"iterations": 99}}, "measurement"),
+    ],
+)
+def test_comparisons_reject_and_explain_other_identities(tmp_path, change, field):
+    record = fake_study(tmp_path, repetitions=1).run().records()[0]
+    with pytest.raises(IncompatibleError, match=field):
+        comparison.check_comparable(
+            comparison.identity(record), comparison.identity({**record, **change})
+        )
+    assert comparison.identity(record) == comparison.identity(
+        {**record, "build": {**record["build"], "git_commit": "later"}}
+    )
+
+
+def test_a_tuned_baseline_is_still_compared(tmp_path):
+    study = fake_study(tmp_path).implementations(["a", "b"]).parameter("buffer", [0, 64])
+    results = study.compare_to("a").run()
+    (group,) = results.summary()["groups"]
+    assert group["baseline"] == "a[buffer=0]"
+    compared = {n for n, e in group["implementations"].items() if "comparison" in e}
+    assert compared == {"a[buffer=64]", "b[buffer=0]", "b[buffer=64]"}
+
+
+def test_an_explicit_runner_must_be_executable(tmp_path, monkeypatch):
+    monkeypatch.setenv("SPECTRA_BENCH", str(tmp_path / "missing"))
+    with pytest.raises(RunnerError, match="not an executable"):
+        Runner()
+
+
+def test_resume_refuses_a_changed_contract(tmp_path):
+    study = fake_study(tmp_path, repetitions=2)
+    partial = study.run(limit=1)
+    run = study.runner.run
+    study.runner.run = lambda request, timeout: (
+        {**run(request, timeout)[0], "contract": "fake.v2"},
+        "",
+    )
+    with pytest.raises(ResumeError, match="contract"):
+        study.resume(partial.study_id)

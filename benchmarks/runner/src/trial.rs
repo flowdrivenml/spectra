@@ -6,7 +6,11 @@ use spectra_bench_support::{Params, SuiteInfo, SuiteSet, Workload, suite::Failur
 
 use crate::environment;
 
+/// Version of requests.
 pub const SCHEMA_VERSION: u32 = 1;
+/// Version of result records. 2 added the contract's measurement boundary,
+/// cache policy and compiled domains.
+pub const RESULT_SCHEMA_VERSION: u32 = 2;
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -129,7 +133,7 @@ pub fn validate(suites: &SuiteSet, request: &Request) -> Result<(), String> {
 /// Every outcome is a record; this does not fail.
 pub fn execute(suites: &SuiteSet, request: &Request, measure: bool) -> Value {
     let mut record = json!({
-        "schema_version": SCHEMA_VERSION,
+        "schema_version": RESULT_SCHEMA_VERSION,
         "trial_id": request.trial_id,
         "suite": request.suite,
         "implementation": request.implementation,
@@ -170,8 +174,17 @@ pub fn execute(suites: &SuiteSet, request: &Request, measure: bool) -> Value {
         .collect::<serde_json::Map<_, _>>()
         .into();
     record["work"] = json!(instance.work());
-    record["measurement_settings"] =
-        json!({ "warmup": request.warmup, "iterations": request.iterations });
+    record["measurement_settings"] = json!({
+        "warmup": request.warmup,
+        "iterations": request.iterations,
+        "boundary": {
+            "level": plan.info.level,
+            "timed": "execute",
+            "excluded": ["preparation", "output drop", "state drop", "verification"],
+        },
+        // Warmup runs in the measuring process; nothing drops OS caches.
+        "cache_policy": "warm_process",
+    });
 
     let failed = |record: Value, failure: Failure| match failure {
         Failure::Incorrect(mismatch) => {

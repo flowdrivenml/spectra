@@ -1,4 +1,5 @@
 //! The infrastructure itself.
+#![cfg(all(feature = "bench-merging", feature = "bench-normalize-depth"))]
 use std::sync::Arc;
 
 use spectra_bench::{
@@ -116,8 +117,7 @@ fn inputs_are_deterministic_and_identified() {
 #[test]
 fn state_is_fresh_for_every_sample() {
     let mut set = SuiteSet::default();
-    set.add(spectra_bench::suites::normalization::depth())
-        .unwrap();
+    set.add(spectra_bench::suites::depth::depth()).unwrap();
     // A reused book would reject the repeated snapshot and sequence numbers.
     let suite = set.get("normalize.depth").unwrap();
     let instance = suite
@@ -171,4 +171,47 @@ fn comparison_policies() {
         inputs: [Arc::new(vec![]), Arc::new(vec![1, 2, 3])],
         equivalence: exact,
     }
+}
+
+#[test]
+fn oversized_inputs_are_refused_before_they_are_generated() {
+    let suite = merge::suite();
+    let params = Params::default()
+        .with("streams", 4096)
+        .with("events_per_stream", 10_000_000);
+    let error = suite.instance(&params, 1).err().unwrap();
+    assert!(error.contains("over the limit"), "{error}");
+}
+
+#[test]
+fn a_nondeterministic_candidate_is_rejected() {
+    use std::cell::Cell;
+    let mut suite = selftest::suite();
+    let calls = Cell::new(0_u64);
+    suite.implementations.truncate(1);
+    suite.implementations.push(spectra_bench_support::Candidate {
+        id: "drifts",
+        case: spectra_bench_support::stateless(move |input: &Vec<u64>| {
+            calls.set(calls.get() + 1);
+            // Right the first time, different afterwards.
+            let mut output = input.clone();
+            if calls.get() > 1 {
+                output.reverse();
+            }
+            output
+        }),
+    });
+    let instance = suite.instance(&Params::default(), 1).unwrap();
+    let error = format!("{:?}", instance.verify("drifts").unwrap_err());
+    assert!(error.contains("not deterministic"), "{error}");
+}
+
+#[test]
+fn a_result_states_what_was_timed() {
+    let record = trial::execute(&all().unwrap(), &selftest_request("copy"), true);
+    let settings = &record["measurement_settings"];
+    assert_eq!(settings["boundary"]["timed"], "execute");
+    assert_eq!(settings["boundary"]["level"], "L0");
+    assert_eq!(settings["cache_policy"], "warm_process");
+    assert!(record["build"]["bench_domains"].is_array());
 }

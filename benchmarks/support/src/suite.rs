@@ -15,15 +15,92 @@ use crate::{
     verify::Mismatch,
 };
 
-/// The measured region. Its output is dropped outside the measurement.
-pub type Run<O> = Box<dyn FnOnce() -> O>;
+/// One implementation: `prepare` builds fresh state and `execute` is the
+/// measured region. Both are known statically inside the timed loop; the only
+/// dynamic call selects the candidate, outside the timer. State and output are
+/// dropped outside the measurement.
+pub trait BenchmarkCase<I, O> {
+    /// One verified run.
+    fn once(&self, input: &Arc<I>, params: &Params) -> O;
+    fn measure(&self, input: &Arc<I>, params: &Params, warmup: u32, iterations: u32)
+    -> Measurement;
+    #[cfg(feature = "criterion")]
+    fn criterion(&self, bencher: &mut criterion::Bencher<'_>, input: &Arc<I>, params: &Params);
+}
 
-/// Build fresh state, outside the measurement, and return the measured region.
-pub type Prepare<I, O> = fn(Arc<I>, &Params) -> Run<O>;
+struct Case<P, E> {
+    prepare: P,
+    execute: E,
+}
+
+impl<I, O, S, P, E> BenchmarkCase<I, O> for Case<P, E>
+where
+    P: Fn(&Arc<I>, &Params) -> S,
+    E: Fn(&mut S) -> O,
+{
+    fn once(&self, input: &Arc<I>, params: &Params) -> O {
+        (self.execute)(&mut (self.prepare)(input, params))
+    }
+
+    fn measure(
+        &self,
+        input: &Arc<I>,
+        params: &Params,
+        warmup: u32,
+        iterations: u32,
+    ) -> Measurement {
+        measure::run(
+            warmup,
+            iterations,
+            || (self.prepare)(input, params),
+            |state| (self.execute)(state),
+        )
+    }
+
+    #[cfg(feature = "criterion")]
+    fn criterion(&self, bencher: &mut criterion::Bencher<'_>, input: &Arc<I>, params: &Params) {
+        bencher.iter_batched_ref(
+            || (self.prepare)(input, params),
+            |state| (self.execute)(state),
+            criterion::BatchSize::SmallInput,
+        );
+    }
+}
+
+pub type BoxedCase<I, O> = Box<dyn BenchmarkCase<I, O>>;
+
+/// A stateful case, or one with reusable buffers.
+pub fn case<I: 'static, O: 'static, S: 'static>(
+    prepare: impl Fn(&Arc<I>, &Params) -> S + 'static,
+    execute: impl Fn(&mut S) -> O + 'static,
+) -> BoxedCase<I, O> {
+    Box::new(Case { prepare, execute })
+}
+
+/// A case with no state beyond the input.
+pub fn stateless<I: 'static, O: 'static>(execute: impl Fn(&I) -> O + 'static) -> BoxedCase<I, O> {
+    case(
+        |input: &Arc<I>, _: &Params| Arc::clone(input),
+        move |input| execute(input),
+    )
+}
 
 pub struct Candidate<I, O> {
     pub id: &'static str,
-    pub prepare: Prepare<I, O>,
+    pub case: BoxedCase<I, O>,
+}
+
+/// The largest estimated input, in bytes, a suite may generate unless
+/// `SPECTRA_BENCH_MAX_INPUT_BYTES` says otherwise.
+pub const DEFAULT_MAX_INPUT_BYTES: u64 = 4 << 30;
+
+pub(crate) fn input_budget() -> Result<u64, String> {
+    match std::env::var("SPECTRA_BENCH_MAX_INPUT_BYTES") {
+        Ok(text) => text
+            .parse()
+            .map_err(|_| format!("SPECTRA_BENCH_MAX_INPUT_BYTES: `{text}` is not a byte count")),
+        Err(_) => Ok(DEFAULT_MAX_INPUT_BYTES),
+    }
 }
 
 /// Amount of work in one run.
@@ -69,6 +146,12 @@ pub struct Suite<I, O> {
     /// Includes the revision, for example `merge.head_selection.v1`.
     pub contract: &'static str,
     pub description: &'static str,
+    /// What is measured: `L0` a scalar operation, `L1` a stateless component,
+    /// `L2` a stateful component, `L3` a composed pipeline in memory, `L4` with
+    /// storage, `L5` a whole process.
+    pub level: &'static str,
+    /// Estimated bytes of the generated input, checked before generating it.
+    pub estimate: fn(&Params) -> u64,
     /// What one event is.
     pub unit: &'static str,
     /// The first entry is the reference.
@@ -90,6 +173,7 @@ pub struct SuiteInfo {
     pub id: &'static str,
     pub contract: &'static str,
     pub description: &'static str,
+    pub level: &'static str,
     pub unit: &'static str,
     pub verification: &'static str,
     pub reference: &'static str,
@@ -173,6 +257,7 @@ impl<I: Hash, O> DynSuite for Suite<I, O> {
             id: self.id,
             contract: self.contract,
             description: self.description,
+            level: self.level,
             unit: self.unit,
             verification: self.equivalence.0,
             reference: self.implementations.first().map_or("", |c| c.id),
@@ -185,6 +270,13 @@ impl<I: Hash, O> DynSuite for Suite<I, O> {
 
     fn instance(&self, params: &Params, seed: u64) -> Result<Box<dyn Instance + '_>, String> {
         let params = Params::resolve(&self.parameters, [params])?;
+        let (needed, budget) = ((self.estimate)(&params), input_budget()?);
+        if needed > budget {
+            return Err(format!(
+                "{}: these parameters need about {needed} bytes of input, over the limit of {budget}",
+                self.id
+            ));
+        }
         let input = (self.generate)(&params, seed)?;
         let mut hasher = Sha(Sha256::new());
         input.hash(&mut hasher);
@@ -216,12 +308,19 @@ impl<I, O> Instance for Generated<'_, I, O> {
     fn verify(&self, implementation: &str) -> Result<(), Failure> {
         let candidate = self.suite.find(implementation)?;
         let reference = &self.suite.implementations[0];
-        let run = |c: &Candidate<I, O>| guard(|| (c.prepare)(self.input.clone(), &self.params)());
+        let run = |c: &Candidate<I, O>| guard(|| c.case.once(&self.input, &self.params));
         let expected = run(reference)?;
         let actual = run(candidate)?;
-        (self.suite.invariants)(&self.input, &actual)
-            .and_then(|()| (self.suite.equivalence.1)(&expected, &actual))
-            .map_err(Failure::Incorrect)
+        // A second run catches state left behind and nondeterminism.
+        let again = run(candidate)?;
+        let equal = |a: &O, b: &O| (self.suite.equivalence.1)(a, b);
+        (self.suite.invariants)(&self.input, &expected)
+            .and_then(|()| (self.suite.invariants)(&self.input, &actual))
+            .and_then(|()| equal(&expected, &actual))
+            .map_err(Failure::Incorrect)?;
+        equal(&actual, &again).map_err(|mismatch| {
+            Failure::Failed(format!("{implementation} is not deterministic: {mismatch}"))
+        })
     }
 
     fn measure(
@@ -232,9 +331,9 @@ impl<I, O> Instance for Generated<'_, I, O> {
     ) -> Result<Measurement, Failure> {
         let candidate = self.suite.find(implementation)?;
         guard(|| {
-            measure::run(warmup, iterations, || {
-                (candidate.prepare)(self.input.clone(), &self.params)
-            })
+            candidate
+                .case
+                .measure(&self.input, &self.params, warmup, iterations)
         })
     }
 }

@@ -1,9 +1,11 @@
-//! Template: an operation that mutates state. `prepare` builds fresh state for
-//! every sample, outside the measurement; the closure it returns is measured.
+//! Template: an operation that mutates state. the first closure builds fresh
+//! state for every sample, outside the measurement; the second is measured.
 
 use std::{collections::VecDeque, sync::Arc};
 
-use spectra_bench_support::{ParameterSpec, Suite, Work, spectra_suite, verify::exact_sequence};
+use spectra_bench_support::{
+    ParameterSpec, Suite, Work, case, spectra_suite, verify::exact_sequence,
+};
 
 /// Rolling maximum of the last `WINDOW` values.
 const WINDOW: usize = 32;
@@ -21,12 +23,13 @@ pub fn suite() -> Suite<Vec<u64>, Vec<u64>> {
         id: "example.rolling_max",
         contract: "example.rolling_max.v1",
         description: "maximum of a sliding window",
+        level: "L2",
         unit: "update",
-        reference: "rescan" => |input: Arc<Vec<u64>>, _| {
+        reference: "rescan" => case(
             // Setup: not measured, and never shared between samples.
-            let mut window = VecDeque::with_capacity(WINDOW);
-            Box::new(move || input.iter().map(|&v| rescan(&mut window, v)).collect())
-        },
+            |input: &Arc<Vec<u64>>, _| (Arc::clone(input), VecDeque::with_capacity(WINDOW)),
+            |(input, window)| input.iter().map(|&v| rescan(window, v)).collect(),
+        ),
         parameters: [ParameterSpec::integer("updates", 1_000, (0, 1_000_000), "values")],
         workloads: [],
         generate: |params, seed| {
@@ -46,5 +49,6 @@ pub fn suite() -> Suite<Vec<u64>, Vec<u64>> {
             events: input.len() as u64,
             bytes: 8 * input.len() as u64,
         },
+        estimate: |params| params.int("updates") as u64 * 16,
     }
 }

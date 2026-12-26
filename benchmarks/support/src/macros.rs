@@ -7,31 +7,34 @@
 /// A missing field does not compile:
 ///
 /// ```compile_fail
-/// let _ = spectra_bench_support::spectra_suite! {
-///     id: "x", contract: "x.v1", description: "", unit: "item",
-///     reference: "a" => |input: std::sync::Arc<u8>, _| Box::new(move || *input),
+/// use spectra_bench_support::{spectra_suite, stateless};
+/// let _ = spectra_suite! {
+///     id: "x", contract: "x.v1", description: "", level: "L0", unit: "item",
+///     reference: "a" => stateless(|input: &u8| *input),
 /// };
 /// ```
 ///
 /// A candidate with another output type does not compile:
 ///
 /// ```compile_fail
-/// use std::sync::Arc;
-/// let _ = spectra_bench_support::spectra_suite! {
-///     id: "x", contract: "x.v1", description: "", unit: "item",
-///     reference: "a" => |input: Arc<u8>, _| Box::new(move || *input),
-///     candidates: ["b" => |_, _| Box::new(|| "text")],
+/// use spectra_bench_support::{spectra_suite, stateless};
+/// let _ = spectra_suite! {
+///     id: "x", contract: "x.v1", description: "", level: "L0", unit: "item",
+///     reference: "a" => stateless(|input: &u8| *input),
+///     candidates: ["b" => stateless(|_: &u8| "text")],
 ///     parameters: [], workloads: [],
 ///     generate: |_, _| Ok(1u8),
 ///     equivalence: ("exact", spectra_bench_support::verify::exact),
 ///     invariants: |_, _| Ok(()),
 ///     work: |_| Default::default(),
+///     estimate: |_| 1,
 /// };
 /// ```
 #[macro_export]
 macro_rules! spectra_suite {
     (
-        id: $id:expr, contract: $contract:expr, description: $description:expr, unit: $unit:expr,
+        id: $id:expr, contract: $contract:expr, description: $description:expr,
+        level: $level:expr, unit: $unit:expr,
         reference: $reference_id:literal => $reference:expr,
         $(candidates: [$($candidate_id:literal => $candidate:expr),* $(,)?],)?
         parameters: [$($parameter:expr),* $(,)?],
@@ -39,16 +42,19 @@ macro_rules! spectra_suite {
         generate: $generate:expr,
         equivalence: $equivalence:expr,
         invariants: $invariants:expr,
-        work: $work:expr $(,)?
+        work: $work:expr,
+        estimate: $estimate:expr $(,)?
     ) => {
         $crate::Suite {
             id: $id,
             contract: $contract,
             description: $description,
+            level: $level,
+            estimate: $estimate,
             unit: $unit,
             implementations: ::std::vec![
-                $crate::Candidate { id: $reference_id, prepare: $reference }
-                $($(, $crate::Candidate { id: $candidate_id, prepare: $candidate })*)?
+                $crate::Candidate { id: $reference_id, case: $reference }
+                $($(, $crate::Candidate { id: $candidate_id, case: $candidate })*)?
             ],
             parameters: ::std::vec![$($parameter),*],
             workloads: ::std::vec![

@@ -19,8 +19,9 @@ def rows(summary: dict) -> list[list[str]]:
     table = []
     for group in groups:
         parameters = " ".join(f"{k}={group['parameters'].get(k)}" for k in varying) or "-"
+        baseline = group.get("baseline", summary["baseline"])
         for name, entry in sorted(
-            group["implementations"].items(), key=lambda item: item[0] != summary["baseline"]
+            group["implementations"].items(), key=lambda item: item[0] != baseline
         ):
             comparison = entry.get("comparison") or {}
             interval = comparison.get("interval")
@@ -31,7 +32,7 @@ def rows(summary: dict) -> list[list[str]]:
                     _number((entry.get("statistics") or {}).get("median"), 2),
                     f"{_number(comparison.get('speedup'), 2)}x" if comparison else "-",
                     f"{interval[0]:.2f}..{interval[1]:.2f}" if interval else "-",
-                    comparison.get("verdict", "baseline" if name == summary["baseline"] else "-"),
+                    comparison.get("verdict", "baseline" if name == baseline else "-"),
                     "PASS" if entry["correct"] else "FAIL: " + ", ".join(entry["failures"]),
                 ]
             )

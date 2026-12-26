@@ -31,7 +31,10 @@ def optimize(study, definition: dict, study_id: str | None = None):
     if study_id is None:
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
         study_id = f"{definition['name']}-{stamp}-{secrets.token_hex(2)}"
+        definition = {**definition, "trial_id_scheme": 2}
         study.store.create(study_id, definition)
+    else:
+        definition = study.store.definition(study_id)
     directory = study.store.study_dir(study_id)
     optuna.logging.set_verbosity(optuna.logging.WARNING)
     optimizer = optuna.create_study(
@@ -50,7 +53,7 @@ def optimize(study, definition: dict, study_id: str | None = None):
             configuration[name] = trial.suggest_categorical(name, choices)
         observed = []
         for rep in range(definition["repetitions"]):
-            request = study.request(definition, configuration, implementation, rep)
+            request = study.request(definition, configuration, implementation, rep, study_id)
             if study.store.has_result(study_id, request["trial_id"]):
                 records = study.store.records(study_id)
                 record = next(r for r in records if r["trial_id"] == request["trial_id"])

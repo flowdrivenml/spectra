@@ -16,6 +16,7 @@ publish = false
 unused_must_use = "warn"
 
 [workspace.dependencies]
+proptest = "1"
 spectra-runtime = { path = "crates/spectra-runtime" }
 spectra-config = { path = "crates/spectra-config" }
 spectra-bench-support = { path = "benchmarks/support" }

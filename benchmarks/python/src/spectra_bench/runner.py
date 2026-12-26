@@ -21,6 +21,28 @@ def repository_root() -> Path:
     raise RunnerError("run inside the Spectra repository or set SPECTRA_BENCH")
 
 
+def built_executable(build: list[str], root: Path) -> str:
+    """Build and return the runner cargo reports, whatever the target directory,
+    build target or profile settings are."""
+    done = subprocess.run(
+        [*build, "--message-format=json-render-diagnostics"],
+        cwd=root,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    if done.returncode != 0:
+        raise RunnerError("cargo build of the runner failed")
+    for line in done.stdout.splitlines():
+        message = json.loads(line)
+        if (
+            message.get("reason") == "compiler-artifact"
+            and message["target"]["name"] == "spectra-bench"
+            and message.get("executable")
+        ):
+            return message["executable"]
+    raise RunnerError("cargo did not report the runner executable")
+
+
 class Runner:
     """A built `spectra-bench` executable.
 
@@ -30,7 +52,12 @@ class Runner:
 
     def __init__(self, command: list[str] | None = None, *, features: tuple[str, ...] = ()):
         configured = os.environ.get("SPECTRA_BENCH")
-        self._command = command or ([configured] if configured else None)
+        if command is None and configured:
+            path = Path(configured)
+            if not (path.is_file() and os.access(path, os.X_OK)):
+                raise RunnerError(f"SPECTRA_BENCH is not an executable file: {configured}")
+            command = [str(path.resolve())]
+        self._command = command
         self._features = features
         self._suites: dict | None = None
 
@@ -41,10 +68,7 @@ class Runner:
             build = ["cargo", "build", "--release", "-p", "spectra-bench"]
             if self._features:
                 build += ["--features", ",".join(self._features)]
-            if subprocess.run(build, cwd=root).returncode != 0:
-                raise RunnerError("cargo build of the runner failed")
-            target = Path(os.environ.get("CARGO_TARGET_DIR", root / "target"))
-            self._command = [str((root / target / "release" / "spectra-bench").resolve())]
+            self._command = [built_executable(build, root)]
         return self._command
 
     def suites(self, include_test_only: bool = False) -> dict[str, dict]:

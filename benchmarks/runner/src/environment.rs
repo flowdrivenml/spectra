@@ -47,6 +47,8 @@ pub fn build() -> Value {
         "target": env!("SPECTRA_BUILD_TARGET"),
         "rustflags": env!("SPECTRA_BUILD_RUSTFLAGS"),
         "count_allocations": cfg!(feature = "count-allocations"),
+        "bench_domains": crate::suites::DOMAINS,
+        "instrumentation": false,
     })
 }
 

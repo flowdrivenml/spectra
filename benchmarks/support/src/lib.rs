@@ -15,5 +15,8 @@ pub mod verify;
 #[cfg(feature = "criterion")]
 pub use criterion;
 pub use params::{ParameterKind, ParameterSpec, Params, Value};
-pub use suite::{Candidate, DynSuite, Instance, Run, Suite, SuiteInfo, SuiteSet, Work, Workload};
+pub use suite::{
+    BenchmarkCase, BoxedCase, Candidate, DynSuite, Instance, Suite, SuiteInfo, SuiteSet, Work,
+    Workload, case, stateless,
+};
 pub use verify::Mismatch;

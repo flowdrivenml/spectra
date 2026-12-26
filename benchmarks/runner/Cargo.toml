@@ -4,36 +4,87 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+# One feature per domain that has suites; a build holds only what it names:
+#   cargo build --release -p spectra-bench --no-default-features --features bench-merging
 [features]
+default = ["bench-all"]
+bench-all = [
+    "bench-numerics",
+    "bench-canonical",
+    "bench-normalize-trades",
+    "bench-normalize-depth",
+    "bench-merging",
+    "bench-conversion",
+    "bench-pipeline",
+]
+bench-numerics = ["dep:rust_decimal", "dep:spectra-canonical", "dep:spectra-instruments", "dep:spectra-normalize", "dep:spectra-numerics"]
+bench-normalize-trades = [
+    "dep:rust_decimal",
+    "dep:csv",
+    "dep:spectra-canonical",
+    "dep:spectra-instruments",
+    "dep:spectra-normalize",
+    "dep:spectra-numerics",
+]
+bench-canonical = ["bench-normalize-trades"]
+bench-normalize-depth = [
+    "dep:rust_decimal",
+    "dep:spectra-book",
+    "dep:spectra-canonical",
+    "dep:spectra-instruments",
+    "dep:spectra-normalize",
+    "dep:spectra-numerics",
+]
+bench-merging = ["dep:spectra-merge"]
+bench-conversion = ["dep:rust_decimal", "dep:num-bigint", "dep:spectra-convert", "dep:spectra-instruments"]
+bench-pipeline = [
+    "dep:rust_decimal",
+    "dep:spectra-canonical",
+    "dep:spectra-instruments",
+    "dep:spectra-merge",
+    "dep:spectra-normalize",
+    "dep:spectra-pipeline",
+    "dep:spectra-registry",
+]
 # A separate measurement build: counting allocations changes timings.
 count-allocations = []
 
 [dependencies]
-clap = { version = "4", features = ["derive"] }
-csv = "1"
-rust_decimal = "1.43"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-sha2 = "0.11"
-spectra-book.workspace = true
-spectra-canonical.workspace = true
-spectra-convert.workspace = true
-spectra-core.workspace = true
-spectra-instruments.workspace = true
-spectra-merge.workspace = true
-spectra-normalize.workspace = true
-spectra-numerics.workspace = true
-spectra-pipeline.workspace = true
-spectra-registry.workspace = true
+clap.workspace = true
+csv = { workspace = true, optional = true }
+num-bigint = { workspace = true, optional = true }
+rust_decimal = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
 spectra-bench-support.workspace = true
+spectra-book = { workspace = true, optional = true }
+spectra-canonical = { workspace = true, optional = true }
+spectra-convert = { workspace = true, optional = true }
+spectra-instruments = { workspace = true, optional = true }
+spectra-merge = { workspace = true, optional = true }
+spectra-normalize = { workspace = true, optional = true }
+spectra-numerics = { workspace = true, optional = true }
+spectra-pipeline = { workspace = true, optional = true }
+spectra-registry = { workspace = true, optional = true }
 
 [dev-dependencies]
 criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
-proptest = "1"
+proptest.workspace = true
 spectra-bench-support = { workspace = true, features = ["criterion"] }
+spectra-book.workspace = true
+spectra-canonical.workspace = true
+spectra-instruments.workspace = true
+spectra-merge.workspace = true
+spectra-registry.workspace = true
+rust_decimal.workspace = true
 
 [[bench]]
 name = "components"
+harness = false
+
+[[bench]]
+name = "overhead"
 harness = false
 
 [lints]

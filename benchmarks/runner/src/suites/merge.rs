@@ -3,7 +3,8 @@
 use std::sync::Arc;
 
 use spectra_bench_support::{
-    Mismatch, ParameterSpec, Params, Run, Suite, Work, spectra_suite, verify::exact_sequence,
+    BoxedCase, Mismatch, ParameterSpec, Params, Suite, Work, case, spectra_suite,
+    verify::exact_sequence,
 };
 use spectra_merge::BinaryHeapSelector;
 use spectra_merge::HeadSelector;
@@ -44,22 +45,26 @@ pub fn generate(params: &Params, seed: u64) -> Result<Streams, String> {
         .collect())
 }
 
-fn merge<H: HeadSelector + 'static>(input: Arc<Streams>, params: &Params) -> Run<Vec<Id>> {
-    let capacity = params.int("output_capacity") as usize;
-    // Sources and the merger are rebuilt for every sample.
-    let sources = input
-        .iter()
-        .map(|events| IterSource::new(events.clone(), |id: &Id| id.0))
-        .collect::<Vec<_>>();
-    let merger = Merger::<_, H>::new(sources, SourceOrder::FullKey);
-    Box::new(move || {
-        let mut merger = merger.expect("at least one stream");
-        let mut output = Vec::with_capacity(capacity);
-        while let MergePoll::Ready(head) = merger.poll().expect("ordered sources") {
-            output.push(head.event);
-        }
-        output
-    })
+/// Sources and the merger are rebuilt for every sample and dropped after it.
+fn merge<H: HeadSelector + 'static>() -> BoxedCase<Streams, Vec<Id>> {
+    case(
+        |input: &Arc<Streams>, params: &Params| {
+            let sources = input
+                .iter()
+                .map(|events| IterSource::new(events.clone(), (|id: &Id| id.0) as fn(&Id) -> i64))
+                .collect::<Vec<_>>();
+            let merger = Merger::<_, H>::new(sources, SourceOrder::FullKey);
+            let capacity = params.int("output_capacity") as usize;
+            (merger.expect("at least one stream"), capacity)
+        },
+        |(merger, capacity)| {
+            let mut output = Vec::with_capacity(*capacity);
+            while let MergePoll::Ready(head) = merger.poll().expect("ordered sources") {
+                output.push(head.event);
+            }
+            output
+        },
+    )
 }
 
 fn invariants(input: &Streams, output: &Vec<Id>) -> Result<(), Mismatch> {
@@ -75,7 +80,10 @@ fn invariants(input: &Streams, output: &Vec<Id>) -> Result<(), Mismatch> {
         )
         .at(index));
     }
-    Ok(())
+    // Every input event, and no other: the sorted inputs are the expected output.
+    let mut expected: Vec<Id> = input.iter().flatten().copied().collect();
+    expected.sort_unstable();
+    exact_sequence(&expected, output)
 }
 
 pub fn suite() -> Suite<Streams, Vec<Id>> {
@@ -83,9 +91,10 @@ pub fn suite() -> Suite<Streams, Vec<Id>> {
         id: "merge.head_selection",
         contract: "merge.head_selection.v1",
         description: "merge sorted streams by (timestamp, source, position)",
+        level: "L2",
         unit: "event",
-        reference: "binary_heap" => merge::<BinaryHeapSelector>,
-        candidates: ["linear_scan" => merge::<LinearScanSelector>],
+        reference: "binary_heap" => merge::<BinaryHeapSelector>(),
+        candidates: ["linear_scan" => merge::<LinearScanSelector>()],
         parameters: [
             ParameterSpec::integer("streams", 8, (1, 4096), "number of sources"),
             ParameterSpec::integer("events_per_stream", 1_000, (0, 10_000_000), "events in each"),
@@ -107,6 +116,11 @@ pub fn suite() -> Suite<Streams, Vec<Id>> {
         work: |input| {
             let events: u64 = input.iter().map(|s| s.len() as u64).sum();
             Work { operations: events, events, bytes: events * size_of::<Id>() as u64 }
+        },
+        estimate: |params| {
+            (params.int("streams") as u64)
+                .saturating_mul(params.int("events_per_stream") as u64)
+                .saturating_mul(3 * size_of::<Id>() as u64)
         },
     }
 }

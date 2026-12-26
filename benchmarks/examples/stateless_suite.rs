@@ -3,9 +3,7 @@
 //! Copy to `benchmarks/runner/src/suites/<name>.rs`, replace the three functions
 //! and the identifiers, then add `set.add(<name>::suite())?;` in `suites/mod.rs`.
 
-use std::sync::Arc;
-
-use spectra_bench_support::{ParameterSpec, Suite, Work, spectra_suite, verify::exact};
+use spectra_bench_support::{ParameterSpec, Suite, Work, spectra_suite, stateless, verify::exact};
 
 fn sum_reference(values: &[u64]) -> u64 {
     values.iter().sum()
@@ -22,13 +20,10 @@ pub fn suite() -> Suite<Vec<u64>, u64> {
         id: "example.sum",
         contract: "example.sum.v1",
         description: "sum of a slice",
+        level: "L0",
         unit: "element",
-        reference: "iterator" => |input: Arc<Vec<u64>>, _| {
-            Box::new(move || sum_reference(&input))
-        },
-        candidates: ["unrolled" => |input: Arc<Vec<u64>>, _| {
-            Box::new(move || sum_unrolled(&input))
-        }],
+        reference: "iterator" => stateless(|input: &Vec<u64>| sum_reference(input)),
+        candidates: ["unrolled" => stateless(|input: &Vec<u64>| sum_unrolled(input))],
         parameters: [ParameterSpec::integer("elements", 1_000, (0, 10_000_000), "length")],
         workloads: [include_str!("workload.toml")],
         generate: |params, seed| {
@@ -44,5 +39,6 @@ pub fn suite() -> Suite<Vec<u64>, u64> {
             events: input.len() as u64,
             bytes: 8 * input.len() as u64,
         },
+        estimate: |params| params.int("elements") as u64 * 8,
     }
 }

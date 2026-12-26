@@ -184,8 +184,14 @@ class Study:
         return parameters.grid(space, exclude)
 
     @staticmethod
-    def request(definition: dict, configuration: dict, implementation: str, rep: int) -> dict:
+    def request(
+        definition: dict, configuration: dict, implementation: str, rep: int, study_id: str
+    ) -> dict:
+        # The study is part of the identifier, so equal configurations in two
+        # studies never share one. Studies from before that keep their scheme.
         key = [configuration, implementation, rep]
+        if definition.get("trial_id_scheme") == 2:
+            key = [study_id, *key]
         return {
             "schema_version": SCHEMA_VERSION,
             "trial_id": f"{implementation}-r{rep:03}-{digest(key)}",
@@ -200,7 +206,7 @@ class Study:
             "iterations": definition["iterations"],
         }
 
-    def plan(self, definition: dict) -> list[dict]:
+    def plan(self, definition: dict, study_id: str) -> list[dict]:
         """One process per configuration, repetition and implementation, with
         candidate order shuffled reproducibly in each round."""
         order = random.Random(definition["seed"])
@@ -209,12 +215,14 @@ class Study:
             for configuration in self.configurations(definition):
                 names = list(definition["implementations"])
                 order.shuffle(names)
-                requests += [self.request(definition, configuration, n, rep) for n in names]
+                requests += [
+                    self.request(definition, configuration, n, rep, study_id) for n in names
+                ]
         return requests
 
     def run(self, *, limit: int | None = None) -> "Results":
         """Start a new study; `limit` stops after that many trials."""
-        definition = self.definition()
+        definition = {**self.definition(), "trial_id_scheme": 2}
         if definition["strategy"] == "optuna":
             raise StudyError("use optimize() for the optuna strategy")
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
@@ -231,7 +239,7 @@ class Study:
     def _continue(self, study_id: str, definition: dict, limit: int | None) -> "Results":
         done = 0
         earlier = [r for r in self.store.records(study_id) if "build" in r]
-        for request in self.plan(definition):
+        for request in self.plan(definition, study_id):
             if self.store.has_result(study_id, request["trial_id"]):
                 continue
             if limit is not None and done >= limit:
@@ -256,12 +264,21 @@ class Study:
     @staticmethod
     def _check_same(earlier: list[dict], record: dict) -> None:
         first = earlier[0]
-        for key in ("executable_sha256", "source_diff_sha256", "git_commit"):
-            if first["build"][key] != record["build"][key]:
+        for key in ("executable_sha256", "source_diff_sha256", "git_commit", "bench_domains"):
+            if first["build"].get(key) != record["build"].get(key):
                 raise ResumeError(f"the build changed ({key}); start a new study")
+        if first.get("schema_version") != record.get("schema_version"):
+            raise ResumeError("the result format changed; start a new study")
         if first["environment"] != record["environment"]:
             raise ResumeError("the machine changed; start a new study")
         for other in earlier:
+            if other.get("suite") == record.get("suite"):
+                for key in ("contract", "verification", "measurement_settings"):
+                    before, after = other.get(key), record.get(key)
+                    if key == "verification":
+                        before, after = (before or {}).get("policy"), (after or {}).get("policy")
+                    if "workload" in record and "workload" in other and before != after:
+                        raise ResumeError(f"{key} changed; start a new study")
             if (
                 "workload" in record
                 and "workload" in other
@@ -355,7 +372,14 @@ class Results:
             if tuning:
                 label += "".join(f"[{k}={v}]" for k, v in sorted(tuning.items()))
             entry = group["implementations"].setdefault(
-                label, {"values": {}, "failures": [], "identity": None}
+                label,
+                {
+                    "implementation": record["implementation"],
+                    "tuning": tuning,
+                    "values": {},
+                    "failures": [],
+                    "identity": None,
+                },
             )
             dirty |= bool(record.get("build", {}).get("dirty"))
             derived = comparison.metrics(record)
@@ -375,9 +399,15 @@ class Results:
                 entry["statistics"] = (
                     comparison.describe(list(entry["values"].values())) if usable else None
                 )
-            base = entries.get(baseline)
+            # The baseline is an implementation; when it was tuned, its first
+            # tuning in label order stands for it.
+            label = next(
+                (n for n in sorted(entries) if entries[n]["implementation"] == baseline), None
+            )
+            group["baseline"] = label
+            base = entries.get(label)
             for name, entry in entries.items():
-                if name == baseline or not (base and base["statistics"] and entry["statistics"]):
+                if name == label or not (base and base["statistics"] and entry["statistics"]):
                     continue
                 comparison.check_comparable(base["identity"], entry["identity"])
                 entry["comparison"] = comparison.judge(

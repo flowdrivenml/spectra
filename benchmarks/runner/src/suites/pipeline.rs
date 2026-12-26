@@ -6,7 +6,10 @@ use std::{
 };
 
 use rust_decimal::Decimal;
-use spectra_bench_support::{ParameterSpec, Suite, Work, spectra_suite, verify::exact_sequence};
+use spectra_bench_support::{
+    BoxedCase, Mismatch, ParameterSpec, Suite, Work, case, spectra_suite, stateless,
+    verify::exact_sequence,
+};
 use spectra_canonical::ContextTable;
 use spectra_canonical::DecimalProfile;
 use spectra_canonical::Exchange;
@@ -20,6 +23,7 @@ use spectra_merge::BinaryHeapSelector;
 use spectra_normalize::formats::trades::DecodedTrade;
 use spectra_normalize::schema::NormalizedQuantity;
 use spectra_pipeline::Observation;
+use spectra_pipeline::Payload;
 use spectra_pipeline::PipelineInput;
 use spectra_pipeline::SourceEvent;
 use spectra_pipeline::run;
@@ -99,19 +103,51 @@ fn generate(streams: i64, events: i64, seed: u64) -> Result<Input, String> {
     })
 }
 
-fn registry(input: Arc<Input>, config: &str) -> spectra_bench_support::Run<Vec<Observation>> {
-    // Selection happens once, before the measured loop.
-    let pipeline = ComponentConfig::parse(config)
-        .and_then(|c| c.plan(&Registry::builtin()?))
-        .and_then(spectra_registry::Plan::prepare)
-        .expect("built-in selection");
-    Box::new(move || {
-        let mut output = Vec::new();
-        pipeline
-            .run(&input.pipeline, &mut |o| output.push(o))
-            .expect("valid input");
-        output
-    })
+/// Selection happens while preparing, outside the measured loop.
+fn registry(config: &'static str) -> BoxedCase<Input, Vec<Observation>> {
+    case(
+        move |input: &Arc<Input>, _| {
+            let pipeline = ComponentConfig::parse(config)
+                .and_then(|c| c.plan(&Registry::builtin()?))
+                .and_then(spectra_registry::Plan::prepare)
+                .expect("built-in selection");
+            (Arc::clone(input), pipeline)
+        },
+        |(input, pipeline)| {
+            let mut output = Vec::new();
+            pipeline
+                .run(&input.pipeline, &mut |o| output.push(o))
+                .expect("valid input");
+            output
+        },
+    )
+}
+
+/// The generated trades in (time, stream) order are what must come out.
+fn check(input: &Input, output: &[Observation]) -> Result<(), Mismatch> {
+    let mut expected: Vec<(i64, u32, Decimal)> = input
+        .pipeline
+        .streams
+        .iter()
+        .enumerate()
+        .flat_map(|(stream, events)| {
+            events.iter().filter_map(move |event| match event {
+                SourceEvent::Trade(trade) => {
+                    Some((trade.event_timestamp_ns, stream as u32, trade.price))
+                }
+                SourceEvent::Depth { .. } => None,
+            })
+        })
+        .collect();
+    expected.sort_by_key(|&(time, stream, _)| (time, stream));
+    let actual: Vec<(i64, u32, Decimal)> = output
+        .iter()
+        .filter_map(|o| match o.payload {
+            Payload::Trade { price, .. } => Some((o.event_timestamp_ns, o.stream.0, price)),
+            Payload::Depth { .. } => None,
+        })
+        .collect();
+    exact_sequence(&expected, &actual)
 }
 
 pub fn suite() -> Suite<Input, Vec<Observation>> {
@@ -119,20 +155,17 @@ pub fn suite() -> Suite<Input, Vec<Observation>> {
         id: "pipeline.in_memory",
         contract: "pipeline.in_memory.v1",
         description: "encode, merge and decode trades in memory",
+        level: "L3",
         unit: "event",
-        reference: "direct" => |input: Arc<Input>, _| {
-            Box::new(move || {
-                let mut output = Vec::new();
-                run::<DecimalProfile, BinaryHeapSelector>(&input.pipeline, None, |o| output.push(o))
-                    .expect("valid input");
-                output
-            })
-        },
+        reference: "direct" => stateless(|input: &Input| {
+            let mut output = Vec::new();
+            run::<DecimalProfile, BinaryHeapSelector>(&input.pipeline, None, |o| output.push(o))
+                .expect("valid input");
+            output
+        }),
         candidates: [
-            "registry" => |input, _| registry(input, ""),
-            "registry_compact" => |input, _| {
-                registry(input, "[canonical]\nprofile='compact_integer'")
-            },
+            "registry" => registry(""),
+            "registry_compact" => registry("[canonical]\nprofile='compact_integer'"),
         ],
         parameters: [
             ParameterSpec::integer("streams", 8, (1, 4096), "sources"),
@@ -145,12 +178,15 @@ pub fn suite() -> Suite<Input, Vec<Observation>> {
         equivalence: ("semantic_decimal_values", |expected, actual| {
             exact_sequence(expected, actual)
         }),
-        invariants: |input, output| {
-            spectra_bench_support::verify::exact(&input.identity.len(), &output.len())
-        },
+        invariants: |input, output| check(input, output),
         work: |input| {
             let events = input.identity.len() as u64;
             Work { operations: events, events, bytes: events * size_of::<DecodedTrade>() as u64 }
+        },
+        estimate: |params| {
+            (params.int("streams") as u64)
+                .saturating_mul(params.int("events_per_stream") as u64)
+                .saturating_mul(256)
         },
     }
 }

@@ -1,11 +1,11 @@
 //! Example of a stateless operation: price text to integer units of 1e-8.
 
-use std::sync::Arc;
-
 use rust_decimal::Decimal;
 use sha2::{Digest, Sha256};
 use spectra_bench_support::{
-    ParameterSpec, Params, Suite, Work, spectra_suite, suite::hex, verify::exact_sequence,
+    Mismatch, ParameterSpec, Params, Suite, Work, spectra_suite, stateless,
+    suite::hex,
+    verify::{exact, exact_sequence},
 };
 use spectra_canonical::RepresentationError;
 use spectra_canonical::exact_count;
@@ -28,6 +28,13 @@ fn decimal_exact(text: &str) -> Option<i64> {
 
 fn fixed_point(text: &str) -> Option<i64> {
     parse_fixed(text.as_bytes(), SCALE, "price").ok()
+}
+
+/// The expected units of a `whole.hh` price; `None` for other shapes.
+fn by_digits(text: &str) -> Option<i64> {
+    let (whole, hundredths) = text.split_once('.')?;
+    (hundredths.len() == 2).then_some(())?;
+    Some(whole.parse::<i64>().ok()? * 100_000_000 + hundredths.parse::<i64>().ok()? * 1_000_000)
 }
 
 /// Generated prices, or one price per line of a recorded file.
@@ -53,13 +60,14 @@ pub fn suite() -> Suite<Vec<String>, Vec<Option<i64>>> {
         id: "decode.price",
         contract: "decode.number.v1",
         description: "price text to integer units of 1e-8",
+        level: "L0",
         unit: "price",
-        reference: "decimal_exact" => |input: Arc<Vec<String>>, _| {
-            Box::new(move || input.iter().map(|text| decimal_exact(text)).collect())
-        },
-        candidates: ["fixed_point" => |input: Arc<Vec<String>>, _| {
-            Box::new(move || input.iter().map(|text| fixed_point(text)).collect())
-        }],
+        reference: "decimal_exact" => stateless(|input: &Vec<String>| {
+            input.iter().map(|text| decimal_exact(text)).collect()
+        }),
+        candidates: ["fixed_point" => stateless(|input: &Vec<String>| {
+            input.iter().map(|text| fixed_point(text)).collect()
+        })],
         parameters: [
             ParameterSpec::integer("prices", 10_000, (0, 10_000_000), "generated values"),
             ParameterSpec::text("path", "recorded file, one price per line"),
@@ -69,12 +77,19 @@ pub fn suite() -> Suite<Vec<String>, Vec<Option<i64>>> {
         generate: generate,
         equivalence: ("exact", |expected, actual| exact_sequence(expected, actual)),
         invariants: |input, output| {
-            spectra_bench_support::verify::exact(&input.len(), &output.len())
+            exact(&input.len(), &output.len())?;
+            // Independent of both parsers: split at the point and scale.
+            let expected: Vec<Option<i64>> = input.iter().map(|text| by_digits(text)).collect();
+            match expected.iter().zip(output).position(|(e, o)| e.is_some() && e != o) {
+                Some(index) => Err(Mismatch::new("value", expected[index], output[index]).at(index)),
+                None => Ok(()),
+            }
         },
         work: |input| Work {
             operations: input.len() as u64,
             events: input.len() as u64,
             bytes: input.iter().map(|text| text.len() as u64).sum(),
         },
+        estimate: |params| params.int("prices") as u64 * 48,
     }
 }

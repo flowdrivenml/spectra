@@ -17,7 +17,17 @@ METRICS = {
     "bytes_per_second": "maximize",
 }
 # What two measurements must share to be compared. Source revision may differ.
-IDENTITY = ("suite", "policy", "input_sha256", "parameters", "machine", "build")
+IDENTITY = (
+    "suite",
+    "contract",
+    "policy",
+    "workload",
+    "input_sha256",
+    "parameters",
+    "measurement",
+    "machine",
+    "build",
+)
 
 
 class IncompatibleError(Exception):
@@ -108,8 +118,12 @@ def identity(record: dict) -> dict:
     build, machine = record["build"], record["environment"]
     return {
         "suite": record["suite"],
+        "contract": record.get("contract"),
         "policy": record["verification"]["policy"],
+        "workload": {k: record["workload"].get(k) for k in ("id", "generator_version")},
         "input_sha256": record["workload"]["input_sha256"],
+        # Boundary, warmup, iterations and cache policy.
+        "measurement": record.get("measurement_settings"),
         # Implementation parameters may differ between candidates.
         "parameters": {
             name: value
@@ -118,8 +132,17 @@ def identity(record: dict) -> dict:
         },
         "machine": machine,
         "build": {
-            key: build[key]
-            for key in ("rustc", "profile", "opt_level", "target", "rustflags", "count_allocations")
+            key: build.get(key)
+            for key in (
+                "rustc",
+                "profile",
+                "opt_level",
+                "target",
+                "rustflags",
+                "count_allocations",
+                "bench_domains",
+                "instrumentation",
+            )
         },
     }
 
