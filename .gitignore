@@ -1,3 +1,8 @@
 /target
 # written by the test suite
 /data/tests/
+
+# Local acquisition indexes and Python caches
+/indexes/
+*.acquisition.json
+__pycache__/

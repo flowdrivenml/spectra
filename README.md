@@ -49,7 +49,7 @@ Acquisition, statistical selection, models and trading stay outside the engine. 
 
 ## Existing engineering foundations
 
-Spectra would not start from nothing, and most of it does not exist yet. Nothing has been moved into this repository.
+Spectra would not start from nothing, and most of it does not exist yet. Normalization, merge and conversion have been copied from FinThesis into the crate at the repository root ([provenance](PROVENANCE.md)).
 
 | Source                                                                         | What it offers                                               | Proposed relationship   |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------ | ----------------------- |
@@ -128,6 +128,10 @@ cargo test   # a debug build of all tests can use tens of GB
 ```
 
 The binaries are `spectra-normalize`, `spectra-merge` and `spectra-convert`.
+
+## Experimental market data
+
+You can already download real historical trades and order book updates with the [acquisition scripts](scripts/acquisition/README.md), which use FinThesis. They are working utilities, separate from the proposed Spectra engine.
 
 ## Working on the documentation
 
