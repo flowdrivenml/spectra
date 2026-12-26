@@ -1,0 +1,94 @@
+---
+status: exploratory
+description: Share of venues whose depth fell by at least a threshold within a common window.
+kind: feature
+inputs: l2, multi-venue
+output: scalar
+incremental: yes
+time: O(1) per update
+memory: O(V × samples in τ)
+clock: book updates of any member, timers
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \#\{\text{drop}\ge\theta\}/V
+---
+
+# Liquidity withdrawal synchronization
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Simultaneous thinning across venues is a market-wide liquidity event, unlike a local one.
+
+## Intuition
+
+Count the venues that lost much of their depth in the same window.
+
+## Definition
+
+$$
+Z_t=\frac{\#\{v: 1-D_{v,t}/D_{v,t-\tau}\ge\theta\}}{V}
+$$
+
+**Notation.** $\theta$ is a relative drop threshold. Separate trade-consumed depth from cancelled depth where trades allow it.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams for quote currency and contracts |
+| Market states | Per venue synchronized book, mid, band depth, feed segment |
+| Alignment | Latest valid book per venue as of t on the receipt clock, age at most `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Window $\tau$, threshold $\theta$, band, group. |
+| Initialization and warm-up | Needs a positive depth at $t-\tau$. |
+
+## Computation
+
+**Incremental.** Per venue lagged depth; recompute the flag on change.
+
+**Offline.** Lagged ratios per venue, then count.
+
+```text
+drop[v] = 1 - D[v]/D_lag[v]
+emit count(drop >= theta)/V
+```
+
+## Worked example
+
+Invented numbers.
+
+Relative drops of 0.40, 0.35 and 0.05 with $\theta=0.3$ give 0.667.
+
+## Interpretation
+
+1: every venue withdrew. A market-wide move of the mid can produce it without any cancellation.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per update |
+| Memory complexity | O(V × samples in τ) |
+| Numerical stability | Keep quantities in integer increments of a common base unit; recompute running sums from venue states at a fixed cadence to bound float drift. |
+
+## Missing data
+
+A venue that is stale, gapped or awaiting a snapshot is removed with all of its quantities and listed. Totals over different memberships are not comparable.
+
+## Biases and limitations
+
+Window alignment errors split one event into two; different publication rates matter.
+
+## Related indicators
+
+[Cross-venue liquidity replenishment](cross-venue-liquidity-replenishment.mdx) · [Cross-venue liquidity depletion](../spatial/cross-venue-liquidity-depletion.mdx)
+
+## References
+
+- Chordia, T., Roll, R. and Subrahmanyam, A. (2000). Commonality in liquidity. *Journal of Financial Economics*, 56(1), 3–28. [doi:10.1016/S0304-405X(99)00057-4](https://doi.org/10.1016/S0304-405X(99)00057-4)
+
+These references concern the established methods nearby. They do not propose this construction.

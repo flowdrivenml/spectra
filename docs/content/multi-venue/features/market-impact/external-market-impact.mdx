@@ -1,0 +1,94 @@
+---
+status: exploratory
+description: Target mid-price change per unit of signed notional traded on the other venues.
+kind: feature
+inputs: trades, quotes, multi-venue
+output: scalar
+incremental: yes
+time: O(open events) per update
+memory: O(events in window)
+clock: completed intervals
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: r_v/F^{(-v)}
+---
+
+# External market impact
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Measures how the target moves with flow it never received.
+
+## Intuition
+
+Target return divided by external flow in the same interval.
+
+## Definition
+
+$$
+\lambda^{ext}_{v,k}=\frac{r_{v,k}}{F^{(-v)}_{k}},\qquad F^{(-v)}=\sum_{u\ne v}F_u
+$$
+
+**Notation.** $F^{(-v)}$ in millions. A two-regressor fit on $F_v$ and $F^{(-v)}$ separates the two better than ratios. **Availability: current.** Computed from a completed window ending at or before $t$. Future returns as labels are research targets and belong to FinThesis, not to this feature.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trades of the source venue(s) and quotes of the target venue on one receipt clock |
+| Market states | Per source: open events or interval flows; per target: mid history covering the horizon |
+| Alignment | Source events and target mids ordered by receipt time; the pre-event mid is the last received **before** the source event |
+| Computation scope | Leave-one-out |
+| Parameters | Interval, external group, minimum flow. |
+| Initialization and warm-up | Undefined until the minimum number of completed events or a full window. |
+
+## Computation
+
+**Incremental.** Keep open events in a queue ordered by horizon end; complete each once and update running statistics.
+
+**Offline.** Replay; join each source event with target mids at pre-event and horizon times; aggregate only completed terms.
+
+```text
+at boundary: ext = sum(F) - F[v]; if |ext| >= f_min: emit ret[v]/ext
+```
+
+## Worked example
+
+Invented numbers.
+
+A 5 bps move of the target with +2 million external flow is 2.5 bps per million.
+
+## Interpretation
+
+Association within one interval: it cannot show which came first inside the interval.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(open events) per update |
+| Memory complexity | O(events in window) |
+| Numerical stability | Use bps returns; floor denominators; report the number of events and their overlap. |
+
+## Missing data
+
+Events whose horizon crosses a gap or ends after the data are censored and counted, never given a partial response. A stale target mid makes the term undefined.
+
+## Biases and limitations
+
+External and local flow are correlated, so the ratio attributes the whole move to one of them.
+
+## Related indicators
+
+[Local market impact](local-market-impact.mdx) · [External order flow imbalance](../order-flow/external-order-flow-imbalance.mdx)
+
+## References
+
+- Benzaquen, M., Mastromatteo, I., Eisler, Z. and Bouchaud, J.-P. (2017). Dissecting cross-impact on stock markets: an empirical analysis. *Journal of Statistical Mechanics*, 2017(2), 023406. [doi:10.1088/1742-5468/aa53f7](https://doi.org/10.1088/1742-5468/aa53f7)
+- Albers, J., Cucuringu, M., Howison, S. and Shestopaloff, A. Y. (2021). Fragmentation, price formation and cross-impact in Bitcoin markets. *Applied Mathematical Finance*, 28(5), 395–448. [doi:10.1080/1350486X.2022.2080083](https://doi.org/10.1080/1350486X.2022.2080083), preprint [arXiv:2108.09750](https://arxiv.org/abs/2108.09750)
+
+These references concern the established methods nearby. They do not propose this construction.

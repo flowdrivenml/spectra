@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Share of directed venue pairs with a weight above a threshold.
+kind: feature
+inputs: features, multi-venue
+output: scalar
+incremental: delayed
+time: O(V^2) per refresh
+memory: O(V^2)
+clock: matrix refresh
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: \#\text{edges}/V(V-1)
+---
+
+# Network density
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Whether the group is connected or segmented.
+
+## Intuition
+
+Fraction of possible edges present.
+
+## Definition
+
+$$
+\delta=\frac{\#\{(u,v):u\ne v,\ W_{uv}>\theta\}}{V(V-1)}
+$$
+
+**Notation.** $\theta$ should be tied to the estimator uncertainty, not chosen for a pleasing graph. $W_{uv}\ge0$ is the estimated weight of $u\to v$ from a [directional dependency matrix](../dependence/directional-dependency-matrices.mdx), with delay and uncertainty as edge attributes.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | An estimated directed dependency matrix and its sample sizes and uncertainty |
+| Market states | Current adjacency matrix, previous matrices for persistence |
+| Alignment | Every edge estimated over the same window from data available at the publication time |
+| Computation scope | Network |
+| Parameters | θ, edge measure. |
+| Initialization and warm-up | Undefined until every required edge has an estimate. |
+
+## Computation
+
+**Incremental.** Count on refresh.
+
+**Offline.** Compute per stored matrix.
+
+```text
+count(W[u][v] > theta, u != v) / (V*(V-1))
+```
+
+## Worked example
+
+Invented numbers.
+
+The example uses three venues with directed weights A→B 0.5, A→C 0.3, B→C 0.2 and C→A 0.1. With $\theta=0.15$ three of six edges remain: density 0.5.
+
+## Interpretation
+
+In [0, 1].
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V^2) per refresh |
+| Memory complexity | O(V^2) |
+| Numerical stability | Normalize only when the total weight is above a floor; graph algorithms use a fixed node order and tie-break so results are reproducible. |
+
+## Missing data
+
+A venue removed from the matrix removes its row and column; compare only windows with equal node sets or report the change.
+
+## Biases and limitations
+
+Threshold sensitive; short windows give spurious edges.
+
+## Related indicators
+
+[Market fragmentation regimes](market-fragmentation-regimes.mdx) · [Relationship persistence](relationship-persistence.mdx)
+
+## References
+
+- Billio, M., Getmansky, M., Lo, A. W. and Pelizzon, L. (2012). Econometric measures of connectedness and systemic risk in the finance and insurance sectors. *Journal of Financial Economics*, 104(3), 535–559. [doi:10.1016/j.jfineco.2011.12.010](https://doi.org/10.1016/j.jfineco.2011.12.010)

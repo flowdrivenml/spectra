@@ -1,0 +1,73 @@
+---
+status: proposed
+nav: Overview
+description: Bars built from several venues, clocks separated from observed markets, and thirteen experimental constructions.
+---
+
+# Multi-venue sampling
+
+A [sampling rule](../../features/sampling/index.mdx) decides when an observation is emitted. With several venues it can also read markets other than the one being observed. This section generalizes the existing catalogue and proposes new constructions for fragmented markets.
+
+Everything here is a proposal. Spectra has no sampling engine; the demonstrations are website code on invented data, and no predictive value is claimed for any construction.
+
+## Pages
+
+| Page | Content |
+| --- | --- |
+| [Generalized sampling operators](generalized-operators.mdx) | Scopes, transformations and aggregation applied to existing bars |
+| [Compatibility matrix](compatibility-matrix.mdx) | Every existing rule against every scope |
+| [External sampling clock](external-clock.mdx) | One group decides boundaries, another market is observed |
+| [Output semantics](output-semantics.mdx) | What a multi-venue row contains, and its metadata |
+| [Composition](composition.mdx) | Primitives from which new rules are assembled |
+| [Laboratory](laboratory.mdx) | Eight interactive demonstrations on shared data |
+
+## Experimental constructions
+
+| Construction | A bar closes when |
+| --- | --- |
+| [Venue consensus](venue-consensus-bars.mdx) | Enough venues push in one direction |
+| [Flow disagreement](flow-disagreement-bars.mdx) | Opposing pressure between venues is large |
+| [Price convergence](price-convergence-bars.mdx) | Diverged venues agree again |
+| [Liquidity migration](liquidity-migration-bars.mdx) | Depth shares have moved |
+| [Cross-venue propagation](cross-venue-propagation-bars.mdx) | A move is confirmed elsewhere in time |
+| [Liquidity withdrawal](liquidity-withdrawal-bars.mdx) | Several venues pull depth together |
+| [Venue dominance](venue-dominance-bars.mdx) | One venue holds a large share of activity |
+| [Distributed absorption](distributed-absorption-bars.mdx) | Aggression accumulates while price holds |
+| [Market participation](market-participation-bars.mdx) | Enough venues have each traded |
+| [Consensus breakout](consensus-breakout-bars.mdx) | A price region is left on several venues |
+| [Leadership transition](leadership-transition-bars.mdx) | The first-moving venue changes |
+| [Spatial agreement](spatial-agreement-bars.mdx) | Venues trade at overlapping prices |
+| [Multi-venue divergence](multi-venue-divergence-bars.mdx) | A venue departs from the group |
+
+## Shared conventions
+
+The [sampling conventions](../../features/sampling/conventions.mdx) apply, with these additions.
+
+- **Group and alignment.** A rule names a [market group](../../multi-stream/groups.mdx) and an [alignment policy](../../multi-stream/synchronization.mdx). Both are part of its identity. Membership must be chosen without using later data.
+- **Time.** All streams are placed on one receipt clock. Exchange stamps of different venues are not compared.
+- **Ties.** The demonstrations evaluate after every event, in venue rank order. The proposed default for quantities that compare venues is instead to apply all events of one instant and evaluate once, as described under [simultaneous events](../../multi-stream/synchronization.mdx#simultaneous-events). The two are different configurations and can give different boundaries; the batch variant is not implemented here.
+- **Eligibility.** Quote rules use venues with a fresh quote. Trade rules use venues without an open gap, since a quiet trade stream cannot be distinguished from a dead one without heartbeats. See [quality and coverage](../../multi-stream/quality.mdx).
+- **Gaps.** A gap on a member venue discards the open bar. A source that should be allowed to drop out without discarding belongs in a different, explicitly declared policy.
+- **Repeated triggering.** A persistent condition produces one boundary, through arming and hysteresis or by restarting bar-local accumulators. Each page states which.
+- **Availability.** A bar is usable from the time of the event that revealed its closure.
+
+## Implementation through the existing framework
+
+Each construction is a state transition and predicate in the sense of the [general framework](../../features/sampling/framework.mdx). The additions it needs are venue-tagged events, read access to per-venue state, and a small set of shared operators:
+
+| Reusable operator | Used by |
+| --- | --- |
+| Per-venue rolling signed notional | Consensus, disagreement, spatial agreement |
+| Eligible venue set with freshness | All quote rules |
+| Ordered set of mids with median and extremes | Divergence, convergence, absorption |
+| Arm and fire hysteresis | Most rules |
+| Persistence timer | Convergence, absorption, breakout, leadership |
+| Quorum counter | Participation, withdrawal, breakout |
+
+With these, a new rule is a [composition](composition.mdx) and needs no change to the engine that runs it. The website's rules are in `docs/lib/multi-venue.ts` with tests in `docs/tests/feature-multi-sampling.spec.ts`.
+
+## Related literature
+
+The constructions are this project's proposals. Related work studies fragmented markets rather than these sampling rules: [Makarov and Schoar](https://doi.org/10.1016/j.jfineco.2019.07.001) on price differences between cryptocurrency exchanges, [Albers, Cucuringu, Howison and Shestopaloff](https://arxiv.org/abs/2108.09750) on fragmentation, leader and lagger relationships and cross-impact in Bitcoin markets, and [Hasbrouck](https://doi.org/10.1111/j.1540-6261.1995.tb04054.x) on price discovery across markets. Full citations are on the construction pages.
+
+See also the [multi-stream architecture](../../multi-stream/index.mdx) and the [multi-venue features](../features/index.mdx).

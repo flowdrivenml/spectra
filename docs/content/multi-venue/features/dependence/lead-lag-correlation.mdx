@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Difference between the strongest positive-lag and strongest negative-lag correlation.
+kind: feature
+inputs: quotes, trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(L) per interval
+memory: O(W + L)
+clock: completed intervals
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: \max|\rho(+)|-\max|\rho(-)|
+---
+
+# Lead–lag correlation
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Condenses a cross-correlation curve into an asymmetry with correlation units.
+
+## Intuition
+
+Best forward correlation minus best backward correlation.
+
+## Definition
+
+$$
+\Lambda=\max_{1\le\ell\le L}|\rho(\ell)|-\max_{1\le\ell\le L}|\rho(-\ell)|
+$$
+
+**Notation.** $\rho(\ell)$ as in [cross-correlation](cross-correlation.mdx). The [lead–lag score](../price-discovery/lead-lag-score.mdx) sums squares over lags instead.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Mid or trade-price stream of each venue on one receipt clock |
+| Market states | Per pair: rolling moments or a window of observations |
+| Alignment | Common interval grid with as-of values unless the estimator is stated to be asynchronous |
+| Computation scope | Pairwise |
+| Parameters | h, W, L. |
+| Initialization and warm-up | W + L intervals. |
+
+## Computation
+
+**Incremental.** Same moments as cross-correlation.
+
+**Offline.** Derived from the curve.
+
+```text
+emit max|rho[l>0]| - max|rho[l<0]|
+```
+
+## Worked example
+
+Invented numbers.
+
+For the series of the cross-correlation example and L = 1: forward 1, backward 0.2, difference 0.8.
+
+## Interpretation
+
+Positive: A leads in this window by this measure. Not causation.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(L) per interval |
+| Memory complexity | O(W + L) |
+| Numerical stability | Center with rolling (Welford) updates, recompute from the window periodically, and clamp correlations to [-1, 1] only after checking the excess is rounding. |
+
+## Missing data
+
+Intervals with a gap or a stale leg are removed pairwise, never filled with zero. Publish the number of pairs used.
+
+## Biases and limitations
+
+Maxima of noisy values; unequal activity biases direction.
+
+## Related indicators
+
+[Lead–lag score](../price-discovery/lead-lag-score.mdx) · [Cross-correlation](cross-correlation.mdx)
+
+## References
+
+- Huth, N. and Abergel, F. (2014). High frequency lead/lag relationships: empirical facts. *Journal of Empirical Finance*, 26, 41–58. [doi:10.1016/j.jempfin.2014.01.003](https://doi.org/10.1016/j.jempfin.2014.01.003)
+- Hoffmann, M., Rosenbaum, M. and Yoshida, N. (2013). Estimation of the lead-lag parameter from non-synchronous data. *Bernoulli*, 19(2), 426–461. [doi:10.3150/11-BEJ407](https://doi.org/10.3150/11-BEJ407)

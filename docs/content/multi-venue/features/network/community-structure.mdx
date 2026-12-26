@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Modularity of a partition of venues into groups.
+kind: feature
+inputs: features, multi-venue
+output: vector
+incremental: no
+time: O(V^2) per evaluation; partition search more
+memory: O(V^2)
+clock: matrix refresh
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: Q
+---
+
+# Community structure
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Venues may form clusters that move together.
+
+## Intuition
+
+How much more weight lies inside groups than expected at random.
+
+## Definition
+
+$$
+Q=\frac1{2m}\sum_{uv}\Big(A_{uv}-\frac{k_uk_v}{2m}\Big)\mathbf 1[g_u=g_v]
+$$
+
+**Notation.** $A=W+W^\top$ symmetrized, $k_u$ degrees, $g$ the partition (Newman). Finding the partition is a separate optimization with its own instability. $W_{uv}\ge0$ is the estimated weight of $u\to v$ from a [directional dependency matrix](../dependence/directional-dependency-matrices.mdx), with delay and uncertainty as edge attributes.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | An estimated directed dependency matrix and its sample sizes and uncertainty |
+| Market states | Current adjacency matrix, previous matrices for persistence |
+| Alignment | Every edge estimated over the same window from data available at the publication time |
+| Computation scope | Network |
+| Parameters | Partition method, seed, window. |
+| Initialization and warm-up | Undefined until every required edge has an estimate. |
+
+## Computation
+
+**Incremental.** Offline or periodic; no exact incremental update.
+
+**Offline.** Compute per stored matrix.
+
+```text
+A = W + W^T; g = partition(A)  (seeded)
+emit g, Q(A, g)
+```
+
+## Worked example
+
+Invented numbers.
+
+Four venues with links AB 1, CD 1 and BC 0.2, partitioned as \{A,B\} and \{C,D\}: $Q=0.409$.
+
+## Interpretation
+
+Higher: clearer groups. With a handful of venues community detection is of limited value.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V^2) per evaluation; partition search more |
+| Memory complexity | O(V^2) |
+| Numerical stability | Normalize only when the total weight is above a floor; graph algorithms use a fixed node order and tie-break so results are reproducible. |
+
+## Missing data
+
+A venue removed from the matrix removes its row and column; compare only windows with equal node sets or report the change.
+
+## Biases and limitations
+
+Resolution limit; unstable partitions.
+
+## Related indicators
+
+[Network density](network-density.mdx) · [Market fragmentation regimes](market-fragmentation-regimes.mdx)
+
+## References
+
+- Newman, M. E. J. (2006). Modularity and community structure in networks. *PNAS*, 103(23), 8577–8582. [doi:10.1073/pnas.0601602103](https://doi.org/10.1073/pnas.0601602103)

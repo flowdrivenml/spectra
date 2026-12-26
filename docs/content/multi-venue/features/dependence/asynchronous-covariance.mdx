@@ -1,0 +1,93 @@
+---
+status: proposed
+description: Realized covariance sampled at refresh times of both venues.
+kind: feature
+inputs: quotes, trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(1) per event
+memory: O(n) for a rolling window
+clock: refresh times
+provenance: established-math
+review: unreviewed
+fitted: no
+implementation: none
+preview: \sum\Delta x(\tau_j)\Delta y(\tau_j)
+---
+
+# Asynchronous covariance
+
+**Classification:** Established statistical or mathematical method, applied to multi-venue inputs. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Avoids a fixed grid that leaves one series stale.
+
+## Intuition
+
+Sample only when both venues have updated since the last sample.
+
+## Definition
+
+$$
+\tau_1=\max(t^A_1,t^B_1),\quad \tau_{j+1}=\max(\min\{t^A>\tau_j\},\min\{t^B>\tau_j\}),\qquad c=\sum_j\Delta x(\tau_j)\,\Delta y(\tau_j)
+$$
+
+**Notation.** Values are previous-tick at each refresh time $\tau_j$. This is refresh-time sampling, one family of asynchronous estimators; [Hayashi–Yoshida](hayashi-yoshida-covariance.mdx) is another.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Mid or trade-price stream of each venue on one receipt clock |
+| Market states | Per pair: rolling moments or a window of observations |
+| Alignment | Common interval grid with as-of values unless the estimator is stated to be asynchronous |
+| Computation scope | Pairwise |
+| Parameters | Window, price type. |
+| Initialization and warm-up | Two refresh times. |
+
+## Computation
+
+**Incremental.** Keep flags and last values; emit a sample when both updated.
+
+**Offline.** Loop refresh times over the two series.
+
+```text
+on tick(v): updated[v] = True
+if all updated: dx, dy since last refresh; c += dx*dy; reset flags
+```
+
+## Worked example
+
+Invented numbers.
+
+A ticks (time, price) (0,0), (1,1), (3,2), (5,2) and B ticks (0,0), (2,1), (3,3), (6,4): refresh times 0, 2, 3, 6 and covariance 3.
+
+## Interpretation
+
+A realized covariation over the span, not a normalized correlation.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per event |
+| Memory complexity | O(n) for a rolling window |
+| Numerical stability | Center with rolling (Welford) updates, recompute from the window periodically, and clamp correlations to [-1, 1] only after checking the excess is rounding. |
+
+## Missing data
+
+Intervals with a gap or a stale leg are removed pairwise, never filled with zero. Publish the number of pairs used.
+
+## Biases and limitations
+
+Discards data of the faster venue; microstructure noise still biases it.
+
+## Related indicators
+
+[Hayashi–Yoshida covariance](hayashi-yoshida-covariance.mdx) · [Rolling covariance](rolling-covariance.mdx)
+
+## References
+
+- Hayashi, T. and Yoshida, N. (2005). On covariance estimation of non-synchronously observed diffusion processes. *Bernoulli*, 11(2), 359–379. [doi:10.3150/bj/1116340299](https://doi.org/10.3150/bj/1116340299)
+- Epps, T. W. (1979). Comovements in stock prices in the very short run. *Journal of the American Statistical Association*, 74(366a), 291–298. [doi:10.1080/01621459.1979.10482508](https://doi.org/10.1080/01621459.1979.10482508)

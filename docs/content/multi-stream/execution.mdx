@@ -1,0 +1,68 @@
+---
+status: proposed
+nav: Execution architecture
+description: Worker ownership for market groups, partitioning strategies and incremental consolidation.
+---
+
+# Execution architecture
+
+The [performance philosophy](../performance/index.mdx) applies unchanged: resolve at preparation, keep mutable state owned by one worker, communicate only where a measured benefit requires it.
+
+## Strategies
+
+| Strategy | Ownership | Favourable when | Cost |
+| --- | --- | --- | --- |
+| Single worker per market group | One worker merges the group and owns books, consolidated values and features | Venues are tightly coupled and the group fits one core | Group rate limited by one core |
+| Independent market groups | BTC, ETH and SOL groups on separate workers | Groups do not read each other | Skew between groups |
+| Independent feature groups | Workers read the same immutable events | Expensive unrelated features | Books and alignment rebuilt per worker |
+| Materialized local observations | Per-venue series computed once and stored | Many multi-venue studies on the same inputs | Storage, and only the stored resolution is available |
+| Hybrid | Venue workers publish compact values to a combining worker | One venue's state is heavy | Queues, and a merge at the boundary |
+
+```mermaid Candidate ownership: one worker per group, or a published boundary
+flowchart TD
+  subgraph worker BTC
+    M1[Merge of BTC venues] --> B1[Venue books]
+    B1 --> G1[Consolidated state]
+  end
+  subgraph worker ETH
+    M2[Merge of ETH venues] --> B2[Venue books]
+    B2 --> G2[Consolidated state]
+  end
+  G1 --> O[(Ordered output)]
+  G2 --> O
+```
+
+The single-worker group is the proposed first implementation: it is the sequential reference, it needs no synchronization, and every other plan must reproduce its output.
+
+## Trade-offs
+
+| Concern | Effect |
+| --- | --- |
+| Memory duplication and repeated computation | Replicated books cost memory and bandwidth; sharing them costs coordination ([sharing and replication](../performance/sharing-replication.mdx)) |
+| Materialized observations | Trade recomputation for reads and storage |
+| Cache locality | A large group's books may not fit the caches together |
+| Synchronization | A publishing boundary must carry time and validity, so the combiner can order it |
+| Memory bandwidth | Bounds independent workers reading the same data |
+| Group size and activity imbalance | One busy venue dominates; an idle one still sets watermarks |
+| Feature combinations | Scopes times features times parameters grows quickly |
+
+**Determinism across workers.** A combiner may process a time only when every input has passed it. This is the same condition as the merge's *pending* source.
+
+## Incremental consolidation
+
+Do not rescan all venues when one changes.
+
+| Operator | On one venue's change | Cost |
+| --- | --- | --- |
+| Sum, absolute sum, count of positive | Subtract the old contribution, add the new | $O(1)$ |
+| Weighted mean | Maintain $\sum a_v x_v$ and $\sum a_v$ | $O(1)$; recompute all if weights are renormalized from a new table |
+| Disagreement | Two maintained sums | $O(1)$ |
+| Concentration | Maintain $\sum a_v$ and $\sum a_v^2$ | $O(1)$ |
+| Variance | Maintain sums of values and squares | $O(1)$, watch cancellation |
+| Minimum, maximum | Indexed heap or ordered set | $O(\log V)$; a short scan is often faster for small $V$ |
+| Median, quantiles, trimmed mean | Ordered structure | $O(\log V)$ or $O(V)$ |
+| Consolidated binned book | Apply changed levels only | $O(\text{changed levels})$ |
+| Moving a mid-relative grid | Rebin every level | $O(\text{levels})$ when the reference moves |
+| Pairwise matrix | Update one row and column | $O(V)$ per change |
+
+Floating point sums updated by differences drift from a fresh sum. Use integers where possible, or recompute periodically and state the tolerance ([correctness](../performance/correctness.mdx)). For a handful of venues a plain loop may beat any incremental structure: measure.

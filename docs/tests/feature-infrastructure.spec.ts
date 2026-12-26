@@ -31,17 +31,27 @@ const meta = (source: string) =>
     ].map((m) => [m[1], m[2].trim()]),
   );
 const pageIds = new Set(files.map((f) => f.replace(/\.mdx$/, "")));
-const usage = files.flatMap((file) =>
-  [...text(file).matchAll(/<FeatureDemo\s+id="([^"]+)"/g)].map((m) => ({
-    page: file.replace(/\.mdx$/, ""),
-    id: m[1],
-  })),
+// Demonstrations also appear on the multi-venue pages, under their full path.
+const demoPages = [
+  ...files.map((f) => ["content/features/" + f, f.replace(/\.mdx$/, "")]),
+  ...readdirSync("content/multi-venue", { recursive: true, encoding: "utf8" })
+    .filter((f) => f.endsWith(".mdx"))
+    .map((f) => [
+      "content/multi-venue/" + f,
+      "multi-venue/" + f.replace(/\.mdx$/, ""),
+    ]),
+];
+const demoPageIds = new Set(demoPages.map(([, id]) => id));
+const usage = demoPages.flatMap(([path, page]) =>
+  [...readFileSync(path, "utf8").matchAll(/<FeatureDemo\s+id="([^"]+)"/g)].map(
+    (m) => ({ page, id: m[1] }),
+  ),
 );
 
 test("demo ids are unique and belong to an existing page", () => {
   const ids = demos.map((d) => d.id);
   expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
-  expect(ids.filter((id) => !pageIds.has(id))).toEqual([]);
+  expect(ids.filter((id) => !demoPageIds.has(id))).toEqual([]);
 });
 
 test("every embedded demo exists and every demo is embedded", () => {

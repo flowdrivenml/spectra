@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Jaccard similarity of edge sets in consecutive windows.
+kind: feature
+inputs: features, multi-venue
+output: scalar
+incremental: delayed
+time: O(V^2) per refresh
+memory: O(V^2)
+clock: matrix refresh
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: |E_k\cap E_{k-1}|/|E_k\cup E_{k-1}|
+---
+
+# Relationship persistence
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+An edge that appears once is weak evidence.
+
+## Intuition
+
+Overlap of the edges now and before.
+
+## Definition
+
+$$
+J_k=\frac{|E_k\cap E_{k-1}|}{|E_k\cup E_{k-1}|}
+$$
+
+**Notation.** $E_k$ is the set of directed edges above the threshold in window $k$. Non-overlapping windows are required for the comparison to carry information. $W_{uv}\ge0$ is the estimated weight of $u\to v$ from a [directional dependency matrix](../dependence/directional-dependency-matrices.mdx), with delay and uncertainty as edge attributes.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | An estimated directed dependency matrix and its sample sizes and uncertainty |
+| Market states | Current adjacency matrix, previous matrices for persistence |
+| Alignment | Every edge estimated over the same window from data available at the publication time |
+| Computation scope | Network |
+| Parameters | θ, window length, lag. |
+| Initialization and warm-up | Undefined until every required edge has an estimate. |
+
+## Computation
+
+**Incremental.** Keep the previous edge set.
+
+**Offline.** Compute per stored matrix.
+
+```text
+emit |E ∩ E_prev| / |E ∪ E_prev|
+```
+
+## Worked example
+
+Invented numbers.
+
+Edges \{AB, AC, BC\} then \{AB, BC, CA\} share 2 of 4: persistence 0.5.
+
+## Interpretation
+
+1: same edges.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V^2) per refresh |
+| Memory complexity | O(V^2) |
+| Numerical stability | Normalize only when the total weight is above a floor; graph algorithms use a fixed node order and tie-break so results are reproducible. |
+
+## Missing data
+
+A venue removed from the matrix removes its row and column; compare only windows with equal node sets or report the change.
+
+## Biases and limitations
+
+Overlapping windows make it high mechanically; undefined if both sets are empty.
+
+## Related indicators
+
+[Leadership persistence](../price-discovery/leadership-persistence.mdx) · [Leadership transitions](leadership-transitions.mdx)
+
+## References
+
+No publication is cited for this definition.

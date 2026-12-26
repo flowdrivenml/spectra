@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Herfindahl index of consolidated quantity across price bins.
+kind: feature
+inputs: l2, multi-venue
+output: scalar
+incremental: yes
+time: O(1) per bin change
+memory: O(bins)
+clock: book updates and trades of any member
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: \sum_j (C_j/C)^2
+---
+
+# Spatial liquidity concentration
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Separates a book with a few large clusters from an even one.
+
+## Intuition
+
+Square each bin share of the consolidated profile and add.
+
+## Definition
+
+$$
+H_t=\sum_j\left(\frac{C_{t,j}}{\sum_k C_{t,k}}\right)^2
+$$
+
+**Notation.** $C_{t,j}$ is the [consolidated profile](consolidated-spatial-liquidity-profile.mdx).
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams |
+| Market states | Per venue book or execution histogram on the common grid; reference price |
+| Alignment | Books as of t; executions assigned by receipt time; one reference price for all venues at each sample |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Grid, range, side. |
+| Initialization and warm-up | Non-empty profile. |
+
+## Computation
+
+**Incremental.** Maintain total and sum of squares.
+
+**Offline.** Row-wise.
+
+```text
+S2 += new^2 - old^2; T += new - old; emit S2/T^2
+```
+
+## Worked example
+
+Invented numbers.
+
+The profile (4, 5, 6) has concentration 0.342.
+
+## Interpretation
+
+From $1/J$ (even over $J$ bins) to 1.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per bin change |
+| Memory complexity | O(bins) |
+| Numerical stability | Accumulate in integer base-quantity units per bin; when a source level spans several bins, split it so that the parts sum exactly to the original quantity. |
+
+## Missing data
+
+An ineligible venue is subtracted from every bin and listed. A bin with no quantity is 0 only when every member is live and its published depth reaches the bin; otherwise it is unknown.
+
+## Biases and limitations
+
+Depends on the number of bins and range.
+
+## Related indicators
+
+[Spatial fragmentation](spatial-fragmentation.mdx) · [Depth concentration](../../../features/spatial/depth-concentration.mdx)
+
+## References
+
+No publication is cited for this definition.

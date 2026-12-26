@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Standard deviation of venue mids relative to their mean.
+kind: feature
+inputs: quotes, multi-venue
+output: scalar
+incremental: yes
+time: O(1) per update
+memory: O(V)
+clock: quote updates of any member, timers
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: \mathrm{sd}(m_v)/\bar m
+---
+
+# Cross-venue price dispersion
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+One number for how fragmented the price currently is.
+
+## Intuition
+
+The typical distance of a venue from the group average.
+
+## Definition
+
+$$
+\sigma^{x}_t=\frac{10^4}{\bar m_t}\sqrt{\frac1{|V_t|}\sum_{v\in V_t}(m_{v,t}-\bar m_t)^2}
+$$
+
+**Notation.** $\bar m_t$ is the equal-weighted mean of the eligible mids.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Best-quote stream of each participating venue; quote-currency conversion stream when currencies differ |
+| Market states | Per venue: latest valid two-sided quote, its receipt time and feed segment |
+| Alignment | Causal as-of on one receipt clock; every leg no older than `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Venue group, weighting, basis adjustment (off by default), `max_age`. |
+| Initialization and warm-up | Needs at least two eligible venues. |
+
+## Computation
+
+**Incremental.** Maintain sum and sum of squares of deviations from a fixed origin; update one term per venue change.
+
+**Offline.** Row-wise standard deviation of the as-of panel.
+
+```text
+on change(v): x = mid[v] - origin; S1 += x - x_old[v]; S2 += x*x - x_old[v]^2
+if n >= 2: emit sqrt(max(0, S2/n - (S1/n)^2)) / (origin + S1/n) * 1e4
+```
+
+## Worked example
+
+Invented numbers.
+
+Mids 99.9, 100.0 and 100.1 give a dispersion of 8.165 bps.
+
+## Interpretation
+
+Zero for identical prices; larger values mean the venues disagree about the level.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per update |
+| Memory complexity | O(V) |
+| Numerical stability | Subtract a fixed price origin before squaring; clamp the variance at zero. |
+
+## Missing data
+
+A missing, crossed, one-sided or stale quote removes the venue; the value is undefined below `min_venues`. A feed gap removes the venue until a new quote arrives.
+
+## Biases and limitations
+
+Includes structural basis. Not comparable between different memberships.
+
+## Related indicators
+
+[Maximum price divergence](maximum-price-divergence.mdx) · [Cross-venue return dispersion](cross-venue-return-dispersion.mdx)
+
+## References
+
+No publication is cited for this definition.

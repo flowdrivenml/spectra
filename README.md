@@ -155,6 +155,10 @@ cargo run --release --features visualization --example visualization
 
 The [performance engineering section](https://flowdrivenml.github.io/spectra/performance/) sets out how the engine should reach high throughput and low latency, and which experiments would test each choice. No measurements exist yet.
 
+## Multi-stream and multi-venue (proposed)
+
+The [multi-stream architecture](https://flowdrivenml.github.io/spectra/multi-stream/), [multi-venue features](https://flowdrivenml.github.io/spectra/multi-venue/features/) and [multi-venue sampling](https://flowdrivenml.github.io/spectra/multi-venue/sampling/) sections describe computation across instruments and venues, with causal alignment. Their examples use invented data.
+
 ## Experimental market data
 
 You can already download real historical trades and order book updates with the [acquisition scripts](scripts/acquisition/README.md), which use FinThesis. They are working utilities, separate from the proposed Spectra engine.

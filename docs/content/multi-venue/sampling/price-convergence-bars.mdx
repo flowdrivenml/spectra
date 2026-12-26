@@ -1,0 +1,158 @@
+---
+status: exploratory
+nav: Price convergence
+description: A bar closes when previously diverged venues return to an agreement region.
+---
+
+# Price convergence bars
+
+A proposed Spectra construction, demonstrated in website code only. No predictive value is claimed. Shared rules are on the [multi-venue sampling overview](index.mdx).
+
+## Motivation
+
+[Divergence bars](multi-venue-divergence-bars.mdx) mark the start of a disagreement. This rule marks its end.
+
+## Research hypothesis
+
+The manner and time of convergence carry information about which venue adjusted. Untested.
+
+## Intuitive explanation
+
+First the venues must be far apart, then close again. The excursion in between is one bar's subject.
+
+## Mathematical formulation
+
+Dispersion of fresh mids, with all group venues required:
+
+$$
+x_t = 10^4\,\frac{\max_v m_{v,t} - \min_v m_{v,t}}{\operatorname{median}_v m_{v,t}}
+$$
+
+State $\text{armed} \leftarrow x_t \ge H$ records an excursion. The bar closes when an armed rule has seen $x \le L$ continuously for at least $h$.
+
+**Persistent basis.** Venues with a standing difference never converge to zero. Replace $m_{v,t}$ by $m_{v,t}/(1+\hat\beta_{v,t^-})$, where $\hat\beta_v$ is estimated from data strictly before $t$, for example an exponentially weighted mean of $m_v/m_{\text{ref}} - 1$. The half-life is then part of the definition, and a slow estimate is preferred so it does not absorb the excursion being measured. Not implemented in the demonstration.
+
+## Required observations
+
+Two-sided, uncrossed quotes per venue.
+
+## Required streams
+
+At least two quote or book streams of comparable instruments on one receipt clock.
+
+## Configuration parameters
+
+<VenueBarParams id="price-convergence" />
+
+All rules also take the venue group, the price venue, `maxAge` for quote rules and `maxDurationMs`.
+
+## Initialization
+
+Disarmed: convergence without a previous excursion is not an event.
+
+## State variables
+
+Armed flag, time agreement began, peak dispersion since arming.
+
+## Trigger conditions
+
+Armed, all venues fresh, $x_t \le L$ for at least the persistence time $h$.
+
+## Rearming conditions
+
+A new excursion $x_t \ge H$. This is the minimum excursion requirement.
+
+## Reset behavior
+
+Peak and agreement time are cleared at closure; latest quotes are kept.
+
+## Hysteresis
+
+$L < H$ is required.
+
+## Minimum activity requirements
+
+All group venues must be fresh. No volume requirement.
+
+## Maximum duration policy
+
+Optional `maxDurationMs`, measured from the first event of the open bar. It is revealed by a later event or timer, which is **excluded** from the closing bar, and the closure is labelled `maximum duration`. Off by default.
+
+## Missing venue behavior
+
+Dispersion is undefined, the persistence timer restarts and the armed flag is kept.
+
+## Stale observation behavior
+
+A venue is eligible only if its latest quote is at most `maxAge` old at the evaluating event. Staleness is detected on the next event or timer; time passing alone emits nothing. A venue that stops quoting therefore cannot appear to converge.
+
+## Gap handling
+
+A gap on any group venue discards the open bar, drops that venue's state and applies the rule's invalidation (below). Bars on the two sides of a gap belong to different segments, as in the [sampling conventions](../../features/sampling/conventions.mdx). The excursion is forgotten.
+
+## Event inclusion conventions
+
+Events are processed one at a time in the recorded merge order. The event that satisfies the condition belongs to the closing bar and is not split. Events with equal timestamps are processed in venue rank order. One event closes at most one bar.
+
+## Bar price and volume source
+
+OHLCV, notional and trade count come from the configured price venue only (the first venue of the group by default) and are null or zero if it did not trade. Other output modes are listed under [output semantics](output-semantics.mdx).
+
+## Pseudocode
+
+```text
+on event e:
+    update quote of e.venue
+    if any venue missing or stale: since = none; return
+    x = 1e4 * (max mid - min mid) / median mid
+    if x >= H: armed = true
+    if armed and x <= L:
+        since = since or now
+        if now - since >= h: emit bar including e; armed = false
+    else: since = none
+```
+
+## Worked numerical example
+
+<VenueBarExample id="price-convergence" />
+
+At event 3 B is 3 units above the others, about 30 bps, which arms the rule. Event 4 is still 10 bps apart. At event 5 the dispersion is 5 bps and the bar closes.
+
+## Interactive demonstration
+
+The replay slider shows only what was known at that event. The same code produces the table above.
+
+<VenueBarDemo id="price-convergence" />
+
+## Computational complexity
+
+$O(V)$ per quote update; $O(\log V)$ with two heaps or an ordered set.
+
+## Memory complexity
+
+$O(V)$.
+
+## Offline execution
+
+Replay the deterministically merged streams once through the same state machine as incremental execution. Venue streams can be decoded in parallel; the decision itself is sequential. Emit the [boundary table](output-semantics.mdx) and compute features against it afterwards.
+
+## Incremental execution
+
+Replace one venue's mid in an ordered set and read its extremes and median. The persistence time needs a timer event.
+
+## Potential failure modes
+
+- Convergence caused by the reference venue moving rather than the outlier.
+- A basis estimate that adapts fast enough to manufacture convergence.
+- Equal-timestamp updates processed one at a time can show agreement that never existed in a batch view.
+
+## Validation methodology
+
+A permanent offset larger than $L$ must emit nothing. Identical streams must emit nothing. Each boundary must be preceded by an excursion after the previous boundary.
+
+## Related literature
+
+This construction is a proposal of this project. Price differences between cryptocurrency venues and their persistence are documented by Makarov and Schoar. None of the works below proposes this bar.
+
+- Makarov, I. and Schoar, A. (2020). Trading and arbitrage in cryptocurrency markets. *Journal of Financial Economics* 135(2), 293–319. [doi:10.1016/j.jfineco.2019.07.001](https://doi.org/10.1016/j.jfineco.2019.07.001)
+- Hasbrouck, J. (1995). One security, many markets: determining the contributions to price discovery. *Journal of Finance* 50(4), 1175–1199. [doi:10.1111/j.1540-6261.1995.tb04054.x](https://doi.org/10.1111/j.1540-6261.1995.tb04054.x)

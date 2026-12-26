@@ -1,0 +1,92 @@
+---
+status: exploratory
+description: Share of venues whose price recovery time is close to the median recovery time.
+kind: feature
+inputs: trades, quotes, multi-venue
+output: scalar
+incremental: delayed
+time: O(open events) per update
+memory: O(events in window)
+clock: horizon end of each event
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \#\{|T_v-\tilde T|\le\delta\}/V
+---
+
+# Price recovery synchronization
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+After a shock venues may recover together or one by one.
+
+## Intuition
+
+Count venues recovering at about the same time.
+
+## Definition
+
+$$
+Y=\frac{\#\{v:|T_v-\operatorname{med}T|\le\delta\}}{V},\qquad T_v=\inf\{u: |m_v(t_1+u)-m_v(t_0)|\le\rho\,|m_v(t_1)-m_v(t_0)|\}
+$$
+
+**Notation.** $\rho$ is the remaining fraction tolerated. Unrecovered venues stay in $V$ but not in the numerator. **Availability: retrospective response.** The term for an event at $t_k$ exists only at $t_k+\tau$. It may be exposed at $t\ge t_k+\tau$ as a summary of the past, never as a value at $t_k$. Future returns as labels are research targets and belong to FinThesis, not to this feature.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trades of the source venue(s) and quotes of the target venue on one receipt clock |
+| Market states | Per source: open events or interval flows; per target: mid history covering the horizon |
+| Alignment | Source events and target mids ordered by receipt time; the pre-event mid is the last received **before** the source event |
+| Computation scope | Network |
+| Parameters | Shock rule, ρ, δ, horizon. |
+| Initialization and warm-up | Undefined until the minimum number of completed events or a full window. |
+
+## Computation
+
+**Incremental.** Keep open events in a queue ordered by horizon end; complete each once and update running statistics.
+
+**Offline.** Replay; join each source event with target mids at pre-event and horizon times; aggregate only completed terms.
+
+```text
+on shock: timers per venue
+at horizon: med = median(T); emit count(|T-med| <= delta)/V
+```
+
+## Worked example
+
+Invented numbers.
+
+Recovery times 300, 350 and 900 ms with $\delta=100$ ms: two of three, 0.667.
+
+## Interpretation
+
+High: a common recovery. Says nothing about cause.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(open events) per update |
+| Memory complexity | O(events in window) |
+| Numerical stability | Use bps returns; floor denominators; report the number of events and their overlap. |
+
+## Missing data
+
+Events whose horizon crosses a gap or ends after the data are censored and counted, never given a partial response. A stale target mid makes the term undefined.
+
+## Biases and limitations
+
+The shock time and pre-shock level must be defined causally.
+
+## Related indicators
+
+[Liquidity recovery dispersion](../liquidity/liquidity-recovery-dispersion.mdx) · [Spread recovery](../../../features/liquidity/spread-recovery.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

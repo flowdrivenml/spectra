@@ -1,0 +1,94 @@
+---
+status: exploratory
+description: Share of depth removed on a venue that reappears anywhere in the group.
+kind: feature
+inputs: l2, multi-venue
+output: scalar
+incremental: delayed
+time: O(V) per update while an episode is open
+memory: O(V × open episodes)
+clock: episode horizon
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \text{restored}/\text{removed}
+---
+
+# Cross-venue liquidity replenishment
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Depth lost on one venue may be restored there or elsewhere.
+
+## Intuition
+
+Of what was removed, how much came back, counting every venue.
+
+## Definition
+
+$$
+\kappa_t=\frac{\sum_v [D_{v,t}-D_{v,t_1}]^+}{[D_{A,t_0}-D_{A,t_1}]^+}
+$$
+
+**Notation.** $t_0$ is before the depletion on source venue $A$, $t_1$ its trough and $t>t_1$ the evaluation time. The local form keeps only $v=A$.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams for quote currency and contracts |
+| Market states | Per venue synchronized book, mid, band depth, feed segment |
+| Alignment | Latest valid book per venue as of t on the receipt clock, age at most `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Depletion trigger, horizon, band, source venue. |
+| Initialization and warm-up | Defined after a depletion episode has a trough; value final at the horizon. |
+
+## Computation
+
+**Incremental.** An episode state machine holds baseline depths.
+
+**Offline.** Detect episodes, evaluate at horizon.
+
+```text
+on depletion on A: base = D at trough, lost = D_before[A] - base[A]
+at t: emit sum(max(D[v]-base[v],0))/lost
+```
+
+## Worked example
+
+Invented numbers.
+
+10 BTC are removed on A; A restores 4 and B adds 3. Consolidated replenishment is 0.7, local 0.4.
+
+## Interpretation
+
+Above 1 means more was added than removed. Additions elsewhere are not provably a response.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per update while an episode is open |
+| Memory complexity | O(V × open episodes) |
+| Numerical stability | Keep quantities in integer increments of a common base unit; recompute running sums from venue states at a fixed cadence to bound float drift. |
+
+## Missing data
+
+A venue that is stale, gapped or awaiting a snapshot is removed with all of its quantities and listed. Totals over different memberships are not comparable.
+
+## Biases and limitations
+
+Unrelated additions count; the value at $t$ depends on the chosen horizon.
+
+## Related indicators
+
+[Liquidity recovery dispersion](liquidity-recovery-dispersion.mdx) · [Spatial cross-venue liquidity replenishment](../spatial/cross-venue-liquidity-replenishment.mdx) · [Liquidity replenishment](../../../features/liquidity/liquidity-replenishment.mdx)
+
+## References
+
+- Obizhaeva, A. and Wang, J. (2005). Optimal trading strategy and supply/demand dynamics. NBER Working Paper 11444. [doi:10.3386/w11444](https://doi.org/10.3386/w11444)
+
+These references concern the established methods nearby. They do not propose this construction.

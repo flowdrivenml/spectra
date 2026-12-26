@@ -1,0 +1,93 @@
+---
+status: proposed
+description: Seller-initiated quantity per common price bin over venues.
+kind: feature
+inputs: trades, multi-venue
+output: field
+incremental: yes
+time: O(changed bins) per update
+memory: O(V × bins)
+clock: book updates and trades of any member
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: C_j=\sum_v q_{v,j}
+---
+
+# Consolidated aggressive-sell profile
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Shows where in price the aggressive sell volume sits across the whole group.
+
+## Intuition
+
+Put every venue aggressive sell volume on one price grid and add bin by bin.
+
+## Definition
+
+$$
+S_j=\sum_{v}\sum_{i:\,p_i\in j} q_i\,\mathbf 1[s_i=-1]
+$$
+
+**Notation.** $j$ indexes bins of a common grid in reference-relative coordinates; $q_{v,j}$ is venue $v$ quantity mapped into bin $j$ under the declared [grid policy](index.mdx#mapping-to-a-common-grid).
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams |
+| Market states | Per venue book or execution histogram on the common grid; reference price |
+| Alignment | Books as of t; executions assigned by receipt time; one reference price for all venues at each sample |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Coordinate system, bin width, range, reference price, group, window for executions. |
+| Initialization and warm-up | Books need a snapshot; execution profiles start empty at the window or anchor. |
+
+## Computation
+
+**Incremental.** Subtract the venue old bin contribution and add the new one; trades add to one bin.
+
+**Offline.** Project each venue events onto the grid, then sum by (time bin, price bin).
+
+```text
+on update(v): for changed bins j: C[j] += new[v][j] - old[v][j]
+on trade(v): C[bin(price)] += qty
+on exclude(v): C -= contribution[v]
+```
+
+## Worked example
+
+Invented numbers.
+
+Venue A (1, 2, 1) and venue B (1, 1, 0) give (2, 3, 1).
+
+## Interpretation
+
+Executed, not resting, quantity: it shows where takers were willing to trade.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(changed bins) per update |
+| Memory complexity | O(V × bins) |
+| Numerical stability | Accumulate in integer base-quantity units per bin; when a source level spans several bins, split it so that the parts sum exactly to the original quantity. |
+
+## Missing data
+
+An ineligible venue is subtracted from every bin and listed. A bin with no quantity is 0 only when every member is live and its published depth reaches the bin; otherwise it is unknown.
+
+## Biases and limitations
+
+Bin width and coordinate choice change the picture; total quantity is preserved by construction but its location within a bin is lost.
+
+## Related indicators
+
+[Consolidated aggressive-buy profile](consolidated-aggressive-buy-profile.mdx) · [Consolidated signed-volume profile](consolidated-signed-volume-profile.mdx) · [Executed volume by price](../../../features/spatial/executed-volume-by-price.mdx)
+
+## References
+
+No publication is cited for this definition.

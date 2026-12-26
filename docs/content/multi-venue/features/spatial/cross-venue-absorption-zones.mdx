@@ -1,0 +1,93 @@
+---
+status: exploratory
+description: Price regions where much aggressive volume traded with little adverse price movement on several venues.
+kind: feature
+inputs: l2, trades, multi-venue
+output: field
+incremental: delayed
+time: O(pending) per book
+memory: O(V × bins + pending)
+clock: response books
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \sum_v\sum q_iG_i
+---
+
+# Cross-venue absorption zones
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Absorption seen at the same region on several venues is stronger evidence of passive interest than on one, though still an inference.
+
+## Intuition
+
+Map gated executed volume of each venue to the grid and keep bins that are large and broad.
+
+## Definition
+
+$$
+A_j=\sum_v\sum_{i:\,p_i\in j}q_i\,G_i,\qquad \text{zone}_j\iff A_j\ge\theta\ \wedge\ \#\{v:A_{v,j}>0\}\ge n
+$$
+
+**Notation.** $G_i$ is a response gate such as $\exp(-[s_i\Delta m_i]^+/\kappa)$ from [gated absorption](../../../features/support-resistance/gated-absorption.mdx). Absorption is **inferred**: L2 and trades cannot establish intentions, identities or order-level behaviour.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams |
+| Market states | Per venue book or execution histogram on the common grid; reference price |
+| Alignment | Books as of t; executions assigned by receipt time; one reference price for all venues at each sample |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Gate, $\kappa$, $\theta$, $n$, half-life, grid. |
+| Initialization and warm-up | After the response book of the first trade. |
+
+## Computation
+
+**Incremental.** As [absorbed volume](../../../features/support-resistance/absorbed-volume.mdx) per venue, plus per-bin sums.
+
+**Offline.** Replay trades and books per venue, gate, project, sum.
+
+```text
+on trade(v): pending
+on next book(v): a = q*gate(adverse); A[v][bin] += a
+zone if sum_v A[v][j] >= theta and venues >= n
+```
+
+## Worked example
+
+Invented numbers.
+
+Absorbed volume A (0, 8, 1) and B (0, 5, 0) gives (0, 13, 1); with $\theta=10$ and $n=2$ only the second bin is a zone.
+
+## Interpretation
+
+Contiguous qualifying bins merge into one zone under a declared rule.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(pending) per book |
+| Memory complexity | O(V × bins + pending) |
+| Numerical stability | Accumulate in integer base-quantity units per bin; when a source level spans several bins, split it so that the parts sum exactly to the original quantity. |
+
+## Missing data
+
+An ineligible venue is subtracted from every bin and listed. A bin with no quantity is 0 only when every member is live and its published depth reaches the bin; otherwise it is unknown.
+
+## Biases and limitations
+
+Hidden liquidity, refills between snapshots and offsetting flow all look alike.
+
+## Related indicators
+
+[Consolidated absorption strength](../support-resistance/consolidated-absorption-strength.mdx) · [Multi-venue support zones](multi-venue-support-zones.mdx) · [Spatial absorption](../../../features/spatial/spatial-absorption.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

@@ -1,0 +1,58 @@
+---
+status: proposed
+nav: Validation
+description: Deterministic scenarios, invariants and verification methods for multi-stream correctness.
+---
+
+# Validation and correctness
+
+## Deterministic scenarios
+
+| Scenario | Expected |
+| --- | --- |
+| Identical markets | Zero dispersion and divergence; sum is $V$ times one |
+| Perfect directional agreement | Disagreement 0 |
+| Perfectly opposing flows | Disagreement 1, signed total 0 |
+| No activity | Disagreement, shares and entropy undefined |
+| One dominant venue | Concentration near 1 |
+| Missing venue | Invalid or renormalized, exactly as configured |
+| Stale observations | Excluded at the limit, with reason |
+| Delayed observations | No effect before receipt; earlier outputs unchanged |
+| Simultaneous events | Instant batch gives the same result for every rank |
+| Different tick sizes | Binned totals equal native totals |
+| Different multipliers | Base quantities agree after conversion |
+| Persistent basis | Adjusted divergence tends to zero; no update uses the current value |
+| Missing snapshot | Member ineligible until initialized |
+| Sequence gap, reconnection | Invalid span, then a new segment; no difference across it |
+| Empty target interval | Null or flagged carry, never a fabricated trade |
+| Changing availability | Membership recorded with each value |
+| Different partitionings | Identical output |
+
+## Invariants
+
+1. Consolidated volume equals the sum of eligible normalized contributions.
+2. Valid normalized weights sum to one.
+3. A defined disagreement lies in $[0, 1]$; concentration in $[1/V, 1]$.
+4. Identical aligned prices give zero dispersion.
+5. No observation contributes before its availability time.
+6. Events of an excluded stream do not move the boundaries of an external clock, unless explicitly configured.
+7. Completed bars are never modified by later observations.
+8. Offline and incremental computation agree under the same ordering and timing assumptions.
+9. Renaming or reordering configured streams changes nothing except declared rank effects.
+10. Spatial rebinning preserves total quantity.
+
+## Methods
+
+| Method | Use |
+| --- | --- |
+| Property-based testing | Generate streams with ties, delays and gaps; assert the invariants |
+| Truncation test | Cutting the input at any time leaves earlier outputs unchanged |
+| Differential testing | Incremental structures against a full recomputation |
+| Replay verification | Same inputs and configuration give the same bytes |
+| Reference implementation | A simple sequential version that every optimized plan must match ([correctness](../benchmarking/correctness.mdx)) |
+
+The fixtures behind the demonstrations are unit tested for the causal properties they illustrate. That tests website code, not an engine.
+
+## Statistical usefulness
+
+Correct is not useful. FinThesis would evaluate features and clocks against targets with predeclared horizons, samples separated in time, and correction for the many combinations tried. When comparing sampling methods, match the average emission rate on a calibration period, evaluate the same calendar span, use the same horizon in time (not in bars) and the same target. Otherwise a clock that samples more in active periods is compared on easier or harder observations.

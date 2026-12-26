@@ -1,0 +1,92 @@
+---
+status: exploratory
+description: Share of aggressive volume in a zone, scaled by how evenly venues contributed.
+kind: feature
+inputs: trades, multi-venue
+output: scalar
+incremental: yes
+time: O(V) per read
+memory: O(V × bins)
+clock: each trade
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \text{share}\cdot(N^{eff}-1)/(V-1)
+---
+
+# Distributed aggressive-volume concentration
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Separates a region where many venues traded heavily from one venue activity.
+
+## Intuition
+
+Spatial share times a 0 to 1 venue evenness.
+
+## Definition
+
+$$
+\Lambda(Z)=\frac{\sum_{j\in Z}E_j}{\sum_j E_j}\cdot\frac{N^{eff}(Z)-1}{V-1},\qquad N^{eff}=1/\textstyle\sum_v s_v^2
+$$
+
+**Notation.** Absorption is an **inferred** phenomenon from observable activity; aggregated L2 data cannot establish intentions, identities or complete order-level behaviour. $E_j$ consolidated aggressive volume, $s_v$ venue shares inside $Z$, $V\ge2$.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trades with aggressor side and L2 book of each venue; conversion streams |
+| Market states | Per venue book, pending unscored trades, absorbed volume by bin, zone and visit state |
+| Alignment | Each trade is scored against the next book of the **same** venue; venue results are combined as of t by receipt time |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Zone, window, group. |
+| Initialization and warm-up | Non-zero volume, two venues. |
+
+## Computation
+
+**Incremental.** Per venue per zone accumulators.
+
+**Offline.** Aggregate by zone and venue.
+
+```text
+share = E(Z)/E_total; neff = 1/sum(s_v^2)
+emit share*(neff-1)/(V-1)
+```
+
+## Worked example
+
+Invented numbers.
+
+The zone holds 0.6 of volume, with venue shares 0.5, 0.3, 0.2: effective venues 2.632 and concentration 0.489.
+
+## Interpretation
+
+High only when volume is both spatially concentrated and spread across venues.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per read |
+| Memory complexity | O(V × bins) |
+| Numerical stability | Keep absorbed mass with lazy exponential decay; require a floor on every denominator (quantity, displacement) and publish it. |
+
+## Missing data
+
+A trade without a later book in the same segment is never scored and is counted. A venue gap removes its pending trades and marks its history incomplete; breadth is computed over eligible venues only and reports their number.
+
+## Biases and limitations
+
+The product hides which factor moved; publish both.
+
+## Related indicators
+
+[Venue participation in absorption](absorption-venue-participation.mdx) · [Market-order concentration zones](../spatial/market-order-concentration-zones.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

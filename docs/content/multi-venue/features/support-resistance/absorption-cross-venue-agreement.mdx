@@ -1,0 +1,92 @@
+---
+status: exploratory
+description: One minus the range of venue average response gates in a zone.
+kind: feature
+inputs: l2, trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(V) per read
+memory: O(V × zones)
+clock: response books and visit ends
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: 1-\mathrm{range}_v\bar G_v
+---
+
+# Cross-venue absorption agreement
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Venues can trade much in a zone while only some of them hold price.
+
+## Intuition
+
+Compare the average gate of each participating venue.
+
+## Definition
+
+$$
+\Gamma(Z)=1-\big(\max_v\bar G_v-\min_v\bar G_v\big),\qquad \bar G_v=\frac{\sum_{i\in v}q_iG_i}{\sum_{i\in v}q_i}
+$$
+
+**Notation.** Absorption is an **inferred** phenomenon from observable activity; aggregated L2 data cannot establish intentions, identities or complete order-level behaviour. Only venues with at least a minimum aggressive volume in $Z$ enter; fewer than two gives undefined.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trades with aggressor side and L2 book of each venue; conversion streams |
+| Market states | Per venue book, pending unscored trades, absorbed volume by bin, zone and visit state |
+| Alignment | Each trade is scored against the next book of the **same** venue; venue results are combined as of t by receipt time |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Zone, gate, minimum volume. |
+| Initialization and warm-up | Two qualifying venues. |
+
+## Computation
+
+**Incremental.** Per venue sums of q and qG.
+
+**Offline.** Group, ratio, range.
+
+```text
+g[v] = sumqG[v]/sumq[v] for qualifying v
+emit 1 - (max(g) - min(g)) if len(g) >= 2
+```
+
+## Worked example
+
+Invented numbers.
+
+Average gates 1.0, 0.8 and 0.7 give agreement 0.7.
+
+## Interpretation
+
+Near 1: venues responded alike, whether all held or all gave way; read with the strength.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per read |
+| Memory complexity | O(V × zones) |
+| Numerical stability | Keep absorbed mass with lazy exponential decay; require a floor on every denominator (quantity, displacement) and publish it. |
+
+## Missing data
+
+A trade without a later book in the same segment is never scored and is counted. A venue gap removes its pending trades and marks its history incomplete; breadth is computed over eligible venues only and reports their number.
+
+## Biases and limitations
+
+Range is driven by the worst venue; displacement quality differs with book update rates.
+
+## Related indicators
+
+[Consolidated absorption strength](consolidated-absorption-strength.mdx) · [Cross-venue flow agreement](../order-flow/cross-venue-flow-agreement.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

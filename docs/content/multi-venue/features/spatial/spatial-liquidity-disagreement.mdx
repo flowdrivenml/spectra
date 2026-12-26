@@ -1,0 +1,91 @@
+---
+status: exploratory
+description: Total variation distance between normalized venue liquidity profiles.
+kind: feature
+inputs: l2, multi-venue
+output: scalar
+incremental: yes
+time: O(bins) per evaluation
+memory: O(V × bins)
+clock: book updates and trades of any member
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \tfrac12\sum|\tilde q_A-\tilde q_B|
+---
+
+# Spatial liquidity disagreement
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+The complement of agreement, with a per-bin decomposition showing where venues differ.
+
+## Intuition
+
+How much of one profile would have to move to match the other.
+
+## Definition
+
+$$
+X_{AB}=\tfrac12\sum_j|\tilde q_{A,j}-\tilde q_{B,j}|=1-A_{AB}
+$$
+
+**Notation.** $\tilde q$ as in [spatial liquidity agreement](spatial-liquidity-agreement.mdx). A [Wasserstein distance](spatial-liquidity-migration.mdx) also accounts for how far apart the bins are.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams |
+| Market states | Per venue book or execution histogram on the common grid; reference price |
+| Alignment | Books as of t; executions assigned by receipt time; one reference price for all venues at each sample |
+| Computation scope | Pairwise |
+| Parameters | Grid, bin width, side, range. |
+| Initialization and warm-up | Non-empty profiles. |
+
+## Computation
+
+**Incremental.** As for agreement.
+
+**Offline.** Row-wise.
+
+```text
+emit 0.5*sum_j |a[j]/sum(a) - b[j]/sum(b)|, per-bin terms
+```
+
+## Worked example
+
+Invented numbers.
+
+Profiles A (3, 5, 2) and B (2, 0, 8) disagree 0.6.
+
+## Interpretation
+
+In [0, 1]. Neighbouring bins count as fully different.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(bins) per evaluation |
+| Memory complexity | O(V × bins) |
+| Numerical stability | Accumulate in integer base-quantity units per bin; when a source level spans several bins, split it so that the parts sum exactly to the original quantity. |
+
+## Missing data
+
+An ineligible venue is subtracted from every bin and listed. A bin with no quantity is 0 only when every member is live and its published depth reaches the bin; otherwise it is unknown.
+
+## Biases and limitations
+
+Same bin sensitivity as agreement.
+
+## Related indicators
+
+[Spatial liquidity agreement](spatial-liquidity-agreement.mdx) · [Depth dispersion](../../../features/spatial/depth-dispersion.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

@@ -543,6 +543,238 @@
     ]
   },
   {
+    "title": "Multi-stream computation",
+    "pages": [
+      "multi-stream",
+      "multi-stream/motivation",
+      "multi-stream/identity",
+      "multi-stream/groups",
+      "multi-stream/state",
+      "multi-stream/synchronization",
+      "multi-stream/comparability",
+      "multi-stream/consolidation",
+      "multi-stream/weighting",
+      "multi-stream/scopes",
+      "multi-stream/dependencies",
+      "multi-stream/quality",
+      "multi-stream/execution",
+      "multi-stream/configuration",
+      "multi-stream/visualization",
+      "multi-stream/benchmarking",
+      "multi-stream/validation",
+      "multi-stream/references"
+    ]
+  },
+  {
+    "title": "Multi-venue features",
+    "pages": [
+      "multi-venue/features",
+      "multi-venue/features/catalogue",
+      {
+        "title": "Price discovery",
+        "pages": [
+          "multi-venue/features/price-discovery",
+          "multi-venue/features/price-discovery/cross-venue-price-basis",
+          "multi-venue/features/price-discovery/relative-price-basis",
+          "multi-venue/features/price-discovery/basis-adjusted-price-divergence",
+          "multi-venue/features/price-discovery/consolidated-mid-price",
+          "multi-venue/features/price-discovery/consensus-mid-price",
+          "multi-venue/features/price-discovery/volume-weighted-consensus-price",
+          "multi-venue/features/price-discovery/liquidity-weighted-consensus-price",
+          "multi-venue/features/price-discovery/robust-reference-price",
+          "multi-venue/features/price-discovery/cross-venue-price-dispersion",
+          "multi-venue/features/price-discovery/maximum-price-divergence",
+          "multi-venue/features/price-discovery/venue-price-deviation",
+          "multi-venue/features/price-discovery/price-convergence-velocity",
+          "multi-venue/features/price-discovery/price-divergence-velocity",
+          "multi-venue/features/price-discovery/cross-venue-return-dispersion",
+          "multi-venue/features/price-discovery/lead-lag-score",
+          "multi-venue/features/price-discovery/price-leadership-frequency",
+          "multi-venue/features/price-discovery/price-discovery-contribution",
+          "multi-venue/features/price-discovery/information-share",
+          "multi-venue/features/price-discovery/component-share",
+          "multi-venue/features/price-discovery/leadership-persistence",
+          "multi-venue/features/price-discovery/leadership-transition-frequency"
+        ]
+      },
+      {
+        "title": "Order flow",
+        "pages": [
+          "multi-venue/features/order-flow",
+          "multi-venue/features/order-flow/consolidated-order-flow-imbalance",
+          "multi-venue/features/order-flow/consolidated-cumulative-volume-delta",
+          "multi-venue/features/order-flow/consolidated-aggressive-buy-volume",
+          "multi-venue/features/order-flow/consolidated-aggressive-sell-volume",
+          "multi-venue/features/order-flow/consolidated-signed-traded-notional",
+          "multi-venue/features/order-flow/relative-order-flow-imbalance",
+          "multi-venue/features/order-flow/external-order-flow-imbalance",
+          "multi-venue/features/order-flow/leave-one-out-cumulative-volume-delta",
+          "multi-venue/features/order-flow/cross-venue-flow-agreement",
+          "multi-venue/features/order-flow/cross-venue-flow-disagreement",
+          "multi-venue/features/order-flow/directional-participation-ratio",
+          "multi-venue/features/order-flow/order-flow-concentration",
+          "multi-venue/features/order-flow/order-flow-entropy",
+          "multi-venue/features/order-flow/venue-buying-pressure-contribution",
+          "multi-venue/features/order-flow/venue-selling-pressure-contribution",
+          "multi-venue/features/order-flow/order-flow-divergence",
+          "multi-venue/features/order-flow/order-flow-propagation",
+          "multi-venue/features/order-flow/order-flow-synchronization",
+          "multi-venue/features/order-flow/order-flow-reversal-agreement",
+          "multi-venue/features/order-flow/dominant-venue-flow-share"
+        ]
+      },
+      {
+        "title": "Liquidity and fragmentation",
+        "pages": [
+          "multi-venue/features/liquidity",
+          "multi-venue/features/liquidity/consolidated-displayed-depth",
+          "multi-venue/features/liquidity/consolidated-bid-depth",
+          "multi-venue/features/liquidity/consolidated-ask-depth",
+          "multi-venue/features/liquidity/consolidated-depth-imbalance",
+          "multi-venue/features/liquidity/consolidated-best-bid",
+          "multi-venue/features/liquidity/consolidated-best-ask",
+          "multi-venue/features/liquidity/consolidated-spread",
+          "multi-venue/features/liquidity/cross-venue-spread-dispersion",
+          "multi-venue/features/liquidity/liquidity-concentration",
+          "multi-venue/features/liquidity/liquidity-fragmentation",
+          "multi-venue/features/liquidity/liquidity-entropy",
+          "multi-venue/features/liquidity/venue-liquidity-share",
+          "multi-venue/features/liquidity/relative-liquidity-imbalance",
+          "multi-venue/features/liquidity/liquidity-redistribution",
+          "multi-venue/features/liquidity/liquidity-migration",
+          "multi-venue/features/liquidity/liquidity-withdrawal-synchronization",
+          "multi-venue/features/liquidity/cross-venue-liquidity-replenishment",
+          "multi-venue/features/liquidity/liquidity-recovery-dispersion",
+          "multi-venue/features/liquidity/depth-correlation",
+          "multi-venue/features/liquidity/cross-venue-liquidity-resilience",
+          "multi-venue/features/liquidity/consolidated-depth-weighted-execution-cost"
+        ]
+      },
+      {
+        "title": "Spatial microstructure",
+        "pages": [
+          "multi-venue/features/spatial",
+          "multi-venue/features/spatial/consolidated-spatial-liquidity-profile",
+          "multi-venue/features/spatial/consolidated-executed-volume-profile",
+          "multi-venue/features/spatial/consolidated-aggressive-buy-profile",
+          "multi-venue/features/spatial/consolidated-aggressive-sell-profile",
+          "multi-venue/features/spatial/consolidated-signed-volume-profile",
+          "multi-venue/features/spatial/cross-venue-spatial-order-flow-imbalance",
+          "multi-venue/features/spatial/spatial-liquidity-agreement",
+          "multi-venue/features/spatial/spatial-liquidity-disagreement",
+          "multi-venue/features/spatial/spatial-liquidity-concentration",
+          "multi-venue/features/spatial/cross-venue-liquidity-wall-detection",
+          "multi-venue/features/spatial/persistent-multi-venue-liquidity-walls",
+          "multi-venue/features/spatial/cross-venue-liquidity-depletion",
+          "multi-venue/features/spatial/cross-venue-liquidity-replenishment",
+          "multi-venue/features/spatial/spatial-liquidity-migration",
+          "multi-venue/features/spatial/cross-venue-absorption-zones",
+          "multi-venue/features/spatial/multi-venue-support-zones",
+          "multi-venue/features/spatial/multi-venue-resistance-zones",
+          "multi-venue/features/spatial/market-order-concentration-zones",
+          "multi-venue/features/spatial/spatial-fragmentation",
+          "multi-venue/features/spatial/relative-spatial-market-pressure"
+        ]
+      },
+      {
+        "title": "Support and resistance",
+        "pages": [
+          "multi-venue/features/support-resistance",
+          "multi-venue/features/support-resistance/consolidated-absorption-strength",
+          "multi-venue/features/support-resistance/absorption-venue-participation",
+          "multi-venue/features/support-resistance/absorption-cross-venue-agreement",
+          "multi-venue/features/support-resistance/support-confirmation-breadth",
+          "multi-venue/features/support-resistance/resistance-confirmation-breadth",
+          "multi-venue/features/support-resistance/absorption-persistence",
+          "multi-venue/features/support-resistance/absorption-exhaustion",
+          "multi-venue/features/support-resistance/absorption-zone-migration",
+          "multi-venue/features/support-resistance/distributed-aggressive-volume-concentration",
+          "multi-venue/features/support-resistance/support-resistance-fragmentation",
+          "multi-venue/features/support-resistance/cross-venue-breakout-confirmation",
+          "multi-venue/features/support-resistance/failed-breakout-agreement"
+        ]
+      },
+      {
+        "title": "Market impact",
+        "pages": [
+          "multi-venue/features/market-impact",
+          "multi-venue/features/market-impact/local-market-impact",
+          "multi-venue/features/market-impact/external-market-impact",
+          "multi-venue/features/market-impact/cross-venue-impact-response",
+          "multi-venue/features/market-impact/impact-propagation-delay",
+          "multi-venue/features/market-impact/impact-propagation-magnitude",
+          "multi-venue/features/market-impact/impact-persistence",
+          "multi-venue/features/market-impact/impact-decay",
+          "multi-venue/features/market-impact/cross-venue-absorption-efficiency",
+          "multi-venue/features/market-impact/price-recovery-synchronization",
+          "multi-venue/features/market-impact/relative-impact-asymmetry",
+          "multi-venue/features/market-impact/impact-response-dispersion",
+          "multi-venue/features/market-impact/cross-market-response-matrices"
+        ]
+      },
+      {
+        "title": "Statistical dependence",
+        "pages": [
+          "multi-venue/features/dependence",
+          "multi-venue/features/dependence/rolling-covariance",
+          "multi-venue/features/dependence/rolling-correlation",
+          "multi-venue/features/dependence/cross-correlation",
+          "multi-venue/features/dependence/lead-lag-correlation",
+          "multi-venue/features/dependence/asynchronous-covariance",
+          "multi-venue/features/dependence/hayashi-yoshida-covariance",
+          "multi-venue/features/dependence/partial-correlation",
+          "multi-venue/features/dependence/mutual-information",
+          "multi-venue/features/dependence/conditional-mutual-information",
+          "multi-venue/features/dependence/transfer-entropy",
+          "multi-venue/features/dependence/cointegration-residuals",
+          "multi-venue/features/dependence/dynamic-correlation-matrices",
+          "multi-venue/features/dependence/directional-dependency-matrices",
+          "multi-venue/features/dependence/cross-venue-return-synchronization"
+        ]
+      },
+      {
+        "title": "Network analysis",
+        "pages": [
+          "multi-venue/features/network",
+          "multi-venue/features/network/venue-centrality",
+          "multi-venue/features/network/network-concentration",
+          "multi-venue/features/network/leadership-centrality",
+          "multi-venue/features/network/influence-distribution",
+          "multi-venue/features/network/network-density",
+          "multi-venue/features/network/community-structure",
+          "multi-venue/features/network/relationship-persistence",
+          "multi-venue/features/network/leadership-transitions",
+          "multi-venue/features/network/market-fragmentation-regimes"
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Multi-venue sampling",
+    "pages": [
+      "multi-venue/sampling",
+      "multi-venue/sampling/generalized-operators",
+      "multi-venue/sampling/compatibility-matrix",
+      "multi-venue/sampling/external-clock",
+      "multi-venue/sampling/output-semantics",
+      "multi-venue/sampling/composition",
+      "multi-venue/sampling/venue-consensus-bars",
+      "multi-venue/sampling/flow-disagreement-bars",
+      "multi-venue/sampling/price-convergence-bars",
+      "multi-venue/sampling/liquidity-migration-bars",
+      "multi-venue/sampling/cross-venue-propagation-bars",
+      "multi-venue/sampling/liquidity-withdrawal-bars",
+      "multi-venue/sampling/venue-dominance-bars",
+      "multi-venue/sampling/distributed-absorption-bars",
+      "multi-venue/sampling/market-participation-bars",
+      "multi-venue/sampling/consensus-breakout-bars",
+      "multi-venue/sampling/leadership-transition-bars",
+      "multi-venue/sampling/spatial-agreement-bars",
+      "multi-venue/sampling/multi-venue-divergence-bars",
+      "multi-venue/sampling/laboratory"
+    ]
+  },
+  {
     "title": "Performance Engineering",
     "pages": [
       "performance",

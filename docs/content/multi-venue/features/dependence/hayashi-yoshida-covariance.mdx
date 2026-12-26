@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Covariance from every pair of overlapping observation intervals.
+kind: feature
+inputs: quotes, trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(1) amortized per tick
+memory: O(intervals in window)
+clock: each tick
+provenance: established-math
+review: unreviewed
+fitted: no
+implementation: none
+preview: \sum\Delta X_i\Delta Y_j 1[\cap]
+---
+
+# Hayashi–Yoshida covariance
+
+**Classification:** Established statistical or mathematical method, applied to multi-venue inputs. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Uses all ticks of non-synchronous series without interpolation.
+
+## Intuition
+
+Multiply increments whose time intervals overlap and add.
+
+## Definition
+
+$$
+\widehat{\langle X,Y\rangle}=\sum_{i,j}\Delta X_i\,\Delta Y_j\,\mathbf 1\big[I_i\cap J_j\ne\emptyset\big]
+$$
+
+**Notation.** $I_i=(t_{i-1},t_i]$ and $J_j$ likewise for B.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Mid or trade-price stream of each venue on one receipt clock |
+| Market states | Per pair: rolling moments or a window of observations |
+| Alignment | Common interval grid with as-of values unless the estimator is stated to be asynchronous |
+| Computation scope | Pairwise |
+| Parameters | Window. |
+| Initialization and warm-up | One overlapping pair. |
+
+## Computation
+
+**Incremental.** Keep the last intervals of both series; each new tick adds its overlaps.
+
+**Offline.** Two-pointer sweep over both series.
+
+```text
+two pointers over intervals; add dX*dY while they overlap
+```
+
+## Worked example
+
+Invented numbers.
+
+With the ticks of the [asynchronous covariance](asynchronous-covariance.mdx) example the estimate is 4, against 3 from refresh-time sampling.
+
+## Interpretation
+
+The normalized ratio is not guaranteed to lie in [-1, 1].
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) amortized per tick |
+| Memory complexity | O(intervals in window) |
+| Numerical stability | Center with rolling (Welford) updates, recompute from the window periodically, and clamp correlations to [-1, 1] only after checking the excess is rounding. |
+
+## Missing data
+
+Intervals with a gap or a stale leg are removed pairwise, never filled with zero. Publish the number of pairs used.
+
+## Biases and limitations
+
+Does not correct receipt delay or microstructure noise; designed for diffusion observed at exogenous times.
+
+## Related indicators
+
+[Asynchronous covariance](asynchronous-covariance.mdx) · [Rolling moments](../../../features/operators/rolling-moments.mdx)
+
+## References
+
+- Hayashi, T. and Yoshida, N. (2005). On covariance estimation of non-synchronously observed diffusion processes. *Bernoulli*, 11(2), 359–379. [doi:10.3150/bj/1116340299](https://doi.org/10.3150/bj/1116340299)
+- Hoffmann, M., Rosenbaum, M. and Yoshida, N. (2013). Estimation of the lead-lag parameter from non-synchronous data. *Bernoulli*, 19(2), 426–461. [doi:10.3150/11-BEJ407](https://doi.org/10.3150/11-BEJ407)

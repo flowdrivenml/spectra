@@ -1,0 +1,103 @@
+---
+status: proposed
+description: Hasbrouck decomposition of the variance of the common efficient price innovation.
+kind: feature
+inputs: quotes, trades, multi-venue
+output: vector
+incremental: no
+time: O(W (V p)^2 + (V p)^3) per refit
+memory: O(W V)
+clock: refit schedule
+provenance: established-math
+review: unreviewed
+fitted: yes
+implementation: none
+preview: (\psi F)_j^2/\psi\Omega\psi\'
+---
+
+# Information share
+
+**Classification:** Established statistical or mathematical method, applied to multi-venue inputs. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Asks which market innovations account for the variance of the shared efficient price.
+
+## Intuition
+
+Fit an error-correction model, then split the variance of the permanent shock between markets.
+
+## Definition
+
+$$
+p_t\ \text{cointegrated},\quad \Delta p_t=\alpha\,\beta' p_{t-1}+\sum_j\Gamma_j\Delta p_{t-j}+\varepsilon_t,\quad \Omega=\operatorname{Var}(\varepsilon_t)
+$$
+
+$$
+IS_j=\frac{([\psi F]_j)^2}{\psi\,\Omega\,\psi'},\qquad FF'=\Omega
+$$
+
+**Notation.** $\psi$ is the common row of the long-run impact matrix (proportional to $\alpha_\perp'$ for one common trend with unit coefficients), $F$ a lower-triangular Cholesky factor. $F$ depends on the ordering of the venues, so report **bounds** over orderings.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Best-quote stream of each participating venue; quote-currency conversion stream when currencies differ |
+| Market states | Per venue: latest valid two-sided quote, its receipt time and feed segment |
+| Alignment | Causal as-of on one receipt clock; every leg no older than `max_age` |
+| Computation scope | Network (all venues jointly) |
+| Parameters | Sampling interval, lag order, window, cointegrating vector (fixed or estimated), orderings. |
+| Initialization and warm-up | Needs a full estimation window; a model that fails the cointegration diagnostic yields undefined. |
+
+## Computation
+
+**Incremental.** Not incremental in general: refit on a schedule over past data and publish the estimate with its fit window. Recursive least squares for fixed lags is an approximation to be checked against refits.
+
+**Offline.** Estimate the VECM per window in FinThesis or a reference implementation, then apply the formula; keep the estimates as a parameter series.
+
+```text
+fit VECM on window ending at t
+check cointegration and residual diagnostics
+psi = common long-run row
+for each ordering: F = cholesky(Omega[ordering]); IS = (psi F)^2 / (psi Omega psi')
+emit min and max per venue
+```
+
+## Worked example
+
+Invented numbers.
+
+With $\alpha=(-0.1,0.3)$ the common weights are (0.75, 0.25). With unit variances and correlation 0.5, market 1 has an information share of 0.942 when ordered first and 0.519 when ordered second: the bounds are wide.
+
+## Interpretation
+
+A share of permanent-innovation variance under the fitted model. Wide bounds mean the data cannot separate the markets at this sampling frequency. Lien and Shrestha propose an ordering-invariant factorization as an alternative.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(W (V p)^2 + (V p)^3) per refit |
+| Memory complexity | O(W V) |
+| Numerical stability | Cholesky of a near-singular $\Omega$ is unstable; check the condition number and report failure. |
+
+## Missing data
+
+A missing, crossed, one-sided or stale quote removes the venue; the value is undefined below `min_venues`. A feed gap removes the venue until a new quote arrives.
+
+## Biases and limitations
+
+Requires cointegration with a stable relationship; sensitive to sampling interval (coarse intervals raise contemporaneous correlation and widen the bounds), to timestamp quality, to lag length and to window. Crypto venues with stablecoin quotes can have nonstationary basis that breaks the model.
+
+## Related indicators
+
+[Component share](component-share.mdx) · [Cointegration residuals](../dependence/cointegration-residuals.mdx)
+
+## References
+
+- Hasbrouck, J. (1995). One security, many markets: determining the contributions to price discovery. *The Journal of Finance*, 50(4), 1175–1199. [doi:10.1111/j.1540-6261.1995.tb04054.x](https://doi.org/10.1111/j.1540-6261.1995.tb04054.x)
+- Baillie, R. T., Booth, G. G., Tse, Y. and Zabotina, T. (2002). Price discovery and common factor models. *Journal of Financial Markets*, 5(3), 309–321. [doi:10.1016/S1386-4181(02)00027-7](https://doi.org/10.1016/S1386-4181(02)00027-7)
+- de Jong, F. (2002). Measures of contributions to price discovery: a comparison. *Journal of Financial Markets*, 5(3), 323–327. [doi:10.1016/S1386-4181(02)00028-9](https://doi.org/10.1016/S1386-4181(02)00028-9)
+- Putniņš, T. J. (2013). What do price discovery metrics really measure? *Journal of Empirical Finance*, 23, 68–83. [doi:10.1016/j.jempfin.2013.05.004](https://doi.org/10.1016/j.jempfin.2013.05.004)
+- Lien, D. and Shrestha, K. (2009). A new information share measure. *Journal of Futures Markets*, 29(4), 377–395. [doi:10.1002/fut.20356](https://doi.org/10.1002/fut.20356)

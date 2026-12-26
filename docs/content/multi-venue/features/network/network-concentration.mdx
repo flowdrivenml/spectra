@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Herfindahl index of venue shares of out-strength.
+kind: feature
+inputs: features, multi-venue
+output: scalar
+incremental: delayed
+time: O(V) per refresh after strengths
+memory: O(V)
+clock: matrix refresh
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: \sum (c_u/c)^2
+---
+
+# Network concentration
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Whether estimated dependence originates from one venue.
+
+## Intuition
+
+Concentration of outgoing weight.
+
+## Definition
+
+$$
+H=\sum_u\Big(\frac{c_u}{\sum_w c_w}\Big)^2
+$$
+
+**Notation.** $c_u$ is [venue centrality](venue-centrality.mdx). $W_{uv}\ge0$ is the estimated weight of $u\to v$ from a [directional dependency matrix](../dependence/directional-dependency-matrices.mdx), with delay and uncertainty as edge attributes.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | An estimated directed dependency matrix and its sample sizes and uncertainty |
+| Market states | Current adjacency matrix, previous matrices for persistence |
+| Alignment | Every edge estimated over the same window from data available at the publication time |
+| Computation scope | Network |
+| Parameters | Matrix definition, threshold. |
+| Initialization and warm-up | Undefined until every required edge has an estimate. |
+
+## Computation
+
+**Incremental.** Recompute from strengths.
+
+**Offline.** Compute per stored matrix.
+
+```text
+emit hhi(c)
+```
+
+## Worked example
+
+Invented numbers.
+
+The example uses three venues with directed weights A→B 0.5, A→C 0.3, B→C 0.2 and C→A 0.1. Shares of out-strength give a concentration of 0.570.
+
+## Interpretation
+
+From $1/V$ to 1.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per refresh after strengths |
+| Memory complexity | O(V) |
+| Numerical stability | Normalize only when the total weight is above a floor; graph algorithms use a fixed node order and tie-break so results are reproducible. |
+
+## Missing data
+
+A venue removed from the matrix removes its row and column; compare only windows with equal node sets or report the change.
+
+## Biases and limitations
+
+Undefined with zero total weight.
+
+## Related indicators
+
+[Venue centrality](venue-centrality.mdx) · [Network density](network-density.mdx)
+
+## References
+
+No publication is cited for this definition.

@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Rolling correlation of two venues depth changes.
+kind: feature
+inputs: l2, multi-venue
+output: scalar
+incremental: delayed
+time: O(1) per interval
+memory: O(W)
+clock: completed intervals
+provenance: established-math
+review: unreviewed
+fitted: no
+implementation: none
+preview: \mathrm{corr}(\Delta D_A,\Delta D_B)
+---
+
+# Depth correlation
+
+**Classification:** Established statistical or mathematical method, applied to multi-venue inputs. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Tests whether liquidity is supplied and withdrawn together.
+
+## Intuition
+
+Pearson correlation of per-interval depth changes.
+
+## Definition
+
+$$
+\rho^D_{AB}=\operatorname{corr}(\Delta D_{A,k},\,\Delta D_{B,k})
+$$
+
+**Notation.** $\Delta D_{v,k}$ is the change of band depth over interval $k$; changes, not levels, to avoid spurious correlation of trends.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams for quote currency and contracts |
+| Market states | Per venue synchronized book, mid, band depth, feed segment |
+| Alignment | Latest valid book per venue as of t on the receipt clock, age at most `max_age` |
+| Computation scope | Pairwise |
+| Parameters | Interval, window, band, side. |
+| Initialization and warm-up | A full window of complete intervals; undefined if either series is constant. |
+
+## Computation
+
+**Incremental.** Rolling moments.
+
+**Offline.** Sample depth on the grid, difference, correlate.
+
+```text
+at boundary: push (dA, dB); update rolling moments
+emit cov/sqrt(varA*varB)
+```
+
+## Worked example
+
+Invented numbers.
+
+Depth changes (1, 2, 3, 4) and (2, 1, 4, 3) correlate 0.6.
+
+## Interpretation
+
+Positive: depth moves together. Commonality in liquidity across assets is documented by Chordia, Roll and Subrahmanyam; this venue version is an application, not their result.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per interval |
+| Memory complexity | O(W) |
+| Numerical stability | Keep quantities in integer increments of a common base unit; recompute running sums from venue states at a fixed cadence to bound float drift. |
+
+## Missing data
+
+A venue that is stale, gapped or awaiting a snapshot is removed with all of its quantities and listed. Totals over different memberships are not comparable.
+
+## Biases and limitations
+
+Common mid moves shift both bands; asynchrony attenuates at short intervals.
+
+## Related indicators
+
+[Rolling correlation](../dependence/rolling-correlation.mdx) · [Correlation](../../../features/operators/correlation.mdx)
+
+## References
+
+- Chordia, T., Roll, R. and Subrahmanyam, A. (2000). Commonality in liquidity. *Journal of Financial Economics*, 56(1), 3–28. [doi:10.1016/S0304-405X(99)00057-4](https://doi.org/10.1016/S0304-405X(99)00057-4)

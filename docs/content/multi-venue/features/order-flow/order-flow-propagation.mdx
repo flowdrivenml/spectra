@@ -1,0 +1,96 @@
+---
+status: exploratory
+description: Average signed flow on one venue in the window after an imbalance event on another.
+kind: feature
+inputs: trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(open events) per trade
+memory: O(window of events)
+clock: event horizon end
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \langle s_eF_{B,(t_e,t_e+\tau]}\rangle
+---
+
+# Order flow propagation
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Tests whether aggressive flow appears elsewhere after it appears on a source venue.
+
+## Intuition
+
+After each burst on A, look at what B did next, signed by the direction of the burst.
+
+## Definition
+
+$$
+P_{A\to B}(\tau)=\frac1{|E|}\sum_{e\in E} s_e\, F_{B,(t_e,t_e+\tau]}
+$$
+
+**Notation.** $E$ is the set of imbalance events on $A$ (for example $|F_A|$ above a threshold in a completed interval), $s_e$ their sign. The term of event $e$ becomes known at $t_e+\tau$.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trade stream with aggressor side from each venue; currency and contract conversion where needed |
+| Market states | Per venue: signed and gross accumulators of the open interval, feed segment |
+| Alignment | Trades assigned to the interval by receipt time; the interval closes for all venues at the same boundary |
+| Computation scope | Pairwise |
+| Parameters | Source, target, event threshold, horizon $\tau$, window of events. |
+| Initialization and warm-up | Undefined until one event has completed its horizon. |
+
+## Computation
+
+**Incremental.** Queue open events; when $t_e+\tau$ passes, add $s_e F_B$ to a rolling mean.
+
+**Offline.** Label events, join the following window of B, average; store event-time terms only as research labels.
+
+```text
+on source event: open.push(t, sign)
+on B trade: add to every open event window
+when now >= e.t + tau: mean.add(e.sign * e.flow)
+```
+
+## Worked example
+
+Invented numbers.
+
+Events +, -, + on A are followed on B by +3, -1, -2: the propagation value is 0.667 (thousands of USDT).
+
+## Interpretation
+
+Positive: B flow tends to follow the direction of A bursts in this sample. The value at $t$ uses only events with $t_e+\tau\le t$. Association, not causation: a common signal reaching both gives the same pattern.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(open events) per trade |
+| Memory complexity | O(window of events) |
+| Numerical stability | Sum in base units or common-currency notional with compensated or fixed-point addition; never subtract two large running totals to obtain an interval value without resetting. |
+
+## Missing data
+
+A venue with a gap inside the interval is excluded from that interval and listed; a live venue without trades contributes zero. Unknown-side trades are excluded from signed sums and counted.
+
+## Biases and limitations
+
+Overlapping events, serial correlation of flow and receipt delays all inflate it. Compare with a time-shifted placebo.
+
+## Related indicators
+
+[Cross-venue impact response](../market-impact/cross-venue-impact-response.mdx) · [Order flow synchronization](order-flow-synchronization.mdx)
+
+## References
+
+- Albers, J., Cucuringu, M., Howison, S. and Shestopaloff, A. Y. (2021). Fragmentation, price formation and cross-impact in Bitcoin markets. *Applied Mathematical Finance*, 28(5), 395–448. [doi:10.1080/1350486X.2022.2080083](https://doi.org/10.1080/1350486X.2022.2080083), preprint [arXiv:2108.09750](https://arxiv.org/abs/2108.09750)
+- Benzaquen, M., Mastromatteo, I., Eisler, Z. and Bouchaud, J.-P. (2017). Dissecting cross-impact on stock markets: an empirical analysis. *Journal of Statistical Mechanics*, 2017(2), 023406. [doi:10.1088/1742-5468/aa53f7](https://doi.org/10.1088/1742-5468/aa53f7)
+
+These references concern the established methods nearby. They do not propose this construction.

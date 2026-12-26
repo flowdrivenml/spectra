@@ -1,0 +1,41 @@
+---
+status: proposed
+description: Venues as nodes, estimated relationships as directed weighted edges.
+wide: true
+---
+
+# Network analysis
+
+Venues as nodes, estimated relationships as directed weighted edges.
+
+| Element | Meaning |
+| --- | --- |
+| Node | a venue or instrument stream |
+| Edge | an estimated relationship |
+| Direction | estimated directional dependence |
+| Weight | relationship strength, non-negative |
+| Attributes | delay, sample size, uncertainty |
+
+```mermaid Invented weights used by the worked examples
+flowchart LR
+  A[Venue A] -->|0.5| B[Venue B]
+  A -->|0.3| C[Venue C]
+  B -->|0.2| C
+  C -->|0.1| A
+```
+
+A network is only as good as its edges: the same estimator limits, delays and multiple-testing problems apply, and graph measures can amplify them. Edges are not causal links. Dense networks cost $O(V^2)$ estimates and storage; sparse selected pairs or an anchor venue reduce this. Small groups of venues make several graph statistics nearly trivial.
+
+## Indicators
+
+| Indicator | What it is | Classification | Scope | Updates |
+| --- | --- | --- | --- | --- |
+| [Venue centrality](venue-centrality.mdx) | Weighted out-strength of each venue in the dependency network. | adaptation | Network | on completion |
+| [Network concentration](network-concentration.mdx) | Herfindahl index of venue shares of out-strength. | adaptation | Network | on completion |
+| [Leadership centrality](leadership-centrality.mdx) | Outgoing minus incoming weight of each venue over total weight. | adaptation | Network | on completion |
+| [Influence distribution](influence-distribution.mdx) | Normalized entropy of out-strength shares. | adaptation | Network | on completion |
+| [Network density](network-density.mdx) | Share of directed venue pairs with a weight above a threshold. | adaptation | Network | on completion |
+| [Community structure](community-structure.mdx) | Modularity of a partition of venues into groups. | adaptation | Network | refit |
+| [Relationship persistence](relationship-persistence.mdx) | Jaccard similarity of edge sets in consecutive windows. | adaptation | Network | on completion |
+| [Leadership transitions](leadership-transitions.mdx) | Events at which the most central source venue changes and stays changed. | adaptation | Network | on completion |
+| [Market fragmentation regimes](market-fragmentation-regimes.mdx) | Hysteresis classification of the group as fragmented, mixed or integrated. | adaptation | Network | on completion |

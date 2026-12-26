@@ -1,0 +1,92 @@
+---
+status: exploratory
+description: Decline of absorbed quantity per unit of adverse displacement between visits.
+kind: feature
+inputs: l2, trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(1) per visit
+memory: O(zones)
+clock: visit end
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: 1-\eta_{last}/\eta_{first}
+---
+
+# Absorption exhaustion
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+A zone that needs less aggression to give way may be losing its passive interest.
+
+## Intuition
+
+Efficiency of later visits relative to the first.
+
+## Definition
+
+$$
+X=1-\frac{\eta_{last}}{\eta_{first}},\qquad \eta_k=\frac{q_k}{1+d_k/\kappa}
+$$
+
+**Notation.** Absorption is an **inferred** phenomenon from observable activity; aggregated L2 data cannot establish intentions, identities or complete order-level behaviour. $q_k$ is aggressive volume into the zone in visit $k$, $d_k$ the worst adverse displacement in bps.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trades with aggressor side and L2 book of each venue; conversion streams |
+| Market states | Per venue book, pending unscored trades, absorbed volume by bin, zone and visit state |
+| Alignment | Each trade is scored against the next book of the **same** venue; venue results are combined as of t by receipt time |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | $\kappa$, visit rule, which visits are compared. |
+| Initialization and warm-up | Two completed visits. |
+
+## Computation
+
+**Incremental.** Keep first and latest visit efficiencies per zone.
+
+**Offline.** Per-visit aggregation then ratio.
+
+```text
+at visit end: eta = q/(1 + d/kappa)
+if first is None: first = eta else emit 1 - eta/first
+```
+
+## Worked example
+
+Invented numbers.
+
+First visit: 20 traded, no displacement, $\eta=20$. Third visit: 18 traded, 2 bps, $\kappa=1$, $\eta=6$. Exhaustion 0.7.
+
+## Interpretation
+
+Positive: efficiency fell; negative: it improved. It does not observe remaining resting interest.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per visit |
+| Memory complexity | O(zones) |
+| Numerical stability | Keep absorbed mass with lazy exponential decay; require a floor on every denominator (quantity, displacement) and publish it. |
+
+## Missing data
+
+A trade without a later book in the same segment is never scored and is counted. A venue gap removes its pending trades and marks its history incomplete; breadth is computed over eligible venues only and reports their number.
+
+## Biases and limitations
+
+Two visits only; noisy, and confounded with volatility.
+
+## Related indicators
+
+[Absorption persistence](absorption-persistence.mdx) · [Level exhaustion](../../../features/support-resistance/level-exhaustion.mdx) · [Cross-venue absorption efficiency](../market-impact/cross-venue-absorption-efficiency.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

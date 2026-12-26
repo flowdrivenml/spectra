@@ -1,0 +1,97 @@
+---
+status: exploratory
+description: Aggressive volume on several venues, each trade weighted by how little price moved against it.
+kind: feature
+inputs: l2, trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(pending) per book; O(bins) per read
+memory: O(V × bins + pending)
+clock: response books and visit ends
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: demonstration
+preview: \sum_v\sum q_iG_i
+---
+
+# Consolidated absorption strength
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Combines the single-venue gate of response-gated absorption over a group.
+
+## Intuition
+
+Traded size counts in full when price held and is discounted as price gave way.
+
+## Definition
+
+$$
+A^{s}_t(Z)=\sum_{v}\sum_{i\in v,\,p_i\in Z,\,s_i=s} q_i\,G_i,\qquad G_i=e^{-[s_i\,\Delta m_i]^+/\kappa}
+$$
+
+**Notation.** Absorption is an **inferred** phenomenon from observable activity; aggregated L2 data cannot establish intentions, identities or complete order-level behaviour. $Z$ is a price zone, $\Delta m_i$ the displacement after the trade in bps (local mid, or consolidated mid as a declared variant), $\kappa$ a scale.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trades with aggressor side and L2 book of each venue; conversion streams |
+| Market states | Per venue book, pending unscored trades, absorbed volume by bin, zone and visit state |
+| Alignment | Each trade is scored against the next book of the **same** venue; venue results are combined as of t by receipt time |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Zone, $\kappa$, displacement source, half-life, response horizon. |
+| Initialization and warm-up | First value after the first scored trade. |
+
+## Computation
+
+**Incremental.** Per venue pending trades, scored at the next book; add to the zone accumulator with decay.
+
+**Offline.** Replay per venue, join each trade with its response book, sum over the zone.
+
+```text
+on trade(v): pending[v].push(i)
+on book(v): for i in pending[v]: A[bin(p_i)] += q_i*gate(adverse(i), kappa); clear
+emit sum over bins in Z
+```
+
+## Worked example
+
+Invented numbers.
+
+Sells of 10 with no adverse move and of 6 with a 2 bps adverse move, $\kappa=2$ bps, give 12.207.
+
+## Interpretation
+
+Larger means more aggressive volume was met without much price response. Local and consolidated displacement give different measures.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(pending) per book; O(bins) per read |
+| Memory complexity | O(V × bins + pending) |
+| Numerical stability | Keep absorbed mass with lazy exponential decay; require a floor on every denominator (quantity, displacement) and publish it. |
+
+## Missing data
+
+A trade without a later book in the same segment is never scored and is counted. A venue gap removes its pending trades and marks its history incomplete; breadth is computed over eligible venues only and reports their number.
+
+## Biases and limitations
+
+Refills between snapshots, hidden size and offsetting flow produce the same observation.
+
+## Demonstration
+
+<FeatureDemo id="multi-venue/features/support-resistance/consolidated-absorption-strength" />
+
+## Related indicators
+
+[Cross-venue absorption agreement](absorption-cross-venue-agreement.mdx) · [Cross-venue absorption zones](../spatial/cross-venue-absorption-zones.mdx) · [Gated absorbed quantity](../../../features/support-resistance/gated-absorption.mdx) · [Absorbed selling support](../../../features/support-resistance/absorbed-selling-support.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

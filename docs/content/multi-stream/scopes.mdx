@@ -1,0 +1,52 @@
+---
+status: proposed
+nav: Computation scopes
+description: Local, consolidated, relative, pairwise, leave-one-out, network and basket computation of one definition.
+---
+
+# Computation scopes
+
+A scope says which streams a definition reads and how they are related. The mathematical definition of an indicator stays on its page; the scope is a parameter.
+
+| Scope | Reads | Output | Example |
+| --- | --- | --- | --- |
+| Local | One venue | One series | Order flow imbalance on Binance BTC-USDT |
+| Consolidated | A group | One series | Signed notional across three venues |
+| Relative | A target and a reference | Target against reference | Bybit imbalance against external imbalance |
+| Pairwise | Two markets | One series per pair | Price divergence between two venues |
+| Leave-one-out | A group without the target | One series per target | Pressure everywhere except Bybit |
+| Network | A group | Matrix or graph | Estimated lead-lag relationships |
+| Basket | Weighted instruments | Reference series | Return relative to a basket |
+
+```mermaid One definition, different inputs
+flowchart LR
+  D[Feature definition] --> L[Local: one state]
+  D --> C[Consolidated: group]
+  D --> R[Relative: target and reference]
+  C --> X[Combine stage]
+  R --> X
+```
+
+## Reuse without duplicating mathematics
+
+An operator is written against an **observation source** and, where needed, a **combiner**. The same imbalance kernel receives one venue's events, or the merged events of a group. A relative feature is two instances and a comparison. Nothing is implemented twice.
+
+This works only if the three stages are explicit:
+
+| `combine_stage` | Meaning |
+| --- | --- |
+| `observations` | Aggregate comparable raw observations, then compute once |
+| `outputs` | Compute per venue with independent state, then combine the values |
+| `states` | Compute a relationship between maintained states, such as a covariance |
+
+Some definitions admit only some stages. Order book imbalance from best levels has no meaning on a naive union of books with different ticks and ages; a count of trades combined at observation level depends on each venue's trade aggregation. Each feature page should state which stages it supports.
+
+## Leave-one-out
+
+$$
+F_{-u,t} = \sum_{v \in E_t \setminus \{u\}} F_{v,t}
+$$
+
+For a sum this is the total minus one term, $O(1)$ per target. For a median it is a separate selection. Comparing a venue with a reference that contains it biases the comparison towards agreement, so relative features should use leave-one-out references unless the question is share of the total.
+
+For the flows $+5$, $-4$ and $+1$ million on three venues, the total is $+2$ million and the leave-one-out reference of the second venue is $+6$ million: that venue is selling against the rest.

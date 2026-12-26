@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Correlation of two venues after removing the linear effect of a third.
+kind: feature
+inputs: quotes, trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(1) per interval plus O(V^3) per inversion
+memory: O(W + V^2)
+clock: completed intervals
+provenance: established-math
+review: unreviewed
+fitted: no
+implementation: none
+preview: \rho_{AB\cdot C}
+---
+
+# Partial correlation
+
+**Classification:** Established statistical or mathematical method, applied to multi-venue inputs. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Distinguishes a direct association from one explained by a common venue or index.
+
+## Intuition
+
+Correlate the residuals after regressing both on the control.
+
+## Definition
+
+$$
+\rho_{AB\cdot C}=\frac{\rho_{AB}-\rho_{AC}\rho_{BC}}{\sqrt{(1-\rho_{AC}^2)(1-\rho_{BC}^2)}}
+$$
+
+**Notation.** Control $C$ may be a venue, a reference return or a set of them (then use the inverse correlation matrix).
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Mid or trade-price stream of each venue on one receipt clock |
+| Market states | Per pair: rolling moments or a window of observations |
+| Alignment | Common interval grid with as-of values unless the estimator is stated to be asynchronous |
+| Computation scope | Pairwise given controls |
+| Parameters | h, W, control set. |
+| Initialization and warm-up | Full window; matrix well-conditioned. |
+
+## Computation
+
+**Incremental.** Rolling covariance matrix; solve on read.
+
+**Offline.** Per window precision matrix.
+
+```text
+P = inverse(C_window + ridge)
+emit -P[a,b]/sqrt(P[a,a]*P[b,b])
+```
+
+## Worked example
+
+Invented numbers.
+
+All three pairwise correlations 0.8 give a partial correlation of 0.444.
+
+## Interpretation
+
+Association net of linear control only.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per interval plus O(V^3) per inversion |
+| Memory complexity | O(W + V^2) |
+| Numerical stability | Center with rolling (Welford) updates, recompute from the window periodically, and clamp correlations to [-1, 1] only after checking the excess is rounding. |
+
+## Missing data
+
+Intervals with a gap or a stale leg are removed pairwise, never filled with zero. Publish the number of pairs used.
+
+## Biases and limitations
+
+Near-collinear venues make it ill-conditioned.
+
+## Related indicators
+
+[Rolling correlation](rolling-correlation.mdx) · [Dynamic correlation matrices](dynamic-correlation-matrices.mdx)
+
+## References
+
+No publication is cited for this definition.

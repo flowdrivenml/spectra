@@ -1,0 +1,40 @@
+---
+status: proposed
+description: Covariance, correlation, information and cointegration measures between venue series.
+wide: true
+---
+
+# Statistical dependence
+
+Covariance, correlation, information and cointegration measures between venue series.
+
+Estimated directional dependence is a statistical statement about these series. It is **not** economic causality.
+
+| Operator | Incremental in Spectra | Broader investigation |
+| --- | --- | --- |
+| Covariance, correlation, EWMA matrices, synchronization | plausible: constant or quadratic-in-venues updates | parameter sweeps in FinThesis |
+| Hayashi–Yoshida, refresh-time covariance | plausible: amortized constant per tick per pair | noise-robust variants offline |
+| Partial correlation | matrix maintenance incremental, inversion on demand | control-set selection in FinThesis |
+| Mutual and transfer information | histograms possible for tiny alphabets | estimation, surrogates and significance offline |
+| Cointegration | apply fixed coefficients | estimation and testing offline |
+
+With $V$ venues there are $V(V-1)/2$ unordered pairs and $V(V-1)$ directed ones. Select pairs or an anchor venue when that is too much. Testing many pairs and lags produces apparent findings by chance.
+
+## Indicators
+
+| Indicator | What it is | Classification | Scope | Updates |
+| --- | --- | --- | --- | --- |
+| [Rolling covariance](rolling-covariance.mdx) | Covariance of two venues interval returns over a trailing window. | established method | Pairwise | on completion |
+| [Rolling correlation](rolling-correlation.mdx) | Pearson correlation of two venues interval returns. | established method | Pairwise | on completion |
+| [Cross-correlation](cross-correlation.mdx) | Correlation of one venue returns with another venue returns at a lag. | established method | Pairwise | on completion |
+| [Lead–lag correlation](lead-lag-correlation.mdx) | Difference between the strongest positive-lag and strongest negative-lag correlation. | adaptation | Pairwise | on completion |
+| [Asynchronous covariance](asynchronous-covariance.mdx) | Realized covariance sampled at refresh times of both venues. | established method | Pairwise | on completion |
+| [Hayashi–Yoshida covariance](hayashi-yoshida-covariance.mdx) | Covariance from every pair of overlapping observation intervals. | established method | Pairwise | on completion |
+| [Partial correlation](partial-correlation.mdx) | Correlation of two venues after removing the linear effect of a third. | established method | Pairwise given controls | on completion |
+| [Mutual information](mutual-information.mdx) | Plug-in information shared between discretized venue series. | established method | Pairwise | on completion |
+| [Conditional mutual information](conditional-mutual-information.mdx) | Information shared by two series given a third. | established method | Pairwise | on completion |
+| [Transfer entropy](transfer-entropy.mdx) | Information the past of one series adds about the next value of another. | established method | Pairwise | on completion |
+| [Cointegration residuals](cointegration-residuals.mdx) | Deviation of two venue log prices from their fitted long-run relation. | established method | Pairwise | incremental |
+| [Dynamic correlation matrices](dynamic-correlation-matrices.mdx) | Exponentially weighted correlation matrix of all venue returns. | established method | Network | on completion |
+| [Directional dependency matrices](directional-dependency-matrices.mdx) | Matrix of directed pairwise dependence estimates and its net part. | adaptation | Network | on completion |
+| [Cross-venue return synchronization](cross-venue-return-synchronization.mdx) | Average absolute mean of venue return signs. | experimental | Network | on completion |

@@ -1,0 +1,93 @@
+---
+status: proposed
+description: Relative basis minus a causally estimated persistent basis.
+kind: feature
+inputs: quotes, multi-venue
+output: scalar
+incremental: yes
+time: O(log W) per observation
+memory: O(W)
+clock: quote updates of any member, timers
+provenance: adaptation
+review: unreviewed
+fitted: yes
+implementation: none
+preview: \beta_t-\hat\beta_{t^-}
+---
+
+# Basis-adjusted price divergence
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Venues that differ structurally are dislocated only when the gap leaves its usual level.
+
+## Intuition
+
+Subtract the normal gap, estimated from the past only, from the current gap.
+
+## Definition
+
+$$
+\delta^{adj}_t=\beta_t-\hat\beta_{t^-},\qquad \hat\beta_{t^-}=\operatorname{median}\{\beta_s: t-W\le s<t\}
+$$
+
+**Notation.** $\beta_t$ is the [relative price basis](relative-price-basis.mdx); $\hat\beta_{t^-}$ uses observations strictly before $t$; $W$ is the estimation window.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Best-quote stream of each participating venue; quote-currency conversion stream when currencies differ |
+| Market states | Per venue: latest valid two-sided quote, its receipt time and feed segment |
+| Alignment | Causal as-of on one receipt clock; every leg no older than `max_age` |
+| Computation scope | Pairwise |
+| Parameters | Window $W$, estimator (median or EWMA), minimum samples, sampling grid of $\beta$. |
+| Initialization and warm-up | Undefined until the window holds the minimum number of valid basis observations. |
+
+## Computation
+
+**Incremental.** Keep the window in an order-statistic structure or an EWMA; update it after the current value is emitted.
+
+**Offline.** Rolling median over the basis series, shifted by one observation so the current value is excluded.
+
+```text
+on basis(b, t):
+  if count(window) >= n_min: emit b - median(window)
+  window.push(t, b); window.expire(t - W)
+```
+
+## Worked example
+
+Invented numbers.
+
+Past basis observations 18, 22 and 20 bps have median 20. A current basis of 35 bps gives an adjusted divergence of 15 bps.
+
+## Interpretation
+
+Zero means the pair sits at its usual gap, not that the prices are equal.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(log W) per observation |
+| Memory complexity | O(W) |
+| Numerical stability | Work with ratios in basis points or with log prices; never compare unconverted prices. |
+
+## Missing data
+
+A missing, crossed, one-sided or stale quote removes the venue; the value is undefined below `min_venues`. A feed gap removes the venue until a new quote arrives.
+
+## Biases and limitations
+
+The estimate absorbs any dislocation that lasts longer than $W$. Funding changes move the true basis faster than a long window.
+
+## Related indicators
+
+[Relative price basis](relative-price-basis.mdx) · [Cointegration residuals](../dependence/cointegration-residuals.mdx)
+
+## References
+
+- Makarov, I. and Schoar, A. (2020). Trading and arbitrage in cryptocurrency markets. *Journal of Financial Economics*, 135(2), 293–319. [doi:10.1016/j.jfineco.2019.07.001](https://doi.org/10.1016/j.jfineco.2019.07.001)

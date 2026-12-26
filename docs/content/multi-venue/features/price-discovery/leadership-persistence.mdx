@@ -1,0 +1,92 @@
+---
+status: exploratory
+description: Probability that the leader of one period remains leader in the next.
+kind: feature
+inputs: quotes, multi-venue
+output: scalar
+incremental: delayed
+time: O(1) per period
+memory: O(n)
+clock: completed periods
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \#\{L_k=L_{k-1}\}/(n-1)
+---
+
+# Leadership persistence
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+A leadership claim that changes every second is not a relationship.
+
+## Intuition
+
+Count how often consecutive leader labels are the same.
+
+## Definition
+
+$$
+\pi_t=\frac{\#\{k\le n: L_k=L_{k-1}\}}{n-1}
+$$
+
+**Notation.** $L_k$ is the leader label of completed period or episode $k$, from any declared leadership measure; unresolved periods break the pair.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Best-quote stream of each participating venue; quote-currency conversion stream when currencies differ |
+| Market states | Per venue: latest valid two-sided quote, its receipt time and feed segment |
+| Alignment | Causal as-of on one receipt clock; every leg no older than `max_age` |
+| Computation scope | Network |
+| Parameters | Leadership measure, period, number of periods $n$. |
+| Initialization and warm-up | Needs two consecutive resolved labels. |
+
+## Computation
+
+**Incremental.** Two counters over a window of labels.
+
+**Offline.** Label every period, then a rolling comparison with the previous label.
+
+```text
+on label L: if prev defined: same = (L == prev); window.push(same)
+prev = L; emit mean(window)
+```
+
+## Worked example
+
+Invented numbers.
+
+Leaders A, A, A, B, B, A: three of five consecutive pairs agree, so persistence is 0.6.
+
+## Interpretation
+
+Near 1: stable label. Compare with the value expected by chance, $\sum_v f_v^2$, using the [leadership frequencies](price-leadership-frequency.mdx).
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per period |
+| Memory complexity | O(n) |
+| Numerical stability | Work with ratios in basis points or with log prices; never compare unconverted prices. |
+
+## Missing data
+
+A missing, crossed, one-sided or stale quote removes the venue; the value is undefined below `min_venues`. A feed gap removes the venue until a new quote arrives.
+
+## Biases and limitations
+
+A dominant venue gives high persistence automatically; overlapping estimation windows give it mechanically.
+
+## Related indicators
+
+[Leadership transition frequency](leadership-transition-frequency.mdx) · [Leadership transitions](../network/leadership-transitions.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

@@ -1,0 +1,91 @@
+---
+status: exploratory
+description: Quantity that left some venues while appearing on others over a horizon.
+kind: feature
+inputs: l2, multi-venue
+output: scalar
+incremental: yes
+time: O(V) per sample
+memory: O(V × samples in τ)
+clock: book updates of any member, timers
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \min(\text{losses},\text{gains})
+---
+
+# Liquidity migration
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Distinguishes transfer of depth between venues from a market-wide change.
+
+## Intuition
+
+The smaller of total losses and total gains across venues.
+
+## Definition
+
+$$
+G_t=\min\Big(\sum_v[D_{v,t-\tau}-D_{v,t}]^+,\ \sum_v[D_{v,t}-D_{v,t-\tau}]^+\Big)
+$$
+
+**Notation.** $[x]^+=\max(x,0)$. The signed per-venue changes are published alongside.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams for quote currency and contracts |
+| Market states | Per venue synchronized book, mid, band depth, feed segment |
+| Alignment | Latest valid book per venue as of t on the receipt clock, age at most `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Lag $\tau$, band, reference price, group. |
+| Initialization and warm-up | Needs depth at $t-\tau$ for all members. |
+
+## Computation
+
+**Incremental.** Queue of depth vectors; recompute on sample.
+
+**Offline.** Lagged differences per venue.
+
+```text
+d = D - D_lag; emit min(sum(max(-d,0)), sum(max(d,0))), d
+```
+
+## Worked example
+
+Invented numbers.
+
+Depth moves from (50, 30, 20) to (30, 30, 40): migration 20.
+
+## Interpretation
+
+An upper bound on transferred size: simultaneous unrelated cancellations and additions look the same. Aggregated books cannot show that the same participant moved.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per sample |
+| Memory complexity | O(V × samples in τ) |
+| Numerical stability | Keep quantities in integer increments of a common base unit; recompute running sums from venue states at a fixed cadence to bound float drift. |
+
+## Missing data
+
+A venue that is stale, gapped or awaiting a snapshot is removed with all of its quantities and listed. Totals over different memberships are not comparable.
+
+## Biases and limitations
+
+Mid moves shift orders in and out of the band and look like migration.
+
+## Related indicators
+
+[Liquidity redistribution](liquidity-redistribution.mdx) · [Spatial liquidity migration](../spatial/spatial-liquidity-migration.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

@@ -1,0 +1,91 @@
+---
+status: exploratory
+description: Dispersion of one source event response across target venues.
+kind: feature
+inputs: trades, quotes, multi-venue
+output: scalar
+incremental: delayed
+time: O(open events) per update
+memory: O(events in window)
+clock: horizon end of each event
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \mathrm{sd}_B R_{A\to B}
+---
+
+# Impact response dispersion
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Shows whether the market reacts as one.
+
+## Intuition
+
+Standard deviation of the responses of the targets.
+
+## Definition
+
+$$
+\sigma^{R}(\tau)=\operatorname{sd}_{B\ne A}\,R_{A\to B}(\tau)
+$$
+
+**Notation.** Same horizon, events and targets for every term. **Availability: retrospective response.** The term for an event at $t_k$ exists only at $t_k+\tau$. It may be exposed at $t\ge t_k+\tau$ as a summary of the past, never as a value at $t_k$. Future returns as labels are research targets and belong to FinThesis, not to this feature.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trades of the source venue(s) and quotes of the target venue on one receipt clock |
+| Market states | Per source: open events or interval flows; per target: mid history covering the horizon |
+| Alignment | Source events and target mids ordered by receipt time; the pre-event mid is the last received **before** the source event |
+| Computation scope | Network |
+| Parameters | τ, targets, window. |
+| Initialization and warm-up | Undefined until the minimum number of completed events or a full window. |
+
+## Computation
+
+**Incremental.** Keep open events in a queue ordered by horizon end; complete each once and update running statistics.
+
+**Offline.** Replay; join each source event with target mids at pre-event and horizon times; aggregate only completed terms.
+
+```text
+emit sd([R[A][B](tau) for B != A])
+```
+
+## Worked example
+
+Invented numbers.
+
+Target responses of 1, 2 and 6 bps have dispersion 2.16 bps.
+
+## Interpretation
+
+Low: similar reactions. Read with the mean response.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(open events) per update |
+| Memory complexity | O(events in window) |
+| Numerical stability | Use bps returns; floor denominators; report the number of events and their overlap. |
+
+## Missing data
+
+Events whose horizon crosses a gap or ends after the data are censored and counted, never given a partial response. A stale target mid makes the term undefined.
+
+## Biases and limitations
+
+Targets differ in tick size and update rate.
+
+## Related indicators
+
+[Cross-market response matrices](cross-market-response-matrices.mdx) · [Cross-venue return dispersion](../price-discovery/cross-venue-return-dispersion.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

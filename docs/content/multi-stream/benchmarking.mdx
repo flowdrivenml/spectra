@@ -1,0 +1,44 @@
+---
+status: proposed
+nav: Benchmarking
+description: Proposed experiments on the cost of multiple streams. No measurements exist.
+---
+
+# Benchmarking multi-stream computation
+
+This adds workloads to the [benchmarking framework](../benchmarking/index.mdx). **No multi-stream measurement exists.** Every candidate must reproduce the sequential reference before its speed is recorded.
+
+## Factors
+
+| Group | Vary |
+| --- | --- |
+| Size | Venues, instruments, active streams, market groups, overlap between groups |
+| Data | Event rates, rate imbalance, timestamp resolution, tie frequency, disorder |
+| Alignment | Strategy, merge implementation, watermark lateness, instant batches |
+| Computation | Consolidation operators, weighting, pairwise relationships, spatial bins, feature configurations |
+| Plan | Independent against consolidated, one worker against several, materialized against streaming, recomputation against communication |
+| Measure | Events per second, delay per event, memory per venue, cost per incremental update, visualization overhead |
+
+## Growth with the number of venues
+
+All unordered pairs of $V$ venues number
+
+$$
+\frac{V(V-1)}{2}
+$$
+
+that is 3 for 3 venues, 45 for 10 and 1225 for 50. Directed relationships are twice as many. State, updates and output columns grow with them, a change on one venue touches $V-1$ pairs, and a feature selection over all pairs multiplies the number of hypotheses a later study must correct for.
+
+Candidates to limit it: selected pairs, an anchor or reference venue ($V-1$ relationships), leave-one-out references ($V$), a sparse graph fixed from earlier data, and approximations whose error is stated. Which pairs to keep must be decided without future data.
+
+## Proposed experiments
+
+| Experiment | Question |
+| --- | --- |
+| One group, 2 to 16 synthetic venues | How cost per event grows with venue count |
+| Scan against incremental consolidation | At what venue count a maintained structure pays |
+| One worker against per-venue workers | When communication costs less than locality saves |
+| Materialized against streamed observations | After how many studies materialization pays |
+| Sequential ties against instant batches | Cost and output difference |
+
+Synthetic venues must be labelled; duplicating one venue's data is useful for scaling and useless for conclusions about markets. See [workloads](../benchmarking/workloads.mdx) and [reproducibility](../benchmarking/reproducibility.mdx).

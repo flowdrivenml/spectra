@@ -1,0 +1,92 @@
+---
+status: exploratory
+description: Bins whose consolidated quantity is large and contributed by several venues.
+kind: feature
+inputs: l2, multi-venue
+output: event
+incremental: yes
+time: O(log bins) per change
+memory: O(V × bins)
+clock: book updates and trades of any member
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: C_j>k\,\mathrm{med}\,C
+---
+
+# Cross-venue liquidity wall detection
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+A large resting amount spread over venues differs from one venue single large order.
+
+## Intuition
+
+Flag bins far above the typical bin that at least n venues contribute to.
+
+## Definition
+
+$$
+\text{wall}_j \iff C_j>k\cdot\operatorname{med}_\ell C_\ell\ \wedge\ \#\{v: q_{v,j}\ge a_{\min}\}\ge n
+$$
+
+**Notation.** $j$ indexes bins of a common grid in reference-relative coordinates; $q_{v,j}$ is venue $v$ quantity mapped into bin $j$ under the declared [grid policy](index.mdx#mapping-to-a-common-grid). $k$ is the size multiple.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams |
+| Market states | Per venue book or execution histogram on the common grid; reference price |
+| Alignment | Books as of t; executions assigned by receipt time; one reference price for all venues at each sample |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | $k$, $n$, $a_{\min}$, range, side. |
+| Initialization and warm-up | Needs a populated profile (minimum occupied bins). |
+
+## Computation
+
+**Incremental.** Order statistic structure over bins, plus venue counts per bin.
+
+**Offline.** Apply the rule per sample.
+
+```text
+on change: m = median(C)
+for j changed or all if m moved: wall[j] = C[j] > k*m and venues(j) >= n
+```
+
+## Worked example
+
+Invented numbers.
+
+Profile (4, 5, 30, 6, 5) has median 5; with $k=3$ only the third bin (30) exceeds 15, and venues contribute 10 and 20 to it, so it is a wall for $n=2$.
+
+## Interpretation
+
+An observation about displayed size. It does not show intent or that the size will remain.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(log bins) per change |
+| Memory complexity | O(V × bins) |
+| Numerical stability | Accumulate in integer base-quantity units per bin; when a source level spans several bins, split it so that the parts sum exactly to the original quantity. |
+
+## Missing data
+
+An ineligible venue is subtracted from every bin and listed. A bin with no quantity is 0 only when every member is live and its published depth reaches the bin; otherwise it is unknown.
+
+## Biases and limitations
+
+The median rule is fragile in sparse profiles; spoofed depth passes it.
+
+## Related indicators
+
+[Persistent multi-venue liquidity walls](persistent-multi-venue-liquidity-walls.mdx) · [Largest visible wall](../../../features/support-resistance/largest-visible-wall.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

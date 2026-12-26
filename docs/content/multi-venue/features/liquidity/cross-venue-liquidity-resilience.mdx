@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Fraction of consolidated depth lost in a shock that has returned at a fixed horizon.
+kind: feature
+inputs: l2, multi-venue
+output: scalar
+incremental: delayed
+time: O(1) per update
+memory: O(open episodes)
+clock: episode horizon
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: (D_{t_1+\tau}-D_{t_1})/(D_{t_0}-D_{t_1})
+---
+
+# Cross-venue liquidity resilience
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Resilience says how fast the market as a whole refills.
+
+## Intuition
+
+Where the total depth is after a set time, between trough and pre-shock level.
+
+## Definition
+
+$$
+\mathcal R(\tau)=\frac{D_{t_1+\tau}-D_{t_1}}{D_{t_0}-D_{t_1}}
+$$
+
+**Notation.** $D$ is consolidated band depth, $t_0$ pre-shock, $t_1$ trough. Resilience as a speed of book recovery is used in optimal execution models such as Obizhaeva and Wang; this fraction is a descriptive adaptation.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams for quote currency and contracts |
+| Market states | Per venue synchronized book, mid, band depth, feed segment |
+| Alignment | Latest valid book per venue as of t on the receipt clock, age at most `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Shock trigger, trough rule, $\tau$, band. |
+| Initialization and warm-up | After the first completed shock episode. |
+
+## Computation
+
+**Incremental.** Episode state with baseline totals.
+
+**Offline.** Scan forward from shocks.
+
+```text
+on trigger: d0 = before, d1 = depth at trigger (causal trough)
+at t1 + tau: emit (D - d1)/(d0 - d1)
+```
+
+## Worked example
+
+Invented numbers.
+
+Depth 100 before, 40 at the trough and 85 at the horizon give 0.75.
+
+## Interpretation
+
+Available only at $t_1+\tau$. It may exceed 1 or be negative if depth keeps falling.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per update |
+| Memory complexity | O(open episodes) |
+| Numerical stability | Keep quantities in integer increments of a common base unit; recompute running sums from venue states at a fixed cadence to bound float drift. |
+
+## Missing data
+
+A venue that is stale, gapped or awaiting a snapshot is removed with all of its quantities and listed. Totals over different memberships are not comparable.
+
+## Biases and limitations
+
+The trough is known only afterwards unless defined causally by the trigger time; state which.
+
+## Related indicators
+
+[Liquidity recovery dispersion](liquidity-recovery-dispersion.mdx) · [Impact decay](../market-impact/impact-decay.mdx)
+
+## References
+
+- Obizhaeva, A. and Wang, J. (2005). Optimal trading strategy and supply/demand dynamics. NBER Working Paper 11444. [doi:10.3386/w11444](https://doi.org/10.3386/w11444)

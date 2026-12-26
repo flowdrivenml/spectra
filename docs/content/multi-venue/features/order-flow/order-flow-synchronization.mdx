@@ -1,0 +1,92 @@
+---
+status: exploratory
+description: Share of intervals in which all active venues traded in the same net direction.
+kind: feature
+inputs: trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(V) per boundary
+memory: O(window)
+clock: completed intervals
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \#\text{unanimous}/\#\text{complete}
+---
+
+# Order flow synchronization
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Measures how often venue flows move together over time, not at one instant.
+
+## Intuition
+
+Count the intervals where every venue had the same sign.
+
+## Definition
+
+$$
+Y=\frac{\#\{k: |\sum_v\operatorname{sign}F_{v,k}|=V\}}{\#\{k: F_{v,k}\ne0\ \forall v\}}
+$$
+
+**Notation.** A $k$-of-$V$ rule is the configurable alternative. Intervals with an inactive venue are excluded and counted.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trade stream with aggressor side from each venue; currency and contract conversion where needed |
+| Market states | Per venue: signed and gross accumulators of the open interval, feed segment |
+| Alignment | Trades assigned to the interval by receipt time; the interval closes for all venues at the same boundary |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Interval, window, group, $k$. |
+| Initialization and warm-up | Needs one qualifying interval. |
+
+## Computation
+
+**Incremental.** Two counters over a window.
+
+**Offline.** Sign matrix per interval, then the ratio.
+
+```text
+at boundary: if all f[v] != 0: n++; if all same sign: a++
+emit a/n over window
+```
+
+## Worked example
+
+Invented numbers.
+
+Signs A (+,+,-,+), B (+,-,-,+), C (+,+,-,0): three intervals qualify, two are unanimous: 0.667.
+
+## Interpretation
+
+Compare with the value expected from independent venues with the same sign frequencies (0.25 for three symmetric venues).
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per boundary |
+| Memory complexity | O(window) |
+| Numerical stability | Sum in base units or common-currency notional with compensated or fixed-point addition; never subtract two large running totals to obtain an interval value without resetting. |
+
+## Missing data
+
+A venue with a gap inside the interval is excluded from that interval and listed; a live venue without trades contributes zero. Unknown-side trades are excluded from signed sums and counted.
+
+## Biases and limitations
+
+Shorter intervals leave few qualifying ones; a common clock error desynchronizes venues.
+
+## Related indicators
+
+[Order flow reversal agreement](order-flow-reversal-agreement.mdx) · [Cross-market synchronization](../../../features/cross-market/synchronization.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

@@ -1,0 +1,152 @@
+---
+status: exploratory
+nav: Liquidity migration
+description: A bar closes when the distribution of displayed liquidity across venues has moved sufficiently.
+---
+
+# Liquidity migration bars
+
+A proposed Spectra construction, demonstrated in website code only. No predictive value is claimed. Shared rules are on the [multi-venue sampling overview](index.mdx).
+
+## Motivation
+
+Total displayed depth can stay constant while it moves from one venue to another.
+
+## Research hypothesis
+
+Redistribution of displayed liquidity precedes changes in where trading and price formation happen. Untested.
+
+## Intuitive explanation
+
+Remember each venue's share of displayed depth at the last boundary and close when today's shares differ enough from it.
+
+## Mathematical formulation
+
+Displayed depth $\ell_{v,t}$ within a configured band around the venue's mid, shares $w_{v,t} = \ell_{v,t}/\sum_u \ell_{u,t}$, and the shares $w^\ast$ at the previous boundary:
+
+$$
+\Delta_t = \frac12 \sum_{v} \left\lvert w_{v,t} - w^\ast_v \right\rvert \;\ge\; \theta
+$$
+
+$\Delta_t \in [0,1]$ is the total variation distance: the fraction of all displayed liquidity that would have to move to restore the old distribution. **Other distances:** Jensen–Shannon divergence (bounded, more sensitive to small venues), Hellinger distance, or the change in a concentration index, which ignores *which* venue gained.
+
+## Required observations
+
+Depth inside the band on both sides, per venue.
+
+## Required streams
+
+One book stream per group venue. Instruments must use one quantity unit.
+
+## Configuration parameters
+
+<VenueBarParams id="liquidity-migration" />
+
+All rules also take the venue group, the price venue, `maxAge` for quote rules and `maxDurationMs`.
+
+## Initialization
+
+$w^\ast$ is set at the first event at which every venue is fresh and total depth reaches the minimum.
+
+## State variables
+
+Reference shares $w^\ast$, current depths.
+
+## Trigger conditions
+
+$\Delta_t \ge \theta$.
+
+## Rearming conditions
+
+Re-anchoring $w^\ast$ at each closure rearms the rule.
+
+## Reset behavior
+
+$w^\ast \leftarrow w_{\tau}$.
+
+## Hysteresis
+
+Re-anchoring is the hysteresis: a distribution that stays where it moved emits nothing more. A distribution that oscillates across the threshold emits repeatedly, which is intentional because liquidity really moved each time.
+
+## Minimum activity requirements
+
+Total depth at least the configured minimum.
+
+## Maximum duration policy
+
+Optional `maxDurationMs`, measured from the first event of the open bar. It is revealed by a later event or timer, which is **excluded** from the closing bar, and the closure is labelled `maximum duration`. Off by default.
+
+## Missing venue behavior
+
+The statistic is undefined while any venue is missing. Renormalising over the rest would report a feed outage as migration.
+
+## Stale observation behavior
+
+A venue is eligible only if its latest quote is at most `maxAge` old at the evaluating event. Staleness is detected on the next event or timer; time passing alone emits nothing.
+
+## Gap handling
+
+A gap on any group venue discards the open bar, drops that venue's state and applies the rule's invalidation (below). Bars on the two sides of a gap belong to different segments, as in the [sampling conventions](../../features/sampling/conventions.mdx). The reference distribution is discarded and re-established after recovery.
+
+## Event inclusion conventions
+
+Events are processed one at a time in the recorded merge order. The event that satisfies the condition belongs to the closing bar and is not split. Events with equal timestamps are processed in venue rank order. One event closes at most one bar.
+
+## Bar price and volume source
+
+OHLCV, notional and trade count come from the configured price venue only (the first venue of the group by default) and are null or zero if it did not trade. Other output modes are listed under [output semantics](output-semantics.mdx).
+
+## Pseudocode
+
+```text
+on book update:
+    if any venue missing or stale, or total depth < minimum: undefined; return
+    w = depth / total
+    if reference is none: reference = w
+    delta = 0.5 * sum |w - reference|
+    if delta >= theta: emit bar including this update; reference = w
+```
+
+## Worked numerical example
+
+<VenueBarExample id="liquidity-migration" />
+
+The reference after event 2 is $(0.4, 0.3, 0.3)$. A halves its depth at event 3, giving $(0.25, 0.375, 0.375)$ and $\Delta = 0.15$. B then grows at event 4, giving $(0.2, 0.5, 0.3)$ and $\Delta = 0.2$, which closes the bar.
+
+## Interactive demonstration
+
+The replay slider shows only what was known at that event. The same code produces the table above.
+
+<VenueBarDemo id="liquidity-migration" />
+
+## Computational complexity
+
+$O(V)$ per update, because every share changes when the total does.
+
+## Memory complexity
+
+$O(V)$.
+
+## Offline execution
+
+Replay the deterministically merged streams once through the same state machine as incremental execution. Venue streams can be decoded in parallel; the decision itself is sequential. Emit the [boundary table](output-semantics.mdx) and compute features against it afterwards.
+
+## Incremental execution
+
+Keep depths and their total; recompute the $V$ absolute differences. For large $V$, the sum can be evaluated only at a coarser cadence, at the cost of a different definition.
+
+## Potential failure modes
+
+- Publication cadence differences: a venue updating slowly lags the group.
+- Quoted depth is not committed depth; rapid cancel and replace produces churn.
+- Band definitions in ticks are not comparable across venues; use basis points.
+
+## Validation methodology
+
+Scaling every venue's depth by one factor must emit nothing. Moving a known quantity between two venues must give $\Delta$ equal to its share.
+
+## Related literature
+
+This construction is a proposal of this project. It borrows a standard distance between discrete distributions; the application to venue depth shares is the proposal. None of the works below proposes this bar.
+
+- Albers, J., Cucuringu, M., Howison, S. and Shestopaloff, A. Y. (2021). Fragmentation, price formation, and cross-impact in Bitcoin markets. [arXiv:2108.09750](https://arxiv.org/abs/2108.09750)

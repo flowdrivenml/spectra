@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Each venue share of consolidated displayed depth.
+kind: feature
+inputs: l2, multi-venue
+output: vector
+incremental: yes
+time: O(1) per depth change after band maintenance
+memory: O(total book levels)
+clock: book updates of any member, timers
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: w_v=D_v/\sum D
+---
+
+# Venue liquidity share
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+The primitive behind concentration, entropy and weights.
+
+## Intuition
+
+Who holds the depth.
+
+## Definition
+
+$$
+w_{v,t}=\frac{D_{v,t}(d)}{\sum_u D_{u,t}(d)}
+$$
+
+**Notation.** $D_{v,t}(d)$ is displayed depth of venue $v$ within $d$ bps; $w_{v,t}$ is its share of the total.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams for quote currency and contracts |
+| Market states | Per venue synchronized book, mid, band depth, feed segment |
+| Alignment | Latest valid book per venue as of t on the receipt clock, age at most `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Band $d$, side or both, group, `max_age`, smoothing. |
+| Initialization and warm-up | Needs a synchronized book per venue and positive total depth. |
+
+## Computation
+
+**Incremental.** Keep venue depths and the total.
+
+**Offline.** Compute band depth per venue at sample times, then the formula row-wise.
+
+```text
+emit D[v]/T for all v
+```
+
+## Worked example
+
+Invented numbers.
+
+Depth of 5, 3 and 2 BTC gives the first venue a share of 0.5.
+
+## Interpretation
+
+A vector summing to one over eligible venues.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per depth change after band maintenance |
+| Memory complexity | O(total book levels) |
+| Numerical stability | Keep quantities in integer increments of a common base unit; recompute running sums from venue states at a fixed cadence to bound float drift. |
+
+## Missing data
+
+A venue that is stale, gapped or awaiting a snapshot is removed with all of its quantities and listed. Totals over different memberships are not comparable.
+
+## Biases and limitations
+
+A share rises when others are removed for staleness.
+
+## Related indicators
+
+[Liquidity concentration](liquidity-concentration.mdx) · [Liquidity-weighted consensus price](../price-discovery/liquidity-weighted-consensus-price.mdx)
+
+## References
+
+No publication is cited for this definition.

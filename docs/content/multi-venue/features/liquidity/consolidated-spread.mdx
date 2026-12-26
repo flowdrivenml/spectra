@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Consolidated best ask minus best bid, in basis points of their mid; may be negative.
+kind: feature
+inputs: quotes, multi-venue
+output: scalar
+incremental: yes
+time: O(log V) per update
+memory: O(V)
+clock: book updates of any member, timers
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: P^{a,C}-P^{b,C}
+---
+
+# Consolidated spread
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+How tight the market is when all venues are considered.
+
+## Intuition
+
+Best ask anywhere minus best bid anywhere.
+
+## Definition
+
+$$
+s^{C}_t=10^4\,\frac{P^{a,C}_t-P^{b,C}_t}{(P^{a,C}_t+P^{b,C}_t)/2}
+$$
+
+**Notation.** From [best bid](consolidated-best-bid.mdx) and [best ask](consolidated-best-ask.mdx).
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams for quote currency and contracts |
+| Market states | Per venue synchronized book, mid, band depth, feed segment |
+| Alignment | Latest valid book per venue as of t on the receipt clock, age at most `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Group, `max_age`, fee adjustment. |
+| Initialization and warm-up | Needs a valid bid and ask. |
+
+## Computation
+
+**Incremental.** Recompute when either extreme changes.
+
+**Offline.** From the as-of panel.
+
+```text
+emit 1e4*(ask - bid)/((ask + bid)/2), crossed = bid >= ask
+```
+
+## Worked example
+
+Invented numbers.
+
+Best bid 100.0 and best ask 100.1 give 9.995 bps.
+
+## Interpretation
+
+Negative means the analytical book is crossed. That is information about staleness, basis, fees or a short-lived gap, not proof of arbitrage.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(log V) per update |
+| Memory complexity | O(V) |
+| Numerical stability | Keep quantities in integer increments of a common base unit; recompute running sums from venue states at a fixed cadence to bound float drift. |
+
+## Missing data
+
+A venue that is stale, gapped or awaiting a snapshot is removed with all of its quantities and listed. Totals over different memberships are not comparable.
+
+## Biases and limitations
+
+Always at most the tightest local spread, so it overstates the liquidity a single-venue participant sees.
+
+## Related indicators
+
+[Cross-venue spread dispersion](cross-venue-spread-dispersion.mdx) · [Cross-venue spread](../../../features/cross-market/venue-spread.mdx)
+
+## References
+
+No publication is cited for this definition.

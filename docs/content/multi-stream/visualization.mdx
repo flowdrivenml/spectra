@@ -1,0 +1,47 @@
+---
+status: proposed
+nav: Visualization and replay
+description: Multi-venue views and replay controls for the proposed visualization engine.
+---
+
+# Multi-venue visualization and replay
+
+These extend the proposed [visualization engine](../visualization/index.mdx) and its [replay](../visualization/replay.mdx). Nothing here is implemented; the [alignment timeline](synchronization.mdx#look-at-it) is website code.
+
+## Views
+
+| View | Shows | Must not suggest |
+| --- | --- | --- |
+| Synchronized book replay | Venue books side by side at one cursor | That they were observed at the same instant; show ages |
+| Liquidity heatmaps and landscapes | Depth by price and time, per venue and summed | An executable consolidated book |
+| Executed-volume landscapes | Traded size by price | Resting liquidity |
+| Absorption maps | Aggressive volume against displacement by zone | Known intentions |
+| Pressure maps and agreement matrices | Signed flow and agreement by venue and window | Agreement where activity is negligible |
+| Divergence timelines | Price differences with trigger levels | Arbitrage |
+| Leadership networks | Estimated directed relationships with delay and uncertainty | Causality |
+| Fragmentation and participation maps | Shares over time | Stability when membership changes |
+| Propagation timelines | Order of related movements by receipt time | Order by unsynchronized venue clocks |
+| Support and resistance overlays | Zones per venue on one coordinate | Precision finer than the bin |
+| Sampling boundaries | Where and why bars closed | That other clocks would close there |
+| External clock against target replay | Sources above, observed market below | That target events drive the clock |
+| Impact response matrices | Response by source and target venue | Contemporaneous availability: it uses later data |
+| Synchronization timeline | Delay, lateness, gaps and staleness per stream | |
+
+```mermaid One replay cursor serves every view
+flowchart LR
+  M[(Ordered multi-venue events)] --> C[Cursor in availability time]
+  C --> S[Venue states]
+  S --> V1[Books and heatmaps]
+  S --> V2[Consolidated and relative views]
+  C --> V3[Boundaries and timelines]
+```
+
+## Controls
+
+Enable or disable venues, change weighting, reference and price coordinate, compare local with consolidated, inspect single events, show stale and excluded observations, replay divergence and convergence, explain which statistic triggered a boundary, and run two sampling methods over one interval.
+
+A control that changes what is computed, such as membership or weighting, restarts the computation from a checkpoint and is recorded; hiding a venue from a plot does not. Each view states its alignment policy and coverage.
+
+## Legibility
+
+One colour per venue, assigned once across linked views and backed by line style or labels. With many venues, show small multiples or the target against the rest. Missing data is a visible gap, not zero.

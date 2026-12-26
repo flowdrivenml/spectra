@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Plug-in information shared between discretized venue series.
+kind: feature
+inputs: quotes, trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(1) update, O(A^2) read
+memory: O(A^2 + W)
+clock: completed intervals
+provenance: established-math
+review: unreviewed
+fitted: no
+implementation: none
+preview: I(X;Y)
+---
+
+# Mutual information
+
+**Classification:** Established statistical or mathematical method, applied to multi-venue inputs. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Captures nonlinear dependence that correlation misses.
+
+## Intuition
+
+How many bits one series tells about the other.
+
+## Definition
+
+$$
+I(X;Y)=\sum_{x,y}p(x,y)\log_2\frac{p(x,y)}{p(x)p(y)}
+$$
+
+**Notation.** $X,Y$ are symbols from discretized returns or flow signs. Continuous estimators such as Kraskov and others exist.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Mid or trade-price stream of each venue on one receipt clock |
+| Market states | Per pair: rolling moments or a window of observations |
+| Alignment | Common interval grid with as-of values unless the estimator is stated to be asynchronous |
+| Computation scope | Pairwise |
+| Parameters | Alphabet, discretization fitted on past data, window. |
+| Initialization and warm-up | Minimum samples per cell. |
+
+## Computation
+
+**Incremental.** Histogram counts add and remove.
+
+**Offline.** Window histograms; offline for bias correction by shuffling.
+
+```text
+update counts[x][y]; emit sum p log p/(px py)
+```
+
+## Worked example
+
+Invented numbers.
+
+Joint counts 4, 1, 1, 4 over two binary series give 0.278 bits.
+
+## Interpretation
+
+Zero for independence in the population; finite samples are biased upward.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) update, O(A^2) read |
+| Memory complexity | O(A^2 + W) |
+| Numerical stability | Center with rolling (Welford) updates, recompute from the window periodically, and clamp correlations to [-1, 1] only after checking the excess is rounding. |
+
+## Missing data
+
+Intervals with a gap or a stale leg are removed pairwise, never filled with zero. Publish the number of pairs used.
+
+## Biases and limitations
+
+Bin choice; bias grows with alphabet size.
+
+## Related indicators
+
+[Conditional mutual information](conditional-mutual-information.mdx) · [Information theory and complexity](../../../features/information/index.mdx)
+
+## References
+
+- Kraskov, A., Stögbauer, H. and Grassberger, P. (2004). Estimating mutual information. *Physical Review E*, 69(6), 066138. [doi:10.1103/PhysRevE.69.066138](https://doi.org/10.1103/PhysRevE.69.066138)

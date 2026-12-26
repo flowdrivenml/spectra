@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Deviation of two venue log prices from their fitted long-run relation.
+kind: feature
+inputs: quotes, trades, multi-venue
+output: scalar
+incremental: yes
+time: O(1) per event; O(W) per refit
+memory: O(W)
+clock: quote updates
+provenance: established-math
+review: unreviewed
+fitted: yes
+implementation: none
+preview: \ln p_A-\alpha-\beta\ln p_B
+---
+
+# Cointegration residuals
+
+**Classification:** Established statistical or mathematical method, applied to multi-venue inputs. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+The error-correction term behind price discovery models and basis-adjusted signals.
+
+## Intuition
+
+How far the pair is from its usual linear relation.
+
+## Definition
+
+$$
+u_t=\ln p_{A,t}-\hat\alpha-\hat\beta\ln p_{B,t}
+$$
+
+**Notation.** $\hat\alpha,\hat\beta$ are estimated on a window ending before $t$. For one instrument on two venues, $\beta=1$ is often imposed.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Mid or trade-price stream of each venue on one receipt clock |
+| Market states | Per pair: rolling moments or a window of observations |
+| Alignment | Common interval grid with as-of values unless the estimator is stated to be asynchronous |
+| Computation scope | Pairwise |
+| Parameters | Estimation window, fixed or fitted β, test. |
+| Initialization and warm-up | Fitted window passes the diagnostic. |
+
+## Computation
+
+**Incremental.** Apply fixed coefficients per event; refit on schedule.
+
+**Offline.** Rolling refit in FinThesis or reference code.
+
+```text
+on update: u = ln pA - a - b ln pB (a,b from last past fit)
+```
+
+## Worked example
+
+Invented numbers.
+
+Log prices 4.6062 and 4.6050 with $\alpha=0.0002$, $\beta=1$ give a residual of 0.001, that is 10 bps.
+
+## Interpretation
+
+Stationarity is a hypothesis to test (Engle–Granger, Johansen), not an assumption.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per event; O(W) per refit |
+| Memory complexity | O(W) |
+| Numerical stability | Center with rolling (Welford) updates, recompute from the window periodically, and clamp correlations to [-1, 1] only after checking the excess is rounding. |
+
+## Missing data
+
+Intervals with a gap or a stale leg are removed pairwise, never filled with zero. Publish the number of pairs used.
+
+## Biases and limitations
+
+Breaks in basis regimes; estimating on the full sample is look-ahead.
+
+## Related indicators
+
+[Component share](../price-discovery/component-share.mdx) · [Basis-adjusted price divergence](../price-discovery/basis-adjusted-price-divergence.mdx)
+
+## References
+
+- Engle, R. F. and Granger, C. W. J. (1987). Co-integration and error correction: representation, estimation, and testing. *Econometrica*, 55(2), 251. [doi:10.2307/1913236](https://doi.org/10.2307/1913236)
+- Johansen, S. (1991). Estimation and hypothesis testing of cointegration vectors in Gaussian vector autoregressive models. *Econometrica*, 59(6), 1551. [doi:10.2307/2938278](https://doi.org/10.2307/2938278)

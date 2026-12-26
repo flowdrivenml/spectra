@@ -1,0 +1,93 @@
+---
+status: proposed
+description: Sum over venues of best-quote order flow imbalance, a book event quantity.
+kind: feature
+inputs: quotes, l2, multi-venue
+output: scalar
+incremental: yes
+time: O(1) per update, O(V) per boundary
+memory: O(V)
+clock: each trade; value final at the interval boundary
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: \sum_v\sum_n e_{v,n}
+---
+
+# Consolidated order flow imbalance
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Extends the book-event OFI of one venue to a group, so quoting pressure can be read market-wide.
+
+## Intuition
+
+Each venue turns changes at its best quotes into signed size; the sizes are added in one unit.
+
+## Definition
+
+$$
+\mathrm{OFI}^{C}_k=\sum_{v\in V_k}\sum_{n\in k} e_{v,n}
+$$
+
+**Notation.** $e_{v,n}$ is the contribution of quote update $n$ of venue $v$ defined by [order flow imbalance](../../../features/order-flow/order-flow-imbalance.mdx). This is **book-event** imbalance. It is not [trade imbalance](../../../features/order-flow/trade-imbalance.mdx), which counts executed aggressive volume; the two must not be substituted for each other.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Best-quote or L2 stream of each venue |
+| Market states | Per venue previous best quote and open-interval sum |
+| Alignment | Trades assigned to the interval by receipt time; the interval closes for all venues at the same boundary |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Interval, venue group, unit (base or depth-normalized), `min_venues`. |
+| Initialization and warm-up | Each venue needs a previous quote in the same segment; the first quote after a gap contributes nothing. |
+
+## Computation
+
+**Incremental.** Per venue keep the previous best quote; add each $e_{v,n}$ to the open interval.
+
+**Offline.** Compute per-venue OFI per interval, then sum on the common boundaries.
+
+```text
+on quote(v): if prev[v] in same segment: sum[v] += e(prev[v], q) * unit[v]
+prev[v] = q
+at boundary: emit sum over eligible v; reset sums, keep prev
+```
+
+## Worked example
+
+Invented numbers.
+
+On A the best bid stays 100 while its size grows 10 to 15 and the ask size at 101 falls 8 to 6: $e=+7$. B contributes $-4$. The consolidated value is 3.
+
+## Interpretation
+
+Positive means net growth of buying interest at the top of the books. Divide by average best depth for a unitless variant; state which.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per update, O(V) per boundary |
+| Memory complexity | O(V) |
+| Numerical stability | Sum in base units or common-currency notional with compensated or fixed-point addition; never subtract two large running totals to obtain an interval value without resetting. |
+
+## Missing data
+
+A venue with a gap inside the interval is excluded from that interval and listed; a live venue without trades contributes zero. Unknown-side trades are excluded from signed sums and counted.
+
+## Biases and limitations
+
+Venue books update at different rates, so a fast venue contributes more events, not necessarily more pressure. Levels differ, so a venue one tick off the consolidated best still counts with full size.
+
+## Related indicators
+
+[Consolidated signed traded notional](consolidated-signed-traded-notional.mdx) · [Order flow divergence](order-flow-divergence.mdx)
+
+## References
+
+- Cont, R., Kukanov, A. and Stoikov, S. (2014). The price impact of order book events. *Journal of Financial Econometrics*, 12(1), 47–88. [doi:10.1093/jjfinec/nbt003](https://doi.org/10.1093/jjfinec/nbt003)

@@ -1,0 +1,92 @@
+---
+status: exploratory
+description: Share of venues whose flow flipped to the new direction of the consolidated flow.
+kind: feature
+inputs: trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(V) per boundary
+memory: O(V)
+clock: completed intervals
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \#\text{flipped}/V
+---
+
+# Order flow reversal agreement
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+A market-wide turn differs from one venue changing side.
+
+## Intuition
+
+When the combined flow changes sign, ask how many venues changed with it.
+
+## Definition
+
+$$
+G_k=\frac{\#\{v: \operatorname{sign}F_{v,k}=\sigma_k,\ \operatorname{sign}F_{v,k-1}=-\sigma_k\}}{V},\quad \sigma_k=\operatorname{sign}\textstyle\sum_vF_{v,k}
+$$
+
+**Notation.** Defined only when $\sigma_k=-\sigma_{k-1}\ne0$.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trade stream with aggressor side from each venue; currency and contract conversion where needed |
+| Market states | Per venue: signed and gross accumulators of the open interval, feed segment |
+| Alignment | Trades assigned to the interval by receipt time; the interval closes for all venues at the same boundary |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Interval, dead band, group. |
+| Initialization and warm-up | Needs two consecutive complete intervals. |
+
+## Computation
+
+**Incremental.** Keep previous venue signs.
+
+**Offline.** Compare consecutive rows of the sign matrix.
+
+```text
+at boundary: s = sign(sum f); if s == -s_prev and s != 0:
+  emit count(v: sign(f[v]) == s and prev[v] == -s)/V
+```
+
+## Worked example
+
+Invented numbers.
+
+Previous signs (+,+,-), current (-,-,-): the combined flow turned negative and two of three venues flipped: 0.667.
+
+## Interpretation
+
+High: the reversal is broad. Venues already on the new side do not count as reversing.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per boundary |
+| Memory complexity | O(V) |
+| Numerical stability | Sum in base units or common-currency notional with compensated or fixed-point addition; never subtract two large running totals to obtain an interval value without resetting. |
+
+## Missing data
+
+A venue with a gap inside the interval is excluded from that interval and listed; a live venue without trades contributes zero. Unknown-side trades are excluded from signed sums and counted.
+
+## Biases and limitations
+
+Rare events give few observations; noisy sign near zero flow needs a dead band.
+
+## Related indicators
+
+[Order flow synchronization](order-flow-synchronization.mdx) · [Flow reversal](../../../features/order-flow/flow-reversal.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

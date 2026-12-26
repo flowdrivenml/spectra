@@ -1,0 +1,96 @@
+---
+status: exploratory
+description: Fraction of gross venue flow that survives netting.
+kind: feature
+inputs: trades, multi-venue
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(V)
+clock: each trade; value final at the interval boundary
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: demonstration
+preview: |\sum F_v|/\sum|F_v|
+---
+
+# Cross-venue flow agreement
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Separates a market-wide push from flows that offset each other.
+
+## Intuition
+
+If all venues push the same way nothing cancels and agreement is one.
+
+## Definition
+
+$$
+A_t=\frac{\left|\sum_{v}F_{v,t}\right|}{\sum_{v}|F_{v,t}|}=1-D_t
+$$
+
+**Notation.** $F_{v,t}=B_{v,t}-S_{v,t}$ is the signed aggressive traded notional of venue $v$ in the interval ending at $t$; $B$ and $S$ are buyer- and seller-initiated notional. $D_t$ is [flow disagreement](cross-venue-flow-disagreement.mdx).
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trade stream with aggressor side from each venue; currency and contract conversion where needed |
+| Market states | Per venue: signed and gross accumulators of the open interval, feed segment |
+| Alignment | Trades assigned to the interval by receipt time; the interval closes for all venues at the same boundary |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Interval, group, minimum activity. |
+| Initialization and warm-up | Undefined until the gross sum reaches the minimum. |
+
+## Computation
+
+**Incremental.** Maintain the net sum and the sum of absolute venue flows; on a trade of $v$ replace $|F_v|$.
+
+**Offline.** Venue flows per interval, then the ratio.
+
+```text
+on trade(v): G -= |f[v]|; f[v] += x; G += |f[v]|; N += x
+emit |N|/G if G >= g_min else undefined
+```
+
+## Worked example
+
+Invented numbers.
+
+Flows +5,000,000, -4,000,000, +1,000,000 give agreement 0.2.
+
+## Interpretation
+
+In [0, 1]; undefined with no activity. It carries no direction; publish the sign of the net flow next to it.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per event |
+| Memory complexity | O(V) |
+| Numerical stability | Sum in base units or common-currency notional with compensated or fixed-point addition; never subtract two large running totals to obtain an interval value without resetting. |
+
+## Missing data
+
+A venue with a gap inside the interval is excluded from that interval and listed; a live venue without trades contributes zero. Unknown-side trades are excluded from signed sums and counted.
+
+## Biases and limitations
+
+Same activity dependence as the disagreement score.
+
+## Demonstration
+
+<FeatureDemo id="multi-venue/features/order-flow/cross-venue-flow-agreement" />
+
+## Related indicators
+
+[Cross-venue flow disagreement](cross-venue-flow-disagreement.mdx) · [Directional participation ratio](directional-participation-ratio.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

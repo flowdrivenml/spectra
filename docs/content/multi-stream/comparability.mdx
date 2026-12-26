@@ -1,0 +1,55 @@
+---
+status: proposed
+nav: Comparability
+description: When observations of different markets may be added or compared, and the units that make it possible.
+---
+
+# Instrument comparability
+
+Equal numbers from two markets need not mean equal things. One contract may be 0.01 BTC on one venue and 1 USD of face value on another; 100.0 in USDT is not 100.0 in USD.
+
+| Difference | What goes wrong if ignored | Required |
+| --- | --- | --- |
+| Tick size | Levels fall into different cells, or false gaps appear | A common grid with a declared binning rule |
+| Quantity increment | Small activity is rounded away on one venue only | Keep native integers, convert late |
+| Quote currency | A currency premium is read as a price signal | Causal conversion series |
+| Stablecoin quote | A depeg looks like a market-wide move | Treat each stablecoin as its own currency |
+| Linear or inverse | Quantities in different units are added | Convert with price and face value |
+| Contract multiplier | Off by orders of magnitude | Instrument metadata |
+| Spot or derivative | Basis is read as divergence | Keep separate, or adjust explicitly |
+| Funding | Perpetual price carries an expected payment | Record; do not silently adjust |
+| Settlement | Different risk, different basis | Part of identity |
+| Maturity | Basis shrinks towards expiry | Group by maturity, or annualize explicitly |
+| Persistent basis | A rule never rearms, or always fires | Past-only basis estimate |
+| Depth publication frequency | The faster feed appears to lead | Compare at the slower resolution, or report it |
+| Trade aggregation | Counts differ for identical activity | Prefer volume or notional over counts |
+
+## Normalization units
+
+For a linear contract with multiplier $\mu$, $n$ contracts at price $p$ are $n\mu$ base units and $n\mu p$ quote units. For an inverse contract with face value $F$ in quote units, they are $nF$ quote and $nF/p$ base.
+
+| Unit | Definition | Use |
+| --- | --- | --- |
+| Base quantity | As above | Adding size of one asset |
+| Quote notional | As above, one quote currency | Comparing traded value |
+| Common currency notional | $N^{c}_t = N^{q}_t\,x_{t^-}$ | Across quote currencies |
+| Price in basis points | $10^4\,(p/r - 1)$ against reference $r$ | Distances across venues |
+| Log price | $\ln p$ | Returns and additive differences |
+| Distance from a reference | $p - r$ or in basis points | Spatial features |
+| Volatility-normalized distance | $\ln(p/r)/\hat\sigma_{t^-}$ | Comparing regimes and assets |
+| Basis-adjusted price | $p/(1+\bar\beta_{t^-})$ | Removing a persistent premium |
+| Relative liquidity | Depth divided by its own trailing typical value | Venues of different size |
+
+## Causal references
+
+Every conversion rate $x$, reference price $r$, volatility $\hat\sigma$ and basis $\bar\beta$ must be computed from observations available strictly before the value being converted, carry its age, and invalidate the result when too old. The copied conversion code already advances its external references strictly before each event timestamp (`src/convert/reference/external.rs`), and the existing configuration has `conversion.max_rate_age`.
+
+A reference built from the group itself includes the venue being measured. To ask how one venue differs from the rest, exclude it ([leave-one-out](scopes.mdx)).
+
+## Two examples of what not to do
+
+**Raw quantities.** 500 contracts of 0.01 BTC plus 2 BTC is 7 BTC, not 502.
+
+**Raw prices.** A USD market at 100.00 and a USDT market at 100.05 are level if one USDT is 0.9995 USD: $100.05 \times 0.9995 = 99.99999$. Without the rate they look 5 basis points apart.
+
+The comparability check is part of preparation: an aggregation over members with different underlying, unit or currency, and no policy to reconcile them, is rejected.

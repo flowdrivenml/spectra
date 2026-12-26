@@ -1,0 +1,92 @@
+---
+status: exploratory
+description: Share of breaking venues that return inside the zone within a horizon.
+kind: feature
+inputs: quotes, multi-venue
+output: scalar
+incremental: delayed
+time: O(V) per quote while open
+memory: O(V × candidates)
+clock: episode horizon
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \#\{\text{returned}\}/|\mathcal B|
+---
+
+# Failed breakout agreement
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Distinguishes a rejected break from an accepted one across venues.
+
+## Intuition
+
+Of those who broke out, how many came back.
+
+## Definition
+
+$$
+F=\frac{\#\{v\in\mathcal B: \exists s\in(\tau_v,\tau_v+T_r]: d\,(m_{v,s}-L)<0\}}{|\mathcal B|}
+$$
+
+**Notation.** Absorption is an **inferred** phenomenon from observable activity; aggregated L2 data cannot establish intentions, identities or complete order-level behaviour. $\mathcal B$ is the set of venues that passed the [breakout rule](cross-venue-breakout-confirmation.mdx), $\tau_v$ their penetration time.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trades with aggressor side and L2 book of each venue; conversion streams |
+| Market states | Per venue book, pending unscored trades, absorbed volume by bin, zone and visit state |
+| Alignment | Each trade is scored against the next book of the **same** venue; venue results are combined as of t by receipt time |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | $T_r$, margin, boundary. |
+| Initialization and warm-up | A completed breakout candidate. |
+
+## Computation
+
+**Incremental.** Return timers per broken venue.
+
+**Offline.** Forward scan from breaks.
+
+```text
+for v in broken: if returns inside before tau_v + Tr: back += 1
+at end: emit back/len(broken)
+```
+
+## Worked example
+
+Invented numbers.
+
+Venues A, B, C broke; A and B returned inside: agreement 0.667.
+
+## Interpretation
+
+Known only after $T_r$: it describes a completed episode and is not available at the break.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per quote while open |
+| Memory complexity | O(V × candidates) |
+| Numerical stability | Keep absorbed mass with lazy exponential decay; require a floor on every denominator (quantity, displacement) and publish it. |
+
+## Missing data
+
+A trade without a later book in the same segment is never scored and is counted. A venue gap removes its pending trades and marks its history incomplete; breadth is computed over eligible venues only and reports their number.
+
+## Biases and limitations
+
+Using it as a contemporaneous feature would be look-ahead.
+
+## Related indicators
+
+[Cross-venue breakout confirmation](cross-venue-breakout-confirmation.mdx) · [Historical rejection frequency](../../../features/support-resistance/rejection-frequency.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

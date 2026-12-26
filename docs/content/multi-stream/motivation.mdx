@@ -1,0 +1,34 @@
+---
+status: proposed
+nav: Motivation
+description: Research questions that need several markets, and what the inherited infrastructure already provides.
+---
+
+# Why several streams
+
+The same asset trades in many places at once. A study of one venue cannot say whether what it sees is local or market-wide.
+
+| Question | Needs |
+| --- | --- |
+| Does aggressive buying on one venue precede price movement on another | Availability times on a common clock |
+| Does liquidity disappear on several venues together | Comparable depth and a freshness rule |
+| Is support seen on one venue confirmed by executions elsewhere | A common price coordinate |
+| Which market dominates price formation | A price discovery estimator and its assumptions |
+| Is buying pressure spread evenly | Per-venue contributions and concentration measures |
+| Do derivatives react before spot | Basis handling and receipt times |
+| Is one market's activity a good clock for another | Sampling sources separate from observed sources |
+| Does fragmentation change market impact | Per-venue and consolidated depth |
+| Is a price movement isolated | A reference that excludes the venue studied |
+
+These are research questions, not claims. Spectra would compute the quantities; [FinThesis](../foundations/finthesis.mdx) would judge whether they are useful.
+
+## What exists to build on
+
+| Existing | What it gives | What it lacks |
+| --- | --- | --- |
+| [Normalization](../foundations/finthesis-normalization.mdx), copied to `src/normalize/` | Canonical trades and depth with venue and instrument fields | Nothing multi-stream |
+| [Merge](../foundations/finthesis-merge.mdx), copied to `src/merge/` | Deterministic ordering of several streams by exchange time | Receipt-time ordering, lateness, clock differences |
+| [Conversion](../foundations/finthesis-conversion-and-state.mdx), copied to `src/convert/` | Conversion with reference rates taken strictly before each event | A multi-venue reference price |
+| [Cross-market pages](../features/cross-market/index.mdx) | Definitions of basis, lead-lag and consolidated profiles | A general scope and alignment model |
+
+The objective is an architecture that admits combinations nobody has listed yet: a new relationship should be a new operator over declared streams, not a new engine.

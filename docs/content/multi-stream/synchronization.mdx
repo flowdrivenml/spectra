@@ -1,0 +1,93 @@
+---
+status: exploratory
+nav: Synchronization and alignment
+description: Event, receipt and availability times, alignment strategies, simultaneous events and look-ahead.
+---
+
+# Synchronization and temporal causality
+
+A [merge](../foundations/finthesis-merge.mdx) gives a repeatable order. It does not say what happened first on two venues, or what a consumer knew when.
+
+## Four times
+
+| Time | Set by | Comparable across venues |
+| --- | --- | --- |
+| Exchange event time | Venue | Only as far as venue clocks agree, which an archive cannot establish |
+| Local receipt time | Recorder | Yes, on one recorder or synchronized recorders |
+| Processing time | The consumer while computing | Depends on load; never an input to results |
+| Availability time | Defined by the alignment policy | The time results are keyed on |
+
+Availability is receipt time where it is recorded. Otherwise it is a declared assumption.
+
+## Why exchange time is not enough
+
+| Effect | Consequence |
+| --- | --- |
+| Clock differences between venues | A constant offset looks like leadership |
+| Network delay | Varies by route, region and load |
+| Publication delay | A feed that batches every 100 ms reports late by construction |
+| Equal timestamps | Frequent at millisecond precision |
+| Out-of-order delivery | Common across connections, possible within one |
+| Missing or delayed observations | Silence is not evidence of no activity |
+
+## Look at it
+
+<AlignmentTimeline />
+
+By exchange time Binance moves first at 300 ms only because it is ranked first: Bybit carries the same stamp. By receipt time Bybit leads, because Binance's messages arrive 40 ms after their stamp and Bybit's 5 ms. Neither answer says where price discovery happened. The data are invented to show the mechanism.
+
+## Alignment strategies
+
+| Strategy | How it works | Advantage | Limitation |
+| --- | --- | --- | --- |
+| Causal as-of | At decision time, use each stream's latest observation available by then | No look-ahead if "available" is honest | Values have different ages |
+| Receipt-time ordering | Order everything by when it arrived | Reproduces what one consumer saw | Needs receipt times; describes that recorder's location |
+| Exchange-time ordering | Order by venue stamps | Always available | May use messages not yet received; inherits clock offsets |
+| Modeled delay | Availability = exchange time plus a declared delay per stream | Makes the assumption explicit and testable | Real delay varies, most in busy periods |
+| Fixed interval | Evaluate on a grid | Simple, comparable | Discards order inside an interval; an interval value exists only at its end |
+| Event driven | Evaluate after each input event or instant | Finest detail | Many transient states |
+| Watermark | Release a time once the newest stamp is a lateness bound past it | Repairs bounded disorder | Adds delay; later data must be dropped or flagged |
+| Bounded out-of-order | A buffer of declared size or age | Bounded memory | Same, and the bound is a choice |
+| Refresh time | Take a point when every member has updated since the last point | No series is stale by more than one update of the slowest | Throws away data of the fast venues; irregular |
+| Asynchronous estimators | Use overlapping intervals without aligning | No interpolation, as in [Hayashi and Yoshida](references.mdx) | An estimator for specific quantities, not a general state |
+
+Watermarks follow the stream processing usage described by Akidau et al.; refresh time sampling is used by Barndorff-Nielsen et al. for realized covariance ([references](references.mdx)).
+
+## The recommended rule
+
+1. For research meant to reproduce what was knowable in production, order and cut by **one receipt-time domain**, when reliable receipt times exist.
+2. Without them, declare a model: exchange time plus a per-stream delay, or exchange time alone, stated in the output metadata as an assumption that permits look-ahead across venues.
+3. **Never** introduce future observations: no nearest-neighbour joins, no interpolation towards a later point, no backward fill, no retrospective alignment inside a causal feature.
+
+Retrospective exchange-time analysis stays legitimate as research, if it is labelled and kept apart from features.
+
+## Simultaneous events
+
+Events that share a time have no known order. A tie-break such as venue rank gives repeatability and nothing more. Processing them one at a time creates states that may never have existed: after the first of two matching price moves, the venues appear to disagree. That produces short divergence, spurious flow disagreement and apparent leadership of whichever venue is ranked first. A threshold rule then fires on an artefact.
+
+| Semantics | Definition | Consequence |
+| --- | --- | --- |
+| Sequential by rank | Evaluate after every event | Matches the merge; admits artefacts |
+| Instant batch | Apply all events of one time, evaluate once | No artefact from tie order; a boundary cannot fall inside an instant |
+| Order invariant check | Evaluate both orders, flag results that differ | Diagnostic; cost grows quickly with tie size |
+| Unordered interval | Treat times within the coarsest precision as tied | Honest about precision; widens ties |
+
+**Proposed default: instant batch for quantities that compare venues**, sequential for single-venue state, where the venue's own sequence numbers give a real order. Within one venue, order is never discarded. The [sampling conventions](../features/sampling/conventions.mdx) currently process rows one by one; a multi-venue clock must declare which semantics it uses, since they are different configurations.
+
+## Special situations
+
+| Situation | Proposed treatment |
+| --- | --- |
+| Out-of-order observation | Within a venue, by its sequence; across venues, by the lateness bound, else counted as late |
+| Missing observation | Value stays with a growing age until the freshness limit excludes it |
+| Delayed observation | Becomes visible at receipt; earlier outputs are not rewritten |
+| Sequence gap | That venue's state is invalid until a snapshot; others continue |
+| Snapshot initialization | Member is ineligible until a valid snapshot and warm-up |
+| Stream termination | Declared end removes the member; silence alone does not |
+| Archive without receipt time | Fail, or use a declared delay model; never invent a receipt time |
+
+## What the copied code does
+
+The merge orders by `(timestamp_ns, stream_rank, task_rank, event_ordinal)` (`src/merge/heads/ordering.rs`), with exchange event time as the only primary key. It carries `system_timestamp_ns` through without ordering on it. `src/merge/heads/kway.rs` states that it supplies no arrival-order, watermark, lateness or asynchronous policy. Receipt-time ordering, delay models and instant batches are therefore **new work**.
+
+The open decision is [D009](../decisions/index.mdx#d009-cross-instrument-synchronization).

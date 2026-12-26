@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Covariance of two venues interval returns over a trailing window.
+kind: feature
+inputs: quotes, trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(1) per interval
+memory: O(W)
+clock: completed intervals
+provenance: established-math
+review: unreviewed
+fitted: no
+implementation: none
+preview: \mathrm{cov}(x,y)
+---
+
+# Rolling covariance
+
+**Classification:** Established statistical or mathematical method, applied to multi-venue inputs. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+The building block of correlation, regression and network weights.
+
+## Intuition
+
+Average product of deviations.
+
+## Definition
+
+$$
+c_{AB}=\frac1{n-1}\sum_{k=1}^{n}(x_k-\bar x)(y_k-\bar y)
+$$
+
+**Notation.** $x_k,y_k$ are returns of venues A and B in interval $k$, over a window of $n$ intervals.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Mid or trade-price stream of each venue on one receipt clock |
+| Market states | Per pair: rolling moments or a window of observations |
+| Alignment | Common interval grid with as-of values unless the estimator is stated to be asynchronous |
+| Computation scope | Pairwise |
+| Parameters | Interval h, window W. |
+| Initialization and warm-up | n full intervals. |
+
+## Computation
+
+**Incremental.** Rolling means and cross moment with removal of expired pairs.
+
+**Offline.** Sample on the grid, rolling covariance.
+
+```text
+push (x,y); pop expired; update means and C incrementally
+emit C/(n-1)
+```
+
+## Worked example
+
+Invented numbers.
+
+x = (1, 2, 3, 4), y = (2, 1, 4, 3): covariance 1.
+
+## Interpretation
+
+In squared return units; scale depends on the interval.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per interval |
+| Memory complexity | O(W) |
+| Numerical stability | Center with rolling (Welford) updates, recompute from the window periodically, and clamp correlations to [-1, 1] only after checking the excess is rounding. |
+
+## Missing data
+
+Intervals with a gap or a stale leg are removed pairwise, never filled with zero. Publish the number of pairs used.
+
+## Biases and limitations
+
+Asynchronous updates bias it towards zero at short intervals.
+
+## Related indicators
+
+[Rolling correlation](rolling-correlation.mdx) · [Rolling moments](../../../features/operators/rolling-moments.mdx)
+
+## References
+
+- Epps, T. W. (1979). Comovements in stock prices in the very short run. *Journal of the American Statistical Association*, 74(366a), 291–298. [doi:10.1080/01621459.1979.10482508](https://doi.org/10.1080/01621459.1979.10482508)

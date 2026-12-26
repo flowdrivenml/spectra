@@ -1,0 +1,94 @@
+---
+status: proposed
+description: Mean of venue mids after excluding outliers by median absolute deviation.
+kind: feature
+inputs: quotes, multi-venue
+output: scalar
+incremental: yes
+time: O(V) per update for small V
+memory: O(V)
+clock: quote updates of any member, timers
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: \operatorname{mean}_{\text{inliers}} m_v
+---
+
+# Robust reference price
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+A broken or isolated venue should not move the reference used to judge the others.
+
+## Intuition
+
+Measure how far each mid is from the median, drop the far ones, average the rest.
+
+## Definition
+
+$$
+\tilde m_t=\operatorname{mean}\{m_{v,t}: |m_{v,t}-\operatorname{med}_t|\le k\cdot1.4826\cdot\operatorname{MAD}_t\}
+$$
+
+**Notation.** $\operatorname{med}_t$ is the median mid and $\operatorname{MAD}_t$ the median absolute deviation from it. The [median](consensus-mid-price.mdx) or a trimmed mean are configurable alternatives.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Best-quote stream of each participating venue; quote-currency conversion stream when currencies differ |
+| Market states | Per venue: latest valid two-sided quote, its receipt time and feed segment |
+| Alignment | Causal as-of on one receipt clock; every leg no older than `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | $k$, MAD floor, minimum surviving venues, `max_age`. |
+| Initialization and warm-up | Needs at least three eligible venues for outlier rejection; with fewer it falls back to the median and says so. |
+
+## Computation
+
+**Incremental.** Keep venue mids sorted; recompute median, MAD and mean on change.
+
+**Offline.** Row-wise over the as-of panel.
+
+```text
+on change: x = eligible mids
+med = median(x); mad = max(median(|x - med|), floor)
+keep = [v for v in x if |v - med| <= k*1.4826*mad]
+emit mean(keep), excluded = x - keep
+```
+
+## Worked example
+
+Invented numbers.
+
+Mids 100.0, 100.1, 100.2, 103.0: median 100.15, MAD 0.1, so with k = 3 the limit is 0.445 and 103.0 is excluded. The reference is 100.1.
+
+## Interpretation
+
+Publish the excluded venues with the value: an exclusion is information.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per update for small V |
+| Memory complexity | O(V) |
+| Numerical stability | Work with ratios in basis points or with log prices; never compare unconverted prices. |
+
+## Missing data
+
+A missing, crossed, one-sided or stale quote removes the venue; the value is undefined below `min_venues`. A feed gap removes the venue until a new quote arrives.
+
+## Biases and limitations
+
+With two venues the rule cannot identify which is wrong. When MAD is zero, a floor in price units is needed or every differing venue is excluded.
+
+## Related indicators
+
+[Consensus mid-price](consensus-mid-price.mdx) · [Venue price deviation](venue-price-deviation.mdx)
+
+## References
+
+No publication is cited for this definition.

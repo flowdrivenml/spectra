@@ -1,0 +1,140 @@
+# Proposed syntax. No engine reads this file.
+schema_version = 1
+
+[project]
+name = "btc-multi-venue"
+
+[stream.binance_perp]
+venue = "binance"
+instrument_id = "binance.perpetual.BTC-USDT"
+type = "perpetual"
+contract = "linear"
+base_asset = "BTC"
+quote_asset = "USDT"
+quantity_unit = "base"
+tick_size = "0.1" # illustrative, not a published term
+lot_size = "0.001"
+trades = "data/binance/trades.parquet"
+depth = "data/binance/depth.parquet"
+depth_updates = "absolute"
+timestamps = "exchange_and_receipt"
+
+[stream.bybit_perp]
+venue = "bybit"
+instrument_id = "bybit.perpetual.BTC-USDT"
+type = "perpetual"
+contract = "linear"
+base_asset = "BTC"
+quote_asset = "USDT"
+quantity_unit = "base"
+tick_size = "0.1"
+lot_size = "0.001"
+trades = "data/bybit/trades.parquet"
+depth = "data/bybit/depth.parquet"
+depth_updates = "absolute"
+timestamps = "exchange_and_receipt"
+
+[stream.okx_perp]
+venue = "okx"
+instrument_id = "okx.perpetual.BTC-USDT"
+type = "perpetual"
+contract = "linear"
+base_asset = "BTC"
+quote_asset = "USDT"
+quantity_unit = "contracts"
+contract_multiplier = "0.01" # BTC per contract, illustrative
+tick_size = "0.1"
+lot_size = "1"
+trades = "data/okx/trades.parquet"
+depth = "data/okx/depth.parquet"
+depth_updates = "absolute"
+timestamps = "exchange_and_receipt"
+
+[group.btc_perps]
+streams = ["binance_perp", "bybit_perp", "okx_perp"]
+reference = "binance_perp"
+min_venues = 2
+max_age = "500ms"
+on_missing = "renormalize"
+
+# Everything except the target.
+[group.external]
+groups = ["btc_perps"]
+exclude = ["bybit_perp"]
+min_venues = 2
+
+[target]
+stream = "bybit_perp"
+
+[representation]
+quantity = "decimal"
+
+[merge]
+order = "receipt_time"
+
+[synchronization]
+ties = "batch"
+venue_rank = ["binance_perp", "bybit_perp", "okx_perp"]
+lateness = "50ms"
+
+# External clock: Binance and OKX decide boundaries, Bybit is observed.
+[sampling.external_dollar]
+kind = "dollar"
+threshold = "1000000" # USDT, illustrative
+sources = "external"
+observe = "bybit_perp"
+empty_interval = "null"
+
+[sampling.disagreement]
+kind = "flow_disagreement"
+sources = "btc_perps"
+window = "1s"
+threshold = "0.8"
+rearm = "0.4"
+min_activity = "500000"
+
+# Consolidated: observations are added before anything else is computed.
+[features.flow_all]
+kind = "volume_delta"
+sampling = "external_dollar"
+scope = "consolidated"
+group = "btc_perps"
+combine = "sum"
+
+[features.flow_disagreement]
+kind = "volume_delta"
+sampling = "external_dollar"
+scope = "consolidated"
+group = "btc_perps"
+combine_stage = "outputs"
+combine = "disagreement"
+
+# Relative: the target against a reference that excludes it.
+[features.ofi_relative]
+kind = "order_flow_imbalance"
+sampling = "external_dollar"
+scope = "relative"
+stream = "bybit_perp"
+reference = "external"
+combine_stage = "outputs"
+combine = "weighted_mean"
+weighting = "traded_notional"
+weight_window = "1h"
+
+[features.absorption_all]
+kind = "spatial_absorption"
+sampling = "external_dollar"
+scope = "consolidated"
+group = "btc_perps"
+half_life = "30s"
+coordinate = "consolidated_mid_bps"
+grid = 2
+
+[execution]
+mode = "offline"
+partitioning = "market_group"
+
+[output]
+path = "out/btc-multi-venue"
+observations = ["anchor_ohlcv", "venue_features", "consolidated_features"]
+participation = true

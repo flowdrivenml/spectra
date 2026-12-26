@@ -1,0 +1,50 @@
+---
+status: proposed
+description: Displayed depth, spreads and execution cost across venues, and how liquidity moves between them.
+wide: true
+---
+
+# Liquidity and fragmentation
+
+Displayed depth, spreads and execution cost across venues, and how liquidity moves between them.
+
+**Displayed is not executable.** A book shows quantities at prices at one instant. What an order would obtain also depends on latency, cancellations, queue position, fees, account access, minimum sizes and whether the instruments are the same. In particular, a consolidated best bid above the consolidated best ask does not automatically imply a realizable trading opportunity. Spectra is analytical and performs no execution.
+
+## Consolidation models
+
+| Model | How venues are combined | Keeps | Loses |
+| --- | --- | --- | --- |
+| Price-level aggregation | add size at equal converted price | absolute levels | meaningless across persistent basis; tick grids differ |
+| Basis-point distance | add size at equal distance from each venue mid | shape around the local price | the actual price |
+| Relative depth | express each level as a share of that venue band depth, then combine | shape, not scale | size |
+| Venue-normalized | divide by a venue typical depth from past data | unusualness | raw quantity |
+| Cumulative depth curves | add cumulative quantity as a function of distance | monotone, grid-free | which level |
+| Common-notional execution curves | cost of spending $N$ in the reference currency | economic comparability | level detail |
+
+The model is part of the identity of every feature here.
+
+## Indicators
+
+| Indicator | What it is | Classification | Scope | Updates |
+| --- | --- | --- | --- | --- |
+| [Consolidated displayed depth](consolidated-displayed-depth.mdx) | Bid plus ask quantity within a band, summed over venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Consolidated bid depth](consolidated-bid-depth.mdx) | Bid quantity within a band, summed over venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Consolidated ask depth](consolidated-ask-depth.mdx) | Ask quantity within a band, summed over venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Consolidated depth imbalance](consolidated-depth-imbalance.mdx) | Bid minus ask depth over their sum, pooled across venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Consolidated best bid](consolidated-best-bid.mdx) | The highest best bid among the venues, with its venue. | established indicator | Consolidated over the eligible set | incremental |
+| [Consolidated best ask](consolidated-best-ask.mdx) | The lowest best ask among the venues, with its venue. | established indicator | Consolidated over the eligible set | incremental |
+| [Consolidated spread](consolidated-spread.mdx) | Consolidated best ask minus best bid, in basis points of their mid; may be negative. | adaptation | Consolidated over the eligible set | incremental |
+| [Cross-venue spread dispersion](cross-venue-spread-dispersion.mdx) | Standard deviation of venue relative spreads. | experimental | Consolidated over the eligible set | incremental |
+| [Liquidity concentration](liquidity-concentration.mdx) | Herfindahl index of venue shares of displayed depth. | adaptation | Consolidated over the eligible set | incremental |
+| [Liquidity fragmentation](liquidity-fragmentation.mdx) | One minus the concentration of displayed depth, with the effective number of venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Liquidity entropy](liquidity-entropy.mdx) | Normalized entropy of venue depth shares. | adaptation | Consolidated over the eligible set | incremental |
+| [Venue liquidity share](venue-liquidity-share.mdx) | Each venue share of consolidated displayed depth. | adaptation | Consolidated over the eligible set | incremental |
+| [Relative liquidity imbalance](relative-liquidity-imbalance.mdx) | Venue depth imbalance minus the leave-one-out depth imbalance. | experimental | Leave-one-out | incremental |
+| [Liquidity redistribution](liquidity-redistribution.mdx) | Total variation distance between venue depth shares at two times. | experimental | Consolidated over the eligible set | incremental |
+| [Liquidity migration](liquidity-migration.mdx) | Quantity that left some venues while appearing on others over a horizon. | experimental | Consolidated over the eligible set | incremental |
+| [Liquidity withdrawal synchronization](liquidity-withdrawal-synchronization.mdx) | Share of venues whose depth fell by at least a threshold within a common window. | experimental | Consolidated over the eligible set | incremental |
+| [Cross-venue liquidity replenishment](cross-venue-liquidity-replenishment.mdx) | Share of depth removed on a venue that reappears anywhere in the group. | experimental | Consolidated over the eligible set | on completion |
+| [Liquidity recovery dispersion](liquidity-recovery-dispersion.mdx) | Median absolute deviation of venue depth recovery times after a shock. | experimental | Consolidated over the eligible set | on completion |
+| [Depth correlation](depth-correlation.mdx) | Rolling correlation of two venues depth changes. | established method | Pairwise | on completion |
+| [Cross-venue liquidity resilience](cross-venue-liquidity-resilience.mdx) | Fraction of consolidated depth lost in a shock that has returned at a fixed horizon. | adaptation | Consolidated over the eligible set | on completion |
+| [Consolidated depth-weighted execution cost](consolidated-depth-weighted-execution-cost.mdx) | Average price premium of walking the merged books for a given size. | adaptation | Consolidated over the eligible set | incremental |

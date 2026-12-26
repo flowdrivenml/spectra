@@ -1,0 +1,116 @@
+---
+status: exploratory
+description: One minus the absolute net venue flow over the gross venue flow.
+kind: feature
+inputs: trades, multi-venue
+output: scalar
+incremental: yes
+time: O(1) per event, O(V) per boundary reset
+memory: O(V); O(V + n_W) for a trailing window
+clock: each trade; value final at the interval boundary
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: demonstration
+preview: 1-\frac{|\sum F_v|}{\sum|F_v|}
+---
+
+# Cross-venue flow disagreement
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Two venues buying heavily while a third sells heavily is a different state from all of them buying, even when the combined delta is the same.
+
+## Intuition
+
+The share of gross signed flow that is cancelled by flow in the opposite direction.
+
+## Definition
+
+$$
+D_t=1-\frac{\left|\sum_{v=1}^{V}F_{v,t}\right|}{\sum_{v=1}^{V}|F_{v,t}|}
+$$
+
+**Notation.** $F_{v,t}$ is signed aggressive traded notional of venue $v$ over an aligned observation interval. When the denominator is positive $D_t$ lies in $[0,1]$: 0 is complete directional agreement among nonzero venue flows, 1 is perfectly cancelling opposing flows. A zero denominator is **undefined** unless an explicit alternative convention is configured.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trade stream with aggressor side from each venue; currency and contract conversion where needed |
+| Market states | Per venue: signed and gross accumulators of the open interval, feed segment |
+| Alignment | Trades assigned to the interval by receipt time; the interval closes for all venues at the same boundary |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Interval or rolling window, venue group, conversion, minimum gross activity, minimum per-venue activity, weighting, dominant-venue cap, zero-denominator convention. |
+| Initialization and warm-up | Undefined until gross activity reaches the minimum; rolling windows need the full window. |
+
+## Computation
+
+**Incremental.** Keep $F_v$, the net sum and the sum of absolute values; a trade changes one venue term. A rolling window subtracts expiring trades the same way.
+
+**Offline.** Venue flows per interval from the merged stream, then the formula row-wise.
+
+```text
+on trade(v): G -= |f[v]|; f[v] += side*notional; G += |f[v]|; N += side*notional
+at boundary: if G == 0 or G < g_min: emit undefined
+             else emit 1 - |N|/G, gross = G, venues = count(|f[v]| >= a_min)
+```
+
+## Worked example
+
+Invented numbers.
+
+| Venue | Signed traded notional |
+|---|---:|
+| Binance | +5,000,000 |
+| Bybit | -4,000,000 |
+| OKX | +1,000,000 |
+
+The combined signed notional is +2,000,000, the total absolute signed notional is 10,000,000 and the proposed disagreement score is 0.8.
+
+## Variants
+
+All variants are separate definitions with separate names. Every number below uses the flows above.
+
+| Variant | Definition | Example |
+| --- | --- | --- |
+| Venue weighting | replace $F_v$ by $w_vF_v$ | weights 0.5, 0.3, 0.2 give flows 2.5, -1.2, 0.2 million and $D=0.615$ |
+| Normalized local imbalance | replace $F_v$ by $I_v=F_v/G_v$, so every venue counts equally | gross 10, 5 and 10 million give $I=(0.5,-0.8,0.1)$ and $D=0.857$ |
+| Minimum activity | drop venues with $G_v<a_{\min}$; undefined when fewer than two remain or $\sum G_v<g_{\min}$ | with $a_{\min}$ = 6 million only Binance and OKX remain |
+| Rolling windows | the same formula over trailing sums of length $W$; publish $W$ in the name | compare several $W$; they are different features |
+| Buyer and seller participation | publish the venues with $F_v>0$ and with $F_v<0$, and each side gross notional, beside $D$ | buyers Binance, OKX; sellers Bybit |
+| Robust to a dominant venue | clip $|F_v|$ at $c$ before the ratio | $c$ = 1 million gives flows 1, -1, 1 and $D=0.667$; without clipping, flows 100, -1, -1 give $D=0.039$ |
+
+## Interpretation
+
+Read it with the gross activity and the number of nonzero venues: $D=0.8$ on 10 million and on 10 thousand are different observations.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per event, O(V) per boundary reset |
+| Memory complexity | O(V); O(V + n_W) for a trailing window |
+| Numerical stability | Sum in base units or common-currency notional with compensated or fixed-point addition; never subtract two large running totals to obtain an interval value without resetting. |
+
+## Missing data
+
+A venue with a gap inside the interval is excluded from that interval and listed; a live venue without trades contributes zero. Unknown-side trades are excluded from signed sums and counted.
+
+## Biases and limitations
+
+The score depends on the **distribution of activity**: one dominant venue can hide disagreement (flows 100, -1, -1 give 0.039 although two of three venues disagree with the first). It depends on the **window**: a long interval nets sequential reversals inside one venue before venues are compared, a short one leaves venues without trades. Two venues trading at different moments of the window count as opposing.
+
+## Demonstration
+
+<FeatureDemo id="multi-venue/features/order-flow/cross-venue-flow-disagreement" />
+
+## Related indicators
+
+[Cross-venue flow agreement](cross-venue-flow-agreement.mdx) · [Order flow entropy](order-flow-entropy.mdx) · [Order flow concentration](order-flow-concentration.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

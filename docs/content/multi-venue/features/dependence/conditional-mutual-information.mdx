@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Information shared by two series given a third.
+kind: feature
+inputs: quotes, trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(1) update, O(A^3) read
+memory: O(A^3 + W)
+clock: completed intervals
+provenance: established-math
+review: unreviewed
+fitted: no
+implementation: none
+preview: I(X;Y|Z)
+---
+
+# Conditional mutual information
+
+**Classification:** Established statistical or mathematical method, applied to multi-venue inputs. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Removes what a common driver already explains.
+
+## Intuition
+
+Bits shared once the control is known.
+
+## Definition
+
+$$
+I(X;Y\mid Z)=H(X,Z)+H(Y,Z)-H(X,Y,Z)-H(Z)
+$$
+
+**Notation.** $H$ is entropy in bits of the joint symbols.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Mid or trade-price stream of each venue on one receipt clock |
+| Market states | Per pair: rolling moments or a window of observations |
+| Alignment | Common interval grid with as-of values unless the estimator is stated to be asynchronous |
+| Computation scope | Pairwise |
+| Parameters | Alphabet, control set, window. |
+| Initialization and warm-up | Enough samples per joint state. |
+
+## Computation
+
+**Incremental.** Joint histogram counts.
+
+**Offline.** Offline, with surrogate tests.
+
+```text
+maintain counts over (x,y,z); emit H(xz)+H(yz)-H(xyz)-H(z)
+```
+
+## Worked example
+
+Invented numbers.
+
+X and Z are independent bits and Y = X xor Z: the unconditional value is 0 but the value given Z is 1 bit.
+
+## Interpretation
+
+Conditioning can increase or decrease information.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) update, O(A^3) read |
+| Memory complexity | O(A^3 + W) |
+| Numerical stability | Center with rolling (Welford) updates, recompute from the window periodically, and clamp correlations to [-1, 1] only after checking the excess is rounding. |
+
+## Missing data
+
+Intervals with a gap or a stale leg are removed pairwise, never filled with zero. Publish the number of pairs used.
+
+## Biases and limitations
+
+Sample needs grow exponentially with the conditioning set.
+
+## Related indicators
+
+[Transfer entropy](transfer-entropy.mdx) · [Mutual information](mutual-information.mdx)
+
+## References
+
+- Frenzel, S. and Pompe, B. (2007). Partial mutual information for coupling analysis of multivariate time series. *Physical Review Letters*, 99(20), 204101. [doi:10.1103/PhysRevLett.99.204101](https://doi.org/10.1103/PhysRevLett.99.204101)

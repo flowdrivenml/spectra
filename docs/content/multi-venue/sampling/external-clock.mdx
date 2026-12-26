@@ -1,0 +1,112 @@
+---
+status: proposed
+nav: External sampling clock
+description: Sampling sources, price sources and observed markets configured independently, with a worked example and demonstration.
+---
+
+# External sampling clock
+
+The markets that decide **when** a row is emitted need not be the markets the row **describes**. A study of Bybit can use bars built only from Binance and OKX activity.
+
+```mermaid Proposed external dollar clock observing Bybit
+flowchart LR
+  subgraph Clock sources
+    B[(Binance trades)]
+    O[(OKX trades)]
+  end
+  subgraph Observed market
+    Y[(Bybit events)] --> S[Bybit state]
+  end
+  B --> D[Consolidated dollar clock]
+  O --> D
+  D -->|boundary| X[Sample Bybit]
+  S --> X
+  B --> F[Group features]
+  O --> F
+  S --> F
+  F --> X
+  X --> R[(Rows)]
+```
+
+## Independent roles
+
+| Component | Example configuration |
+| --- | --- |
+| Sampling sources | Binance and OKX |
+| Sampling rule | Consolidated dollar bars |
+| Price source | Bybit |
+| Volume source | Bybit |
+| Feature sources | Binance, Bybit and OKX |
+| Spatial and market state sources | Per feature, any of the three |
+| Reference price | Consolidated consensus price |
+| Observation target | Bybit BTC-USDT |
+
+Each role is a separate reference to a [market group](../../multi-stream/groups.mdx) or stream. The [proposed TOML](../../multi-stream/configuration.mdx) writes the first and last as `sources` and `observe`. Future Bybit returns over these rows are research targets and belong to FinThesis; Spectra emits only what was available.
+
+## Definition
+
+With source set $\mathcal S$, target $y$ and merged order $i$:
+
+$$
+s_i = s_{i-1} + \mathbf 1[v(i) \in \mathcal S]\; p_i q_i,
+\qquad
+\tau_{k+1} = \min\{ i > \tau_k : s_i \ge D \},
+\qquad
+\mathcal B^{y}_{k} = \{ e_i : v(i) = y,\ \tau_{k} < i \le \tau_{k+1} \}
+$$
+
+$s$ restarts at zero after each boundary; the crossing trade is whole. Boundaries are a function of source events only, so removing or changing target events cannot move them. The target enters through $\mathcal B^y_k$ and the state at $\tau_{k+1}$.
+
+## Worked example
+
+A 1,000 USDT dollar clock. Events in receipt order:
+
+| Event | Venue | Observation | Clock | Effect |
+| --- | --- | --- | --- | --- |
+| 1 | Bybit | Trade at 100 for 2 units | 0 | Target only |
+| 2 | Binance | Aggressive buy worth 600 USDT | 600 | |
+| 3 | Bybit | Trade at 101 for 1 unit | 600 | Target only |
+| 4 | OKX | Aggressive sell worth 400 USDT | 1000 | **Bar 1 closes** |
+| 5 | Binance | Aggressive buy worth 1,000 USDT | 1000 | **Bar 2 closes** |
+| 6 | Bybit | Trade at 102 for 1 unit | 0 | Belongs to unfinished bar 3 |
+
+| Bar | Available at | Open | High | Low | Close | Volume | Notional | Empty |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | event 4 | 100 | 101 | 100 | 101 | 3 | 301 | no |
+| 2 | event 5 | null | null | null | null | 0 | 0 | yes |
+
+Bar 1 holds only the Bybit activity available through event 4. Event 6 is never added to a completed bar: bar 3 is unfinished at the end of the data and is not emitted.
+
+## The empty interval
+
+Bar 2 exists because the clock says so, although Bybit did not trade between events 4 and 5. The row must not invent a trade.
+
+| Policy | Bar 2 content | Meaning and risk |
+| --- | --- | --- |
+| Null OHLC (proposed default) | Prices null, volume 0 | Nothing traded. Consumers must handle nulls |
+| Zero volume | Volume and count are 0 under every policy | Zero is an observed quantity here, unlike a price |
+| Last known market state | Extra columns: last trade 101, its age | Keeps trade fields honest; state is separate |
+| Carry forward | OHLC = 101, `filled` set | Convenient; returns of 0 are partly artificial |
+| Quote-derived | A mid from the latest Bybit quote, in quote columns | A quote is not a trade. The demonstration can place it in the price fields, marked `filled`, to show the difference; a real schema should keep separate columns |
+| Empty flag | `empty = true` | Always emitted, whatever the policy |
+| Observation age | Time since the last trade or quote | Lets a study drop or condition on stale rows |
+
+Dropping empty rows is also possible, but then the output index is no longer the clock's index, which breaks joins with other targets on the same clock. Skipped rows are not proposed.
+
+## Demonstration
+
+<ExternalClockDemo />
+
+Lower the threshold to see more empty rows. The exact example contains no Bybit quote, so the quote-derived policy stays null until the labelled quote is added.
+
+## Edge cases
+
+- **Gap on a source:** the clock's accumulator is invalid. The open interval is discarded.
+- **Gap on the target:** the last known state is dropped; rows resume after recovery with a new segment identity.
+- **Delayed source feed:** boundaries move later, and the row holds more target activity. Receipt time records what a consumer of this recorder could have done.
+- **Simultaneous events:** whether a target event at the boundary instant is inside the row depends on the [tie policy](../../multi-stream/synchronization.mdx#simultaneous-events).
+- **Target also a source:** allowed, but the target's activity then partly defines its own observation times. A leave-one-out source group avoids this.
+
+## Cost
+
+One addition per source trade and constant work per target event; $O(1)$ state plus the target bar. The expense is the merged ordering of the streams, and it couples partitions: the clock sources and the target must be processed together, or the boundaries computed first and stored as a [boundary table](output-semantics.mdx).

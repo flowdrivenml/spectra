@@ -1,0 +1,93 @@
+---
+status: exploratory
+description: Share of eligible venues whose flow has the sign of the net flow.
+kind: feature
+inputs: trades, multi-venue
+output: scalar
+incremental: yes
+time: O(V) per boundary
+memory: O(V)
+clock: each trade; value final at the interval boundary
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \#\{\text{same sign}\}/V
+---
+
+# Directional participation ratio
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Counts venues rather than money, so one large venue cannot manufacture breadth.
+
+## Intuition
+
+How many venues are on the side the market is on.
+
+## Definition
+
+$$
+R_t=\frac{\#\{v\in V_t: \operatorname{sign}F_{v,t}=\operatorname{sign}\sum_uF_{u,t},\ |F_{v,t}|\ge a_{\min}\}}{|V_t|}
+$$
+
+**Notation.** $F_{v,t}=B_{v,t}-S_{v,t}$ is the signed aggressive traded notional of venue $v$ in the interval ending at $t$; $B$ and $S$ are buyer- and seller-initiated notional.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trade stream with aggressor side from each venue; currency and contract conversion where needed |
+| Market states | Per venue: signed and gross accumulators of the open interval, feed segment |
+| Alignment | Trades assigned to the interval by receipt time; the interval closes for all venues at the same boundary |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Interval, $a_{\min}$, group. |
+| Initialization and warm-up | Undefined until net flow is non-zero. |
+
+## Computation
+
+**Incremental.** Recount venue signs at each boundary.
+
+**Offline.** Row-wise count over venue flows.
+
+```text
+at boundary: s = sign(sum f)
+if s == 0: undefined
+emit count(v: f[v]*s >= a_min and f[v] != 0) / |V|
+```
+
+## Worked example
+
+Invented numbers.
+
+Flows +5, -4, +1 (net +2) with $a_{\min}=0$: two of three venues, 0.667.
+
+## Interpretation
+
+In [0, 1]. Undefined when the net flow is zero. Venues below the threshold count in the denominator.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per boundary |
+| Memory complexity | O(V) |
+| Numerical stability | Sum in base units or common-currency notional with compensated or fixed-point addition; never subtract two large running totals to obtain an interval value without resetting. |
+
+## Missing data
+
+A venue with a gap inside the interval is excluded from that interval and listed; a live venue without trades contributes zero. Unknown-side trades are excluded from signed sums and counted.
+
+## Biases and limitations
+
+Coarse for few venues; sensitive to the threshold.
+
+## Related indicators
+
+[Cross-venue flow agreement](cross-venue-flow-agreement.mdx) · [Order flow synchronization](order-flow-synchronization.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

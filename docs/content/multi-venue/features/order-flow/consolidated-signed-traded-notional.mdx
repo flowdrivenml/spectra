@@ -1,0 +1,99 @@
+---
+status: proposed
+description: Buyer minus seller initiated notional summed over venues in a common currency.
+kind: feature
+inputs: trades, multi-venue
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(V)
+clock: each trade; value final at the interval boundary
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: demonstration
+preview: \sum_v F_v
+---
+
+# Consolidated signed traded notional
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Notional in one currency is comparable across instruments and venues where base quantity or contracts are not.
+
+## Intuition
+
+Money taken on the buy side minus money taken on the sell side, everywhere at once.
+
+## Definition
+
+$$
+F^{C}_t=\sum_{v\in V_t}F_{v,t},\qquad F_{v,t}=\sum_{i\in v,t} s_i\,p_i\,q_i\,c_v\,x_{v}(t_i)
+$$
+
+**Notation.** $c_v$ is the contract multiplier (inverse contracts need the price instead), $x_v(t_i)$ the conversion to the reference currency known at $t_i$. $F_{v,t}=B_{v,t}-S_{v,t}$ is the signed aggressive traded notional of venue $v$ in the interval ending at $t$; $B$ and $S$ are buyer- and seller-initiated notional.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trade stream with aggressor side from each venue; currency and contract conversion where needed |
+| Market states | Per venue: signed and gross accumulators of the open interval, feed segment |
+| Alignment | Trades assigned to the interval by receipt time; the interval closes for all venues at the same boundary |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Interval, conversion source, venue group, unit. |
+| Initialization and warm-up | Zero at the start of the interval. |
+
+## Computation
+
+**Incremental.** Add each converted signed notional to a venue and total accumulator.
+
+**Offline.** Convert, sum by interval over the merged stream.
+
+```text
+on trade(v): n = price*qty*c[v]*fx(v, t)
+if side known: f[v] += side*n; gross[v] += n
+at boundary: emit sum(f), sum(gross); reset
+```
+
+## Worked example
+
+Invented numbers.
+
+Binance +5,000,000, Bybit -4,000,000 and OKX +1,000,000 give a combined signed notional of +2,000,000.
+
+## Interpretation
+
+Aggregate first, then normalize: the pooled imbalance $(B-S)/(B+S)$ weights venues by activity, while the mean of local imbalances weights venues equally. They can have different signs.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per event |
+| Memory complexity | O(V) |
+| Numerical stability | Sum in base units or common-currency notional with compensated or fixed-point addition; never subtract two large running totals to obtain an interval value without resetting. |
+
+## Missing data
+
+A venue with a gap inside the interval is excluded from that interval and listed; a live venue without trades contributes zero. Unknown-side trades are excluded from signed sums and counted.
+
+## Biases and limitations
+
+Large venues dominate. Conversion rates applied retrospectively would be look-ahead.
+
+## Demonstration
+
+Each pair is one venue. Compare the pooled imbalance with the mean of the local imbalances.
+
+<FeatureDemo id="multi-venue/features/order-flow/consolidated-signed-traded-notional" />
+
+## Related indicators
+
+[Cross-venue flow disagreement](cross-venue-flow-disagreement.mdx) · [External order flow imbalance](external-order-flow-imbalance.mdx)
+
+## References
+
+No publication is cited for this definition.

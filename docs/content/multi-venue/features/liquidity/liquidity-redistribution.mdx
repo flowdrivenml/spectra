@@ -1,0 +1,91 @@
+---
+status: exploratory
+description: Total variation distance between venue depth shares at two times.
+kind: feature
+inputs: l2, multi-venue
+output: scalar
+incremental: yes
+time: O(V) per sample
+memory: O(V × samples in τ)
+clock: book updates of any member, timers
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \tfrac12\sum|w_t-w_{t-\tau}|
+---
+
+# Liquidity redistribution
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Detects liquidity moving between venues even when the total is unchanged.
+
+## Intuition
+
+Half the sum of absolute share changes.
+
+## Definition
+
+$$
+R_t=\tfrac12\sum_v\left|w_{v,t}-w_{v,t-\tau}\right|
+$$
+
+**Notation.** $w$ are [venue liquidity shares](venue-liquidity-share.mdx) over a common membership at both times.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams for quote currency and contracts |
+| Market states | Per venue synchronized book, mid, band depth, feed segment |
+| Alignment | Latest valid book per venue as of t on the receipt clock, age at most `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Lag $\tau$ or baseline window, band, group. |
+| Initialization and warm-up | Needs a valid distribution at $t-\tau$. |
+
+## Computation
+
+**Incremental.** Keep a queue of share vectors covering $\tau$.
+
+**Offline.** Self as-of join at lag τ.
+
+```text
+old = q.asof(t - tau); if same members: emit 0.5*sum|w - old|
+```
+
+## Worked example
+
+Invented numbers.
+
+Shares move from (0.5, 0.3, 0.2) to (0.3, 0.3, 0.4): redistribution 0.2.
+
+## Interpretation
+
+In [0, 1]; the share of depth that would have to be relabelled to restore the old distribution.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per sample |
+| Memory complexity | O(V × samples in τ) |
+| Numerical stability | Keep quantities in integer increments of a common base unit; recompute running sums from venue states at a fixed cadence to bound float drift. |
+
+## Missing data
+
+A venue that is stale, gapped or awaiting a snapshot is removed with all of its quantities and listed. Totals over different memberships are not comparable.
+
+## Biases and limitations
+
+Says nothing about whether orders actually moved; venues entering or leaving must reset the baseline.
+
+## Related indicators
+
+[Liquidity migration](liquidity-migration.mdx) · [Liquidity migration](../../../features/spatial/liquidity-migration.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

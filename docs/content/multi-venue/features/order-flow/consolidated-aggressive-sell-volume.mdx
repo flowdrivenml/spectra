@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Quantity of seller-initiated trades summed over venues.
+kind: feature
+inputs: trades, multi-venue
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(V)
+clock: each trade; value final at the interval boundary
+provenance: established-indicator
+review: unreviewed
+fitted: no
+implementation: none
+preview: S^C=\sum_v S_v
+---
+
+# Consolidated aggressive sell volume
+
+**Classification:** Established market indicator or elementary market quantity, stated here with multi-venue semantics. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+The gross sell side keeps information that the signed delta cancels out.
+
+## Intuition
+
+Total size that sellers took from resting orders anywhere in the group.
+
+## Definition
+
+$$
+S^{C}_k=\sum_{v\in V_k}\sum_{i\in v,k} q_i\,\mathbf 1[s_i=-1]
+$$
+
+**Notation.** $q_i$ base quantity, $s_i$ aggressor sign, $k$ the interval.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trade stream with aggressor side from each venue; currency and contract conversion where needed |
+| Market states | Per venue: signed and gross accumulators of the open interval, feed segment |
+| Alignment | Trades assigned to the interval by receipt time; the interval closes for all venues at the same boundary |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Interval, venue group, unit. |
+| Initialization and warm-up | Zero at the start of the interval; a venue must be live for the whole interval to count. |
+
+## Computation
+
+**Incremental.** One accumulator per venue plus the total.
+
+**Offline.** Filter the merged trades by side, group by interval, sum.
+
+```text
+on trade(v): if side == -1: x[v] += qty*unit[v]
+at boundary: emit sum(x[v] for eligible v); reset
+```
+
+## Worked example
+
+Invented numbers.
+
+A 1 BTC, B 3 BTC and C 0.5 BTC give 4.5 BTC.
+
+## Interpretation
+
+Always non-negative. Read it with [consolidated aggressive buy volume](consolidated-aggressive-buy-volume.mdx); volume of unknown side is published separately.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per event |
+| Memory complexity | O(V) |
+| Numerical stability | Sum in base units or common-currency notional with compensated or fixed-point addition; never subtract two large running totals to obtain an interval value without resetting. |
+
+## Missing data
+
+A venue with a gap inside the interval is excluded from that interval and listed; a live venue without trades contributes zero. Unknown-side trades are excluded from signed sums and counted.
+
+## Biases and limitations
+
+Venues aggregate fills differently; trade counts differ more than volume, but contract units must be converted or the sum is meaningless.
+
+## Related indicators
+
+[Consolidated signed traded notional](consolidated-signed-traded-notional.mdx) · [Venue selling pressure contribution](venue-selling-pressure-contribution.mdx) · [Sell volume](../../../features/order-flow/sell-volume.mdx)
+
+## References
+
+No publication is cited for this definition.

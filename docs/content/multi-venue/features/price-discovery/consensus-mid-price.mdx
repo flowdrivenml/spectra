@@ -1,0 +1,93 @@
+---
+status: proposed
+description: Equal or configured-weight average of venue mids.
+kind: feature
+inputs: quotes, multi-venue
+output: scalar
+incremental: yes
+time: O(1) per update
+memory: O(V)
+clock: quote updates of any member, timers
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: \sum_v w_v m_v
+---
+
+# Consensus mid-price
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+A single reference that no one venue dictates.
+
+## Intuition
+
+Average the mids, so every venue has a say in proportion to its weight.
+
+## Definition
+
+$$
+\bar m_t=\sum_{v\in V_t} w_v\,m_{v,t},\qquad \sum_{v\in V_t}w_v=1
+$$
+
+**Notation.** $w_v$ are configured weights renormalized over the eligible set; equal weights by default.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Best-quote stream of each participating venue; quote-currency conversion stream when currencies differ |
+| Market states | Per venue: latest valid two-sided quote, its receipt time and feed segment |
+| Alignment | Causal as-of on one receipt clock; every leg no older than `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Weights, `max_age`, `min_venues`, required venues. |
+| Initialization and warm-up | Defined once the eligibility policy is satisfied. |
+
+## Computation
+
+**Incremental.** Maintain the weighted sum and weight total; on an update of one venue add the difference of its contribution.
+
+**Offline.** As-of panel, row-wise weighted mean over valid cells.
+
+```text
+on quote(v): S += w[v]*(mid_new - mid_old); mid[v] = mid_new
+on expiry(v): S -= w[v]*mid[v]; W -= w[v]
+if eligible: emit S / W
+```
+
+## Worked example
+
+Invented numbers.
+
+Mids 100.0, 100.2 and 100.4 with equal weights give 100.2.
+
+## Interpretation
+
+A central level of the group. Changes of membership move it even when no price moved, so publish membership.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per update |
+| Memory complexity | O(V) |
+| Numerical stability | Work with ratios in basis points or with log prices; never compare unconverted prices. |
+
+## Missing data
+
+A missing, crossed, one-sided or stale quote removes the venue; the value is undefined below `min_venues`. A feed gap removes the venue until a new quote arrives.
+
+## Biases and limitations
+
+Weights renormalized after a dropout cause jumps equal to the basis of the missing venue.
+
+## Related indicators
+
+[Robust reference price](robust-reference-price.mdx) · [Volume-weighted consensus price](volume-weighted-consensus-price.mdx) · [Venue price deviation](venue-price-deviation.mdx)
+
+## References
+
+No publication is cited for this definition.

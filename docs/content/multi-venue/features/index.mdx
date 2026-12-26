@@ -1,0 +1,55 @@
+---
+status: proposed
+description: Proposed indicators over several venues, with their shared scopes, alignment rules and classification.
+nav: Multi-venue features
+wide: true
+---
+
+# Multi-venue features
+
+Indicators computed from more than one venue. Every one is a proposal: Spectra implements none of them, the numbers on the pages are invented, and nothing here claims predictive usefulness. The [feature catalogue](catalogue.mdx) lists all 129 indicators; [cross-market features](../../features/cross-market/index.mdx) holds the earlier two-venue definitions that several pages build on.
+
+## Groups
+
+| Group | Question | Pages |
+| --- | --- | ---: |
+| [Price discovery](price-discovery/index.mdx) | Where venues place the price, how far apart they are and which of them tends to move first. | 21 |
+| [Order flow](order-flow/index.mdx) | Aggressive trading and best-quote pressure across venues, and whether venues push the same way. | 20 |
+| [Liquidity and fragmentation](liquidity/index.mdx) | Displayed depth, spreads and execution cost across venues, and how liquidity moves between them. | 21 |
+| [Spatial microstructure](spatial/index.mdx) | Where in price liquidity rests, trades execute and response differs, on a common grid for several venues. | 20 |
+| [Support and resistance](support-resistance/index.mdx) | Whether aggressive flow is repeatedly absorbed around corresponding prices on several venues. | 12 |
+| [Market impact](market-impact/index.mdx) | How price on one venue responds to trading on another, and which of those measurements exist at what time. | 12 |
+| [Statistical dependence](dependence/index.mdx) | Covariance, correlation, information and cointegration measures between venue series. | 14 |
+| [Network analysis](network/index.mdx) | Venues as nodes, estimated relationships as directed weighted edges. | 9 |
+
+## Computation scopes
+
+| Scope | What is computed | Example |
+| --- | --- | --- |
+| Local | one venue | the single-venue pages under [features](../../features/index.mdx) |
+| Consolidated | one value from compatible observations of a group | [consolidated signed notional](order-flow/consolidated-signed-traded-notional.mdx) |
+| Relative | a local value against a group reference | [relative order flow imbalance](order-flow/relative-order-flow-imbalance.mdx) |
+| Pairwise | two selected venues | [relative price basis](price-discovery/relative-price-basis.mdx) |
+| Leave-one-out | a reference that excludes the target | [external order flow imbalance](order-flow/external-order-flow-imbalance.mdx) |
+| Network | relationships among many venues | [leadership centrality](network/leadership-centrality.mdx) |
+| Basket | a value against a weighted set of **different** instruments | the group reference replaced by a basket reference |
+
+A scope changes the inputs of an operator, not its mathematics, so one implementation can serve several scopes. Three constructions are nevertheless different and must be named: aggregating raw observations before computing, computing per venue and aggregating outputs, and relating separately maintained states.
+
+## Shared conventions
+
+- **Comparability first.** Venues in a sum need the same underlying, a declared currency conversion obtained causally, and quantities in a common unit, as in the [comparability contract](../../features/cross-market/index.mdx#comparability-contract).
+- **Causal alignment.** Order by receipt time on one recorder clock where available; use the latest value at or before $t$, never the nearest one. Archives without receipt times must declare their assumption.
+- **Ties.** Equal timestamps are processed as one instant where the definition compares venues; a merge tie-break must not create a leader.
+- **Eligibility.** $V_t$ is the set of venues that are live, synchronized and fresh. Membership is published with the value. Weights may be renormalized when the policy allows it; a required venue that is missing makes the value undefined.
+- **Undefined is not zero.** A zero denominator or a missing leg yields no value.
+
+## Classification
+
+| Label | Meaning |
+| --- | --- |
+| Established method or indicator | a published or elementary quantity; only the multi-venue input rules are ours |
+| Engineering adaptation | a known quantity changed or combined for this setting |
+| Experimental | a new Spectra proposal, not attributed to any author and not validated |
+
+See also the [multi-stream architecture](../../multi-stream/index.mdx) and [multi-venue sampling](../sampling/index.mdx).

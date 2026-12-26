@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Price basis of two venues in basis points.
+kind: feature
+inputs: quotes, multi-venue
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: quote updates of any member, timers
+provenance: established-indicator
+review: unreviewed
+fitted: no
+implementation: none
+preview: 10^4(m_A/m_B-1)
+---
+
+# Relative price basis
+
+**Classification:** Established market indicator or elementary market quantity, stated here with multi-venue semantics. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Basis points make gaps comparable across price levels and instruments.
+
+## Intuition
+
+The same gap as the price basis, as a fraction of the reference venue price.
+
+## Definition
+
+$$
+\beta_t^{AB}=10^4\left(\frac{m_{A,t}}{m_{B,t}}-1\right)
+$$
+
+**Notation.** $B$ is the reference venue. The log form $10^4\ln(m_A/m_B)$ is exactly antisymmetric and is the alternative.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Best-quote stream of each participating venue; quote-currency conversion stream when currencies differ |
+| Market states | Per venue: latest valid two-sided quote, its receipt time and feed segment |
+| Alignment | Causal as-of on one receipt clock; every leg no older than `max_age` |
+| Computation scope | Pairwise |
+| Parameters | Venue pair, reference venue, ratio or log form, `max_age`. |
+| Initialization and warm-up | Defined once both venues have a valid quote. |
+
+## Computation
+
+**Incremental.** Recompute on any quote of either venue.
+
+**Offline.** As-of join, then the ratio.
+
+```text
+on quote(v): update mid[v]
+if fresh(A) and fresh(B) and mid[B] > 0: emit 1e4 * (mid[A] / mid[B] - 1)
+```
+
+## Worked example
+
+Invented numbers.
+
+Mids 100.2 and 100.0 give 20 bps.
+
+## Interpretation
+
+Signed, in bps of the reference venue.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per event |
+| Memory complexity | O(1) |
+| Numerical stability | Work with ratios in basis points or with log prices; never compare unconverted prices. |
+
+## Missing data
+
+A missing, crossed, one-sided or stale quote removes the venue; the value is undefined below `min_venues`. A feed gap removes the venue until a new quote arrives.
+
+## Biases and limitations
+
+Swapping the venues does not exactly negate the value. Persistent level differences remain in it.
+
+## Related indicators
+
+[Basis-adjusted price divergence](basis-adjusted-price-divergence.mdx) · [Cross-venue mid-price divergence](../../../features/cross-market/venue-mid-divergence.mdx)
+
+## References
+
+- Makarov, I. and Schoar, A. (2020). Trading and arbitrage in cryptocurrency markets. *Journal of Financial Economics*, 135(2), 293–319. [doi:10.1016/j.jfineco.2019.07.001](https://doi.org/10.1016/j.jfineco.2019.07.001)

@@ -1,0 +1,154 @@
+---
+status: exploratory
+nav: Venue dominance
+description: A bar closes when one venue accounts for a large share of the bar's traded notional.
+---
+
+# Venue dominance bars
+
+A proposed Spectra construction, demonstrated in website code only. No predictive value is claimed. Shared rules are on the [multi-venue sampling overview](index.mdx).
+
+## Motivation
+
+Rows marking concentration of activity let researchers study what one market's dominance looks like.
+
+## Research hypothesis
+
+Price formation differs in intervals dominated by one venue. Untested.
+
+## Intuitive explanation
+
+Count traded notional per venue since the last boundary. Once enough has traded in total, close if one venue holds too large a share.
+
+## Mathematical formulation
+
+With bar notional $A_v$ and $A = \sum_v A_v$:
+
+$$
+A \ge A_{\min} \quad\land\quad \max_v \frac{A_v}{A} \ge \sigma
+$$
+
+**Other measures** replace $A_v$: traded size (needs one unit), time-averaged displayed liquidity, or absolute signed flow $\lvert F_v\rvert$, which measures dominance of *direction* and can be large on little net volume.
+
+## Required observations
+
+Trades with notional.
+
+## Required streams
+
+All group trade streams.
+
+## Configuration parameters
+
+<VenueBarParams id="venue-dominance" />
+
+All rules also take the venue group, the price venue, `maxAge` for quote rules and `maxDurationMs`.
+
+## Initialization
+
+Zero totals, no blocked venue.
+
+## State variables
+
+Bar-local $A_v$; the venue that last dominated, while blocked.
+
+## Trigger conditions
+
+Both conditions hold and the leading venue is not blocked.
+
+## Rearming conditions
+
+The blocked venue's share, evaluated only when $A \ge A_{\min}$, falls to the rearm share or below.
+
+## Reset behavior
+
+Totals are cleared; the blocked venue is kept.
+
+## Hysteresis
+
+Without blocking, a venue that always dominates would produce a bar per $A_{\min}$ of notional, which is a dollar bar under another name. Set the rearm share near $\sigma$ to allow that intentionally.
+
+## Minimum activity requirements
+
+$A_{\min}$: otherwise the first trade has a share of 1.
+
+## Maximum duration policy
+
+Optional `maxDurationMs`, measured from the first event of the open bar. It is revealed by a later event or timer, which is **excluded** from the closing bar, and the closure is labelled `maximum duration`. Off by default.
+
+## Missing venue behavior
+
+No closure while any venue is down, because the others' shares would be inflated.
+
+## Stale observation behavior
+
+Trades do not go stale as quotes do: they leave the rolling or bar-local accumulator by their own rule. A silent venue cannot be told apart from a failed one without sequence numbers or heartbeats; a runtime with such a signal should mark the venue down.
+
+## Gap handling
+
+A gap on any group venue discards the open bar, drops that venue's state and applies the rule's invalidation (below). Bars on the two sides of a gap belong to different segments, as in the [sampling conventions](../../features/sampling/conventions.mdx). Totals are cleared.
+
+## Event inclusion conventions
+
+Events are processed one at a time in the recorded merge order. The event that satisfies the condition belongs to the closing bar and is not split. Events with equal timestamps are processed in venue rank order. One event closes at most one bar.
+
+## Bar price and volume source
+
+OHLCV, notional and trade count come from the configured price venue only (the first venue of the group by default) and are null or zero if it did not trade. Other output modes are listed under [output semantics](output-semantics.mdx).
+
+## Pseudocode
+
+```text
+on trade from v:
+    A[v] += notional; A = sum A[v]
+    if A < Amin or a venue is down: return
+    unblock the blocked venue if its share <= rearm
+    top = argmax A[v]
+    if A[top]/A >= sigma and top is not blocked:
+        emit bar including this trade; blocked = top; clear A
+```
+
+## Worked numerical example
+
+<VenueBarExample id="venue-dominance" />
+
+After event 2, A has 11,000 of 13,000 (0.85) and the bar closes. In the next bar, events 3 and 4 give A a share of 0.5, which unblocks it; event 5 lifts it to $70{,}000/90{,}000 = 0.78$.
+
+## Interactive demonstration
+
+The replay slider shows only what was known at that event. The same code produces the table above.
+
+<VenueBarDemo id="venue-dominance" />
+
+## Computational complexity
+
+$O(V)$ per trade to find the maximum; $O(\log V)$ with a heap. Since only one share can rise on a trade, comparing that venue with the previous maximum is $O(1)$.
+
+## Memory complexity
+
+$O(V)$.
+
+## Offline execution
+
+Replay the deterministically merged streams once through the same state machine as incremental execution. Venue streams can be decoded in parallel; the decision itself is sequential. Emit the [boundary table](output-semantics.mdx) and compute features against it afterwards.
+
+## Incremental execution
+
+Update one total and the running maximum.
+
+## Potential failure modes
+
+- Wash or internal trading on one venue.
+- Different trade reporting does not change notional but changes how often the rule is evaluated.
+- A venue that is simply the largest dominates always; compare with its historical share for an abnormal-dominance variant.
+
+## Validation methodology
+
+With $V$ identical streams the largest share tends to $1/V$ and must not close for $\sigma$ above it. Shares must sum to one.
+
+## Related literature
+
+This construction is a proposal of this project. Fragmentation of crypto trading across venues is documented by the works below. None of the works below proposes this bar.
+
+- Makarov, I. and Schoar, A. (2020). Trading and arbitrage in cryptocurrency markets. *Journal of Financial Economics* 135(2), 293–319. [doi:10.1016/j.jfineco.2019.07.001](https://doi.org/10.1016/j.jfineco.2019.07.001)
+- Albers, J., Cucuringu, M., Howison, S. and Shestopaloff, A. Y. (2021). Fragmentation, price formation, and cross-impact in Bitcoin markets. [arXiv:2108.09750](https://arxiv.org/abs/2108.09750)

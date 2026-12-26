@@ -1,0 +1,35 @@
+---
+status: proposed
+description: How price on one venue responds to trading on another, and which of those measurements exist at what time.
+wide: true
+---
+
+# Market impact
+
+How price on one venue responds to trading on another, and which of those measurements exist at what time.
+
+| Class | Available at | Example |
+| --- | --- | --- |
+| Current feature | $t$, from data up to $t$ | local and external impact of the last completed interval |
+| Retrospective response | $t_k+\tau$ for an event at $t_k$ | impact response, propagation delay |
+| Fitted estimator | after fitting on a past window | decay half-life |
+| Future-dependent research target | **never** as a feature | the target move after $t$, used as a label in FinThesis |
+
+A future-dependent measurement must never be exposed as contemporaneously available. Spectra computes features and completed responses; labels, predictive evaluation and backtests belong to FinThesis.
+
+## Indicators
+
+| Indicator | What it is | Classification | Scope | Updates |
+| --- | --- | --- | --- | --- |
+| [Local market impact](local-market-impact.mdx) | Mid-price change of a venue per unit of its own signed notional in a completed interval. | established indicator | Local | incremental |
+| [External market impact](external-market-impact.mdx) | Target mid-price change per unit of signed notional traded on the other venues. | experimental | Leave-one-out | incremental |
+| [Cross-venue impact response](cross-venue-impact-response.mdx) | Average signed target mid change a horizon after a source trade or burst. | adaptation | Pairwise (source to target) | on completion |
+| [Impact propagation delay](impact-propagation-delay.mdx) | Time from a source event until the target first moves by a threshold in its direction. | experimental | Pairwise (source to target) | on completion |
+| [Impact propagation magnitude](impact-propagation-magnitude.mdx) | Largest signed target move within a horizon after a source event. | experimental | Pairwise (source to target) | on completion |
+| [Impact persistence](impact-persistence.mdx) | Ratio of the response at a long horizon to the response at a short one. | adaptation | Pairwise (source to target) | on completion |
+| [Impact decay](impact-decay.mdx) | Half-life of the response after its peak. | adaptation | Pairwise (source to target) | on completion |
+| [Cross-venue absorption efficiency](cross-venue-absorption-efficiency.mdx) | External aggressive notional absorbed per basis point of target movement. | experimental | Leave-one-out | incremental |
+| [Price recovery synchronization](price-recovery-synchronization.mdx) | Share of venues whose price recovery time is close to the median recovery time. | experimental | Network | on completion |
+| [Relative impact asymmetry](relative-impact-asymmetry.mdx) | Normalized difference between responses to buy and sell events. | adaptation | Pairwise (source to target) | on completion |
+| [Impact response dispersion](impact-response-dispersion.mdx) | Dispersion of one source event response across target venues. | experimental | Network | on completion |
+| [Cross-market response matrices](cross-market-response-matrices.mdx) | Matrix of response values from every source venue to every target venue. | adaptation | Network | on completion |

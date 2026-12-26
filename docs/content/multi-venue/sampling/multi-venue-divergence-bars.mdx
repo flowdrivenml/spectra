@@ -1,0 +1,157 @@
+---
+status: exploratory
+nav: Group divergence
+description: The existing cross-venue divergence bar, extended from two venues to a configurable group.
+---
+
+# Multi-venue divergence bars
+
+A proposed Spectra construction, demonstrated in website code only. No predictive value is claimed. Shared rules are on the [multi-venue sampling overview](index.mdx).
+
+## Motivation
+
+The existing [cross-venue divergence bars](../../features/sampling/cross-venue-divergence-bars.mdx) compare two venues. With a group, a reference must be chosen. That page, its mathematics and its demonstration remain the definition of the two-venue case.
+
+## Research hypothesis
+
+Departures of one venue from the group mark moments of price discovery or of local stress. Untested.
+
+## Intuitive explanation
+
+Compare every fresh venue with a reference. When the furthest one is far enough, close, once per excursion.
+
+## Mathematical formulation
+
+$$
+d_t = 10^4 \max_{v \in E_t} \left\lvert \frac{m_{v,t}}{r_{v,t}} - 1 \right\rvert
+$$
+
+over eligible venues $E_t$, with one of three references:
+
+| Reference $r_{v,t}$ | Meaning |
+| --- | --- |
+| Anchor venue $m_{a,t}$ | With two venues this is exactly the existing $d_t$ |
+| Median of $E_t$ | Symmetric; with two venues it is about half the pairwise distance |
+| Median of $E_t \setminus \{v\}$ (leave-one-out) | A venue cannot contribute to its own reference |
+
+The rule arms when $d_t \le L$ and fires when $d_t \ge H$, $0 \le L < H$. A pairwise-maximum variant uses $(\max_v m_v - \min_v m_v)$, as in [convergence bars](price-convergence-bars.mdx). A basis correction is applied as on the existing page.
+
+## Required observations
+
+Two-sided, uncrossed quotes.
+
+## Required streams
+
+Two or more quote streams on one receipt clock.
+
+## Configuration parameters
+
+<VenueBarParams id="multi-venue-divergence" />
+
+All rules also take the venue group, the price venue, `maxAge` for quote rules and `maxDurationMs`.
+
+## Initialization
+
+Disarmed: venues must have agreed within $L$ first.
+
+## State variables
+
+Latest quotes and the armed flag.
+
+## Trigger conditions
+
+A quote update with armed rule and $d_t \ge H$.
+
+## Rearming conditions
+
+A quote update with $d_t \le L$.
+
+## Reset behavior
+
+Quotes are kept; only the armed flag changes.
+
+## Hysteresis
+
+One boundary per excursion, as in the two-venue rule.
+
+## Minimum activity requirements
+
+At least `minVenues` eligible venues.
+
+## Maximum duration policy
+
+Optional `maxDurationMs`, measured from the first event of the open bar. It is revealed by a later event or timer, which is **excluded** from the closing bar, and the closure is labelled `maximum duration`. Off by default.
+
+## Missing venue behavior
+
+Below `minVenues` the statistic is undefined and the state unchanged. With an anchor reference, a missing anchor makes it undefined. Note that dropping an outlier can rearm the rule; require all venues where that matters.
+
+## Stale observation behavior
+
+A venue is eligible only if its latest quote is at most `maxAge` old at the evaluating event. Staleness is detected on the next event or timer; time passing alone emits nothing.
+
+## Gap handling
+
+A gap on any group venue discards the open bar, drops that venue's state and applies the rule's invalidation (below). Bars on the two sides of a gap belong to different segments, as in the [sampling conventions](../../features/sampling/conventions.mdx). The rule disarms.
+
+## Event inclusion conventions
+
+Events are processed one at a time in the recorded merge order. The event that satisfies the condition belongs to the closing bar and is not split. Events with equal timestamps are processed in venue rank order. One event closes at most one bar.
+
+## Bar price and volume source
+
+OHLCV, notional and trade count come from the configured price venue only (the first venue of the group by default) and are null or zero if it did not trade. Other output modes are listed under [output semantics](output-semantics.mdx).
+
+## Pseudocode
+
+```text
+on quote update:
+    E = venues with a fresh quote; if |E| < minVenues: return
+    d = max over v in E of 1e4 * |mid_v / reference(v, E) - 1|
+    if armed and d >= H: emit bar including this update; armed = false
+    else if d <= L: armed = true
+```
+
+## Worked numerical example
+
+<VenueBarExample id="multi-venue-divergence" />
+
+The median of three stays at 1000 while A alone moves, so A at 1002 is 20 bps out and closes a bar. Its return rearms, and B at 998 closes the second.
+
+## Interactive demonstration
+
+The replay slider shows only what was known at that event. The same code produces the table above.
+
+<VenueBarDemo id="multi-venue-divergence" />
+
+## Computational complexity
+
+$O(V)$ per update with a maintained ordered set; recomputing leave-one-out medians from scratch is $O(V^2)$, avoidable because removing one element moves the median by at most one position.
+
+## Memory complexity
+
+$O(V)$.
+
+## Offline execution
+
+Replay the deterministically merged streams once through the same state machine as incremental execution. Venue streams can be decoded in parallel; the decision itself is sequential. Emit the [boundary table](output-semantics.mdx) and compute features against it afterwards.
+
+## Incremental execution
+
+Replace one mid in the ordered set and re-evaluate the two extreme venues, the only candidates for the maximum deviation from a common median.
+
+## Potential failure modes
+
+Those of the two-venue rule: simultaneous updates processed in order, unequal update rates, persistent basis, and a displayed mid difference that is not an executable arbitrage.
+
+## Validation methodology
+
+With two venues and an anchor reference the boundaries equal those of the existing operator; a unit test checks this on its worked example. Identical markets emit nothing.
+
+## Related literature
+
+The construction is the project's existing experimental bar, extended. None of the works below proposes it.
+
+- Hasbrouck, J. (1995). One security, many markets: determining the contributions to price discovery. *Journal of Finance* 50(4), 1175–1199. [doi:10.1111/j.1540-6261.1995.tb04054.x](https://doi.org/10.1111/j.1540-6261.1995.tb04054.x)
+- Hayashi, T. and Yoshida, N. (2005). On covariance estimation of non-synchronously observed diffusion processes. *Bernoulli* 11(2), 359–379. [doi:10.3150/bj/1116340299](https://doi.org/10.3150/bj/1116340299)
+- Makarov, I. and Schoar, A. (2020). Trading and arbitrage in cryptocurrency markets. *Journal of Financial Economics* 135(2), 293–319. [doi:10.1016/j.jfineco.2019.07.001](https://doi.org/10.1016/j.jfineco.2019.07.001)

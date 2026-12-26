@@ -1,0 +1,93 @@
+---
+status: proposed
+description: Venue mids weighted by each venue traded volume in a completed window.
+kind: feature
+inputs: quotes, trades, multi-venue
+output: scalar
+incremental: yes
+time: O(1) per event, O(V) per boundary
+memory: O(V)
+clock: quote updates of any member, timers
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: \sum Q_v m_v/\sum Q_v
+---
+
+# Volume-weighted consensus price
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Venues where more trading happens arguably carry more information about the price.
+
+## Intuition
+
+Weight each mid by how much that venue traded recently.
+
+## Definition
+
+$$
+\bar m^{vol}_t=\frac{\sum_{v\in V_t} Q_{v,W}\,m_{v,t}}{\sum_{v\in V_t} Q_{v,W}}
+$$
+
+**Notation.** $Q_{v,W}$ is base volume traded on $v$ in the last **completed** window $W$, which ends at or before $t$.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Best-quote stream of each participating venue; quote-currency conversion stream when currencies differ |
+| Market states | Per venue: latest valid two-sided quote, its receipt time and feed segment |
+| Alignment | Causal as-of on one receipt clock; every leg no older than `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Window $W$, weight cap, `min_venues`, currency conversion. |
+| Initialization and warm-up | Needs one completed volume window per venue; a live venue with zero volume gets weight zero. |
+
+## Computation
+
+**Incremental.** Weights change only at window boundaries; between boundaries update as a weighted mean.
+
+**Offline.** Compute volumes per window, join each observation to the previous window, then take the weighted mean.
+
+```text
+on window_close: Q = volumes of the closed window
+on quote(v): mid[v] = ...
+emit sum(Q[v]*mid[v]) / sum(Q[v]) over eligible v, undefined if sum(Q) == 0
+```
+
+## Worked example
+
+Invented numbers.
+
+Mids 100.0, 100.2, 100.4 with previous-window volumes 600, 300, 100 give 100.1.
+
+## Interpretation
+
+A participation-weighted reference level.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per event, O(V) per boundary |
+| Memory complexity | O(V) |
+| Numerical stability | Work with ratios in basis points or with log prices; never compare unconverted prices. |
+
+## Missing data
+
+A missing, crossed, one-sided or stale quote removes the venue; the value is undefined below `min_venues`. A feed gap removes the venue until a new quote arrives.
+
+## Biases and limitations
+
+Reported volume can contain wash trading and depends on each venue aggregation convention. Using the current unfinished window introduces a self-referencing weight.
+
+## Related indicators
+
+[Consensus mid-price](consensus-mid-price.mdx) · [Liquidity-weighted consensus price](liquidity-weighted-consensus-price.mdx) · [Venue liquidity share](../liquidity/venue-liquidity-share.mdx)
+
+## References
+
+No publication is cited for this definition.

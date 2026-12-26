@@ -1,0 +1,91 @@
+---
+status: exploratory
+description: Overlap of normalized venue liquidity profiles.
+kind: feature
+inputs: l2, multi-venue
+output: scalar
+incremental: yes
+time: O(bins) per evaluation
+memory: O(V × bins)
+clock: book updates and trades of any member
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \sum_j\min(\tilde q_{A,j},\tilde q_{B,j})
+---
+
+# Spatial liquidity agreement
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Do venues keep their liquidity at the same relative prices.
+
+## Intuition
+
+Normalize each profile to one and add the smaller share in each bin.
+
+## Definition
+
+$$
+A_{AB}=\sum_j\min(\tilde q_{A,j},\tilde q_{B,j}),\qquad \tilde q_{v,j}=q_{v,j}/\textstyle\sum_k q_{v,k}
+$$
+
+**Notation.** For more than two venues report the mean over pairs, or each venue against the leave-one-out profile.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams |
+| Market states | Per venue book or execution histogram on the common grid; reference price |
+| Alignment | Books as of t; executions assigned by receipt time; one reference price for all venues at each sample |
+| Computation scope | Pairwise or leave-one-out |
+| Parameters | Grid, bin width, side, range. |
+| Initialization and warm-up | Needs non-empty profiles on both venues. |
+
+## Computation
+
+**Incremental.** Recompute on change over the B bins in range.
+
+**Offline.** Row-wise over normalized profiles.
+
+```text
+emit sum_j min(a[j]/sum(a), b[j]/sum(b))
+```
+
+## Worked example
+
+Invented numbers.
+
+Profiles A (3, 5, 2) and B (2, 0, 8) agree 0.4.
+
+## Interpretation
+
+1: identical shapes; 0: disjoint. Scale is removed on purpose.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(bins) per evaluation |
+| Memory complexity | O(V × bins) |
+| Numerical stability | Accumulate in integer base-quantity units per bin; when a source level spans several bins, split it so that the parts sum exactly to the original quantity. |
+
+## Missing data
+
+An ineligible venue is subtracted from every bin and listed. A bin with no quantity is 0 only when every member is live and its published depth reaches the bin; otherwise it is unknown.
+
+## Biases and limitations
+
+Sensitive to bin width; narrow bins make venues with different tick sizes look disjoint.
+
+## Related indicators
+
+[Spatial liquidity disagreement](spatial-liquidity-disagreement.mdx) · [Depth profile](../../../features/spatial/depth-profile.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

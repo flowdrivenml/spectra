@@ -1,0 +1,92 @@
+---
+status: exploratory
+description: Fraction of recent time a price region satisfied the cross-venue wall rule.
+kind: feature
+inputs: l2, multi-venue
+output: field
+incremental: yes
+time: amortized O(1) per change
+memory: O(bins × changes in W)
+clock: book updates and trades of any member
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \frac1W\int\mathbf 1[\text{wall}]
+---
+
+# Persistent multi-venue liquidity walls
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Persistence separates walls that stay from flickering quotes.
+
+## Intuition
+
+Share of the look-back during which the wall was there.
+
+## Definition
+
+$$
+\pi_j(t)=\frac1W\int_{t-W}^{t}\mathbf 1[\text{wall}_j(s)]\,ds
+$$
+
+**Notation.** Time-weighted over receipt time; the grid must be anchored in absolute or slowly moving reference coordinates so that $j$ means the same price over $W$.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams |
+| Market states | Per venue book or execution histogram on the common grid; reference price |
+| Alignment | Books as of t; executions assigned by receipt time; one reference price for all venues at each sample |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Wall rule parameters, $W$, anchoring. |
+| Initialization and warm-up | Undefined until $W$ of covered time. |
+
+## Computation
+
+**Incremental.** Interval list per bin with expiry.
+
+**Offline.** Time-weighted rolling mean of the flag series.
+
+```text
+on wall change: record interval
+emit covered_wall_time(W)/covered_time(W)
+```
+
+## Worked example
+
+Invented numbers.
+
+Equal-length snapshots with wall flags 1, 1, 0, 1, 1 give a persistence of 0.8.
+
+## Interpretation
+
+Near 1: the region has been heavy throughout; report coverage time as well.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | amortized O(1) per change |
+| Memory complexity | O(bins × changes in W) |
+| Numerical stability | Accumulate in integer base-quantity units per bin; when a source level spans several bins, split it so that the parts sum exactly to the original quantity. |
+
+## Missing data
+
+An ineligible venue is subtracted from every bin and listed. A bin with no quantity is 0 only when every member is live and its published depth reaches the bin; otherwise it is unknown.
+
+## Biases and limitations
+
+A mid-relative grid lets a fixed order drift across bins and break persistence.
+
+## Related indicators
+
+[Cross-venue liquidity wall detection](cross-venue-liquidity-wall-detection.mdx) · [Absorption persistence](../support-resistance/absorption-persistence.mdx) · [Wall persistence](../../../features/support-resistance/wall-persistence.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

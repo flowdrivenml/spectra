@@ -1,0 +1,154 @@
+---
+status: exploratory
+nav: Consensus breakout
+description: A bar closes when a move through a previously established price region is confirmed on several venues.
+---
+
+# Consensus breakout bars
+
+A proposed Spectra construction, demonstrated in website code only. No predictive value is claimed. Shared rules are on the [multi-venue sampling overview](index.mdx).
+
+## Motivation
+
+A level broken on one venue may be a local spike.
+
+## Research hypothesis
+
+Breakouts confirmed across venues continue more often than unconfirmed ones. Untested.
+
+## Intuitive explanation
+
+A zone is known in advance. Each venue either holds outside it or not. Close when enough venues are out on the same side.
+
+## Mathematical formulation
+
+For a zone $[z_-, z_+]$ fixed from information available before the bar, buffer $b$ and hold time $h$:
+
+$$
+\text{up}_{v,t} = \mathbf 1\!\left[m_{v,s} \ge z_+ + b \ \ \forall s \in [t-h, t]\right],
+\qquad
+\sum_v \text{up}_{v,t} \ge K
+$$
+
+and symmetrically down. **Zone sources**, each a separate dependency of the rule: resting-liquidity walls from earlier books; executed-volume resistance, meaning prices where aggressive buying was absorbed; previously established support zones such as those of the [distributed absorption](distributed-absorption-bars.mdx) rule. A zone must be versioned: the output records which zone, built from which interval. The zone may not be refitted using the move that breaks it.
+
+## Required observations
+
+Quotes, and a zone with its availability time.
+
+## Required streams
+
+Quote streams of the group; the zone stream or its configuration.
+
+## Configuration parameters
+
+<VenueBarParams id="consensus-breakout" />
+
+All rules also take the venue group, the price venue, `maxAge` for quote rules and `maxDurationMs`.
+
+## Initialization
+
+Disarmed until all venues are fresh and inside the buffered zone.
+
+## State variables
+
+Per venue, the side it is outside and since when; armed flag.
+
+## Trigger conditions
+
+Armed and $K$ venues confirmed on one side.
+
+## Rearming conditions
+
+All venues fresh and back inside.
+
+## Reset behavior
+
+Venue side timers are market state and are kept.
+
+## Hysteresis
+
+The buffer $b$ and the all-inside rearm prevent repeated closure while prices sit on the edge.
+
+## Minimum activity requirements
+
+$K$ venues. A traded-notional condition beyond the level is a natural addition.
+
+## Maximum duration policy
+
+Optional `maxDurationMs`, measured from the first event of the open bar. It is revealed by a later event or timer, which is **excluded** from the closing bar, and the closure is labelled `maximum duration`. Off by default.
+
+## Missing venue behavior
+
+A missing venue cannot confirm and blocks rearming.
+
+## Stale observation behavior
+
+A venue is eligible only if its latest quote is at most `maxAge` old at the evaluating event. Staleness is detected on the next event or timer; time passing alone emits nothing.
+
+## Gap handling
+
+A gap on any group venue discards the open bar, drops that venue's state and applies the rule's invalidation (below). Bars on the two sides of a gap belong to different segments, as in the [sampling conventions](../../features/sampling/conventions.mdx). The venue's timer is dropped and the rule disarms.
+
+## Event inclusion conventions
+
+Events are processed one at a time in the recorded merge order. The event that satisfies the condition belongs to the closing bar and is not split. Events with equal timestamps are processed in venue rank order. One event closes at most one bar.
+
+## Bar price and volume source
+
+OHLCV, notional and trade count come from the configured price venue only (the first venue of the group by default) and are null or zero if it did not trade. Other output modes are listed under [output semantics](output-semantics.mdx).
+
+## Pseudocode
+
+```text
+on event:
+    for each venue: side = +1 above z+ + b, -1 below z- - b, else 0
+        keep the time the current side began
+    up = venues on +1 for at least h; down likewise
+    if armed and max(up, down) >= K: emit bar including event; armed = false
+    else if every venue is fresh and on side 0: armed = true
+```
+
+## Worked numerical example
+
+<VenueBarExample id="consensus-breakout" />
+
+B confirms the upward move at event 4. Event 5 adds C but the rule is disarmed. After all three return inside, the downward break closes at event 10.
+
+## Interactive demonstration
+
+The replay slider shows only what was known at that event. The same code produces the table above.
+
+<VenueBarDemo id="consensus-breakout" />
+
+## Computational complexity
+
+$O(V)$ per event; $O(1)$ with maintained counts.
+
+## Memory complexity
+
+$O(V)$ plus the zone.
+
+## Offline execution
+
+Replay the deterministically merged streams once through the same state machine as incremental execution. Venue streams can be decoded in parallel; the decision itself is sequential. Emit the [boundary table](output-semantics.mdx) and compute features against it afterwards.
+
+## Incremental execution
+
+Update one venue's side and the counts; hold times need a timer.
+
+## Potential failure modes
+
+- A persistent basis puts one venue permanently outside; express each venue's zone in its own basis-adjusted prices.
+- Zones chosen with hindsight.
+- Wide spreads make mids cross without tradable prices.
+
+## Validation methodology
+
+Zones must have availability times before the bars that use them. Compare with placebo zones at random levels of similar width.
+
+## Related literature
+
+This construction is a proposal of this project. No publication proposing cross-venue breakout sampling is known to this project. None of the works below proposes this bar.
+
+- Hasbrouck, J. (1995). One security, many markets: determining the contributions to price discovery. *Journal of Finance* 50(4), 1175–1199. [doi:10.1111/j.1540-6261.1995.tb04054.x](https://doi.org/10.1111/j.1540-6261.1995.tb04054.x)

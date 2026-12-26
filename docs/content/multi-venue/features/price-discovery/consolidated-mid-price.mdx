@@ -1,0 +1,93 @@
+---
+status: proposed
+description: Midpoint of the best bid and best ask across venues.
+kind: feature
+inputs: quotes, multi-venue
+output: scalar
+incremental: yes
+time: O(log V) per update
+memory: O(V)
+clock: quote updates of any member, timers
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: (\max P^b+\min P^a)/2
+---
+
+# Consolidated mid-price
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Gives the midpoint of the tightest quotes visible anywhere in the group.
+
+## Intuition
+
+Take the highest bid and the lowest ask of all venues and halve their sum.
+
+## Definition
+
+$$
+m^{C}_t=\tfrac12\Big(\max_{v\in V_t}P^b_{v,t}+\min_{v\in V_t}P^a_{v,t}\Big)
+$$
+
+**Notation.** $V_t$ is the eligible venue set; $P^b,P^a$ are converted best prices.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Best-quote stream of each participating venue; quote-currency conversion stream when currencies differ |
+| Market states | Per venue: latest valid two-sided quote, its receipt time and feed segment |
+| Alignment | Causal as-of on one receipt clock; every leg no older than `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Venue group, `max_age`, `min_venues`, fee adjustment (off by default). |
+| Initialization and warm-up | Defined once `min_venues` venues have valid quotes. |
+
+## Computation
+
+**Incremental.** Keep best bids in a max structure and best asks in a min structure keyed by venue.
+
+**Offline.** As-of panel of quotes, then row-wise max and min.
+
+```text
+on quote(v): bids[v], asks[v] = converted quote
+remove venues older than max_age
+if size(bids) >= min_venues: emit (max(bids) + min(asks)) / 2, crossed = max(bids) >= min(asks)
+```
+
+## Worked example
+
+Invented numbers.
+
+Bids 99.9, 100.0, 99.8 and asks 100.2, 100.1, 100.3 give best bid 100.0, best ask 100.1 and a consolidated mid of 100.05.
+
+## Interpretation
+
+A reference level of an analytical book. It is not a traded or executable price.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(log V) per update |
+| Memory complexity | O(V) |
+| Numerical stability | Work with ratios in basis points or with log prices; never compare unconverted prices. |
+
+## Missing data
+
+A missing, crossed, one-sided or stale quote removes the venue; the value is undefined below `min_venues`. A feed gap removes the venue until a new quote arrives.
+
+## Biases and limitations
+
+One stale or off-market venue sets it. It can be computed while the consolidated book is crossed, where its meaning is weak; publish the crossed flag.
+
+## Related indicators
+
+[Consolidated best bid](../liquidity/consolidated-best-bid.mdx) · [Consolidated best ask](../liquidity/consolidated-best-ask.mdx) · [Consensus mid-price](consensus-mid-price.mdx)
+
+## References
+
+No publication is cited for this definition.

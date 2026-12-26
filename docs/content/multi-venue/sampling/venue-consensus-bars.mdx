@@ -1,0 +1,167 @@
+---
+status: exploratory
+nav: Venue consensus
+description: A bar closes when a configured share of venues pushes in the same direction.
+---
+
+# Venue consensus bars
+
+A proposed Spectra construction, demonstrated in website code only. No predictive value is claimed. Shared rules are on the [multi-venue sampling overview](index.mdx).
+
+## Motivation
+
+A single venue's aggressive flow may be local noise. Researchers may want rows exactly when several venues are pushed the same way.
+
+## Research hypothesis
+
+Moves accompanied by same-direction aggressive flow on most venues differ in subsequent behaviour from moves driven by one venue. Untested.
+
+## Intuitive explanation
+
+Each venue votes buy, sell or abstain from its recent net aggressive notional. The bar closes when enough of the whole group votes the same way.
+
+## Mathematical formulation
+
+With window $W$, group of $V$ venues and aggressive notional $F_{v,t} = \sum_{i \in v,\; t-W < t_i \le t} s_i p_i q_i$:
+
+$$
+d_{v,t} = \begin{cases} \operatorname{sign}(F_{v,t}) & \lvert F_{v,t}\rvert \ge F_{\min},\ v \text{ eligible} \\ 0 & \text{otherwise} \end{cases}
+\qquad
+c_t = \frac{\max\big(\#\{v: d_{v,t}=1\},\ \#\{v: d_{v,t}=-1\}\big)}{V}
+$$
+
+The denominator is the configured group size, not the number of eligible venues, so losing a venue can never make consensus easier.
+
+**Other definitions of agreement.** Each needs its own name in the output because they measure different things.
+
+| Definition | Venue direction |
+| --- | --- |
+| Aggressive flow (implemented) | $\operatorname{sign}(F_{v,t})$ |
+| Return | sign of $\ln(m_{v,t}/m_{v,t-W})$ beyond a basis-point floor |
+| Order flow (book events) | sign of the windowed [order flow imbalance](../../features/sampling/order-flow-imbalance-bars.mdx) |
+| Liquidity change | sign of the change in bid depth minus the change in ask depth |
+
+## Required observations
+
+Trades with aggressor side per venue. The return and liquidity variants need quotes or books.
+
+## Required streams
+
+One trade stream per group venue, merged on one receipt clock, with comparable notional units.
+
+## Configuration parameters
+
+<VenueBarParams id="venue-consensus" />
+
+All rules also take the venue group, the price venue, `maxAge` for quote rules and `maxDurationMs`.
+
+## Initialization
+
+Empty windows, disarmed. The rule arms on the first event at which $c_t \le \rho_L$.
+
+## State variables
+
+A window of $(t_i, v, s_i p_i q_i)$ and the armed flag.
+
+## Trigger conditions
+
+Armed and $c_t \ge \rho$.
+
+## Rearming conditions
+
+$c_t \le \rho_L$ with $\rho_L < \rho$.
+
+## Reset behavior
+
+Nothing is cleared on closure: the window is trailing market state. Only the armed flag changes.
+
+## Hysteresis
+
+A persistent one-sided market produces one boundary, not one per trade. Set $\rho_L$ close to $\rho$ to get repeated boundaries intentionally.
+
+## Minimum activity requirements
+
+$F_{\min}$ per venue. Without it one tiny trade is a vote.
+
+## Maximum duration policy
+
+Optional `maxDurationMs`, measured from the first event of the open bar. It is revealed by a later event or timer, which is **excluded** from the closing bar, and the closure is labelled `maximum duration`. Off by default.
+
+## Missing venue behavior
+
+An absent venue abstains and stays in the denominator. With $\rho = 1$ one missing venue prevents closure.
+
+## Stale observation behavior
+
+Trades do not go stale as quotes do: they leave the rolling or bar-local accumulator by their own rule. A silent venue cannot be told apart from a failed one without sequence numbers or heartbeats; a runtime with such a signal should mark the venue down.
+
+## Gap handling
+
+A gap on any group venue discards the open bar, drops that venue's state and applies the rule's invalidation (below). Bars on the two sides of a gap belong to different segments, as in the [sampling conventions](../../features/sampling/conventions.mdx). Here the venue's trades leave the window and the rule disarms.
+
+## Event inclusion conventions
+
+Events are processed one at a time in the recorded merge order. The event that satisfies the condition belongs to the closing bar and is not split. Events with equal timestamps are processed in venue rank order. One event closes at most one bar.
+
+## Bar price and volume source
+
+OHLCV, notional and trade count come from the configured price venue only (the first venue of the group by default) and are null or zero if it did not trade. Other output modes are listed under [output semantics](output-semantics.mdx).
+
+## Pseudocode
+
+```text
+on event e:
+    if e is a trade: append to window
+    drop entries with t <= now - W
+    for each eligible venue: F = sum of signed notional in window
+    up = count(F > 0 and F >= Fmin); down = likewise for selling
+    c = max(up, down) / V
+    if armed and c >= rho: emit bar including e; armed = false
+    else if c <= rhoLow: armed = true
+```
+
+## Worked numerical example
+
+<VenueBarExample id="venue-consensus" />
+
+At event 3, C has net $-600 + 2000 = +1400$, so all three venues are buying and $c = 1$. Event 4 keeps $c = 1$ but the rule is disarmed. By event 5 the window holds only one small sell, so $c = 0$ and the rule rearms.
+
+## Interactive demonstration
+
+The replay slider shows only what was known at that event. The same code produces the table above.
+
+<VenueBarDemo id="venue-consensus" />
+
+## Computational complexity
+
+$O(V)$ per event with per-venue running sums (amortised $O(1)$ window maintenance). The demonstration recomputes the sums, $O(W_n)$ for $W_n$ events in the window.
+
+## Memory complexity
+
+$O(W_n + V)$.
+
+## Offline execution
+
+Replay the deterministically merged streams once through the same state machine as incremental execution. Venue streams can be decoded in parallel; the decision itself is sequential. Emit the [boundary table](output-semantics.mdx) and compute features against it afterwards.
+
+## Incremental execution
+
+Add the new trade to its venue's sum, subtract expired trades, update the two vote counts only for venues whose sum changed sign or crossed $F_{\min}$.
+
+## Potential failure modes
+
+- Feed delays move a venue's trades out of the common window, hiding agreement or creating it.
+- Venues with different trade aggregation report different counts, though notional is unaffected.
+- Arbitrage can create mechanical opposite flow that looks like disagreement.
+- A fixed $F_{\min}$ treats small and large venues unequally.
+
+## Validation methodology
+
+Identical streams on all venues must give $c \in \{0, 1\}$. Opposite streams must never close. Truncation must not change earlier boundaries. Measure how often boundaries move under added per-venue delay.
+
+## Related literature
+
+This construction is a proposal of this project. Related work studies cross-market price formation and leader and lagger structure, not sampling. None of the works below proposes this bar.
+
+- Albers, J., Cucuringu, M., Howison, S. and Shestopaloff, A. Y. (2021). Fragmentation, price formation, and cross-impact in Bitcoin markets. [arXiv:2108.09750](https://arxiv.org/abs/2108.09750)
+- Hasbrouck, J. (1995). One security, many markets: determining the contributions to price discovery. *Journal of Finance* 50(4), 1175–1199. [doi:10.1111/j.1540-6261.1995.tb04054.x](https://doi.org/10.1111/j.1540-6261.1995.tb04054.x)

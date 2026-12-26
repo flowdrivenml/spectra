@@ -1,0 +1,91 @@
+---
+status: proposed
+description: One minus the concentration of displayed depth, with the effective number of venues.
+kind: feature
+inputs: l2, multi-venue
+output: scalar
+incremental: yes
+time: O(1) per depth change after band maintenance
+memory: O(total book levels)
+clock: book updates of any member, timers
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: w_v=D_v/\sum D
+---
+
+# Liquidity fragmentation
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Fragmented liquidity raises the number of venues an order must reach.
+
+## Intuition
+
+The chance that two random displayed units sit on different venues.
+
+## Definition
+
+$$
+w_{v,t}=\frac{D_{v,t}(d)}{\sum_u D_{u,t}(d)},\qquad \Phi_t=1-\sum_v w_{v,t}^2,\qquad N^{eff}_t=1/\textstyle\sum_v w_{v,t}^2
+$$
+
+**Notation.** $D_{v,t}(d)$ is displayed depth of venue $v$ within $d$ bps; $w_{v,t}$ is its share of the total.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams for quote currency and contracts |
+| Market states | Per venue synchronized book, mid, band depth, feed segment |
+| Alignment | Latest valid book per venue as of t on the receipt clock, age at most `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Band $d$, side or both, group, `max_age`, smoothing. |
+| Initialization and warm-up | Needs a synchronized book per venue and positive total depth. |
+
+## Computation
+
+**Incremental.** As for concentration.
+
+**Offline.** Compute band depth per venue at sample times, then the formula row-wise.
+
+```text
+phi = 1 - Q/T^2; neff = T^2/Q
+```
+
+## Worked example
+
+Invented numbers.
+
+Shares 0.5, 0.3, 0.2 give fragmentation 0.62 and 2.632 effective venues.
+
+## Interpretation
+
+0 is one venue; the maximum is $1-1/V$.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per depth change after band maintenance |
+| Memory complexity | O(total book levels) |
+| Numerical stability | Keep quantities in integer increments of a common base unit; recompute running sums from venue states at a fixed cadence to bound float drift. |
+
+## Missing data
+
+A venue that is stale, gapped or awaiting a snapshot is removed with all of its quantities and listed. Totals over different memberships are not comparable.
+
+## Biases and limitations
+
+Fragmentation of displayed size is not fragmentation of trading.
+
+## Related indicators
+
+[Liquidity concentration](liquidity-concentration.mdx) · [Market fragmentation regimes](../network/market-fragmentation-regimes.mdx)
+
+## References
+
+No publication is cited for this definition.

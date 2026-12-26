@@ -1,0 +1,154 @@
+---
+status: exploratory
+nav: Spatial agreement
+description: A bar closes when venues have traded at sufficiently similar price regions.
+---
+
+# Spatial agreement bars
+
+A proposed Spectra construction, demonstrated in website code only. No predictive value is claimed. Shared rules are on the [multi-venue sampling overview](index.mdx).
+
+## Motivation
+
+Support and resistance inferred from executed volume is stronger evidence if venues concentrate at the same prices.
+
+## Research hypothesis
+
+Regions where several venues concentrate executed volume behave differently on revisits. Untested.
+
+## Intuitive explanation
+
+Draw each venue's recent volume-at-price histogram on one grid and measure how much the histograms cover each other.
+
+## Mathematical formulation
+
+For venue $v$, executed notional in bin $x = \lfloor p/h \rfloor$ over window $W$, normalised to $p_v(x)$:
+
+$$
+O_t = \frac{2}{n(n-1)}\sum_{u<v} \sum_x \min\big(p_u(x), p_v(x)\big) \in [0,1]
+$$
+
+over the $n \ge K$ venues with enough volume. **Other objects and measures:** resting-depth profiles or absorption-score profiles instead of executed volume (never mixed in one histogram); cosine similarity; earth mover's distance, which, unlike overlap, credits neighbouring bins; minimum pairwise overlap when every pair must agree. With a persistent basis, bin $p/(1+\hat\beta_v)$ with a causal $\hat\beta_v$.
+
+## Required observations
+
+Trades with prices.
+
+## Required streams
+
+Trade streams of comparable price units.
+
+## Configuration parameters
+
+<VenueBarParams id="spatial-agreement" />
+
+All rules also take the venue group, the price venue, `maxAge` for quote rules and `maxDurationMs`.
+
+## Initialization
+
+Empty window, armed.
+
+## State variables
+
+Window of trades, per-venue histograms, pairwise overlaps, armed flag.
+
+## Trigger conditions
+
+Armed and $O_t \ge H$ with at least $K$ profiles.
+
+## Rearming conditions
+
+$O_t \le L$, or fewer than $K$ profiles.
+
+## Reset behavior
+
+Histograms are trailing state and are kept.
+
+## Hysteresis
+
+$L < H$. Persistence can be required in addition.
+
+## Minimum activity requirements
+
+Venue notional in the window and number of participants.
+
+## Maximum duration policy
+
+Optional `maxDurationMs`, measured from the first event of the open bar. It is revealed by a later event or timer, which is **excluded** from the closing bar, and the closure is labelled `maximum duration`. Off by default.
+
+## Missing venue behavior
+
+Excluded from the pairs; no statistic below $K$ profiles.
+
+## Stale observation behavior
+
+Trades do not go stale as quotes do: they leave the rolling or bar-local accumulator by their own rule. A silent venue cannot be told apart from a failed one without sequence numbers or heartbeats; a runtime with such a signal should mark the venue down.
+
+## Gap handling
+
+A gap on any group venue discards the open bar, drops that venue's state and applies the rule's invalidation (below). Bars on the two sides of a gap belong to different segments, as in the [sampling conventions](../../features/sampling/conventions.mdx). The venue's trades leave the window and the rule disarms.
+
+## Event inclusion conventions
+
+Events are processed one at a time in the recorded merge order. The event that satisfies the condition belongs to the closing bar and is not split. Events with equal timestamps are processed in venue rank order. One event closes at most one bar.
+
+## Bar price and volume source
+
+OHLCV, notional and trade count come from the configured price venue only (the first venue of the group by default) and are null or zero if it did not trade. Other output modes are listed under [output semantics](output-semantics.mdx).
+
+## Pseudocode
+
+```text
+on trade from v:
+    add to bin of v; expire old trades from their bins
+    active = venues with window notional >= Vmin
+    if |active| < K: armed = true; return
+    O = mean over pairs of sum_x min(p_u(x), p_v(x))
+    if armed and O >= H: emit bar including this trade; armed = false
+    else if O <= L: armed = true
+```
+
+## Worked numerical example
+
+<VenueBarExample id="spatial-agreement" />
+
+After three trades the profiles sit in three different bins, overlap 0. B and C then trade three times as much in bin 100, where A already is: each has about 0.75 there. A shares 0.75 with each and B shares 0.75 with C, so the mean is about 0.75.
+
+## Interactive demonstration
+
+The replay slider shows only what was known at that event. The same code produces the table above.
+
+<VenueBarDemo id="spatial-agreement" />
+
+## Computational complexity
+
+Recomputing is $O(V^2 b)$ for $b$ occupied bins. A trade changes one venue's normalised histogram, so only its $V-1$ pairs need recomputation, $O(Vb)$.
+
+## Memory complexity
+
+$O(W_n + Vb)$, plus $O(V^2)$ cached overlaps.
+
+## Offline execution
+
+Replay the deterministically merged streams once through the same state machine as incremental execution. Venue streams can be decoded in parallel; the decision itself is sequential. Emit the [boundary table](output-semantics.mdx) and compute features against it afterwards.
+
+## Incremental execution
+
+Cache pairwise overlaps and recompute the changed venue's row; optionally evaluate at a coarser cadence, recorded as part of the definition.
+
+## Potential failure modes
+
+- Overlap depends strongly on $h$: wide bins make everything agree.
+- Bin edges split near-equal prices.
+- A quiet market trading in one bin agrees trivially.
+- Venues with different quote currencies need causal conversion before binning.
+
+## Validation methodology
+
+Identical streams give 1, disjoint price ranges give 0. Sweep bin width and origin.
+
+## Related literature
+
+This construction is a proposal of this project. Histogram intersection is a standard similarity measure; its use as a sampling trigger across venues is the proposal. None of the works below proposes this bar.
+
+- Albers, J., Cucuringu, M., Howison, S. and Shestopaloff, A. Y. (2021). Fragmentation, price formation, and cross-impact in Bitcoin markets. [arXiv:2108.09750](https://arxiv.org/abs/2108.09750)

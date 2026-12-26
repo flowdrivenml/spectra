@@ -1,0 +1,91 @@
+---
+status: exploratory
+description: Local trade imbalance minus the leave-one-out imbalance.
+kind: feature
+inputs: trades, multi-venue
+output: vector
+incremental: yes
+time: O(1) per event
+memory: O(V)
+clock: each trade; value final at the interval boundary
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: I_v-I^{(-v)}
+---
+
+# Order flow divergence
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Flags a venue trading against the rest of the market.
+
+## Intuition
+
+Local tilt minus everyone else tilt.
+
+## Definition
+
+$$
+\Delta_{v,t}=I_{v,t}-I^{(-v)}_t
+$$
+
+**Notation.** $I$ is trade imbalance; $I^{(-v)}$ is [external order flow imbalance](external-order-flow-imbalance.mdx).
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trade stream with aggressor side from each venue; currency and contract conversion where needed |
+| Market states | Per venue: signed and gross accumulators of the open interval, feed segment |
+| Alignment | Trades assigned to the interval by receipt time; the interval closes for all venues at the same boundary |
+| Computation scope | Leave-one-out |
+| Parameters | Target, group, interval, minimum activity. |
+| Initialization and warm-up | Undefined below minimum activity. |
+
+## Computation
+
+**Incremental.** Totals minus target.
+
+**Offline.** Row-wise on interval sums.
+
+```text
+at boundary: if gross[v] >= g and ext >= g: emit imb(v) - imb_ext(v)
+```
+
+## Worked example
+
+Invented numbers.
+
+B buys 1 and sells 5; the others buy 10 and sell 4: the divergence is -1.095.
+
+## Interpretation
+
+Range -2 to 2. Differs from [relative imbalance](relative-order-flow-imbalance.mdx) by excluding the venue from its own reference. It is unrelated to the price-versus-flow [flow divergence](../../../features/order-flow/flow-divergence.mdx).
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per event |
+| Memory complexity | O(V) |
+| Numerical stability | Sum in base units or common-currency notional with compensated or fixed-point addition; never subtract two large running totals to obtain an interval value without resetting. |
+
+## Missing data
+
+A venue with a gap inside the interval is excluded from that interval and listed; a live venue without trades contributes zero. Unknown-side trades are excluded from signed sums and counted.
+
+## Biases and limitations
+
+Noisy when either side is thin; require minimum activity on both.
+
+## Related indicators
+
+[Relative order flow imbalance](relative-order-flow-imbalance.mdx) · [External order flow imbalance](external-order-flow-imbalance.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

@@ -1,0 +1,153 @@
+---
+status: exploratory
+nav: Liquidity withdrawal
+description: A bar closes when several venues withdraw displayed liquidity at the same time.
+---
+
+# Liquidity withdrawal bars
+
+A proposed Spectra construction, demonstrated in website code only. No predictive value is claimed. Shared rules are on the [multi-venue sampling overview](index.mdx).
+
+## Motivation
+
+Liquidity disappearing on several venues at once is a different event from one venue's cancellations.
+
+## Research hypothesis
+
+Simultaneous withdrawal precedes larger price variation. Untested.
+
+## Intuitive explanation
+
+Each venue is compared with its own recent best depth. The bar closes when enough venues are well below it together.
+
+## Mathematical formulation
+
+With depth $\ell_{v,t}$ near the mid and $M_{v,t} = \max_{t-W < s \le t} \ell_{v,s}$ (including the value in force at the start of the window):
+
+$$
+\chi_{v,t} = \mathbf 1\!\left[M_{v,t} \ge \ell_{\min} \ \land\ 1 - \ell_{v,t}/M_{v,t} \ge \varphi\right],
+\qquad
+\sum_v \chi_{v,t} \ge K
+$$
+
+**Variants.** An absolute fall $M_{v,t} - \ell_{v,t}$ instead of a relative one; bid and ask separately; a narrow band for depth close to the reference price and a wide one for the whole visible book; a comparison with a time-of-day baseline estimated from earlier days.
+
+## Required observations
+
+Depth per side within a stated distance of the mid.
+
+## Required streams
+
+One book stream per venue.
+
+## Configuration parameters
+
+<VenueBarParams id="liquidity-withdrawal" />
+
+All rules also take the venue group, the price venue, `maxAge` for quote rules and `maxDurationMs`.
+
+## Initialization
+
+Empty histories, armed.
+
+## State variables
+
+A monotonic queue of depth values per venue and the armed flag.
+
+## Trigger conditions
+
+Armed and at least $K$ venues withdrawn.
+
+## Rearming conditions
+
+No venue is withdrawn.
+
+## Reset behavior
+
+Histories are market state and are kept.
+
+## Hysteresis
+
+One episode gives one boundary. Note that the recent maximum ages out: after $W$ a permanently thinner book is the new normal and no longer counts as withdrawn.
+
+## Minimum activity requirements
+
+Baseline at least $\ell_{\min}$.
+
+## Maximum duration policy
+
+Optional `maxDurationMs`, measured from the first event of the open bar. It is revealed by a later event or timer, which is **excluded** from the closing bar, and the closure is labelled `maximum duration`. Off by default.
+
+## Missing venue behavior
+
+A missing venue is not counted as withdrawn. An outage is not a withdrawal.
+
+## Stale observation behavior
+
+A venue is eligible only if its latest quote is at most `maxAge` old at the evaluating event. Staleness is detected on the next event or timer; time passing alone emits nothing.
+
+## Gap handling
+
+A gap on any group venue discards the open bar, drops that venue's state and applies the rule's invalidation (below). Bars on the two sides of a gap belong to different segments, as in the [sampling conventions](../../features/sampling/conventions.mdx). The venue's history is discarded and the rule disarms.
+
+## Event inclusion conventions
+
+Events are processed one at a time in the recorded merge order. The event that satisfies the condition belongs to the closing bar and is not split. Events with equal timestamps are processed in venue rank order. One event closes at most one bar.
+
+## Bar price and volume source
+
+OHLCV, notional and trade count come from the configured price venue only (the first venue of the group by default) and are null or zero if it did not trade. Other output modes are listed under [output semantics](output-semantics.mdx).
+
+## Pseudocode
+
+```text
+on book update from v:
+    push (t, depth) to history[v]; expire old entries
+    n = count of eligible venues with baseline >= lmin and 1 - depth/baseline >= phi
+    if armed and n >= K: emit bar including this update; armed = false
+    else if n == 0: armed = true
+```
+
+## Worked numerical example
+
+<VenueBarExample id="liquidity-withdrawal" />
+
+A falls from 20 to 10 at event 3 (50 percent) and B to 10 at event 4: two venues are withdrawn and the bar closes. Event 5 does not repeat it. By event 6 the window has moved on, the reduced depth is the baseline and the rule rearms.
+
+## Interactive demonstration
+
+The replay slider shows only what was known at that event. The same code produces the table above.
+
+<VenueBarDemo id="liquidity-withdrawal" />
+
+## Computational complexity
+
+Amortised $O(1)$ for a venue's monotonic maximum; $O(V)$ to count in the demonstration, $O(1)$ if only the changed venue's indicator is updated.
+
+## Memory complexity
+
+$O(V + \text{entries in } W)$.
+
+## Offline execution
+
+Replay the deterministically merged streams once through the same state machine as incremental execution. Venue streams can be decoded in parallel; the decision itself is sequential. Emit the [boundary table](output-semantics.mdx) and compute features against it afterwards.
+
+## Incremental execution
+
+Maintain $\chi_v$ and their count, updating one venue per event. A venue's maximum can expire without an update, so expiry needs a timer or a lazy check.
+
+## Potential failure modes
+
+- A price move shifts depth out of a band anchored at the mid; that is movement, not withdrawal.
+- Venues publishing at 100 ms intervals cannot be shown to be simultaneous at finer resolution.
+- Flickering quotes.
+
+## Validation methodology
+
+One venue withdrawing alone must not close with $K = 2$. A gap must not close. Sweep $\varphi$, $W$ and the band.
+
+## Related literature
+
+This construction is a proposal of this project. Related work measures how order book events move prices on one market. None of the works below proposes this bar.
+
+- Cont, R., Kukanov, A. and Stoikov, S. The price impact of order book events. *Journal of Financial Econometrics* 12(1), 47–88. [doi:10.1093/jjfinec/nbt003](https://doi.org/10.1093/jjfinec/nbt003)

@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Mid-price change of a venue per unit of its own signed notional in a completed interval.
+kind: feature
+inputs: trades, quotes, multi-venue
+output: scalar
+incremental: yes
+time: O(open events) per update
+memory: O(events in window)
+clock: completed intervals
+provenance: established-indicator
+review: unreviewed
+fitted: no
+implementation: none
+preview: r_v/F_v
+---
+
+# Local market impact
+
+**Classification:** Established market indicator or elementary market quantity, stated here with multi-venue semantics. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+The single-venue baseline against which every cross-venue effect is judged.
+
+## Intuition
+
+Price change divided by the flow that accompanied it.
+
+## Definition
+
+$$
+\lambda_{v,k}=\frac{r_{v,k}}{F_{v,k}},\qquad r_{v,k}=10^4\ln\frac{m_{v,t_k}}{m_{v,t_{k-1}}}
+$$
+
+**Notation.** $F_{v,k}$ signed aggressive notional in millions. A regression slope over many intervals (as in [Kyle lambda](../../../features/impact/kyle-lambda.mdx)) is the stable form. **Availability: current.** Computed from a completed window ending at or before $t$. Future returns as labels are research targets and belong to FinThesis, not to this feature.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trades of the source venue(s) and quotes of the target venue on one receipt clock |
+| Market states | Per source: open events or interval flows; per target: mid history covering the horizon |
+| Alignment | Source events and target mids ordered by receipt time; the pre-event mid is the last received **before** the source event |
+| Computation scope | Local |
+| Parameters | Interval, minimum flow, estimator (ratio or slope). |
+| Initialization and warm-up | Undefined until the minimum number of completed events or a full window. |
+
+## Computation
+
+**Incremental.** Keep open events in a queue ordered by horizon end; complete each once and update running statistics.
+
+**Offline.** Replay; join each source event with target mids at pre-event and horizon times; aggregate only completed terms.
+
+```text
+at boundary: if |F| >= f_min: emit ret/F
+```
+
+## Worked example
+
+Invented numbers.
+
+A 3 bps rise with +1.5 million signed notional is 2 bps per million.
+
+## Interpretation
+
+Contemporaneous association, not the causal effect of the flow.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(open events) per update |
+| Memory complexity | O(events in window) |
+| Numerical stability | Use bps returns; floor denominators; report the number of events and their overlap. |
+
+## Missing data
+
+Events whose horizon crosses a gap or ends after the data are censored and counted, never given a partial response. A stale target mid makes the term undefined.
+
+## Biases and limitations
+
+Both react to news; small flows make the ratio explode.
+
+## Related indicators
+
+[External market impact](external-market-impact.mdx) · [Immediate price impact](../../../features/impact/immediate-impact.mdx)
+
+## References
+
+- Cont, R., Kukanov, A. and Stoikov, S. (2014). The price impact of order book events. *Journal of Financial Econometrics*, 12(1), 47–88. [doi:10.1093/jjfinec/nbt003](https://doi.org/10.1093/jjfinec/nbt003)

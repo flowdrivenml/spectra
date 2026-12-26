@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Dispersion of venue returns over a common interval.
+kind: feature
+inputs: quotes, multi-venue
+output: scalar
+incremental: delayed
+time: O(V) per interval
+memory: O(V)
+clock: completed intervals
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: \mathrm{sd}_v(r_{v,k})
+---
+
+# Cross-venue return dispersion
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Venues can agree on the level yet disagree about the latest move, or the reverse.
+
+## Intuition
+
+Standard deviation across venues of each venue own return over the same interval.
+
+## Definition
+
+$$
+\rho_k=\sqrt{\frac1{V}\sum_{v}(r_{v,k}-\bar r_k)^2},\qquad r_{v,k}=10^4\ln\frac{m_{v,t_k}}{m_{v,t_{k-1}}}
+$$
+
+**Notation.** $t_k$ are common interval boundaries; mids are as-of values at those boundaries.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Best-quote stream of each participating venue; quote-currency conversion stream when currencies differ |
+| Market states | Per venue: latest valid two-sided quote, its receipt time and feed segment |
+| Alignment | Causal as-of on one receipt clock; every leg no older than `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Interval, venue group, `max_age` at each boundary. |
+| Initialization and warm-up | Needs two boundaries with valid mids on at least two venues. |
+
+## Computation
+
+**Incremental.** Keep the previous boundary mid per venue; compute at each boundary.
+
+**Offline.** Sample mids on the grid, difference logs, row-wise standard deviation.
+
+```text
+on boundary k: r = [1e4*ln(mid_k[v]/mid_{k-1}[v]) for v valid at both]
+if len(r) >= 2: emit sd(r)
+```
+
+## Worked example
+
+Invented numbers.
+
+Returns of 4, 6 and -1 bps have mean 3 and dispersion 2.944 bps.
+
+## Interpretation
+
+Zero when every venue moved by the same relative amount, even if their levels differ.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per interval |
+| Memory complexity | O(V) |
+| Numerical stability | Work with ratios in basis points or with log prices; never compare unconverted prices. |
+
+## Missing data
+
+A missing, crossed, one-sided or stale quote removes the venue; the value is undefined below `min_venues`. A feed gap removes the venue until a new quote arrives.
+
+## Biases and limitations
+
+At short intervals stale quotes create zero returns, which looks like disagreement.
+
+## Related indicators
+
+[Cross-venue price dispersion](cross-venue-price-dispersion.mdx) · [Cross-venue return synchronization](../dependence/cross-venue-return-synchronization.mdx) · [Cross-market return difference](../../../features/cross-market/return-difference.mdx)
+
+## References
+
+No publication is cited for this definition.

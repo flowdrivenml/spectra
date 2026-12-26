@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Exponentially weighted correlation matrix of all venue returns.
+kind: feature
+inputs: quotes, trades, multi-venue
+output: field
+incremental: delayed
+time: O(V^2) per interval
+memory: O(V^2)
+clock: completed intervals
+provenance: established-math
+review: unreviewed
+fitted: no
+implementation: none
+preview: R_k
+---
+
+# Dynamic correlation matrices
+
+**Classification:** Established statistical or mathematical method, applied to multi-venue inputs. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+A time-varying picture of dependence across the group.
+
+## Intuition
+
+Each new interval updates every variance and covariance.
+
+## Definition
+
+$$
+\Sigma_k=(1-a)\Sigma_{k-1}+a\,r_kr_k^\top,\qquad R_k=D^{-1/2}\Sigma_kD^{-1/2}
+$$
+
+**Notation.** $r_k$ is the vector of venue returns, taken as zero-mean; $a$ is the EWMA weight; $D=\operatorname{diag}\Sigma_k$. This is an exponentially weighted estimator, not a fitted DCC model.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Mid or trade-price stream of each venue on one receipt clock |
+| Market states | Per pair: rolling moments or a window of observations |
+| Alignment | Common interval grid with as-of values unless the estimator is stated to be asynchronous |
+| Computation scope | Network |
+| Parameters | h, a or half-life, initialization. |
+| Initialization and warm-up | Several half-lives. |
+
+## Computation
+
+**Incremental.** Rank-one update of the matrix.
+
+**Offline.** Recursive pass over the panel.
+
+```text
+S = (1-a)*S + a*outer(r,r); R = S / sqrt(outer(diag S, diag S))
+```
+
+## Worked example
+
+Invented numbers.
+
+Starting from $r_1r_1^\top$ and $a=0.5$, returns (1,1), (1,-1), (2,2) give a correlation of 0.8.
+
+## Interpretation
+
+Positive semi-definite by construction with a common weight and complete rows.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V^2) per interval |
+| Memory complexity | O(V^2) |
+| Numerical stability | Center with rolling (Welford) updates, recompute from the window periodically, and clamp correlations to [-1, 1] only after checking the excess is rounding. |
+
+## Missing data
+
+Intervals with a gap or a stale leg are removed pairwise, never filled with zero. Publish the number of pairs used.
+
+## Biases and limitations
+
+Pairwise deletion breaks positive semi-definiteness.
+
+## Related indicators
+
+[Rolling correlation](rolling-correlation.mdx) · [Network density](../network/network-density.mdx)
+
+## References
+
+No publication is cited for this definition.

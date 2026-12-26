@@ -1,0 +1,91 @@
+---
+status: exploratory
+description: Change of the absorbed-volume-weighted price of a zone.
+kind: feature
+inputs: l2, trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(1) per update
+memory: O(zones × samples in τ)
+clock: response books and visit ends
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \mu_t-\mu_{t-\tau}
+---
+
+# Absorption zone migration
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Defended regions can step up or down.
+
+## Intuition
+
+Track the weighted centre of absorption over time.
+
+## Definition
+
+$$
+\mu_t=\frac{\sum_j x_j A_{t,j}}{\sum_j A_{t,j}},\qquad M_t=\mu_t-\mu_{t-\tau}
+$$
+
+**Notation.** Absorption is an **inferred** phenomenon from observable activity; aggregated L2 data cannot establish intentions, identities or complete order-level behaviour. $x_j$ is the price of bin $j$ in **absolute** (converted) coordinates, so that migration is not confused with mid movement.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trades with aggressor side and L2 book of each venue; conversion streams |
+| Market states | Per venue book, pending unscored trades, absorbed volume by bin, zone and visit state |
+| Alignment | Each trade is scored against the next book of the **same** venue; venue results are combined as of t by receipt time |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Zone tracking rule, $\tau$, half-life. |
+| Initialization and warm-up | Non-zero mass at both times. |
+
+## Computation
+
+**Incremental.** Maintain weighted sum and mass per zone.
+
+**Offline.** Sample the centres and difference.
+
+```text
+mu = sum(x*A)/sum(A); emit mu - mu_asof(t - tau)
+```
+
+## Worked example
+
+Invented numbers.
+
+Absorption 6 at 99.8 and 4 at 99.9 centres at 99.84; later 5 at 99.7 and 5 at 99.8 centres at 99.75: migration -0.09.
+
+## Interpretation
+
+Negative: the absorbing region moved down. Divide by $\mu$ for bps.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per update |
+| Memory complexity | O(zones × samples in τ) |
+| Numerical stability | Keep absorbed mass with lazy exponential decay; require a floor on every denominator (quantity, displacement) and publish it. |
+
+## Missing data
+
+A trade without a later book in the same segment is never scored and is counted. A venue gap removes its pending trades and marks its history incomplete; breadth is computed over eligible venues only and reports their number.
+
+## Biases and limitations
+
+Zone membership rules can create jumps; decay alone shifts the centre.
+
+## Related indicators
+
+[Support and resistance fragmentation](support-resistance-fragmentation.mdx) · [Level migration](../../../features/support-resistance/level-migration.mdx) · [Volume center of mass and volume-weighted historical price](../../../features/support-resistance/volume-center-of-mass.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

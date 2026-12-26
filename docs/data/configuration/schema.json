@@ -8,7 +8,14 @@
     "profile": "Profile file. Only in spectra.toml or as an invocation override.",
     "pipeline": "Pipeline file. Only in spectra.toml or as an invocation override."
   },
-  "profile_forbidden": ["project", "input", "instrument"],
+  "profile_forbidden": [
+    "project",
+    "input",
+    "instrument",
+    "stream",
+    "group",
+    "target"
+  ],
   "change_classes": {
     "runtime": {
       "label": "Adjustable while running",
@@ -43,11 +50,42 @@
   },
   "sections": [
     { "id": "project", "title": "Project", "required": true, "named": false },
-    { "id": "input", "title": "Input", "required": true, "named": false },
+    {
+      "id": "input",
+      "title": "Input",
+      "required": true,
+      "named": false,
+      "replaced_by": "stream"
+    },
     {
       "id": "instrument",
       "title": "Instrument",
       "required": true,
+      "named": false,
+      "replaced_by": "stream"
+    },
+    {
+      "id": "stream",
+      "title": "Market streams",
+      "required": false,
+      "named": true
+    },
+    {
+      "id": "group",
+      "title": "Market groups",
+      "required": false,
+      "named": true
+    },
+    {
+      "id": "target",
+      "title": "Target market",
+      "required": false,
+      "named": false
+    },
+    {
+      "id": "synchronization",
+      "title": "Synchronization",
+      "required": false,
       "named": false
     },
     {
@@ -504,7 +542,12 @@
       "optimizable": false,
       "available_when": [
         { "field": "input.schema", "in": ["exchange"] },
-        { "field": "input.depth", "present": true }
+        {
+          "any": [
+            { "field": "input.depth", "present": true },
+            { "field": "stream.*.depth", "present": true, "anywhere": true }
+          ]
+        }
       ]
     },
     {
@@ -593,7 +636,14 @@
       "optimizable": false,
       "values": ["strict", "preserve", "snapshot_recovery"],
       "default": "strict",
-      "available_when": [{ "field": "input.depth", "present": true }]
+      "available_when": [
+        {
+          "any": [
+            { "field": "input.depth", "present": true },
+            { "field": "stream.*.depth", "present": true, "anywhere": true }
+          ]
+        }
+      ]
     },
     {
       "id": "merge.order",
@@ -605,9 +655,16 @@
       "doc": "configuration/data-processing",
       "required": false,
       "optimizable": false,
-      "values": ["exchange_time", "receipt_time"],
+      "values": ["exchange_time", "receipt_time", "modeled_receipt"],
       "default": "exchange_time",
-      "available_when": [{ "field": "input.depth", "present": true }]
+      "available_when": [
+        {
+          "any": [
+            { "field": "input.depth", "present": true },
+            { "field": "stream.*.depth", "present": true, "anywhere": true }
+          ]
+        }
+      ]
     },
     {
       "id": "merge.stream_rank",
@@ -621,7 +678,14 @@
       "optimizable": false,
       "values": ["depth", "trades"],
       "default": ["depth", "trades"],
-      "available_when": [{ "field": "input.depth", "present": true }]
+      "available_when": [
+        {
+          "any": [
+            { "field": "input.depth", "present": true },
+            { "field": "stream.*.depth", "present": true, "anywhere": true }
+          ]
+        }
+      ]
     },
     {
       "id": "conversion.enabled",
@@ -684,7 +748,14 @@
       "optimizable": true,
       "values": ["btree", "dense_ladder", "hybrid"],
       "default": "btree",
-      "available_when": [{ "field": "input.depth", "present": true }],
+      "available_when": [
+        {
+          "any": [
+            { "field": "input.depth", "present": true },
+            { "field": "stream.*.depth", "present": true, "anywhere": true }
+          ]
+        }
+      ],
       "search": { "values": ["btree", "dense_ladder", "hybrid"] }
     },
     {
@@ -719,7 +790,15 @@
       "doc": "configuration/analytics",
       "required": true,
       "optimizable": false,
-      "values": ["time", "tick", "volume", "dollar", "order_flow_imbalance"]
+      "values": [
+        "time",
+        "tick",
+        "volume",
+        "dollar",
+        "order_flow_imbalance",
+        "flow_disagreement",
+        "cross_venue_divergence"
+      ]
     },
     {
       "id": "sampling.*.every",
@@ -747,7 +826,13 @@
       "available_when": [
         {
           "field": "sampling.*.kind",
-          "in": ["tick", "volume", "dollar", "order_flow_imbalance"]
+          "in": [
+            "tick",
+            "volume",
+            "dollar",
+            "order_flow_imbalance",
+            "flow_disagreement"
+          ]
         }
       ]
     },
@@ -1548,10 +1633,7 @@
       "optimizable": false,
       "values": ["historical_execution", "historical_liquidity"],
       "available_when": [
-        {
-          "field": "visualization.layers.*.kind",
-          "in": ["support_resistance"]
-        }
+        { "field": "visualization.layers.*.kind", "in": ["support_resistance"] }
       ]
     },
     {
@@ -1566,10 +1648,7 @@
       "optimizable": false,
       "ref": "features",
       "available_when": [
-        {
-          "field": "visualization.layers.*.kind",
-          "in": ["feature_raster"]
-        }
+        { "field": "visualization.layers.*.kind", "in": ["feature_raster"] }
       ]
     },
     {
@@ -1625,10 +1704,885 @@
       "optimizable": false,
       "exclusive_min": 0,
       "available_when": [
+        { "field": "visualization.layers.*.normalization", "in": ["fixed"] }
+      ]
+    },
+    {
+      "id": "stream.*.venue",
+      "label": "Venue",
+      "type": "string",
+      "description": "Venue the stream is recorded from.",
+      "effect": "Part of the stream identity.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    {
+      "id": "stream.*.instrument_id",
+      "label": "Instrument identifier",
+      "type": "string",
+      "description": "Stable instrument identifier.",
+      "effect": "Part of the stream identity; binds records to one specification.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false
+    },
+    {
+      "id": "stream.*.feed",
+      "label": "Feed",
+      "type": "string",
+      "description": "Name of the feed or channel, where a venue publishes more than one.",
+      "effect": "Two feeds of one market are different streams.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false
+    },
+    {
+      "id": "stream.*.type",
+      "label": "Instrument type",
+      "type": "enum",
+      "description": "Kind of instrument.",
+      "effect": "Decides which contract terms are required and what may be combined.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "values": ["spot", "perpetual", "future"]
+    },
+    {
+      "id": "stream.*.contract",
+      "label": "Contract kind",
+      "type": "enum",
+      "description": "Linear or inverse payoff.",
+      "effect": "Changes the notional formula.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "values": ["linear", "inverse"],
+      "available_when": [
+        { "field": "stream.*.type", "in": ["perpetual", "future"] }
+      ]
+    },
+    {
+      "id": "stream.*.maturity",
+      "label": "Maturity",
+      "type": "datetime",
+      "description": "Expiry of a dated future.",
+      "effect": "Separates maturities and ends the stream.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "available_when": [{ "field": "stream.*.type", "in": ["future"] }]
+    },
+    {
+      "id": "stream.*.base_asset",
+      "label": "Base asset",
+      "type": "string",
+      "description": "Asset being priced.",
+      "effect": "Unit of base quantity.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false
+    },
+    {
+      "id": "stream.*.quote_asset",
+      "label": "Quote asset",
+      "type": "string",
+      "description": "Asset prices are stated in.",
+      "effect": "Prices in different quote assets need a conversion policy.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false
+    },
+    {
+      "id": "stream.*.settlement_asset",
+      "label": "Settlement asset",
+      "type": "string",
+      "description": "Asset profit and loss is paid in.",
+      "effect": "Recorded in the identity; matters for derivatives.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false
+    },
+    {
+      "id": "stream.*.quantity_unit",
+      "label": "Input quantity unit",
+      "type": "enum",
+      "description": "Denomination of quantities in the input.",
+      "effect": "Contracts cannot be read as base units.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "values": ["base", "quote", "contracts"]
+    },
+    {
+      "id": "stream.*.contract_multiplier",
+      "label": "Contract multiplier",
+      "type": "decimal",
+      "description": "Base units per contract, or quote face value for inverse contracts.",
+      "effect": "Converts contract counts to base or quote quantity.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "exclusive_min": 0,
+      "available_when": [
+        { "field": "stream.*.quantity_unit", "in": ["contracts"] }
+      ]
+    },
+    {
+      "id": "stream.*.tick_size",
+      "label": "Tick size",
+      "type": "decimal",
+      "description": "Price quantum of this venue and instrument.",
+      "effect": "Gives integer price ticks their value.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "exclusive_min": 0
+    },
+    {
+      "id": "stream.*.lot_size",
+      "label": "Lot size",
+      "type": "decimal",
+      "description": "Quantity quantum.",
+      "effect": "Gives integer quantity lots their value.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "exclusive_min": 0
+    },
+    {
+      "id": "stream.*.revision",
+      "label": "Specification revision",
+      "type": "integer",
+      "description": "Revision of the instrument metadata.",
+      "effect": "Part of the identity, so that a changed tick size is visible.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "min": 1,
+      "default": 1
+    },
+    {
+      "id": "stream.*.trades",
+      "label": "Trade input",
+      "type": "path",
+      "description": "Trade dataset of this stream.",
+      "effect": "Selects the data.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false
+    },
+    {
+      "id": "stream.*.depth",
+      "label": "Depth input",
+      "type": "path",
+      "description": "L2 depth dataset of this stream.",
+      "effect": "Enables a local order book for this venue.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false
+    },
+    {
+      "id": "stream.*.depth_updates",
+      "label": "Depth update semantics",
+      "type": "enum",
+      "description": "How depth messages change the book.",
+      "effect": "Decides how every message is applied.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "values": ["snapshot", "absolute", "relative"],
+      "available_when": [{ "field": "stream.*.depth", "present": true }]
+    },
+    {
+      "id": "stream.*.timestamps",
+      "label": "Recorded timestamps",
+      "type": "enum",
+      "description": "Which times the archive carries.",
+      "effect": "Receipt ordering needs receipt times.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": ["exchange", "exchange_and_receipt"],
+      "default": "exchange"
+    },
+    {
+      "id": "stream.*.modeled_delay",
+      "label": "Modeled delay",
+      "type": "duration",
+      "description": "Assumed time from the venue stamp to availability.",
+      "effect": "Shifts when this stream becomes visible. An assumption, not a measurement.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "available_when": [{ "field": "merge.order", "in": ["modeled_receipt"] }]
+    },
+    {
+      "id": "stream.*.weight",
+      "label": "Static weight",
+      "type": "number",
+      "description": "Unnormalized weight used by static weighting.",
+      "effect": "Scales the venue contribution.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "exclusive_min": 0,
+      "default": 1
+    },
+    {
+      "id": "group.*.streams",
+      "label": "Member streams",
+      "type": "list",
+      "description": "Streams included by name.",
+      "effect": "Defines membership.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "ref": "stream"
+    },
+    {
+      "id": "group.*.groups",
+      "label": "Included groups",
+      "type": "list",
+      "description": "Groups whose members are added (union).",
+      "effect": "Reuses group definitions.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "ref": "group"
+    },
+    {
+      "id": "group.*.exclude",
+      "label": "Excluded streams",
+      "type": "list",
+      "description": "Streams removed after inclusion.",
+      "effect": "Builds external or leave-one-out references.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "ref": "stream"
+    },
+    {
+      "id": "group.*.types",
+      "label": "Instrument type filter",
+      "type": "list",
+      "description": "Keep only members of these instrument types.",
+      "effect": "Filters membership by metadata.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": ["spot", "perpetual", "future"]
+    },
+    {
+      "id": "group.*.reference",
+      "label": "Reference stream",
+      "type": "ref",
+      "description": "Member used as the reference venue or anchor.",
+      "effect": "Sets the denominator of relative prices.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "ref": "stream"
+    },
+    {
+      "id": "group.*.required",
+      "label": "Required members",
+      "type": "list",
+      "description": "Members without which results are invalid.",
+      "effect": "Prevents silent substitution of another composition.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "ref": "stream"
+    },
+    {
+      "id": "group.*.min_venues",
+      "label": "Minimum participants",
+      "type": "integer",
+      "description": "Eligible members needed for a valid result.",
+      "effect": "Below it the result is invalid.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "min": 1,
+      "default": 1
+    },
+    {
+      "id": "group.*.min_coverage",
+      "label": "Minimum coverage",
+      "type": "number",
+      "description": "Share of configured weight that must be eligible.",
+      "effect": "Below it the result is invalid.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "group.*.max_age",
+      "label": "Freshness limit",
+      "type": "duration",
+      "description": "Oldest observation that may still contribute.",
+      "effect": "Older venue states are excluded as stale.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "default": "1s"
+    },
+    {
+      "id": "group.*.on_missing",
+      "label": "Missing member policy",
+      "type": "enum",
+      "description": "What happens when an eligible member is absent.",
+      "effect": "Renormalizes the remaining weights or invalidates the result.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": ["invalidate", "renormalize"],
+      "default": "invalidate"
+    },
+    {
+      "id": "group.*.basis",
+      "label": "Basis adjustment",
+      "type": "enum",
+      "description": "Removal of a persistent price difference before comparison.",
+      "effect": "Estimated only from past observations.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": ["none", "trailing_ewma"],
+      "default": "none"
+    },
+    {
+      "id": "group.*.basis_half_life",
+      "label": "Basis half-life",
+      "type": "duration",
+      "description": "Half-life of the trailing basis estimate.",
+      "effect": "Longer values follow the basis more slowly.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "available_when": [{ "field": "group.*.basis", "in": ["trailing_ewma"] }]
+    },
+    {
+      "id": "target.stream",
+      "label": "Target stream",
+      "type": "ref",
+      "description": "The market being investigated.",
+      "effect": "Names the observation target of outputs.",
+      "change": "initialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "ref": "stream",
+      "available_when": [
+        { "field": "stream.*.venue", "present": true, "anywhere": true }
+      ]
+    },
+    {
+      "id": "synchronization.trigger",
+      "label": "Evaluation trigger",
+      "type": "enum",
+      "description": "When cross-stream values are evaluated.",
+      "effect": "After input events, or on a fixed grid.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": ["event", "interval"],
+      "default": "event",
+      "available_when": [
+        { "field": "stream.*.venue", "present": true, "anywhere": true }
+      ]
+    },
+    {
+      "id": "synchronization.interval",
+      "label": "Evaluation interval",
+      "type": "duration",
+      "description": "Spacing of the evaluation grid.",
+      "effect": "Coarser grids hide short events.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "available_when": [
+        { "field": "synchronization.trigger", "in": ["interval"] }
+      ]
+    },
+    {
+      "id": "synchronization.ties",
+      "label": "Equal timestamps",
+      "type": "enum",
+      "description": "Whether events sharing a time are evaluated one by one or as one instant.",
+      "effect": "Changes which transient states can be observed.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": ["batch", "rank"],
+      "default": "batch",
+      "available_when": [
+        { "field": "stream.*.venue", "present": true, "anywhere": true }
+      ]
+    },
+    {
+      "id": "synchronization.venue_rank",
+      "label": "Stream rank",
+      "type": "list",
+      "description": "Order of streams at equal time.",
+      "effect": "Makes processing repeatable; it does not say which came first.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "ref": "stream",
+      "available_when": [
+        { "field": "stream.*.venue", "present": true, "anywhere": true }
+      ]
+    },
+    {
+      "id": "synchronization.lateness",
+      "label": "Lateness bound",
+      "type": "duration",
+      "description": "How long to wait for out-of-order events before releasing a time.",
+      "effect": "Delays availability; later arrivals are reported as late.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "available_when": [
+        { "field": "stream.*.venue", "present": true, "anywhere": true }
+      ]
+    },
+    {
+      "id": "synchronization.missing_receipt",
+      "label": "Missing receipt times",
+      "type": "enum",
+      "description": "What to do when receipt ordering meets an archive without them.",
+      "effect": "Fails, or falls back to each stream modeled delay.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": ["fail", "model_delay"],
+      "default": "fail",
+      "available_when": [
+        { "field": "merge.order", "in": ["receipt_time"] },
+        { "field": "stream.*.venue", "present": true, "anywhere": true }
+      ]
+    },
+    {
+      "id": "sampling.*.sources",
+      "label": "Sampling sources",
+      "type": "ref",
+      "description": "Group whose events drive this clock.",
+      "effect": "Decides boundaries, independently of what is observed.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "ref": "group"
+    },
+    {
+      "id": "sampling.*.observe",
+      "label": "Observed stream",
+      "type": "ref",
+      "description": "Stream whose values are sampled at each boundary.",
+      "effect": "Supplies prices and volumes of the bar.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "ref": "stream"
+    },
+    {
+      "id": "sampling.*.empty_interval",
+      "label": "Empty target interval",
+      "type": "enum",
+      "description": "Output when the observed stream had no trade in a bar.",
+      "effect": "Leaves prices null, or carries the last known state with a flag.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": ["null", "carry_state"],
+      "default": "null",
+      "available_when": [{ "field": "sampling.*.observe", "present": true }]
+    },
+    {
+      "id": "sampling.*.window",
+      "label": "Evaluation window",
+      "type": "duration",
+      "description": "Trailing window of the flow measure.",
+      "effect": "Longer windows react more slowly.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "available_when": [
+        { "field": "sampling.*.kind", "in": ["flow_disagreement"] }
+      ]
+    },
+    {
+      "id": "sampling.*.min_activity",
+      "label": "Minimum activity",
+      "type": "decimal",
+      "description": "Total absolute flow needed before the score may trigger.",
+      "effect": "Stops quiet windows from closing bars.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "exclusive_min": 0,
+      "available_when": [
+        { "field": "sampling.*.kind", "in": ["flow_disagreement"] }
+      ]
+    },
+    {
+      "id": "sampling.*.rearm",
+      "label": "Rearm level",
+      "type": "decimal",
+      "description": "Score or divergence the statistic must fall back to before another boundary.",
+      "effect": "Hysteresis: one boundary per excursion.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "min": 0,
+      "available_when": [
         {
-          "field": "visualization.layers.*.normalization",
-          "in": ["fixed"]
+          "field": "sampling.*.kind",
+          "in": ["flow_disagreement", "cross_venue_divergence"]
         }
+      ]
+    },
+    {
+      "id": "sampling.*.trigger_bps",
+      "label": "Trigger divergence",
+      "type": "number",
+      "description": "Mid-price divergence that closes a bar.",
+      "effect": "Larger values give fewer bars.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "unit": "basis points",
+      "exclusive_min": 0,
+      "available_when": [
+        { "field": "sampling.*.kind", "in": ["cross_venue_divergence"] }
+      ]
+    },
+    {
+      "id": "features.*.scope",
+      "label": "Computation scope",
+      "type": "enum",
+      "description": "Which streams the feature reads and how they are related.",
+      "effect": "Changes the meaning of the output.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": [
+        "local",
+        "consolidated",
+        "relative",
+        "pairwise",
+        "leave_one_out",
+        "network",
+        "basket"
+      ],
+      "default": "local"
+    },
+    {
+      "id": "features.*.stream",
+      "label": "Target stream",
+      "type": "ref",
+      "description": "Venue the feature is about.",
+      "effect": "Selects the local state.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "ref": "stream",
+      "available_when": [
+        { "field": "stream.*.venue", "present": true, "anywhere": true },
+        {
+          "field": "features.*.scope",
+          "in": ["local", "relative", "pairwise", "leave_one_out"]
+        }
+      ]
+    },
+    {
+      "id": "features.*.against",
+      "label": "Second stream",
+      "type": "ref",
+      "description": "Other side of a pairwise relationship.",
+      "effect": "Selects the pair.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "ref": "stream",
+      "available_when": [{ "field": "features.*.scope", "in": ["pairwise"] }]
+    },
+    {
+      "id": "features.*.group",
+      "label": "Member group",
+      "type": "ref",
+      "description": "Streams that are combined or related.",
+      "effect": "Selects participants.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "ref": "group",
+      "available_when": [
+        {
+          "field": "features.*.scope",
+          "in": ["consolidated", "leave_one_out", "network", "basket"]
+        }
+      ]
+    },
+    {
+      "id": "features.*.reference",
+      "label": "Reference group",
+      "type": "ref",
+      "description": "Group the target is compared with.",
+      "effect": "Exclude the target from it to avoid comparing a venue with itself.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "ref": "group",
+      "available_when": [{ "field": "features.*.scope", "in": ["relative"] }]
+    },
+    {
+      "id": "features.*.combine_stage",
+      "label": "Combination stage",
+      "type": "enum",
+      "description": "Whether observations, per-venue outputs or relationships between states are combined.",
+      "effect": "These give different numbers.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": ["observations", "outputs", "states"],
+      "default": "observations",
+      "available_when": [
+        {
+          "field": "features.*.scope",
+          "in": ["consolidated", "relative", "leave_one_out", "basket"]
+        }
+      ]
+    },
+    {
+      "id": "features.*.combine",
+      "label": "Combination operator",
+      "type": "enum",
+      "description": "Operator applied across streams.",
+      "effect": "Defines the consolidated value.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": [
+        "sum",
+        "mean",
+        "median",
+        "weighted_mean",
+        "weighted_median",
+        "dispersion",
+        "disagreement"
+      ],
+      "default": "sum",
+      "available_when": [
+        {
+          "field": "features.*.scope",
+          "in": ["consolidated", "relative", "leave_one_out", "basket"]
+        }
+      ]
+    },
+    {
+      "id": "features.*.weighting",
+      "label": "Weighting",
+      "type": "enum",
+      "description": "Source of the weights of a weighted operator.",
+      "effect": "Dynamic weights use only completed observations.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": [
+        "equal",
+        "static",
+        "traded_notional",
+        "displayed_depth",
+        "inverse_spread",
+        "inverse_volatility",
+        "freshness",
+        "historical_share"
+      ],
+      "default": "equal",
+      "available_when": [
+        {
+          "field": "features.*.combine",
+          "in": ["weighted_mean", "weighted_median"]
+        }
+      ]
+    },
+    {
+      "id": "features.*.weight_window",
+      "label": "Weight window",
+      "type": "duration",
+      "description": "Completed window from which dynamic weights are computed.",
+      "effect": "The current window is never used.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": true,
+      "optimizable": false,
+      "available_when": [
+        {
+          "field": "features.*.weighting",
+          "in": ["traded_notional", "inverse_volatility", "historical_share"]
+        }
+      ]
+    },
+    {
+      "id": "features.*.coordinate",
+      "label": "Spatial coordinate",
+      "type": "enum",
+      "description": "Common price axis of a multi-venue spatial feature.",
+      "effect": "Changes which levels coincide across venues.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": [
+        "absolute_price",
+        "local_mid_bps",
+        "consolidated_mid_bps",
+        "basis_adjusted_bps",
+        "log_distance",
+        "volatility_units"
+      ],
+      "default": "consolidated_mid_bps",
+      "available_when": [
+        { "field": "stream.*.venue", "present": true, "anywhere": true },
+        {
+          "field": "features.*.kind",
+          "in": ["spatial_absorption", "historical_execution_support"]
+        }
+      ]
+    },
+    {
+      "id": "features.*.grid",
+      "label": "Spatial bin width",
+      "type": "number",
+      "description": "Width of one bin in the units of the coordinate.",
+      "effect": "Wider bins merge more venue levels.",
+      "change": "reinitialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "exclusive_min": 0,
+      "default": 1,
+      "available_when": [{ "field": "features.*.coordinate", "present": true }]
+    },
+    {
+      "id": "execution.partitioning",
+      "label": "Partitioning",
+      "type": "enum",
+      "description": "How multi-stream work is divided between workers.",
+      "effect": "Changes speed and memory, never results.",
+      "change": "implementation",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": [
+        "market_group",
+        "instrument",
+        "feature_group",
+        "materialized",
+        "hybrid"
+      ],
+      "default": "market_group",
+      "available_when": [
+        { "field": "stream.*.venue", "present": true, "anywhere": true }
+      ]
+    },
+    {
+      "id": "output.observations",
+      "label": "Observation modes",
+      "type": "list",
+      "description": "Which multi-venue series are written.",
+      "effect": "Each mode is a different object with its own columns.",
+      "change": "initialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "values": [
+        "anchor_ohlcv",
+        "venue_ohlcv",
+        "consolidated_ohlcv",
+        "consensus_price",
+        "reference_mid",
+        "venue_features",
+        "consolidated_features",
+        "relative_features",
+        "panel"
+      ],
+      "available_when": [
+        { "field": "stream.*.venue", "present": true, "anywhere": true }
+      ]
+    },
+    {
+      "id": "output.participation",
+      "label": "Participation metadata",
+      "type": "boolean",
+      "description": "Write participating, missing and excluded venues with ages and weights.",
+      "effect": "Larger output; results stay explainable.",
+      "change": "initialization",
+      "doc": "multi-stream/configuration",
+      "required": false,
+      "optimizable": false,
+      "default": true,
+      "available_when": [
+        { "field": "stream.*.venue", "present": true, "anywhere": true }
       ]
     }
   ],
@@ -1679,7 +2633,14 @@
     {
       "id": "ofi_clock_needs_depth",
       "when": [{ "field": "sampling.*.kind", "in": ["order_flow_imbalance"] }],
-      "require": [{ "field": "input.depth", "present": true }],
+      "require": [
+        {
+          "any": [
+            { "field": "input.depth", "present": true },
+            { "field": "stream.*.depth", "present": true, "anywhere": true }
+          ]
+        }
+      ],
       "message": "An order flow imbalance clock needs input.depth."
     },
     {
@@ -1695,17 +2656,19 @@
           ]
         }
       ],
-      "require": [{ "field": "input.depth", "present": true }],
+      "require": [
+        {
+          "any": [
+            { "field": "input.depth", "present": true },
+            { "field": "stream.*.depth", "present": true, "anywhere": true }
+          ]
+        }
+      ],
       "message": "This feature reads quotes or depth and needs input.depth."
     },
     {
       "id": "causal_replay_normalization",
-      "when": [
-        {
-          "field": "visualization.replay.causal",
-          "in": [true]
-        }
-      ],
+      "when": [{ "field": "visualization.replay.causal", "in": [true] }],
       "require": [
         {
           "field": "visualization.layers.*.normalization",
@@ -1717,16 +2680,10 @@
     {
       "id": "cells_renderer",
       "when": [
-        {
-          "field": "visualization.presentation",
-          "in": ["terminal_cells"]
-        }
+        { "field": "visualization.presentation", "in": ["terminal_cells"] }
       ],
       "require": [
-        {
-          "field": "visualization.backend",
-          "in": ["auto", "cells"]
-        }
+        { "field": "visualization.backend", "in": ["auto", "cells"] }
       ],
       "message": "Terminal cells are drawn by the cell renderer."
     },
@@ -1738,12 +2695,7 @@
           "in": ["terminal_image", "native_window"]
         }
       ],
-      "require": [
-        {
-          "field": "visualization.backend",
-          "in": ["auto", "wgpu"]
-        }
-      ],
+      "require": [{ "field": "visualization.backend", "in": ["auto", "wgpu"] }],
       "message": "Images and windows are drawn with wgpu."
     },
     {
@@ -1756,11 +2708,57 @@
       ],
       "require": [
         {
-          "field": "input.depth",
-          "present": true
+          "any": [
+            { "field": "input.depth", "present": true },
+            { "field": "stream.*.depth", "present": true, "anywhere": true }
+          ]
         }
       ],
       "message": "Liquidity and absorption layers need input.depth."
+    },
+    {
+      "id": "group_has_members",
+      "when": [{ "field": "group.*.min_venues", "present": true }],
+      "require": [
+        {
+          "any": [
+            { "field": "group.*.streams", "present": true },
+            { "field": "group.*.groups", "present": true }
+          ]
+        }
+      ],
+      "message": "A group needs streams or groups."
+    },
+    {
+      "id": "multi_scope_needs_streams",
+      "when": [
+        {
+          "field": "features.*.scope",
+          "in": [
+            "consolidated",
+            "relative",
+            "pairwise",
+            "leave_one_out",
+            "network",
+            "basket"
+          ]
+        }
+      ],
+      "require": [
+        { "field": "stream.*.venue", "present": true, "anywhere": true }
+      ],
+      "message": "This scope needs stream tables."
+    },
+    {
+      "id": "multi_venue_clock_needs_sources",
+      "when": [
+        {
+          "field": "sampling.*.kind",
+          "in": ["flow_disagreement", "cross_venue_divergence"]
+        }
+      ],
+      "require": [{ "field": "sampling.*.sources", "present": true }],
+      "message": "A multi-venue clock needs sources."
     }
   ]
 }

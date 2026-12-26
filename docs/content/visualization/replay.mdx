@@ -66,7 +66,7 @@ Hiding pixels is not enough: an axis range or colour scale fitted to the whole f
 
 ## Several instruments and clocks
 
-Instruments are ordered by one documented key, event time then stream rank then sequence, and replayed by one cursor. Feeds with different resolutions must be labelled, since a faster feed can look more active only because it shows more. Each [clock](../features/clocks/index.mdx) counts over the same events, so switching the horizontal clock moves marks without changing their values; see [canonical time](../canonical/time.mdx).
+Instruments are ordered by one documented key, event time then stream rank then sequence, and replayed by one cursor. That order is repeatable, not causal across venues; multi-venue replay is to follow the declared [alignment policy](../multi-stream/synchronization.mdx). Feeds with different resolutions must be labelled, since a faster feed can look more active only because it shows more. Each [clock](../features/clocks/index.mdx) counts over the same events, so switching the horizontal clock moves marks without changing their values; see [canonical time](../canonical/time.mdx).
 
 ## Gaps
 

@@ -1,0 +1,179 @@
+---
+status: proposed
+description: Every proposed multi-venue indicator, by group.
+nav: Feature catalogue
+wide: true
+---
+
+# Multi-venue feature catalogue
+
+129 indicators. "Updates" says whether a value is maintained event by event, only when an interval, episode or horizon completes, or only when a model is refitted. The single-venue [catalogue](../../features/foundations/catalogue.mdx) is separate.
+
+## Price discovery
+
+| Indicator | What it is | Classification | Scope | Updates |
+| --- | --- | --- | --- | --- |
+| [Cross-venue price basis](price-discovery/cross-venue-price-basis.mdx) | Signed mid-price difference of two venues in the reference currency. | established indicator | Pairwise | incremental |
+| [Relative price basis](price-discovery/relative-price-basis.mdx) | Price basis of two venues in basis points. | established indicator | Pairwise | incremental |
+| [Basis-adjusted price divergence](price-discovery/basis-adjusted-price-divergence.mdx) | Relative basis minus a causally estimated persistent basis. | adaptation | Pairwise | incremental |
+| [Consolidated mid-price](price-discovery/consolidated-mid-price.mdx) | Midpoint of the best bid and best ask across venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Consensus mid-price](price-discovery/consensus-mid-price.mdx) | Equal or configured-weight average of venue mids. | adaptation | Consolidated over the eligible set | incremental |
+| [Volume-weighted consensus price](price-discovery/volume-weighted-consensus-price.mdx) | Venue mids weighted by each venue traded volume in a completed window. | adaptation | Consolidated over the eligible set | incremental |
+| [Liquidity-weighted consensus price](price-discovery/liquidity-weighted-consensus-price.mdx) | Venue mids weighted by displayed depth near each mid. | adaptation | Consolidated over the eligible set | incremental |
+| [Robust reference price](price-discovery/robust-reference-price.mdx) | Mean of venue mids after excluding outliers by median absolute deviation. | adaptation | Consolidated over the eligible set | incremental |
+| [Cross-venue price dispersion](price-discovery/cross-venue-price-dispersion.mdx) | Standard deviation of venue mids relative to their mean. | adaptation | Consolidated over the eligible set | incremental |
+| [Maximum price divergence](price-discovery/maximum-price-divergence.mdx) | Spread between the highest and lowest venue mid in basis points. | adaptation | Consolidated over the eligible set | incremental |
+| [Venue price deviation](price-discovery/venue-price-deviation.mdx) | One venue mid relative to a reference built from the other venues. | adaptation | Leave-one-out | incremental |
+| [Price convergence velocity](price-discovery/price-convergence-velocity.mdx) | Rate at which the absolute price divergence shrinks, in basis points per second. | experimental | Pairwise or leave-one-out | incremental |
+| [Price divergence velocity](price-discovery/price-divergence-velocity.mdx) | Rate at which the absolute price divergence grows, in basis points per second. | experimental | Pairwise or leave-one-out | incremental |
+| [Cross-venue return dispersion](price-discovery/cross-venue-return-dispersion.mdx) | Dispersion of venue returns over a common interval. | adaptation | Consolidated over the eligible set | on completion |
+| [Lead–lag score](price-discovery/lead-lag-score.mdx) | Signed asymmetry of the lagged cross-correlation of two venues returns. | adaptation | Pairwise | on completion |
+| [Price leadership frequency](price-discovery/price-leadership-frequency.mdx) | Share of price moves in which a venue moved first. | experimental | Consolidated over the eligible set | on completion |
+| [Price discovery contribution](price-discovery/price-discovery-contribution.mdx) | Descriptive share of a closed price gap that the other venue travelled. | experimental | Pairwise | on completion |
+| [Information share](price-discovery/information-share.mdx) | Hasbrouck decomposition of the variance of the common efficient price innovation. | established method | Network (all venues jointly) | refit |
+| [Component share](price-discovery/component-share.mdx) | Gonzalo–Granger weights of each market in the permanent component. | established method | Pairwise or joint | refit |
+| [Leadership persistence](price-discovery/leadership-persistence.mdx) | Probability that the leader of one period remains leader in the next. | experimental | Network | on completion |
+| [Leadership transition frequency](price-discovery/leadership-transition-frequency.mdx) | Number of leader changes per unit of time. | experimental | Network | on completion |
+
+## Order flow
+
+| Indicator | What it is | Classification | Scope | Updates |
+| --- | --- | --- | --- | --- |
+| [Consolidated order flow imbalance](order-flow/consolidated-order-flow-imbalance.mdx) | Sum over venues of best-quote order flow imbalance, a book event quantity. | adaptation | Consolidated over the eligible set | incremental |
+| [Consolidated cumulative volume delta](order-flow/consolidated-cumulative-volume-delta.mdx) | Running sum of buyer minus seller initiated quantity over all venues. | established indicator | Consolidated over the eligible set | incremental |
+| [Consolidated aggressive buy volume](order-flow/consolidated-aggressive-buy-volume.mdx) | Quantity of buyer-initiated trades summed over venues. | established indicator | Consolidated over the eligible set | incremental |
+| [Consolidated aggressive sell volume](order-flow/consolidated-aggressive-sell-volume.mdx) | Quantity of seller-initiated trades summed over venues. | established indicator | Consolidated over the eligible set | incremental |
+| [Consolidated signed traded notional](order-flow/consolidated-signed-traded-notional.mdx) | Buyer minus seller initiated notional summed over venues in a common currency. | adaptation | Consolidated over the eligible set | incremental |
+| [Relative order flow imbalance](order-flow/relative-order-flow-imbalance.mdx) | Local trade imbalance minus the consolidated trade imbalance. | experimental | Relative | incremental |
+| [External order flow imbalance](order-flow/external-order-flow-imbalance.mdx) | Pooled trade imbalance of all venues except the target. | adaptation | Leave-one-out | incremental |
+| [Leave-one-out cumulative volume delta](order-flow/leave-one-out-cumulative-volume-delta.mdx) | Cumulative volume delta of the group without one venue. | adaptation | Leave-one-out | incremental |
+| [Cross-venue flow agreement](order-flow/cross-venue-flow-agreement.mdx) | Fraction of gross venue flow that survives netting. | experimental | Consolidated over the eligible set | incremental |
+| [Cross-venue flow disagreement](order-flow/cross-venue-flow-disagreement.mdx) | One minus the absolute net venue flow over the gross venue flow. | experimental | Consolidated over the eligible set | incremental |
+| [Directional participation ratio](order-flow/directional-participation-ratio.mdx) | Share of eligible venues whose flow has the sign of the net flow. | experimental | Consolidated over the eligible set | incremental |
+| [Order flow concentration](order-flow/order-flow-concentration.mdx) | Herfindahl index of venue shares of absolute signed flow. | adaptation | Consolidated over the eligible set | incremental |
+| [Order flow entropy](order-flow/order-flow-entropy.mdx) | Normalized Shannon entropy of venue shares of absolute signed flow. | adaptation | Consolidated over the eligible set | incremental |
+| [Venue buying pressure contribution](order-flow/venue-buying-pressure-contribution.mdx) | Share of consolidated aggressive buy notional from each venue. | adaptation | Consolidated over the eligible set | incremental |
+| [Venue selling pressure contribution](order-flow/venue-selling-pressure-contribution.mdx) | Share of consolidated aggressive sell notional from each venue. | adaptation | Consolidated over the eligible set | incremental |
+| [Order flow divergence](order-flow/order-flow-divergence.mdx) | Local trade imbalance minus the leave-one-out imbalance. | experimental | Leave-one-out | incremental |
+| [Order flow propagation](order-flow/order-flow-propagation.mdx) | Average signed flow on one venue in the window after an imbalance event on another. | experimental | Pairwise | on completion |
+| [Order flow synchronization](order-flow/order-flow-synchronization.mdx) | Share of intervals in which all active venues traded in the same net direction. | experimental | Consolidated over the eligible set | on completion |
+| [Order flow reversal agreement](order-flow/order-flow-reversal-agreement.mdx) | Share of venues whose flow flipped to the new direction of the consolidated flow. | experimental | Consolidated over the eligible set | on completion |
+| [Dominant venue flow share](order-flow/dominant-venue-flow-share.mdx) | Largest venue share of absolute signed flow. | adaptation | Consolidated over the eligible set | incremental |
+
+## Liquidity and fragmentation
+
+| Indicator | What it is | Classification | Scope | Updates |
+| --- | --- | --- | --- | --- |
+| [Consolidated displayed depth](liquidity/consolidated-displayed-depth.mdx) | Bid plus ask quantity within a band, summed over venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Consolidated bid depth](liquidity/consolidated-bid-depth.mdx) | Bid quantity within a band, summed over venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Consolidated ask depth](liquidity/consolidated-ask-depth.mdx) | Ask quantity within a band, summed over venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Consolidated depth imbalance](liquidity/consolidated-depth-imbalance.mdx) | Bid minus ask depth over their sum, pooled across venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Consolidated best bid](liquidity/consolidated-best-bid.mdx) | The highest best bid among the venues, with its venue. | established indicator | Consolidated over the eligible set | incremental |
+| [Consolidated best ask](liquidity/consolidated-best-ask.mdx) | The lowest best ask among the venues, with its venue. | established indicator | Consolidated over the eligible set | incremental |
+| [Consolidated spread](liquidity/consolidated-spread.mdx) | Consolidated best ask minus best bid, in basis points of their mid; may be negative. | adaptation | Consolidated over the eligible set | incremental |
+| [Cross-venue spread dispersion](liquidity/cross-venue-spread-dispersion.mdx) | Standard deviation of venue relative spreads. | experimental | Consolidated over the eligible set | incremental |
+| [Liquidity concentration](liquidity/liquidity-concentration.mdx) | Herfindahl index of venue shares of displayed depth. | adaptation | Consolidated over the eligible set | incremental |
+| [Liquidity fragmentation](liquidity/liquidity-fragmentation.mdx) | One minus the concentration of displayed depth, with the effective number of venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Liquidity entropy](liquidity/liquidity-entropy.mdx) | Normalized entropy of venue depth shares. | adaptation | Consolidated over the eligible set | incremental |
+| [Venue liquidity share](liquidity/venue-liquidity-share.mdx) | Each venue share of consolidated displayed depth. | adaptation | Consolidated over the eligible set | incremental |
+| [Relative liquidity imbalance](liquidity/relative-liquidity-imbalance.mdx) | Venue depth imbalance minus the leave-one-out depth imbalance. | experimental | Leave-one-out | incremental |
+| [Liquidity redistribution](liquidity/liquidity-redistribution.mdx) | Total variation distance between venue depth shares at two times. | experimental | Consolidated over the eligible set | incremental |
+| [Liquidity migration](liquidity/liquidity-migration.mdx) | Quantity that left some venues while appearing on others over a horizon. | experimental | Consolidated over the eligible set | incremental |
+| [Liquidity withdrawal synchronization](liquidity/liquidity-withdrawal-synchronization.mdx) | Share of venues whose depth fell by at least a threshold within a common window. | experimental | Consolidated over the eligible set | incremental |
+| [Cross-venue liquidity replenishment](liquidity/cross-venue-liquidity-replenishment.mdx) | Share of depth removed on a venue that reappears anywhere in the group. | experimental | Consolidated over the eligible set | on completion |
+| [Liquidity recovery dispersion](liquidity/liquidity-recovery-dispersion.mdx) | Median absolute deviation of venue depth recovery times after a shock. | experimental | Consolidated over the eligible set | on completion |
+| [Depth correlation](liquidity/depth-correlation.mdx) | Rolling correlation of two venues depth changes. | established method | Pairwise | on completion |
+| [Cross-venue liquidity resilience](liquidity/cross-venue-liquidity-resilience.mdx) | Fraction of consolidated depth lost in a shock that has returned at a fixed horizon. | adaptation | Consolidated over the eligible set | on completion |
+| [Consolidated depth-weighted execution cost](liquidity/consolidated-depth-weighted-execution-cost.mdx) | Average price premium of walking the merged books for a given size. | adaptation | Consolidated over the eligible set | incremental |
+
+## Spatial microstructure
+
+| Indicator | What it is | Classification | Scope | Updates |
+| --- | --- | --- | --- | --- |
+| [Consolidated spatial liquidity profile](spatial/consolidated-spatial-liquidity-profile.mdx) | Displayed quantity per common price bin, summed over venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Consolidated executed-volume profile](spatial/consolidated-executed-volume-profile.mdx) | Traded quantity per common price bin, summed over venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Consolidated aggressive-buy profile](spatial/consolidated-aggressive-buy-profile.mdx) | Buyer-initiated quantity per common price bin over venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Consolidated aggressive-sell profile](spatial/consolidated-aggressive-sell-profile.mdx) | Seller-initiated quantity per common price bin over venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Consolidated signed-volume profile](spatial/consolidated-signed-volume-profile.mdx) | Aggressive buy minus aggressive sell quantity per common price bin. | adaptation | Consolidated over the eligible set | incremental |
+| [Cross-venue spatial order flow imbalance](spatial/cross-venue-spatial-order-flow-imbalance.mdx) | Per-bin imbalance of consolidated aggressive buy and sell volume. | adaptation | Consolidated over the eligible set | incremental |
+| [Spatial liquidity agreement](spatial/spatial-liquidity-agreement.mdx) | Overlap of normalized venue liquidity profiles. | experimental | Pairwise or leave-one-out | incremental |
+| [Spatial liquidity disagreement](spatial/spatial-liquidity-disagreement.mdx) | Total variation distance between normalized venue liquidity profiles. | experimental | Pairwise | incremental |
+| [Spatial liquidity concentration](spatial/spatial-liquidity-concentration.mdx) | Herfindahl index of consolidated quantity across price bins. | adaptation | Consolidated over the eligible set | incremental |
+| [Cross-venue liquidity wall detection](spatial/cross-venue-liquidity-wall-detection.mdx) | Bins whose consolidated quantity is large and contributed by several venues. | experimental | Consolidated over the eligible set | incremental |
+| [Persistent multi-venue liquidity walls](spatial/persistent-multi-venue-liquidity-walls.mdx) | Fraction of recent time a price region satisfied the cross-venue wall rule. | experimental | Consolidated over the eligible set | incremental |
+| [Cross-venue liquidity depletion](spatial/cross-venue-liquidity-depletion.mdx) | Reduction of consolidated resting quantity per bin, split into executed and unexplained parts. | adaptation | Consolidated over the eligible set | incremental |
+| [Spatial cross-venue liquidity replenishment](spatial/cross-venue-liquidity-replenishment.mdx) | Share of per-bin depletion restored within a horizon, over all venues. | experimental | Consolidated over the eligible set | on completion |
+| [Spatial liquidity migration](spatial/spatial-liquidity-migration.mdx) | Wasserstein distance between normalized consolidated profiles at two times. | adaptation | Consolidated over the eligible set | incremental |
+| [Cross-venue absorption zones](spatial/cross-venue-absorption-zones.mdx) | Price regions where much aggressive volume traded with little adverse price movement on several venues. | experimental | Consolidated over the eligible set | on completion |
+| [Multi-venue support zones](spatial/multi-venue-support-zones.mdx) | Absorption zones below the reference built from aggressive sell volume on several venues. | experimental | Consolidated over the eligible set | on completion |
+| [Multi-venue resistance zones](spatial/multi-venue-resistance-zones.mdx) | Absorption zones above the reference built from aggressive buy volume on several venues. | experimental | Consolidated over the eligible set | on completion |
+| [Market-order concentration zones](spatial/market-order-concentration-zones.mdx) | Price bins holding a large share of consolidated aggressive volume. | adaptation | Consolidated over the eligible set | incremental |
+| [Spatial fragmentation](spatial/spatial-fragmentation.mdx) | Volume-weighted venue fragmentation within price bins. | experimental | Consolidated over the eligible set | incremental |
+| [Relative spatial market pressure](spatial/relative-spatial-market-pressure.mdx) | Target venue share of aggressive volume per bin minus the external share. | experimental | Leave-one-out | incremental |
+
+## Support and resistance
+
+| Indicator | What it is | Classification | Scope | Updates |
+| --- | --- | --- | --- | --- |
+| [Consolidated absorption strength](support-resistance/consolidated-absorption-strength.mdx) | Aggressive volume on several venues, each trade weighted by how little price moved against it. | experimental | Consolidated over the eligible set | on completion |
+| [Venue participation in absorption](support-resistance/absorption-venue-participation.mdx) | Share of venues with at least a minimum absorbed quantity in a zone, and the effective number of contributors. | experimental | Consolidated over the eligible set | on completion |
+| [Cross-venue absorption agreement](support-resistance/absorption-cross-venue-agreement.mdx) | One minus the range of venue average response gates in a zone. | experimental | Consolidated over the eligible set | on completion |
+| [Support confirmation breadth](support-resistance/support-confirmation-breadth.mdx) | Share of venues whose absorbed aggressive selling in a zone below the price reaches a threshold. | experimental | Consolidated over the eligible set | on completion |
+| [Resistance confirmation breadth](support-resistance/resistance-confirmation-breadth.mdx) | Share of venues whose absorbed aggressive buying in a zone above the price reaches a threshold. | experimental | Consolidated over the eligible set | on completion |
+| [Absorption persistence](support-resistance/absorption-persistence.mdx) | Share of completed visits to a zone in which consolidated absorption reached a threshold. | experimental | Consolidated over the eligible set | on completion |
+| [Absorption exhaustion](support-resistance/absorption-exhaustion.mdx) | Decline of absorbed quantity per unit of adverse displacement between visits. | experimental | Consolidated over the eligible set | on completion |
+| [Absorption zone migration](support-resistance/absorption-zone-migration.mdx) | Change of the absorbed-volume-weighted price of a zone. | experimental | Consolidated over the eligible set | on completion |
+| [Distributed aggressive-volume concentration](support-resistance/distributed-aggressive-volume-concentration.mdx) | Share of aggressive volume in a zone, scaled by how evenly venues contributed. | experimental | Consolidated over the eligible set | incremental |
+| [Support and resistance fragmentation](support-resistance/support-resistance-fragmentation.mdx) | One minus the weight share of the largest cluster of venue zone centres. | experimental | Consolidated over the eligible set | on completion |
+| [Cross-venue breakout confirmation](support-resistance/cross-venue-breakout-confirmation.mdx) | Share of venues that move beyond a zone boundary within a confirmation window. | experimental | Consolidated over the eligible set | on completion |
+| [Failed breakout agreement](support-resistance/failed-breakout-agreement.mdx) | Share of breaking venues that return inside the zone within a horizon. | experimental | Consolidated over the eligible set | on completion |
+
+## Market impact
+
+| Indicator | What it is | Classification | Scope | Updates |
+| --- | --- | --- | --- | --- |
+| [Local market impact](market-impact/local-market-impact.mdx) | Mid-price change of a venue per unit of its own signed notional in a completed interval. | established indicator | Local | incremental |
+| [External market impact](market-impact/external-market-impact.mdx) | Target mid-price change per unit of signed notional traded on the other venues. | experimental | Leave-one-out | incremental |
+| [Cross-venue impact response](market-impact/cross-venue-impact-response.mdx) | Average signed target mid change a horizon after a source trade or burst. | adaptation | Pairwise (source to target) | on completion |
+| [Impact propagation delay](market-impact/impact-propagation-delay.mdx) | Time from a source event until the target first moves by a threshold in its direction. | experimental | Pairwise (source to target) | on completion |
+| [Impact propagation magnitude](market-impact/impact-propagation-magnitude.mdx) | Largest signed target move within a horizon after a source event. | experimental | Pairwise (source to target) | on completion |
+| [Impact persistence](market-impact/impact-persistence.mdx) | Ratio of the response at a long horizon to the response at a short one. | adaptation | Pairwise (source to target) | on completion |
+| [Impact decay](market-impact/impact-decay.mdx) | Half-life of the response after its peak. | adaptation | Pairwise (source to target) | on completion |
+| [Cross-venue absorption efficiency](market-impact/cross-venue-absorption-efficiency.mdx) | External aggressive notional absorbed per basis point of target movement. | experimental | Leave-one-out | incremental |
+| [Price recovery synchronization](market-impact/price-recovery-synchronization.mdx) | Share of venues whose price recovery time is close to the median recovery time. | experimental | Network | on completion |
+| [Relative impact asymmetry](market-impact/relative-impact-asymmetry.mdx) | Normalized difference between responses to buy and sell events. | adaptation | Pairwise (source to target) | on completion |
+| [Impact response dispersion](market-impact/impact-response-dispersion.mdx) | Dispersion of one source event response across target venues. | experimental | Network | on completion |
+| [Cross-market response matrices](market-impact/cross-market-response-matrices.mdx) | Matrix of response values from every source venue to every target venue. | adaptation | Network | on completion |
+
+## Statistical dependence
+
+| Indicator | What it is | Classification | Scope | Updates |
+| --- | --- | --- | --- | --- |
+| [Rolling covariance](dependence/rolling-covariance.mdx) | Covariance of two venues interval returns over a trailing window. | established method | Pairwise | on completion |
+| [Rolling correlation](dependence/rolling-correlation.mdx) | Pearson correlation of two venues interval returns. | established method | Pairwise | on completion |
+| [Cross-correlation](dependence/cross-correlation.mdx) | Correlation of one venue returns with another venue returns at a lag. | established method | Pairwise | on completion |
+| [Lead–lag correlation](dependence/lead-lag-correlation.mdx) | Difference between the strongest positive-lag and strongest negative-lag correlation. | adaptation | Pairwise | on completion |
+| [Asynchronous covariance](dependence/asynchronous-covariance.mdx) | Realized covariance sampled at refresh times of both venues. | established method | Pairwise | on completion |
+| [Hayashi–Yoshida covariance](dependence/hayashi-yoshida-covariance.mdx) | Covariance from every pair of overlapping observation intervals. | established method | Pairwise | on completion |
+| [Partial correlation](dependence/partial-correlation.mdx) | Correlation of two venues after removing the linear effect of a third. | established method | Pairwise given controls | on completion |
+| [Mutual information](dependence/mutual-information.mdx) | Plug-in information shared between discretized venue series. | established method | Pairwise | on completion |
+| [Conditional mutual information](dependence/conditional-mutual-information.mdx) | Information shared by two series given a third. | established method | Pairwise | on completion |
+| [Transfer entropy](dependence/transfer-entropy.mdx) | Information the past of one series adds about the next value of another. | established method | Pairwise | on completion |
+| [Cointegration residuals](dependence/cointegration-residuals.mdx) | Deviation of two venue log prices from their fitted long-run relation. | established method | Pairwise | incremental |
+| [Dynamic correlation matrices](dependence/dynamic-correlation-matrices.mdx) | Exponentially weighted correlation matrix of all venue returns. | established method | Network | on completion |
+| [Directional dependency matrices](dependence/directional-dependency-matrices.mdx) | Matrix of directed pairwise dependence estimates and its net part. | adaptation | Network | on completion |
+| [Cross-venue return synchronization](dependence/cross-venue-return-synchronization.mdx) | Average absolute mean of venue return signs. | experimental | Network | on completion |
+
+## Network analysis
+
+| Indicator | What it is | Classification | Scope | Updates |
+| --- | --- | --- | --- | --- |
+| [Venue centrality](network/venue-centrality.mdx) | Weighted out-strength of each venue in the dependency network. | adaptation | Network | on completion |
+| [Network concentration](network/network-concentration.mdx) | Herfindahl index of venue shares of out-strength. | adaptation | Network | on completion |
+| [Leadership centrality](network/leadership-centrality.mdx) | Outgoing minus incoming weight of each venue over total weight. | adaptation | Network | on completion |
+| [Influence distribution](network/influence-distribution.mdx) | Normalized entropy of out-strength shares. | adaptation | Network | on completion |
+| [Network density](network/network-density.mdx) | Share of directed venue pairs with a weight above a threshold. | adaptation | Network | on completion |
+| [Community structure](network/community-structure.mdx) | Modularity of a partition of venues into groups. | adaptation | Network | refit |
+| [Relationship persistence](network/relationship-persistence.mdx) | Jaccard similarity of edge sets in consecutive windows. | adaptation | Network | on completion |
+| [Leadership transitions](network/leadership-transitions.mdx) | Events at which the most central source venue changes and stays changed. | adaptation | Network | on completion |
+| [Market fragmentation regimes](network/market-fragmentation-regimes.mdx) | Hysteresis classification of the group as fragmented, mixed or integrated. | adaptation | Network | on completion |

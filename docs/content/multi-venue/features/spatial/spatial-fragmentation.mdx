@@ -1,0 +1,92 @@
+---
+status: exploratory
+description: Volume-weighted venue fragmentation within price bins.
+kind: feature
+inputs: l2, multi-venue
+output: scalar
+incremental: yes
+time: O(V) per changed bin
+memory: O(V × bins)
+clock: book updates and trades of any member
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \sum C_j(1-H_j)/\sum C_j
+---
+
+# Spatial fragmentation
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+A region can be deep overall while each venue holds little of it.
+
+## Intuition
+
+For each bin compute how split it is across venues, then average by bin size.
+
+## Definition
+
+$$
+\Phi=\frac{\sum_j C_j\big(1-\sum_v (q_{v,j}/C_j)^2\big)}{\sum_j C_j}
+$$
+
+**Notation.** $j$ indexes bins of a common grid in reference-relative coordinates; $q_{v,j}$ is venue $v$ quantity mapped into bin $j$ under the declared [grid policy](index.mdx#mapping-to-a-common-grid).
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams |
+| Market states | Per venue book or execution histogram on the common grid; reference price |
+| Alignment | Books as of t; executions assigned by receipt time; one reference price for all venues at each sample |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Grid, side, range. |
+| Initialization and warm-up | Non-empty profile. |
+
+## Computation
+
+**Incremental.** Per bin venue quantities; update the touched bin term.
+
+**Offline.** Row-wise per sample.
+
+```text
+for bin j changed: term[j] = C[j]*(1 - hhi(q[.][j])); update sums
+emit sum(term)/sum(C)
+```
+
+## Worked example
+
+Invented numbers.
+
+Two bins of total 10 split (5, 5) and (9, 1) have fragmentation 0.5 and 0.18; the weighted value is 0.34.
+
+## Interpretation
+
+0: every bin belongs to one venue; maximum $1-1/V$.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per changed bin |
+| Memory complexity | O(V × bins) |
+| Numerical stability | Accumulate in integer base-quantity units per bin; when a source level spans several bins, split it so that the parts sum exactly to the original quantity. |
+
+## Missing data
+
+An ineligible venue is subtracted from every bin and listed. A bin with no quantity is 0 only when every member is live and its published depth reaches the bin; otherwise it is unknown.
+
+## Biases and limitations
+
+Depends on bin width; empty bins are skipped.
+
+## Related indicators
+
+[Liquidity fragmentation](../liquidity/liquidity-fragmentation.mdx) · [Spatial liquidity concentration](spatial-liquidity-concentration.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

@@ -1,0 +1,82 @@
+---
+status: proposed
+description: Where in price liquidity rests, trades execute and response differs, on a common grid for several venues.
+wide: true
+---
+
+# Spatial microstructure
+
+Where in price liquidity rests, trades execute and response differs, on a common grid for several venues.
+
+This extends the [spatial microstructure](../../../features/spatial.mdx) definitions to several venues. The per-venue representations stay as they are; consolidation happens after each venue has its own.
+
+## Coordinate systems
+
+| Coordinate | Definition for price $p$ on venue $v$ | Use and hazard |
+| --- | --- | --- |
+| Absolute price | $p$ converted to the reference currency | real levels; basis splits one structure into two |
+| Distance from local mid | $p-m_v$ | aligns book shapes; hides price disagreement |
+| Distance from consolidated mid | $p-m^C$ | one frame for all; venues with basis are offset |
+| Basis-adjusted price | $p-\hat b_v$, $\hat b_v$ from past data | removes persistent offset; a fitted input |
+| Basis-point distance | $10^4(p/m-1)$ | comparable across instruments |
+| Logarithmic distance | $\ln(p/m)$ | symmetric and additive |
+| Volatility-normalized | $\ln(p/m)/\sigma$ with $\sigma$ from past data | comparable across regimes; $\sigma$ needs a floor |
+
+## Mapping to a common grid
+
+Venues have different tick sizes, quantity increments and contract multipliers. First convert quantity to base units, then price to the chosen coordinate, then assign to bins with a declared policy.
+
+| Policy | Rule | Total preserved |
+| --- | --- | --- |
+| Point assignment | the whole quantity goes to the bin containing the price (lower edge inclusive) | yes |
+| Proportional split | a source bin of finite width is divided by overlap with target bins | yes, if the target range covers the source |
+| Interpolation between bin centres | quantity shared linearly between the two nearest centres | yes, if the weights sum to one |
+
+Sampling a density at target points is **not** allowed: it does not conserve quantity. Quantity outside the grid range goes to explicit below-range and above-range buckets. As an example of a proportional split, a source bin from 0 to 1 holding 10 units, mapped onto bins with edges 0, 0.4, 0.8, 1.2, gives 4, 4 and 2 units.
+
+## From venue profiles to a consolidated profile
+
+| Bin | Venue A | Venue B | Consolidated |
+| --- | ---: | ---: | ---: |
+| 1 | 3 | 1 | 4 |
+| 2 | 5 | 0 | 5 |
+| 3 | 2 | 4 | 6 |
+
+```mermaid A consolidated profile keeps a per-venue contribution so it can be undone
+flowchart LR
+  subgraph venue A
+    BA[Book A] --> QA[Profile A: 3, 5, 2]
+  end
+  subgraph venue B
+    BB[Book B] --> QB[Profile B: 1, 0, 4]
+  end
+  QA --> G[Grid policy and conversion]
+  QB --> G
+  G --> C[Consolidated: 4, 5, 6]
+  C --> M[Membership and coverage]
+```
+
+## Indicators
+
+| Indicator | What it is | Classification | Scope | Updates |
+| --- | --- | --- | --- | --- |
+| [Consolidated spatial liquidity profile](consolidated-spatial-liquidity-profile.mdx) | Displayed quantity per common price bin, summed over venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Consolidated executed-volume profile](consolidated-executed-volume-profile.mdx) | Traded quantity per common price bin, summed over venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Consolidated aggressive-buy profile](consolidated-aggressive-buy-profile.mdx) | Buyer-initiated quantity per common price bin over venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Consolidated aggressive-sell profile](consolidated-aggressive-sell-profile.mdx) | Seller-initiated quantity per common price bin over venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Consolidated signed-volume profile](consolidated-signed-volume-profile.mdx) | Aggressive buy minus aggressive sell quantity per common price bin. | adaptation | Consolidated over the eligible set | incremental |
+| [Cross-venue spatial order flow imbalance](cross-venue-spatial-order-flow-imbalance.mdx) | Per-bin imbalance of consolidated aggressive buy and sell volume. | adaptation | Consolidated over the eligible set | incremental |
+| [Spatial liquidity agreement](spatial-liquidity-agreement.mdx) | Overlap of normalized venue liquidity profiles. | experimental | Pairwise or leave-one-out | incremental |
+| [Spatial liquidity disagreement](spatial-liquidity-disagreement.mdx) | Total variation distance between normalized venue liquidity profiles. | experimental | Pairwise | incremental |
+| [Spatial liquidity concentration](spatial-liquidity-concentration.mdx) | Herfindahl index of consolidated quantity across price bins. | adaptation | Consolidated over the eligible set | incremental |
+| [Cross-venue liquidity wall detection](cross-venue-liquidity-wall-detection.mdx) | Bins whose consolidated quantity is large and contributed by several venues. | experimental | Consolidated over the eligible set | incremental |
+| [Persistent multi-venue liquidity walls](persistent-multi-venue-liquidity-walls.mdx) | Fraction of recent time a price region satisfied the cross-venue wall rule. | experimental | Consolidated over the eligible set | incremental |
+| [Cross-venue liquidity depletion](cross-venue-liquidity-depletion.mdx) | Reduction of consolidated resting quantity per bin, split into executed and unexplained parts. | adaptation | Consolidated over the eligible set | incremental |
+| [Spatial cross-venue liquidity replenishment](cross-venue-liquidity-replenishment.mdx) | Share of per-bin depletion restored within a horizon, over all venues. | experimental | Consolidated over the eligible set | on completion |
+| [Spatial liquidity migration](spatial-liquidity-migration.mdx) | Wasserstein distance between normalized consolidated profiles at two times. | adaptation | Consolidated over the eligible set | incremental |
+| [Cross-venue absorption zones](cross-venue-absorption-zones.mdx) | Price regions where much aggressive volume traded with little adverse price movement on several venues. | experimental | Consolidated over the eligible set | on completion |
+| [Multi-venue support zones](multi-venue-support-zones.mdx) | Absorption zones below the reference built from aggressive sell volume on several venues. | experimental | Consolidated over the eligible set | on completion |
+| [Multi-venue resistance zones](multi-venue-resistance-zones.mdx) | Absorption zones above the reference built from aggressive buy volume on several venues. | experimental | Consolidated over the eligible set | on completion |
+| [Market-order concentration zones](market-order-concentration-zones.mdx) | Price bins holding a large share of consolidated aggressive volume. | adaptation | Consolidated over the eligible set | incremental |
+| [Spatial fragmentation](spatial-fragmentation.mdx) | Volume-weighted venue fragmentation within price bins. | experimental | Consolidated over the eligible set | incremental |
+| [Relative spatial market pressure](relative-spatial-market-pressure.mdx) | Target venue share of aggressive volume per bin minus the external share. | experimental | Leave-one-out | incremental |

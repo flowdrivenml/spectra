@@ -1,0 +1,44 @@
+---
+status: proposed
+nav: Consolidation operators
+description: Reusable operators that combine comparable values across streams, and what each preserves.
+---
+
+# Consolidation operators
+
+Once values are [comparable](comparability.mdx) and [aligned](synchronization.mdx), a consolidation operator reduces the values $x_v$ of the eligible venues $V_t$ to one.
+
+| Operator | Definition | Note |
+| --- | --- | --- |
+| Sum | $\sum_v x_v$ | Flows and sizes; changes with membership |
+| Mean | $\tfrac1{V}\sum_v x_v$ | Sensitive to one bad venue |
+| Median | Middle value | Robust; jumps with membership |
+| Weighted mean | $\sum_v w_v x_v$, $\sum_v w_v = 1$ | See [weighting](weighting.mdx) |
+| Weighted median | First value whose cumulative weight reaches one half | Robust and weighted |
+| Minimum, maximum | Extremes | Report which venue |
+| Quantile | Weighted order statistic | Meaningless with few venues |
+| Trimmed mean | Mean without the $k$ largest and smallest | Needs $V > 2k$ |
+| Other robust estimators | Huber location, median absolute deviation | Iterative or order-based |
+| Dispersion | Standard deviation or mean absolute deviation | Zero for identical values |
+| Range | $\max - \min$ | Dominated by outliers |
+| Signed aggregation | $\sum_v x_v$ with sides | Opposite flows cancel |
+| Absolute aggregation | $\sum_v \lvert x_v\rvert$ | Activity regardless of direction |
+| Directional agreement | Share of venues, or of activity, on the majority side | Ties and zeros need a rule |
+| Directional disagreement | $1 - \lvert\sum_v x_v\rvert / \sum_v \lvert x_v\rvert$ | Proposed; undefined without activity |
+| Concentration | $\sum_v s_v^2$ with shares $s_v$ | Between $1/V$ and 1 |
+| Entropy | $-\sum_v s_v \ln s_v$, optionally divided by $\ln V$ | Undefined without activity |
+| Ranking | Order of venues | A label, not additive |
+| Pairwise differences | $x_a - x_b$ | $V(V-1)/2$ outputs |
+| Relative deviation | $(x_v - \bar x_{-v})/\bar x_{-v}$ | Exclude $v$ from its own reference |
+
+## Three different things that look alike
+
+| Order of operations | Example | Result |
+| --- | --- | --- |
+| Combine observations, then compute | Add signed volume of all venues, then compute imbalance | One imbalance of the combined market |
+| Compute per venue, then combine | Imbalance per venue, then the mean | Each venue counts equally unless weighted |
+| Relate maintained states | Correlation between the venue imbalances | A relationship, not a level |
+
+They are generally unequal. With buy and sell volumes of 90 and 10 on a venue, and 100 and 900 on another, the combined imbalance is $(190-910)/1100 \approx -0.655$, while the mean of the venue imbalances $0.8$ and $-0.8$ is $0$. A configuration must therefore name the stage, not only the operator ([scopes](scopes.mdx)).
+
+The shared demonstration helpers implement median, weighted median, weighted mean, disagreement and eligibility; they are website code, not the engine.

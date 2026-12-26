@@ -1,0 +1,56 @@
+---
+status: proposed
+nav: Compatibility matrix
+description: Which existing sampling rules extend to which multi-stream scopes, and which need a new definition.
+---
+
+# Compatibility matrix
+
+Nothing in this table is implemented in an engine. It records what the definitions allow.
+
+| Mark | Meaning |
+| --- | --- |
+| **D** | Direct: the single-venue definition applies to transformed observations |
+| **R** | Redefined: needs an extra choice (reference price, expectation form, per-venue state) that changes the rule |
+| **X** | Experimental: definable, meaning not established |
+| **–** | No coherent definition proposed |
+
+The columns are: **Pooled**, one rule over the merged observations of a group; **Quorum**, one state per venue combined by at least $K$; **Relative**, the target's statistic minus or against a reference's; **Leave-one-out**, pooled over the group without the target; **External**, the rule's boundaries used to observe another market.
+
+| Rule | Pooled | Quorum | Relative | Leave-one-out | External |
+| --- | --- | --- | --- | --- | --- |
+| [Time](../../features/sampling/time-bars.mdx) | D | – | – | D | D |
+| [Tick](../../features/sampling/tick-bars.mdx) | R | D | X | R | D |
+| [Volume](../../features/sampling/volume-bars.mdx) | D | D | X | D | D |
+| [Dollar](../../features/sampling/dollar-bars.mdx) | D | D | X | D | D |
+| [Tick imbalance](../../features/sampling/tick-imbalance-bars.mdx) | R | R | X | R | D |
+| [Volume imbalance](../../features/sampling/volume-imbalance-bars.mdx) | R | R | X | R | D |
+| [Dollar imbalance](../../features/sampling/dollar-imbalance-bars.mdx) | R | R | X | R | D |
+| [Tick run](../../features/sampling/tick-run-bars.mdx) | R | R | X | R | D |
+| [Volume run](../../features/sampling/volume-run-bars.mdx) | R | R | X | R | D |
+| [Dollar run](../../features/sampling/dollar-run-bars.mdx) | R | R | X | R | D |
+| [Range](../../features/sampling/range-bars.mdx) | R | D | R | R | D |
+| [Directional change](../../features/sampling/directional-change-bars.mdx) | R | D | R | R | D |
+| [CUSUM](../../features/sampling/cusum-bars.mdx) | R | D | R | R | D |
+| [Event count](../../features/sampling/event-count-bars.mdx) | R | D | – | R | D |
+| [Order flow imbalance](../../features/sampling/order-flow-imbalance-bars.mdx) | R | D | X | R | D |
+| [Price variation](../../features/sampling/price-variation-bars.mdx) | R | D | R | R | D |
+| [Liquidity turnover](../../features/sampling/liquidity-turnover-bars.mdx) | R | D | X | R | D |
+| [Surprisal](../../features/sampling/surprisal-bars.mdx) | R | R | X | R | D |
+| [Absorption imbalance](../../features/sampling/absorption-imbalance-bars.mdx) | R | R | X | R | D |
+| [Absorption run](../../features/sampling/absorption-run-bars.mdx) | R | R | X | R | D |
+| [Two-sided volume](../../features/sampling/two-sided-volume-bars.mdx) | R | D | – | R | D |
+| [Spread recovery](../../features/sampling/spread-recovery-bars.mdx) | X | D | X | X | D |
+| [Liquidity cost](../../features/sampling/liquidity-cost-bars.mdx) | X | D | X | X | D |
+| [Cross-venue divergence](../../features/sampling/cross-venue-divergence-bars.mdx) | – | R | R | [R](multi-venue-divergence-bars.mdx) | D |
+
+## Why the marks
+
+- **External is direct everywhere** because the clock does not care what is observed. The difficulty moves to [what the observed row contains](external-clock.mdx).
+- **Tick and event counts** pooled across venues depend on reporting conventions.
+- **Imbalance, run and surprisal** rules must say whether expectations or probability estimates are collective or per venue.
+- **Price-path rules** need one reference price; raw pooled prices create movement out of basis.
+- **Two-sided volume** pooled would pair a buy on one venue with a sell on another at the same number, which is only meaningful after price transformation.
+- **Time bars** have no statistic to vote on, and pooling changes only the contents.
+
+The adaptive and relative columns are where [validation](../../multi-stream/validation.mdx) effort would go: matched emission rates and identical-stream checks, since $V$ copies of one stream must reproduce a predictable version of the single-venue boundaries.

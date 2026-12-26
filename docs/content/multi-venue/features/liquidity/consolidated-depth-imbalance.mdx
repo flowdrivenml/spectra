@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Bid minus ask depth over their sum, pooled across venues.
+kind: feature
+inputs: l2, multi-venue
+output: scalar
+incremental: yes
+time: O(changed levels) per update
+memory: O(total book levels)
+clock: book updates of any member, timers
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: (D^b-D^a)/(D^b+D^a)
+---
+
+# Consolidated depth imbalance
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+A market-wide reading of which side of the books is heavier.
+
+## Intuition
+
+Pool all bid and ask depth first, then take the imbalance.
+
+## Definition
+
+$$
+J_t=\frac{D^b_t-D^a_t}{D^b_t+D^a_t}
+$$
+
+**Notation.** $D^b_{v,t}(d)$ and $D^a_{v,t}(d)$ are bid and ask base quantity within $d$ basis points of the reference of venue $v$ (its own mid by default). Pooling first weights venues by depth; averaging local imbalances weights them equally.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams for quote currency and contracts |
+| Market states | Per venue synchronized book, mid, band depth, feed segment |
+| Alignment | Latest valid book per venue as of t on the receipt clock, age at most `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Band $d$, group, `max_age`. |
+| Initialization and warm-up | Needs both sides from at least `min_venues` venues. |
+
+## Computation
+
+**Incremental.** Maintain the two totals incrementally.
+
+**Offline.** Sum sides per sample, then the ratio.
+
+```text
+emit (Db - Da)/(Db + Da) if Db + Da > 0
+```
+
+## Worked example
+
+Invented numbers.
+
+Bid depth 10 and ask depth 9 BTC give an imbalance of 0.0526.
+
+## Interpretation
+
+Positive: more displayed bid than ask size. In [-1, 1].
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(changed levels) per update |
+| Memory complexity | O(total book levels) |
+| Numerical stability | Keep quantities in integer increments of a common base unit; recompute running sums from venue states at a fixed cadence to bound float drift. |
+
+## Missing data
+
+A venue that is stale, gapped or awaiting a snapshot is removed with all of its quantities and listed. Totals over different memberships are not comparable.
+
+## Biases and limitations
+
+A deep venue dominates; spoofed or fleeting depth counts in full.
+
+## Related indicators
+
+[Relative liquidity imbalance](relative-liquidity-imbalance.mdx) · [Cross-venue liquidity imbalance](../../../features/cross-market/venue-liquidity-imbalance.mdx)
+
+## References
+
+No publication is cited for this definition.

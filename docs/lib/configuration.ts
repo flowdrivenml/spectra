@@ -7,8 +7,10 @@ import schema from "../data/configuration/schema.json" with { type: "json" };
 export type Layer = (typeof schema.layers)[number];
 export type Value = string | number | boolean | Date | Value[];
 export type Origin = { value: Value; layer: Layer; source: string };
+/** `anywhere`: the condition holds if any instance of a named table meets it. */
 export type Condition =
-  { field: string; in?: Value[]; present?: boolean } | { any: Condition[] };
+  | { field: string; in?: Value[]; present?: boolean; anywhere?: boolean }
+  | { any: Condition[] };
 export type Field = {
   id: string;
   label: string;
@@ -245,8 +247,13 @@ export function resolve(source: Source): Resolution {
   };
   const holds = (c: Condition, name?: string): boolean => {
     if ("any" in c) return c.any.some((x) => holds(x, name));
-    const v = value(bind(c.field, name));
-    return c.in ? v !== undefined && c.in.includes(v) : v !== undefined;
+    const test = (key: string) => {
+      const v = value(key);
+      return c.in ? v !== undefined && c.in.includes(v) : v !== undefined;
+    };
+    return c.anywhere
+      ? names(table(c.field)).some((n) => test(bind(c.field, n)))
+      : test(bind(c.field, name));
   };
   const available = (field: Field, name?: string) =>
     (field.available_when ?? []).every((c) => holds(c, name));
@@ -258,6 +265,13 @@ export function resolve(source: Source): Resolution {
     const section = schema.sections.find(
       (s) => s.id === field.id.split(".")[0],
     );
+    // Stream tables replace the single input and instrument sections.
+    const replaced =
+      section !== undefined &&
+      "replaced_by" in section &&
+      names(section.replaced_by as string).length > 0;
+    if (replaced && explicit.has(field.id))
+      errors.push(`${field.id}: not used when stream tables exist`);
     const instances = field.id.includes("*")
       ? names(table(field.id))
       : [undefined];
@@ -280,6 +294,7 @@ export function resolve(source: Source): Resolution {
         });
       else if (
         field.required &&
+        !replaced &&
         (!section || section.required || names(section.id).length || name)
       )
         errors.push(`${key}: required`);
@@ -309,6 +324,10 @@ export function resolve(source: Source): Resolution {
   for (const [quantum, kind] of [
     ["instrument.tick_size", "price"],
     ["instrument.lot_size", "quantity"],
+    ...names("stream").flatMap((n) => [
+      [`stream.${n}.tick_size`, "price"],
+      [`stream.${n}.lot_size`, "quantity"],
+    ]),
   ]) {
     const scale = value(`representation.${kind}_scale`);
     const places = String(value(quantum) ?? "").split(".")[1] ?? "";

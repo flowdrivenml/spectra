@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Normalized entropy of out-strength shares.
+kind: feature
+inputs: features, multi-venue
+output: scalar
+incremental: delayed
+time: O(V) per refresh
+memory: O(V)
+clock: matrix refresh
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: -\sum p\ln p/\ln V
+---
+
+# Influence distribution
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+How evenly estimated source strength is spread.
+
+## Intuition
+
+Entropy of centralities.
+
+## Definition
+
+$$
+E=-\frac1{\ln V}\sum_u p_u\ln p_u,\qquad p_u=c_u/\textstyle\sum c
+$$
+
+**Notation.** "Influence" is used as a name for outgoing estimated dependence only. $W_{uv}\ge0$ is the estimated weight of $u\to v$ from a [directional dependency matrix](../dependence/directional-dependency-matrices.mdx), with delay and uncertainty as edge attributes.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | An estimated directed dependency matrix and its sample sizes and uncertainty |
+| Market states | Current adjacency matrix, previous matrices for persistence |
+| Alignment | Every edge estimated over the same window from data available at the publication time |
+| Computation scope | Network |
+| Parameters | Matrix definition. |
+| Initialization and warm-up | Undefined until every required edge has an estimate. |
+
+## Computation
+
+**Incremental.** From strengths.
+
+**Offline.** Compute per stored matrix.
+
+```text
+emit entropy(c)/ln V
+```
+
+## Worked example
+
+Invented numbers.
+
+The example uses three venues with directed weights A→B 0.5, A→C 0.3, B→C 0.2 and C→A 0.1. The entropy is 0.691.
+
+## Interpretation
+
+1: all venues equally; 0: one source.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per refresh |
+| Memory complexity | O(V) |
+| Numerical stability | Normalize only when the total weight is above a floor; graph algorithms use a fixed node order and tie-break so results are reproducible. |
+
+## Missing data
+
+A venue removed from the matrix removes its row and column; compare only windows with equal node sets or report the change.
+
+## Biases and limitations
+
+Noise raises entropy.
+
+## Related indicators
+
+[Network concentration](network-concentration.mdx) · [Order flow entropy](../order-flow/order-flow-entropy.mdx)
+
+## References
+
+No publication is cited for this definition.

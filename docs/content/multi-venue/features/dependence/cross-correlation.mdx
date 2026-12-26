@@ -1,0 +1,93 @@
+---
+status: proposed
+description: Correlation of one venue returns with another venue returns at a lag.
+kind: feature
+inputs: quotes, trades, multi-venue
+output: vector
+incremental: delayed
+time: O(L) per interval
+memory: O(W + L)
+clock: completed intervals
+provenance: established-math
+review: unreviewed
+fitted: no
+implementation: none
+preview: \rho(\ell)
+---
+
+# Cross-correlation
+
+**Classification:** Established statistical or mathematical method, applied to multi-venue inputs. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Shows the shape of temporal association across lags.
+
+## Intuition
+
+Shift one series and correlate.
+
+## Definition
+
+$$
+\rho(\ell)=\operatorname{corr}(x_{k-\ell},y_k),\qquad \ell\in[-L,L]
+$$
+
+**Notation.** $x_k,y_k$ are returns of venues A and B in interval $k$, over a window of $n$ intervals. $\ell>0$ compares A past with B present.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Mid or trade-price stream of each venue on one receipt clock |
+| Market states | Per pair: rolling moments or a window of observations |
+| Alignment | Common interval grid with as-of values unless the estimator is stated to be asynchronous |
+| Computation scope | Pairwise |
+| Parameters | h, W, L. |
+| Initialization and warm-up | W + L intervals. |
+
+## Computation
+
+**Incremental.** Cross moments per lag.
+
+**Offline.** Per window, loop over lags.
+
+```text
+for l in -L..L: update moments of (x[k-l], y[k])
+emit curve
+```
+
+## Worked example
+
+Invented numbers.
+
+x = (1, -1, 2, 0, -2, 1, 0) and y = (0, 1, -1, 2, 0, -2, 1), so that y is x delayed by one: $\rho(1)=1$.
+
+## Interpretation
+
+The curve is the output; the maximum alone hides flatness.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(L) per interval |
+| Memory complexity | O(W + L) |
+| Numerical stability | Center with rolling (Welford) updates, recompute from the window periodically, and clamp correlations to [-1, 1] only after checking the excess is rounding. |
+
+## Missing data
+
+Intervals with a gap or a stale leg are removed pairwise, never filled with zero. Publish the number of pairs used.
+
+## Biases and limitations
+
+Multiple lags searched inflate the maximum; delays shift the peak.
+
+## Related indicators
+
+[Lead–lag correlation](lead-lag-correlation.mdx) · [Lead–lag diagnostics](../../../features/cross-market/lead-lag.mdx)
+
+## References
+
+- Huth, N. and Abergel, F. (2014). High frequency lead/lag relationships: empirical facts. *Journal of Empirical Finance*, 26, 41–58. [doi:10.1016/j.jempfin.2014.01.003](https://doi.org/10.1016/j.jempfin.2014.01.003)
+- Epps, T. W. (1979). Comovements in stock prices in the very short run. *Journal of the American Statistical Association*, 74(366a), 291–298. [doi:10.1080/01621459.1979.10482508](https://doi.org/10.1080/01621459.1979.10482508)

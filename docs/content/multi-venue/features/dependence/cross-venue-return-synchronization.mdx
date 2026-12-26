@@ -1,0 +1,91 @@
+---
+status: exploratory
+description: Average absolute mean of venue return signs.
+kind: feature
+inputs: quotes, trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(V) per interval
+memory: O(W)
+clock: completed intervals
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \overline{|\overline{\mathrm{sign}\,r}|}
+---
+
+# Cross-venue return synchronization
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Direction-only co-movement across many venues at once.
+
+## Intuition
+
+How unanimous each interval was, averaged.
+
+## Definition
+
+$$
+S=\frac1n\sum_k\Big|\frac1V\sum_v\operatorname{sign}r_{v,k}\Big|
+$$
+
+**Notation.** Zero returns count as sign 0 and lower the value; publish their share.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Mid or trade-price stream of each venue on one receipt clock |
+| Market states | Per pair: rolling moments or a window of observations |
+| Alignment | Common interval grid with as-of values unless the estimator is stated to be asynchronous |
+| Computation scope | Network |
+| Parameters | h, window, group. |
+| Initialization and warm-up | n intervals with V valid venues. |
+
+## Computation
+
+**Incremental.** Rolling mean of per-interval values.
+
+**Offline.** Sign matrix, row mean, rolling mean.
+
+```text
+at boundary: s = |mean(sign(r))|; window.push(s); emit mean
+```
+
+## Worked example
+
+Invented numbers.
+
+Signs (+,+,+), (+,+,-) and (-,-,-) give 1, 1/3 and 1, mean 0.778.
+
+## Interpretation
+
+Near 1: venues move together. Independent venues give a positive baseline.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per interval |
+| Memory complexity | O(W) |
+| Numerical stability | Center with rolling (Welford) updates, recompute from the window periodically, and clamp correlations to [-1, 1] only after checking the excess is rounding. |
+
+## Missing data
+
+Intervals with a gap or a stale leg are removed pairwise, never filled with zero. Publish the number of pairs used.
+
+## Biases and limitations
+
+Many zero returns at short intervals.
+
+## Related indicators
+
+[Order flow synchronization](../order-flow/order-flow-synchronization.mdx) · [Cross-market synchronization](../../../features/cross-market/synchronization.mdx) · [Cross-venue return dispersion](../price-discovery/cross-venue-return-dispersion.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

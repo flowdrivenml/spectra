@@ -1,0 +1,93 @@
+---
+status: proposed
+description: Matrix of response values from every source venue to every target venue.
+kind: feature
+inputs: trades, quotes, multi-venue
+output: field
+incremental: delayed
+time: O(open events) per update
+memory: O(events in window)
+clock: horizon end of each event
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: R_{u\to v}(\tau)
+---
+
+# Cross-market response matrices
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+The complete picture of pairwise transmission at one horizon.
+
+## Intuition
+
+Row: where the event happened. Column: where the price is read.
+
+## Definition
+
+$$
+\mathbf R_{uv}(\tau)=R_{u\to v}(\tau),\qquad \mathbf N_{uv}=\mathbf R_{uv}-\mathbf R_{vu}
+$$
+
+**Notation.** Diagonal entries are local response functions. $\mathbf N$ is the antisymmetric net part. **Availability: retrospective response.** The term for an event at $t_k$ exists only at $t_k+\tau$. It may be exposed at $t\ge t_k+\tau$ as a summary of the past, never as a value at $t_k$. Future returns as labels are research targets and belong to FinThesis, not to this feature.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trades of the source venue(s) and quotes of the target venue on one receipt clock |
+| Market states | Per source: open events or interval flows; per target: mid history covering the horizon |
+| Alignment | Source events and target mids ordered by receipt time; the pre-event mid is the last received **before** the source event |
+| Computation scope | Network |
+| Parameters | τ, event rule, window, pairs. |
+| Initialization and warm-up | Undefined until the minimum number of completed events or a full window. |
+
+## Computation
+
+**Incremental.** Keep open events in a queue ordered by horizon end; complete each once and update running statistics.
+
+**Offline.** Replay; join each source event with target mids at pre-event and horizon times; aggregate only completed terms.
+
+```text
+for event on u: for v in targets: open(u, v)
+at horizon: R[u][v].add(s*ret_v)
+```
+
+## Worked example
+
+Invented numbers.
+
+With $R_{A\to B}=1$ and $R_{B\to A}=2$ bps the net entry for A to B is -1 bps.
+
+## Interpretation
+
+An estimated association table; the net matrix feeds [network analysis](../network/index.mdx), not a causal claim.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(open events) per update |
+| Memory complexity | O(events in window) |
+| Numerical stability | Use bps returns; floor denominators; report the number of events and their overlap. |
+
+## Missing data
+
+Events whose horizon crosses a gap or ends after the data are censored and counted, never given a partial response. A stale target mid makes the term undefined.
+
+## Biases and limitations
+
+Quadratic in venues; many noisy entries invite selective reading.
+
+## Related indicators
+
+[Cross-venue impact response](cross-venue-impact-response.mdx) · [Directional dependency matrices](../dependence/directional-dependency-matrices.mdx)
+
+## References
+
+- Benzaquen, M., Mastromatteo, I., Eisler, Z. and Bouchaud, J.-P. (2017). Dissecting cross-impact on stock markets: an empirical analysis. *Journal of Statistical Mechanics*, 2017(2), 023406. [doi:10.1088/1742-5468/aa53f7](https://doi.org/10.1088/1742-5468/aa53f7)
+- Albers, J., Cucuringu, M., Howison, S. and Shestopaloff, A. Y. (2021). Fragmentation, price formation and cross-impact in Bitcoin markets. *Applied Mathematical Finance*, 28(5), 395–448. [doi:10.1080/1350486X.2022.2080083](https://doi.org/10.1080/1350486X.2022.2080083), preprint [arXiv:2108.09750](https://arxiv.org/abs/2108.09750)

@@ -1,0 +1,93 @@
+---
+status: proposed
+description: Running sum of buyer minus seller initiated quantity over all venues.
+kind: feature
+inputs: trades, multi-venue
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(V)
+clock: each trade; value final at the interval boundary
+provenance: established-indicator
+review: unreviewed
+fitted: no
+implementation: none
+preview: \sum s_iq_i
+---
+
+# Consolidated cumulative volume delta
+
+**Classification:** Established market indicator or elementary market quantity, stated here with multi-venue semantics. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Shows whether aggressive buying or selling has accumulated across the market since an anchor.
+
+## Intuition
+
+One running total that goes up for every taker buy anywhere and down for every taker sell.
+
+## Definition
+
+$$
+\mathrm{CVD}^{C}_t=\sum_{v\in V}\ \sum_{i\in v,\ t_0<t_i\le t} s_i q_i
+$$
+
+**Notation.** $s_i\in\{-1,+1\}$ is the aggressor sign, $q_i$ base quantity, $t_0$ the anchor.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trade stream with aggressor side from each venue; currency and contract conversion where needed |
+| Market states | Per venue: signed and gross accumulators of the open interval, feed segment |
+| Alignment | Trades assigned to the interval by receipt time; the interval closes for all venues at the same boundary |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Anchor or reset rule, venue group, unit. |
+| Initialization and warm-up | Zero at the anchor; a venue joining later needs a declared anchor. |
+
+## Computation
+
+**Incremental.** Add each signed quantity to the total and to the venue total.
+
+**Offline.** Cumulative sum over the merged trade series.
+
+```text
+on trade(v): if side known: cvd[v] += side*qty; total += side*qty
+on gap(v): mark v incomplete since anchor
+emit total, members
+```
+
+## Worked example
+
+Invented numbers.
+
+Per interval A has +2, -1, +3 and B has -1, -2, +1. The consolidated cumulative delta is 1, -2, 2.
+
+## Interpretation
+
+The slope matters more than the level, which depends on the anchor.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per event |
+| Memory complexity | O(V) |
+| Numerical stability | Sum in base units or common-currency notional with compensated or fixed-point addition; never subtract two large running totals to obtain an interval value without resetting. |
+
+## Missing data
+
+A venue with a gap inside the interval is excluded from that interval and listed; a live venue without trades contributes zero. Unknown-side trades are excluded from signed sums and counted.
+
+## Biases and limitations
+
+Summed over a changing membership it jumps; reset at a membership change or keep per-venue series and add them.
+
+## Related indicators
+
+[Leave-one-out cumulative volume delta](leave-one-out-cumulative-volume-delta.mdx) · [Cumulative volume delta](../../../features/order-flow/cumulative-volume-delta.mdx)
+
+## References
+
+No publication is cited for this definition.

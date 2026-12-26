@@ -1,0 +1,52 @@
+---
+status: proposed
+nav: Market groups
+description: Reusable named sets of markets, the operations on them, and membership without hindsight.
+---
+
+# Market groups
+
+A group is a named set of streams with participation rules. Features, sampling rules, execution planning and views refer to the group, so membership is stated once.
+
+| Group | Definition |
+| --- | --- |
+| BTC spot | All spot streams with base BTC |
+| BTC perpetuals | All perpetual streams with base BTC |
+| BTC on selected venues | An explicit list |
+| Binance and Bybit BTC perpetuals | An explicit list |
+| External BTC | A BTC group minus the target venue |
+| A basket | Streams of several assets with weights |
+
+## Operations
+
+| Operation | Meaning |
+| --- | --- |
+| Inclusion | Add named streams |
+| Union | Add the members of other groups |
+| Exclusion | Remove named streams, applied last |
+| Intersection | Keep members present in every listed group |
+| Metadata filter | Keep members by type, base, quote, venue or contract |
+| Reference venue | The member others are measured against |
+| Anchor instrument | The member that supplies bar prices |
+| Minimum participation | How many, and which, must be eligible |
+| Dynamic validity | Exclude members that are stale, gapped or not yet initialized |
+
+The first operations define **configured membership**, resolved before the run. The last defines **eligibility**, which changes during the run and is reported with every value; see [data quality and coverage](quality.mdx). Intersection is proposed but has no configuration key yet.
+
+```mermaid Membership is configured once; eligibility changes over time
+flowchart LR
+  L[Declared streams] --> M[Configured members]
+  F[Filters and exclusions] --> M
+  M --> E[Eligible at time t]
+  V[Freshness, gaps, warm-up] --> E
+  E --> R[Value with its membership]
+```
+
+## Reproducibility and hindsight
+
+A change in membership changes the meaning of a series: a total over four venues and one over three are not the same quantity.
+
+- Configured membership is part of the configuration identity. A venue listed during the period enters at a declared instant, from metadata known at that instant.
+- **Selecting members by information from later in the study is look-ahead.** "The three venues with the most volume this year" may only be applied to the following year. A rolling selection ranks on a completed past window and records each change.
+- Choosing venues because they survived, or because their data is complete for the whole period, is a selection effect. Report it.
+- Every output carries the group identity and the members that contributed.

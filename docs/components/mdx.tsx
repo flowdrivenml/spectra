@@ -34,7 +34,9 @@ import { features } from "./features";
 import { canonical } from "./canonical";
 import { performanceData } from "./performance-data";
 import { configuration } from "./configuration";
+import { multistream } from "./multistream";
 import { visualization } from "./visualization";
+import { multiVenue } from "./multi-venue";
 import { ParameterTable, Provenance, WorkedExample } from "./sampling/spec";
 import { SchedulingDemo } from "./interactive/scheduling";
 import { ExecutionStrategies } from "./execution/strategies";
@@ -153,7 +155,9 @@ export async function renderPage(file: string) {
     ...canonical,
     ...performanceData,
     ...configuration,
+    ...multistream,
     ...visualization,
+    ...multiVenue,
     ParameterTable,
     Provenance,
     WorkedExample,

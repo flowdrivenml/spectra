@@ -1,0 +1,91 @@
+---
+status: exploratory
+description: Share of venues with at least a minimum absorbed quantity in a zone, and the effective number of contributors.
+kind: feature
+inputs: l2, trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(V) per read
+memory: O(V × zones)
+clock: response books and visit ends
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \#\{A_v\ge a\}/V
+---
+
+# Venue participation in absorption
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+A consolidated strength can come from one venue.
+
+## Intuition
+
+Count who contributed and how evenly.
+
+## Definition
+
+$$
+\Pi(Z)=\frac{\#\{v:A_v(Z)\ge a_{\min}\}}{V},\qquad N^{eff}=\frac{(\sum_vA_v)^2}{\sum_vA_v^2}
+$$
+
+**Notation.** Absorption is an **inferred** phenomenon from observable activity; aggregated L2 data cannot establish intentions, identities or complete order-level behaviour. $A_v(Z)$ is the venue part of [consolidated absorption strength](consolidated-absorption-strength.mdx).
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trades with aggressor side and L2 book of each venue; conversion streams |
+| Market states | Per venue book, pending unscored trades, absorbed volume by bin, zone and visit state |
+| Alignment | Each trade is scored against the next book of the **same** venue; venue results are combined as of t by receipt time |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Zone, $a_{\min}$ (absolute or relative), group. |
+| Initialization and warm-up | After the first absorption in the zone. |
+
+## Computation
+
+**Incremental.** Venue accumulators per zone.
+
+**Offline.** Group by venue, then count.
+
+```text
+emit count(A[v](Z) >= a_min)/V, (sum A)^2/sum(A^2)
+```
+
+## Worked example
+
+Invented numbers.
+
+Venue absorption 12, 5 and 0.2 with $a_{\min}=1$ gives participation 0.667 and 1.750 effective venues.
+
+## Interpretation
+
+High participation with a low effective number means one venue dominates a broad but thin picture.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per read |
+| Memory complexity | O(V × zones) |
+| Numerical stability | Keep absorbed mass with lazy exponential decay; require a floor on every denominator (quantity, displacement) and publish it. |
+
+## Missing data
+
+A trade without a later book in the same segment is never scored and is counted. A venue gap removes its pending trades and marks its history incomplete; breadth is computed over eligible venues only and reports their number.
+
+## Biases and limitations
+
+The threshold in base units favours large venues.
+
+## Related indicators
+
+[Support confirmation breadth](support-confirmation-breadth.mdx) · [Distributed aggressive-volume concentration](distributed-aggressive-volume-concentration.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

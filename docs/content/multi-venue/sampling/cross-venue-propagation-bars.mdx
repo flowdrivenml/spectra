@@ -1,0 +1,160 @@
+---
+status: exploratory
+nav: Propagation
+description: A candidate move on one venue closes a bar once enough other venues confirm it.
+---
+
+# Cross-venue propagation bars
+
+A proposed Spectra construction, demonstrated in website code only. No predictive value is claimed. Shared rules are on the [multi-venue sampling overview](index.mdx).
+
+## Motivation
+
+Researchers may want one observation per move that spread across markets, rather than per move anywhere.
+
+## Research hypothesis
+
+Moves that are confirmed by other venues within a deadline differ from unconfirmed ones. Untested.
+
+## Intuitive explanation
+
+A sharp mid move opens a case. Other venues have a limited time to move the same way. Enough confirmations close the bar; reversal or timeout drops the case.
+
+## Mathematical formulation
+
+A candidate opens at $t_0$ when venue $o$'s mid moves in one update by at least $\mu$ bps, with direction $\sigma = \operatorname{sign}(\Delta m_o)$. Every venue's baseline $b_v$ is its mid as known just before that update. Venue $u \ne o$ confirms at the first $t \in (t_0, t_0+T]$ with
+
+$$
+10^4\,\sigma\left(\frac{m_{u,t}}{b_u} - 1\right) \ge \mu_c
+$$
+
+and the bar closes at the $K$-th distinct confirmation. The candidate is **invalidated** when $t - t_0 > T$, or when the origin returns to or through its baseline.
+
+A lookback variant detects the originating move as a return over a window instead of a single update. Because followers are measured from what was known before the origin moved, venues that had already moved earlier do not count.
+
+## Required observations
+
+Two-sided quotes.
+
+## Required streams
+
+An origin-capable set and a follower set of quote streams; by default both are the whole group.
+
+## Configuration parameters
+
+<VenueBarParams id="cross-venue-propagation" />
+
+All rules also take the venue group, the price venue, `maxAge` for quote rules and `maxDurationMs`.
+
+## Initialization
+
+No candidate. A venue needs one earlier mid before it can originate.
+
+## State variables
+
+Latest mid per venue; at most one candidate with origin, direction, start time, baselines and confirmers.
+
+## Trigger conditions
+
+$K$ distinct followers confirm before the deadline.
+
+## Rearming conditions
+
+A new candidate may open only when none is open.
+
+## Reset behavior
+
+The candidate is cleared by closure, expiry or reversal. Only closure emits a bar; a failed candidate leaves the bar open.
+
+## Hysteresis
+
+One candidate at a time prevents a move from originating again while it is being confirmed. $\mu_c < \mu$ lets followers confirm with a smaller move.
+
+## Minimum activity requirements
+
+Move sizes $\mu$ and $\mu_c$ in basis points; optionally a traded notional on each confirmer.
+
+## Maximum duration policy
+
+Optional `maxDurationMs`, measured from the first event of the open bar. It is revealed by a later event or timer, which is **excluded** from the closing bar, and the closure is labelled `maximum duration`. Off by default.
+
+## Missing venue behavior
+
+A missing venue cannot originate or confirm. With fewer than $K$ available followers no bar closes.
+
+## Stale observation behavior
+
+A venue is eligible only if its latest quote is at most `maxAge` old at the evaluating event. Staleness is detected on the next event or timer; time passing alone emits nothing.
+
+## Gap handling
+
+A gap on any group venue discards the open bar, drops that venue's state and applies the rule's invalidation (below). Bars on the two sides of a gap belong to different segments, as in the [sampling conventions](../../features/sampling/conventions.mdx). The candidate is dropped.
+
+## Event inclusion conventions
+
+Events are processed one at a time in the recorded merge order. The event that satisfies the condition belongs to the closing bar and is not split. Events with equal timestamps are processed in venue rank order. One event closes at most one bar.
+
+## Bar price and volume source
+
+OHLCV, notional and trade count come from the configured price venue only (the first venue of the group by default) and are null or zero if it did not trade. Other output modes are listed under [output semantics](output-semantics.mdx).
+
+## Pseudocode
+
+```text
+on quote from v:
+    if candidate and now - candidate.t0 > T: drop candidate
+    if candidate:
+        move = 1e4 * dir * (mid / base[v] - 1)
+        if v is origin and move <= 0: drop candidate
+        else if v is not origin and move >= muC: add v to confirmers
+        if |confirmers| >= K: emit bar including this quote; drop candidate
+    else if |1e4 * (mid / previous[v] - 1)| >= mu:
+        candidate = {origin v, dir, t0 = now, base = previous mids}
+    previous[v] = mid
+```
+
+## Worked numerical example
+
+<VenueBarExample id="cross-venue-propagation" />
+
+A moves 20 bps at event 3 and opens a candidate with baselines of 1000. B (10 bps) and C (8 bps) confirm, closing at event 5. The move at event 6 opens a second candidate, but the only follower arrives 600 ms later, past the 500 ms deadline, so no bar.
+
+## Interactive demonstration
+
+The replay slider shows only what was known at that event. The same code produces the table above.
+
+<VenueBarDemo id="cross-venue-propagation" />
+
+## Computational complexity
+
+$O(1)$ per quote with one candidate. Tracking concurrent candidates per origin costs $O(V)$.
+
+## Memory complexity
+
+$O(V)$, or $O(V^2)$ with one candidate per origin.
+
+## Offline execution
+
+Replay the deterministically merged streams once through the same state machine as incremental execution. Venue streams can be decoded in parallel; the decision itself is sequential. Emit the [boundary table](output-semantics.mdx) and compute features against it afterwards.
+
+## Incremental execution
+
+A small state machine; the deadline is checked on every event and may use a timer.
+
+## Potential failure modes
+
+- Apparent leadership from unequal feed delays: the fastest feed originates. Receipt time measures what this recorder saw, not what happened first.
+- Equal timestamps: rank order decides the origin.
+- A market-wide response to outside news is recorded as propagation.
+- Bounce between bid and ask on a thin venue originates false candidates.
+
+## Validation methodology
+
+Shift one venue's receipt times and measure how the origin distribution changes. Compare the confirmation rate with the same rule on time-shuffled followers.
+
+## Related literature
+
+This construction is a proposal of this project. Lead and lag between venues is studied empirically by Albers and coauthors, whose leader and lagger network is fitted statistically and is not a sampling rule. None of the works below proposes this bar.
+
+- Albers, J., Cucuringu, M., Howison, S. and Shestopaloff, A. Y. (2021). Fragmentation, price formation, and cross-impact in Bitcoin markets. [arXiv:2108.09750](https://arxiv.org/abs/2108.09750)
+- Hasbrouck, J. (1995). One security, many markets: determining the contributions to price discovery. *Journal of Finance* 50(4), 1175–1199. [doi:10.1111/j.1540-6261.1995.tb04054.x](https://doi.org/10.1111/j.1540-6261.1995.tb04054.x)

@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Events at which the most central source venue changes and stays changed.
+kind: feature
+inputs: features, multi-venue
+output: event
+incremental: delayed
+time: O(V) per refresh
+memory: O(V)
+clock: matrix refresh
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: \Delta\arg\max_u\ell_u
+---
+
+# Leadership transitions
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+A change of the estimated leader may mark a change of regime.
+
+## Intuition
+
+Report a new leader only after it beats the old one by a margin for several windows.
+
+## Definition
+
+$$
+L_k=\arg\max_u \ell_{u,k}\quad\text{with switch iff}\quad \ell_{u}-\ell_{L_{k-1}}>\mu\ \text{for}\ n\ \text{windows}
+$$
+
+**Notation.** $\ell$ is [leadership centrality](leadership-centrality.mdx). $W_{uv}\ge0$ is the estimated weight of $u\to v$ from a [directional dependency matrix](../dependence/directional-dependency-matrices.mdx), with delay and uncertainty as edge attributes.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | An estimated directed dependency matrix and its sample sizes and uncertainty |
+| Market states | Current adjacency matrix, previous matrices for persistence |
+| Alignment | Every edge estimated over the same window from data available at the publication time |
+| Computation scope | Network |
+| Parameters | μ, n, estimation window. |
+| Initialization and warm-up | Undefined until every required edge has an estimate. |
+
+## Computation
+
+**Incremental.** Candidate counter per refresh.
+
+**Offline.** Compute per stored matrix.
+
+```text
+if l[c] - l[leader] > mu for n refreshes: leader = c; emit transition
+```
+
+## Worked example
+
+Invented numbers.
+
+Raw leaders A, A, B, B, A with $\mu=0$ and $n=1$ switch twice.
+
+## Interpretation
+
+An event series. Its rate relates to [leadership transition frequency](../price-discovery/leadership-transition-frequency.mdx).
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per refresh |
+| Memory complexity | O(V) |
+| Numerical stability | Normalize only when the total weight is above a floor; graph algorithms use a fixed node order and tie-break so results are reproducible. |
+
+## Missing data
+
+A venue removed from the matrix removes its row and column; compare only windows with equal node sets or report the change.
+
+## Biases and limitations
+
+Estimation noise flips leaders; margin and persistence trade noise for delay.
+
+## Related indicators
+
+[Leadership centrality](leadership-centrality.mdx) · [Leadership transition frequency](../price-discovery/leadership-transition-frequency.mdx)
+
+## References
+
+No publication is cited for this definition.

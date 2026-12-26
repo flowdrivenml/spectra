@@ -1,0 +1,32 @@
+---
+status: exploratory
+nav: Laboratory
+description: Eight interactive demonstrations showing how one set of observations gives different results under different computation architectures.
+wide: true
+---
+
+# Multi-venue laboratory
+
+One invented ten-second stream, several ways to compute over it. The venue names are labels, not data from those exchanges. Choose a demonstration, then change the scenario: number of venues and participation, weighting, feed delay, price divergence, order flow imbalance, liquidity distribution, missing and stale venues, reference price, target venue and sampling method with its threshold. The external clock has its own group, fixed to Binance and OKX observing Bybit, as in its [worked example](external-clock.mdx).
+
+<MultiVenueLab />
+
+## The demonstrations
+
+| Demonstration | What to try | Point |
+| --- | --- | --- |
+| Local and consolidated order flow | Change the target venue and weighting | Pooling then taking a ratio is not averaging ratios |
+| Flow agreement and disagreement | Set the imbalance bias to 0, then 1 | A small combined flow can hide large opposite flows |
+| Liquidity aggregation | Change the liquidity share; mark a venue stale | Exclusion renormalizes weights and changes the meaning |
+| Causal alignment | Move to 300 ms; add Binance delay | An exchange-time join uses messages that had not arrived |
+| External clock | Change threshold and empty-interval policy | Boundaries ignore the target |
+| Divergence and convergence | Change the divergence size and reference | The reference decides how far apart venues are |
+| Distributed absorption | Replay past 6,000 ms; mark a venue missing | Participation is part of the definition |
+| Spatial agreement | Replay and watch the bins | Executed volume and resting depth are different evidence |
+| Compare sampling methods | Choose two rules | The same stream gives different rows |
+
+## Scripted events in the stream
+
+The first venue moves prices first until 4,800 ms and the second afterwards; the second venue diverges between 2,000 and 3,500 ms; the first two venues withdraw depth between 4,500 and 5,200 ms; and aggressive selling meets replenished bids between 6,000 and 8,000 ms. These are constructed so that each rule has something to show. That a rule fires on them is not evidence that it finds anything in real markets.
+
+Thresholds in the laboratory are scaled to this stream. The parameters on each construction page are those of its worked example.

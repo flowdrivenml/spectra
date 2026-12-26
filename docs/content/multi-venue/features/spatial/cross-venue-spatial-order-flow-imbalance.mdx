@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Per-bin imbalance of consolidated aggressive buy and sell volume.
+kind: feature
+inputs: trades, multi-venue
+output: field
+incremental: yes
+time: O(1) per trade
+memory: O(bins)
+clock: book updates and trades of any member
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: (B_j-S_j)/(B_j+S_j)
+---
+
+# Cross-venue spatial order flow imbalance
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Locates one-sided taking in price across venues.
+
+## Intuition
+
+In each bin, buys minus sells over their sum.
+
+## Definition
+
+$$
+I_j=\frac{B_j-S_j}{B_j+S_j}
+$$
+
+**Notation.** From the [buy](consolidated-aggressive-buy-profile.mdx) and [sell](consolidated-aggressive-sell-profile.mdx) profiles. This is executed-trade imbalance per bin, not book-event OFI.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams |
+| Market states | Per venue book or execution histogram on the common grid; reference price |
+| Alignment | Books as of t; executions assigned by receipt time; one reference price for all venues at each sample |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Grid, window, minimum quantity. |
+| Initialization and warm-up | Bins fill from the anchor. |
+
+## Computation
+
+**Incremental.** Two arrays; recompute the touched bin.
+
+**Offline.** Row-wise on the two profiles.
+
+```text
+on trade: B or S [bin] += qty
+emit (B-S)/(B+S) per bin where B+S >= q_min
+```
+
+## Worked example
+
+Invented numbers.
+
+Buys (1, 5, 3) and sells (2, 3, 1) give (-0.333, 0.25, 0.5).
+
+## Interpretation
+
+Undefined in empty bins; publish bin totals so that a value from two lots is not read like one from two thousand.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per trade |
+| Memory complexity | O(bins) |
+| Numerical stability | Accumulate in integer base-quantity units per bin; when a source level spans several bins, split it so that the parts sum exactly to the original quantity. |
+
+## Missing data
+
+An ineligible venue is subtracted from every bin and listed. A bin with no quantity is 0 only when every member is live and its published depth reaches the bin; otherwise it is unknown.
+
+## Biases and limitations
+
+Ratios of small bins are noise; require a minimum bin quantity.
+
+## Related indicators
+
+[Consolidated signed-volume profile](consolidated-signed-volume-profile.mdx) · [Relative spatial market pressure](relative-spatial-market-pressure.mdx) · [Depth imbalance profile](../../../features/spatial/depth-imbalance-profile.mdx)
+
+## References
+
+No publication is cited for this definition.

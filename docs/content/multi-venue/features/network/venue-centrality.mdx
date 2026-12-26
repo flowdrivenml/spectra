@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Weighted out-strength of each venue in the dependency network.
+kind: feature
+inputs: features, multi-venue
+output: vector
+incremental: delayed
+time: O(V^2) per refresh
+memory: O(V^2)
+clock: matrix refresh
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: \sum_v W_{uv}
+---
+
+# Venue centrality
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Which venue has most estimated outgoing dependence.
+
+## Intuition
+
+Sum of a venue outgoing weights.
+
+## Definition
+
+$$
+c_u=\sum_{v}W_{uv}
+$$
+
+**Notation.** Eigenvector-type centralities (Bonacich) are the recursive alternative. $W_{uv}\ge0$ is the estimated weight of $u\to v$ from a [directional dependency matrix](../dependence/directional-dependency-matrices.mdx), with delay and uncertainty as edge attributes.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | An estimated directed dependency matrix and its sample sizes and uncertainty |
+| Market states | Current adjacency matrix, previous matrices for persistence |
+| Alignment | Every edge estimated over the same window from data available at the publication time |
+| Computation scope | Network |
+| Parameters | Matrix definition, edge threshold, normalization. |
+| Initialization and warm-up | Undefined until every required edge has an estimate. |
+
+## Computation
+
+**Incremental.** Recompute row sums when a row changes.
+
+**Offline.** Compute per stored matrix.
+
+```text
+c[u] = sum(W[u])
+```
+
+## Worked example
+
+Invented numbers.
+
+The example uses three venues with directed weights A→B 0.5, A→C 0.3, B→C 0.2 and C→A 0.1. Out-strengths are 0.8, 0.2 and 0.1.
+
+## Interpretation
+
+A structural summary of estimates, not of economic importance.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V^2) per refresh |
+| Memory complexity | O(V^2) |
+| Numerical stability | Normalize only when the total weight is above a floor; graph algorithms use a fixed node order and tie-break so results are reproducible. |
+
+## Missing data
+
+A venue removed from the matrix removes its row and column; compare only windows with equal node sets or report the change.
+
+## Biases and limitations
+
+Noisy edges add up; denser estimation gives larger values.
+
+## Related indicators
+
+[Leadership centrality](leadership-centrality.mdx) · [Influence distribution](influence-distribution.mdx)
+
+## References
+
+- Bonacich, P. (1987). Power and centrality: a family of measures. *American Journal of Sociology*, 92(5), 1170–1182. [doi:10.1086/228631](https://doi.org/10.1086/228631)

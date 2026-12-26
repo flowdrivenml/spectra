@@ -1,0 +1,93 @@
+---
+status: exploratory
+description: Median absolute deviation of venue depth recovery times after a shock.
+kind: feature
+inputs: l2, multi-venue
+output: scalar
+incremental: delayed
+time: O(1) per update while open
+memory: O(V)
+clock: episode horizon
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \mathrm{MAD}_v(T_v)
+---
+
+# Liquidity recovery dispersion
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Venues may recover from the same shock at very different speeds.
+
+## Intuition
+
+Time each venue needs to regain a set fraction of depth, then the spread of those times.
+
+## Definition
+
+$$
+W=\operatorname{med}_v\,|T_v-\operatorname{med}_u T_u|,\qquad T_v=\inf\{\tau: D_{v,t_1+\tau}\ge D_{v,t_1}+\rho\,(D_{v,t_0}-D_{v,t_1})\}
+$$
+
+**Notation.** $\rho$ is the recovery fraction. Venues not recovered by the horizon are censored and counted, not given the horizon as a time.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams for quote currency and contracts |
+| Market states | Per venue synchronized book, mid, band depth, feed segment |
+| Alignment | Latest valid book per venue as of t on the receipt clock, age at most `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Shock definition, $\rho$, horizon, `min_venues`. |
+| Initialization and warm-up | Needs a detected shock and recovered venues. |
+
+## Computation
+
+**Incremental.** Per venue a recovery timer in the open episode.
+
+**Offline.** Scan forward from each shock in replay.
+
+```text
+on shock: for v: trough, target
+on book(v): if D[v] >= target[v]: T[v] = t - t1
+at horizon: emit MAD(T), censored
+```
+
+## Worked example
+
+Invented numbers.
+
+Recovery times 200, 400 and 1200 ms have median 400 ms and dispersion 200 ms.
+
+## Interpretation
+
+Small: venues recover together. Undefined if fewer than `min_venues` recovered.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per update while open |
+| Memory complexity | O(V) |
+| Numerical stability | Keep quantities in integer increments of a common base unit; recompute running sums from venue states at a fixed cadence to bound float drift. |
+
+## Missing data
+
+A venue that is stale, gapped or awaiting a snapshot is removed with all of its quantities and listed. Totals over different memberships are not comparable.
+
+## Biases and limitations
+
+Censoring biases the value downward; publication intervals quantize times.
+
+## Related indicators
+
+[Cross-venue liquidity resilience](cross-venue-liquidity-resilience.mdx) · [Price recovery synchronization](../market-impact/price-recovery-synchronization.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

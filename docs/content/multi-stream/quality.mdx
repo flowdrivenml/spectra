@@ -1,0 +1,48 @@
+---
+status: proposed
+nav: Quality and coverage
+description: Freshness, gaps, eligibility, coverage ratios and the flags that accompany every multi-stream value.
+---
+
+# Data quality and coverage
+
+With several venues, something is usually stale, gapped or missing. A multi-stream value without that information cannot be interpreted.
+
+## Eligibility of a venue at time t
+
+| State | Condition | Eligible |
+| --- | --- | --- |
+| Uninitialized | No snapshot or first observation yet | No |
+| Warming | Fewer observations than the operator needs | No |
+| Valid | Initialized, continuous, fresh | Yes |
+| Stale | Last observation older than the limit | No |
+| Gapped | Sequence discontinuity not yet repaired | No |
+| Ended | Declared end of stream | No |
+
+```mermaid Proposed venue validity
+stateDiagram-v2
+  [*] --> Uninitialized
+  Uninitialized --> Warming: snapshot
+  Warming --> Valid: warm-up met
+  Valid --> Stale: age limit passed
+  Stale --> Valid: new observation
+  Valid --> Gapped: sequence gap
+  Gapped --> Warming: resynchronized
+  Valid --> [*]: declared end
+```
+
+Age is not latency: an unchanged quote on a quiet market is indistinguishable from a silent feed unless there are heartbeats or sequence numbers. Freshness limits therefore differ by stream and feed type. A trade stream with no trades is quiet, not stale, when its connection is known to be continuous; without that knowledge the absence is unknown.
+
+## Coverage
+
+$$
+\kappa_t = \frac{\sum_{v \in E_t} a_v}{\sum_{v \in M} a_v}
+$$
+
+where $M$ is configured membership, $E_t$ the eligible venues and $a_v$ configured weights (1 each by default). For bars, also report the share of the bar's duration each member was eligible.
+
+## Metadata with every value
+
+Group identity, participating, eligible, missing and excluded venues with reasons, observation ages, contribution weights, coverage, alignment policy and quality flags. Missing values are null with a reason. Zero is reserved for observed zero.
+
+A series whose coverage varies should be analysed with coverage as a variable, or filtered by a rule declared in advance.

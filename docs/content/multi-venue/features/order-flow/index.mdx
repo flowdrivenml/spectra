@@ -1,0 +1,38 @@
+---
+status: proposed
+description: Aggressive trading and best-quote pressure across venues, and whether venues push the same way.
+wide: true
+---
+
+# Order flow
+
+Aggressive trading and best-quote pressure across venues, and whether venues push the same way.
+
+**Trade imbalance and book-event imbalance are different observations.** Trade imbalance counts executed aggressive volume. [Order flow imbalance](../../../features/order-flow/order-flow-imbalance.mdx) (OFI) counts changes of displayed size at the best quotes, including additions and cancellations that never trade. Only the consolidated order flow imbalance page below is a book-event quantity; every other page here uses executed trades and says so.
+
+Notation, for the interval ending at $t$: $B_{v,t}$, $S_{v,t}$ buyer- and seller-initiated notional of venue $v$; $F_{v,t}=B_{v,t}-S_{v,t}$; $G_{v,t}=B_{v,t}+S_{v,t}$. **Aggregating raw observations first** (pool $B$ and $S$, then take a ratio), **aggregating venue features** (mean of venue ratios) and **relating venue features** (differences, correlations) are three different computations.
+
+## Indicators
+
+| Indicator | What it is | Classification | Scope | Updates |
+| --- | --- | --- | --- | --- |
+| [Consolidated order flow imbalance](consolidated-order-flow-imbalance.mdx) | Sum over venues of best-quote order flow imbalance, a book event quantity. | adaptation | Consolidated over the eligible set | incremental |
+| [Consolidated cumulative volume delta](consolidated-cumulative-volume-delta.mdx) | Running sum of buyer minus seller initiated quantity over all venues. | established indicator | Consolidated over the eligible set | incremental |
+| [Consolidated aggressive buy volume](consolidated-aggressive-buy-volume.mdx) | Quantity of buyer-initiated trades summed over venues. | established indicator | Consolidated over the eligible set | incremental |
+| [Consolidated aggressive sell volume](consolidated-aggressive-sell-volume.mdx) | Quantity of seller-initiated trades summed over venues. | established indicator | Consolidated over the eligible set | incremental |
+| [Consolidated signed traded notional](consolidated-signed-traded-notional.mdx) | Buyer minus seller initiated notional summed over venues in a common currency. | adaptation | Consolidated over the eligible set | incremental |
+| [Relative order flow imbalance](relative-order-flow-imbalance.mdx) | Local trade imbalance minus the consolidated trade imbalance. | experimental | Relative | incremental |
+| [External order flow imbalance](external-order-flow-imbalance.mdx) | Pooled trade imbalance of all venues except the target. | adaptation | Leave-one-out | incremental |
+| [Leave-one-out cumulative volume delta](leave-one-out-cumulative-volume-delta.mdx) | Cumulative volume delta of the group without one venue. | adaptation | Leave-one-out | incremental |
+| [Cross-venue flow agreement](cross-venue-flow-agreement.mdx) | Fraction of gross venue flow that survives netting. | experimental | Consolidated over the eligible set | incremental |
+| [Cross-venue flow disagreement](cross-venue-flow-disagreement.mdx) | One minus the absolute net venue flow over the gross venue flow. | experimental | Consolidated over the eligible set | incremental |
+| [Directional participation ratio](directional-participation-ratio.mdx) | Share of eligible venues whose flow has the sign of the net flow. | experimental | Consolidated over the eligible set | incremental |
+| [Order flow concentration](order-flow-concentration.mdx) | Herfindahl index of venue shares of absolute signed flow. | adaptation | Consolidated over the eligible set | incremental |
+| [Order flow entropy](order-flow-entropy.mdx) | Normalized Shannon entropy of venue shares of absolute signed flow. | adaptation | Consolidated over the eligible set | incremental |
+| [Venue buying pressure contribution](venue-buying-pressure-contribution.mdx) | Share of consolidated aggressive buy notional from each venue. | adaptation | Consolidated over the eligible set | incremental |
+| [Venue selling pressure contribution](venue-selling-pressure-contribution.mdx) | Share of consolidated aggressive sell notional from each venue. | adaptation | Consolidated over the eligible set | incremental |
+| [Order flow divergence](order-flow-divergence.mdx) | Local trade imbalance minus the leave-one-out imbalance. | experimental | Leave-one-out | incremental |
+| [Order flow propagation](order-flow-propagation.mdx) | Average signed flow on one venue in the window after an imbalance event on another. | experimental | Pairwise | on completion |
+| [Order flow synchronization](order-flow-synchronization.mdx) | Share of intervals in which all active venues traded in the same net direction. | experimental | Consolidated over the eligible set | on completion |
+| [Order flow reversal agreement](order-flow-reversal-agreement.mdx) | Share of venues whose flow flipped to the new direction of the consolidated flow. | experimental | Consolidated over the eligible set | on completion |
+| [Dominant venue flow share](dominant-venue-flow-share.mdx) | Largest venue share of absolute signed flow. | adaptation | Consolidated over the eligible set | incremental |

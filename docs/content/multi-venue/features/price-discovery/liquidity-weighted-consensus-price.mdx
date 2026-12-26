@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Venue mids weighted by displayed depth near each mid.
+kind: feature
+inputs: l2, multi-venue
+output: scalar
+incremental: yes
+time: O(changed levels) per update
+memory: O(total book levels)
+clock: quote updates of any member, timers
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: \sum D_v m_v/\sum D_v
+---
+
+# Liquidity-weighted consensus price
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+A venue with more resting size is harder to move and may anchor the price better.
+
+## Intuition
+
+Weight each mid by the quantity displayed close to it.
+
+## Definition
+
+$$
+\bar m^{liq}_t=\frac{\sum_v D_{v,t}(d)\,m_{v,t}}{\sum_v D_{v,t}(d)}
+$$
+
+**Notation.** $D_{v,t}(d)$ is bid plus ask base quantity within $d$ bps of the venue mid.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue |
+| Market states | Per venue synchronized order book and its depth within the band |
+| Alignment | Causal as-of on one receipt clock; every leg no older than `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Distance $d$, weight cap, smoothing half-life of weights, `max_age`. |
+| Initialization and warm-up | Needs a synchronized book per venue. |
+
+## Computation
+
+**Incremental.** Maintain band depth per venue incrementally from book changes and mid moves.
+
+**Offline.** Reconstruct each book, compute band depth at each sample, then the weighted mean.
+
+```text
+on book(v): D[v] = depth within d bps of mid[v]
+emit sum(D[v]*mid[v]) / sum(D[v])
+```
+
+## Worked example
+
+Invented numbers.
+
+Mids 100.0, 100.2, 100.4 with depth 5, 15, 30 give 100.3.
+
+## Interpretation
+
+Leans towards deep venues.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(changed levels) per update |
+| Memory complexity | O(total book levels) |
+| Numerical stability | Work with ratios in basis points or with log prices; never compare unconverted prices. |
+
+## Missing data
+
+A missing, crossed, one-sided or stale quote removes the venue; the value is undefined below `min_venues`. A feed gap removes the venue until a new quote arrives.
+
+## Biases and limitations
+
+Displayed depth can be cancelled at will, so the weight is cheap to manipulate. Depth publication frequency differs by venue.
+
+## Related indicators
+
+[Volume-weighted consensus price](volume-weighted-consensus-price.mdx) · [Consolidated displayed depth](../liquidity/consolidated-displayed-depth.mdx)
+
+## References
+
+No publication is cited for this definition.

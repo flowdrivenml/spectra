@@ -1,0 +1,46 @@
+---
+status: proposed
+description: Where venues place the price, how far apart they are and which of them tends to move first.
+wide: true
+---
+
+# Price discovery
+
+Where venues place the price, how far apart they are and which of them tends to move first.
+
+Two kinds of page live here and they must not be confused.
+
+| Kind | Examples | What it can say |
+| --- | --- | --- |
+| Descriptive leadership metrics | lead–lag score, leadership frequency, persistence, price discovery contribution | what happened first, or who travelled less, **in this observer timeline** |
+| Formal econometric estimators | information share, component share | a decomposition **under a fitted cointegration model** |
+
+Price discovery estimators assume a stable long-run relationship, adequately synchronized observations and a correctly specified model. Fragmented crypto venues can violate all three: stablecoin basis drifts, feeds arrive with different delays, and update frequencies differ by orders of magnitude. Results depend on the ordering of variables (information share), on the sampling frequency, on timestamp quality and on the window. Report bounds, diagnostics and the assumptions with every value.
+
+Notation: $m_{v,t}$ is the mid of venue $v$ in the reference currency as of $t$; $V_t$ the eligible venues; all returns are in basis points unless stated.
+
+## Indicators
+
+| Indicator | What it is | Classification | Scope | Updates |
+| --- | --- | --- | --- | --- |
+| [Cross-venue price basis](cross-venue-price-basis.mdx) | Signed mid-price difference of two venues in the reference currency. | established indicator | Pairwise | incremental |
+| [Relative price basis](relative-price-basis.mdx) | Price basis of two venues in basis points. | established indicator | Pairwise | incremental |
+| [Basis-adjusted price divergence](basis-adjusted-price-divergence.mdx) | Relative basis minus a causally estimated persistent basis. | adaptation | Pairwise | incremental |
+| [Consolidated mid-price](consolidated-mid-price.mdx) | Midpoint of the best bid and best ask across venues. | adaptation | Consolidated over the eligible set | incremental |
+| [Consensus mid-price](consensus-mid-price.mdx) | Equal or configured-weight average of venue mids. | adaptation | Consolidated over the eligible set | incremental |
+| [Volume-weighted consensus price](volume-weighted-consensus-price.mdx) | Venue mids weighted by each venue traded volume in a completed window. | adaptation | Consolidated over the eligible set | incremental |
+| [Liquidity-weighted consensus price](liquidity-weighted-consensus-price.mdx) | Venue mids weighted by displayed depth near each mid. | adaptation | Consolidated over the eligible set | incremental |
+| [Robust reference price](robust-reference-price.mdx) | Mean of venue mids after excluding outliers by median absolute deviation. | adaptation | Consolidated over the eligible set | incremental |
+| [Cross-venue price dispersion](cross-venue-price-dispersion.mdx) | Standard deviation of venue mids relative to their mean. | adaptation | Consolidated over the eligible set | incremental |
+| [Maximum price divergence](maximum-price-divergence.mdx) | Spread between the highest and lowest venue mid in basis points. | adaptation | Consolidated over the eligible set | incremental |
+| [Venue price deviation](venue-price-deviation.mdx) | One venue mid relative to a reference built from the other venues. | adaptation | Leave-one-out | incremental |
+| [Price convergence velocity](price-convergence-velocity.mdx) | Rate at which the absolute price divergence shrinks, in basis points per second. | experimental | Pairwise or leave-one-out | incremental |
+| [Price divergence velocity](price-divergence-velocity.mdx) | Rate at which the absolute price divergence grows, in basis points per second. | experimental | Pairwise or leave-one-out | incremental |
+| [Cross-venue return dispersion](cross-venue-return-dispersion.mdx) | Dispersion of venue returns over a common interval. | adaptation | Consolidated over the eligible set | on completion |
+| [Lead–lag score](lead-lag-score.mdx) | Signed asymmetry of the lagged cross-correlation of two venues returns. | adaptation | Pairwise | on completion |
+| [Price leadership frequency](price-leadership-frequency.mdx) | Share of price moves in which a venue moved first. | experimental | Consolidated over the eligible set | on completion |
+| [Price discovery contribution](price-discovery-contribution.mdx) | Descriptive share of a closed price gap that the other venue travelled. | experimental | Pairwise | on completion |
+| [Information share](information-share.mdx) | Hasbrouck decomposition of the variance of the common efficient price innovation. | established method | Network (all venues jointly) | refit |
+| [Component share](component-share.mdx) | Gonzalo–Granger weights of each market in the permanent component. | established method | Pairwise or joint | refit |
+| [Leadership persistence](leadership-persistence.mdx) | Probability that the leader of one period remains leader in the next. | experimental | Network | on completion |
+| [Leadership transition frequency](leadership-transition-frequency.mdx) | Number of leader changes per unit of time. | experimental | Network | on completion |

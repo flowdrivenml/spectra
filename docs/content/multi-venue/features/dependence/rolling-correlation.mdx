@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Pearson correlation of two venues interval returns.
+kind: feature
+inputs: quotes, trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(1) per interval
+memory: O(W)
+clock: completed intervals
+provenance: established-math
+review: unreviewed
+fitted: no
+implementation: none
+preview: \rho_{AB}
+---
+
+# Rolling correlation
+
+**Classification:** Established statistical or mathematical method, applied to multi-venue inputs. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Scale-free co-movement.
+
+## Intuition
+
+Covariance divided by the two standard deviations.
+
+## Definition
+
+$$
+\rho_{AB}=\frac{c_{AB}}{\sqrt{c_{AA}c_{BB}}}
+$$
+
+**Notation.** $x_k,y_k$ are returns of venues A and B in interval $k$, over a window of $n$ intervals.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Mid or trade-price stream of each venue on one receipt clock |
+| Market states | Per pair: rolling moments or a window of observations |
+| Alignment | Common interval grid with as-of values unless the estimator is stated to be asynchronous |
+| Computation scope | Pairwise |
+| Parameters | h, W. |
+| Initialization and warm-up | n full intervals; undefined if a series is constant. |
+
+## Computation
+
+**Incremental.** Rolling moments.
+
+**Offline.** Grid sample and rolling correlation.
+
+```text
+emit C/sqrt(Vx*Vy) if Vx>0 and Vy>0
+```
+
+## Worked example
+
+Invented numbers.
+
+x = (1, 2, 3, 4), y = (2, 1, 4, 3): correlation 0.6.
+
+## Interpretation
+
+In [-1, 1]; horizon-specific. Cross-venue correlation of the same instrument is near 1 at long horizons, so informative variation is at short ones.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per interval |
+| Memory complexity | O(W) |
+| Numerical stability | Center with rolling (Welford) updates, recompute from the window periodically, and clamp correlations to [-1, 1] only after checking the excess is rounding. |
+
+## Missing data
+
+Intervals with a gap or a stale leg are removed pairwise, never filled with zero. Publish the number of pairs used.
+
+## Biases and limitations
+
+Epps effect; one outlier dominates a short window.
+
+## Related indicators
+
+[Dynamic correlation matrices](dynamic-correlation-matrices.mdx) · [Cross-market correlation](../../../features/cross-market/cross-correlation.mdx) · [Correlation](../../../features/operators/correlation.mdx)
+
+## References
+
+- Epps, T. W. (1979). Comovements in stock prices in the very short run. *Journal of the American Statistical Association*, 74(366a), 291–298. [doi:10.1080/01621459.1979.10482508](https://doi.org/10.1080/01621459.1979.10482508)

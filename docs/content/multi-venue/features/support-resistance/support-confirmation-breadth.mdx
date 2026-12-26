@@ -1,0 +1,97 @@
+---
+status: exploratory
+description: Share of venues whose absorbed aggressive selling in a zone below the price reaches a threshold.
+kind: feature
+inputs: l2, trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(V) per read
+memory: O(V × zones)
+clock: response books and visit ends
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: demonstration
+preview: \#\{A_v\ge\theta_v\}/V
+---
+
+# Support confirmation breadth
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+How widely a support candidate is confirmed by executed flow.
+
+## Intuition
+
+Count venues that absorbed enough aggressive selling in the zone.
+
+## Definition
+
+$$
+K^{sup}(Z)=\frac{\#\{v:A^{S}_v(Z)\ge\theta_v\}}{V}
+$$
+
+**Notation.** Absorption is an **inferred** phenomenon from observable activity; aggregated L2 data cannot establish intentions, identities or complete order-level behaviour. $\theta_v$ is a per-venue threshold, preferably relative to that venue typical volume. The resting-bid analogue counts venues with large displayed bids and is a different measure.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trades with aggressor side and L2 book of each venue; conversion streams |
+| Market states | Per venue book, pending unscored trades, absorbed volume by bin, zone and visit state |
+| Alignment | Each trade is scored against the next book of the **same** venue; venue results are combined as of t by receipt time |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Zone, thresholds, half-life, group. |
+| Initialization and warm-up | After absorption first appears in the zone. |
+
+## Computation
+
+**Incremental.** Venue absorbed totals per zone.
+
+**Offline.** Group by venue and zone.
+
+```text
+emit count(v: A_sell[v](Z) >= theta[v]) / V
+```
+
+## Worked example
+
+Invented numbers.
+
+Absorbed selling of 12, 5 and 0 with $\theta=3$: two of three venues confirm, 0.667.
+
+## Interpretation
+
+Broad confirmation is not proof that the support will hold. Publish both the executed and the resting breadth.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per read |
+| Memory complexity | O(V × zones) |
+| Numerical stability | Keep absorbed mass with lazy exponential decay; require a floor on every denominator (quantity, displacement) and publish it. |
+
+## Missing data
+
+A trade without a later book in the same segment is never scored and is counted. A venue gap removes its pending trades and marks its history incomplete; breadth is computed over eligible venues only and reports their number.
+
+## Biases and limitations
+
+Venues share participants and arbitrage, so confirmations are not independent.
+
+## Demonstration
+
+With these inputs two of three venues confirm by executed flow, but a different pair confirms by resting bids.
+
+<FeatureDemo id="multi-venue/features/support-resistance/support-confirmation-breadth" />
+
+## Related indicators
+
+[Resistance confirmation breadth](resistance-confirmation-breadth.mdx) · [Multi-venue support zones](../spatial/multi-venue-support-zones.mdx) · [Absorbed selling support](../../../features/support-resistance/absorbed-selling-support.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

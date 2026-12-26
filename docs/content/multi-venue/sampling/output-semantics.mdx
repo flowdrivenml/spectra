@@ -1,0 +1,65 @@
+---
+status: proposed
+nav: Output semantics
+description: What each multi-venue output mode means mathematically, and the metadata every row should carry.
+---
+
+# Consolidated bar output semantics
+
+A boundary says when. It does not say what the row contains. The content is configured separately and named so that different objects cannot be confused.
+
+## Modes
+
+For bar $k$ with index range $(\tau_{k-1}, \tau_k]$, group $G$ and anchor $a$:
+
+| Mode | Definition | Kind of object |
+| --- | --- | --- |
+| Anchor venue OHLCV | Trades of venue $a$ in the range | Executed trades |
+| Individual venue OHLCV | One OHLCV per $v \in G$ | Executed trades |
+| Consolidated trade OHLCV | All trades of eligible venues after unit and currency transformation, in merge order | Executed trades |
+| Consensus price observations | The [reference price](../../multi-stream/consolidation.mdx) $r_t$, sampled at $\tau_k$, or its open, high, low and close over the range | Derived estimate |
+| Reference mid-price observations | Mid of a named stream or combination of mids at $\tau_k$ | Quotes |
+| Venue feature vectors | $f_v(\tau_k)$ per venue | Features |
+| Consolidated feature vector | $f_G(\tau_k)$, with the combine stage stated | Features |
+| Relative feature vector | $f_a$ against $f_{G \setminus a}$ | Features |
+| Observation panel | One record per venue and bar, with status and age | All of the above, long form |
+
+## Keep the price objects apart
+
+A consolidated mid series is a sequence of estimates from displayed quotes. A consolidated trade OHLCV is a record of executions. They differ in existence, not only in value: the mid exists when nothing trades, and the trade series jumps between venues and sides.
+
+| Column family | Name pattern |
+| --- | --- |
+| Executed trades | `trade_open`, `trade_close`, `trade_volume` |
+| Quote midpoints | `mid_<venue>_close` |
+| Consensus estimate | `consensus_<method>_close` |
+
+A chart should draw trade bars as candles and estimates as lines, with the definition in the legend. A consolidated trade high is not a price anyone was guaranteed to obtain on any one venue.
+
+## Row metadata
+
+| Field | Content |
+| --- | --- |
+| Market group identity | Group name, definition and version |
+| Participating venues | Contributed at least one observation in the bar |
+| Eligible venues | Valid and fresh at the boundary |
+| Missing venues | Member with no valid state |
+| Excluded venues | Excluded by rule, with the reason |
+| Observation ages | Per venue, at availability time |
+| Contribution weights | Per venue, as applied |
+| Coverage ratio | [Weighted eligible share](../../multi-stream/quality.mdx) |
+| Boundary trigger source | Venue and event that revealed closure |
+| Boundary trigger statistic | Value, threshold, overshoot, reason |
+| Per-stream event offsets | First and last included sequence in each stream |
+| Alignment policy | Time domain, tie semantics, lateness |
+| Reference price definition | Method, members, basis adjustment |
+| Data quality flags | Gap, stale, warming, empty, filled |
+| Configuration identity | Hash of the resolved configuration |
+
+Lists repeated on every row are expensive. Group, alignment, reference and configuration identity belong to the dataset; per-row fields are the eligible mask, ages, weights if they change, statistic, offsets and flags.
+
+## Boundary storage
+
+The existing [boundary dataset](../../features/sampling/boundary-storage.mdx) already stores ranges per input stream. The additions are the eligible mask, the trigger venue and the merge rule identity. A boundary table produced by an external clock can then be applied to any target without recomputing the clock, and several targets share one clock's rows. The table is valid only for the exact inputs, ordering and configuration that produced it.
+
+The website's demonstration runner records ranges per venue, eligible and missing venues, statistic, threshold, reason and anchor OHLCV; it records no identities or weights.

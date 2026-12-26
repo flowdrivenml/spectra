@@ -1,0 +1,34 @@
+---
+status: proposed
+nav: Stream identity
+description: What identifies an input stream, and how identity relates to the canonical representations.
+---
+
+# Stream identity
+
+Two streams may be combined only if it is known what each one is. A proposed identity:
+
+| Component | Example | Why it is part of identity |
+| --- | --- | --- |
+| Venue | `bybit` | Separate matching engine and clock |
+| Instrument | venue symbol and a stable identifier | Symbols are reused and differ across venues |
+| Instrument type | spot, perpetual, future | Different payoff and price relation |
+| Base, quote, settlement assets | BTC, USDT, USDT | Units of quantity, price and profit |
+| Contract type and multiplier | linear, 0.01 BTC | Meaning of a quantity of 1 |
+| Maturity | expiry instant | Different futures are different instruments |
+| Feed type | trades, L2 diffs, L2 snapshots | Different observations of one market |
+| Data resolution | 10 levels, 100 ms batches | What can and cannot be seen |
+| Timestamp semantics | matching, sending, receipt; precision | What times may be compared |
+| Sequence domain | the venue counter it belongs to | Continuity can only be checked inside it |
+| Source identity | recorder or archive | Two recordings differ in gaps and receipt times |
+| Metadata revision | revision of the specification | Tick sizes and multipliers change |
+
+A **market** is venue plus instrument plus revision. A **stream** is a market plus feed and source. Features refer to markets; readers and integrity state belong to streams.
+
+## Relation to canonical records
+
+The copied canonical envelope (`src/domain/canonical/envelope.rs`) already carries `event_timestamp_ns`, an optional `system_timestamp_ns`, `exchange`, `instrument_id`, `symbol` and `stream_id`. The instrument identity in `src/domain/instrument/` carries exchange, symbol, instrument kind and contract kind. The venue set is closed for known venues with a bounded code for others.
+
+That covers naming. It does not cover feed type, resolution, timestamp semantics, sequence domain or source identity, and a system timestamp is not a receipt time unless the source says so. The proposal is to keep records compact and hold the remaining components once per stream, in a registry that a record refers to by a small integer. This fits the [minimal metadata representation](../canonical/metadata.mdx): constant facts are stored once, not on every event.
+
+The stream table is part of the run identity. A changed multiplier or a different recorder is a different experiment.

@@ -1,0 +1,92 @@
+---
+status: proposed
+description: One venue mid relative to a reference built from the other venues.
+kind: feature
+inputs: quotes, multi-venue
+output: vector
+incremental: yes
+time: O(1) per update
+memory: O(V)
+clock: quote updates of any member, timers
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: m_v/R^{(-v)}-1
+---
+
+# Venue price deviation
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Asks whether this venue is rich or cheap against everyone else.
+
+## Intuition
+
+Compare the target with a reference that does not contain the target.
+
+## Definition
+
+$$
+\delta_{v,t}=10^4\left(\frac{m_{v,t}}{R^{(-v)}_t}-1\right),\qquad R^{(-v)}_t=\operatorname{ref}\{m_{u,t}:u\ne v\}
+$$
+
+**Notation.** $R^{(-v)}$ is any reference operator (mean, median, weighted) applied leave-one-out.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Best-quote stream of each participating venue; quote-currency conversion stream when currencies differ |
+| Market states | Per venue: latest valid two-sided quote, its receipt time and feed segment |
+| Alignment | Causal as-of on one receipt clock; every leg no older than `max_age` |
+| Computation scope | Leave-one-out |
+| Parameters | Target, external group, reference operator, `max_age`. |
+| Initialization and warm-up | Needs the target and `min_venues` external venues. |
+
+## Computation
+
+**Incremental.** Maintain the external aggregate by subtracting the target contribution from the total.
+
+**Offline.** As-of panel; reference over the non-target columns.
+
+```text
+R = (S - w[t]*mid[t]) / (W - w[t])
+emit (mid[t] / R - 1) * 1e4
+```
+
+## Worked example
+
+Invented numbers.
+
+Target mid 100.3; the other mids 99.9 and 100.1 average 100.0; the deviation is 30 bps.
+
+## Interpretation
+
+Positive when the venue quotes above the external reference. Including the target in the reference would shrink the value by its own weight.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per update |
+| Memory complexity | O(V) |
+| Numerical stability | Work with ratios in basis points or with log prices; never compare unconverted prices. |
+
+## Missing data
+
+A missing, crossed, one-sided or stale quote removes the venue; the value is undefined below `min_venues`. A feed gap removes the venue until a new quote arrives.
+
+## Biases and limitations
+
+A venue that leads will look deviant while it is right.
+
+## Related indicators
+
+[Price convergence velocity](price-convergence-velocity.mdx) · [Robust reference price](robust-reference-price.mdx)
+
+## References
+
+No publication is cited for this definition.

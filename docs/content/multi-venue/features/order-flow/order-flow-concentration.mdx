@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Herfindahl index of venue shares of absolute signed flow.
+kind: feature
+inputs: trades, multi-venue
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(V)
+clock: each trade; value final at the interval boundary
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: \sum_v p_v^2
+---
+
+# Order flow concentration
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Says whether the flow that matters comes from one venue or many.
+
+## Intuition
+
+Square each venue share and add.
+
+## Definition
+
+$$
+H_t=\sum_{v}\left(\frac{|F_{v,t}|}{\sum_u|F_{u,t}|}\right)^2
+$$
+
+**Notation.** $F_{v,t}=B_{v,t}-S_{v,t}$ is the signed aggressive traded notional of venue $v$ in the interval ending at $t$; $B$ and $S$ are buyer- and seller-initiated notional.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trade stream with aggressor side from each venue; currency and contract conversion where needed |
+| Market states | Per venue: signed and gross accumulators of the open interval, feed segment |
+| Alignment | Trades assigned to the interval by receipt time; the interval closes for all venues at the same boundary |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Interval, group, net or gross. |
+| Initialization and warm-up | Undefined until activity exists. |
+
+## Computation
+
+**Incremental.** Maintain sum of absolute values and of squares.
+
+**Offline.** Row-wise.
+
+```text
+G = sum|f|; Q = sum f^2 (updated per venue change)
+emit Q / G^2
+```
+
+## Worked example
+
+Invented numbers.
+
+Absolute flows 5, 4, 1 give shares 0.5, 0.4, 0.1 and concentration 0.42.
+
+## Interpretation
+
+From $1/V$ (even) to 1 (one venue). Undefined without activity.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per event |
+| Memory complexity | O(V) |
+| Numerical stability | Sum in base units or common-currency notional with compensated or fixed-point addition; never subtract two large running totals to obtain an interval value without resetting. |
+
+## Missing data
+
+A venue with a gap inside the interval is excluded from that interval and listed; a live venue without trades contributes zero. Unknown-side trades are excluded from signed sums and counted.
+
+## Biases and limitations
+
+Uses net flow per venue: a venue with much two-sided trading looks small. Use gross notional for a participation variant.
+
+## Related indicators
+
+[Order flow entropy](order-flow-entropy.mdx) · [Dominant venue flow share](dominant-venue-flow-share.mdx) · [Flow concentration](../../../features/order-flow/flow-concentration.mdx)
+
+## References
+
+No publication is cited for this definition.

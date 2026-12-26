@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Largest venue share of absolute signed flow.
+kind: feature
+inputs: trades, multi-venue
+output: scalar
+incremental: yes
+time: O(V) per boundary
+memory: O(V)
+clock: each trade; value final at the interval boundary
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: \max_v p_v
+---
+
+# Dominant venue flow share
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+The simplest test of whether one venue is producing the consolidated signal.
+
+## Intuition
+
+The share of the biggest contributor, with its name.
+
+## Definition
+
+$$
+M_t=\max_v\frac{|F_{v,t}|}{\sum_u|F_{u,t}|}
+$$
+
+**Notation.** $F_{v,t}=B_{v,t}-S_{v,t}$ is the signed aggressive traded notional of venue $v$ in the interval ending at $t$; $B$ and $S$ are buyer- and seller-initiated notional.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trade stream with aggressor side from each venue; currency and contract conversion where needed |
+| Market states | Per venue: signed and gross accumulators of the open interval, feed segment |
+| Alignment | Trades assigned to the interval by receipt time; the interval closes for all venues at the same boundary |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Interval, group, net or gross. |
+| Initialization and warm-up | Undefined without activity. |
+
+## Computation
+
+**Incremental.** Track venue absolute flows; scan $V$ at boundary.
+
+**Offline.** Row-wise max share.
+
+```text
+at boundary: G = sum|f|; v* = argmax |f[v]|
+emit |f[v*]|/G, v*
+```
+
+## Worked example
+
+Invented numbers.
+
+Absolute flows 5, 4, 1: the dominant share is 0.5, venue A.
+
+## Interpretation
+
+From $1/V$ to 1. Publish the identity of the arg max.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per boundary |
+| Memory complexity | O(V) |
+| Numerical stability | Sum in base units or common-currency notional with compensated or fixed-point addition; never subtract two large running totals to obtain an interval value without resetting. |
+
+## Missing data
+
+A venue with a gap inside the interval is excluded from that interval and listed; a live venue without trades contributes zero. Unknown-side trades are excluded from signed sums and counted.
+
+## Biases and limitations
+
+Ties need a fixed rank; says nothing about the other venues.
+
+## Related indicators
+
+[Order flow concentration](order-flow-concentration.mdx) · [Directional dominance](../../../features/order-flow/directional-dominance.mdx)
+
+## References
+
+No publication is cited for this definition.

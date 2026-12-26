@@ -147,19 +147,24 @@ Ownership, maintainership, licensing and process have their own register, [G001 
 
 ## D009 — Cross-instrument synchronization
 
-<DecisionMeta status="open" area="Data" />
+<DecisionMeta status="leaning" area="Data" />
 
-**Context.** Exchange clocks differ and feeds arrive with different delays.
+**Context.** Exchange clocks differ and feeds arrive with different delays. The copied merge orders by exchange event time with a stream rank for ties, and supplies no receipt-time, lateness or asynchronous policy.
 
 **Problem.** What defines the order, and what was known when, across sources?
 
 | Candidate | Advantage | Limitation |
 | --- | --- | --- |
-| Exchange time | Simple | May use information not yet received |
-| Receipt time | Reflects availability | Often missing in archives |
-| As-of joins with declared delay | Explicit | A parameter to justify |
+| Exchange-time order | Always available, matches the current merge | May use information not yet received; clock offsets look like leadership |
+| Receipt-time order | Reflects what one consumer knew | Often missing in archives; specific to that recorder |
+| Exchange time plus declared delay per stream | Explicit and testable | Real delay varies |
+| Watermark with bounded lateness | Repairs disorder | Adds delay; late data needs a policy |
+| Fixed interval or refresh time | Simple comparison points | Discards information inside or between points |
+| Asynchronous estimators | No alignment or interpolation | Cover particular statistics only |
 
-**Current recommendation.** None yet. **Related:** [Architecture](../proposal/architecture.mdx).
+A second choice is how equal timestamps are evaluated: one event at a time by stream rank, which can create states that never existed, or the whole instant at once.
+
+**Current recommendation.** Causal as-of evaluation in one receipt-time domain where reliable receipt times exist; otherwise a declared delay model or an explicit exchange-time assumption recorded with the output; instant batches for quantities that compare venues, sequence order within a venue. **Still open:** default delays and freshness limits, the lateness rule for incremental input, how unrecorded venue clock offsets are bounded, and whether instant batching should also apply to sampling boundaries of a single venue. **Related:** [Synchronization and alignment](../multi-stream/synchronization.mdx), [Architecture](../proposal/architecture.mdx).
 
 ## D010 — Liquidity provision and withdrawal
 

@@ -1,0 +1,148 @@
+---
+status: exploratory
+nav: Market participation
+description: A bar closes once enough venues have each contributed meaningful activity.
+---
+
+# Market participation bars
+
+A proposed Spectra construction, demonstrated in website code only. No predictive value is claimed. Shared rules are on the [multi-venue sampling overview](index.mdx).
+
+## Motivation
+
+A consolidated dollar bar can be filled by one venue alone. This clock requires breadth.
+
+## Research hypothesis
+
+Rows that each contain activity from several venues give more stable cross-venue features than pooled activity clocks. Untested.
+
+## Intuitive explanation
+
+Each venue must trade at least its share before the bar can close.
+
+## Mathematical formulation
+
+$$
+\sum_{v=1}^{V} \mathbf 1\!\left[A_v \ge c_v\right] \ge K
+$$
+
+With $K = V$ this is the logical AND of per-venue dollar clocks, latched until closure. **Alternatives:** a weighted quorum $\sum_v \omega_v \mathbf 1[A_v \ge c_v] \ge \Omega$; contributions $c_v$ proportional to each venue's earlier market share, calibrated from completed periods; counts or sizes instead of notional.
+
+## Required observations
+
+Trades.
+
+## Required streams
+
+All group trade streams.
+
+## Configuration parameters
+
+<VenueBarParams id="market-participation" />
+
+All rules also take the venue group, the price venue, `maxAge` for quote rules and `maxDurationMs`.
+
+## Initialization
+
+Zero totals.
+
+## State variables
+
+Bar-local $A_v$.
+
+## Trigger conditions
+
+At least $K$ venues have qualified.
+
+## Rearming conditions
+
+None needed: every bar requires new contributions.
+
+## Reset behavior
+
+All totals are cleared; excess is not carried forward.
+
+## Hysteresis
+
+Not applicable, the statistic restarts at zero.
+
+## Minimum activity requirements
+
+$c_v$ per venue; the demonstration uses one value $c$.
+
+## Maximum duration policy
+
+Optional `maxDurationMs`, measured from the first event of the open bar. It is revealed by a later event or timer, which is **excluded** from the closing bar, and the closure is labelled `maximum duration`. Off by default.
+
+## Missing venue behavior
+
+A missing venue does not qualify. The rule keeps working with $K < V$ and stalls with $K = V$; set a maximum duration if a stall is unacceptable.
+
+## Stale observation behavior
+
+Trades do not go stale as quotes do: they leave the rolling or bar-local accumulator by their own rule. A silent venue cannot be told apart from a failed one without sequence numbers or heartbeats; a runtime with such a signal should mark the venue down.
+
+## Gap handling
+
+A gap on any group venue discards the open bar, drops that venue's state and applies the rule's invalidation (below). Bars on the two sides of a gap belong to different segments, as in the [sampling conventions](../../features/sampling/conventions.mdx). Totals are cleared.
+
+## Event inclusion conventions
+
+Events are processed one at a time in the recorded merge order. The event that satisfies the condition belongs to the closing bar and is not split. Events with equal timestamps are processed in venue rank order. One event closes at most one bar.
+
+## Bar price and volume source
+
+OHLCV, notional and trade count come from the configured price venue only (the first venue of the group by default) and are null or zero if it did not trade. Other output modes are listed under [output semantics](output-semantics.mdx).
+
+## Pseudocode
+
+```text
+on trade from v:
+    before = A[v] >= c; A[v] += notional
+    if not before and A[v] >= c: qualified += 1
+    if qualified >= K: emit bar including this trade; clear A and qualified
+```
+
+## Worked numerical example
+
+<VenueBarExample id="market-participation" />
+
+A qualifies at once, B at event 1 and C only after its second trade, event 3.
+
+## Interactive demonstration
+
+The replay slider shows only what was known at that event. The same code produces the table above.
+
+<VenueBarDemo id="market-participation" />
+
+## Computational complexity
+
+$O(1)$ per trade with a qualified counter.
+
+## Memory complexity
+
+$O(V)$.
+
+## Offline execution
+
+Replay the deterministically merged streams once through the same state machine as incremental execution. Venue streams can be decoded in parallel; the decision itself is sequential. Emit the [boundary table](output-semantics.mdx) and compute features against it afterwards.
+
+## Incremental execution
+
+The pseudocode is the incremental form.
+
+## Potential failure modes
+
+- The smallest venue paces the clock.
+- Bar notional on large venues grows without bound while waiting.
+- Fixed $c$ goes out of date as activity changes.
+
+## Validation methodology
+
+Each completed bar must contain at least $K$ venues above $c$. Removing a venue must not produce extra bars.
+
+## Related literature
+
+This construction is a proposal of this project. Activity clocks for a single market are discussed by Easley, López de Prado and O'Hara. None of the works below proposes this bar.
+
+- Easley, D., López de Prado, M. and O'Hara, M. (2012). The volume clock: insights into the high-frequency paradigm. *Journal of Portfolio Management* 39(1), 19–29. [doi:10.3905/jpm.2012.39.1.019](https://doi.org/10.3905/jpm.2012.39.1.019)

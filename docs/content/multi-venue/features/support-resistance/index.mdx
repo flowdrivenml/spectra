@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Whether aggressive flow is repeatedly absorbed around corresponding prices on several venues.
+wide: true
+---
+
+# Support and resistance
+
+Whether aggressive flow is repeatedly absorbed around corresponding prices on several venues.
+
+These constructions extend the [executed-market-order support and resistance](../../../features/support-resistance/index.mdx) research to several venues. All are experimental.
+
+**Absorption is inferred.** Trades and aggregated L2 books show that volume executed and price moved little. They do not show why: passive interest, fast replenishment, hidden size, offsetting flow and noise all look alike, and no participant or order can be identified.
+
+| Evidence | What is observed | What it is not |
+| --- | --- | --- |
+| Support from resting bid liquidity | large displayed bids below price | proof the size will stay or fill |
+| Resistance from resting ask liquidity | large displayed asks above price | the same |
+| Support from absorbed aggressive selling | taker selling with limited downward movement | an observed buyer |
+| Resistance from absorbed aggressive buying | taker buying with limited upward movement | an observed seller |
+| Liquidity replenishment | depth restored after consumption | the same order refilled |
+| Repeated price rejection | price left on the approach side again | a probability of the next rejection |
+| Distributed absorption | the above on several venues | independent confirmations: venues are arbitraged and share participants |
+
+## Measurements that can be combined
+
+| Measurement | Where it enters |
+| --- | --- |
+| Aggressive executed volume, signed traded notional | $q_i$, $s_i$ in the strength and concentration |
+| Local or consolidated price displacement | $\Delta m_i$ in the response gate (two different variants) |
+| Replenishment, resting liquidity | optional extra gates; [spatial replenishment](../spatial/cross-venue-liquidity-replenishment.mdx), [profiles](../spatial/consolidated-spatial-liquidity-profile.mdx) |
+| Number of participating venues | participation and breadth |
+| Time inside a region, revisits, past rejections | visits in persistence and exhaustion, published beside the value |
+
+```mermaid Executed-flow evidence and resting-liquidity evidence stay separate until the last step
+flowchart TB
+  T[Venue trades] --> G[Response gate per venue]
+  B[Venue books] --> G
+  G --> E[Absorbed volume by bin]
+  B --> R[Resting profile by bin]
+  E --> X[Executed-flow zones and breadth]
+  R --> Y[Resting-liquidity zones]
+  X --> O[Reported side by side]
+  Y --> O
+```
+
+## Indicators
+
+| Indicator | What it is | Classification | Scope | Updates |
+| --- | --- | --- | --- | --- |
+| [Consolidated absorption strength](consolidated-absorption-strength.mdx) | Aggressive volume on several venues, each trade weighted by how little price moved against it. | experimental | Consolidated over the eligible set | on completion |
+| [Venue participation in absorption](absorption-venue-participation.mdx) | Share of venues with at least a minimum absorbed quantity in a zone, and the effective number of contributors. | experimental | Consolidated over the eligible set | on completion |
+| [Cross-venue absorption agreement](absorption-cross-venue-agreement.mdx) | One minus the range of venue average response gates in a zone. | experimental | Consolidated over the eligible set | on completion |
+| [Support confirmation breadth](support-confirmation-breadth.mdx) | Share of venues whose absorbed aggressive selling in a zone below the price reaches a threshold. | experimental | Consolidated over the eligible set | on completion |
+| [Resistance confirmation breadth](resistance-confirmation-breadth.mdx) | Share of venues whose absorbed aggressive buying in a zone above the price reaches a threshold. | experimental | Consolidated over the eligible set | on completion |
+| [Absorption persistence](absorption-persistence.mdx) | Share of completed visits to a zone in which consolidated absorption reached a threshold. | experimental | Consolidated over the eligible set | on completion |
+| [Absorption exhaustion](absorption-exhaustion.mdx) | Decline of absorbed quantity per unit of adverse displacement between visits. | experimental | Consolidated over the eligible set | on completion |
+| [Absorption zone migration](absorption-zone-migration.mdx) | Change of the absorbed-volume-weighted price of a zone. | experimental | Consolidated over the eligible set | on completion |
+| [Distributed aggressive-volume concentration](distributed-aggressive-volume-concentration.mdx) | Share of aggressive volume in a zone, scaled by how evenly venues contributed. | experimental | Consolidated over the eligible set | incremental |
+| [Support and resistance fragmentation](support-resistance-fragmentation.mdx) | One minus the weight share of the largest cluster of venue zone centres. | experimental | Consolidated over the eligible set | on completion |
+| [Cross-venue breakout confirmation](cross-venue-breakout-confirmation.mdx) | Share of venues that move beyond a zone boundary within a confirmation window. | experimental | Consolidated over the eligible set | on completion |
+| [Failed breakout agreement](failed-breakout-agreement.mdx) | Share of breaking venues that return inside the zone within a horizon. | experimental | Consolidated over the eligible set | on completion |

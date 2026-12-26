@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Pooled trade imbalance of all venues except the target.
+kind: feature
+inputs: trades, multi-venue
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(V)
+clock: each trade; value final at the interval boundary
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: I^{(-v)}
+---
+
+# External order flow imbalance
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+A context feature for a target venue that contains none of the target own trades.
+
+## Intuition
+
+What everyone else is doing.
+
+## Definition
+
+$$
+I^{(-v)}_t=\frac{\sum_{u\ne v}B_{u,t}-\sum_{u\ne v}S_{u,t}}{\sum_{u\ne v}(B_{u,t}+S_{u,t})}
+$$
+
+**Notation.** $v$ is the excluded target. This is trade imbalance, not book-event OFI.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trade stream with aggressor side from each venue; currency and contract conversion where needed |
+| Market states | Per venue: signed and gross accumulators of the open interval, feed segment |
+| Alignment | Trades assigned to the interval by receipt time; the interval closes for all venues at the same boundary |
+| Computation scope | Leave-one-out |
+| Parameters | Target, external group, interval, `min_venues`. |
+| Initialization and warm-up | Undefined with no external activity. |
+
+## Computation
+
+**Incremental.** Totals minus the target accumulators.
+
+**Offline.** Sum the non-target columns per interval.
+
+```text
+at boundary: b = B_total - B[target]; s = S_total - S[target]
+emit (b - s)/(b + s) if b + s > 0
+```
+
+## Worked example
+
+Invented numbers.
+
+Excluding the target, buys are 70 and sells 90: the external imbalance is -0.125.
+
+## Interpretation
+
+Negative: aggressive selling elsewhere. It is contemporaneous context; any leading relation to the target is a hypothesis to test in FinThesis.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per event |
+| Memory complexity | O(V) |
+| Numerical stability | Sum in base units or common-currency notional with compensated or fixed-point addition; never subtract two large running totals to obtain an interval value without resetting. |
+
+## Missing data
+
+A venue with a gap inside the interval is excluded from that interval and listed; a live venue without trades contributes zero. Unknown-side trades are excluded from signed sums and counted.
+
+## Biases and limitations
+
+Venues sharing participants are not independent sources; correlated flow is common.
+
+## Related indicators
+
+[Leave-one-out cumulative volume delta](leave-one-out-cumulative-volume-delta.mdx) · [Order flow divergence](order-flow-divergence.mdx)
+
+## References
+
+- Albers, J., Cucuringu, M., Howison, S. and Shestopaloff, A. Y. (2021). Fragmentation, price formation and cross-impact in Bitcoin markets. *Applied Mathematical Finance*, 28(5), 395–448. [doi:10.1080/1350486X.2022.2080083](https://doi.org/10.1080/1350486X.2022.2080083), preprint [arXiv:2108.09750](https://arxiv.org/abs/2108.09750)

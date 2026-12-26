@@ -1,0 +1,93 @@
+---
+status: proposed
+description: Average price premium of walking the merged books for a given size.
+kind: feature
+inputs: l2, multi-venue
+output: scalar
+incremental: yes
+time: O(L log V) per evaluation for L levels walked
+memory: O(total book levels)
+clock: sample times
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: \bar p(Q)/m^C-1
+---
+
+# Consolidated depth-weighted execution cost
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Summarises depth as the cost of a standard order.
+
+## Intuition
+
+Fill a hypothetical order from the cheapest levels of all venues and compare with the mid.
+
+## Definition
+
+$$
+C^{+}(Q)=10^4\left(\frac{\bar p^{ask}(Q)}{m^{C}}-1\right),\qquad \bar p^{ask}(Q)=\frac1Q\sum_{\ell} p_\ell\,q_\ell
+$$
+
+**Notation.** Levels $\ell$ of all venues are taken in order of (optionally fee-adjusted) price until $\sum q_\ell=Q$; $m^C$ is the [consolidated mid](../price-discovery/consolidated-mid-price.mdx). A common-notional curve replaces $Q$ by money.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams for quote currency and contracts |
+| Market states | Per venue synchronized book, mid, band depth, feed segment |
+| Alignment | Latest valid book per venue as of t on the receipt clock, age at most `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Size or notional $Q$, fee schedule, band limit, group. |
+| Initialization and warm-up | Needs books with enough displayed size. |
+
+## Computation
+
+**Incremental.** Maintain a merged price-ordered structure or a heap over venue book iterators.
+
+**Offline.** Replay books and walk at sample times.
+
+```text
+iterators = best ask of each book (fee-adjusted)
+while rest > 0: take cheapest level; advance that iterator
+if exhausted: undefined; else emit 1e4*(avg/mid - 1)
+```
+
+## Worked example
+
+Invented numbers.
+
+Asks A 1 at 100.10, C 1 at 100.15 and B 2 at 100.20: buying 3 units averages 100.15, a cost of 9.995 bps over the mid 100.05.
+
+## Interpretation
+
+A lower bound on a real cost: it assumes instantaneous fills on all venues with no latency, fees or market impact. It is analytics, not routing.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(L log V) per evaluation for L levels walked |
+| Memory complexity | O(total book levels) |
+| Numerical stability | Keep quantities in integer increments of a common base unit; recompute running sums from venue states at a fixed cadence to bound float drift. |
+
+## Missing data
+
+A venue that is stale, gapped or awaiting a snapshot is removed with all of its quantities and listed. Totals over different memberships are not comparable.
+
+## Biases and limitations
+
+Undefined when the displayed books cannot fill $Q$; report that instead of extrapolating.
+
+## Related indicators
+
+[Consolidated displayed depth](consolidated-displayed-depth.mdx) · [Cumulative executable liquidity](../../../features/spatial/cumulative-executable-liquidity.mdx)
+
+## References
+
+No publication is cited for this definition.

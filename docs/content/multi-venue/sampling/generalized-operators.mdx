@@ -1,0 +1,77 @@
+---
+status: proposed
+nav: Generalized operators
+description: How existing sampling rules consume several streams through input scope, transformation and aggregation, without a second implementation of each bar.
+---
+
+# Generalized sampling operators
+
+A multi-venue dollar bar should not be a second dollar bar. An existing rule is split into four parts, and only the first two know about venues.
+
+$$
+x_i = \underbrace{g_{v(i)}(e_i)}_{\text{transformation}},
+\qquad
+z_i = \underbrace{F\big(z_{i-1}, x_i\big)}_{\text{accumulator}},
+\qquad
+c_i = \underbrace{C(z_i)}_{\text{predicate}}
+\qquad
+e_i \in \underbrace{\mathcal S}_{\text{input scope}}
+$$
+
+| Part | Choices |
+| --- | --- |
+| Input scope $\mathcal S$ | One venue, a group, a group without the target, a pair |
+| Transformation $g_v$ | Unit conversion, causal currency conversion, contract multiplier, basis adjustment, sign source |
+| Aggregation | Pooled events, or one accumulator per venue combined by a quorum or weighted sum |
+| Predicate | Unchanged from the single-venue rule, or a composite |
+
+## Two ways to aggregate
+
+**Pooled:** merge the transformed events and run one rule.
+
+$$
+s_i = s_{i-1} + g_{v(i)}(e_i), \qquad \text{close when } s_i \ge D
+$$
+
+**Per venue, then combined:** run $V$ states and close by a rule over them, for example $\sum_v \mathbf 1[c^{(v)}] \ge K$.
+
+These differ even for plain dollar bars. With $D = 1000$, two venues that each traded 600 close a pooled bar and close neither venue's own bar. [Participation bars](market-participation-bars.mdx) are the second form.
+
+## Naturally additive rules
+
+[Dollar](../../features/sampling/dollar-bars.mdx) and [volume](../../features/sampling/volume-bars.mdx) bars pool directly **after** [comparability](../../multi-stream/comparability.mdx) has been established: one quote currency, converted causally, and each contract's notional or base quantity computed from its own specification. Adding raw contract counts across venues is meaningless.
+
+## Counts depend on reporting
+
+A pooled [tick bar](../../features/sampling/tick-bars.mdx) adds messages whose meaning differs: one venue reports each fill, another aggregates fills of one aggressive order at one price, a third batches by time. The same economic activity then advances the clock by different amounts, and the venue with the finest reporting paces it. Options, each a distinct rule:
+
+- aggregate every venue's trades by the same key before counting, where the data allow it;
+- weight venue $v$ by $1/\bar n_v$, its average messages per unit of notional in an earlier period;
+- declare the dependence and use dollar bars for comparisons.
+
+## Adaptive expectations: individual or collective
+
+[Imbalance bars](../../features/sampling/imbalance-bars.mdx) close when $\lvert\theta\rvert$ passes an expected value $\hat T\lvert\hat\mu\rvert$. Where the expectation is formed changes the rule. Take two venues with $\hat T = 10$ trades each, expected signed flow $\hat\mu_A = +0.5$ and $\hat\mu_B = -0.5$.
+
+| Form | Expectation | Threshold on the combined imbalance |
+| --- | --- | --- |
+| Collective, pooled stream | $\hat T = 20$, $\hat\mu = 0$ | $0$, so the floor of the rule decides everything |
+| Sum of individual expectations | $10 \cdot 0.5 + 10 \cdot 0.5$ | $10$ |
+| Net of signed expectations | $\lvert 10 \cdot 0.5 - 10 \cdot 0.5\rvert$ | $0$ |
+| Per venue with quorum | $\tau_A = \tau_B = 5$ | No combined statistic; $K$ venues must each pass |
+
+Run bars have the same choice for the expected side probability and size. The configuration must name the form; the collective form is the closest to the single-venue definition and the default proposed here.
+
+## Price-path rules need one price
+
+[Range](../../features/sampling/range-bars.mdx), [directional change](../../features/sampling/directional-change-bars.mdx), [CUSUM](../../features/sampling/cusum-bars.mdx) and [price variation](../../features/sampling/price-variation-bars.mdx) rules read a path. Pooling trade prices from several venues produces a path that jumps between venues: a standing basis of 10 units gives a "range" of 10 with no movement at all. The path must be a single defined reference, for example the median mid of eligible venues or a basis-adjusted price, and the reference definition belongs to the rule's identity. When a venue enters or leaves, a median can move without any market moving; the proposal is to invalidate on membership change or to record it in the row.
+
+## Book-based rules are per venue
+
+[Order flow imbalance](../../features/sampling/order-flow-imbalance-bars.mdx) is defined on successive best quotes of **one** book. A union of books is not a book, so the pooled form is the sum of per-venue contributions $\sum_v e^{(v)}_n$, not the imbalance of a consolidated best quote. [Liquidity turnover](../../features/sampling/liquidity-turnover-bars.mdx) divides each trade by the depth of the book it consumed, which stays the local book unless a consolidated denominator is configured. [Spread recovery](../../features/sampling/spread-recovery-bars.mdx) and [liquidity cost](../../features/sampling/liquidity-cost-bars.mdx) on a consolidated book can show crossed quotes and costs nobody could execute at; per venue with a quorum is the safer form.
+
+[Absorption](../../features/sampling/absorption-impulse.mdx) scores combine a signed flow with price response and depth. Summing per-venue scores keeps each venue's gates; computing one score from pooled flow and a consolidated reference is a different quantity. [Distributed absorption](distributed-absorption-bars.mdx) is a simpler construction of the second kind.
+
+## What the runtime needs
+
+Venue identity on events, per-venue market state, a transformation per stream resolved at configuration time, and an eligible-venue set. The accumulator and predicate code of an existing rule is reused unchanged in the pooled form and instantiated $V$ times in the quorum form. See the [compatibility matrix](compatibility-matrix.mdx).

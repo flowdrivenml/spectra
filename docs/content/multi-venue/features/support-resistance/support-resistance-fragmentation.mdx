@@ -1,0 +1,92 @@
+---
+status: exploratory
+description: One minus the weight share of the largest cluster of venue zone centres.
+kind: feature
+inputs: l2, trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(V log V) per change
+memory: O(V)
+clock: response books and visit ends
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: 1-\max_c a_c/a
+---
+
+# Support and resistance fragmentation
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Venues may defend different prices; then there is no single market-wide level.
+
+## Intuition
+
+Cluster the venue levels and ask how much weight the main cluster holds.
+
+## Definition
+
+$$
+\Phi=1-\frac{\max_c\sum_{v\in c}a_v}{\sum_v a_v}
+$$
+
+**Notation.** Absorption is an **inferred** phenomenon from observable activity; aggregated L2 data cannot establish intentions, identities or complete order-level behaviour. Each venue provides its strongest zone centre (bps from the reference) and strength $a_v$; single-linkage clusters join centres at most $\delta$ apart.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trades with aggressor side and L2 book of each venue; conversion streams |
+| Market states | Per venue book, pending unscored trades, absorbed volume by bin, zone and visit state |
+| Alignment | Each trade is scored against the next book of the **same** venue; venue results are combined as of t by receipt time |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | $\delta$, zone rule, side. |
+| Initialization and warm-up | At least one venue zone. |
+
+## Computation
+
+**Incremental.** Sort venue centres on change and re-cluster.
+
+**Offline.** Per sample clustering.
+
+```text
+sort centres; split where gap > delta
+emit 1 - max(cluster weight)/total
+```
+
+## Worked example
+
+Invented numbers.
+
+Centres -10 (strength 6), -11 (3) and -30 bps (1) with $\delta=3$: the main cluster holds 9 of 10, fragmentation 0.1.
+
+## Interpretation
+
+0: venues agree on the region. Undefined with no venue zones.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V log V) per change |
+| Memory complexity | O(V) |
+| Numerical stability | Keep absorbed mass with lazy exponential decay; require a floor on every denominator (quantity, displacement) and publish it. |
+
+## Missing data
+
+A trade without a later book in the same segment is never scored and is counted. A venue gap removes its pending trades and marks its history incomplete; breadth is computed over eligible venues only and reports their number.
+
+## Biases and limitations
+
+Cluster tolerance decides the answer.
+
+## Related indicators
+
+[Cross-venue absorption agreement](absorption-cross-venue-agreement.mdx) · [Hierarchical clustering](../../../features/support-resistance/zone-hierarchical.mdx) · [Multi-scale structural agreement](../../../features/support-resistance/horizon-agreement.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

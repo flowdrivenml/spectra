@@ -1,0 +1,94 @@
+---
+status: exploratory
+description: Share of price moves in which a venue moved first.
+kind: feature
+inputs: quotes, multi-venue
+output: vector
+incremental: delayed
+time: O(V) per update
+memory: O(V + window of episodes)
+clock: episode resolution
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \#\{\text{first}=v\}/N
+---
+
+# Price leadership frequency
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+A direct count that needs no model: who moved first, how often.
+
+## Intuition
+
+For each market-wide move, record which venue crossed the threshold first.
+
+## Definition
+
+$$
+f_v=\frac{\#\{e: \text{first}(e)=v\}}{\#\{e\ \text{with a unique first mover}\}}
+$$
+
+**Notation.** An episode $e$ starts when any venue mid moves by at least $\theta$ bps from the last agreed level and is resolved when `min_venues` confirm within $T$. Ties within one timestamp are unresolved.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Best-quote stream of each participating venue; quote-currency conversion stream when currencies differ |
+| Market states | Per venue: latest valid two-sided quote, its receipt time and feed segment |
+| Alignment | Causal as-of on one receipt clock; every leg no older than `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Threshold $\theta$, confirmation window $T$, `min_venues`, tie policy, window of episodes. |
+| Initialization and warm-up | Undefined until one episode resolves. |
+
+## Computation
+
+**Incremental.** Run one episode state machine; on resolution update counters.
+
+**Offline.** Replay the merged stream through the same state machine.
+
+```text
+idle: on move >= theta by v: leader = v, deadline = t + T
+open: confirm venues; if >= min_venues: count[leader]++, idle
+      if t > deadline: idle (unresolved)
+tie on equal time: unresolved++
+```
+
+## Worked example
+
+Invented numbers.
+
+Resolved episodes led by A, A, B, A and one tie give A a frequency of 0.75.
+
+## Interpretation
+
+How often a venue was first in this observer timeline. It is not a measure of information content.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(V) per update |
+| Memory complexity | O(V + window of episodes) |
+| Numerical stability | Work with ratios in basis points or with log prices; never compare unconverted prices. |
+
+## Missing data
+
+A missing, crossed, one-sided or stale quote removes the venue; the value is undefined below `min_venues`. A feed gap removes the venue until a new quote arrives.
+
+## Biases and limitations
+
+Fast feeds win ties of network delay; merge tie-breaking can manufacture a leader when timestamps are equal.
+
+## Related indicators
+
+[Leadership persistence](leadership-persistence.mdx) · [Lead–lag score](lead-lag-score.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

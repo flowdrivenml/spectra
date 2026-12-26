@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Wasserstein distance between normalized consolidated profiles at two times.
+kind: feature
+inputs: l2, multi-venue
+output: scalar
+incremental: yes
+time: O(bins) per sample
+memory: O(bins × samples in τ)
+clock: book updates and trades of any member
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: W_1(\tilde C_{t-\tau},\tilde C_t)
+---
+
+# Spatial liquidity migration
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Measures how far liquidity moved in price, not only how much changed.
+
+## Intuition
+
+The average number of bins a unit of liquidity would have to travel.
+
+## Definition
+
+$$
+W_1=\sum_j\Big|\sum_{k\le j}(\tilde C_{t-\tau,k}-\tilde C_{t,k})\Big|
+$$
+
+**Notation.** $\tilde C$ is the profile normalized to one. The result is in bins; multiply by bin width for bps.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams |
+| Market states | Per venue book or execution histogram on the common grid; reference price |
+| Alignment | Books as of t; executions assigned by receipt time; one reference price for all venues at each sample |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Lag $\tau$, grid, range. |
+| Initialization and warm-up | Needs profiles at both times. |
+
+## Computation
+
+**Incremental.** Recompute per sample; O(bins).
+
+**Offline.** Self join at lag.
+
+```text
+cum = 0; W = 0
+for j: cum += old[j]/sum(old) - new[j]/sum(new); W += |cum|
+```
+
+## Worked example
+
+Invented numbers.
+
+Profiles (1, 1, 0) and (0, 1, 1) are 1 bin apart.
+
+## Interpretation
+
+It does not show that the same orders moved.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(bins) per sample |
+| Memory complexity | O(bins × samples in τ) |
+| Numerical stability | Accumulate in integer base-quantity units per bin; when a source level spans several bins, split it so that the parts sum exactly to the original quantity. |
+
+## Missing data
+
+An ineligible venue is subtracted from every bin and listed. A bin with no quantity is 0 only when every member is live and its published depth reaches the bin; otherwise it is unknown.
+
+## Biases and limitations
+
+Range truncation removes mass from one side and distorts the normalized profile.
+
+## Related indicators
+
+[Liquidity migration](../liquidity/liquidity-migration.mdx) · [Liquidity migration](../../../features/spatial/liquidity-migration.mdx) · [Spatial liquidity disagreement](spatial-liquidity-disagreement.mdx)
+
+## References
+
+No publication is cited for this definition.

@@ -1,0 +1,92 @@
+---
+status: exploratory
+description: Standard deviation of venue relative spreads.
+kind: feature
+inputs: quotes, multi-venue
+output: scalar
+incremental: yes
+time: O(1) per update
+memory: O(V)
+clock: book updates of any member, timers
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \mathrm{sd}_v(s_v)
+---
+
+# Cross-venue spread dispersion
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Shows whether trading costs differ a lot between venues.
+
+## Intuition
+
+The spread of the spreads.
+
+## Definition
+
+$$
+\sigma^{s}_t=\sqrt{\tfrac1{V}\textstyle\sum_v(s_{v,t}-\bar s_t)^2}
+$$
+
+**Notation.** $s_{v,t}$ is the relative spread of venue $v$ in bps.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams for quote currency and contracts |
+| Market states | Per venue synchronized book, mid, band depth, feed segment |
+| Alignment | Latest valid book per venue as of t on the receipt clock, age at most `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Group, weighting, time weighting, `max_age`. |
+| Initialization and warm-up | Two venues with two-sided quotes. |
+
+## Computation
+
+**Incremental.** Sum and sum of squares, one term per update.
+
+**Offline.** Row-wise standard deviation.
+
+```text
+on quote(v): replace s[v]; update S1, S2
+emit sqrt(S2/n - (S1/n)^2)
+```
+
+## Worked example
+
+Invented numbers.
+
+Spreads of 2, 4 and 9 bps have mean 5 and dispersion 2.944 bps.
+
+## Interpretation
+
+Zero when venues quote equal relative spreads. A time-weighted version over an interval is often more stable.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per update |
+| Memory complexity | O(V) |
+| Numerical stability | Keep quantities in integer increments of a common base unit; recompute running sums from venue states at a fixed cadence to bound float drift. |
+
+## Missing data
+
+A venue that is stale, gapped or awaiting a snapshot is removed with all of its quantities and listed. Totals over different memberships are not comparable.
+
+## Biases and limitations
+
+Tick size sets a floor on each spread, so dispersion partly reflects tick conventions.
+
+## Related indicators
+
+[Consolidated spread](consolidated-spread.mdx) · [Liquidity recovery dispersion](liquidity-recovery-dispersion.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Normalized Shannon entropy of venue shares of absolute signed flow.
+kind: feature
+inputs: trades, multi-venue
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(V)
+clock: each trade; value final at the interval boundary
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: -\sum p\ln p/\ln V
+---
+
+# Order flow entropy
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+A dispersion measure that reacts more to small venues than the Herfindahl index.
+
+## Intuition
+
+How evenly flow is spread over venues, from 0 to 1.
+
+## Definition
+
+$$
+E_t=-\frac{1}{\ln V}\sum_{v}p_{v,t}\ln p_{v,t},\qquad p_{v,t}=\frac{|F_{v,t}|}{\sum_u|F_{u,t}|}
+$$
+
+**Notation.** $V$ is the number of eligible venues; $0\ln0=0$.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trade stream with aggressor side from each venue; currency and contract conversion where needed |
+| Market states | Per venue: signed and gross accumulators of the open interval, feed segment |
+| Alignment | Trades assigned to the interval by receipt time; the interval closes for all venues at the same boundary |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Interval, group. |
+| Initialization and warm-up | Undefined until activity exists and $V\ge2$. |
+
+## Computation
+
+**Incremental.** Maintain $\sum |F_v|$ and $\sum |F_v|\ln|F_v|$.
+
+**Offline.** Row-wise.
+
+```text
+G, L = sum |f|, sum |f| ln |f|
+emit (ln G - L/G) / ln V
+```
+
+## Worked example
+
+Invented numbers.
+
+Shares 0.5, 0.4, 0.1 give an entropy of 0.859.
+
+## Interpretation
+
+1 is perfectly even, 0 is one venue. Changing $V$ changes the normalization.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per event |
+| Memory complexity | O(V) |
+| Numerical stability | Use the identity $E=(\ln G-L/G)/\ln V$ and skip zero terms; clamp to [0, 1]. |
+
+## Missing data
+
+A venue with a gap inside the interval is excluded from that interval and listed; a live venue without trades contributes zero. Unknown-side trades are excluded from signed sums and counted.
+
+## Biases and limitations
+
+Undefined for one venue. Says nothing about direction.
+
+## Related indicators
+
+[Order flow concentration](order-flow-concentration.mdx) · [Information theory and complexity](../../../features/information/index.mdx)
+
+## References
+
+No publication is cited for this definition.

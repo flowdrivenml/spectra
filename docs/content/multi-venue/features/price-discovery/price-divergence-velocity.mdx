@@ -1,0 +1,93 @@
+---
+status: exploratory
+description: Rate at which the absolute price divergence grows, in basis points per second.
+kind: feature
+inputs: quotes, multi-venue
+output: scalar
+incremental: yes
+time: amortized O(1) per update
+memory: O(updates in τ)
+clock: quote updates of any member, timers
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \Delta|\delta|/\tau
+---
+
+# Price divergence velocity
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+The level of a gap does not say whether it is closing or opening; the divergence rate does.
+
+## Intuition
+
+How fast the absolute gap grows over a short look-back.
+
+## Definition
+
+$$
+d_t=\frac{\max(0,\,|\delta_t|-|\delta_{t-\tau}|)}{\tau}
+$$
+
+**Notation.** $\delta_t$ is a [relative basis](relative-price-basis.mdx), a basis-adjusted divergence or a [venue deviation](venue-price-deviation.mdx); $\delta_{t-\tau}$ is the value as of $t-\tau$.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Best-quote stream of each participating venue; quote-currency conversion stream when currencies differ |
+| Market states | Per venue: latest valid two-sided quote, its receipt time and feed segment |
+| Alignment | Causal as-of on one receipt clock; every leg no older than `max_age` |
+| Computation scope | Pairwise or leave-one-out |
+| Parameters | Look-back $\tau$, divergence definition, `max_age`. |
+| Initialization and warm-up | Defined $\tau$ after the divergence series becomes valid. |
+
+## Computation
+
+**Incremental.** Keep a queue of (time, divergence) covering τ and read the as-of value at t − τ.
+
+**Offline.** Self as-of join of the divergence series at lag τ.
+
+```text
+on divergence(d, t):
+  q.push(t, d); old = q.asof(t - tau)
+  if old: emit max(0, |d| - |old|) / tau
+```
+
+## Worked example
+
+Invented numbers.
+
+The absolute divergence goes from 5 to 25 bps in 200 ms: 100 bps/s.
+
+## Interpretation
+
+Zero when the gap is not moving towards divergence. The signed difference is the alternative variant if both directions are wanted in one series.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | amortized O(1) per update |
+| Memory complexity | O(updates in τ) |
+| Numerical stability | Work with ratios in basis points or with log prices; never compare unconverted prices. |
+
+## Missing data
+
+A missing, crossed, one-sided or stale quote removes the venue; the value is undefined below `min_venues`. A feed gap removes the venue until a new quote arrives.
+
+## Biases and limitations
+
+Short $\tau$ amplifies quote flicker; asynchronous updates make one venue move look like a velocity of the pair.
+
+## Related indicators
+
+[Venue price deviation](venue-price-deviation.mdx) · [Price convergence velocity](price-convergence-velocity.mdx) · [Cross-venue divergence bars](../../../features/sampling/cross-venue-divergence-bars.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

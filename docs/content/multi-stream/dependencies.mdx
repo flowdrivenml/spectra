@@ -1,0 +1,41 @@
+---
+status: proposed
+nav: Dependencies
+description: How multi-stream features and clocks enter the computational graph, and how cycles are excluded.
+---
+
+# Dependency management
+
+Multi-stream computation adds edges between streams to the [computational graph](../execution/computational-graph.mdx). The graph is built at preparation; nothing is looked up by name while events are processed.
+
+```mermaid Shared local state feeds several consumers
+flowchart LR
+  T1[(Binance events)] --> S1[Binance state]
+  T2[(Bybit events)] --> S2[Bybit state]
+  S1 --> A[Aligned instant]
+  S2 --> A
+  A --> K[External clock]
+  A --> C[Consolidated value]
+  S2 --> K2[Bybit observation]
+  K --> K2
+  C --> F[Bar feature]
+  K --> F
+```
+
+## Rules
+
+- A node identity includes its operator, parameters, and the identities of its input streams, group and alignment policy. Two identical requests are one node.
+- A group node re-evaluates only when an eligible member changes or one becomes stale.
+- Staleness is a change without an event. It is checked at the next event of any member, or on the evaluation grid; the chosen rule is part of the configuration.
+- Invalidation propagates from a stream to its descendants only: a gap on one venue does not reset another.
+
+## Cycles
+
+A clock may read features, and features are sampled by clocks. The proposal forbids the loop:
+
+1. A clock's trigger statistic may read only per-event states and nodes that do not depend on its own boundaries.
+2. A feature sampled by clock K may not be an input of K.
+3. A value from a completed bar of K may influence K only from the next event, as adaptive thresholds already do, and is declared as previous-bar state.
+4. A clock may read another clock's completed bars, if the graph of clocks is acyclic.
+
+Preparation rejects a cycle and names the path. Within one instant the order is: apply events, update states, evaluate clocks, then sample observed states.

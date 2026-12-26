@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Normalized entropy of venue depth shares.
+kind: feature
+inputs: l2, multi-venue
+output: scalar
+incremental: yes
+time: O(1) per depth change after band maintenance
+memory: O(total book levels)
+clock: book updates of any member, timers
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: w_v=D_v/\sum D
+---
+
+# Liquidity entropy
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+An alternative dispersion measure sensitive to small venues.
+
+## Intuition
+
+Evenness of depth across venues on a 0 to 1 scale.
+
+## Definition
+
+$$
+w_{v,t}=\frac{D_{v,t}(d)}{\sum_u D_{u,t}(d)},\qquad E_t=-\frac{1}{\ln V}\sum_v w_{v,t}\ln w_{v,t}
+$$
+
+**Notation.** $D_{v,t}(d)$ is displayed depth of venue $v$ within $d$ bps; $w_{v,t}$ is its share of the total.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams for quote currency and contracts |
+| Market states | Per venue synchronized book, mid, band depth, feed segment |
+| Alignment | Latest valid book per venue as of t on the receipt clock, age at most `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Band $d$, side or both, group, `max_age`, smoothing. |
+| Initialization and warm-up | Needs a synchronized book per venue and positive total depth. |
+
+## Computation
+
+**Incremental.** Maintain the sum of depths and of D ln D.
+
+**Offline.** Compute band depth per venue at sample times, then the formula row-wise.
+
+```text
+emit (ln T - L/T)/ln V
+```
+
+## Worked example
+
+Invented numbers.
+
+Shares 0.5, 0.3, 0.2 give an entropy of 0.937.
+
+## Interpretation
+
+1 is even, 0 one venue.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per depth change after band maintenance |
+| Memory complexity | O(total book levels) |
+| Numerical stability | Keep quantities in integer increments of a common base unit; recompute running sums from venue states at a fixed cadence to bound float drift. |
+
+## Missing data
+
+A venue that is stale, gapped or awaiting a snapshot is removed with all of its quantities and listed. Totals over different memberships are not comparable.
+
+## Biases and limitations
+
+Undefined for fewer than two venues; membership changes the scale.
+
+## Related indicators
+
+[Liquidity concentration](liquidity-concentration.mdx)
+
+## References
+
+No publication is cited for this definition.

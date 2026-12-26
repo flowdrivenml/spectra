@@ -1,0 +1,96 @@
+---
+status: proposed
+description: Gonzalo–Granger weights of each market in the permanent component.
+kind: feature
+inputs: quotes, trades, multi-venue
+output: vector
+incremental: no
+time: O(W p^2) per refit for two markets
+memory: O(W)
+clock: refit schedule
+provenance: established-math
+review: unreviewed
+fitted: yes
+implementation: none
+preview: \alpha_2/(\alpha_2-\alpha_1)
+---
+
+# Component share
+
+**Classification:** Established statistical or mathematical method, applied to multi-venue inputs. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Measures which market price the others error-correct towards.
+
+## Intuition
+
+The market that adjusts little to the gap gets most weight in the common price.
+
+## Definition
+
+$$
+\gamma'\alpha=0,\ \ \textstyle\sum_j\gamma_j=1\qquad\Rightarrow\qquad CS_1=\frac{\alpha_2}{\alpha_2-\alpha_1},\quad CS_2=\frac{-\alpha_1}{\alpha_2-\alpha_1}
+$$
+
+**Notation.** $\alpha_j$ are error-correction speeds in the VECM with error $p_1-p_2$, as in [information share](information-share.mdx).
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Best-quote stream of each participating venue; quote-currency conversion stream when currencies differ |
+| Market states | Per venue: latest valid two-sided quote, its receipt time and feed segment |
+| Alignment | Causal as-of on one receipt clock; every leg no older than `max_age` |
+| Computation scope | Pairwise or joint |
+| Parameters | Sampling interval, lag order, window, cointegrating vector. |
+| Initialization and warm-up | Full estimation window with a valid cointegration fit. |
+
+## Computation
+
+**Incremental.** Refit on a schedule; no exact event-by-event update.
+
+**Offline.** Fit per window and apply the formula.
+
+```text
+fit VECM on window ending at t
+if |a2 - a1| < eps: undefined
+emit a2/(a2-a1), -a1/(a2-a1)
+```
+
+## Worked example
+
+Invented numbers.
+
+With $\alpha=(-0.1,0.3)$, market 1 has a component share of 0.75 and market 2 of 0.25.
+
+## Interpretation
+
+Weights of the permanent component. It ignores innovation variance, unlike the information share; the two answer different questions.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(W p^2) per refit for two markets |
+| Memory complexity | O(W) |
+| Numerical stability | Guard the denominator; report values outside [0, 1] rather than clipping them. |
+
+## Missing data
+
+A missing, crossed, one-sided or stale quote removes the venue; the value is undefined below `min_venues`. A feed gap removes the venue until a new quote arrives.
+
+## Biases and limitations
+
+Can fall outside [0, 1] when both markets adjust in the same direction; shares are noisy when $\alpha_2-\alpha_1$ is near zero. Same nonstationarity and asynchrony caveats as the information share.
+
+## Related indicators
+
+[Information share](information-share.mdx) · [Price discovery contribution](price-discovery-contribution.mdx)
+
+## References
+
+- Gonzalo, J. and Granger, C. W. J. (1995). Estimation of common long-memory components in cointegrated systems. *Journal of Business & Economic Statistics*, 13(1), 27–35. [doi:10.1080/07350015.1995.10524576](https://doi.org/10.1080/07350015.1995.10524576)
+- Baillie, R. T., Booth, G. G., Tse, Y. and Zabotina, T. (2002). Price discovery and common factor models. *Journal of Financial Markets*, 5(3), 309–321. [doi:10.1016/S1386-4181(02)00027-7](https://doi.org/10.1016/S1386-4181(02)00027-7)
+- de Jong, F. (2002). Measures of contributions to price discovery: a comparison. *Journal of Financial Markets*, 5(3), 323–327. [doi:10.1016/S1386-4181(02)00028-9](https://doi.org/10.1016/S1386-4181(02)00028-9)
+- Putniņš, T. J. (2013). What do price discovery metrics really measure? *Journal of Empirical Finance*, 23, 68–83. [doi:10.1016/j.jempfin.2013.05.004](https://doi.org/10.1016/j.jempfin.2013.05.004)

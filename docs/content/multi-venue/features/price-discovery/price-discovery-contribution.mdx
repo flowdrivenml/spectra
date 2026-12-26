@@ -1,0 +1,93 @@
+---
+status: exploratory
+description: Descriptive share of a closed price gap that the other venue travelled.
+kind: feature
+inputs: quotes, multi-venue
+output: scalar
+incremental: delayed
+time: O(1) per update
+memory: O(window of episodes)
+clock: episode close
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: |\Delta_B|/(|\Delta_A|+|\Delta_B|)
+---
+
+# Price discovery contribution
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+When two venues disagree and then agree again, the one that moved less was closer to the eventual level.
+
+## Intuition
+
+Attribute each closed gap in proportion to how far the other side had to travel.
+
+## Definition
+
+$$
+C_A=\frac{\sum_e |\Delta_{B,e}|}{\sum_e\big(|\Delta_{A,e}|+|\Delta_{B,e}|\big)}
+$$
+
+**Notation.** $\Delta_{v,e}$ is the move of venue $v$ towards the other venue between the opening and closing of divergence episode $e$. Only completed episodes count.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Best-quote stream of each participating venue; quote-currency conversion stream when currencies differ |
+| Market states | Per venue: latest valid two-sided quote, its receipt time and feed segment |
+| Alignment | Causal as-of on one receipt clock; every leg no older than `max_age` |
+| Computation scope | Pairwise |
+| Parameters | Open and close thresholds, maximum episode duration, window of episodes. |
+| Initialization and warm-up | Undefined until one episode closes. |
+
+## Computation
+
+**Incremental.** Store both mids at episode start; at close add the two moves to running sums.
+
+**Offline.** Detect episodes on the replayed divergence series and aggregate.
+
+```text
+on open: a0, b0 = mids, s = sign(a0 - b0)
+on close: da = max(0, -s*(a - a0)); db = max(0, s*(b - b0))
+sumA += da; sumB += db; emit sumB/(sumA+sumB)
+```
+
+## Worked example
+
+Invented numbers.
+
+A moves 2 bps towards B and B moves 8 bps towards A: the contribution of A is 0.8.
+
+## Interpretation
+
+A retrospective description of completed episodes, available only when they close. It is not the information share or the component share.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per update |
+| Memory complexity | O(window of episodes) |
+| Numerical stability | Work with ratios in basis points or with log prices; never compare unconverted prices. |
+
+## Missing data
+
+A missing, crossed, one-sided or stale quote removes the venue; the value is undefined below `min_venues`. A feed gap removes the venue until a new quote arrives.
+
+## Biases and limitations
+
+Depends on the episode thresholds; episodes that never close are silently excluded unless counted; moves away from each other need a declared rule (clipped to zero here).
+
+## Related indicators
+
+[Information share](information-share.mdx) · [Component share](component-share.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

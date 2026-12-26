@@ -1,0 +1,56 @@
+---
+status: proposed
+nav: Weighting
+description: Weighting strategies, causal computation of dynamic weights, and behaviour when a venue is absent.
+---
+
+# Weighting strategies
+
+With raw weights $a_v \ge 0$ over eligible venues $E_t$,
+
+$$
+w_{v,t} = \frac{a_{v,t}}{\sum_{u \in E_t} a_{u,t}},
+$$
+
+undefined when the denominator is zero.
+
+| Strategy | $a_{v,t}$ | Source of information | Risk |
+| --- | --- | --- | --- |
+| Equal | 1 | None | A tiny venue counts as much as a large one |
+| Static | Configured number | Judgement | Chosen with hindsight |
+| Traded volume or notional | Activity in a completed window | Past trades | Rewards inflated or wash volume |
+| Displayed liquidity | Depth near the mid | Current book | Displayed depth can be withdrawn |
+| Spread | $1/\text{spread}$ | Current quotes | Tick size sets a floor |
+| Inverse volatility | $1/\hat\sigma$ | Past returns | Favours quiet, possibly stale, venues |
+| Reliability | From past gap and lateness rates | Integrity history | Needs long records |
+| Freshness | Decreasing in observation age | Current ages | Favours fast publishers |
+| Historical market share | Share over a long past window | Calibration | Slow to notice change |
+| Composite | Product or mix of the above | Several | Harder to interpret |
+
+## Where a dynamic weight may come from
+
+| Source | Definition | Causal |
+| --- | --- | --- |
+| Current observation | State already available at $t$, such as displayed depth | Yes, if it is the state as known at $t$ |
+| Previous completed window | Activity in $[t_0 - W, t_0)$ for the window boundary $t_0 \le t$ | Yes |
+| Historical calibration | A fixed table from a period that ended before the study | Yes, record the period |
+| The current window, or the whole sample | | **No**: the weight depends on what it is applied to, or on the future |
+
+Weighting a bar's imbalance by the volume of the same bar is not look-ahead at bar close, but it makes the weight and the value share noise, and no value exists before the close. Declare which is meant.
+
+Weights are outputs. Persist them with each value, or persist the inputs that determine them.
+
+## When a venue is unavailable
+
+A venue is ineligible when it is uninitialized, gapped, stale or outside its validity. Two policies:
+
+| Policy | Behaviour | Appropriate when |
+| --- | --- | --- |
+| Renormalize | Weights recomputed over eligible venues | Venues are interchangeable estimates of one quantity, such as a reference mid |
+| Invalidate | No value | The quantity means the whole set: a total, a concentration, a pairwise difference, or a required venue is missing |
+
+Renormalizing a **sum** is not proposed: scaling a total up to imitate a missing venue invents observations. A sum over fewer venues is either invalid or explicitly a different series.
+
+Both policies are bounded by `min_venues`, `min_coverage` (share of configured weight present) and `required` members.
+
+**Example.** Weights 0.5, 0.3 and 0.2; the second venue is stale. Coverage is 0.7. With `min_coverage = 0.6` and renormalization the weights become $5/7$ and $2/7$. With `min_coverage = 0.8` the result is invalid.

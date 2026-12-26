@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Price bins holding a large share of consolidated aggressive volume.
+kind: feature
+inputs: trades, multi-venue
+output: field
+incremental: yes
+time: O(1) per trade
+memory: O(bins)
+clock: book updates and trades of any member
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: M_j\ge c
+---
+
+# Market-order concentration zones
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Where takers concentrated, regardless of the price response.
+
+## Intuition
+
+Bins whose share of all aggressive volume exceeds a threshold.
+
+## Definition
+
+$$
+M_j=\frac{B_j+S_j}{\sum_k(B_k+S_k)},\qquad \text{zone}_j\iff M_j\ge c
+$$
+
+**Notation.** Buy and sell quantities from the consolidated profiles. No absorption claim is made.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams |
+| Market states | Per venue book or execution histogram on the common grid; reference price |
+| Alignment | Books as of t; executions assigned by receipt time; one reference price for all venues at each sample |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | $c$, window, grid, range. |
+| Initialization and warm-up | Minimum total volume. |
+
+## Computation
+
+**Incremental.** Bin accumulators and a total.
+
+**Offline.** Row-wise per window.
+
+```text
+M[j] = (B[j]+S[j])/total; zones = j where M[j] >= c and total >= q_min
+```
+
+## Worked example
+
+Invented numbers.
+
+Volumes (2, 14, 4) give shares (0.1, 0.7, 0.2); with $c=0.5$ the second bin is a zone.
+
+## Interpretation
+
+High concentration can mark either a defended price or one about to break.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per trade |
+| Memory complexity | O(bins) |
+| Numerical stability | Accumulate in integer base-quantity units per bin; when a source level spans several bins, split it so that the parts sum exactly to the original quantity. |
+
+## Missing data
+
+An ineligible venue is subtracted from every bin and listed. A bin with no quantity is 0 only when every member is live and its published depth reaches the bin; otherwise it is unknown.
+
+## Biases and limitations
+
+A range-dependent share; a short window concentrates trivially.
+
+## Related indicators
+
+[Consolidated executed-volume profile](consolidated-executed-volume-profile.mdx) · [Historical liquidity concentration](../../../features/spatial/historical-liquidity-concentration.mdx)
+
+## References
+
+No publication is cited for this definition.

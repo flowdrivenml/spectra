@@ -1,0 +1,97 @@
+---
+status: proposed
+description: Bid plus ask quantity within a band, summed over venues.
+kind: feature
+inputs: l2, multi-venue
+output: scalar
+incremental: yes
+time: O(changed levels) per update
+memory: O(total book levels)
+clock: book updates of any member, timers
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: demonstration
+preview: \sum_v D_v(d)
+---
+
+# Consolidated displayed depth
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+How much size is shown around the price across the market, as opposed to on one venue.
+
+## Intuition
+
+Add up the quantity of both sides displayed close to the price on every venue.
+
+## Definition
+
+$$
+D_t(d)=\sum_{v\in V_t}\big(D^b_{v,t}(d)+D^a_{v,t}(d)\big)
+$$
+
+**Notation.** $D^b_{v,t}(d)$ and $D^a_{v,t}(d)$ are bid and ask base quantity within $d$ basis points of the reference of venue $v$ (its own mid by default). Displayed liquidity is what is shown; executable liquidity is what an order would actually obtain after latency, queue position, fees, access and cancellations.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams for quote currency and contracts |
+| Market states | Per venue synchronized book, mid, band depth, feed segment |
+| Alignment | Latest valid book per venue as of t on the receipt clock, age at most `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Band $d$, grid model, venue group, `max_age`. |
+| Initialization and warm-up | Needs a snapshot and a synchronized book per venue. |
+
+## Computation
+
+**Incremental.** Per venue maintain band depth from level changes and mid moves; the total is updated by the difference.
+
+**Offline.** Reconstruct books, compute band depth at sample times, sum.
+
+```text
+on book(v): new = band_depth(book[v], d)
+total += new - depth[v]; depth[v] = new
+on stale(v): total -= depth[v]; remove v
+```
+
+## Worked example
+
+Invented numbers.
+
+Bid depth 5, 3, 2 and ask depth 4, 4, 1 BTC give a consolidated displayed depth of 19 BTC.
+
+## Interpretation
+
+An analytical total. No single order can reach it atomically.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(changed levels) per update |
+| Memory complexity | O(total book levels) |
+| Numerical stability | Keep quantities in integer increments of a common base unit; recompute running sums from venue states at a fixed cadence to bound float drift. |
+
+## Missing data
+
+A venue that is stale, gapped or awaiting a snapshot is removed with all of its quantities and listed. Totals over different memberships are not comparable.
+
+## Biases and limitations
+
+Displayed quantity can be cancelled before it can be reached; hidden size is absent; venues publish at different depths and rates.
+
+## Demonstration
+
+<FeatureDemo id="multi-venue/features/liquidity/consolidated-displayed-depth" />
+
+## Related indicators
+
+[Consolidated depth imbalance](consolidated-depth-imbalance.mdx) · [Consolidated spatial liquidity profile](../spatial/consolidated-spatial-liquidity-profile.mdx) · [Consolidated cross-venue profile](../../../features/cross-market/consolidated-profile.mdx)
+
+## References
+
+No publication is cited for this definition.

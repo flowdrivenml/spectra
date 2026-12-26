@@ -1,0 +1,97 @@
+---
+status: proposed
+description: Spread between the highest and lowest venue mid in basis points.
+kind: feature
+inputs: quotes, multi-venue
+output: scalar
+incremental: yes
+time: O(log V) per update
+memory: O(V)
+clock: quote updates of any member, timers
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: demonstration
+preview: \max m-\min m
+---
+
+# Maximum price divergence
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+The extreme pair is what a boundary rule or an alert usually cares about.
+
+## Intuition
+
+Highest mid minus lowest mid, scaled by the median.
+
+## Definition
+
+$$
+M_t=10^4\,\frac{\max_v m_{v,t}-\min_v m_{v,t}}{\operatorname{med}_v m_{v,t}}
+$$
+
+**Notation.** Also publish the identities of the two extreme venues.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Best-quote stream of each participating venue; quote-currency conversion stream when currencies differ |
+| Market states | Per venue: latest valid two-sided quote, its receipt time and feed segment |
+| Alignment | Causal as-of on one receipt clock; every leg no older than `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Venue group, `max_age`, per-pair basis adjustment. |
+| Initialization and warm-up | Needs two eligible venues. |
+
+## Computation
+
+**Incremental.** Two ordered structures over venue mids give the extremes.
+
+**Offline.** Row-wise max, min and median of the panel.
+
+```text
+on change: emit (max(mid) - min(mid)) / median(mid) * 1e4, argmax, argmin
+```
+
+## Worked example
+
+Invented numbers.
+
+Mids 99.9, 100.0 and 100.3 give 40 bps between the first and third venue.
+
+## Interpretation
+
+The largest pairwise gap in the group.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(log V) per update |
+| Memory complexity | O(V) |
+| Numerical stability | Work with ratios in basis points or with log prices; never compare unconverted prices. |
+
+## Missing data
+
+A missing, crossed, one-sided or stale quote removes the venue; the value is undefined below `min_venues`. A feed gap removes the venue until a new quote arrives.
+
+## Biases and limitations
+
+Grows with the number of venues by construction and is driven by the worst feed.
+
+## Demonstration
+
+Each group of V numbers is one time step; the series shows the venues diverging and then converging.
+
+<FeatureDemo id="multi-venue/features/price-discovery/maximum-price-divergence" />
+
+## Related indicators
+
+[Cross-venue price dispersion](cross-venue-price-dispersion.mdx) · [Cross-venue divergence bars](../../../features/sampling/cross-venue-divergence-bars.mdx)
+
+## References
+
+No publication is cited for this definition.

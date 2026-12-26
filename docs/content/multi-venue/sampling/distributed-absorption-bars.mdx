@@ -1,0 +1,158 @@
+---
+status: exploratory
+nav: Distributed absorption
+description: A bar closes when aggressive volume accumulates on several venues while the consolidated price barely moves.
+---
+
+# Distributed absorption bars
+
+A proposed Spectra construction, demonstrated in website code only. No predictive value is claimed. Shared rules are on the [multi-venue sampling overview](index.mdx).
+
+## Motivation
+
+Single-venue [absorption bars](../../features/sampling/absorption-imbalance-bars.mdx) cannot see one-sided pressure that is split across markets.
+
+## Research hypothesis
+
+Aggression absorbed simultaneously on several venues marks price regions that behave differently on later visits. Untested.
+
+## Intuitive explanation
+
+Sellers keep selling on several exchanges and the price does not give way. Close when the absorbed amount is large enough and more than one venue took part.
+
+## Mathematical formulation
+
+Since the start of the episode, one-sided aggressive notional $B_v$ (buys) and $S_v$ (sells), the dominant side $X_v$ being whichever of the two has the larger total, and the consolidated reference $\bar m_t = \operatorname{median}_v m_{v,t}$:
+
+$$
+\sum_v X_v \ge A, \quad
+\#\{v : X_v \ge c\} \ge K, \quad
+10^4\left\lvert \bar m_t/\bar m_{t_e} - 1\right\rvert \le \delta
+$$
+
+held for at least $h$. If the displacement exceeds $\delta$, the episode restarts at $t$: totals are cleared and $\bar m_{t_e} = \bar m_t$. The spatial constraint is therefore that all counted trades happened while the reference stayed within $\delta$ of where the episode began. Absorption is **inferred**: trades and prices do not show who absorbed or why.
+
+## Required observations
+
+Trades with aggressor side, and quotes for the reference.
+
+## Required streams
+
+Trades and quotes of every group venue.
+
+## Configuration parameters
+
+<VenueBarParams id="distributed-absorption" />
+
+All rules also take the venue group, the price venue, `maxAge` for quote rules and `maxDurationMs`.
+
+## Initialization
+
+Reference set at the first event with all venues fresh.
+
+## State variables
+
+$B_v$, $S_v$, reference price, time the condition began.
+
+## Trigger conditions
+
+The three conditions, held for $h$.
+
+## Rearming conditions
+
+Totals restart at every closure, so a new bar needs a new amount $A$.
+
+## Reset behavior
+
+Totals, reference and timer are cleared on closure and on excess displacement. A displacement restart does not close the bar.
+
+## Hysteresis
+
+Sustained absorption intentionally emits one bar per amount $A$: each boundary marks another $A$ absorbed.
+
+## Minimum activity requirements
+
+Total $A$, per-venue contribution $c$, participants $K$.
+
+## Maximum duration policy
+
+Optional `maxDurationMs`, measured from the first event of the open bar. It is revealed by a later event or timer, which is **excluded** from the closing bar, and the closure is labelled `maximum duration`. Off by default.
+
+## Missing venue behavior
+
+Undefined while any venue is missing, since the reference and participation would change meaning.
+
+## Stale observation behavior
+
+A venue is eligible only if its latest quote is at most `maxAge` old at the evaluating event. Staleness is detected on the next event or timer; time passing alone emits nothing.
+
+## Gap handling
+
+A gap on any group venue discards the open bar, drops that venue's state and applies the rule's invalidation (below). Bars on the two sides of a gap belong to different segments, as in the [sampling conventions](../../features/sampling/conventions.mdx). The episode is discarded.
+
+## Event inclusion conventions
+
+Events are processed one at a time in the recorded merge order. The event that satisfies the condition belongs to the closing bar and is not split. Events with equal timestamps are processed in venue rank order. One event closes at most one bar.
+
+## Bar price and volume source
+
+OHLCV, notional and trade count come from the configured price venue only (the first venue of the group by default) and are null or zero if it did not trade. Other output modes are listed under [output semantics](output-semantics.mdx).
+
+## Pseudocode
+
+```text
+on event:
+    require all venues fresh; ref = median mid
+    if trade: add notional to buy[v] or sell[v]
+    if |ref / start_ref - 1| > delta: clear totals; start_ref = ref; return
+    side = the side with larger total
+    if total(side) >= A and count(side[v] >= c) >= K:
+        since = since or now
+        if now - since >= h: emit bar including event; clear episode
+    else: since = none
+```
+
+## Worked numerical example
+
+<VenueBarExample id="distributed-absorption" />
+
+Selling accumulates 49,975 on A, 29,985 on B and 24,987.5 on C, 104,947.5 in total, with three participants while the median mid stays at 1000. The quote on A at event 5 moves its mid by 2 bps but not the median.
+
+## Interactive demonstration
+
+The replay slider shows only what was known at that event. The same code produces the table above.
+
+<VenueBarDemo id="distributed-absorption" />
+
+## Computational complexity
+
+$O(V)$ for the median and participation count; $O(\log V)$ with ordered structures and a participant counter.
+
+## Memory complexity
+
+$O(V)$.
+
+## Offline execution
+
+Replay the deterministically merged streams once through the same state machine as incremental execution. Venue streams can be decoded in parallel; the decision itself is sequential. Emit the [boundary table](output-semantics.mdx) and compute features against it afterwards.
+
+## Incremental execution
+
+Update one venue's total and participation flag and the median structure.
+
+## Potential failure modes
+
+- A median hides one venue giving way.
+- Aggression offset on another instrument (hedging) looks like absorption.
+- A trade received before the quote that shows its impact is counted before the price has visibly moved.
+- Resting replenishment is not observed by this rule; add depth to distinguish it.
+
+## Validation methodology
+
+A price that trends with the aggression must never close. Splitting one venue's flow across $K$ copies must leave the total unchanged.
+
+## Related literature
+
+This construction is a proposal of this project. Order flow and price impact are studied by Cont and coauthors; absorption as defined here is an inference of this project. None of the works below proposes this bar.
+
+- Cont, R., Kukanov, A. and Stoikov, S. The price impact of order book events. *Journal of Financial Econometrics* 12(1), 47–88. [doi:10.1093/jjfinec/nbt003](https://doi.org/10.1093/jjfinec/nbt003)

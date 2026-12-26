@@ -1,0 +1,92 @@
+---
+status: exploratory
+description: Share of per-bin depletion restored within a horizon, over all venues.
+kind: feature
+inputs: l2, multi-venue
+output: field
+incremental: delayed
+time: O(changed bins) per update
+memory: O(open episodes)
+clock: episode horizon
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \text{restored}/\text{depleted}
+---
+
+# Spatial cross-venue liquidity replenishment
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Refill at a price after it was consumed is one ingredient of absorption.
+
+## Intuition
+
+How much of what left a price region came back there, on any venue.
+
+## Definition
+
+$$
+\rho_j=\frac{[C_{t,j}-C_{t_1,j}]^+}{\Delta^-_j}
+$$
+
+**Notation.** $\Delta^-_j$ is the [depletion](cross-venue-liquidity-depletion.mdx) up to the trough at $t_1$.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams |
+| Market states | Per venue book or execution histogram on the common grid; reference price |
+| Alignment | Books as of t; executions assigned by receipt time; one reference price for all venues at each sample |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Horizon, grid, side, minimum depletion. |
+| Initialization and warm-up | After a depletion above the minimum. |
+
+## Computation
+
+**Incremental.** Track trough per open bin episode.
+
+**Offline.** Forward scan from depletion events.
+
+```text
+on depletion episode: lost, trough
+at t: emit max(C[j]-trough,0)/lost
+```
+
+## Worked example
+
+Invented numbers.
+
+After a depletion of 12, 9 units are added back: replenishment 0.75.
+
+## Interpretation
+
+Refill elsewhere on the grid does not count here.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(changed bins) per update |
+| Memory complexity | O(open episodes) |
+| Numerical stability | Accumulate in integer base-quantity units per bin; when a source level spans several bins, split it so that the parts sum exactly to the original quantity. |
+
+## Missing data
+
+An ineligible venue is subtracted from every bin and listed. A bin with no quantity is 0 only when every member is live and its published depth reaches the bin; otherwise it is unknown.
+
+## Biases and limitations
+
+A net measure between two states; intermediate churn is invisible.
+
+## Related indicators
+
+[Cross-venue liquidity replenishment](../liquidity/cross-venue-liquidity-replenishment.mdx) · [Consolidated absorption strength](../support-resistance/consolidated-absorption-strength.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

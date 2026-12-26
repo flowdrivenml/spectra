@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Hysteresis classification of the group as fragmented, mixed or integrated.
+kind: feature
+inputs: features, multi-venue
+output: series
+incremental: delayed
+time: O(1) per refresh after the measure
+memory: O(1)
+clock: matrix refresh
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: s_k
+---
+
+# Market fragmentation regimes
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+A label to condition other measurements on.
+
+## Intuition
+
+Thresholds with hysteresis on a network or liquidity measure.
+
+## Definition
+
+$$
+s_k=\begin{cases}\text{fragmented}&\delta_k\le0.3\ (\text{stays while}\le0.4)\\ \text{integrated}&\delta_k\ge0.7\ (\text{stays while}\ge0.6)\\ \text{mixed}&\text{otherwise}\end{cases}
+$$
+
+**Notation.** $\delta_k$ is [network density](network-density.mdx) by default; the thresholds are illustrative configuration, not findings. $W_{uv}\ge0$ is the estimated weight of $u\to v$ from a [directional dependency matrix](../dependence/directional-dependency-matrices.mdx), with delay and uncertainty as edge attributes.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | An estimated directed dependency matrix and its sample sizes and uncertainty |
+| Market states | Current adjacency matrix, previous matrices for persistence |
+| Alignment | Every edge estimated over the same window from data available at the publication time |
+| Computation scope | Network |
+| Parameters | Measure, four thresholds. |
+| Initialization and warm-up | Undefined until every required edge has an estimate. |
+
+## Computation
+
+**Incremental.** Constant-time state machine.
+
+**Offline.** Compute per stored matrix.
+
+```text
+apply hysteresis to delta_k
+```
+
+## Worked example
+
+Invented numbers.
+
+Densities 0.8, 0.65, 0.25, 0.35 give integrated, integrated, fragmented, fragmented.
+
+## Interpretation
+
+A descriptive state, not a model of regimes; fitted regime models are a separate matter.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per refresh after the measure |
+| Memory complexity | O(1) |
+| Numerical stability | Normalize only when the total weight is above a floor; graph algorithms use a fixed node order and tie-break so results are reproducible. |
+
+## Missing data
+
+A venue removed from the matrix removes its row and column; compare only windows with equal node sets or report the change.
+
+## Biases and limitations
+
+Thresholds chosen after seeing data are look-ahead.
+
+## Related indicators
+
+[Network density](network-density.mdx) · [Liquidity fragmentation](../liquidity/liquidity-fragmentation.mdx) · [Regime detection](../../../features/regimes/index.mdx)
+
+## References
+
+No publication is cited for this definition.

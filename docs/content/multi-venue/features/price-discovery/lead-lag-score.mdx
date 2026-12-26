@@ -1,0 +1,95 @@
+---
+status: proposed
+description: Signed asymmetry of the lagged cross-correlation of two venues returns.
+kind: feature
+inputs: quotes, trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(L) per interval
+memory: O(W + L)
+clock: completed intervals
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: (P-N)/(P+N)
+---
+
+# Lead–lag score
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Summarises a whole cross-correlation curve as one number with a direction.
+
+## Intuition
+
+Compare how much A past explains B with how much B past explains A.
+
+## Definition
+
+$$
+S_{AB}=\frac{\sum_{\ell=1}^{L}\rho(\ell)^2-\sum_{\ell=1}^{L}\rho(-\ell)^2}{\sum_{\ell=1}^{L}\rho(\ell)^2+\sum_{\ell=1}^{L}\rho(-\ell)^2}
+$$
+
+**Notation.** $\rho(\ell)=\operatorname{corr}(x_{k-\ell},y_k)$ with $x$ returns of A and $y$ of B, as in [lead–lag diagnostics](../../../features/cross-market/lead-lag.mdx). Positive lags mean A first. Huth and Abergel use the ratio of the two sums; the bounded difference form is a Spectra choice.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Best-quote stream of each participating venue; quote-currency conversion stream when currencies differ |
+| Market states | Per venue: latest valid two-sided quote, its receipt time and feed segment |
+| Alignment | Causal as-of on one receipt clock; every leg no older than `max_age` |
+| Computation scope | Pairwise |
+| Parameters | Interval, window $W$, maximum lag $L$. |
+| Initialization and warm-up | Needs $W$ complete intervals. |
+
+## Computation
+
+**Incremental.** Maintain cross-moments for each lag over the window.
+
+**Offline.** Compute the full correlation curve per window, then the two sums.
+
+```text
+at boundary k: update moments for lags -L..L
+P = sum(rho[l]^2, l>0); N = sum(rho[l]^2, l<0)
+emit (P - N)/(P + N) if P + N > 0
+```
+
+## Worked example
+
+Invented numbers.
+
+With correlations 0.4 and 0.2 at positive lags and 0.1 and 0.1 at negative lags, the sums are 0.2 and 0.02 and the score is 0.818.
+
+## Interpretation
+
+Between -1 and 1. Positive: A past resembles B present more than the reverse. This is descriptive, not a price discovery estimate and not causality.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(L) per interval |
+| Memory complexity | O(W + L) |
+| Numerical stability | Work with ratios in basis points or with log prices; never compare unconverted prices. |
+
+## Missing data
+
+A missing, crossed, one-sided or stale quote removes the venue; the value is undefined below `min_venues`. A feed gap removes the venue until a new quote arrives.
+
+## Biases and limitations
+
+The more frequently updated venue tends to appear to lead; receipt delays shift the result; searching lags inflates noise.
+
+## Related indicators
+
+[Price leadership frequency](price-leadership-frequency.mdx) · [Lead–lag correlation](../dependence/lead-lag-correlation.mdx)
+
+## References
+
+- Huth, N. and Abergel, F. (2014). High frequency lead/lag relationships: empirical facts. *Journal of Empirical Finance*, 26, 41–58. [doi:10.1016/j.jempfin.2014.01.003](https://doi.org/10.1016/j.jempfin.2014.01.003)
+- Epps, T. W. (1979). Comovements in stock prices in the very short run. *Journal of the American Statistical Association*, 74(366a), 291–298. [doi:10.1080/01621459.1979.10482508](https://doi.org/10.1080/01621459.1979.10482508)
+- Albers, J., Cucuringu, M., Howison, S. and Shestopaloff, A. Y. (2021). Fragmentation, price formation and cross-impact in Bitcoin markets. *Applied Mathematical Finance*, 28(5), 395–448. [doi:10.1080/1350486X.2022.2080083](https://doi.org/10.1080/1350486X.2022.2080083), preprint [arXiv:2108.09750](https://arxiv.org/abs/2108.09750)

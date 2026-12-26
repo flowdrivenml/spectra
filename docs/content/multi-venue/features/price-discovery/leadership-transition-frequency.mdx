@@ -1,0 +1,92 @@
+---
+status: exploratory
+description: Number of leader changes per unit of time.
+kind: feature
+inputs: quotes, multi-venue
+output: scalar
+incremental: delayed
+time: O(1) per period
+memory: O(n)
+clock: completed periods
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \#\text{changes}/T
+---
+
+# Leadership transition frequency
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+The complement of persistence, expressed as a rate so periods of different length compare.
+
+## Intuition
+
+Count label changes and divide by elapsed time.
+
+## Definition
+
+$$
+\nu_t=\frac{\#\{k\le n: L_k\ne L_{k-1}\}}{(n-1)\,h}
+$$
+
+**Notation.** $L_k$ as in [leadership persistence](leadership-persistence.mdx); $h$ is the period length (for episodes, use elapsed time instead).
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Best-quote stream of each participating venue; quote-currency conversion stream when currencies differ |
+| Market states | Per venue: latest valid two-sided quote, its receipt time and feed segment |
+| Alignment | Causal as-of on one receipt clock; every leg no older than `max_age` |
+| Computation scope | Network |
+| Parameters | Period $h$, number of periods $n$, hysteresis margin of the leadership measure. |
+| Initialization and warm-up | Needs two consecutive resolved labels. |
+
+## Computation
+
+**Incremental.** Count changes in a window of labels.
+
+**Offline.** Difference the label series and count.
+
+```text
+on label L: window.push(L != prev); prev = L
+emit sum(window) / (len(window) * h)
+```
+
+## Worked example
+
+Invented numbers.
+
+Six labels A, A, A, B, B, A with 10 s periods have two changes in 50 s of comparisons: 0.04 changes per second.
+
+## Interpretation
+
+Higher values mean leadership alternates; with noisy labels this mostly measures estimator noise.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per period |
+| Memory complexity | O(n) |
+| Numerical stability | Work with ratios in basis points or with log prices; never compare unconverted prices. |
+
+## Missing data
+
+A missing, crossed, one-sided or stale quote removes the venue; the value is undefined below `min_venues`. A feed gap removes the venue until a new quote arrives.
+
+## Biases and limitations
+
+Sensitive to period length; hysteresis changes it greatly and must be declared.
+
+## Related indicators
+
+[Leadership persistence](leadership-persistence.mdx) · [Leadership transitions](../network/leadership-transitions.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

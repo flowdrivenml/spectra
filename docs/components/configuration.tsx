@@ -9,7 +9,7 @@ function condition(c: Condition): string {
   if ("any" in c) return c.any.map(condition).join(" or ");
   return c.in
     ? `${c.field} is ${c.in.map(show).join(" or ")}`
-    : `${c.field} is set`;
+    : `${c.field} is set${c.anywhere ? " in any table" : ""}`;
 }
 
 function domain(f: Field) {

@@ -1,0 +1,96 @@
+---
+status: proposed
+nav: Composition
+description: Reusable multi-stream sampling primitives, two composed rules, their state machines, graph dependencies and the exclusion of cycles.
+---
+
+# Extensible sampling composition
+
+New rules should be assembled, not written into the engine. This extends the single-stream [composite conditions](../../features/sampling/composite-rules.mdx) to per-venue predicates. Nothing here is implemented as a configurable combinator; the [constructions](index.mdx#experimental-constructions) are hand-written website code that uses these ideas.
+
+## Primitives
+
+Let $c_{v,t} \in \{0,1\}$ be a predicate on venue $v$, $x_{v,t}$ a statistic and $E_t$ the eligible venues.
+
+| Primitive | Definition | State |
+| --- | --- | --- |
+| Any | $\exists v \in E_t : c_{v,t}$ | None beyond children |
+| All | $\forall v \in G : c_{v,t}$, false if a member is ineligible | None |
+| At least K | $\sum_v c_{v,t} \ge K$ | Counter |
+| Weighted majority | $\sum_v w_v c_{v,t} > \tfrac12 \sum_v w_v$ | Running weighted sum |
+| Directional majority | At least $K$ venues with the same $\operatorname{sign}(x_{v,t})$ | Two counters |
+| Minimum participation | $\lvert E_t \rvert \ge K$ | Eligibility |
+| Minimum contribution | $x_{v,t} \ge c_v$ | Per-venue accumulator |
+| Agreement | Dispersion of $x_{v,t}$ at most $\varepsilon$ | Statistic |
+| Disagreement | $1 - \lvert\sum x\rvert / \sum\lvert x\rvert \ge H$ | Two sums |
+| Dispersion | A spread of $x$ across venues (range, standard deviation, median absolute deviation) | Ordered set or moments |
+| Divergence | Distance from a reference at least $H$ | Reference |
+| Convergence | Divergence below $L$ after at least $H$ | Armed flag |
+| Persistence | $c$ true throughout $[t-h, t]$ | Start time, timer |
+| Confirmation | After $c_o$, at least $K$ other venues satisfy it within $T$ | Candidate set, deadline |
+| Sequence | $A$ then $B$ within $T$ | Stage, deadline |
+| Timeout | Deadline passed, revealed by a later event or timer | Timer |
+| Hysteresis | Fire at $H$, rearm at $L$ | Armed flag |
+| Threshold crossing | $x_{t^-} \lt H \le x_t$ | Previous value |
+| Spatial overlap | Histogram intersection of price profiles | Histograms |
+| Distribution distance | Total variation or similar between venue shares | Reference distribution |
+
+Undefined is not false: a child with no valid input returns undefined, and each combinator states whether that blocks, abstains or keeps the previous state.
+
+## Example: broad aggressive buying that does not move price
+
+Buying exceeds a threshold on at least three venues, consolidated displacement stays below a limit, and the condition lasts.
+
+$$
+\text{close} = \operatorname{Persist}_h\Big(\operatorname{AtLeast}_3\big(\{B_{v} \ge A_v\}\big) \land \big|10^4(\bar m_t/\bar m_{t_e} - 1)\big| \le \delta\Big)
+$$
+
+Proposed pseudoconfiguration, not a schema:
+
+```text
+persist(duration = h,
+  and(
+    at_least(3, per_venue(sum(aggressive_buy_notional) >= A)),
+    displacement(reference = median_mid, since = bar_open) <= delta))
+```
+
+[Distributed absorption](distributed-absorption-bars.mdx) is this with a pooled amount condition and an episode restart.
+
+## Example: withdrawal on Binance confirmed elsewhere
+
+Binance withdraws substantially, and at least two other venues confirm within a window.
+
+```text
+confirm(origin = withdrawal(venue = "binance", drop = phi),
+        followers = at_least(2, per_venue(withdrawal(drop = phi_c))),
+        within = T,
+        cancel_if = recovered(venue = "binance"))
+```
+
+```mermaid State machine of the confirmation rule
+stateDiagram-v2
+  [*] --> Armed
+  Armed --> Candidate: origin withdraws
+  Candidate --> Candidate: follower confirms
+  Candidate --> Waiting: K followers, emit bar
+  Candidate --> Armed: deadline or origin recovers
+  Waiting --> Armed: origin recovered
+```
+
+## Mapping to the graph
+
+```mermaid Composed rule as computational nodes
+flowchart LR
+  E1[(Venue events)] --> P1[Per venue depth state]
+  P1 --> C1[Per venue predicate]
+  C1 --> Q[Quorum counter]
+  Q --> M[State machine]
+  T[Timer] --> M
+  M --> B[(Boundaries)]
+```
+
+Each primitive is a node with declared inputs, state and reset class, in the [computational graph](../../execution/computational-graph.mdx). One venue's event updates that venue's predicate, then only the ancestors that read it: a quorum or sum is adjusted by the difference between the old and new contribution, in constant time. Medians, quantiles and pairwise overlaps cost more and are recomputed or kept in ordered structures. A primitive with time behaviour registers its next deadline so that no scan over venues is needed.
+
+## Circular dependencies
+
+A rule may read continuous features and features of completed bars. It may not read the value of a feature over the bar it is closing, nor a feature sampled by itself at the current boundary. The graph, including clock-to-feature and feature-to-clock edges, must be acyclic at configuration time; the only feedback is through an explicit delay of at least one closed bar, such as an adaptive threshold. Preparation rejects a cycle and names it, as proposed under [dependency management](../../multi-stream/dependencies.mdx).

@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Share of consolidated aggressive sell notional from each venue.
+kind: feature
+inputs: trades, multi-venue
+output: vector
+incremental: yes
+time: O(1) per event, O(V) per read
+memory: O(V)
+clock: each trade; value final at the interval boundary
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: S_v/\sum S
+---
+
+# Venue selling pressure contribution
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Attributes market-wide selling pressure to venues.
+
+## Intuition
+
+Each venue part of all aggressive sell money.
+
+## Definition
+
+$$
+c_{v,t}=\frac{S_{v,t}}{\sum_u S_{u,t}}
+$$
+
+**Notation.** $S_{v,t}$ is aggressive sell notional of venue $v$ in the interval, in common currency.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trade stream with aggressor side from each venue; currency and contract conversion where needed |
+| Market states | Per venue: signed and gross accumulators of the open interval, feed segment |
+| Alignment | Trades assigned to the interval by receipt time; the interval closes for all venues at the same boundary |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Interval, group, conversion. |
+| Initialization and warm-up | Undefined while total notional is zero. |
+
+## Computation
+
+**Incremental.** Per-venue and total accumulators; shares computed on read.
+
+**Offline.** Row-wise share per interval.
+
+```text
+on trade(v) of that side: x[v] += notional; X += notional
+at boundary: emit x[v]/X for all v
+```
+
+## Worked example
+
+Invented numbers.
+
+Sell notional of 1, 7 and 2 gives venue B a contribution of 0.7.
+
+## Interpretation
+
+A vector over venues summing to one. It is a share, so it rises when others fall quiet.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per event, O(V) per read |
+| Memory complexity | O(V) |
+| Numerical stability | Sum in base units or common-currency notional with compensated or fixed-point addition; never subtract two large running totals to obtain an interval value without resetting. |
+
+## Missing data
+
+A venue with a gap inside the interval is excluded from that interval and listed; a live venue without trades contributes zero. Unknown-side trades are excluded from signed sums and counted.
+
+## Biases and limitations
+
+Wash trading and aggregation conventions bias shares.
+
+## Related indicators
+
+[Dominant venue flow share](dominant-venue-flow-share.mdx) · [Consolidated aggressive sell volume](consolidated-aggressive-sell-volume.mdx)
+
+## References
+
+No publication is cited for this definition.

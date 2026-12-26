@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Reduction of consolidated resting quantity per bin, split into executed and unexplained parts.
+kind: feature
+inputs: l2, trades, multi-venue
+output: field
+incremental: yes
+time: O(changed bins) per update
+memory: O(V × bins)
+clock: book updates and trades of any member
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: [C_{t_0}-C_t]^+
+---
+
+# Cross-venue liquidity depletion
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Liquidity can leave by being traded or by being cancelled, and they mean different things.
+
+## Intuition
+
+Compare bins before and after and subtract the trades that hit them.
+
+## Definition
+
+$$
+\Delta^-_j=[C_{t_0,j}-C_{t,j}]^+,\qquad X_j=\min(\Delta^-_j,E_j),\qquad U_j=\Delta^-_j-X_j
+$$
+
+**Notation.** $E_j$ is executed quantity against that side in bin $j$ between the two times. $U_j$ is **unexplained**: mostly cancellations, but also re-pricing and grid movement.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams |
+| Market states | Per venue book or execution histogram on the common grid; reference price |
+| Alignment | Books as of t; executions assigned by receipt time; one reference price for all venues at each sample |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | Horizon, grid, side. |
+| Initialization and warm-up | Needs two consecutive valid states. |
+
+## Computation
+
+**Incremental.** Per venue per bin previous quantity and executed accumulator.
+
+**Offline.** Join book differences with trades by interval.
+
+```text
+on book(v): d = max(old[j]-new[j],0); x = min(d, exec[v][j]); X[j]+=x; U[j]+=d-x
+```
+
+## Worked example
+
+Invented numbers.
+
+A bin goes from 20 to 8 while 5 trades there: depletion 12, of which executed 5 and unexplained 7.
+
+## Interpretation
+
+Computed per venue first and then summed, so that gains on one venue do not hide losses on another.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(changed bins) per update |
+| Memory complexity | O(V × bins) |
+| Numerical stability | Accumulate in integer base-quantity units per bin; when a source level spans several bins, split it so that the parts sum exactly to the original quantity. |
+
+## Missing data
+
+An ineligible venue is subtracted from every bin and listed. A bin with no quantity is 0 only when every member is live and its published depth reaches the bin; otherwise it is unknown.
+
+## Biases and limitations
+
+Additions and removals within one publication interval net out; L2 cannot identify orders.
+
+## Related indicators
+
+[Spatial cross-venue liquidity replenishment](cross-venue-liquidity-replenishment.mdx) · [Liquidity withdrawal synchronization](../liquidity/liquidity-withdrawal-synchronization.mdx) · [Spatial liquidity withdrawal](../../../features/spatial/spatial-liquidity-withdrawal.mdx)
+
+## References
+
+No publication is cited for this definition.

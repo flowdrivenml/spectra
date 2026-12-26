@@ -1,0 +1,93 @@
+---
+status: exploratory
+description: Absorption zones above the reference built from aggressive buy volume on several venues.
+kind: feature
+inputs: l2, trades, multi-venue
+output: field
+incremental: delayed
+time: O(pending) per book; O(bins) per read
+memory: O(V × bins)
+clock: response books
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \sum_v A_{v,j}\ge\theta
+---
+
+# Multi-venue resistance zones
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+A candidate resistance region supported by executed flow across venues rather than resting size alone.
+
+## Intuition
+
+Keep the absorbed aggressive-buy regions above the current reference price.
+
+## Definition
+
+$$
+Z_j=\sum_v A^{B}_{v,j}\quad\text{for bins }j\text{ above the reference},\quad Z_j\ge\theta,\ \#\{v\}\ge n
+$$
+
+**Notation.** $A^{B}_{v,j}$ is absorbed buyer-initiated volume. Evidence from resting liquidity is a **different** input and is reported separately.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams |
+| Market states | Per venue book or execution histogram on the common grid; reference price |
+| Alignment | Books as of t; executions assigned by receipt time; one reference price for all venues at each sample |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | θ, n, half-life, gate, grid, merge distance. |
+| Initialization and warm-up | After the first qualifying absorbed volume. |
+
+## Computation
+
+**Incremental.** Update the absorbed bins; classify against the current reference on read.
+
+**Offline.** Replay and classify per sample using only past data.
+
+```text
+on response book: A[v][bin] += gated buy volume
+zones = [j above ref: sum_v A[v][j] >= theta and breadth >= n]
+merge adjacent bins
+```
+
+## Worked example
+
+Invented numbers.
+
+Absorbed buying A (0, 1, 7) and B (0, 0, 6) with $\theta=10$: the third bin totals 13 from two venues, a resistance zone of strength 13.
+
+## Interpretation
+
+A hypothesis about where price may behave differently, not a level that will hold. See the [support counterpart](multi-venue-support-zones.mdx).
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(pending) per book; O(bins) per read |
+| Memory complexity | O(V × bins) |
+| Numerical stability | Accumulate in integer base-quantity units per bin; when a source level spans several bins, split it so that the parts sum exactly to the original quantity. |
+
+## Missing data
+
+An ineligible venue is subtracted from every bin and listed. A bin with no quantity is 0 only when every member is live and its published depth reaches the bin; otherwise it is unknown.
+
+## Biases and limitations
+
+Hindsight choice of $\theta$; a zone that price has crossed changes role and must be re-classified causally.
+
+## Related indicators
+
+[Cross-venue absorption zones](cross-venue-absorption-zones.mdx) · [Resistance confirmation breadth](../support-resistance/resistance-confirmation-breadth.mdx) · [Zone detection](../../../features/support-resistance/zone-detection.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

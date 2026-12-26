@@ -1,0 +1,92 @@
+---
+status: exploratory
+description: Target venue share of aggressive volume per bin minus the external share.
+kind: feature
+inputs: trades, multi-venue
+output: field
+incremental: yes
+time: O(bins) per evaluation
+memory: O(bins)
+clock: book updates and trades of any member
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: \tilde E_v-\tilde E^{(-v)}
+---
+
+# Relative spatial market pressure
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Shows where the target venue takers act differently from the rest.
+
+## Intuition
+
+Compare two normalized volume profiles bin by bin.
+
+## Definition
+
+$$
+P_j=\tilde E_{v,j}-\tilde E^{(-v)}_j
+$$
+
+**Notation.** $\tilde E$ is an executed (or signed) profile normalized to one.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams |
+| Market states | Per venue book or execution histogram on the common grid; reference price |
+| Alignment | Books as of t; executions assigned by receipt time; one reference price for all venues at each sample |
+| Computation scope | Leave-one-out |
+| Parameters | Target, group, window, grid. |
+| Initialization and warm-up | Both profiles non-empty. |
+
+## Computation
+
+**Incremental.** Total profile minus target profile.
+
+**Offline.** Row-wise.
+
+```text
+ext = total - target
+emit target[j]/sum(target) - ext[j]/sum(ext)
+```
+
+## Worked example
+
+Invented numbers.
+
+Target (2, 6, 2) and external (10, 5, 5) give (-0.3, 0.35, -0.05).
+
+## Interpretation
+
+Terms sum to zero. Positive bins carry relatively more of the target activity.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(bins) per evaluation |
+| Memory complexity | O(bins) |
+| Numerical stability | Accumulate in integer base-quantity units per bin; when a source level spans several bins, split it so that the parts sum exactly to the original quantity. |
+
+## Missing data
+
+An ineligible venue is subtracted from every bin and listed. A bin with no quantity is 0 only when every member is live and its published depth reaches the bin; otherwise it is unknown.
+
+## Biases and limitations
+
+Thin targets give noisy shares.
+
+## Related indicators
+
+[Cross-venue spatial order flow imbalance](cross-venue-spatial-order-flow-imbalance.mdx) · [Relative liquidity imbalance](../liquidity/relative-liquidity-imbalance.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

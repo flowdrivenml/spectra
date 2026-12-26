@@ -1,0 +1,162 @@
+---
+status: exploratory
+nav: Leadership transition
+description: A bar closes when the estimated leading venue changes and stays changed.
+---
+
+# Leadership transition bars
+
+A proposed Spectra construction, demonstrated in website code only. No predictive value is claimed. Shared rules are on the [multi-venue sampling overview](index.mdx).
+
+## Motivation
+
+Which venue moves first may change over time; this clock emits a row at each change.
+
+## Research hypothesis
+
+Changes of apparent leadership coincide with changes in market conditions. Untested.
+
+## Intuitive explanation
+
+After a quiet spell, note which venue moved first. If another venue now usually moves first, and keeps doing so, close.
+
+## Mathematical formulation
+
+An **episode** starts when a venue's mid moves by at least $\mu$ bps and more than $q$ has passed since the previous episode started; that venue is its first mover $f_k$. Over the last $M$ episodes the share and leader are
+
+$$
+\pi_{v} = \frac1M\sum_{k} \mathbf 1[f_k = v],
+\qquad
+\ell = \begin{cases} \arg\max_v \pi_v & \max_v \pi_v \ge \sigma \\ \text{none} & \text{otherwise} \end{cases}
+$$
+
+The bar closes when $\ell$ differs from the confirmed leader for at least $D$. This is a **descriptive** first-mover count, not an information share or a causal estimate. A statistical variant replaces it by a fitted lead and lag estimator and must add its uncertainty: require the difference between leader and runner-up to exceed a confidence bound, and record the estimation window.
+
+**Sensitivity.** Small $M$ reacts fast and flips on chance: with two equal venues, four of four first moves by one of them has probability $1/8$ for either. Large $M$ delays detection by many episodes. $\sigma$, $q$ and $\mu$ all change which episodes exist.
+
+## Required observations
+
+Quotes with receipt times.
+
+## Required streams
+
+At least two quote streams on one clock.
+
+## Configuration parameters
+
+<VenueBarParams id="leadership-transition" />
+
+All rules also take the venue group, the price venue, `maxAge` for quote rules and `maxDurationMs`.
+
+## Initialization
+
+No leader until $M$ episodes; the first leader is recorded without a boundary.
+
+## State variables
+
+Latest mids, the last $M$ first movers, last episode start, confirmed and candidate leader.
+
+## Trigger conditions
+
+Candidate differs from confirmed for at least $D$.
+
+## Rearming conditions
+
+The new leader becomes the confirmed one; another change must be a different leader.
+
+## Reset behavior
+
+Estimation state is continuous and survives closure.
+
+## Hysteresis
+
+Share threshold $\sigma$ above one half, plus the stability time $D$. Losing the candidate restarts the timer.
+
+## Minimum activity requirements
+
+$M$ episodes with moves of at least $\mu$.
+
+## Maximum duration policy
+
+Optional `maxDurationMs`, measured from the first event of the open bar. It is revealed by a later event or timer, which is **excluded** from the closing bar, and the closure is labelled `maximum duration`. Off by default.
+
+## Missing venue behavior
+
+A missing venue can never be first, so the estimate drifts to the others. Require all venues, or record eligibility with every boundary.
+
+## Stale observation behavior
+
+A venue is eligible only if its latest quote is at most `maxAge` old at the evaluating event. Staleness is detected on the next event or timer; time passing alone emits nothing.
+
+## Gap handling
+
+A gap on any group venue discards the open bar, drops that venue's state and applies the rule's invalidation (below). Bars on the two sides of a gap belong to different segments, as in the [sampling conventions](../../features/sampling/conventions.mdx). The estimate restarts from nothing.
+
+## Event inclusion conventions
+
+Events are processed one at a time in the recorded merge order. The event that satisfies the condition belongs to the closing bar and is not split. Events with equal timestamps are processed in venue rank order. One event closes at most one bar.
+
+## Bar price and volume source
+
+OHLCV, notional and trade count come from the configured price venue only (the first venue of the group by default) and are null or zero if it did not trade. Other output modes are listed under [output semantics](output-semantics.mdx).
+
+## Pseudocode
+
+```text
+on quote from v:
+    if |move| >= mu and now - episode_start > q: push v to last M; episode_start = now
+on every event:
+    leader = argmax share if share >= sigma else none
+    if leader differs from confirmed:
+        start or keep candidate timer
+        if held for D: emit bar including event; confirmed = leader
+    else: clear candidate
+```
+
+## Worked numerical example
+
+<VenueBarExample id="leadership-transition" />
+
+A moves first in four episodes and becomes leader. B then moves first three times in a row; at event 14 its share reaches 3 of 4 and the candidate timer starts. The next event at least 300 ms later, event 15, is only 100 ms later, so the bar closes at event 16.
+
+## Interactive demonstration
+
+The replay slider shows only what was known at that event. The same code produces the table above.
+
+<VenueBarDemo id="leadership-transition" />
+
+## Computational complexity
+
+$O(1)$ per quote with maintained counts per venue; $O(V)$ to find the maximum.
+
+## Memory complexity
+
+$O(M + V)$.
+
+## Offline execution
+
+Replay the deterministically merged streams once through the same state machine as incremental execution. Venue streams can be decoded in parallel; the decision itself is sequential. Emit the [boundary table](output-semantics.mdx) and compute features against it afterwards.
+
+## Incremental execution
+
+A ring buffer of first movers and counts. The stability time needs a timer in quiet markets.
+
+## Potential failure modes
+
+- The result measures feed latency as much as market behaviour.
+- Ties at equal timestamps are decided by rank order.
+- Different tick sizes make one venue register moves sooner.
+- Estimation noise looks like transitions.
+
+## Validation methodology
+
+Add a known delay to one feed and check that leadership moves as expected. On exchangeable synthetic venues, measure the false transition rate and compare real data against it.
+
+## Related literature
+
+This construction is a proposal of this project. Formal price discovery measures such as Hasbrouck's information share are different estimators; Hayashi and Yoshida and Epps describe the difficulties of asynchronous observation. None of the works below proposes this bar.
+
+- Hasbrouck, J. (1995). One security, many markets: determining the contributions to price discovery. *Journal of Finance* 50(4), 1175–1199. [doi:10.1111/j.1540-6261.1995.tb04054.x](https://doi.org/10.1111/j.1540-6261.1995.tb04054.x)
+- Hayashi, T. and Yoshida, N. (2005). On covariance estimation of non-synchronously observed diffusion processes. *Bernoulli* 11(2), 359–379. [doi:10.3150/bj/1116340299](https://doi.org/10.3150/bj/1116340299)
+- Epps, T. W. (1979). Comovements in stock prices in the very short run. *Journal of the American Statistical Association* 74(366a), 291–298. [doi:10.1080/01621459.1979.10482508](https://doi.org/10.1080/01621459.1979.10482508)
+- Albers, J., Cucuringu, M., Howison, S. and Shestopaloff, A. Y. (2021). Fragmentation, price formation, and cross-impact in Bitcoin markets. [arXiv:2108.09750](https://arxiv.org/abs/2108.09750)

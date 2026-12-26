@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Information the past of one series adds about the next value of another.
+kind: feature
+inputs: quotes, trades, multi-venue
+output: scalar
+incremental: delayed
+time: O(1) update, O(A^3) read
+memory: O(A^3 + W)
+clock: completed intervals
+provenance: established-math
+review: unreviewed
+fitted: no
+implementation: none
+preview: I(y_{k+1};x_k|y_k)
+---
+
+# Transfer entropy
+
+**Classification:** Established statistical or mathematical method, applied to multi-venue inputs. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+A directional, nonlinear dependence measure.
+
+## Intuition
+
+Does knowing A past reduce uncertainty about B next, beyond B own past.
+
+## Definition
+
+$$
+T_{A\to B}=I\big(y_{k+1};\,x_k\mid y_k\big)
+$$
+
+**Notation.** Order-one histories shown; longer histories are configurable.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Mid or trade-price stream of each venue on one receipt clock |
+| Market states | Per pair: rolling moments or a window of observations |
+| Alignment | Common interval grid with as-of values unless the estimator is stated to be asynchronous |
+| Computation scope | Pairwise |
+| Parameters | Alphabet, history lengths, window, surrogates. |
+| Initialization and warm-up | Large samples; minimum counts per state. |
+
+## Computation
+
+**Incremental.** Possible for tiny alphabets with histograms; initially an offline research operator.
+
+**Offline.** FinThesis or a reference implementation with significance tests.
+
+```text
+count (y_next, y, x); emit H(y_next,y)+H(x,y)-H(y_next,x,y)-H(y)
+```
+
+## Worked example
+
+Invented numbers.
+
+x = (0, 1, 1, 0, 0) and y = (0, 0, 1, 1, 0), where y copies x one step later, give 1 bit in the plug-in estimate.
+
+## Interpretation
+
+Directional **statistical** dependence. It is not economic causation; a hidden common driver with different delays produces it.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) update, O(A^3) read |
+| Memory complexity | O(A^3 + W) |
+| Numerical stability | Center with rolling (Welford) updates, recompute from the window periodically, and clamp correlations to [-1, 1] only after checking the excess is rounding. |
+
+## Missing data
+
+Intervals with a gap or a stale leg are removed pairwise, never filled with zero. Publish the number of pairs used.
+
+## Biases and limitations
+
+Strong finite-sample bias; discretization and history length matter. Test against shuffled surrogates.
+
+## Related indicators
+
+[Conditional mutual information](conditional-mutual-information.mdx) · [Leadership centrality](../network/leadership-centrality.mdx)
+
+## References
+
+- Schreiber, T. (2000). Measuring information transfer. *Physical Review Letters*, 85(2), 461–464. [doi:10.1103/PhysRevLett.85.461](https://doi.org/10.1103/PhysRevLett.85.461)
+- Frenzel, S. and Pompe, B. (2007). Partial mutual information for coupling analysis of multivariate time series. *Physical Review Letters*, 99(20), 204101. [doi:10.1103/PhysRevLett.99.204101](https://doi.org/10.1103/PhysRevLett.99.204101)

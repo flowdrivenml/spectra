@@ -1,0 +1,91 @@
+---
+status: exploratory
+description: Local trade imbalance minus the consolidated trade imbalance.
+kind: feature
+inputs: trades, multi-venue
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(V)
+clock: each trade; value final at the interval boundary
+provenance: spectra-research
+review: unreviewed
+fitted: no
+implementation: none
+preview: I_v-I^C
+---
+
+# Relative order flow imbalance
+
+**Classification:** Experimental Spectra construction. A new proposal of this project, not an established result, with no evidence of predictive usefulness. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Says whether one venue flow is more one-sided than the market it belongs to.
+
+## Intuition
+
+The local buy/sell tilt minus the pooled tilt of the whole group.
+
+## Definition
+
+$$
+\Delta I_{v,t}=I_{v,t}-I^{C}_t,\qquad I=\frac{B-S}{B+S}
+$$
+
+**Notation.** This uses executed **trade** imbalance. The consolidated value pools notional first and includes $v$; use [external order flow imbalance](external-order-flow-imbalance.mdx) to exclude it.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trade stream with aggressor side from each venue; currency and contract conversion where needed |
+| Market states | Per venue: signed and gross accumulators of the open interval, feed segment |
+| Alignment | Trades assigned to the interval by receipt time; the interval closes for all venues at the same boundary |
+| Computation scope | Relative |
+| Parameters | Target, group, interval, minimum gross activity. |
+| Initialization and warm-up | Undefined while either gross sum is below the minimum. |
+
+## Computation
+
+**Incremental.** Per venue and total buy and sell sums.
+
+**Offline.** Per-interval sums, two ratios, difference.
+
+```text
+at boundary: if gross[v] >= g and total >= g: emit imb(v) - imb(all)
+```
+
+## Worked example
+
+Invented numbers.
+
+B buys 30 and sells 10 ($I=0.5$); the whole group buys 100 and sells 100 ($I=0$): the relative imbalance is 0.5.
+
+## Interpretation
+
+Positive: the venue is tilted to buying more than the group. Range -2 to 2.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per event |
+| Memory complexity | O(V) |
+| Numerical stability | Sum in base units or common-currency notional with compensated or fixed-point addition; never subtract two large running totals to obtain an interval value without resetting. |
+
+## Missing data
+
+A venue with a gap inside the interval is excluded from that interval and listed; a live venue without trades contributes zero. Unknown-side trades are excluded from signed sums and counted.
+
+## Biases and limitations
+
+Including the target in the reference attenuates the value for dominant venues.
+
+## Related indicators
+
+[External order flow imbalance](external-order-flow-imbalance.mdx) · [Order flow divergence](order-flow-divergence.mdx) · [Trade imbalance](../../../features/order-flow/trade-imbalance.mdx)
+
+## References
+
+No publication is cited for this definition. It is a proposal of this project.

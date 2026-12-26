@@ -1,0 +1,93 @@
+---
+status: proposed
+description: Matrix of directed pairwise dependence estimates and its net part.
+kind: feature
+inputs: quotes, trades, multi-venue
+output: field
+incremental: delayed
+time: O(pairs × cost of dep)
+memory: O(V^2) or O(selected pairs)
+clock: completed intervals
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: M_{uv}-M_{vu}
+---
+
+# Directional dependency matrices
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Input to directed network measures.
+
+## Intuition
+
+Row predicts column; subtract the reverse for net direction.
+
+## Definition
+
+$$
+M_{uv}=\mathrm{dep}(u\to v),\qquad N_{uv}=M_{uv}-M_{vu}
+$$
+
+**Notation.** dep may be a squared lagged correlation, a response value or a transfer entropy; the choice is part of the identity.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Mid or trade-price stream of each venue on one receipt clock |
+| Market states | Per pair: rolling moments or a window of observations |
+| Alignment | Common interval grid with as-of values unless the estimator is stated to be asynchronous |
+| Computation scope | Network |
+| Parameters | Dependence measure, lag, window, pair selection. |
+| Initialization and warm-up | All selected entries estimated. |
+
+## Computation
+
+**Incremental.** Update the selected pairs on interval boundaries.
+
+**Offline.** Compute per window, store sparsely.
+
+```text
+for (u,v) in pairs: M[u][v] = dep(u,v)
+N = M - transpose(M)
+```
+
+## Worked example
+
+Invented numbers.
+
+With $M_{AB}=0.36$ and $M_{BA}=0.04$ the net entry is 0.32.
+
+## Interpretation
+
+Estimated association, not influence. Publish sample sizes and uncertainty with every entry.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(pairs × cost of dep) |
+| Memory complexity | O(V^2) or O(selected pairs) |
+| Numerical stability | Center with rolling (Welford) updates, recompute from the window periodically, and clamp correlations to [-1, 1] only after checking the excess is rounding. |
+
+## Missing data
+
+Intervals with a gap or a stale leg are removed pairwise, never filled with zero. Publish the number of pairs used.
+
+## Biases and limitations
+
+Quadratic number of noisy estimates; multiple testing.
+
+## Related indicators
+
+[Leadership centrality](../network/leadership-centrality.mdx) · [Cross-market response matrices](../market-impact/cross-market-response-matrices.mdx)
+
+## References
+
+- Billio, M., Getmansky, M., Lo, A. W. and Pelizzon, L. (2012). Econometric measures of connectedness and systemic risk in the finance and insurance sectors. *Journal of Financial Economics*, 104(3), 535–559. [doi:10.1016/j.jfineco.2011.12.010](https://doi.org/10.1016/j.jfineco.2011.12.010)
+- Diebold, F. X. and Yılmaz, K. (2014). On the network topology of variance decompositions: measuring the connectedness of financial firms. *Journal of Econometrics*, 182(1), 119–134. [doi:10.1016/j.jeconom.2014.04.012](https://doi.org/10.1016/j.jeconom.2014.04.012)

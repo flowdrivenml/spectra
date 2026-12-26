@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Cumulative volume delta of the group without one venue.
+kind: feature
+inputs: trades, multi-venue
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(V)
+clock: each trade; value final at the interval boundary
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: \mathrm{CVD}^C-\mathrm{CVD}_v
+---
+
+# Leave-one-out cumulative volume delta
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Lets a study compare a venue path with a reference that does not contain it.
+
+## Intuition
+
+The consolidated cumulative delta with the target removed.
+
+## Definition
+
+$$
+\mathrm{CVD}^{(-v)}_t=\mathrm{CVD}^{C}_t-\mathrm{CVD}_{v,t}
+$$
+
+**Notation.** Each term is a [cumulative volume delta](consolidated-cumulative-volume-delta.mdx) from the same anchor.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trade stream with aggressor side from each venue; currency and contract conversion where needed |
+| Market states | Per venue: signed and gross accumulators of the open interval, feed segment |
+| Alignment | Trades assigned to the interval by receipt time; the interval closes for all venues at the same boundary |
+| Computation scope | Leave-one-out |
+| Parameters | Target, anchor, group. |
+| Initialization and warm-up | Zero at the anchor. |
+
+## Computation
+
+**Incremental.** Subtract the target running total from the group total at read time.
+
+**Offline.** Cumulative sum over non-target trades.
+
+```text
+emit total - cvd[target]
+```
+
+## Worked example
+
+Invented numbers.
+
+Venue cumulative deltas are A 10, B -4, C 3. Excluding B gives 13.
+
+## Interpretation
+
+A level relative to the anchor; compare slopes with the target.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(1) per event |
+| Memory complexity | O(V) |
+| Numerical stability | Sum in base units or common-currency notional with compensated or fixed-point addition; never subtract two large running totals to obtain an interval value without resetting. |
+
+## Missing data
+
+A venue with a gap inside the interval is excluded from that interval and listed; a live venue without trades contributes zero. Unknown-side trades are excluded from signed sums and counted.
+
+## Biases and limitations
+
+Requires identical anchors and membership for all terms.
+
+## Related indicators
+
+[External order flow imbalance](external-order-flow-imbalance.mdx) · [Consolidated cumulative volume delta](consolidated-cumulative-volume-delta.mdx)
+
+## References
+
+No publication is cited for this definition.

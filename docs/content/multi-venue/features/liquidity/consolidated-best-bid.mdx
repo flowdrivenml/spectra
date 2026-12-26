@@ -1,0 +1,93 @@
+---
+status: proposed
+description: The highest best bid among the venues, with its venue.
+kind: feature
+inputs: quotes, multi-venue
+output: scalar
+incremental: yes
+time: O(log V) per update
+memory: O(V)
+clock: book updates of any member, timers
+provenance: established-indicator
+review: unreviewed
+fitted: no
+implementation: none
+preview: \max_v P_v
+---
+
+# Consolidated best bid
+
+**Classification:** Established market indicator or elementary market quantity, stated here with multi-venue semantics. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+The tightest bid visible anywhere.
+
+## Intuition
+
+Take the highest best bid over the group and remember who quotes it.
+
+## Definition
+
+$$
+P^{b,C}_t=\max_{v\in V_t}P^{b}_{v,t}
+$$
+
+**Notation.** Prices are converted to the reference currency. A fee-adjusted variant compares $P(1-f_v)$ and is a different series.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | L2 book stream of each venue; conversion streams for quote currency and contracts |
+| Market states | Per venue synchronized book, mid, band depth, feed segment |
+| Alignment | Latest valid book per venue as of t on the receipt clock, age at most `max_age` |
+| Computation scope | Consolidated over the eligible set |
+| Parameters | `max_age`, minimum size at best, fee adjustment, group. |
+| Initialization and warm-up | Defined once one venue has a valid quote. |
+
+## Computation
+
+**Incremental.** A heap or ordered map of venue best prices.
+
+**Offline.** Row-wise extreme over the as-of panel.
+
+```text
+on quote(v): best[v] = converted bid
+expire stale venues
+emit max(best), argmax(best)
+```
+
+## Worked example
+
+Invented numbers.
+
+Bids 99.9, 100.0 and 99.8 give a consolidated best bid of 100.0.
+
+## Interpretation
+
+With the consolidated best ask it can be crossed or locked. A crossed consolidated book is **not** automatically a realizable trading opportunity: quotes may be stale, fees and latency apply, capital may not be on both venues and the instruments may differ.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(log V) per update |
+| Memory complexity | O(V) |
+| Numerical stability | Keep quantities in integer increments of a common base unit; recompute running sums from venue states at a fixed cadence to bound float drift. |
+
+## Missing data
+
+A venue that is stale, gapped or awaiting a snapshot is removed with all of its quantities and listed. Totals over different memberships are not comparable.
+
+## Biases and limitations
+
+One stale or thin quote sets the value; size at that price may be negligible.
+
+## Related indicators
+
+[Consolidated best ask](consolidated-best-ask.mdx) · [Consolidated spread](consolidated-spread.mdx) · [Consolidated mid-price](../price-discovery/consolidated-mid-price.mdx)
+
+## References
+
+No publication is cited for this definition.

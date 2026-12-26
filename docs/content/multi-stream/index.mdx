@@ -1,0 +1,66 @@
+---
+status: proposed
+nav: Overview
+description: Computing over several market streams at once, with explicit identity, groups, alignment, comparability and scope.
+---
+
+# Multi-stream computation
+
+A **stream** is one ordered source of observations, such as the trades of one instrument on one venue. Multi-stream computation is any computation that reads more than one. Multi-venue microstructure is the first application, not the only one.
+
+This is a design proposal. No engine exists in Spectra. The crate in the repository holds normalization, merging and conversion code copied from FinThesis; that code can order several streams by exchange time, and nothing else described here is implemented.
+
+```mermaid Proposed path from recorded messages to outputs
+flowchart TD
+  R[(Raw observations)] --> N[Canonical normalized events]
+  N --> S[State of each venue]
+  S --> A[Alignment at one decision time]
+  A --> C[Consolidated observations]
+  A --> Q[Relative observations]
+  C --> F[Cross-venue features]
+  Q --> F
+  A --> P[Sampling operators]
+  F --> O[(Feature outputs)]
+  P --> O
+```
+
+## The independent choices
+
+The central idea is that these are configured separately:
+
+| Question | Where it is defined |
+| --- | --- |
+| Which markets exist | [Stream identity](identity.mdx) |
+| Which belong together | [Market groups](groups.mdx) |
+| What is known at a time | [Synchronization and alignment](synchronization.mdx) |
+| What may be added or compared | [Instrument comparability](comparability.mdx) |
+| How values are combined | [Consolidation](consolidation.mdx) and [weighting](weighting.mdx) |
+| Which markets a calculation reads | [Computation scopes](scopes.mdx) |
+| Which markets decide when to observe, and which are observed | [Configuration](configuration.mdx) |
+
+## Kinds of relationship
+
+| Relationship | Example | Combine or relate |
+| --- | --- | --- |
+| Multi-venue | Binance and Bybit BTC-USDT | Same underlying and terms: quantities can be added after unit conversion |
+| Multi-instrument | BTC-USDT and ETH-USDT | Relate only. Quantities of different assets are not additive; notionals are, with a stated meaning |
+| Spot and derivative | BTC spot and BTC perpetual | Relate. Price differs by basis; funding and margin differ |
+| Cross-maturity | Quarterly future and perpetual | Relate. Basis depends on time to expiry |
+| Cross-currency | BTC-USDT and BTC-USD | Combine only through a causal conversion series |
+| Cross-asset | BTC and a related asset | Relate through returns or standardized values |
+| Basket | BTC against a weighted set | Construct a reference series, then relate |
+| Market-wide | One instrument against all activity | Construct an aggregate, excluding the instrument itself |
+| Multi-feed | Two feeds of one market | **Not additive**: the same events appear twice. Choose one, or cross-check |
+
+**Combining** produces one quantity of the same meaning as its inputs: total aggressive buy notional across three venues. It needs economic equivalence. **Relating** produces a new quantity describing how streams differ or move together: a basis, a correlation, a lead. It needs comparable clocks, not equivalent instruments.
+
+Computationally, combining is usually a reduction whose cost grows with the number of streams. Relating can grow with the number of pairs, and often needs its own state for each.
+
+## Related sections
+
+The existing [cross-market features](../features/cross-market/index.mdx), [cross-venue divergence bars](../features/sampling/cross-venue-divergence-bars.mdx), [computational graph](../execution/computational-graph.mdx) and [canonical data architecture](../canonical/index.mdx) are inputs to this section, not replaced by it.
+
+## Features and sampling
+
+- [Multi-venue features](../multi-venue/features/index.mdx)
+- [Multi-venue sampling](../multi-venue/sampling/index.mdx) and the [laboratory](../multi-venue/sampling/laboratory.mdx)

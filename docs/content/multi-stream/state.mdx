@@ -1,0 +1,52 @@
+---
+status: proposed
+nav: Multi-venue state
+description: Independent state per venue, and an analytical layer above it that keeps provenance.
+---
+
+# Multi-venue market state
+
+Each venue keeps its own state, updated only by its own events:
+
+| Local state | Note |
+| --- | --- |
+| Order book, best bid and ask, mid, spread | Invalid after a gap until a snapshot |
+| Trade history and order flow | Aggressor convention of that venue |
+| Rolling statistics and sampling accumulators | Own warm-up |
+| Spatial liquidity and executed-volume profiles | On the venue's own tick grid |
+| Integrity, freshness, sequence continuity | Decides eligibility |
+
+A multi-venue layer reads these states. It does not own them and never writes to them.
+
+```mermaid Nine layers from observations to outputs
+flowchart TD
+  R1[(1 Raw observations)] --> N2[2 Canonical events]
+  N2 --> B3[3 Binance state]
+  N2 --> Y3[3 Bybit state]
+  N2 --> O3[3 OKX state]
+  B3 --> A4[4 Alignment]
+  Y3 --> A4
+  O3 --> A4
+  A4 --> C5[5 Consolidated observations]
+  A4 --> R6[6 Relative observations]
+  C5 --> F7[7 Cross-venue features]
+  R6 --> F7
+  A4 --> S8[8 Sampling operators]
+  F7 --> O9[(9 Feature outputs)]
+  S8 --> O9
+```
+
+## Consolidated observations keep their provenance
+
+A consolidated value is stored or emitted with the members that contributed, those excluded and why, their ages, and their weights. Without this a reader cannot tell a market-wide change from a venue dropping out.
+
+## A consolidated book is not a matching engine
+
+Adding the depth of several venues produces an **analytical picture**, nothing that can be traded against:
+
+- each venue has its own liquidity, matching rules, fees, size restrictions and access conditions;
+- the picture combines states observed at different times;
+- it can be crossed, with the best bid of one venue above the best ask of another, without a realizable opportunity;
+- its shape depends on the chosen [price coordinate and binning](comparability.mdx), and on which members are eligible.
+
+The existing [consolidated profile](../features/cross-market/consolidated-profile.mdx) page defines one such aggregation and records the faults of the legacy implementation that are not to be repeated.

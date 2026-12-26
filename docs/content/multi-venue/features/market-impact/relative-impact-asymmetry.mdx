@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Normalized difference between responses to buy and sell events.
+kind: feature
+inputs: trades, quotes, multi-venue
+output: scalar
+incremental: delayed
+time: O(open events) per update
+memory: O(events in window)
+clock: horizon end of each event
+provenance: adaptation
+review: unreviewed
+fitted: no
+implementation: none
+preview: (R^+-R^-)/(R^++R^-)
+---
+
+# Relative impact asymmetry
+
+**Classification:** Engineering adaptation by Spectra of a known quantity. The multi-venue rules are a Spectra proposal. Spectra implements none of it. Shared notation and alignment rules are on the [group overview](index.mdx).
+
+## Motivation
+
+Markets may transmit selling and buying differently.
+
+## Intuition
+
+Compare the size of the reaction to buys and to sells.
+
+## Definition
+
+$$
+\mathcal A=\frac{R^+-R^-}{R^++R^-}
+$$
+
+**Notation.** $R^+,R^-$ are mean signed responses $s_k\Delta m_B$ to buy and to sell events, both positive when price follows the event. **Availability: retrospective response.** The term for an event at $t_k$ exists only at $t_k+\tau$. It may be exposed at $t\ge t_k+\tau$ as a summary of the past, never as a value at $t_k$. Future returns as labels are research targets and belong to FinThesis, not to this feature.
+
+## Requirements
+
+| Requirement | Detail |
+| --- | --- |
+| Input streams | Trades of the source venue(s) and quotes of the target venue on one receipt clock |
+| Market states | Per source: open events or interval flows; per target: mid history covering the horizon |
+| Alignment | Source events and target mids ordered by receipt time; the pre-event mid is the last received **before** the source event |
+| Computation scope | Pairwise (source to target) |
+| Parameters | Horizon, event rule, window. |
+| Initialization and warm-up | Undefined until the minimum number of completed events or a full window. |
+
+## Computation
+
+**Incremental.** Keep open events in a queue ordered by horizon end; complete each once and update running statistics.
+
+**Offline.** Replay; join each source event with target mids at pre-event and horizon times; aggregate only completed terms.
+
+```text
+emit (Rp - Rm)/(Rp + Rm) if Rp + Rm > floor
+```
+
+## Worked example
+
+Invented numbers.
+
+Responses of 3 bps to buys and 1 bps to sells give 0.5.
+
+## Interpretation
+
+Undefined if $R^++R^-\le0$.
+
+## Cost and numerical behaviour
+
+| Property | Detail |
+| --- | --- |
+| Computational complexity | O(open events) per update |
+| Memory complexity | O(events in window) |
+| Numerical stability | Use bps returns; floor denominators; report the number of events and their overlap. |
+
+## Missing data
+
+Events whose horizon crosses a gap or ends after the data are censored and counted, never given a partial response. A stale target mid makes the term undefined.
+
+## Biases and limitations
+
+A trending sample produces asymmetry by itself.
+
+## Related indicators
+
+[Impact asymmetry](../../../features/impact/impact-asymmetry.mdx) · [Cross-venue impact response](cross-venue-impact-response.mdx)
+
+## References
+
+No publication is cited for this definition.
