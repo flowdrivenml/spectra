@@ -1,0 +1,87 @@
+---
+status: proposed
+nav: Correctness and equivalence
+description: Candidates are ranked only after meeting their declared correctness contract against a reference.
+---
+# Correctness and equivalence
+
+**Rule: an implementation is eligible for performance ranking only after it satisfies its declared correctness contract.** An implementation must never appear faster because it did less work or produced incomplete output.
+
+## Workflow
+
+```mermaid Verification comes before ranking. Failures are stored, not discarded.
+flowchart TD
+  A[1 Select the reference] --> B[2 Select a candidate]
+  B --> C{3 Configuration compatible?}
+  C -- no --> X[Record rejection and reason]
+  C -- yes --> D[4 Execute both on equivalent inputs]
+  D --> E[5 Compare outputs]
+  E --> F[6 Check invariants]
+  F --> G[7 Record the verification result]
+  E -- mismatch or crash --> X
+  F -- violation --> X
+  G --> H[8 Admit to performance comparison]
+```
+
+The reference is a plain sequential implementation of the same contract at a recorded version, as required by [execution consistency](../execution/consistency.mdx). It can be wrong. Agreement shows consistency with the reference; independent references and hand-worked fixtures are needed to catch shared mistakes.
+
+A verification record binds candidate version, configuration, workload digest, reference version, environment and tolerance policy. A change in any of them voids the verification.
+
+## Equivalence classes
+
+Each output of a contract declares one class. The weakest class is never chosen for convenience.
+
+| Class | Meaning | Typical use |
+| --- | --- | --- |
+| Bitwise | Identical bit patterns of every value | Same arithmetic in the same order, one platform |
+| Exact integer | Identical integers or fixed-point decimals | Prices and quantities in exact units, counts |
+| Exact event sequence | Same events, same order, same fields | Normalization, merging |
+| Semantic | Same typed logical rows, physical layout ignored | Parquet or IPC outputs |
+| Floating-point tolerance | Differences within a declared bound | Reordered reductions, other hardware |
+| Distributional | Error statistics within declared limits | Methods that are approximate by design |
+
+Distributional validation applies only to an operator whose **definition** is approximate, such as a sketch with a stated error bound. It is not a way to accept an implementation that should be exact. An approximate method is a different contract, so it is not ranked against exact ones without saying so.
+
+## Invariants
+
+Output comparison is complemented by properties checked directly:
+
+- identical event ordering and observable timestamps;
+- identical bar boundaries and trade counts;
+- identical order book states at checkpoints;
+- identical accumulated volume;
+- identical gap handling, missing-value behavior and session reset behavior;
+- identical feature availability, with **no additional lookahead**;
+- no silently discarded events: consumed, rejected and emitted counts add up.
+
+The [sampling validation](../features/sampling/validation.mdx) page applies these to bars.
+
+## Floating-point tolerance
+
+Two finite values agree when
+
+$$
+|x - y| \le \epsilon_{\mathrm{abs}} + \epsilon_{\mathrm{rel}} \max(|x|, |y|)
+$$
+
+The absolute term handles values near zero, where a relative bound becomes uselessly strict; the relative term scales with magnitude. Other libraries combine the two terms differently (Python's `math.isclose` takes their maximum), so a policy states the formula too.
+
+Each computational contract specifies, per output column: $\epsilon_{\mathrm{abs}}$ in the column's unit, $\epsilon_{\mathrm{rel}}$, and the justification. Also:
+
+- NaN matches only NaN, an infinity only the same infinity, "not available" only "not available". Invalid is not zero.
+- Comparisons with the reference are not transitive: compare every candidate with the reference, never with the previous candidate, or error accumulates.
+- A tolerance on values does not extend to **decisions**. If a difference of one unit in the last place moves a threshold crossing, bar boundaries differ, and boundaries must match exactly.
+
+Which platforms and reductions get which tolerance is open under [D007](../decisions/index.mdx#d007-numerical-parity-requirements).
+
+## Comparing outputs, not files
+
+The same logical table can be stored as very different bytes: compression codec and level, row group and page sizes, dictionary encoding, file splits and writer metadata all change the file and none changes the rows. A file hash therefore proves identity of files, while equivalence needs a comparison of decoded values.
+
+FinThesis has an existing technique for this. Its [output verification](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/lab/normalize/benchmark/verification.rs) decodes the Parquet output and updates one SHA-256 per stream, row by row, with each field's name, type, a null marker and the length-delimited value. A test there shows that the digest ignores batch boundaries and changes when rows are reordered. It also checks schemas, row and file counts against the manifest, and depth reconstruction boundaries. It supports the column types of the canonical market data and rejects others, so floating-point feature columns would need an added tolerance comparison: digests cannot express "close".
+
+The existing [run comparison](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/lab/normalize/benchmark/comparison.rs) classifies two runs as comparable, comparable with caveats, or incomparable. Differing sources or fingerprints make them incomparable and no improvement is derived. These mechanisms are specific to normalization; they are candidates for extraction, not a finished Spectra verifier.
+
+## Failed configurations stay visible
+
+A result table lists every configuration that was attempted, with a state and reason: incompatible configuration, crash, timeout, memory limit, output mismatch (with the first differing row), invariant violation. Failed rows carry no rank. This keeps optimizers honest, shows where an idea breaks and prevents repeating it unknowingly. Storage is described under [results storage](storage.mdx).

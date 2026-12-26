@@ -8,6 +8,10 @@ import "./global.css";
 import "./theme.css";
 import "./foundations.css";
 import "./lab.css";
+import "./bench-architecture.css";
+import "./bench-measurement.css";
+import "./bench-optimization.css";
+import "./bench-systems.css";
 
 export const metadata = {
   title: { default: "Spectra", template: "%s · Spectra" },

@@ -24,6 +24,23 @@ function themeVariables() {
   };
 }
 
+/** Mermaid sets wrapped label lines about 11px apart, which overlaps. */
+function spaceLines(svg: SVGElement) {
+  for (const text of svg.querySelectorAll("text")) {
+    const lines = [...text.querySelectorAll(":scope > tspan[x][y]")];
+    const ys = lines.map((line) => Number(line.getAttribute("y")));
+    if (lines.length < 2 || !(ys[1] - ys[0] > 0 && ys[1] - ys[0] < 16))
+      continue;
+    const middle = (ys[0] + ys[ys.length - 1]) / 2;
+    lines.forEach((line, i) =>
+      line.setAttribute(
+        "y",
+        String(middle + (i - (lines.length - 1) / 2) * 18),
+      ),
+    );
+  }
+}
+
 export function Mermaid({
   definition,
   caption,
@@ -57,6 +74,7 @@ export function Mermaid({
       const svg = template.content.querySelector("svg");
       if (!svg) throw Error("Missing rendered diagram");
       svg.setAttribute("aria-label", title);
+      spaceLines(svg);
       // Keep sequence labels legible, allowing horizontal scroll on narrow screens.
       const width = svg.getAttribute("viewBox")?.split(" ")[2];
       if (width) svg.setAttribute("width", width);

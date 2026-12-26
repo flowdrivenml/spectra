@@ -1,0 +1,155 @@
+---
+status: proposed
+nav: Optimization strategies
+description: Search methods and libraries for engineering parameter spaces, and the proposed loop that runs isolated Rust trials from a Python orchestrator.
+---
+# Optimization strategies and architecture
+
+Given a [parameter space](parameter-spaces.mdx) and a [workload](workloads.mdx), a strategy decides which configuration to evaluate next. The initial direction, open for discussion, is Rust for implementations, Criterion.rs for [microbenchmarks](microbenchmarks.mdx), a dedicated Rust runner for larger workloads, and optional Python orchestration with [Optuna](https://optuna.org/) ([source](https://github.com/optuna/optuna)) and persistent study [storage](storage.mdx). Nothing here is implemented in Spectra.
+
+## Strategies
+
+### Exhaustive search
+
+Evaluate every valid configuration. It is the only method that establishes the best point of the discrete space under the measured conditions, it parallelizes trivially across identical hosts and it produces unbiased data for later analysis. Use it for small spaces: three order books by three layouts is nine runs, and no optimizer improves on that.
+
+### Random search
+
+Sample valid configurations uniformly and independently. If a fraction $\alpha$ of the space is acceptably good, the chance that $n$ samples contain at least one such point is
+
+$$
+P = 1 - (1 - \alpha)^n .
+$$
+
+For $\alpha = 0.05$, 59 samples give $P > 0.95$, whatever the number of parameters. The formula says nothing about finding the best point. [Bergstra and Bengio (2012)](https://jmlr.org/papers/v13/bergstra12a.html) show why random search beats grids when only a few parameters matter. It is the right first baseline: a model-based method that does not beat it at equal budget is not worth its complexity.
+
+### Model-based optimization: TPE
+
+The **Tree-structured Parzen Estimator** ([Bergstra et al., 2011](https://papers.nips.cc/paper/2011/hash/86e8f7ab32cfd12577bc2619bc635690-Abstract.html); tutorial by [Watanabe](https://arxiv.org/abs/2304.11127)) models where good and bad configurations lie instead of modelling the objective itself. For minimization, pick a threshold $y^*$ at the $\gamma$ quantile of observed values and define two densities over configurations:
+
+$$
+p(x \mid y) = \begin{cases} l(x) & y < y^* \\ g(x) & y \ge y^* \end{cases}
+$$
+
+With $p(y < y^*) = \gamma$, the expected improvement over $y^*$ satisfies
+
+$$
+\mathrm{EI}_{y^*}(x) \propto \left( \gamma + \frac{g(x)}{l(x)} \, (1 - \gamma) \right)^{-1},
+$$
+
+so maximizing it means maximizing $l(x)/g(x)$: draw candidates from $l$ and keep the one with the largest ratio. Both densities are **Parzen (kernel) estimates**: mixtures of one kernel per observation plus a prior. For a categorical parameter with $K$ choices, the estimate is essentially a smoothed frequency, $(n_c + w_0/K)/(n + w_0)$ for choice $c$ seen $n_c$ times among $n$ observations, with prior weight $w_0$. "Tree-structured" refers to conditional spaces: a parameter's densities use only the trials in which it existed.
+
+What this implies for engineering spaces:
+
+- With independent densities per parameter, **interactions are invisible**: a layout that is good only together with SIMD looks average on its own. Multivariate TPE models a joint density.
+- With few trials and many categories the densities are mostly prior, so behaviour is close to random search.
+- The model assumes that $y$ belongs to $x$. Measurement noise large relative to the differences between configurations moves points across $y^*$.
+
+In Optuna 5.1.0, the latest release when checked (December 2026), `TPESampler` uses 10 random start-up trials, 24 candidates per suggestion and by default $\min(\lceil 0.1 n \rceil, 25)$ good trials for single-objective studies ([source](https://github.com/optuna/optuna/blob/v5.1.0/optuna/samplers/_tpe/sampler.py)). [Version 5.0](https://github.com/optuna/optuna/releases/tag/v5.0.0) made multivariate TPE and the constant-liar handling of running trials default, made TPE the default sampler for multi-objective studies too, and replaced sampler-specific `constraints_func` arguments with `trial.set_constraint()`. Results from 4.x and 5.x studies therefore come from different search behaviour; record the version and the sampler settings.
+
+### Evolutionary optimization
+
+Keep a population; select, recombine and mutate. Mutation and crossover are natural on categorical and mixed spaces, and multi-objective variants such as [NSGA-II](https://doi.org/10.1109/4235.996017) maintain a whole front. The price is budget: several generations of a population typically need hundreds of evaluations or more. Candidates for this role are Optuna's `NSGAIISampler` and [Nevergrad](https://github.com/facebookresearch/nevergrad).
+
+### Multi-fidelity optimization
+
+Evaluate many candidates on a small workload and promote a fraction to larger ones. Successive halving keeps the best $1/\eta$ at each rung while multiplying the workload by $\eta$; [Hyperband](https://arxiv.org/abs/1603.06560) runs several such brackets with different starting widths, and [BOHB](https://arxiv.org/abs/1807.01774) replaces its random proposals with a model.
+
+The assumption is that the ranking at low fidelity predicts the ranking at high fidelity. For performance it often fails for identifiable reasons: a working set that fits in cache, a GPU transfer cost not yet amortized, allocator and thread-pool warm-up, queues that never fill, a book that has not reached typical depth. Proposed safeguards: define fidelity so that depth, symbol count and state count stay representative and only duration shrinks; measure the rank correlation between rungs on a random sample before trusting it; never report a low-fidelity number as a result.
+
+### Local search
+
+Change one or two parameters of a good configuration and keep improvements. Cheap and easy to explain, and effective for the last few percent. It stays in one basin and cannot cross a change that requires two coordinated switches larger than its neighbourhood.
+
+### Hybrid search
+
+A proposed default: screening on a few one-factor runs, random search for coverage, TPE or evolutionary search for refinement, local search around the finalists, then a [confirmation stage](reproducibility.mdx) that re-measures them with more repetitions. The confirmation matters because the best of many noisy trials is biased upwards.
+
+## Comparison
+
+| Strategy | Parameter types | Cost in trials | Parallel trials | Conditional spaces | Strengths | Limitations | Use in Spectra |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Exhaustive | Finite only | Whole space | Independent | Trivial, after merging duplicates | Complete, unbiased | Infeasible when large | Component shoot-outs |
+| Random | All | Chosen budget | Independent | Trivial | Robust baseline, coverage | Ignores results | Default baseline |
+| TPE | All, categorical included | Tens to about a thousand | Possible, less informed | Native in Optuna and Hyperopt | Handles mixed, conditional spaces | Weak on interactions when univariate; noise | Main search, to be validated |
+| Evolutionary | All | Hundreds or more | Per generation | Needs repair or masking | Multi-objective fronts | Budget hungry | Large spaces, fronts |
+| Multi-fidelity | All, with a fidelity axis | Many cheap, few costly | Good | Depends on the proposer | Saves time on bad candidates | Rank instability | Only after checking correlation |
+| Local | All | Small | Per neighbourhood | Explicit neighbours | Simple, explainable | Local optima | Final refinement |
+| Hybrid | All | Sum of phases | Mixed | As components | Balances coverage and refinement | More settings to justify | Proposed default |
+
+Exhaustive or random search is enough when the space fits in a night, when one parameter dominates, when trials are cheap, or when the goal is to understand the space rather than to find one winner. Parallel trials assume separate hosts; see [measurement interference](#measurement-interference).
+
+## Libraries
+
+Release and repository status checked on PyPI, crates.io and GitHub in December 2026. It must be checked again before adoption.
+
+| Library | Role | Status when checked | Fit |
+| --- | --- | --- | --- |
+| [Optuna](https://github.com/optuna/optuna) (Python, MIT) | Samplers, pruners, studies, storage | 5.1.0, November 2026 | Preferred |
+| [Ray Tune](https://docs.ray.io/en/latest/tune/api/suggestion.html) (Python, Apache-2.0) | Distributed execution and schedulers around other search libraries | Ray 2.61.0, December 2026 | Only if a cluster exists; adds a runtime that itself competes for CPU |
+| [Hyperopt](https://github.com/hyperopt/hyperopt) (Python, BSD) | TPE and random search over conditional spaces | 0.3.0, July 2026, the first release since 0.2.7 in 2021 | Nothing needed beyond Optuna |
+| [Nevergrad](https://github.com/facebookresearch/nevergrad) (Python, MIT) | Many derivative-free and evolutionary optimizers | Repository active; latest PyPI release 1.0.12, April 2025 | Alternative optimizers for comparison |
+| [SMAC3](https://github.com/automl/SMAC3) (Python, BSD) | Model-based search, multi-fidelity, multi-objective ([paper](https://arxiv.org/abs/2109.09831)) | 2.4.1, September 2026 | Strong alternative for conditional spaces |
+| [ConfigSpace](https://github.com/automl/ConfigSpace) (Python, BSD) | Space description with conditions and forbidden clauses; not an optimizer | 1.2.2, December 2025 | Reference design for the schema |
+| [tpe](https://github.com/sile/tpe) (Rust, MIT) | TPE for one parameter per optimizer object | 0.3.1, April 2026 | No joint or conditional space |
+| [optimizer](https://github.com/raimannma/rust-optimizer) (Rust, MIT) | Study API with TPE, evolutionary samplers, pruners, journal storage | 1.0.1, May 2026; young project | Worth watching for a Python-free path |
+| [egobox-ego](https://github.com/relf/EGObox) (Rust, Apache-2.0) | Gaussian process efficient global optimization | 0.46.0, December 2026 | Suited to continuous, expensive problems more than to categorical ones |
+| [argmin](https://github.com/argmin-rs/argmin) (Rust, Apache-2.0) | Numerical optimization algorithms | 0.11.0, September 2025 | Not a configuration tuner |
+
+Adopting more than one optimizer is not proposed. Autotuning also has systems precedents worth reading: [OpenTuner](https://opentuner.org/), which searches program configurations with an ensemble of techniques, and the self-tuning of [ATLAS](https://math-atlas.sourceforge.net/) and [FFTW](https://www.fftw.org/).
+
+## Existing work to reuse
+
+**Existing implementation, FinThesis.** Its lab layer runs sequential local Optuna studies ([`sessions.py`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/forge/lab/optimization/sessions.py), [`baselines.py`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/forge/lab/optimization/baselines.py)). Ideas that transfer:
+
+- an immutable study definition identified by a digest, checked again on resume;
+- the optimizer version stored in the study identity, so an upgrade is not silently mixed in;
+- an explicit trial ceiling;
+- trials left running by an interruption must be reconciled before continuing;
+- an exclusive file lock while a study is written, and read-only paged inspection;
+- named, versioned sampler and pruner policies, with a new seed stream after each restart.
+
+What does not transfer: it optimizes research objectives in Python functions, not isolated native processes under exclusive measurement; it is bound to FinThesis project layout and uses a Linux-specific database path. Its dependency constraint is `optuna>=4.9,<5`, so code reuse would need a 5.x migration. This would be extraction of ideas, not a dependency.
+
+## Proposed architecture
+
+Python orchestrates **precompiled** Rust benchmark executables. The engine stays usable without Python, which is an optional engineering dependency. A trial is a configuration document in and a result document out.
+
+<OptimizationLoop />
+
+```text
+spectra-bench describe                  # registry and schemas of this build (proposed CLI)
+spectra-bench run --trial trial.json    # one configuration, one process, one result file
+```
+
+### Builds and compile-time variants
+
+Runtime parameters change nothing in the binary and must never trigger a build. Compile-time variants (features, target CPU, allocator, monomorphized implementations) are built once per distinct combination and cached under a build identifier derived from source commit, lock file, toolchain, target, profile and flags. The optimizer sees the variant as a categorical parameter mapped to a binary. All binaries are built before measurement starts, so that compilation never competes with a trial. Generic pipelines multiply build count; the [architecture](architecture.mdx) should decide which choices are static.
+
+### Robustness
+
+| Concern | Proposed handling |
+| --- | --- |
+| Isolation | One process per trial; fresh allocator, pools and page tables |
+| Timeouts | Wall-clock limit per trial; kill the process group |
+| Memory limits | Operating system limit, such as a Linux [cgroup](https://docs.kernel.org/admin-guide/cgroup-v2.html); record peak and cause |
+| Process failures | Non-zero exit, signal or missing result file means failed; keep stderr |
+| Interrupted studies | Records are written before the optimizer is told; running trials are reconciled on restart |
+| Resuming | Same definition digest, space digest, build identifiers and optimizer version, or a new study |
+| Deduplication | Key of configuration, build, workload, hardware and measurement policy; repetitions are explicit |
+| Random seeds | Recorded for sampler, data generator and engine. A seed makes proposals repeatable only when execution is sequential and objective values repeat, which timings do not |
+| Distributed execution | Later: one measuring agent per host, a shared study, results never compared across hardware classes without labels |
+
+### Measurement interference
+
+Two trials on one machine share last-level cache, memory bandwidth, frequency headroom and the page cache. Running eight 2-worker trials on a 16-thread host does not measure eight configurations; it measures them under each other. Performance trials should hold an exclusive lock on the measurement resources, including against the optimizer's own CPU use. Parallel execution is acceptable for correctness checks, or on separate identical hosts.
+
+### PyO3
+
+If process start-up and data loading become a large share of trial time, [PyO3](https://pyo3.rs/) bindings could keep a loaded dataset in memory and evaluate configurations in process. That trades isolation for speed: a crash takes the orchestrator with it, peak memory is no longer per trial, warm allocators and caches carry over, and compile-time variants cannot be swapped. It suits microsecond-scale component screening, with finalists confirmed in separate processes. It is a possible later step, not part of the initial design.
+
+## Questions for maintainers
+
+- Is Python acceptable as an engineering-only dependency, and is Optuna 5.x the starting version?
+- Which compile-time choices become build variants?
+- Who provides a dedicated measurement machine? Without one, timing-based search results should be treated as exploratory.

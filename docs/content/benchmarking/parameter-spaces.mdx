@@ -1,0 +1,114 @@
+---
+status: proposed
+nav: Parameter spaces
+description: Declaring engineering parameters, why their combinations explode, and how constraints decide which configurations exist at all.
+---
+# Parameter spaces
+
+A **configuration** is one value for every parameter of a pipeline. A parameter is searchable only when its component declares it, with a type, a domain and the conditions under which it exists. Nothing is tuned by editing constants behind the framework's back. The declaration is part of the [component registry](component-registry.mdx); everything on this page is a proposed design.
+
+## Parameter kinds
+
+| Kind | Example | What the declaration must add |
+| --- | --- | --- |
+| Integer | worker count | Bounds and step, or an explicit list |
+| Continuous | hash map load factor | Bounds; rarely needed in an engine |
+| Categorical | order book implementation | Named choices with no assumed order |
+| Boolean | computation fusion | Default |
+| Logarithmic range | batch size, queue capacity | Base or listed powers, so that sampling is uniform in the exponent |
+| Conditional | zstd level | The parent value under which it exists |
+| Restricted combination | sequential with more than one worker | A predicate that rejects it |
+| Hardware dependent | SIMD width, GPU device | A capability query evaluated on the host |
+| Derived | ring size from batch size and latency budget | A formula; derived values are recorded but never searched |
+| Hierarchical | scheduler, then its policy, then the policy's constants | A tree of conditions |
+
+A numerical parameter that changes **what is computed**, such as a decay or a bar threshold, is not an engineering parameter. Changing it changes the output, so configurations that differ in it are not comparable under one [correctness contract](correctness.mdx). Such grids are [research sweeps](../execution/parameter-sweeps.mdx).
+
+## Combinatorial growth
+
+For $n$ parameters with finite domains $\Theta_i$, the Cartesian product has
+
+$$
+|\mathcal{C}| = \prod_{i=1}^{n} |\Theta_i|
+$$
+
+tuples. Adding a parameter multiplies the size; adding one value to a domain of size $k$ multiplies it by $(k+1)/k$. An illustrative declaration (proposed syntax):
+
+```yaml
+scheduler:
+  choices: [sequential, rayon, dedicated_workers]
+workers:
+  choices: [1, 2, 4, 8, 12, 16]
+batch_size:
+  choices: [256, 1024, 4096, 16384, 65536]
+queue_capacity:
+  choices: [64, 256, 1024, 4096, 16384]
+orderbook:
+  choices: [btree, dense_ladder, hybrid]
+event_layout:
+  choices: [aos, soa, columnar]
+compression:
+  choices: [none, lz4, zstd]
+computation_fusion:
+  choices: [true, false]
+```
+
+This gives $3 \cdot 6 \cdot 5 \cdot 5 \cdot 3 \cdot 3 \cdot 3 \cdot 2 = 24{,}300$ tuples before any constraint. At an assumed two minutes per evaluated configuration, repetitions included, exhaustive evaluation of one workload on one machine would take $24{,}300 \times 2 / 60 = 810$ hours, about 34 days. The two minutes are an illustrative assumption.
+
+## Tuples are not configurations
+
+Two different things shrink the product.
+
+**Duplicates.** A conditional parameter that does not exist still occupies an axis of the product. A sequential scheduler has no queue, so five tuples that differ only in `queue_capacity` describe one program. They must be merged, or the search spends budget re-measuring the same point and reports coverage it does not have.
+
+**Invalid tuples.** A rule excludes the combination: sequential execution with eight workers.
+
+With the two structural rules "sequential means one worker" and "only dedicated workers have a configurable queue", the valid distinct configurations follow by cases:
+
+| Scheduler | Factors | Valid |
+| --- | --- | ---: |
+| Sequential | $1 \cdot 5 \cdot 3 \cdot 3 \cdot 3 \cdot 2$ | 270 |
+| Rayon | $6 \cdot 5 \cdot 3 \cdot 3 \cdot 3 \cdot 2$ | 1,620 |
+| Dedicated workers | $6 \cdot 5 \cdot 5 \cdot 3 \cdot 3 \cdot 3 \cdot 2$ | 8,100 |
+| Total | | 9,990 |
+
+The second rule is a modelling choice: [Rayon](https://docs.rs/rayon/latest/rayon/) manages its own work-stealing deques, so this example exposes no queue capacity for it. A Rayon pipeline with a bounded channel between stages would have one, and the count would change.
+
+## The calculator
+
+<ParameterSpace />
+
+## Constraints
+
+| Constraint | Kind | Decided |
+| --- | --- | --- |
+| Sequential execution requires one worker | Restriction | From the configuration |
+| GPU parameters need a compatible GPU backend | Conditional | Configuration and host capability |
+| Compression level depends on the algorithm | Conditional | From the configuration |
+| Dense ladder needs a supported price range | Restriction | From the workload manifest |
+| Queue parameters apply only to queued execution | Conditional | From the configuration |
+| Some layouts need conversion before an operator | Derived step | From the registry's representations |
+| Estimated memory within budget | Restriction | From a [memory model](cost-models.mdx) |
+
+The layout row is not a rejection. The planner inserts a conversion, and its cost belongs to the configuration; comparing a columnar layout without its conversion would credit it with less work.
+
+A memory constraint relies on an estimate. A generic form, **proposed**, is
+
+$$
+\hat M(\theta) = M_{\text{base}} + M_{\text{state}}(\theta) + b \, s \, (\kappa w + q),
+$$
+
+with batch size $b$, bytes per event $s$, buffers per worker $\kappa$, $w$ workers and $q$ queued batches. An estimate that is too high hides good configurations; one that is too low admits processes that are killed. The runner therefore also enforces a hard limit, and records predicted against observed peaks so that the estimate can be corrected.
+
+## Encoding hierarchy
+
+The hierarchy is a tree: a choice enables a subtree. [ConfigSpace](https://automl.github.io/ConfigSpace/latest/) expresses it with conditions and forbidden clauses; [Optuna](https://optuna.org/) builds it at run time, by asking for a child parameter only inside the branch that needs it. The proposal is to keep one declarative schema in the registry and to translate it for whichever [optimizer](optimization-strategies.mdx) is used, so that validity has a single definition.
+
+Constraints should be checked **before** a process is launched. Rejected proposals are still recorded with the failing rule: a sampler that keeps proposing invalid points signals a badly encoded space.
+
+## Limits
+
+- Merged and rejected counts depend on the declared rules. A forgotten constraint shows up as crashes; a wrong one silently removes good configurations.
+- Discretizing a continuous range fixes the resolution of every later conclusion.
+- The calculator enumerates the space. Beyond a few million tuples, counts need a factorized method and search can only sample.
+- Counting says nothing about which parameters matter. Screening runs and [sensitivity views](explorer.mdx) should precede a large search, and most parameters should stay at defaults.

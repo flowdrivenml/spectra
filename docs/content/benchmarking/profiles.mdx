@@ -1,0 +1,77 @@
+---
+status: proposed
+nav: Optimization profiles
+description: Five proposed optimization profiles, their objectives and constraints, and why they may select different implementations.
+---
+# Optimization profiles
+
+A **profile** states what a run is optimizing for: a primary objective, secondary objectives, hard constraints and a workload class. It is declared before a search, so that the criterion is not chosen after seeing the results. All five are proposals; the numbers in a real profile must come from its users.
+
+| Profile | Minimize or maximize | Hard constraints | Workload class |
+| --- | --- | --- | --- |
+| Offline throughput | Maximize $T$; then CPU cost | Memory budget | Long historical datasets |
+| Incremental low latency | Minimize $L_{99}$; then its spread | No event loss, bounded queues, latency limit | Timed replay with bursts |
+| Memory constrained | Minimize $M$, or maximize $T$ under $M_{\max}$ | Peak memory limit | Representative datasets on the small machine |
+| Large parameter sweeps | Minimize time per completed grid | Memory budget for states | Many parameter states over shared inputs |
+| Balanced | Weighted distance to the ideal | Memory and latency sanity limits | A mixed suite |
+
+Every profile also requires $\operatorname{valid}(\theta) = 1$. The formulation is in [multi-objective optimization](multi-objective.mdx#formulation).
+
+## Offline throughput
+
+Large historical datasets, where only the total time matters. Priorities: sustained throughput, CPU utilization, memory bandwidth, parallelization across instruments and independent states, bounded memory and efficient materialization of outputs. Large batches, columnar layouts and coarse parallelism are natural candidates. Measure long enough that writing results and filesystem behaviour are included: a pipeline that defers its output looks fast until it has to flush. See [offline execution](../execution/offline.mdx).
+
+## Incremental low latency
+
+Incremental computation with the **same computational contracts** as offline processing. Priorities: processing latency, stable tail, predictable resource use, minimal allocation, bounded queues, correct backpressure and no data loss. Throughput is a constraint here: the pipeline must absorb peak arrival rate with headroom.
+
+Latency must be measured under a declared arrival process. Replaying as fast as possible measures throughput, and a load generator that waits for the system before sending the next event hides queueing delay (often called [coordinated omission](https://github.com/giltene/wrk2)). For an arrival rate $\lambda$ and fill-until-full batches of $b$ events, the first event of a batch waits about $(b-1)/\lambda$ before processing starts, so batch size is bounded by the latency limit unless batches also close on a timer.
+
+This profile concerns computational behaviour only. Spectra is independent of live exchange connectivity, order submission and execution infrastructure. See [incremental execution](../execution/incremental.mdx).
+
+## Memory constrained
+
+Machines with little memory. Sparse or hybrid books, compact layouts, smaller batches, fewer workers (each holds buffers), streaming instead of materializing, and recomputation instead of caching are candidates. Peak, not average, is what gets a process killed. A configuration that swaps is a failure even if it finishes.
+
+## Large parameter sweeps
+
+Many configurations of [sampling methods](../features/sampling/index.mdx) and features over the same data. Priorities: shared calculations, reuse of intermediates, fewer repeated decodes, compact per-parameter state and balanced worker allocation. The unit of merit is the **completed grid**, not one configuration: a plan that is slower for a single configuration can be far faster for ten thousand. See [parameter sweeps](../execution/parameter-sweeps.mdx).
+
+## Balanced
+
+A general-purpose choice for users who have not said what they need. It should avoid being bad anywhere rather than be best somewhere, and it must be evaluated on several workloads. One proposed criterion is the smallest worst-case ratio to the per-workload best:
+
+$$
+\theta_{\text{bal}} = \arg\min_{\theta} \max_{w \in W} \frac{t_w(\theta)}{\min_{\theta'} t_w(\theta')},
+$$
+
+where $t_w$ is processing time on workload $w$.
+
+## Why the implementations differ
+
+The following are **hypotheses to test**, not findings.
+
+| Component | Offline throughput | Incremental latency | Memory constrained | Sweeps |
+| --- | --- | --- | --- | --- |
+| Order book | Dense ladder where the range allows | Dense or hybrid, stable update cost | Sparse or tree | Shared book for all consumers |
+| Event layout | Columnar or SoA | Whatever avoids conversion on arrival | Compact columnar | SoA over parameter states |
+| Scheduler | Partitioned parallel | Dedicated pinned workers | Few workers | Cost-aware over graph nodes |
+| Batch size | Large | Small or time bounded | Small | Large |
+| GPU | Possible for state-heavy kernels | Unlikely: transfer and batching delay | Possible if it offloads state | Candidate for many states |
+
+The reason is the same in each row: implementations move cost between setup, per-event work, per-batch work and memory, and profiles weight these differently. The [Pareto explorer](multi-objective.mdx#explorer) offers these preferences over illustrative data.
+
+## Declaring a profile
+
+```yaml
+profile: incremental-low-latency      # proposed format
+objectives:
+  - { metric: latency_p99, goal: min }
+  - { metric: memory_peak, goal: min }
+constraints:
+  latency_p99_us: 500                 # illustrative value
+  dropped_events: 0
+workloads: [replay-burst-v1]
+```
+
+Changing a profile creates a new study: results ranked under one criterion are not relabelled under another. The measurements themselves can be reused when configuration, build, workload, hardware and policy match.

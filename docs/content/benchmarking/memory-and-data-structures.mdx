@@ -1,0 +1,147 @@
+---
+status: proposed
+nav: Memory and data structures
+description: Benchmarking memory choices and data structures, with order book reconstruction as the case study.
+---
+# Memory and data structure benchmarking
+
+Two structures with the same asymptotic bounds can differ greatly in running time. A lookup that follows pointers to scattered nodes and one that indexes a contiguous array are both cheap on paper; the first waits for memory at every step, the second often does not ([Drepper, 2007](https://www.akkadia.org/drepper/cpumemory.pdf)). The order book is a useful case study because it is updated constantly, read in order and sensitive to the shape of the market.
+
+## Contract first
+
+Implementations are comparable only if they promise the same observable behavior:
+
+- prices and quantities in exact integer or decimal units;
+- an absolute quantity per update, where zero removes the level;
+- best bid and ask, the first $k$ levels per side, and the full book in price order;
+- the same sequence-gap and invalid-input handling;
+- **no silent loss of levels**. A structure that holds only part of the price range or depth implements a different contract and must say so in its output.
+
+Equality is checked against a simple reference on every input ([correctness](correctness.mdx)).
+
+## Existing implementations
+
+| Source | Structure | Notes |
+| --- | --- | --- |
+| FinThesis [`BookStore`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/shared/domain/book/store.rs) | One `BTreeMap` per side from price to level | Reports whether an update changed state; snapshot replacement builds new maps |
+| Toxicflow [`OrderBook`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/orderbook.rs) | `BTreeMap` from integer price (scale $10^8$) to quantity | Sequence checks and validity counters |
+| Toxicflow `PriceLadder`, same file | One vector slot per tick in a fixed band, per side; cached best slot | Out-of-band levels are counted and not stored |
+
+Three properties of the ladder at that commit matter for benchmark design. They follow from reading the code, not from timing it.
+
+- The documented example of 20,000 slots at a 0.01 tick covers a price band 200 wide in quote currency, with 16 bytes per optional quantity, about 640 kB for both sides.
+- After the best level is removed, the rescan starts at the edge of the band rather than at the previous best, so its cost grows with the empty headroom beyond the touch.
+- Counting the levels scans the whole band.
+
+### Measurements
+
+A [Toxicflow test](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/tests/stage3_toxicflow_4.rs) replays one trace through both books and prints throughput, per-event latency percentiles, allocation counts and peak resident memory. **No results of it are recorded in the repository, so none are quoted here.** Its design also limits what a run could show:
+
+- the trace is synthetic and seeded: 50,000 events of one to four level changes within 40 ticks of a random-walking mid, from a 50-level snapshot;
+- the mid is clamped to a range inside the ladder's band, so overflow is never exercised;
+- only updates are timed, not reads;
+- each event is timed individually, so timer overhead is inside the figures;
+- peak resident memory of one process is monotonic, so the second book cannot be measured separately;
+- the build profile is whatever the test is invoked with.
+
+It is a good differential fixture and a starting point for a [microbenchmark](microbenchmarks.mdx), not evidence about which structure is faster on a market.
+
+## Candidate representations
+
+$n$ is the number of active levels per side, $k$ the requested depth, $W$ the number of ladder slots.
+
+| Representation | Update | Best price | First $k$ levels | Snapshot rebuild | Memory |
+| --- | --- | --- | --- | --- | --- |
+| `BTreeMap` | $O(\log n)$ | $O(\log n)$ | $O(\log n + k)$ | $O(n \log n)$ by insertion | $O(n)$, nodes partly filled |
+| Dense ladder | $O(1)$; rescan up to $O(W)$ when the best is removed | $O(1)$ cached | Slots scanned grow with gaps | $O(W + n)$ | $O(W)$ |
+| Paged (sparse) ladder | $O(1)$ through a page directory | $O(1)$ cached | As dense, skipping empty pages | $O(n)$ plus page allocation | Occupied pages plus directory |
+| Sorted vector, best at the end | Search $O(\log n)$; insert or delete $O(n)$ | $O(1)$ | $O(k)$ contiguous | $O(n)$ if sorted input | $O(n)$, compact |
+| Hash map with ordered index | Quantity change $O(1)$ expected; new level $O(\log n)$ | From the index | Needs the index or a sort | $O(n \log n)$ | Two structures |
+| Hybrid: dense window and ordered overflow | $O(1)$ near the touch | $O(1)$ | Window, then overflow | $O(W + n)$ | $O(W + n_{\text{far}})$ |
+| Adaptive: switches representation | Depends | Depends | Depends | Conversion cost | Peak during conversion |
+| Fixed depth, top $N$ only | $O(\log N)$ or $O(N)$ | $O(1)$ | $O(k)$ for $k \le N$ | $O(n)$ | $O(N)$ |
+
+A fixed-depth structure cannot refill a level that leaves the top $N$ unless something else keeps the rest of the book. It is valid only for a source that itself publishes top-$N$ snapshots, or as a cache over a complete book.
+
+### Behavior in practice
+
+| Representation | Locality and allocation | Price range | Worst case |
+| --- | --- | --- | --- |
+| `BTreeMap` | Contiguous inside a node, pointers between nodes; allocates as nodes split | Unbounded | Deep, churning book with frequent node changes |
+| Dense ladder | Contiguous; preallocated, none afterwards | Bounded by $W$ | Sparse book, wide spread, repeated removal of the best |
+| Paged ladder | Contiguous within a page; allocates on new pages | Unbounded with a resizable directory | Very sparse levels, one page each |
+| Sorted vector | Fully contiguous; rare growth | Unbounded | Insertions far from the best in a large book |
+| Hash map with index | Scattered | Unbounded | Frequent creation and removal of levels |
+
+The standard library describes why its map is a B-tree rather than a binary tree: each node holds an array of elements, which reduces allocations and improves cache behavior at the price of more comparisons ([`BTreeMap` documentation](https://doc.rust-lang.org/std/collections/struct.BTreeMap.html)).
+
+## Market conditions
+
+| Characteristic | What it stresses |
+| --- | --- |
+| Tick size and price range | Slots needed for a given price band |
+| Spread and depth density | Empty slots scanned by a ladder |
+| Number of active levels | Tree height, vector shifting, memory |
+| Update and cancellation frequency | Allocation churn, removals of the best |
+| Updates per read | Whether to pay on write or on read |
+| Snapshot frequency | Rebuild cost, which can outweigh updates |
+| Price movement | Ladder overflow and recentring |
+
+Workloads should cover these on purpose, including recorded and synthetic cases ([workloads](workloads.mdx)). A result from one instrument and one period is a result about that workload only.
+
+## Prices outside a ladder
+
+With base slot $b$ and capacity $W$, a price at slot $s$ fits only if $0 \le s - b < W$. A bounded ladder needs an explicit policy for the rest.
+
+| Policy | Exactness | Cost |
+| --- | --- | --- |
+| Reject and mark the book invalid | Exact until the first overflow, then unusable until a new snapshot recentres it | Lost coverage, resynchronization |
+| Ordered overflow structure | Exact | Two code paths, migration between them |
+| Recentre the window | Exact only if every level leaving the window is retained and every level entering it is known | Copy of up to $W$ slots |
+| Wider band | Exact while the range holds | Memory grows with the range, not with the levels |
+| Drop silently | Not acceptable | None, which is the danger |
+
+Counting overflow without storing it, as `PriceLadder` does, is the first policy and leaves the check to the caller. Recentring alone cannot recover a level that was rejected earlier. A benchmark must include a trace that leaves the band, or it has not tested the ladder's failure case.
+
+## Comparison under changing conditions
+
+The estimates below count weighted cache-line touches from a stated model. They rank nothing; they show which variable each structure is sensitive to.
+
+<OrderBookComparison />
+
+**Model.** With density $\rho$, occupied span $S = n/\rho$ ticks, price movement $M$ ticks, $u$ updates per read and weight 1 for a random line, $1/4$ for each following sequential line of four 16-byte slots, write $\ell(x) = \lceil x/4 \rceil$:
+
+| Structure | Update | Read of $k$ levels | Snapshot rebuild | Bytes, both sides |
+| --- | --- | --- | --- | --- |
+| Tree, $h = \lceil \log_8 (n+1) \rceil$ | $2h$ | $h + \lceil k/8 \rceil$ | $4nh$ | $2n \cdot 16 / 0.7$ |
+| Dense | $1 + 0.02 \cdot \ell(x)/4$, with $x = 1/\rho$ or $W/2$ for an edge rescan | $1 + (\ell(k/\rho) - 1)/4$ | $\ell(2W)/4 + 2n$ | $32 W$ |
+| Paged, 256-slot pages | $2 + 0.02 \cdot \ell(1/\rho)/4$ | $2 + (\ell(k/\rho) - 1)/4$ | $4n$ | $2 (4096 P + 8 \lceil (S+M)/256 \rceil)$ with $P = \lceil (S/256)(1 - e^{-256 \rho}) \rceil$ pages |
+| Sorted vector | $\tfrac12 \log_2 (n+1) + 0.2 \cdot \ell(\min(n/2, 50))/4$ | $1 + (\ell(k) - 1)/4$ | $\ell(2n)/4$ | $48 n$ |
+
+The cycle cost is $u \cdot$ update $+$ read. The ladder band is $W = \min(\lfloor B/32 \rfloor, 2(S+M))$ slots per side for a budget of $B$ bytes, and it holds the whole range only if $W \ge S + M$. The constants (fanout 8, fill 0.7, 2% of updates removing the best, 20% of updates inserting or deleting, updates 50 levels from the best) are **assumptions**. The model omits comparisons, branch misprediction, allocation, hardware prefetching and whether the structure fits in a cache level.
+
+## Memory choices to benchmark
+
+[Memory management](../execution/memory.mdx) states the budget and default techniques. Each item here is an alternative to measure against that default.
+
+| Choice | Measure | Watch for |
+| --- | --- | --- |
+| Standard or alternative global allocator, such as [jemalloc bindings](https://github.com/tikv/jemallocator) or [mimalloc bindings](https://github.com/purpleprotocol/mimalloc_rust) | Allocation-heavy stage time, peak resident memory | Gains that disappear once allocations are removed |
+| Arena, for example [bumpalo](https://docs.rs/bumpalo) | Allocation cost, peak bytes | Memory held until the arena resets |
+| Object pools and buffer reuse | Allocations per event, latency tail | Stale contents, hidden retention |
+| Preallocation and ring buffers | Steady-state allocations | Capacity chosen for one workload |
+| Contiguous storage and structure of arrays | Cache misses, traversal throughput | Slower access to all fields of one record |
+| Cache-line alignment and padding | Multi-worker scaling | Larger footprint |
+| Chunk and batch size | Throughput, retained memory | Optimum differs per stage |
+| Memory mapping | Wall time cold and warm, page faults | Cost moves into page faults; mapped pages complicate accounting |
+| Zero-copy views | Copied bytes, lifetime of source buffers | A small view can keep a large buffer alive |
+| Copy-on-write snapshots | Bytes copied per boundary | Copy bursts when many writers diverge |
+
+Allocation counts come from an instrumented allocator ([`GlobalAlloc`](https://doc.rust-lang.org/std/alloc/trait.GlobalAlloc.html)) or a heap [profiler](profiling.mdx), in runs kept separate from timing runs.
+
+## Reporting rules
+
+- State the workload, its characteristics above and the build.
+- Report update and read cost separately, plus peak memory, bytes per level and allocations.
+- Report latency distributions for updates, not only the mean: rescans and node splits are tail events.
+- Show the conditions under which the ranking reverses, or say that they were not searched.

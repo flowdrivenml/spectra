@@ -1,0 +1,129 @@
+---
+status: proposed
+nav: Component registry
+description: The metadata an implementation declares, a proposed Rust interface, and how a new implementation becomes benchmarkable without changing the optimizer.
+note: Proposed interface · no code exists
+---
+# Component registry
+
+The registry is the list of what can be composed. It answers: which contracts exist, which implementations satisfy them, what each one needs, and how to run it. A contributor adds to the list; the generator, runner and optimizer read it.
+
+## What should be benchmarkable
+
+The matrix lists the dimensions the registry should eventually be able to describe, by engineering domain. A dimension is something to experiment with; it does not imply that several implementations exist or that all combinations are valid. In every representation experiment the logical canonical event contract stays fixed while its physical layout varies, and no optimization may change what a market event means.
+
+<ComparisonMatrix />
+
+How particular domains are measured is described under [memory and data structures](memory-and-data-structures.mdx), [component benchmarks](component-benchmarks.mdx) and [CPU and GPU](cpu-and-gpu.mdx).
+
+## What an implementation declares
+
+| Field | Purpose |
+| --- | --- |
+| Component and implementation identifiers, version | Stable identity; the version changes when behaviour or performance-relevant code changes |
+| Computational contract and its version | What it can replace |
+| Inputs and outputs | Schemas and units |
+| Execution modes | Offline, incremental or both |
+| Supported representations | Layouts it accepts without an adapter |
+| Hardware requirements | Instruction set, device, minimum memory |
+| Parameter schema and constraints | The search space, including conditions between parameters |
+| Dependencies and compatibility | Other components or capabilities it needs or excludes |
+| Expected complexity | A claim that [scaling benchmarks](component-benchmarks.mdx) can test |
+| Memory estimate | A function of workload size and parameters, checked against measurement |
+| Determinism and numeric guarantees | Bitwise, tolerance, or order-dependent |
+| Fixtures | Small deterministic inputs it must pass |
+| Reference implementation and validation strategy | What it is compared with, and how |
+
+Declarations are claims. The framework tests them: a capability that was never exercised is shown as untested.
+
+## Proposed Rust interface
+
+The contract is a trait with associated types. The descriptor is data. The link between them is one function pointer per trial, so the measured loop stays monomorphized.
+
+```rust
+// Proposed design, abbreviated. Nothing here is implemented.
+
+/// A computational contract. Semantics live in its conformance suite.
+pub trait OrderBook: Sized {
+    type Params: serde::de::DeserializeOwned;
+
+    fn open(params: &Self::Params, instrument: &InstrumentSpec) -> Result<Self, Reject>;
+    /// Atomic: a rejected update leaves the book unchanged.
+    fn apply(&mut self, update: &DepthUpdate<'_>) -> Result<(), Reject>;
+    /// Present, absent, or unknown outside coverage.
+    fn best(&self, side: Side) -> Liquidity<Level>;
+    fn top(&self, side: Side, n: usize) -> impl Iterator<Item = Level>;
+}
+
+pub struct Descriptor {
+    pub contract: ContractId,        // "order-book@1"
+    pub implementation: &'static str, // "dense-ladder"
+    pub version: &'static str,
+    pub reference: bool,
+    pub params: &'static [ParamSpec], // types, ranges, conditions
+    pub requires: &'static [Capability], // e.g. BoundedPriceRange
+    pub determinism: Determinism,
+    pub hardware: &'static [HardwareFeature],
+}
+
+pub struct Registration {
+    pub descriptor: Descriptor,
+    pub conformance: fn(&Fixtures) -> ConformanceReport,
+    pub run: fn(&TrialRequest) -> Result<TrialOutput, TrialError>,
+}
+
+/// Generic drivers: written once per contract, instantiated per implementation.
+pub fn book_registration<B: OrderBook>(descriptor: Descriptor) -> Registration {
+    Registration {
+        descriptor,
+        conformance: conformance::order_book::<B>,
+        run: workload::replay_book::<B>,
+    }
+}
+
+/// The explicit list.
+pub fn register(registry: &mut Registry) {
+    registry.add(book_registration::<TreeBook>(TREE));
+    registry.add(book_registration::<DenseBook>(DENSE));
+}
+```
+
+A real `run` for a pipeline composes several contracts. Each admitted combination is then its own instantiation, which is why the set of compile-time combinations has to stay bounded.
+
+### Explicit list or automatic discovery
+
+| Option | Advantage | Limitation |
+| --- | --- | --- |
+| Explicit `register` function | Visible, deterministic, ordinary Rust | One line to add; a forgotten line hides an implementation |
+| [`linkme`](https://docs.rs/linkme/latest/linkme/) distributed slices | Implementations register where they are defined | Relies on linker sections; an unlinked crate silently contributes nothing |
+| [`inventory`](https://docs.rs/inventory/latest/inventory/) | Similar, across crates | Runs constructors before `main`; same visibility risk |
+
+The explicit list is proposed first. A test can assert that every expected identifier is present.
+
+## Adding an implementation
+
+1. Implement the contract's trait in its own module or crate.
+2. Run the contract's conformance suite and the differential test against the reference.
+3. Write the descriptor: identity, parameters, constraints, guarantees.
+4. Add one registration line; put heavy dependencies behind a Cargo feature.
+5. Run the existing study definitions. The new implementation appears as one more choice.
+
+The optimizer does not change. Its search space is derived from descriptors: a categorical choice of implementation, with that implementation's parameters active only when it is chosen. Constraints remove candidates before they are built. An existing study does **not** silently absorb a new choice, because a study's definition is pinned; adding the implementation starts a new study revision that can reuse earlier verified measurements.
+
+## Data flow
+
+```mermaid Proposed relationship between registry, generator, runner, verifier, optimizer and results
+flowchart LR
+    R[Component registry] --> G[Configuration generator]
+    W[Workload manifests] --> G
+    G -- admissible candidate --> B[Benchmark runner]
+    B -- outputs --> V[Correctness verifier]
+    B -- measurements --> D[(Results database)]
+    V -- verdict --> D
+    D -- verified results --> O[Optimization engine]
+    O -- next proposal --> G
+```
+
+## Trust
+
+A registered implementation is code that runs on the benchmarking machine. Registration says nothing about correctness, safety or licence. Contributions are reviewed like any other code, and benchmarks of unreviewed contributions do not run on shared hardware with credentials.

@@ -1,0 +1,108 @@
+---
+status: proposed
+nav: Design philosophy
+description: Interchangeable implementations of explicit contracts, the concepts that must stay separate, and the trade-offs of compile-time and run-time composition.
+---
+# Design philosophy
+
+Spectra should make it cheap to try another implementation and hard to adopt a wrong one. Two rules follow.
+
+1. A component is defined by a **computational contract**, not by the code that happens to implement it.
+2. An implementation earns its place by passing the contract's checks and then by measurements on declared workloads, not by argument.
+
+Unconventional ideas are welcome on exactly those terms. A linear scan may beat a tree for shallow books; a benchmark can find out. A result that shows no improvement is recorded too, so that it is not rediscovered.
+
+## Seven concepts to keep apart
+
+| Concept | Question it answers | Example | What goes wrong when mixed |
+| --- | --- | --- | --- |
+| Logical contract | What must be computed? | Apply depth updates in order; report best price, or unknown | A faster variant silently drops a rule |
+| Physical implementation | How is it computed? | Tree, dense ladder, sorted vector | One structure's limits become part of the definition |
+| Configurable parameter | What can be set on an implementation? | Grid bounds, batch size, queue capacity | Settings of different implementations are compared as if equal |
+| Hardware capability | What does the machine offer? | Core count, vector instructions, device memory | A profile is applied to a machine it was never measured on |
+| Execution policy | How are resources used? | Scheduler, worker count, backpressure | Scheduling effects are credited to the kernel |
+| Benchmark workload | On which input? | A pinned recording with a manifest | The result is generalized beyond its data |
+| Performance objective | What counts as better? | Time, peak memory, tail latency | A memory regression hides behind a throughput gain |
+
+A measurement is meaningful only as a statement about all of them: *this implementation, with these parameters and this policy, on this hardware, ran this workload with these values of these objectives.*
+
+## Contracts before implementations
+
+A contract fixes more than a function signature:
+
+- inputs, outputs and their units;
+- ordering requirements and what a gap or reset does;
+- what is **unknown** as opposed to absent, for example a level outside a feed's coverage;
+- the numeric policy: exact, or a tolerance per output;
+- the error behaviour: which inputs are rejected, and that rejection leaves state unchanged;
+- a conformance suite and a reference implementation.
+
+FinThesis already applies this idea to order book storage. Its research crates define depth traits that distinguish present, absent and unknown liquidity, and implement them with [tree, sorted-vector and dense stores](https://github.com/flowdrivenml/finthesis/tree/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/books/src). Spectra could learn from, or adapt, that design.
+
+Two implementations that differ in what they can represent are not interchangeable everywhere. A bounded ladder satisfies the contract only on workloads that respect its bounds, and it must say so.
+
+## Illustrative component families
+
+These are candidates, not commitments. The names are refined from a first sketch where the sketch mixed concepts.
+
+| Contract | Candidate implementations | Refinement |
+| --- | --- | --- |
+| Order book store | Tree map, dense ladder, sorted vector, paged sparse ladder, hybrid | Dense and sparse differ in failure behaviour, not only speed |
+| Scheduler | Sequential, static partition, work stealing, dedicated workers, cost-aware | A Rayon scheduler *is* a work-stealing one; cost-awareness is a grouping policy that can feed several executors |
+| Event representation | Array of structures, structure of arrays, Arrow-compatible batches | Arrow is one columnar layout, not a separate family |
+| Kernel backend | Scalar, vectorized, device | Parallel CPU is a scheduler combined with a kernel, not a third backend |
+
+## Compile-time and run-time composition
+
+A benchmark runner wants to choose implementations from a configuration file. A hot loop wants the compiler to know them. Both are possible if the choice is resolved **once, outside the loop**.
+
+| Mechanism | Binding | Use it for | Trade-off |
+| --- | --- | --- | --- |
+| Traits with generics | Compile | Per-event and per-row code | Monomorphized, inlinable; build time and code size grow with combinations |
+| Enums | Run | A small closed set of choices | Static calls after a match; adding a variant edits the enum |
+| Trait objects | Run | Coarse calls: per batch, per file, per trial | One indirect call, no inlining across it; see [trait objects](https://doc.rust-lang.org/book/ch18-02-trait-objects.html) |
+| Cargo features | Build | Heavy optional dependencies such as a GPU stack | Features are [unified across a build](https://doc.rust-lang.org/cargo/reference/features.html), so they cannot express two exclusive variants in one binary |
+| Build variants | Build | Allocator, target CPU, link-time and profile-guided optimization | Each variant is a separate artifact with its own identity |
+| Configuration-driven factory | Run | Turning a candidate description into a runnable trial | Invalid combinations must be rejected before construction |
+| Explicit registry | Either | Listing what exists, with metadata | One line per implementation to maintain |
+| Generated combinations | Build | Monomorphizing a bounded set of pipelines | Combinatorial growth; generate only what constraints admit |
+
+The proposed default: **generics inside a stage, run-time selection between stages**. A batch is the natural boundary. A kernel that processes 64 Ki rows can be chosen through a pointer call with no measurable share of its cost, while a call per price level cannot.
+
+```rust
+// Proposed sketch, not an implementation.
+fn drive<B: OrderBook>(book: &mut B, batch: &DepthBatch) -> Result<(), Reject> {
+    for update in batch.updates() {
+        book.apply(update)?; // static dispatch, inlinable
+    }
+    Ok(())
+}
+
+enum Store { Tree(BTreeStore), Dense(DenseStore) }
+
+impl Store {
+    fn drive(&mut self, batch: &DepthBatch) -> Result<(), Reject> {
+        match self {           // one branch per batch
+            Store::Tree(b) => drive(b, batch),
+            Store::Dense(b) => drive(b, batch),
+        }
+    }
+}
+```
+
+The price of modularity should itself be measured: benchmark the reference pipeline once composed through the interfaces and once written directly.
+
+## Try a composition
+
+<ComponentAssembly />
+
+The rules shown are proposed and qualitative. An admissible variant still has to pass [equivalence checks](correctness.mdx) before any timing is meaningful.
+
+## Principles
+
+- **Reference first.** Every contract has a plain sequential implementation that others are compared with.
+- **Correctness gates performance.** A failed check removes a candidate; it is never a penalty term to be traded against speed.
+- **No silent semantic change.** Skipping validation, reordering events or lowering precision defines a different computation and needs a different identity.
+- **Measure the whole.** A faster component is a hypothesis about a faster pipeline.
+- **Selection is local.** A choice holds for the workloads and hardware it was measured on.
+- **Keep the losers.** Rejected and slower candidates stay in the record with the reason.

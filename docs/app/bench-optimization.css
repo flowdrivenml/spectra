@@ -1,0 +1,254 @@
+/* Benchmarking: optimization views. */
+.bench-opt fieldset {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 0.4rem 0.6rem 0.6rem;
+}
+.bench-opt legend {
+  font-size: 0.9rem;
+  padding: 0 0.3rem;
+}
+.bench-opt select,
+.bench-opt input[type="file"] {
+  max-width: 100%;
+  border: 1px solid var(--strong);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--heading);
+  padding: 0.3rem 0.4rem;
+}
+.bench-opt input[type="checkbox"],
+.bench-opt input[type="range"] {
+  accent-color: var(--primary);
+}
+.bench-opt .controls label {
+  max-width: 100%;
+}
+.bench-opt :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.bench-opt .space-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: 0.6rem;
+}
+.bench-opt .space-grid button {
+  margin: 0.15rem 0.3rem 0.15rem 0;
+  padding: 0.15rem 0.5rem;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.82rem;
+}
+.bench-opt .rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  font-size: 0.92rem;
+}
+.bench-opt label.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.bench-opt .readout {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.bench-view {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-width: 0;
+}
+.bench-opt .tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.5rem;
+}
+.bench-opt .tabs button[aria-selected="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--paper);
+}
+.bench-opt .view-head {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  font: 700 1.2rem/1.3 var(--font-display);
+  color: var(--heading);
+}
+.bench-opt h4 {
+  font-weight: 700;
+  color: var(--heading);
+}
+.bench-opt caption {
+  text-align: left;
+  padding-bottom: 0.3rem;
+}
+.demo.bench-opt td.wrap {
+  white-space: normal;
+  text-align: left;
+  min-width: 9rem;
+  overflow-wrap: anywhere;
+}
+.bench-opt .record {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.2rem 0.9rem;
+  overflow-wrap: anywhere;
+}
+.bench-opt .record dt {
+  color: var(--quiet);
+}
+.bench-opt .status-invalid,
+.bench-opt .status-failed,
+.bench-opt .status-timeout,
+.bench-opt .status-oom,
+.bench-opt .status-pruned {
+  border-left: 3px double var(--coral);
+  padding-left: 0.6rem;
+}
+.bench-bars > div {
+  display: grid;
+  grid-template-columns: minmax(5rem, 9rem) minmax(3rem, 1fr);
+  align-items: center;
+  column-gap: 0.6rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+.bench-bars .track > span {
+  display: block;
+  height: 0.7rem;
+  border-radius: 0 4px 4px 0;
+}
+.bench-bars .value {
+  grid-column: 2;
+  font: 0.8rem var(--font-mono);
+  color: var(--quiet);
+}
+.bench-chart .chart-title {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--heading);
+}
+.bench-chart .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  list-style: none;
+  padding: 0;
+  font-size: 0.85rem;
+}
+.bench-chart .legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.bench-chart .legend li > span {
+  width: 1rem;
+  height: 3px;
+}
+.bench-chart .legend .mark {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--quiet);
+}
+.bench-chart .legend .mark.front {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.bench-chart .legend .mark.out {
+  border-radius: 0;
+  border-width: 0 0 2px;
+  rotate: -45deg;
+}
+.bench-chart .legend .mark.pick {
+  border-radius: 0;
+  border-color: var(--heading);
+  rotate: 45deg;
+}
+.bench-opt .gridline {
+  stroke: var(--line);
+}
+.bench-opt .cursor {
+  stroke: var(--strong);
+  stroke-dasharray: 3 3;
+}
+.bench-opt .point {
+  cursor: pointer;
+}
+.bench-opt .point.rest circle + circle {
+  fill: none;
+  stroke: var(--quiet);
+  stroke-width: 1.4;
+}
+.bench-opt .point.front circle + circle {
+  fill: var(--gold);
+}
+.bench-opt .point.out path {
+  stroke: var(--quiet);
+  opacity: 0.6;
+}
+.bench-opt .point .pick {
+  fill: none;
+  stroke: var(--heading);
+  stroke-width: 2;
+  opacity: 1;
+}
+.bench-opt .point .chosen {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.5;
+}
+.bench-opt .frontline {
+  fill: none;
+  stroke: var(--gold);
+  stroke-dasharray: 3 4;
+  opacity: 0.6;
+}
+.demo.bench-opt .loop {
+  min-width: 640px;
+}
+.bench-opt .loop .lane {
+  font-weight: 700;
+  fill: var(--heading);
+}
+.bench-opt .loop .edge {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.3;
+}
+.bench-opt .loop .edge.back {
+  stroke-dasharray: 5 4;
+}
+.bench-opt .loop .node {
+  cursor: pointer;
+}
+.bench-opt .loop .node rect {
+  fill: var(--surface);
+  stroke: var(--strong);
+}
+.bench-opt .loop .node text {
+  fill: var(--heading);
+}
+.bench-opt .loop .node.off {
+  opacity: 0.4;
+}
+.bench-opt .loop .node.current rect {
+  stroke: var(--gold);
+  stroke-width: 3;
+}
+.demo.bench-opt .bench-chart svg,
+.demo.bench-opt .loop {
+  max-width: 760px;
+  margin-inline: auto;
+}
+.bench-opt .loop .arrow {
+  fill: var(--gold);
+}

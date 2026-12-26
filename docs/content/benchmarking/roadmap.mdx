@@ -1,0 +1,51 @@
+---
+status: proposed
+nav: Implementation roadmap
+description: An incremental order of work in which each phase is useful on its own and has an exit criterion.
+---
+# Implementation roadmap
+
+The order follows dependencies: nothing is optimized before it can be verified, and no search runs before measurement noise is understood. No dates are given. Each phase should be useful if the next one never happens.
+
+```mermaid Proposed dependencies between phases
+flowchart TD
+    P1[1 Foundations] --> P2[2 Component comparison]
+    P2 --> P3[3 Pipeline benchmarking]
+    P2 --> P4[4 Automated optimization]
+    P3 --> P4
+    P3 --> P5[5 Engineering environment]
+    P3 --> P6[6 Runtime planning]
+    P4 --> P6
+    P2 --> P7[7 Advanced acceleration]
+    P3 --> P7
+```
+
+| Phase | Contents | Done when |
+| --- | --- | --- |
+| 1 Foundations | One or two contracts with reference implementations; deterministic fixtures; conformance and differential tests; [Criterion.rs](https://github.com/criterion-rs/criterion.rs) microbenchmarks; a trial runner that writes JSON with environment and workload identity; time, peak memory and allocation counts | Two people can run the same definition and get records that say whether they are comparable |
+| 2 Component comparison | Explicit registry; order book alternatives; a layout comparison; component workloads; comparison reports | A book or layout choice is justified by a published report including its failure cases |
+| 3 Pipeline benchmarking | Pinned representative recordings; end-to-end runs; stage instrumentation and its overhead; worker scaling; held-out workloads | A component result has been confirmed or refuted end to end |
+| 4 Automated optimization | Parameter schemas and constraints; [Optuna](https://optuna.org/) orchestration; persistent studies; pruning on failure; multi-objective fronts | A search finds no invalid candidate acceptable and its winner holds on held-out workloads |
+| 5 Engineering environment | Explorer; history; regression reports; profiler integration; hardware profiles | A regression is detected and attributed without manual file comparison |
+| 6 Runtime planning | Calibrated cost models; worker allocation; physical plan choice for the graph | Predicted and actual costs are reported, and the planner beats a fixed default on held-out workloads |
+| 7 Advanced acceleration | SIMD kernels, GPU experiment, hybrid execution, advanced memory work | Each survives comparison with an optimized multicore baseline end to end |
+
+## Dependencies on the engine
+
+Phases 1 and 2 need contracts and at least two implementations of something, not a finished engine. Candidates that already exist are described under [existing work](existing-work.mdx): book stores and decoders in FinThesis, reference estimators and an oracle book in Toxicflow. The [E5 case study](../execution/benchmarking.mdx) can run in phase 1 with Toxicflow unmodified as the reference; its optimized counterpart is Spectra work that does not exist yet ([D015](../decisions/index.mdx#d015-initial-benchmark-selection)).
+
+The canonical event contract ([D001](../decisions/index.mdx#d001-canonical-market-event-representation)) is the main blocker for anything beyond isolated kernels.
+
+## Keeping it small
+
+For a small team:
+
+- start with files and directories, not a database service;
+- one dedicated or quiet machine, with its limits stated, before a benchmark farm;
+- random or grid search before anything adaptive;
+- the explorer reads exported files and needs no backend;
+- no scheduler, allocator or GPU work before a profile shows it matters.
+
+## Deliberately later or out of scope
+
+Distributed benchmarking, automatic selection of profiles at run time, and accepting untrusted community implementations on shared hardware all depend on evidence and governance that do not exist. They appear under [research directions](research-directions.mdx) or [open questions](open-questions.mdx), not in a phase.

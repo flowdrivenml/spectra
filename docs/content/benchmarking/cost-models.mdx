@@ -1,0 +1,161 @@
+---
+status: proposed
+nav: Scheduling and cost models
+description: A proposed operator cost model, the planning loop that calibrates it, and where additive costs stop working.
+---
+# Scheduling and runtime cost models
+
+A planner that assigns work to workers needs an estimate of what each piece of work costs. This page proposes that estimate, the loop that would correct it from measurements and the ways it fails. It does not choose a scheduler: the candidates are compared in [CPU scheduling](../execution/cpu-scheduling.mdx) and the choice is open as [D005](../decisions/index.mdx#d005-cpu-scheduling-architecture).
+
+## Starting points
+
+**Original engineering draft (not implemented).** An earlier draft of the calculation flow proposed to:
+
+- start from a fixed split, for example one input thread, eight feature workers and one output thread on a ten-core machine, and then let measurements decide the allocation;
+- group features by shared derived streams, never by feature count;
+- sort work groups by benchmarked cost and give each to the currently lightest worker;
+- estimate state and buffer memory before the run, and reduce buffering or workers, split parameter states into waves, or refuse to start;
+- record predicted against actual cost after each run.
+
+**Existing implementation, FinThesis.** The normalization [scheduler](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/lab/normalize/scheduler.rs) runs independent tasks on a bounded set of threads from a first-in, first-out queue, returns results in input order, and has a variant that reserves estimated memory and scratch space before a task executes. The [estimates](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/lab/normalize/resources/estimate.rs) are heuristic allowances, which the source states are scheduling limits and not operating-system limits. A shared [compute budget](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/lab/normalize/resources/compute.rs) stops nested parallelism from multiplying threads. These are reusable ideas for admission and thread accounting. The tasks are independent files and streams, so they do not solve placement of a feature graph with shared state.
+
+**Proposed.** The model and planning loop below.
+
+## Operator cost model
+
+As a first hypothesis, the single-core time of operator $i$ is linear in the work it sees:
+
+$$
+\widehat{C}_i = \alpha_i N_{\mathrm{events}} + \beta_i N_{\mathrm{updates}} + \gamma_i N_{\mathrm{bars}} + \delta_i
+$$
+
+Here $N_{\mathrm{events}}$ counts trade events, $N_{\mathrm{updates}}$ book level updates and $N_{\mathrm{bars}}$ emitted bars; $\delta_i$ is setup and teardown. This is a **proposed Spectra cost model**, not an established result, and every coefficient has to be fitted on the target machine.
+
+One operator usually carries many parameter states. A proposed extension for operator $i$ with $P_i$ states is
+
+$$
+\widehat{C}_i = \sum_{s \in S_i} N_s \left( a_{is} + P_i \, b_{is} \right) + N_{\mathrm{bars}} \left( \gamma_i + P_i \, \eta_i \right) + \delta_i
+$$
+
+where $S_i$ is the set of input streams the operator reads, $a_{is}$ is shared work per record and $b_{is}$ the work per state. The split matters: doubling a sweep does not double the shared part.
+
+| Factor | How it enters | Caveat |
+| --- | --- | --- |
+| Input event types | One coefficient per stream in $S_i$ | Snapshot and incremental depth records differ by orders of magnitude |
+| Parameter states | $P_i b_{is}$ | $b$ rises when the state array leaves a cache level |
+| Window size $w$ | Constant for rolling sums, $\log w$ for ordered structures, $w$ for recomputation | Depends on the algorithm, so it belongs to the implementation identity |
+| Order book depth | Coefficient per level traversed, depth $k$ | See [data structures](memory-and-data-structures.mdx) |
+| Memory layout | Separate coefficients per layout | Not transferable between layouts |
+| Shared dependencies | Charged once per place where they are computed | Below |
+| Materialization | $N \cdot (c_{\mathrm{write}} + c_{\mathrm{read}})$ plus its bytes | Only if it replaces recomputation |
+| Hardware | A coefficient set per machine profile | Fit again after a CPU, toolchain or flag change |
+| Parallel overhead | Per batch and worker: queueing, wake-up, joining | Dominates small batches |
+| Data transfer | Bytes over bandwidth plus latency | See [CPU and GPU](cpu-and-gpu.mdx) |
+
+### Shared dependencies
+
+A cost belongs to a node of the [computational graph](../execution/computational-graph.mdx), not to each consumer of it. For an assignment $A$ of operators to workers, with $D_w$ the set of dependencies needed by the operators on worker $w$, the load is
+
+$$
+L_w = \sum_{i \in A_w} \widehat{C}_i + \sum_{d \in D_w} \widehat{C}_d
+$$
+
+when dependencies are recomputed wherever they are needed. Materializing $d$ once and sharing it replaces the repeated term by transfer and retention costs. The marginal cost of placing an operator therefore depends on what is already on the worker.
+
+### Memory
+
+$$
+\widehat{M} = \sum_{\text{copies}} M_{\mathrm{state}} + M_{\mathrm{batch}} N_{\mathrm{outstanding}} + \sum_{w} \left( M_{\mathrm{output},w} + M_{\mathrm{temporary},w} \right)
+$$
+
+This refines the budget in [memory management](../execution/memory.mdx) by counting duplicated dependency state and per-worker temporaries. Persistent state exists for the whole run; temporaries peak only while their operator executes.
+
+## Planning loop
+
+```mermaid Proposed planning loop. Measurements correct the estimates used by the next run.
+flowchart TD
+  G[Inspect the graph] --> S[Identify shared dependencies]
+  S --> E[Form compatible execution groups]
+  E --> C[Estimate cost and memory]
+  C --> A[Assign groups to workers]
+  A --> X[Execute]
+  X --> R[Record actual cost]
+  R --> P[Compare with prediction]
+  P --> U[Update the model]
+  U --> C
+```
+
+1. **Inspect the graph**: operators, inputs, parameters and identities.
+2. **Identify shared dependencies** by node identity.
+3. **Determine compatible groups**: same input order, same boundaries, state that must stay on one core.
+4. **Estimate cost** from the current coefficient set.
+5. **Estimate memory**, persistent and temporary. A plan over budget is changed or rejected before any input is read.
+6. **Assign** groups to workers.
+7. **Execute**. Outputs must not depend on the assignment ([consistency](../execution/consistency.mdx)).
+8. **Record** time and memory per group, with the run's provenance ([reproducibility](reproducibility.mdx)).
+9. **Compare** prediction and observation, keeping the residuals.
+10. **Update** coefficients, for example by non-negative least squares over recorded runs. A coefficient set is versioned, so a plan can be reproduced.
+
+A fit needs variation: runs that all use the same ratio of trades to updates cannot separate $\alpha$ from $\beta$.
+
+## Placement strategies
+
+| Strategy | Idea | Fits | Weak point |
+| --- | --- | --- | --- |
+| Static partitioning | Fixed assignment by count or configuration | Uniform work, reproducible baseline | Ignores cost differences |
+| Greedy list scheduling | Next item to the least loaded worker | Simple, little information needed | Depends on the order of items |
+| Longest processing time first | Sort by estimated cost, then greedy | Independent groups with usable estimates | A wrong estimate is placed first and never revisited |
+| Dependency-aware | Priority by position in the graph, as in [HEFT](https://doi.org/10.1109/71.993206) | Graphs with precedence and unequal processors | Needs transfer and cost estimates per edge |
+| Memory-constrained | Reject placements that exceed a budget, or run in waves | Large sweeps | May leave cores idle |
+| Hardware-aware | Distinguish core types, shared caches, memory nodes, devices | Asymmetric or multi-socket machines | Needs a machine description |
+| Work stealing | Idle workers take queued tasks from busy ones | Irregular fork and join, as in [Rayon](https://github.com/rayon-rs/rayon) | Long ordered stateful chains cannot be subdivided |
+| Adaptive | Re-plan between waves or partitions from observed rates | Long runs, drifting workloads | Moving state costs, and runs become harder to reproduce |
+
+For $n$ independent tasks on $m$ identical workers, Graham proved that greedy list scheduling in any order finishes within $2 - 1/m$ of the optimum, and longest-first within $4/3 - 1/(3m)$ ([Graham, 1969](https://doi.org/10.1137/0117039)). These bounds assume exactly known durations, no dependencies and no interference, which feature workloads do not satisfy. Work stealing has its own guarantees for fully strict computations ([Blumofe and Leiserson, 1999](https://doi.org/10.1145/324133.324234)).
+
+Whatever the placement, completion time is bounded below by
+
+$$
+T \ge \max \left( \frac{1}{m} \sum_i C_i , \; \max_i C_i \right)
+$$
+
+so once one indivisible group dominates, adding workers or a better heuristic changes nothing. Only splitting the group helps.
+
+## Scheduling visualization
+
+The simulation places nine operators, three of which share a derived withdrawal stream. It differs from the demonstration in [CPU scheduling](../execution/cpu-scheduling.mdx), which shows how workers progress through batches; here the question is placement.
+
+<CostScheduling />
+
+Things to try, all properties of this invented workload:
+
+- With three workers, longest-first finishes before greedy and greedy before the naive split.
+- At four or more workers the shared group is the longest item. Untick the grouping box with six workers: longest-first improves, at the price of extra state and repeated computation.
+- Raise the estimate error to 40% with three workers: longest-first now finishes after greedy in given order. A heuristic is only as good as its input.
+- Add contention: every strategy slows down while the predicted completion time does not move.
+
+## Limits of additive costs
+
+The model adds costs as if operators were independent. They are not.
+
+| Interaction | Effect on the estimate |
+| --- | --- |
+| Loop fusion | Two operators over one traversal cost less than their sum |
+| Cache pressure | State that fits alone is evicted when co-located, so the sum is too low |
+| Memory bandwidth | Workers on separate cores share it; scaling flattens ([Roofline](https://doi.org/10.1145/1498765.1498785)) |
+| Synchronization | Batch barriers and contended queues grow with workers |
+| False sharing | Per-worker counters in one cache line slow all writers |
+| Core type and frequency | The same work takes different time on different cores or under thermal limits |
+| Data dependence | Cost per update follows market activity and book shape, not just counts |
+
+Possible corrections, to be adopted only when residuals justify them: a measured cost for a fused group treated as one operator, a contention factor per number of busy workers, and pairwise interaction terms for the few pairs that matter. A group that was benchmarked together is better evidence than the sum of its members.
+
+## Evaluating the planner
+
+The planner is itself a component under benchmark: compare its completion time with a naive assignment and with the lower bound above, report the prediction error $(\widehat{T} - T)/T$, and include planning time. See [metrics](metrics.mdx) and [multi-objective optimization](multi-objective.mdx).
+
+## Open questions
+
+- Which coefficients can be shared between machines, and which must be fitted on each?
+- Is a static plan per partition enough, or is re-planning inside a run worth the lost reproducibility?
+- Should an inaccurate estimate fail a memory-bounded run early, or spill?

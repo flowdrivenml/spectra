@@ -1,0 +1,83 @@
+---
+status: proposed
+description: Measuring single operations with Criterion.rs, and what such measurements can and cannot support.
+---
+# Microbenchmarks
+
+A microbenchmark is level 1 of the [hierarchy](pipeline-benchmarks.mdx): one operation, isolated. It answers which of two ways of doing a small thing costs less **in this harness**. No Spectra microbenchmarks exist yet.
+
+## Candidate operations
+
+| Operation | What must vary |
+| --- | --- |
+| Apply one book update | Insert, change, delete; distance from the touch; book depth |
+| Look up a price level | Hit, miss, out of the preallocated range |
+| Convert a timestamp | Source unit and format |
+| Update an EWMA or rolling variance | Window length, warm-up, missing values |
+| Push into a ring buffer | Empty, full, wrap-around |
+| Evaluate a bar closure condition | Share of events that close a bar |
+
+An operation measured with one input shape mostly measures the branch predictor. Drive it with sequences drawn from recorded [workloads](workloads.mdx).
+
+## Criterion.rs
+
+[Criterion.rs](https://github.com/criterion-rs/criterion.rs) is the proposed primary harness. It is an external library. **The project has moved:** the [original repository](https://github.com/bheisler/criterion.rs) says active development continues in the `criterion-rs` organization and directs new issues there. At the time of writing the released crate is the 0.8 series.
+
+Its [analysis process](https://criterion-rs.github.io/book/analysis.html) has four phases.
+
+| Topic | Behavior | Consequence |
+| --- | --- | --- |
+| Warm-up | Runs the routine for a set time first | Measures warm caches; cold behavior needs a separate design |
+| Sampling | Each sample times many iterations, with increasing counts | No per-call latency distribution |
+| Estimation | Fits time against iterations, bootstraps confidence intervals | The interval describes this run on this machine |
+| Outliers | Classified with Tukey fences, reported, not removed | Many outliers mean a disturbed environment or a bimodal routine |
+| Comparison | Tests against the saved run, ignores changes within a noise threshold | A "significant" change can still be irrelevant |
+
+Because samples aggregate many calls, Criterion percentiles are **not** tail latency. Measure [tail latency](metrics.mdx#tail-latency) per event, at component or pipeline level.
+
+Named [baselines](https://criterion-rs.github.io/book/user_guide/command_line_options.html) (`--save-baseline`, `--baseline`) compare a branch with a fixed reference on the same machine. `cargo test --benches` checks that benchmarks still run without measuring them.
+
+## Keeping the work real
+
+The compiler may delete a computation whose result is unused, or compute it at build time from constant inputs. [`std::hint::black_box`](https://doc.rust-lang.org/std/hint/fn.black_box.html) asks the optimizer not to reason about a value. Its documentation describes it as best-effort, so check surprising results in the generated assembly.
+
+Declaring [throughput](metrics.mdx#throughput-and-time) (elements or bytes per iteration) makes runs of different sizes comparable.
+
+```rust
+// Proposed benchmark shape; `ladder` and `updates` are hypothetical.
+use criterion::{BatchSize, Criterion, Throughput};
+use std::hint::black_box;
+
+fn apply_updates(c: &mut Criterion) {
+    let (book, updates) = load_fixture();
+    let mut group = c.benchmark_group("orderbook/apply");
+    group.throughput(Throughput::Elements(updates.len() as u64));
+    group.bench_function("ladder", |b| {
+        // Each batch starts from the same book; cloning is not timed.
+        b.iter_batched(
+            || book.clone(),
+            |mut book| {
+                for update in &updates {
+                    book.apply(black_box(update));
+                }
+                book // returned so that dropping it is not timed
+            },
+            BatchSize::LargeInput,
+        )
+    });
+    group.finish();
+}
+```
+
+Stateful operations need this care: an update applied a million times to the same book soon measures a different book.
+
+## Related harnesses
+
+- [Divan](https://github.com/nvzqz/divan), a smaller wall-clock harness. An alternative, not a second required tool.
+- [Gungraun](https://github.com/gungraun/gungraun), formerly Iai-Callgrind, which counts instructions and related events under Valgrind. See [regression testing](regression-testing.mdx).
+
+The [numerical decoding benchmark](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/numerical/benches/decode.rs) in FinThesis is an existing, hand-written harness with a warm-up loop, `black_box` and three repetitions. It does no statistical analysis, and a move to a library would add that.
+
+## Limits
+
+A microbenchmark has a small working set, a predictable instruction stream and no competing work. Results depend on code layout and build settings, sometimes more than on the change under study ([Mytkowicz et al., 2009](https://doi.org/10.1145/1508244.1508275)). Use it to reject slow candidates and to explain a [component](component-benchmarks.mdx) result, not to choose a default on its own.

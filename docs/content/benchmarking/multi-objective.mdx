@@ -1,0 +1,83 @@
+---
+status: proposed
+nav: Multi-objective optimization
+description: Pareto dominance, constraints and explicit preferences for choosing among configurations that no single number orders.
+---
+# Multi-objective optimization
+
+There is rarely a universally best implementation. Larger batches raise throughput and delay the first result of each batch. More workers shorten wall time and spend more core-seconds. A dense ladder updates in constant time and pays for unused price levels in memory. Which configuration is best depends on what the run is for.
+
+## Formulation
+
+In the proposed formulation, with every objective written as a minimization:
+
+$$
+\min_{\theta \in \Theta} \big( -T(\theta), \; L_{99}(\theta), \; M(\theta), \; C(\theta) \big)
+$$
+
+subject to
+
+$$
+M(\theta) \le M_{\max}, \qquad L_{99}(\theta) \le L_{\max}, \qquad \operatorname{valid}(\theta) = 1 .
+$$
+
+| Symbol | Meaning | Must be declared with |
+| --- | --- | --- |
+| $T$ | Sustained throughput | Event counting rule and workload |
+| $L_{99}$ | 99th percentile latency | Which interval, arrival process and load |
+| $M$ | Peak memory | Resident set, allocator or device memory |
+| $C$ | Resource cost | A definition, for example reserved cores × wall time per million events |
+| $\operatorname{valid}$ | Constraints and [correctness](correctness.mdx) hold | The equivalence policy |
+
+Definitions of the measurements are in [metrics](metrics.mdx). Validity is not an objective: it is never traded for speed.
+
+## Dominance
+
+Write $f(\theta) \in \mathbb{R}^k$ for the objective vector, all minimized. Configuration $a$ **dominates** $b$ when
+
+$$
+\forall i: f_i(a) \le f_i(b) \quad \text{and} \quad \exists j: f_j(a) < f_j(b).
+$$
+
+A configuration is **Pareto optimal** if no configuration dominates it. The set of their objective vectors is the **Pareto front**. A dominated configuration can be discarded for these objectives: something else is at least as good everywhere and better somewhere. Two points on the front are not ordered; choosing between them needs a preference.
+
+Three cautions:
+
+- A front over observed trials is the front **of the sample**, not of the space.
+- The share of non-dominated points grows with the number of objectives. With four, much of the sample can be on the front, and dominance alone decides little.
+- With measurement noise, a point can be on the front by luck. Differences smaller than the noise should be treated as ties, and finalists re-measured.
+
+## Choosing one point
+
+| Approach | Rule | Property |
+| --- | --- | --- |
+| Hard constraint | Discard what violates a limit | Encodes a requirement, not a preference |
+| Soft objective | Penalize beyond a target | Needs a penalty scale |
+| Weighted sum | Minimize $\sum_i w_i \tilde f_i$ of normalized objectives | Simple; cannot reach points on non-convex parts of a front |
+| Lexicographic | Optimize one objective, break ties within a tolerance by the next | Clear priorities, sensitive to the tolerance |
+| Distance to an ideal | Minimize weighted distance to the best value of each objective | Depends on normalization and on which points are present |
+| Human choice | Show the front and decide | Transparent; record the decision and reason |
+
+The demonstration below uses a **proposed** scoring rule, a weighted log-ratio to the best eligible value of each objective,
+
+$$
+S(\theta) = \sum_i w_i \left| \ln \frac{f_i(\theta)}{f_i^{\ast}} \right|,
+$$
+
+which does not depend on units. It is applied to the front, so the preferred point is never dominated. The [profiles](profiles.mdx) supply the weights.
+
+## Explorer
+
+Try this: plot memory against throughput, lower the memory limit until the preferred point changes, then switch the preference to incremental low latency. Points on the two-axis front can be dominated once all four objectives count.
+
+<ParetoExplorer />
+
+## Search with several objectives
+
+A search can optimize the vector directly. Options include TPE with multiple objectives ([Ozaki et al., 2020](https://doi.org/10.1145/3377930.3389817)), NSGA-II ([Deb et al., 2002](https://doi.org/10.1109/4235.996017)) and ParEGO, which optimizes random scalarizations in turn ([Knowles, 2006](https://doi.org/10.1109/TEVC.2005.851274)). In [Optuna](https://optuna.org/) the multi-objective result is the set `study.best_trials`. Constraints should be passed as constraints, not folded into an objective with an arbitrary large number.
+
+The alternative is to optimize one primary objective under constraints. It is cheaper and often what a user needs, but it says nothing about what a slightly looser limit would have bought.
+
+## Resource-aware selection
+
+A front belongs to one workload on one hardware class. Selecting a configuration for a smaller machine means filtering by its limits **and** having measured on it or on an equivalent: cores, cache and memory bandwidth change the shape of the front, not only its position. An exported [profile](storage.mdx#exported-optimization-profiles) therefore records where it was measured, and portable defaults apply where none matches.

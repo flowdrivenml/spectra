@@ -1,0 +1,60 @@
+---
+status: proposed
+nav: Benchmark explorer
+description: An interactive mock of a benchmarking environment over one illustrative dataset, with local import of result files.
+note: Demonstration · all built-in values are illustrative
+wide: true
+---
+# Benchmark explorer
+
+This shows what a benchmarking environment for Spectra could look like. **No Spectra engine has produced any of these values.** They come from a small synthetic model in the page's source: invented per-stage costs, a parallel speedup curve, a batch latency rule and a memory formula, with a deterministic ±3 % perturbation. The study of 160 trials per workload is the baseline, 59 random proposals and then changes around the best result; it is not Optuna output. Failures and regressions are injected by rule to show how they are treated.
+
+<BenchmarkExplorer />
+
+## How to read it
+
+- All views share one trial selection and one dataset.
+- Only trials with status `ok` carry measurements. Invalid, failed, timed-out, out-of-memory and pruned trials stay visible with a reason and are never ranked.
+- **Components** and **Sensitivity** evaluate the model with one thing changed. Real data gives this only if the matched runs were made.
+- A pattern seen here says something about the invented model, not about order books or schedulers.
+
+## Import format
+
+The file is read, parsed and validated in the browser; nothing is sent anywhere. **Download as JSON** produces a valid example. The schema is a proposal and `spectra-benchmark/0` marks it as unstable.
+
+```json
+{
+  "schema": "spectra-benchmark/0",
+  "title": "Example",
+  "workload": "replay-v1",
+  "hardware": "example host",
+  "results": [
+    {
+      "id": "t000",
+      "status": "ok",
+      "config": { "orderbook": "btree", "workers": 1 },
+      "metrics": {
+        "throughput": 4000000,
+        "p99_us": 900,
+        "memory_mib": 140,
+        "core_seconds": 0.25
+      },
+      "stages": { "decode": 40, "book": 110, "features": 90 }
+    },
+    { "id": "t001", "status": "timeout", "reason": "limit of 60 s", "config": { "workers": 16 } }
+  ]
+}
+```
+
+| Rule | Limit |
+| --- | --- |
+| File size | 1,000,000 bytes |
+| Results | 1 to 2,000, unique identifiers |
+| Strings | 1 to 200 characters |
+| `config`, `stages` | At most 32 keys |
+| `status` | ok, invalid, failed, timeout, oom, pruned |
+| `metrics` | Exactly four positive finite numbers, only and always for `ok` |
+| `reason` | Required for every other status |
+| Unknown fields | Rejected |
+
+Units are events per second, microseconds, MiB and core-seconds per million events. Validation checks structure only: it cannot tell whether a measurement is real, repeated or comparable. An imported file is therefore labelled unverified, and remove host names and paths before sharing one. The record a real runner would keep is richer; see [storage](storage.mdx).

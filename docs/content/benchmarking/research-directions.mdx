@@ -1,0 +1,77 @@
+---
+status: exploratory
+nav: Research directions
+description: Eight speculative benchmarking and autotuning ideas, the established work each builds on, and how each could fail.
+note: Speculative · none of these is a project commitment
+---
+# Research directions
+
+These ideas go beyond the rest of the proposal. The underlying techniques are mostly **established elsewhere**; what is speculative is applying them to Spectra. Obvious neighbours such as representation selection, workload fingerprinting, transfer between datasets, learned performance models and plan caching are not repeated here.
+
+## Algebraic rewriting of feature graphs
+
+**Idea.** Search over mathematically equal forms of a feature expression for one that shares more work or vectorizes better. [Equality saturation](https://arxiv.org/abs/2004.03082), for example with the [egg](https://github.com/egraphs-good/egg) library, keeps many equivalent forms at once; [Herbie](https://herbie.uwplse.org/) rewrites floating-point expressions for accuracy.
+
+**Speculative part.** Treating rewritten forms of a [computational graph](../execution/computational-graph.mdx) as further implementations to benchmark.
+
+**Difficulty.** Equal over real numbers is not equal in floating point. Every rewrite needs a declared [numeric policy](correctness.mdx) and an accuracy check, and order-dependent state may admit few rewrites. **Refuted if** rewritten forms rarely beat hand-written kernels after rounding constraints.
+
+## Weighted representative windows
+
+**Idea.** Choose a few short windows of a long recording, with weights, whose weighted cost predicts the cost of the whole. [SimPoint](https://doi.org/10.1145/605397.605403) does this for processor simulation by clustering execution behaviour.
+
+**Speculative part.** Cluster windows by market event mix, book depth and update locality, then screen candidates on representatives and confirm on full data.
+
+**Difficulty.** Order books carry state, so a window needs a checkpoint and warm-up. Rare bursts may dominate peak memory and tail latency and vanish in a weighted mean. **Refuted if** the ranking of candidates on representatives disagrees with the full run.
+
+## Empirical complexity as a regression contract
+
+**Idea.** Run a component at several input sizes, fit how cost grows, and fail when the growth law changes, not only when one timing moves. [Goldsmith, Aiken and Wilkerson](https://doi.org/10.1145/1287624.1287681) fit such models from repeated executions.
+
+**Speculative part.** Each descriptor's complexity claim becomes a checked test over events, book depth, windows and parameter count. A [quadratic lineage growth](existing-work.mdx#toxicflow) fixed in Toxicflow is the kind of defect this targets.
+
+**Difficulty.** Cache levels create steps that look like changes of exponent; fits over small ranges are unreliable. Counting operations or allocations is steadier than timing.
+
+## Adversarial workload search
+
+**Idea.** Search for event streams that maximize a particular implementation's cost. [PerfFuzz](https://doi.org/10.1145/3213846.3213874) generates inputs that drive individual program locations to extreme execution counts.
+
+**Speculative part.** Mutate only valid market streams: sequence rules, tick grids and snapshot semantics preserved. Found cases become labelled stress fixtures.
+
+**Difficulty.** Without realism constraints the search produces streams no venue would send. A worst case is a risk statement, not a selection criterion by itself.
+
+## Pressure-sensitivity curves
+
+**Idea.** Measure each component while a controllable co-runner consumes cache or memory bandwidth, giving a curve of slowdown against pressure. [Bubble-Up](https://research.google/pubs/bubble-up-increasing-utilization-in-modern-warehouse-scale-computers-via-sensible-co-locations/) uses such a tunable "bubble" to predict interference between applications.
+
+**Speculative part.** Use the curves to predict which pairs of individually good components degrade each other in one pipeline, and which to test together.
+
+**Difficulty.** Curves are hardware-specific, and one pressure dimension does not capture branch predictor or lock contention.
+
+## Search budget guided by virtual speedup
+
+**Idea.** [Causal profiling](https://arxiv.org/abs/1608.03676), implemented in [Coz](https://github.com/plasma-umass/coz), estimates how much the whole program would gain if a given line were faster. Spend optimizer trials on the components whose speedup would matter.
+
+**Speculative part.** Aggregate the estimates to component level and use them to decide which dimensions of the [parameter space](parameter-spaces.mdx) to open.
+
+**Difficulty.** Line-level estimates do not transfer directly to replacing a data structure, which changes memory behaviour too. Ordered single-threaded sections limit what the method reveals.
+
+## Selecting which benchmarks to rerun
+
+**Idea.** Predict which benchmarks a change can affect and run those. [Perphecy](https://doi.org/10.1109/ICST.2017.17) selects performance regression tests per commit using simple indicators.
+
+**Speculative part.** Use build and composition identities from the [registry](component-registry.mdx): a series whose dependency closure is unchanged need not be rerun.
+
+**Difficulty.** Performance can move without a source change in the component: inlining across crates, code layout, a toolchain update. A periodic full run remains necessary.
+
+## Costing structures before building them
+
+**Idea.** The [Data Calculator](https://arxiv.org/abs/1808.02066) estimates the cost of data structure designs from layout primitives and learned costs of basic memory accesses, without implementing each design.
+
+**Speculative part.** Record the access trace of an order book workload, price candidate ladder, page and tree designs from measured primitives, and implement only the promising ones.
+
+**Difficulty.** Order books are small and hot, where branch prediction and compiler decisions weigh heavily and primitive-based estimates are weakest. The estimator itself needs validation on implemented structures first.
+
+## How an idea graduates
+
+It moves into the roadmap when it has a small experiment with a stated refutation criterion, a result on held-out workloads that includes its own overhead, and a maintainer willing to keep it.

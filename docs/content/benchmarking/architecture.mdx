@@ -1,0 +1,131 @@
+---
+status: proposed
+nav: Benchmark architecture
+description: The parts of the framework, the life of one trial, the records exchanged between parts and the boundary with the engine.
+---
+# Benchmark architecture
+
+The framework is a set of small tools around one unit of work: a **trial**, one candidate configuration executed on one workload, once. Everything else plans trials, checks them or summarizes them.
+
+## Parts
+
+| Part | Responsibility | Does not |
+| --- | --- | --- |
+| [Registry](component-registry.mdx) | Describes components, implementations, parameters and constraints | Choose or run anything |
+| Configuration generator | Produces admissible candidates from a study definition | Measure |
+| Runner | Executes one trial in isolation and records measurements | Judge correctness or compare |
+| [Verifier](correctness.mdx) | Compares outputs with the reference under the declared policy | Trade correctness for speed |
+| Analysis | Aggregates repetitions, decides comparability, detects regressions | Alter raw records |
+| [Optimizer](optimization-strategies.mdx) | Proposes the next candidates from completed, verified trials | Know any implementation by name |
+| [Results store](storage.mdx) | Keeps trials, environments, workloads and derived summaries | Overwrite history |
+| [Explorer](explorer.mdx) | Reads exported results | Write them |
+
+## One trial
+
+```mermaid Proposed states of a trial
+stateDiagram-v2
+    [*] --> Planned
+    Planned --> Rejected: constraint violated
+    Planned --> Prepared: build and inputs resolved
+    Prepared --> Running
+    Running --> Failed: error, timeout or memory limit
+    Running --> Executed
+    Executed --> Incorrect: verification fails
+    Executed --> Verified
+    Rejected --> [*]
+    Failed --> [*]
+    Incorrect --> [*]
+    Verified --> [*]
+```
+
+Only *Verified* trials contribute performance samples. All end states are stored with their reason. An optimizer is told about rejected, failed and incorrect candidates so that it does not mistake them for slow ones or forget them.
+
+A trial proceeds as follows:
+
+1. Allocate an identity and an exclusive output directory.
+2. Check constraints against the workload manifest and the host's capabilities.
+3. Resolve the executable for the required build variant; record its hash. Compilation never happens inside the measured window.
+4. Check the input digests.
+5. Start a fresh process, apply resource limits, run the declared warm-up.
+6. Measure the declared window.
+7. Write measurements, then verify outputs in a separate step whose time is recorded separately.
+8. Restore anything changed on the host, and persist the record.
+
+Process isolation keeps allocator state, thread pools and peak memory of one candidate out of the next. It adds start-up cost, which is why [microbenchmarks](microbenchmarks.mdx) use an in-process harness instead. The child-process design follows the FinThesis [existing harness](existing-work.mdx#finthesis-normalization-benchmark-harness).
+
+## Process boundary
+
+```mermaid Proposed processes and the records between them
+flowchart LR
+    O[Orchestrator: study, search, reporting] -- TrialRequest JSON --> T[Trial executable, Rust]
+    T -- TrialRecord JSON --> O
+    T -- outputs --> V[Verifier]
+    V -- verdict --> O
+    O --> S[(Results store)]
+```
+
+The orchestrator could be written in Python, so that Optuna and analysis libraries are used directly. The trial executable is Rust and self-contained: the same request file can be run by hand, under a profiler or in CI without the orchestrator. That is the property to protect; the orchestrator's language is an [open question](open-questions.mdx).
+
+## Identity
+
+A result can be compared, cached or reused only if its identity is complete. Proposed:
+
+| Identity | Hash of |
+| --- | --- |
+| Composition | Contract and implementation identifiers with versions, build-time parameters |
+| Build | Composition, source revision and dirty state, lock file, toolchain, target, features, profile |
+| Configuration | Composition and run-time parameters, in canonical form |
+| Workload | Manifest, including input content digests and the computation requested |
+| Environment | Hardware and operating-system description |
+
+A **measurement series** is the set of trials sharing build, configuration, workload and environment. Differences between series are attributable only to the identities that differ.
+
+## Records
+
+Proposed shapes, abbreviated:
+
+```json
+{
+  "schema": 1,
+  "trial_id": "…",
+  "study_id": "…",
+  "components": { "book": { "impl": "btree", "version": "1", "params": {} } },
+  "policy": { "scheduler": "sequential", "workers": 1, "batch_events": 65536 },
+  "workload_id": "…",
+  "window": "end-to-end",
+  "warmup": 1
+}
+```
+
+```json
+{
+  "schema": 1,
+  "trial_id": "…",
+  "state": "verified",
+  "build_id": "…",
+  "environment_id": "…",
+  "measurements": [
+    { "metric": "wall_time", "unit": "s", "value": null, "stage": null }
+  ],
+  "unavailable": ["physical_read_bytes"],
+  "output_digests": { "features": "…" },
+  "reason": null
+}
+```
+
+`null` and the `unavailable` list matter: a metric that could not be collected is not zero.
+
+## Boundary with the engine
+
+- The engine exposes its contracts and **optional** instrumentation: stage timers and counters that cost little and can be compiled out. Their overhead is itself a benchmark.
+- The engine never depends on the orchestrator, the optimizer or the results store.
+- The engine can load a [profile](profiles.mdx), a plain file naming implementations and settings, and must run correctly without one.
+- Benchmark-only alternatives live outside the engine's default build until they are adopted.
+
+## Failure modes to design for
+
+- A candidate that hangs: wall-clock limit per trial, recorded as failed.
+- A candidate that exhausts memory: an enforced limit, so the host survives and the record says why.
+- An interrupted study: trials left running are reconciled before the study continues.
+- A candidate that skips work and looks fast: verification of outputs, row counts and work counters.
+- Concurrent trials disturbing each other: one measured trial per machine by default.

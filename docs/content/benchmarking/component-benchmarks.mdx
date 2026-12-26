@@ -1,0 +1,50 @@
+---
+status: proposed
+nav: Component benchmarks
+description: Level 2 measurement of complete components behind their contracts, on recorded workloads and in isolated trials.
+---
+# Component benchmarks
+
+A component benchmark runs **one complete implementation of a contract** on a realistic [workload](workloads.mdx). This is the level at which alternatives registered in the [component registry](component-registry.mdx) are compared.
+
+## Examples
+
+| Component | Workload | Work unit | Check before ranking |
+| --- | --- | --- | --- |
+| Market data decoder | Raw archive files | Records, bytes | Canonical rows and their order |
+| Order book reconstruction | Recorded snapshot and updates | Depth updates | Book state at checkpoints, gap handling |
+| Volume bar builder | Trade stream | Trades; bars emitted | Boundaries, totals, availability times |
+| Feature family | Trades and quotes | Feature updates, parameter states | Values, warm-up and missing values |
+| Stream merge | Several sorted streams | Events | Merged order and tie-breaks |
+| Scheduler | A fixed graph with fixed node costs or real nodes | Tasks, events | Same outputs as the sequential plan |
+
+Checks follow the [correctness contract](correctness.mdx) of each component. A scheduler has no output of its own, so it is judged through the graph it runs.
+
+## The measured region
+
+State for every benchmark what is inside the timer.
+
+| Phase | Default |
+| --- | --- |
+| Loading and decoding the input | Outside, unless decoding is the component |
+| Allocating state | Reported separately from steady processing |
+| Processing and end-of-stream finalization | Inside |
+| Verification of the output | Outside, and always performed |
+
+A builder that allocates lazily moves cost into processing; one that preallocates moves it into setup. Both numbers are needed.
+
+## Isolation
+
+The proposal is one process per trial: a fresh allocator, no state left from the previous candidate, and a peak resident memory that belongs to that candidate alone. FinThesis already does this for normalization. Its existing [benchmark runner](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/lab/normalize/benchmark/runner.rs) executes planned trials with warm-ups and repetitions, writes each result as it finishes, keeps failed trials, and records the [environment](reproducibility.mdx). It is tied to normalization jobs; the pattern is reusable, the code would need a generic workload and execution interface.
+
+Process startup is not part of the component's time: the timer starts inside the trial process.
+
+## Accounting for work
+
+Time alone rewards doing less. Each trial reports the input records consumed, the outputs produced and the events dropped or rejected, and these must match the reference before any rate is computed. A candidate that emits fewer bars is wrong, not fast.
+
+## Trade-offs
+
+- A recorded stream is realistic but fixes the event mix. Add generated inputs to vary depth or rate alone.
+- Feeding from memory isolates the component and hides how it behaves when its producer is slow. That belongs to [pipeline benchmarks](pipeline-benchmarks.mdx).
+- A component that wins alone can lose inside a pipeline, for example by needing a data layout that its neighbors must convert to.

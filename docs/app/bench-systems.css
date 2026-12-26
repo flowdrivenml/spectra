@@ -1,0 +1,27 @@
+/* Benchmarking: systems views. */
+.demo.sys ul.sys-lanes,
+.demo.sys ul.sys-legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+  color: var(--quiet);
+}
+.demo.sys ul.sys-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+}
+.demo.sys ul.sys-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.demo.sys ul.sys-legend span {
+  display: inline-block;
+  width: 34px;
+}
+.demo.sys ul.sys-legend svg {
+  width: 34px;
+  height: 8px;
+}

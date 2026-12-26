@@ -144,8 +144,64 @@
       "execution/gpu",
       "execution/memory",
       "execution/parameter-sweeps",
-      "execution/consistency",
-      "execution/benchmarking"
+      "execution/consistency"
+    ]
+  },
+  {
+    "title": "Benchmarking and autotuning",
+    "pages": [
+      "benchmarking",
+      "benchmarking/philosophy",
+      "benchmarking/existing-work",
+      {
+        "title": "Architecture",
+        "pages": [
+          "benchmarking/architecture",
+          "benchmarking/component-registry",
+          "benchmarking/storage",
+          "benchmarking/explorer"
+        ]
+      },
+      {
+        "title": "Benchmarks",
+        "pages": [
+          "benchmarking/workloads",
+          "benchmarking/microbenchmarks",
+          "benchmarking/component-benchmarks",
+          "benchmarking/pipeline-benchmarks",
+          "execution/benchmarking"
+        ]
+      },
+      {
+        "title": "Measurement",
+        "pages": [
+          "benchmarking/metrics",
+          "benchmarking/correctness",
+          "benchmarking/reproducibility",
+          "benchmarking/regression-testing",
+          "benchmarking/profiling"
+        ]
+      },
+      {
+        "title": "Optimization",
+        "pages": [
+          "benchmarking/parameter-spaces",
+          "benchmarking/optimization-strategies",
+          "benchmarking/multi-objective",
+          "benchmarking/profiles"
+        ]
+      },
+      {
+        "title": "Performance engineering",
+        "pages": [
+          "benchmarking/cost-models",
+          "benchmarking/memory-and-data-structures",
+          "benchmarking/cpu-and-gpu"
+        ]
+      },
+      "benchmarking/roadmap",
+      "benchmarking/research-directions",
+      "benchmarking/open-questions"
     ]
   },
   {

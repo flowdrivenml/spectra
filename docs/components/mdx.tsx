@@ -26,6 +26,10 @@ import { LogoGallery } from "./proposal/logos";
 import { DependencyExplorer } from "./interactive/dependencies";
 import { SweepExplorer } from "./interactive/sweep";
 import { SamplingLab } from "./sampling/lab";
+import { architecture } from "./benchmark/architecture";
+import { measurement } from "./benchmark/measurement";
+import { optimization } from "./benchmark/optimization";
+import { systems } from "./benchmark/systems";
 import { ParameterTable, Provenance, WorkedExample } from "./sampling/spec";
 import { SchedulingDemo } from "./interactive/scheduling";
 import { ReplayDemo } from "./interactive/replay";
@@ -134,6 +138,10 @@ export async function renderPage(file: string) {
     DependencyExplorer,
     SweepExplorer,
     SamplingLab,
+    ...architecture,
+    ...measurement,
+    ...optimization,
+    ...systems,
     ParameterTable,
     Provenance,
     WorkedExample,

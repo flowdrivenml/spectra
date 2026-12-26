@@ -1,0 +1,107 @@
+---
+status: proposed
+nav: Result storage
+description: A proposed layout for benchmark records, study databases, reports and exported hardware-specific profiles.
+---
+# Benchmark storage and history
+
+Results must outlive the process that made them, remain interpretable a year later and never require a server. This is a proposed design.
+
+## Formats
+
+| Format | Holds | Why |
+| --- | --- | --- |
+| [SQLite](https://sqlite.org/) | Study definitions, trial states, run index | Transactions in one file; Optuna can use it as storage |
+| [Parquet](https://parquet.apache.org/) | Per-repetition samples and resource series | Compact, typed, queryable columns |
+| JSON | One self-contained report per run | Portable, reviewable, importable by the [explorer](explorer.mdx) |
+| Markdown | Summaries generated from JSON | Readable in a pull request; never the source of truth |
+| [Polars](https://pola.rs/) | Analysis over Parquet and exports | Lazy scans without a database server |
+
+SQLite locking is unreliable on many network filesystems, and one writer at a time holds the database ([SQLite on networks](https://sqlite.org/useovernet.html)). Distributed studies would need a different study backend; Optuna also offers a journal file storage and server databases.
+
+**Engineering draft.** An original engineering draft already proposed keeping benchmark history as a small Parquet dataset with commit, toolchain, hardware, dataset identity, configuration hash, worker and batch settings, timings, peak memory and output size, with notebook analysis. The design here adds correctness status, failures, studies and comparability rules. What FinThesis implements today is listed in [existing work](existing-work.mdx).
+
+## Record
+
+| Field | Content |
+| --- | --- |
+| Run, study, trial identifiers | Run is one process; a trial may have several runs |
+| Timestamp | UTC |
+| Commit hash and dirty flag | Uncommitted changes make a run unpublishable |
+| Build identifier | Toolchain, target, profile, flags, lock file digest |
+| Component identifiers and versions | One per slot, from the [registry](component-registry.mdx) |
+| Configuration | Canonical form, inactive parameters removed |
+| Workload identifier | [Manifest](workloads.mdx#workload-manifest) digest |
+| Hardware fingerprint | CPU model, cores, memory, caches, GPU, OS, kernel, governor |
+| Measurement policy | Warm-up, repetitions, cache state, timeouts, limits |
+| Correctness status | Policy applied and result |
+| Performance metrics | Per repetition, plus summaries |
+| Resource measurements | Peak memory, CPU time, I/O, allocations |
+| Status and failure reason | ok, invalid, failed, timeout, oom, pruned |
+| Comparison baseline | Run identifier of the reference |
+
+[Reproducibility](reproducibility.mdx#what-every-run-records) defines how these are collected.
+
+## Layout
+
+```text
+bench-results/                       # proposed; outside the source tree
+  studies.sqlite
+  runs/<run-id>/report.json
+  runs/<run-id>/stderr.log
+  samples/hw=<class>/workload=<id>/part-<run-id>.parquet
+  profiles/<name>.toml
+```
+
+Files are written to a temporary name and renamed, and reports are immutable. The SQLite index can be rebuilt from the reports, so a damaged database loses no measurement.
+
+## Comparability
+
+Two runs are directly comparable only when this key agrees:
+
+$$
+K = (\text{hardware class}, \text{workload digest}, \text{measurement policy}, \text{correctness policy}, \text{metric definitions}).
+$$
+
+Commit and configuration are what is being compared. The toolchain belongs to whichever side of the comparison it is meant to be: varying it is a toolchain study, not an accident. A query that joins across different keys should refuse, or label every row. Results from different machines are kept in separate partitions; relative changes may be discussed across machines, absolute times may not be pooled.
+
+A hardware fingerprint does not capture thermal condition, firmware settings or background load. Long histories should therefore include a fixed **sentinel benchmark** of an unchanged binary, which reveals drift of the machine itself.
+
+## History across versions
+
+Plot, per key, the distribution of each version's repetitions against commit order, and annotate changes of toolchain, hardware and policy as breaks in the series. Detection and thresholds are the subject of [regression testing](regression-testing.mdx). The [explorer](explorer.mdx) shows an illustrative version history.
+
+## Exported optimization profiles
+
+A confirmed configuration can be exported for a hardware class:
+
+```toml
+# proposed format; all values illustrative
+[profile]
+name = "offline-throughput.example-host"
+objective = "offline-throughput"
+hardware_class = "example-8c-32g"
+commit = "<commit>"
+evidence = ["<run-id>", "<run-id>"]
+
+[config]
+scheduler = "dedicated"
+workers = 8
+batch_size = 16384
+orderbook = "hybrid"
+```
+
+Rules:
+
+- A profile is a readable file that can be diffed, reviewed and regenerated from its evidence.
+- It is **selected explicitly**, by name. The engine never applies one because a host looks similar.
+- On mismatch of hardware class, component version or parameter schema, the engine refuses or warns and uses portable defaults.
+- Portable defaults are conservative, always available and tested like any other configuration.
+- A profile changes performance only. It must satisfy the same correctness policy as the reference.
+
+Reports describe the machine. Before publishing results, host names, user names and file paths must be removed.
+
+## Open questions
+
+- Where do shared results live: in the repository, as release assets or outside? Large sample files do not belong in git history.
+- Retention: which raw samples are kept after summaries are computed?

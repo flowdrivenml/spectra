@@ -1,0 +1,68 @@
+---
+status: proposed
+nav: Pipeline and end-to-end
+description: The five benchmark levels, pipeline and end-to-end measurement, and scaling and stress experiments.
+---
+# Pipeline, end-to-end and scaling benchmarks
+
+Benchmarks form five levels. [Microbenchmarks](microbenchmarks.mdx) are level 1 and [component benchmarks](component-benchmarks.mdx) level 2; this page covers levels 3 to 5.
+
+```mermaid The five benchmark levels. Higher levels validate lower ones; lower levels explain higher ones.
+flowchart BT
+  L1[1 Microbenchmark] --> L2[2 Component]
+  L2 --> L3[3 Pipeline]
+  L3 --> L4[4 End to end]
+  L5[5 Scaling and stress] -.varies load on.-> L2
+  L5 -.-> L3
+  L5 -.-> L4
+```
+
+## Why gains shrink on the way up
+
+<BenchmarkLevels />
+
+The shares are one reason. Others that the serial model does not show:
+
+- Stages that overlap run at the speed of the **slowest** one. Speeding up any other changes throughput little or not at all.
+- A faster producer can fill queues and raise memory use and [waiting time](metrics.mdx#service-waiting-and-end-to-end-time).
+- A new layout may require conversion at the next boundary.
+- Code and data that had the cache to themselves now share it.
+- More threads in one stage take cores from another.
+
+## Level 3: pipelines
+
+| Pipeline | Question |
+| --- | --- |
+| Decode, normalize, merge | Cost of ordering and of batch hand-over |
+| Merge, order book, sampling | Whether book state or boundary logic limits throughput |
+| Sampling, features, output | Effect of shared intermediates and output encoding |
+| Decode, reconstruction, features, serialization | How much time is spent moving data instead of computing |
+
+Report per stage: busy time, time blocked on input, time blocked on output, queue occupancy. The stage that is busy while its neighbors wait is the bottleneck. Instrumentation that records this costs time itself, see [profiling](profiling.mdx).
+
+## Level 4: end to end
+
+An end-to-end run includes everything a user pays for: initialization, input reading, decoding, event ordering, computation, allocation, materialization, serialization, output writing and finalization. State whether outputs are only written or also flushed to stable storage, and the [file cache state](reproducibility.mdx#cache-state).
+
+It is the only level that may support a claim that a change makes Spectra faster for that workload. Its weakness is resolution: it shows that something changed, not why.
+
+## Level 5: scaling and stress
+
+Vary one dimension at a time and keep the rest of the manifest fixed.
+
+| Dimension | Watch for |
+| --- | --- |
+| Instruments, uneven activity | Idle workers, one hot instrument limiting all |
+| Features, parameter combinations | State memory, loss of cache locality |
+| Book depth | Cost per update, representation crossover points |
+| Event rate, bursts | Queue growth, tail latency, recovery time |
+| Workers | [Speedup and efficiency](metrics.mdx#speedup-and-parallel-efficiency), memory bandwidth limit |
+| Dataset size | Superlinear terms, spilling |
+| Memory pressure | Failure behavior, swapping, budget enforcement |
+| Slow consumer | Backpressure duration, bounded retention |
+
+Stress runs test behavior at limits, so a clean failure with a reason is a valid result to record.
+
+**Offered load matters for latency.** A generator that waits for each response before sending the next event slows down with the system and never records the delay that real arrivals would have suffered. Latency tests should replay events on a fixed schedule and measure from the intended arrival time. This error is often called coordinated omission; [HdrHistogram](https://github.com/HdrHistogram/HdrHistogram_rust) offers a corrected recording mode for it.
+
+Throughput tests instead feed events as fast as they are accepted. Do not quote latency from a saturated throughput run.

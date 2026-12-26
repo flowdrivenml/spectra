@@ -1,0 +1,58 @@
+/* Benchmarking: measurement views. */
+.bm-levels .bm-stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.bm-levels .bm-stack button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+  text-align: left;
+}
+.bm-gain {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.bm-gain .bm-bar {
+  height: 0.6rem;
+  max-width: calc(100% - 4rem);
+  border-left: 3px solid var(--gold);
+  background: var(--gold);
+}
+.bm-gain b {
+  font-family: var(--font-mono);
+}
+.bm-detail {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.25rem 0.9rem;
+  margin: 0;
+  font-size: 0.94rem;
+}
+.bm-detail dt {
+  color: var(--quiet);
+}
+.bm-detail dd {
+  margin: 0;
+}
+.bm-key {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-right: 0.45rem;
+  border-radius: 2px;
+}
+@media (max-width: 480px) {
+  .bm-levels .bm-stack button,
+  .bm-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

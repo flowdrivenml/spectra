@@ -1,0 +1,67 @@
+---
+status: proposed
+nav: Reproducibility and statistics
+description: What to record, how to design repeated trials, and how to avoid conclusions that do not reproduce.
+---
+# Reproducibility and statistical reliability
+
+A result should let someone else repeat the experiment and recognize whether their conditions differ.
+
+## What every run records
+
+| Group | Items |
+| --- | --- |
+| Software | Git commit and uncommitted changes, lock file digest, executable digest |
+| Build | Release profile, compiler version, flags, target and CPU features, Cargo features |
+| Hardware | CPU model, core topology, memory, GPU model, storage device |
+| System | Operating system, kernel, frequency governor, power profile, thermal state, background load |
+| Experiment | [Workload](workloads.mdx) identity, configuration identity, warm-up policy, repetitions, cache state, execution order |
+
+Unknown values are recorded as unknown. The existing FinThesis [provenance record](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/lab/normalize/benchmark/provenance.rs) captures most of the software, build and hardware items and lists what it could not determine; frequency, power profile and storage type are among them.
+
+Build settings belong to the configuration: `opt-level`, `lto`, `codegen-units` and `panic` in [Cargo profiles](https://doc.rust-lang.org/cargo/reference/profiles.html), and `target-cpu=native`, which produces a binary that is not comparable with a generic one.
+
+## Controlling variance
+
+- Fix the frequency governor where permitted, avoid thermally limited laptops for decisions, stop background work, and pin threads when the experiment is about the computation and not about scheduling.
+- **Randomize or alternate the order** of candidates, in blocks. Running all baseline trials first confounds the candidate with temperature and cache state. FinThesis alternates the order of worker counts between rounds.
+- Code and memory layout bias results in ways repetition on one binary cannot average out ([Mytkowicz et al., 2009](https://doi.org/10.1145/1508244.1508275); [Stabilizer](https://doi.org/10.1145/2451116.2451141)).
+- Repeat across process starts and, for important decisions, across builds: variation between them can exceed variation within one process ([Kalibera and Jones, 2013](https://doi.org/10.1145/2464157.2464160)).
+
+## Cache state
+
+| State | How | Answers |
+| --- | --- | --- |
+| Cold | Data evicted from the page cache before each trial, method recorded | Cost of a first run |
+| Warm | A discarded warm-up pass, then measure | Cost of computation and repeated work |
+| Uncontrolled | Whatever the system holds | Only rough guidance; say so |
+
+Running a warm-up does not make the other candidate's trial cold. Do not mix the states in one comparison.
+
+## Summarizing and comparing
+
+Timing data is skewed, with a floor and a long upper side. Report the **median**, the spread and the number of trials, plus every raw value. A minimum estimates the undisturbed cost and hides variability; a mean is pulled by outliers. Do not delete outliers without a recorded reason that is independent of the result.
+
+- Give a confidence interval, for example by bootstrap, on the **ratio** between candidate and baseline.
+- Use **paired** comparisons: run both in the same block, on the same machine and workload, and analyze per-block ratios. Drift then cancels.
+- **Statistical significance** says the difference is unlikely to be noise. **Practical significance** says it is large enough to justify the added complexity. Declare the smallest worthwhile effect before measuring.
+
+[Georges et al. (2007)](https://doi.org/10.1145/1297027.1297033) is a standard treatment; its method was developed for Java, the statistical points carry over.
+
+## Selection bias in optimization
+
+An optimizer takes the best of many noisy measurements. The winner is partly good and partly lucky, so its measured advantage is biased upward. As an illustration: if 100 candidates are truly identical to the baseline and each is tested independently at a 5% false-positive level, the chance that at least one appears different is $1 - 0.95^{100} \approx 99.4\%$. Repeatedly measuring until a result looks good has the same effect.
+
+## Confirmation stage
+
+```mermaid A proposed final verification stage for tuned configurations.
+flowchart LR
+  A[Search on tuning workloads] --> B[Keep a few candidates]
+  B --> C[Fresh trials, randomized with the baseline]
+  C --> D[Held-out workloads]
+  D --> E{Effect persists and outputs verify?}
+  E -- yes --> F[Publish with all data]
+  E -- no --> G[Report as not reproduced]
+```
+
+The measurements used to select a candidate are not reused to report its advantage. The number of configurations tried is published with the result.

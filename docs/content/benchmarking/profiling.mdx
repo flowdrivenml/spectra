@@ -1,0 +1,50 @@
+---
+status: proposed
+nav: Profiling
+description: Established diagnostic tools, their overhead, and a workflow for investigating a slow component.
+---
+# Profiling and diagnostic tools
+
+Benchmarks say **how much**; profilers help with **why**. All tools below are external. Repository and release status was checked in December 2026; check again before adopting one.
+
+## Tools
+
+| Tool | Kind | Purpose | Compatibility and note |
+| --- | --- | --- | --- |
+| [Criterion.rs](https://github.com/criterion-rs/criterion.rs) | Statistical benchmarking | Compare timings | Moved organization, see [microbenchmarks](microbenchmarks.mdx) |
+| [Linux perf](https://perfwiki.github.io/main/) | CPU and system profiling | Sampling, hardware counters | Linux; counter access depends on permissions and hardware |
+| [cargo-flamegraph](https://github.com/flamegraph-rs/flamegraph) | CPU profiling | Flame graph from sampled stacks | Uses perf on Linux |
+| [samply](https://github.com/mstange/samply) | CPU profiling | Sampling profiler with an interactive timeline | Alternative to the above |
+| [Cachegrind](https://valgrind.org/docs/manual/cg-manual.html) | Cache analysis | Instruction counts, optional simulated cache | Simulated, not the real CPU |
+| [Callgrind](https://valgrind.org/docs/manual/cl-manual.html) | Instruction counting | Call graph with costs | Valgrind platforms |
+| [Gungraun](https://github.com/gungraun/gungraun) | Instruction counting | Rust benchmark harness over Valgrind tools | The renamed Iai-Callgrind |
+| [DHAT](https://valgrind.org/docs/manual/dh-manual.html), [dhat-rs](https://github.com/nnethercote/dhat-rs) | Allocation profiling | Who allocates, how much, how long it lives | dhat-rs works in process without Valgrind; its releases are infrequent |
+| [heaptrack](https://github.com/KDE/heaptrack) | Allocation profiling | Heap growth and allocation call stacks | Linux |
+| [Nsight Systems](https://docs.nvidia.com/nsight-systems/) | GPU and system profiling | Timeline of CPU, GPU and transfers | NVIDIA |
+| [Nsight Compute](https://docs.nvidia.com/nsight-compute/) | GPU profiling | Metrics of individual kernels | NVIDIA |
+| [tracing](https://github.com/tokio-rs/tracing) | Runtime instrumentation | Spans and events in the program | Cost depends on subscriber and level |
+
+## Overhead
+
+| Method | Effect on timing |
+| --- | --- |
+| Sampling | Usually small; grows with rate and stack depth |
+| Instrumentation spans | Significant if placed per event; can also prevent inlining |
+| Allocation tracking | Slows allocation-heavy code disproportionately |
+| Valgrind tools | Large slowdown, threads serialized; wall-clock times are meaningless |
+| GPU kernel metrics | Can serialize or replay kernels |
+
+Results from instrumented runs are stored with the instrumentation as part of their identity and are **never** ranked against ordinary runs. Keep symbols without giving up optimization (`debug = "line-tables-only"` in the profile), and enable frame pointers if stacks come out broken; record both, since they are build changes.
+
+## Investigating a slow component
+
+1. **Reproduce** with a pinned workload and an unmodified build. Confirm the slowdown exceeds the noise.
+2. **Check the work.** Compare input, output and allocation counts with the reference; more work is the simplest explanation.
+3. **Locate the resource.** Wall time against CPU time: waiting on I/O or locks looks different from computing.
+4. **Sample the CPU** and read the flame graph for unexpected frames: formatting, hashing, cloning, bounds or allocation in a hot loop.
+5. **Then specialize:** allocation profiler, cache or branch counters, off-CPU or lock analysis, GPU timeline.
+6. **Form one hypothesis** and isolate it in a [microbenchmark](microbenchmarks.mdx) if it is small enough.
+7. **Change one thing**, verify [correctness](correctness.mdx), and remeasure with instrumentation off at component and end-to-end level.
+8. **Record** the finding, including a hypothesis that turned out wrong.
+
+A flame graph shows where time is spent on the CPU, not what would get faster if changed, and it omits waiting. In optimized builds, inlining moves costs into callers.

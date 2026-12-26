@@ -17,6 +17,7 @@
   <a href="https://flowdrivenml.github.io/spectra/"><strong>Documentation website</strong></a> ·
   <a href="https://flowdrivenml.github.io/spectra/proposal/executive-summary/">Proposal</a> ·
   <a href="https://flowdrivenml.github.io/spectra/features/sampling/laboratory/">Sampling laboratory</a> ·
+  <a href="https://flowdrivenml.github.io/spectra/benchmarking/">Benchmarking</a> ·
   <a href="https://flowdrivenml.github.io/spectra/collaboration/start-here/">Start here to collaborate</a>
 </p>
 
@@ -108,6 +109,10 @@ Contributions to mathematics, data engineering, Rust performance, verification a
 ## Legacy Python implementation
 
 [`legacy/python-v1/`](legacy/python-v1/) holds the original market data aggregation toolkit: exchange adapters, price-level aggregation and cross-exchange synthesis. Its [README](legacy/python-v1/README.md) includes a postmortem of its fixed one-minute bars. It is separate from the proposed engine.
+
+## Benchmarking and autotuning (proposed)
+
+Implementations of one contract should be interchangeable, verified for correctness first and compared on measured performance second. The [proposal](https://flowdrivenml.github.io/spectra/benchmarking/) covers the component registry, workloads, optimization and an [explorer on illustrative data](https://flowdrivenml.github.io/spectra/benchmarking/explorer/). Nothing in it has been implemented or measured.
 
 ## Working on the documentation
 

@@ -1,0 +1,87 @@
+---
+status: proposed
+nav: Workloads
+description: A versioned collection of benchmark inputs, their manifests and the separation of tuning from evaluation data.
+---
+# Benchmark workloads
+
+A performance number describes an implementation **on a workload**. Change the event mix, the depth or the time range and the ranking can change. Workloads are therefore versioned artifacts of their own, shared by all [benchmark levels](pipeline-benchmarks.mdx).
+
+## Sources
+
+Real recorded market data comes first. FinThesis stays responsible for acquiring and downloading it. Spectra takes any input that satisfies its [canonical event contract](../proposal/architecture.mdx), so it remains usable without FinThesis.
+
+| Kind | Purpose | Limitation |
+| --- | --- | --- |
+| Real recording | Representative performance conclusions | Large; redistribution may be restricted; cannot be varied freely |
+| Deterministic fixture | Correctness tests and [regression checks](regression-testing.mdx) | Too small to say anything about throughput |
+| Generated stress input | Controlled variation of one property | Unrealistic correlations; conclusions hold for the generator |
+
+Every workload declares its kind, and reports never pool real and generated inputs into one number.
+
+## Categories
+
+| Category | What it stresses |
+| --- | --- |
+| High-rate trade stream | Decoding, per-event overhead, boundary checks |
+| Sparse trade stream | Time-based boundaries, empty intervals, startup cost |
+| Dense L2 book | Level lookup and update, cache footprint |
+| Sparse L2 book with wide price range | Sparse representations, out-of-range handling |
+| Volatile period and rapid price movement | Ladder recentering, branch prediction, bursts |
+| Quiet period | Fixed overheads that dominate at low volume |
+| Frequent cancellations | Level insertion and removal, memory reuse |
+| Deep book | Depth-dependent features, snapshot application |
+| Many instruments or venues | Merging, ordering, uneven load across workers |
+| Large parameter sweep | Shared computation and state memory |
+| Expensive feature graph | Scheduling and intermediate retention |
+
+The categories name properties, not files. A workload states the measured values of the properties it is meant to represent, so that "dense book" is a checkable claim.
+
+## Workload manifest
+
+A manifest is immutable. Any change to the bytes or to their interpretation creates a new version. The layout below is a **proposed** format; all values are illustrative.
+
+```toml
+id = "l2-volatile-example"
+version = 1
+kind = "real_recording"          # or "fixture", "generated"
+source = "recorded via FinThesis (example)"
+exchange = "example-venue"
+instrument = "EXAMPLE-PERP"
+interval_utc = ["2026-01-05T00:00:00Z", "2026-01-05T01:00:00Z"]
+representation = "canonical Parquet"
+ordering_policy = "venue sequence, then capture ordinal"
+integrity = "complete"           # or "gaps_recorded", "failed"
+required_contract = "l2-book/1"
+
+[events]
+trades = 0                       # filled by the manifest builder
+depth_updates = 0
+snapshots = 0
+
+[digests]
+input_sha256 = "..."             # per input file
+expected_output_sha256 = "..."   # per output contract, from the reference
+```
+
+Two identities matter. The **file digest** proves that the bytes are the same. The **expected output digest** proves that an implementation computed the same [logical result](correctness.mdx) from them, whatever file layout it wrote.
+
+Generated inputs additionally record the generator version, its parameters and its seed. Gaps are part of the workload: an implementation must treat a recorded interruption as the contract says, not skip it.
+
+## Tuning and held-out workloads
+
+An [optimizer](optimization-strategies.mdx) will exploit whatever is peculiar about its input: the price range that fits a ladder, a batch size that matches one file layout, a thread count that suits one instrument mix. So the collection is split.
+
+| Set | Used for | Rule |
+| --- | --- | --- |
+| Tuning | Searching configurations | May be run any number of times |
+| Held-out evaluation | Confirming the chosen candidates | Not used to pick or adjust configurations |
+
+Split by time period, instrument and market regime, not by random events: neighboring events share conditions, so a random split leaks them. Once held-out results have steered a design change, that set has become a tuning set and a new one is needed. The confirmation procedure is under [reproducibility](reproducibility.mdx).
+
+A portfolio of several workloads is reported per workload. One weighted score hides a configuration that wins overall and fails on quiet markets; if a score is needed, its weights are a stated [objective](multi-objective.mdx).
+
+## Open issues
+
+- Exchange data may not be redistributable. A public manifest can then only describe how to record an equivalent input, which gives a new identity and not a reproduction.
+- Which recordings become the first reference set is for maintainers to decide ([open questions](open-questions.mdx)). The [E5 case study](../execution/benchmarking.mdx) shows the problem with unavailable inputs.

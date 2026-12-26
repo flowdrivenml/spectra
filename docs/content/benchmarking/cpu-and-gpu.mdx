@@ -1,0 +1,96 @@
+---
+status: exploratory
+nav: CPU and GPU benchmarking
+description: How scalar, SIMD, multicore and GPU implementations would be compared, and when an accelerator could break even.
+---
+# CPU and GPU benchmarking
+
+Spectra develops on the CPU first. An accelerator is added only when measurements on a target workload justify a second backend. [GPU acceleration](../execution/gpu.mdx) records the candidates, constraints and adoption conditions, and the scope is open as [D006](../decisions/index.mdx#d006-gpu-execution-scope). This page describes how the comparison would be made. No GPU implementation exists and nothing here has been measured.
+
+## Implementation ladder
+
+Each step is compared with the best version of the step before it, on the same inputs and output contract.
+
+| Step | What changes | Main limit | Numerical note |
+| --- | --- | --- | --- |
+| Scalar | Reference implementation | One core, one value at a time | Defines expected results |
+| SIMD | Vector instructions within a core | Branches and dependencies between elements | Vectorized reductions reorder additions |
+| CPU parallel | Independent groups on several cores | Memory bandwidth, synchronization | Identical if each state stays ordered |
+| GPU | Very many lanes on a device | Transfer, launch, device memory, dependencies | Reduction order and library functions differ |
+| Hybrid | CPU keeps sequential work, device takes batches | Handoff and waiting on both sides | Two paths to keep in agreement |
+
+For SIMD in Rust, compiler auto-vectorization needs checking in the generated code, explicit intrinsics are in [`std::arch`](https://doc.rust-lang.org/core/arch/index.html), and the portable [`std::simd`](https://doc.rust-lang.org/std/simd/index.html) interface is still nightly-only. A build for the machine's native instruction set is a different configuration from a portable build and is labelled as such.
+
+For GPUs, candidate Rust routes include [wgpu](https://github.com/gfx-rs/wgpu) (portable compute through graphics APIs), [cudarc](https://github.com/chelsea0x3b/cudarc) (bindings to NVIDIA libraries) and NVIDIA's [CUDA Rust](https://github.com/NVIDIA/cuda-rust) project. All three repositories were active when checked in December 2026. None is selected, and their maturity would be assessed before any experiment.
+
+## Cost model
+
+A deliberately simple **proposed model**:
+
+$$
+T_{\mathrm{GPU}} = T_{\mathrm{transfer\,in}} + T_{\mathrm{kernel}} + T_{\mathrm{transfer\,out}} + T_{\mathrm{overhead}}
+$$
+
+$$
+T_{\mathrm{CPU}} = T_{\mathrm{compute}} + T_{\mathrm{memory}} + T_{\mathrm{overhead}}
+$$
+
+For $N$ items with $q$ operations, $b_{\mathrm{in}}$ and $b_{\mathrm{out}}$ bytes each, and $K$ independent chains:
+
+$$
+T_{\mathrm{CPU}} = \frac{Nq}{R_{\mathrm{core}} \min(p, K)} + \frac{N (b_{\mathrm{in}} + b_{\mathrm{out}})}{B_{\mathrm{host}}} + o_{\mathrm{CPU}}
+$$
+
+$$
+T_{\mathrm{GPU}} = \frac{N b_{\mathrm{in}}}{B_{\mathrm{link}}} + \frac{Nq}{R_{\mathrm{GPU}} \min(1, K/\Lambda)} + \frac{N b_{\mathrm{out}}}{B_{\mathrm{link}}} + o_{\mathrm{GPU}}
+$$
+
+with $p$ cores and a device of $\Lambda$ lanes. Both are linear in $N$, $T = o + cN$, so a break-even exists only when the accelerator's per-item cost is lower:
+
+$$
+N^{\ast} = \frac{o_{\mathrm{GPU}} - o_{\mathrm{CPU}}}{c_{\mathrm{CPU}} - c_{\mathrm{GPU}}}, \qquad c_{\mathrm{GPU}} < c_{\mathrm{CPU}}
+$$
+
+If $c_{\mathrm{GPU}} \ge c_{\mathrm{CPU}}$, no batch size helps. **Arithmetic intensity**, operations per byte moved, decides most cases: with little work per byte, the link costs more than the CPU needs to do the whole computation. The [Roofline model](https://doi.org/10.1145/1498765.1498785) makes the same argument for processors and memory.
+
+<GpuBreakEven />
+
+Try the presets, then keep the input resident on the device, or lower the number of chains to see the sequential case.
+
+### Where the model is wrong
+
+- **Overlap.** With chunked, asynchronous transfers the stages form a pipeline, and the time approaches the longest stage plus filling and draining, not the sum. The overlap switch uses the idealized maximum. Real overlap needs device support, pinned host memory and separate streams ([CUDA best practices guide](https://docs.nvidia.com/cuda/pdf/CUDA_C_Best_Practices_Guide.pdf)).
+- **Launches.** Many small kernels pay launch overhead repeatedly; the model charges it once.
+- **Pinned memory.** It speeds transfers but is a limited resource that affects the rest of the system.
+- **Capacity.** Data beyond device memory must be tiled, adding transfers and launches.
+- **Divergence and access patterns.** Branches and scattered reads can cut kernel throughput far below the peak rate.
+- **Host work.** Decoding, building batches and writing output stay on the CPU and may remain the bottleneck.
+- **Fair baseline.** A tuned multicore SIMD baseline changes the answer. Reports that omit transfer time are not comparable ([Gregg and Hazelwood, 2011](https://doi.org/10.1109/ISPASS.2011.5762730)).
+
+## Which computations have enough independent work
+
+| Computation | Independent units | Assessment |
+| --- | --- | --- |
+| Parameter combinations over one materialized series | Combinations | Best candidate: input is uploaded once and reused, output is small |
+| Large numerical batches: regressions, grid evaluations, resampling | Problems or draws | Good when each unit does substantial arithmetic |
+| Feature families over materialized columns | Features and ranges | Depends on intensity; cheap reductions are bound by transfer and memory |
+| Many independent instruments | Instruments | Often dozens to hundreds, too few to fill a device, and their lengths differ |
+| Order book reconstruction of one instrument | None across time | Keep on the CPU |
+| Adaptive sampling of one stream | None across time | Keep on the CPU |
+
+**Sequential dependencies.** A book after update $t$ depends on the book after $t-1$. An adaptive sampler, such as an [imbalance bar](../features/sampling/imbalance-bars.mdx), sets the next threshold from earlier bars, so boundary $t+1$ is unknown until boundary $t$ is closed. Instruments and parameter settings can run side by side, but each chain stays sequential. Some recursions, linear ones for example, can be rewritten as [parallel prefix computations](https://www.cs.cmu.edu/~scandal/papers/CMU-CS-90-190.html); this adds work and changes rounding, and it does not apply to arbitrary state machines.
+
+A natural hybrid follows: the CPU builds books and boundaries once, then the device evaluates many parameter states over the resulting columns. Whether the [parameter sweeps](../execution/parameter-sweeps.mdx) Spectra cares about are large and arithmetic-heavy enough is unknown.
+
+## Benchmark protocol
+
+1. Profile first: show that arithmetic, not decoding, allocation or output, dominates the target workload ([profiling](profiling.mdx)).
+2. Optimize the CPU baseline and record its worker count and instruction set.
+3. Time the whole stage, and separately transfer in, kernel, transfer out and overhead. Device profilers or explicit synchronization are needed: timing an asynchronous launch measures only the launch.
+4. Sweep batch size across several orders of magnitude, including sizes below the expected break-even.
+5. Report cold and warm runs; first use may include device initialization and kernel compilation.
+6. Report peak host and device memory.
+7. Compare outputs against the CPU reference with declared tolerances per output ([consistency](../execution/consistency.mdx), [correctness](correctness.mdx)).
+8. Record device, driver, toolkit and build flags ([reproducibility](reproducibility.mdx)).
+
+A GPU path is adopted only if the end-to-end gain on real workloads is worth the second implementation, its tests and its hardware requirements. A negative result is worth recording with its conditions, so that it can be revisited when the workload or hardware changes.

@@ -72,6 +72,10 @@ A second pass over a narrow column set can be cheaper than one pass over everyth
 
 Processing every received message avoids loss from our own sampling. It cannot recover changes that an exchange combined or omitted before publishing. A level can go from 10 to 30 and back to 10 between two updates and appear unchanged. Feature names and documentation should say *observed* when that is what they are.
 
+## Interchangeable implementations
+
+Where two implementations honour the same contract, such as two order books or two schedulers, one should be replaceable by the other without changing the rest. [Benchmarking and autotuning](../benchmarking/index.mdx) describes how correctness is checked first and performance compared second.
+
 ## Intended interfaces
 
 - Arrow record batches and Parquet as the data boundary.

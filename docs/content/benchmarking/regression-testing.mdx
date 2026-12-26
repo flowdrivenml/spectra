@@ -1,0 +1,56 @@
+---
+status: proposed
+nav: Regression testing
+description: A future tiered strategy for detecting performance regressions without brittle wall-clock gates.
+---
+# Performance regression testing
+
+This page describes **future infrastructure**. No benchmark workflow is added by this proposal, and the existing documentation workflow and its schedule are unaffected.
+
+## Tiers
+
+| Tier | Runs | May block a merge |
+| --- | --- | --- |
+| Pull request | [Correctness](correctness.mdx) checks, compilation of benchmark targets, small deterministic fixtures, instruction or allocation counts for selected hot paths | Correctness yes; counts only on large changes |
+| Nightly | Representative component and [pipeline](pipeline-benchmarks.mdx) benchmarks, comparison with history, a report | No |
+| Dedicated hardware | Controlled timing, long runs, hardware-specific baselines, [optimization](optimization-strategies.mdx) studies | By maintainer decision |
+
+## Shared hosted runners
+
+[GitHub-hosted runners](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners) are virtual machines provided fresh for jobs. The processor model and the neighbors on the host are not controlled by the project, so wall-clock times vary between runs for reasons unrelated to the code. A tight timing threshold there fails on noise, and people learn to ignore it.
+
+On shared runners, prefer:
+
+- correctness and "the benchmarks still build and run" (`cargo test --benches`);
+- deterministic counts, for example instructions under Valgrind with [Gungraun](https://github.com/gungraun/gungraun), and allocation counts;
+- relative timing only when baseline and candidate run in the same job, interleaved, with wide thresholds.
+
+Instruction counts are not time. They miss memory stalls, parallel speedup and I/O, and they change with compiler versions, so the baseline is rebuilt with the same toolchain.
+
+## Decision rule
+
+A **proposed** rule for timing on dedicated hardware: with $r = \tilde T_{\mathrm{candidate}} / \tilde T_{\mathrm{baseline}}$, a ratio of median times from paired trials, and a confidence interval $[r_{\mathrm{lo}}, r_{\mathrm{hi}}]$,
+
+| Condition | Verdict |
+| --- | --- |
+| $r_{\mathrm{lo}} > 1 + \delta$ | Regression |
+| $r_{\mathrm{hi}} < 1 - \delta$ | Improvement |
+| Otherwise | No established change |
+
+$\delta$ is chosen per benchmark from repeated runs of an unchanged binary. With many benchmarks some will cross the threshold by chance, so a flagged result is rerun before anyone investigates.
+
+## Baselines and drift
+
+- A baseline is a stored result with its full [environment](reproducibility.mdx). A hardware, toolchain or workload change starts a new series; series are not joined.
+- Compare with the previous revision **and** with a fixed older reference, or slow drift below the threshold goes unnoticed.
+- An intended slowdown, such as a correctness fix, is accepted explicitly with a reason and moves the baseline.
+
+History is kept as described under [results storage](storage.mdx).
+
+## Existing starting points
+
+The Toxicflow [continuous integration workflow](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/.github/workflows/ci.yml) runs formatting, tests and lints, with no timing step. Its [lineage scaling test](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/tests/replay_lineage_scaling.rs) is a useful pattern: it pins the structural property behind a past quadratic cost, using a long deterministic journal and exact assertions instead of a timer.
+
+## Cost
+
+Dedicated hardware needs an owner, updates and protection from untrusted pull request code, which must not run on a self-hosted machine without review. Whether the project wants this is an [open question](open-questions.mdx).

@@ -1,0 +1,38 @@
+---
+status: exploratory
+nav: Open questions
+description: Technical and organizational decisions about the framework that need maintainers.
+---
+# Open research questions
+
+These need people who will maintain the answers. Project-wide technical decisions stay in the [decision register](../decisions/index.mdx); the items below refine it for benchmarking and change none of it.
+
+## Decisions for maintainers
+
+| Question | Options | Current leaning | Decide before |
+| --- | --- | --- | --- |
+| How do implementations register? | Explicit list; linker-based discovery | Explicit list | Phase 2 |
+| Where is run-time selection allowed? | Per batch or coarser; finer with measured cost | Per batch or coarser | Phase 1 |
+| Which language orchestrates? | Python with Optuna; Rust only | Python orchestrator, self-contained Rust trials | Phase 4 |
+| Reuse the FinThesis harness? | Extract parts; depend on a shared crate; write anew | Extract small parts with attribution | Phase 1 |
+| Who owns a contract and its reference implementation? | One maintainer per contract; shared review | Undecided | Phase 2 |
+| What must be bitwise equal? | Per output declaration, see [D007](../decisions/index.mdx#d007-numerical-parity-requirements) | Undecided | Phase 1 |
+| What is the reference benchmark machine? | A dedicated host; contributors' own machines with environment records | Undecided | Phase 3 |
+| Where do results live? | Files in a results repository; database; see [storage](storage.mdx) | Files first | Phase 1 |
+| Which market recordings may be shared? | Publish data; publish manifests and recording tools only | Undecided; redistribution terms must be checked per source | Phase 3 |
+| May a bounded or less general variant be a default? | Never; only with a checked precondition and fallback | Precondition and fallback | Phase 2 |
+| Do regressions block a merge? | Report only; block on stable deterministic counts; block on timing | Report only at first | Phase 5 |
+| How are contributed implementations run? | Review before execution; isolated hosts | Review first | Before external contributions |
+
+## Open engineering questions
+
+- How much does composition through interfaces cost compared with a hand-written pipeline, and how would that be kept visible?
+- Can a small set of workloads stand for the diversity of venues and regimes, and how is overfitting to it detected?
+- How should a cost model express that two nodes are cheaper together than apart?
+- When is a result from one CPU family informative about another?
+- How are incremental objectives such as tail latency measured under a realistic arrival schedule rather than maximum replay speed?
+- What is the right treatment of a candidate that is faster on most workloads and much worse on a few?
+
+## Questions of collaboration
+
+Using Toxicflow as a case study, or sharing code with FinThesis, depends on agreement between the maintainers concerned. No such agreement is assumed here. See [responsibilities](../collaboration/responsibilities.mdx) and [licensing and independence](../collaboration/licensing-and-independence.mdx).

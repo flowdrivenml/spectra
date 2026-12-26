@@ -1,0 +1,84 @@
+---
+status: proposed
+nav: Overview
+description: What the benchmarking and autotuning framework would measure, how it relates to the execution engine, and where it ends and FinThesis research optimization begins.
+note: Design proposal · no framework is implemented in Spectra
+---
+# Benchmarking and autotuning
+
+Spectra is proposed as a set of interchangeable computational components whose behaviour can be **checked, measured and compared**. This section describes the machinery for that: how implementations are registered, which workloads they run on, what is measured, how results are verified and how a search over configurations would work.
+
+Nothing here is implemented in Spectra. The Rust engine does not exist in this repository yet. Related code exists in FinThesis and Toxicflow and is described, with its limits, under [existing work](existing-work.mdx).
+
+## The order of questions
+
+A configuration is compared only after it has passed the earlier questions.
+
+```mermaid Proposed gate order for every candidate configuration
+flowchart LR
+    A[Compatible?] --> B[Same results?]
+    B --> C[How fast, how much memory?]
+    C --> D[Which should be used where?]
+    D --> E[Did it stay that way?]
+```
+
+A faster candidate with different results is a different computation, not an optimization.
+
+## Where each question is answered
+
+| Question | Page |
+| --- | --- |
+| What may be swapped, and on what terms? | [Philosophy](philosophy.mdx), [component registry](component-registry.mdx) |
+| How is one trial executed and recorded? | [Architecture](architecture.mdx), [storage](storage.mdx) |
+| On which data? | [Workloads](workloads.mdx) |
+| Which implementation is faster, and does that survive the pipeline? | [Microbenchmarks](microbenchmarks.mdx), [component benchmarks](component-benchmarks.mdx), [pipeline benchmarks](pipeline-benchmarks.mdx) |
+| Which uses less memory, or scales better with cores? | [Metrics](metrics.mdx), [profiling](profiling.mdx) |
+| Did the optimization change the numbers? | [Correctness and equivalence](correctness.mdx) |
+| Is the difference real and repeatable? | [Reproducibility](reproducibility.mdx) |
+| Has a change introduced a regression? | [Regression testing](regression-testing.mdx) |
+| Which configuration should be searched for, and how? | [Parameter spaces](parameter-spaces.mdx), [optimization strategies](optimization-strategies.mdx) |
+| Which one for offline, which for incremental work? | [Multi-objective optimization](multi-objective.mdx), [profiles](profiles.mdx) |
+| Which scheduler suits this graph? | [Scheduling and cost models](cost-models.mdx) |
+| Which order book or layout suits this market? | [Memory and data structures](memory-and-data-structures.mdx) |
+| When is a GPU worthwhile? | [CPU and GPU](cpu-and-gpu.mdx) |
+| How can results be explored? | [Benchmark explorer](explorer.mdx) |
+| What would be built first? | [Roadmap](roadmap.mdx), [open questions](open-questions.mdx) |
+
+## Relation to the execution engine
+
+The [execution engine](../execution/index.mdx) section describes *how features could be computed*: the computational graph, scheduling candidates, memory and parity rules. It selects no scheduler, layout or backend. This section supplies the evidence for such selections. The engine would consume a chosen profile; it would not depend on the optimizer at run time.
+
+The [Toxicflow E5 benchmark proposal](../execution/benchmarking.mdx) is the concrete first case study. It stays where it is, and its procedure and parity requirement apply to that experiment.
+
+## Boundary with FinThesis research optimization
+
+Spectra optimizes **how** a specified computation runs. FinThesis research optimizes **what** should be computed.
+
+| Spectra engineering optimization | FinThesis research optimization |
+| --- | --- |
+| Which order book implementation is faster? | Which bar representation is more informative? |
+| Which scheduler and batch size minimize processing time? | Which imbalance threshold produces useful observations? |
+| Which canonical layout uses less memory? | Which feature parameters improve predictive quality? |
+| Which graph execution strategy is most efficient? | Which combination generalizes to unseen data? |
+| Which hardware backend should evaluate a workload? | Which model configuration serves a research objective? |
+
+In Spectra's framework a bar threshold or a half-life is part of the **definition** of a workload, held fixed while implementations vary. In a research study it is the thing being searched. A search that changes both at once cannot say whether a result is better or merely cheaper.
+
+```mermaid A future research experiment using a Spectra execution profile (proposed)
+flowchart TD
+    subgraph FinThesis
+      R[Research study: searches scientific parameters] --> S[Statistical evaluation on held-out data]
+    end
+    subgraph Spectra
+      P[Execution profile: chosen implementations and resources] --> E[Engine computes features]
+      B[Benchmark study: searches implementations] -. publishes .-> P
+    end
+    R -- feature request and profile identity --> E
+    E -- features, profile identity, run cost --> S
+```
+
+- The research study asks for a fixed set of definitions and names a [profile](profiles.mdx). The profile must give the same outputs as the reference under the declared [numeric policy](correctness.mdx), so changing it cannot change a research conclusion.
+- Run cost flows back as information. An informative feature can be expensive, and a cheap one uninformative; a study may treat cost as a constraint, but the two objectives are reported separately.
+- Both sides could share optimization abstractions, storage conventions and orchestration patterns, for example Optuna studies with pinned definitions. They would not share study databases or objectives.
+
+Whether any code is shared is a decision for the maintainers of both projects. See [open questions](open-questions.mdx).
