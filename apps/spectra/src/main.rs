@@ -22,6 +22,10 @@ use std::{ffi::OsString, process::ExitCode};
 const USAGE: &str = "Usage: spectra <COMMAND> [OPTIONS]
 
 Commands:
+  run          Run the pipeline configured by spectra.toml
+  validate     Check a project without reading data
+  plan         Show what a run would do
+  config       Resolve, validate or explain the configuration
   normalize    Normalize source archives (job protocol)
   merge        Merge normalized datasets (job protocol)
   convert      Convert a merged dataset into a quote currency (job protocol)
@@ -34,6 +38,9 @@ fn main() -> ExitCode {
     let command = arguments.next();
     let rest: Vec<OsString> = arguments.collect();
     match command.as_ref().and_then(|c| c.to_str()) {
+        Some(name @ ("run" | "validate" | "plan" | "config")) => {
+            commands::project::run(std::iter::once(OsString::from(name)).chain(rest).collect())
+        }
         Some("normalize") => commands::normalize::run(rest),
         Some("merge") => commands::merge::run(rest),
         Some("convert") => commands::convert::run(rest),

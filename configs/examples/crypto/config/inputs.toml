@@ -1,0 +1,22 @@
+# `rank` breaks equal timestamps: lower goes first.
+[inputs.btcusdt_trades]
+kind = "trades"
+role = "reference"
+rank = 0
+instrument = "btcusdt"
+decoding = "csv_trades"
+files = ["data/btcusdt.csv"]
+
+[inputs.ethbtc_trades]
+kind = "trades"
+rank = 1
+instrument = "ethbtc"
+decoding = "csv_trades"
+files = ["data/ethbtc.csv"]
+
+[inputs.ethbtc_book]
+kind = "depth"
+rank = 2
+instrument = "ethbtc"
+decoding = "book"
+files = ["data/ethbtc_book.jsonl"]

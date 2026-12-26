@@ -4039,6 +4039,7 @@ dependencies = [
  "sha2 0.11.1",
  "spectra-book",
  "spectra-canonical",
+ "spectra-config",
  "spectra-convert",
  "spectra-core",
  "spectra-historical",
@@ -4047,6 +4048,7 @@ dependencies = [
  "spectra-normalize",
  "spectra-numerics",
  "spectra-registry",
+ "spectra-runtime",
  "spectra-storage",
  "tar",
  "tempfile",
@@ -4114,6 +4116,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "spectra-config"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "tempfile",
+ "thiserror 2.0.21",
+ "toml",
+]
+
+[[package]]
 name = "spectra-convert"
 version = "0.1.0"
 dependencies = [
@@ -4140,11 +4152,14 @@ dependencies = [
 name = "spectra-decode"
 version = "0.1.0"
 dependencies = [
+ "crc32fast",
  "csv",
  "csv-core",
+ "flate2",
  "quick-xml 0.43.0",
  "serde_json",
  "spectra-core",
+ "tar",
  "zip",
 ]
 
@@ -4283,6 +4298,36 @@ dependencies = [
  "spectra-normalize",
  "spectra-numerics",
  "spectra-pipeline",
+ "thiserror 2.0.21",
+ "toml",
+]
+
+[[package]]
+name = "spectra-runtime"
+version = "0.1.0"
+dependencies = [
+ "arrow-array",
+ "arrow-buffer",
+ "arrow-schema",
+ "arrow-select",
+ "csv",
+ "flate2",
+ "parquet",
+ "rust_decimal",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "spectra-book",
+ "spectra-canonical",
+ "spectra-config",
+ "spectra-convert",
+ "spectra-decode",
+ "spectra-instruments",
+ "spectra-merge",
+ "spectra-normalize",
+ "spectra-numerics",
+ "spectra-pipeline",
+ "tempfile",
  "thiserror 2.0.21",
  "toml",
 ]

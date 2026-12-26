@@ -1,0 +1,16 @@
+[execution]
+mode = "fused"
+
+[canonical]
+profile = "decimal"
+
+[merge]
+implementation = "binary_heap"
+
+[conversion]
+target_quote = "USDT"
+max_hops = 2
+max_staleness_ns = 60_000_000_000
+
+[output]
+path = "results/output"

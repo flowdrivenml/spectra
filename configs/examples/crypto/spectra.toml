@@ -1,0 +1,15 @@
+# Two markets priced in USDT: ETHBTC trades and its order book, converted
+# through the BTCUSDT trades. Run from anywhere:
+#
+#   spectra plan --config configs/examples/crypto/spectra.toml
+#   spectra run  --config configs/examples/crypto/spectra.toml
+schema_version = 1
+pipeline = "config/pipeline.toml"
+include = [
+    "config/instruments.toml",
+    "config/decoding.toml",
+    "config/inputs.toml",
+]
+
+[project]
+name = "crypto-example"
