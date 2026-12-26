@@ -1,0 +1,81 @@
+---
+status: proposed
+description: Quadrant and magnitudes of the joint change of price and open interest over a sample.
+kind: feature
+inputs: open-interest, trades
+operators: log-transform, differencing
+depends: structural/open-interest-change
+output: vector
+incremental: yes
+time: O(1) per publication
+memory: O(1)
+clock: open interest publications
+provenance: established-indicator
+review: verified
+fitted: no
+implementation: demonstration
+preview: (\operatorname{sign}r,\operatorname{sign}g)
+---
+
+# Price and open interest relationship
+
+## Summary
+
+Whether open interest grew or shrank while price rose or fell.
+
+## Formulation
+
+$$
+r_k=\ln\frac{P_k}{P_{k-1}},\qquad g_k=\ln\frac{OI_k}{OI_{k-1}}
+$$
+
+| Code | Price | Open interest |
+| --- | --- | --- |
+| 1 | up | up |
+| 2 | up | down |
+| 3 | down | up |
+| 4 | down | down |
+
+Zero change in either gives no code. Keep $(r_k,g_k)$: the code discards size.
+
+Readings such as "new longs" or "short covering" for these quadrants are **market folklore**: every contract has both a long and a short, and the data do not say who initiated.
+
+## Inputs
+
+Price and open interest of the same contract at the same boundaries. For inverse contracts use contract counts, not the price-converted base quantity, or $g$ contains $-r$ mechanically.
+
+## Algorithm, state and complexity
+
+Previous price and open interest: $O(1)$.
+
+## Temporal behaviour and missing data
+
+The price is taken as of the open-interest publication's receipt, not at its nominal time.
+
+## Worked example
+
+Price 100 to 101 and open interest 50 to 48: code 2.
+
+## Demonstration
+
+<FeatureDemo id="derivatives/price-open-interest" />
+
+## Variants
+
+Rolling regression or correlation of $g$ on $r$ is a continuous version. Hong and Yogo study open interest growth as a predictor in commodity and other futures at monthly horizons; that does not carry over to intraday crypto data.
+
+## Limitations
+
+Publication delay can reverse the apparent order of price and positions.
+
+## Validation
+
+Code changes with the signs as tabulated.
+
+## References
+
+- Hong, H. and Yogo, M. (2012). What does futures market interest tell us about the macroeconomy and asset prices? *Journal of Financial Economics*, 105(3), 473–490. [doi:10.1016/j.jfineco.2012.04.005](https://doi.org/10.1016/j.jfineco.2012.04.005)
+
+## Implementation status
+
+Proposed for Spectra; website demonstration only.

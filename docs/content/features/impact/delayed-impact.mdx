@@ -1,0 +1,72 @@
+---
+status: proposed
+nav: Delayed impact
+description: Markout of the mid-price a fixed horizon after each trade, known only when the horizon has passed.
+kind: feature
+inputs: trades, quotes
+operators: lag, differencing, rolling-moments
+depends: structural/trade-direction, structural/mid-price
+output: event
+incremental: delayed
+time: O(1) amortized per event
+memory: O(trades within one horizon)
+clock: horizon maturity
+provenance: established-indicator
+review: verified
+fitted: no
+implementation: demonstration
+aliases: markout; price impact at horizon
+preview: M_i(\tau) = s_i\,(m_{t_i+\tau} - m_i^{-})
+---
+# Delayed impact (markout)
+
+## Summary
+
+The signed mid change from just before a trade to a fixed time after it. It is the canonical markout on which [temporary](temporary-impact.mdx), [permanent](permanent-impact.mdx) and [adverse selection](../toxicity/adverse-selection-markout.mdx) measures build.
+
+## Formulation
+
+$$
+M_i(\tau) = s_i \big( m(t_i + \tau) - m_i^- \big)
+$$
+
+$m(t)$ is the last mid after all events with timestamp at most $t$, and $m_i^-$ the mid before trade $i$.
+
+## Availability: a label, then an observation
+
+$M_i(\tau)$ is **not known at $t_i$**. It matures when an event with time strictly greater than $t_i + \tau$ is processed (or a watermark passes it), because more events may carry the same timestamp. At $t_i$ it may only be a training label or an offline diagnostic. After maturity it is an ordinary past observation.
+
+## Algorithm
+
+```text
+pending: queue ordered by maturity
+on event e:
+  while pending.head.t + τ < e.time: emit s · (mid − m0); pop   # mid BEFORE e
+  apply e to the book
+  if e is a signed trade: push (e.time, s, mid)
+on gap: discard pending (censored)
+```
+
+## Censoring
+
+Trades whose horizon reaches past a gap or the end of data have no value. Dropping them is not neutral if gaps cluster in volatile periods; report the censored count.
+
+## Parameters
+
+Horizon $\tau$ (physical time; a count of trades gives the [response function](response-function.mdx) instead), aggregation (mean, volume weighted), grouping of prints.
+
+## Worked example
+
+$\tau = 10$. Buy at time 1 with mid 101; mid is 103 from time 5 to 15. It matures at the event at 15: $M = +2$. A sell at time 8 with prior mid 103 matures at 30, when the mid is 102: $M = +1$. Mean: 2, then 1.5.
+
+## Demonstration
+
+<FeatureDemo id="impact/delayed-impact" />
+
+## Limitations
+
+Overlapping horizons make observations dependent. The mid change includes everything that happened in the interval, not only the trade's effect.
+
+## Related
+
+[Immediate impact](immediate-impact.mdx) · [Lag](../operators/lag.mdx)

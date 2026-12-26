@@ -1,0 +1,93 @@
+---
+status: proposed
+nav: Kyle's lambda
+description: Kyle's model coefficient and the regression slopes used to estimate price change per unit of signed volume.
+kind: feature
+inputs: trades, quotes
+operators: regression
+depends: structural/signed-volume, structural/mid-price
+output: scalar
+incremental: yes
+time: O(1) per trade, O(1) per bar
+memory: O(1) sufficient statistics
+clock: completed bar
+provenance: established-math
+review: verified
+fitted: yes
+implementation: toxicflow
+aliases: Impact Coefficient (Kyle-type λ); price impact coefficient
+preview: \Delta m_k = \alpha + \lambda x_k + \varepsilon_k
+---
+# Kyle's lambda
+
+## Summary
+
+$\lambda$ is the price change per unit of signed order flow. This page is the canonical definition of the model coefficient and its static regression estimators. [Rolling](rolling-kyle-lambda.mdx) and [recursive](recursive-kyle-lambda.mdx) estimation have their own pages.
+
+## Provenance: the model
+
+In the single-auction model of Kyle (1985), the asset value is $v \sim N(p_0, \Sigma_0)$, noise traders submit $u \sim N(0, \sigma_u^2)$, an informed trader who knows $v$ submits $x$, and competitive market makers see only $x+u$. The linear equilibrium is
+
+$$
+x = \beta (v - p_0), \quad p = p_0 + \lambda (x + u), \quad
+\beta = \frac{\sigma_u}{\sqrt{\Sigma_0}}, \quad \lambda = \frac{\sqrt{\Sigma_0}}{2 \sigma_u}
+$$
+
+So $1/\lambda$ is market depth: more noise trading lowers impact, more private information raises it. The model has one auction, normal distributions and one informed trader. Market data give none of $\Sigma_0$ or $\sigma_u$ directly.
+
+## Inputs and notation
+
+For bar $k$: trades $i$ with quantity $v_i$ and aggressor sign $s_i$ (see [trade direction](../structural/trade-direction.mdx)); [signed volume](../structural/signed-volume.mdx) $x_k = \sum_{i \in k} s_i v_i$; mid-price change $y_k = m_k - m_{k-1}$, where $m_k$ is the last [mid](../structural/mid-price.mdx) of bar $k$. $\lambda$ then has units of price per unit of quantity.
+
+## Formulation
+
+Over $n$ observations, **with an intercept** $y_k = \alpha + \lambda x_k + \varepsilon_k$:
+
+$$
+\hat\lambda = \frac{\sum (x_k - \bar x)(y_k - \bar y)}{\sum (x_k - \bar x)^2}, \qquad \hat\alpha = \bar y - \hat\lambda \bar x
+$$
+
+**Through the origin** $y_k = \lambda x_k + \varepsilon_k$, which the original Spectra draft uses:
+
+$$
+\hat\lambda_0 = \frac{\sum x_k y_k}{\sum x_k^2}
+$$
+
+The two are related by
+
+$$
+\hat\lambda_0 = \frac{S_{xy} + n \bar x \bar y}{S_{xx} + n \bar x^2}
+$$
+
+with $S_{xx}, S_{xy}$ the centred sums, so they agree when $\bar x = 0$ or $\hat\alpha = 0$, and generally not otherwise.
+
+## Estimator choices that define different features
+
+| Choice | Alternatives |
+| --- | --- |
+| Intercept | Fitted, or fixed at zero |
+| Price | Mid change in price units, or log return (λ then has units of 1/quantity) |
+| Flow | Signed volume, signed notional, or signed square root ([Hasbrouck-style](hasbrouck-lambda.mdx)) |
+| Weighting | Window, or exponential forgetting |
+| Sampling | Time, volume or other [bars](../sampling/index.mdx); λ is not comparable across them |
+
+## Missing data and numerical behaviour
+
+A change in mid that spans a feed gap is not an observation. Trades with unknown sign contribute zero to $x_k$ and their share should be reported. With constant $x$ the slope is undefined: return no value, using a **relative** variance guard, because raw-sum cancellation leaves a small positive residue on a flat series.
+
+## Worked example
+
+Observations $(x, y) = (10, 2), (-5, -1), (5, 2)$. With intercept: $\bar x = 10/3$, $\bar y = 1$, $S_{xy} = 25$, $S_{xx} = 350/3$, so $\hat\lambda = 3/14 \approx 0.214$. Through the origin: $35/150 \approx 0.233$.
+
+## Limitations
+
+The slope is contemporaneous: price and flow are measured over the same bar, so it includes price changes that caused orders. It assumes linearity, while impact of large executions is commonly found to be concave. It depends on the bar rule. A rising $\hat\lambda$ is often read as fragility; the original draft's statement that it "often precedes volatility spikes" has no supporting test here.
+
+## References
+
+- A. S. Kyle, "Continuous Auctions and Insider Trading", *Econometrica* 53(6), 1985. [doi:10.2307/1913210](https://doi.org/10.2307/1913210)
+- [Original Spectra draft: Kyle lambda](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_impact_kyle_lambda.md)
+
+## Related
+
+[Rolling](rolling-kyle-lambda.mdx) · [Recursive](recursive-kyle-lambda.mdx) · [Depth-normalized impact](depth-normalized-impact.mdx) · [Impact asymmetry](impact-asymmetry.mdx) · [Amihud](amihud-illiquidity.mdx)

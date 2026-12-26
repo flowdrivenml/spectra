@@ -1,0 +1,46 @@
+---
+status: proposed
+description: A birth at a price that had an earlier observed episode.
+nav: Level reactivation
+kind: feature
+inputs: l2
+depends: spatial/cumulative-liquidity-history
+output: event
+incremental: yes
+time: O(1) per event
+memory: O(P)
+clock: book update
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: none
+preview: \delta=t_b-t_d
+---
+
+# Level reactivation
+
+## Formulation
+
+A [birth](level-birth.mdx) at $t_b$ at a price with a previous observed disappearance at $t_d$ is a reactivation with dormancy $\delta = t_b - t_d$, provided the price was covered and empty throughout. Count reactivations per price; optionally require $\delta \ge \delta_{min}$ to ignore flicker.
+
+## Interpretation
+
+Size has returned to a price that held size before. It does not identify the same participant or intent. Round prices reactivate often for mechanical reasons.
+
+## Example
+
+Price 99 empties at 100 ms and is born again at 300 ms: reactivation with $\delta = 200$ ms. The later birth at 1000 ms has $\delta = 100$ ms.
+
+<FeatureDemo id="spatial/observed-lifetime" />
+
+## Edge cases
+
+After a coverage loss the next appearance is neither a birth nor a reactivation.
+
+## Related
+
+[Dormancy](level-dormancy.mdx) · [Replenishment](../liquidity/liquidity-replenishment.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

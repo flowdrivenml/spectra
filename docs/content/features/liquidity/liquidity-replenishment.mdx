@@ -1,0 +1,69 @@
+---
+status: proposed
+description: Executed size that subsequently reappears as displayed size at the same price.
+nav: Liquidity replenishment
+kind: feature
+inputs: trades,l2
+operators: clipping,cumulative-sum,ratio
+depends: liquidity/liquidity-provision-withdrawal
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: refill; refresh; level replenishment
+preview: r_n=\min([N_n]^+,F_{n-1}+E_n)
+---
+
+# Liquidity replenishment
+
+## Summary
+
+A bounded, size-valued version of "refill": it credits new net size only up to the executed size not yet matched.
+
+## Formulation
+
+Per price and side, with executed $E_n$ and net $N_n$ from [spatial state](../spatial/spatial-state.mdx), starting with deficit $F_0 = 0$:
+
+$$
+\begin{aligned}
+r_n &= \min\big(\max(N_n, 0),\; F_{n-1} + E_n\big) \\
+F_n &= F_{n-1} + E_n - r_n \ \ge 0
+\end{aligned}
+\qquad
+\mathrm{RR} = \frac{\sum r_n}{\sum E_n} \in [0,1]
+$$
+
+Since $\sum r_n = \sum E_n - F_n$ and $F_n \ge 0$, the bound holds. Net additions beyond the deficit are ordinary provision. Replenishment time is the time from an execution until the deficit it created is cleared (a first-in, first-out assignment if tracked per execution), right censored while open.
+
+## The draft's refresh ratio
+
+The [flow-absorption draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_absorption_ewma.md) uses $R = V/(D + \varepsilon)$, decayed aggressive volume over decayed depletion. It has no upper bound, is near $V/\varepsilon$ when no depletion was seen, and counts cancellations as depletion. It is kept as part of [flow-absorption intensity](flow-absorption-intensity.mdx).
+
+## Interpretation
+
+Size came back after trading. It may be an iceberg refresh, the same or another participant, or a quote repositioning. Aggregate data does not identify hidden orders.
+
+## Worked example
+
+10 at 99; a sell of 6; the book shows 8: $N = 4$, refilled 4 of 6. Then 12: $N = 4$, but only 2 are still owed, so $r = 2$ and $\mathrm{RR} = 1$.
+
+## Demonstration
+
+<FeatureDemo id="liquidity/liquidity-replenishment" />
+
+## Edge cases
+
+No executions: undefined. Coverage loss or gap clears the deficit. Executions at a price that was never displayed (hidden) still enter $E$ and can be "refilled" by unrelated orders.
+
+## Related
+
+[Absorption state](absorption-state.mdx) · [Depth recovery](depth-recovery.mdx) · [Refresh-rate intensity](../intensity/index.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

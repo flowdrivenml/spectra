@@ -1,0 +1,60 @@
+---
+status: proposed
+nav: Adverse selection
+description: Volume-weighted markout of the passive side of each trade after a fixed horizon.
+kind: feature
+inputs: trades, quotes
+operators: difference, rolling-moments
+depends: impact/delayed-impact, impact/temporary-impact
+output: scalar
+incremental: delayed
+time: O(1) amortized per event
+memory: O(trades within one horizon)
+clock: horizon maturity
+provenance: established-indicator
+review: verified
+fitted: no
+implementation: demonstration
+aliases: maker markout; passive-side markout
+preview: \pi_i(\tau) = s_i\,(p_i - m_{t_i+\tau})
+---
+# Adverse selection diagnostics
+
+## Summary
+
+Did the liquidity provider lose? This is the outcome that the word *toxic* refers to, measured directly, after the fact.
+
+## Formulation
+
+The passive side sold to a buyer ($s_i = +1$) or bought from a seller at $p_i$. Valued at the mid $\tau$ later:
+
+$$
+\pi_i(\tau) = s_i \big( p_i - m(t_i + \tau) \big), \qquad
+\Pi(\tau) = \frac{\sum v_i \pi_i(\tau)}{\sum v_i}
+$$
+
+Negative means adverse. Algebraically $\pi_i$ is the [realized half-spread](../impact/temporary-impact.mdx), $E_i - M_i(\tau)$: the maker earns the effective half-spread and pays the price impact. The sum runs over matured trades. It ignores fees, rebates, queue position and inventory.
+
+## Availability and use
+
+Known at maturity; see [markout timing](../impact/delayed-impact.mdx). To test a toxicity measure, record its value **available before** trade $i$ and compare $\Pi$ across those values. That is a research evaluation, with $\pi_i$ as the label. A trailing average of already matured $\pi_i$ is a causal feature, lagged by at least $\tau$.
+
+## Parameters and censoring
+
+Horizon $\tau$, weighting, which trades (all, or those a simulated quote would have filled), conditioning variables. Horizons crossing gaps are censored.
+
+## Worked example
+
+$\tau = 10$: buy 5 at 102, mid later 103: $\pi = -1$. Sell 15 at 102, mid later 102: $\pi = 0$. Values $-1$, then $-5/20 = -0.25$.
+
+## Demonstration
+
+<FeatureDemo id="toxicity/adverse-selection-markout" />
+
+## Limitations
+
+All public fills are not your fills: a real quote is filled preferentially when the price is about to move against it. Theory linking spreads to informed trading (Glosten and Milgrom 1985) does not make this statistic an estimate of informed volume.
+
+## References
+
+- L. Glosten and P. Milgrom, "Bid, ask and transaction prices in a specialist market with heterogeneously informed traders", *Journal of Financial Economics* 14(1), 1985. [doi:10.1016/0304-405X(85)90044-3](https://doi.org/10.1016/0304-405X%2885%2990044-3)

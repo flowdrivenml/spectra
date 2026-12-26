@@ -1,0 +1,82 @@
+---
+status: proposed
+description: First difference of bar total delta.
+nav: Change in total delta
+kind: feature
+inputs: trades, bars
+operators: lag, differencing
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(L) per bar close
+memory: O(L) for the previous bar
+clock: bar close
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+preview: D_t-D_{t-1}
+---
+# Change in Total Delta
+
+## Summary
+
+The current bar's net aggressive volume minus the previous bar's.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section H, heading “Change in Total Delta”. Drafted formula:
+
+$$
+\sum_i\delta_i^{(t)}-\sum_i\delta_i^{(t-1)}
+$$
+
+## Formulation
+
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+
+$$
+\Delta D_t=D_t-D_{t-1},\qquad D_t=\sum_i\delta_i^{(t)}
+$$
+
+$D_t$ is [total delta](total-delta.mdx). This is the [differencing operator](../operators/differencing.mdx) applied to it; no per-price alignment is needed. It also equals the difference of consecutive-bar increments of [cumulative volume delta](../order-flow/cumulative-volume-delta.mdx), its second difference.
+
+## Corrections, alternatives and interpretation
+
+The draft calls it "acceleration": it is an acceleration only of cumulative delta per bar, not per unit time, and bars of unequal duration or volume are compared as equals. A normalized alternative is the change in the [net imbalance ratio](net-imbalance-ratio.mdx).
+
+## State, timing and missing data
+
+Keeps the previous bar's scalar; evaluated at the close of bar $t$ (O(L) per bar close) and available then. The first bar, and the first bar after a feed gap or session reset, has no predecessor and yields no value.
+
+## Worked example
+
+Four absolute price levels, previous bar first. Buys $B^{(t-1)}=(2,4,6,0)$, sells $S^{(t-1)}=(4,4,2,0)$; buys $B^{(t)}=(1,3,9,5)$, sells $S^{(t)}=(3,3,3,1)$. Hence $v^{(t-1)}=(6,8,8,0)$, $v^{(t)}=(4,6,12,6)$, $\delta^{(t-1)}=(-2,0,4,0)$ and $\delta^{(t)}=(-2,0,6,4)$. $D_{t-1}=2$, $D_t=8$, so $\Delta D_t=6$.
+
+Result: $6$.
+
+## Demonstration
+
+<FeatureDemo id="footprint/change-in-total-delta" />
+
+## Output
+
+One scalar per bar: signed volume units.
+
+## Limitations
+
+Scales with activity; a large value can reflect only a longer or busier bar.
+
+## Validation
+
+- Equals the second difference of cumulative delta at bar closes.
+- Swapping buys and sells negates it.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) stores signed net volume per price bucket, which is enough to derive this input, but it does not compute the feature.
+
+## Related
+
+[total delta](total-delta.mdx), [net imbalance ratio](net-imbalance-ratio.mdx), [differencing operator](../operators/differencing.mdx).

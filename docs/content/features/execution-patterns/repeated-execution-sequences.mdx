@@ -1,0 +1,48 @@
+---
+status: proposed
+description: Share of fixed-length trade-token patterns that occur more than once in a window.
+nav: Repeated sequences
+kind: feature
+inputs: trades
+operators: histogram
+output: scalar
+incremental: yes
+time: O(n) per trade
+memory: O(W n)
+clock: trades, reported at bar close
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: F_n=\frac{\#\{\text{windows with a repeated pattern}\}}{W-n+1}
+---
+
+# Repeated execution sequences
+
+## Formulation
+
+Map each trade to a token, for example (side, exact size) or (side, size bin, gap bin). Over $W$ tokens form the $W-n+1$ overlapping $n$-grams; $F_n$ is the fraction whose pattern occurs at least twice. Undefined when $W\lt n$.
+
+## Interpretation
+
+Repetition above a baseline suggests mechanical execution or quoting loops. It does not identify them.
+
+## Choices and limitations
+
+The token alphabet and $n$ determine everything; fix them in advance. Chance repeats are frequent with small alphabets, so compare with shuffled tokens. Hashing needs collision handling. Hasbrouck and Saar (2013) identify strategic runs from linked order messages in equities, which uses information that a trade tape lacks.
+
+## State
+
+A ring of tokens and a count per pattern, updated as windows enter and leave.
+
+## Worked example
+
+Tokens 1, 2, 1, 2, 3 with $n=2$: patterns 12, 21, 12, 23; two of four windows repeat, $F_2=0.5$.
+
+## Demonstration
+
+<FeatureDemo id="execution-patterns/repeated-execution-sequences" />
+
+## References
+
+- J. Hasbrouck, G. Saar. *Low-latency trading.* Journal of Financial Markets 16(4), 2013. [doi:10.1016/j.finmar.2013.05.003](https://doi.org/10.1016/j.finmar.2013.05.003).

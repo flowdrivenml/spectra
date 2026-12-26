@@ -1,0 +1,59 @@
+---
+status: proposed
+description: Volume, signed volume and trade count folded by position within a clock period.
+nav: Phase profile
+kind: feature
+inputs: trades
+operators: histogram, spatial-projection
+output: vector
+incremental: yes
+time: O(1) per trade
+memory: O(K) per period
+clock: trades, reported at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: phase-conditioned aggregations; TWAP representation
+preview: \theta_i=t_i\bmod P
+---
+
+# Periodic phase profile
+
+## Summary
+
+Folds trades onto a cycle of length $P$ so that activity recurring at the same offset adds up.
+
+## Provenance
+
+[original Spectra draft `twap periodic execution detection.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/twap%20periodic%20execution%20detection.md).
+
+## Formulation
+
+$\theta_i=t_i\bmod P$, with $t_i$ measured from a declared epoch (for example Unix time, so that $P=60$ s aligns with clock minutes). The draft sums over trades with $\theta_i=\theta$; for continuous timestamps that must be a bin $b_i=\lfloor K\theta_i/P\rfloor\in\{0,\dots,K-1\}$:
+
+$$
+V_B[b]=\sum_{i\in B,\,b_i=b}v_i,\quad SV_B[b]=\sum_{i\in B,\,b_i=b}s_iv_i,\quad N_B[b]=\#\{i\in B:b_i=b\}
+$$
+
+The draft suggests $P\in\{5,10,30,60,300\}$ s and concatenating the vectors with scalar diagnostics ([phase entropy](phase-entropy.mdx), [start-window imbalance](start-window-imbalance.mdx), [peak-to-mean](phase-peak-to-mean.mdx)) into $x_B$. Mid price, spread and volatility are optional context.
+
+## Exposure
+
+If a bar is not a whole number of periods, some phases are observed more often. Publish the observed time per bin and compare rates, or use bars aligned to $P$. Activity-clock bars have irregular durations, so this matters there.
+
+## Downstream use
+
+The draft feeds $x_B$ to an autoencoder. That is research outside the engine. Its claim that the representation makes TWAP detectable is a hypothesis.
+
+## Parameters, state, missing data
+
+$P>0$, $K\ge2$, epoch. $O(1)$ per trade, $O(K)$ memory per period. A gap inside the bar reduces exposure for the affected bins.
+
+## Worked example
+
+$P=10$ s, $K=5$, trades at 1, 11, 21 and 5 s: $N=(3,0,1,0,0)$. The demonstration reports the modal share $0.75$.
+
+## Demonstration
+
+<FeatureDemo id="execution-patterns/periodic-phase-profile" />

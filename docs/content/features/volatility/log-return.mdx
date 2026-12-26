@@ -1,0 +1,68 @@
+---
+status: proposed
+description: Difference of log prices, the input of every variance measure in this family.
+kind: feature
+inputs: trades, quotes, bars
+operators: lag, log-transform, differencing
+output: series
+incremental: yes
+time: O(1) per price
+memory: O(1)
+clock: each new price of the declared series
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: log-price return
+preview: r_i=\ln(P_i/P_{i-1})
+---
+
+# Logarithmic returns
+
+## Summary
+
+$r_i = \ln P_i - \ln P_{i-1}$. Log returns add across time, which is why variance estimators are built from them. The [original EWMA and GARCH drafts](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_volatility_ewma.md) define exactly this on trade prices.
+
+## Formulation
+
+$$
+r_i = \ln\frac{P_i}{P_{i-1}} = \ln(1+R_i), \qquad \sum_{i=1}^{M} r_i = \ln\frac{P_M}{P_0}.
+$$
+
+Spectra's demonstrations report returns in basis points, $10^4 r_i$; variances are then in bp². The unit must travel with the value, because a logarithm of a variance shifts by $2\ln 10^4$ between the two conventions.
+
+## Which observations form the series
+
+Per trade, per mid change, per fixed time step or per bar close are four different series with different variance per element. On trade data, one aggressive order that walks the book produces several fills with equal timestamps; per-fill returns then depend on how the venue reports fills. The series definition is part of every feature built on it.
+
+## State, timing and missing data
+
+State: previous price. No return for the first price or across a gap. Available with the later price.
+
+## Worked example
+
+Prices $100, 105, 100$: $r = +0.04879$ then $-0.04879$. They cancel exactly, unlike the arithmetic returns $+0.05$ and $-0.04762$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/log-return" />
+
+## Limitations
+
+A return says nothing about elapsed time. Irregularly spaced returns are not identically scaled; see [horizons and comparability](horizons-and-comparability.mdx).
+
+## Validation
+
+The sum of returns over a gap-free segment equals the log of last over first price within floating-point tolerance.
+
+## Output
+
+`log_return`, dimensionless (or bp), unbounded, null without a predecessor.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Arithmetic returns](arithmetic-return.mdx), [realized variance](realized-variance.mdx), [differencing](../operators/differencing.mdx).

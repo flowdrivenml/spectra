@@ -1,0 +1,91 @@
+---
+status: proposed
+description: One-lag GARCH on trade returns, as drafted.
+kind: method
+inputs: trades, bars
+operators: state-space-filter, lag
+depends: volatility/log-return
+output: series
+incremental: yes
+time: O(1) per return
+memory: O(1)
+clock: each return of the declared series
+provenance: established-math
+review: verified
+fitted: yes
+implementation: demonstration
+aliases: lC.state.volatility.garch11.trades
+preview: h_{t+1}=\omega+\alpha r_t^2+\beta h_t
+---
+
+# GARCH(1,1)
+
+## Summary
+
+The [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_volatility_garch11.md) runs Bollerslev's (1986) GARCH(1,1) on per-trade log returns.
+
+## Formulation
+
+$$
+h_t = \omega + \alpha\, r_{t-1}^2 + \beta\, h_{t-1}, \qquad \omega>0,\ \alpha,\beta\ge0 .
+$$
+
+$h_t$ is the variance forecast for return $t$, known before it occurs. The standardized innovation $z_t = r_t/\sqrt{h_t}$ is therefore causal. With $\alpha+\beta<1$ the unconditional variance is $\omega/(1-\alpha-\beta)$ and the forecast $k$ steps ahead is $\bar h + (\alpha+\beta)^{k-1}(h_{t+1}-\bar h)$.
+
+## Corrections to the draft
+
+- It says $\alpha+\beta\ge1$ makes variance diverge. $\alpha+\beta<1$ is the condition for a finite unconditional variance. The process can still be strictly stationary at or above 1 (Nelson 1990), and the recursive filter on observed returns stays stable whenever $\beta<1$.
+- The step is one **trade**, so the same coefficients mean different memory in busy and quiet periods. Coefficients fitted on time bars do not transfer.
+- The suggested ranges for $\omega$, $\alpha$, $\beta$ are the draft's, not evidence. With EWMA $\omega=0$ and $\alpha+\beta=1$ this recursion becomes the [event-count EWMA](ewma-variance.mdx).
+
+## Algorithm
+
+```text
+h = h1
+on return r:  z = r / sqrt(h) ; h = omega + alpha*r*r + beta*h
+```
+
+## State, initialization and recovery
+
+One number. $h_1$ is declared (for example the training-sample variance). The draft applies a floor $\epsilon$ to the volatility; with $\omega>0$ the variance is already bounded below by $\omega$. After a gap, do not feed the cross-gap return; keeping or resetting $h$ is a declared policy.
+
+## Parameters
+
+| Parameter | Unit | Domain |
+| --- | --- | --- |
+| $\omega$ | variance | above 0 |
+| $\alpha$, $\beta$ | none | at least 0, sum below 1 |
+| $h_1$ | variance | above 0 |
+
+## Worked example
+
+$\omega=1$, $\alpha=0.1$, $\beta=0.8$, $h_1=10$, returns $3, -4$: $h_2 = 1+0.9+8 = 9.9$, $h_3 = 1+1.6+7.92 = 10.52$ bp².
+
+## Demonstration
+
+<FeatureDemo id="volatility/garch-11" />
+
+## Limitations
+
+Per-trade fitting is dominated by bid-ask bounce on trade prices. Intraday seasonality is not modelled.
+
+## Validation
+
+Compare the recursion with a direct batch evaluation; check the fixed point under constant squared returns; check prefix invariance for frozen parameters.
+
+## Output
+
+`conditional_variance` for the next return (bp²), available as soon as the latest return is processed.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Tim Bollerslev. Generalized autoregressive conditional heteroskedasticity. *Journal of Econometrics* 31(3), 1986. [doi:10.1016/0304-4076(86)90063-1](https://doi.org/10.1016/0304-4076%2886%2990063-1)
+- Daniel B. Nelson. Stationarity and persistence in the GARCH(1,1) model. *Econometric Theory* 6(3), 1990. [doi:10.1017/S0266466600005296](https://doi.org/10.1017/S0266466600005296)
+
+## Related
+
+[Parameter estimation](parameter-estimation.mdx), [EWMA variance](ewma-variance.mdx).

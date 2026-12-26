@@ -1,0 +1,58 @@
+---
+status: proposed
+nav: Volume-decayed imbalance
+description: Aggressor imbalance with memory that decays with traded volume and does not depend on how prints are split.
+kind: feature
+inputs: trades
+operators: volume-decay, absolute-value
+depends: structural/trade-direction, order-flow/flow-asymmetry
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trade
+provenance: new-extension
+review: corrected
+fitted: no
+implementation: demonstration
+preview: M_t = k_t M_{t-1} + (1-k_t) s_t,\ k_t = 2^{-v_t/\tau}
+---
+# Volume-decayed imbalance
+
+## Summary
+
+A continuous alternative to buckets: each unit of traded volume ages earlier flow by the same amount, with half-life $\tau$ in volume units.
+
+## Formulation
+
+$$
+k_t = 2^{-v_t/\tau}, \quad M_t = k_t M_{t-1} + (1-k_t) s_t, \quad W_t = k_t W_{t-1} + (1-k_t), \quad F_t = \frac{\lvert M_t \rvert}{W_t}
+$$
+
+from $M_0 = W_0 = 0$. $M_t/W_t \in [-1, 1]$ is the signed form.
+
+## Split invariance
+
+For two same-side pieces $a$ and $b$, $2^{-a/\tau} 2^{-b/\tau} = 2^{-(a+b)/\tau}$ and the injected terms telescope, so the state equals that of one trade of size $a+b$. The [trade-decayed form](trade-decayed-imbalance.mdx) does not have this property. Equal timestamps are irrelevant here: time does not enter.
+
+## Relation to other definitions
+
+- [Flow asymmetry](../order-flow/flow-asymmetry.mdx), from the original flow-synchronized draft, applies the same recursion to $(A-B)/(A+B)$ with gain $1 - 2^{-(A+B)/\tau}$. For trades its state is exactly $M_t$, so this feature is the absolute value of its bias-corrected variant $M_t/W_t$. Compute the state once, there.
+- It is **not** VPIN: opposite trades cancel before the absolute value however far apart they are within the memory.
+- To keep bucket-level order, smooth the completed [bucket](equal-volume-buckets.mdx) magnitudes $\lvert V^B - V^S \rvert / V$ with an EWMA per bucket. That is VPIN with an exponential window in place of the last $n$ buckets, a further variant.
+
+## Parameters, gaps, warm-up
+
+$\tau > 0$ in volume units. $W_t = 1 - 2^{-C/\tau}$ for cumulative volume $C$, a natural warm-up measure (for example require $C \ge \tau$, a declared choice). Unknown signs are skipped. Reset or mark stale after a gap.
+
+## Worked example
+
+$\tau = 10$: buy 10, sell 10, buy 20. $(M, W) = (0.5, 0.5)$, $(-0.25, 0.75)$, $(0.6875, 0.9375)$, so $F = 1, 1/3, 11/15$.
+
+## Demonstration
+
+<FeatureDemo id="toxicity/volume-decayed-imbalance" />
+
+## Related
+
+[Flow asymmetry](../order-flow/flow-asymmetry.mdx) · [Volume decay](../operators/volume-decay.mdx) · [VPIN](vpin.mdx)

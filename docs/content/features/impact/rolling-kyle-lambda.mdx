@@ -1,0 +1,81 @@
+---
+status: proposed
+nav: Rolling Kyle
+description: Kyle-type slope over a sliding window of completed bars, with the Toxicflow conventions.
+kind: feature
+inputs: trades, quotes, bars
+operators: rolling-sum, regression
+depends: impact/kyle-lambda
+output: series
+incremental: yes
+time: O(1) per bar
+memory: O(W)
+clock: completed bar
+provenance: toxicflow
+review: verified
+fitted: yes
+implementation: toxicflow
+preview: \hat\lambda_k = S_{xy}^{W}(k) / S_{xx}^{W}(k)
+---
+# Rolling Kyle's lambda
+
+## Summary
+
+The [Kyle slope](kyle-lambda.mdx) re-estimated after every completed bar from the last $W$ bars.
+
+## Formulation and algorithm
+
+Keep $n, \sum x, \sum y, \sum x^2, \sum xy, \sum y^2$ over the window in a ring of $(x_k, y_k)$ pairs.
+
+```text
+on bar close (x, y, gap_before):
+  if gap_before: clear window and sums; stop      # y spans the gap
+  add (x, y); if window exceeds W: subtract the oldest
+  Sxx = Σx² − (Σx)²/n ;  Sxy = Σxy − ΣxΣy/n
+  if n ≥ n_min and Sxx passes the guard: emit Sxy/Sxx
+```
+
+The value for bar $k$ includes bar $k$, so it is available when bar $k$ closes, never during it.
+
+## The Toxicflow reference
+
+[`kyle_lambda`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/metrics.rs) <Status value="implemented" where="Toxicflow" />:
+
+- fits with an intercept, on fixed-time bars, $x$ signed base quantity, $y$ change of mid;
+- gives no value with fewer than 10 points;
+- gives no value unless $S_{xx} > 10^{-12} \max(\lvert \sum x^2 \rvert, (\sum x)^2/n)$, and the same for $y$. A flat price window therefore has no value, although its slope would be zero;
+- excludes a bar flagged `gap_before` and restarts the window after it;
+- also returns $R^2 = S_{xy}^2 / (S_{xx} S_{yy})$.
+
+Its [robustness module](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/robustness.rs) adds a tail flag (more than ten scaled median absolute deviations from the median λ) and a 1%/99% winsorized series. **Both thresholds are computed from the whole series**, so they are research diagnostics, not causal outputs. A causal variant would use trailing quantiles and would be a different feature.
+
+## Parameters
+
+| Parameter | Domain | Effect |
+| --- | --- | --- |
+| $W$ | integer $\ge 2$ | Larger is smoother and slower |
+| $n_{\min}$ | $2 \le n_{\min} \le W$ | First valid value; Toxicflow uses 10 |
+| Intercept | on, off | Different estimators, see [Kyle's lambda](kyle-lambda.mdx) |
+| Bar rule | [any](../sampling/index.mdx) | Changes the meaning of one observation |
+
+The demonstration uses $n_{\min} = 2$ so that a few bars show a value; that is not a recommendation.
+
+## Numerical behaviour
+
+Add-and-subtract sums drift in floating point. Recompute from the ring periodically, or use compensated summation, and compare with a direct computation in tests.
+
+## Worked example
+
+With $W = 3$ and bars $(10, 2), (-5, -1), (5, 2)$: after two bars $\hat\lambda = 3/15 = 0.2$; after three $\hat\lambda = 25 / (350/3) = 3/14$.
+
+## Demonstration
+
+<FeatureDemo id="impact/rolling-kyle-lambda" />
+
+## Output and validation
+
+`lambda`, `r2`, `n_valid`, `valid`, `available_time`. Test: equality with a direct fit per window, restart at gaps, prefix invariance, no value on constant flow.
+
+## Related
+
+[Recursive estimate](recursive-kyle-lambda.mdx) · [Rolling sum](../operators/rolling-sum.mdx) · [Order flow response](order-flow-response.mdx)

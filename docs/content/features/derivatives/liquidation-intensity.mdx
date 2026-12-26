@@ -1,0 +1,64 @@
+---
+status: proposed
+description: Observed liquidation records, or liquidated quantity, per unit time.
+kind: feature
+inputs: liquidations
+operators: rolling-sum
+depends: derivatives/liquidation-volume
+output: scalar
+incremental: yes
+time: O(1) amortised
+memory: O(records in h)
+clock: liquidation publications and timers
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: N(t-h,t]/h
+---
+
+# Liquidation intensity
+
+## Summary
+
+How frequently forced closures are being reported.
+
+## Formulation
+
+$$
+\lambda^{liq}_t=\frac{N(t-h,t]}{h}
+$$
+
+records per second; the volume version replaces the count by $\sum q_i$. A record is not necessarily one liquidated account, and venues split or aggregate differently.
+
+## Algorithm, state and complexity
+
+Queue of receipt times in the window: $O(1)$ amortised, $O(n_h)$.
+
+## Temporal behaviour and missing data
+
+Needs timers to decay to zero. Segment-aware as above.
+
+## Worked example
+
+Records at 100, 900, 1500, 1600, 1900 ms, $h=1$ s: the window $(900,1900]$ holds 3, so $\lambda=3$ per second. The demonstration evaluates at the last record.
+
+## Demonstration
+
+<FeatureDemo id="derivatives/liquidation-intensity" />
+
+## Variants
+
+Decayed counts and [Hawkes](../intensity/index.mdx) models apply to this event stream as to any other. Clustering in liquidations is plausible; fitting it is research, not a property this page asserts.
+
+## Limitations
+
+Publication throttling caps the observable rate.
+
+## Validation
+
+Matches a batch count; zero after $h$ without records.
+
+## Implementation status
+
+Proposed for Spectra; website demonstration only.

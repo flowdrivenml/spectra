@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Sum of level volume inside and outside a window around the close.
+nav: Volume near/far
+kind: feature
+inputs: trades
+operators: sum
+depends: footprint/representation, footprint/total-volume
+output: vector
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: VolumeNear; VolumeFar
+preview: \sum_{\lvert i-i_c\rvert\le k}V_i
+---
+
+# Volume near and far from the close
+
+## Summary
+
+Splits the bar's volume into a window around the close and everything else.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Volume Near Close vs Far from Close*, written there as $\sum_{I_k}v_i,\ \sum_{i\notin I_k}v_i$.
+
+## Formulation
+
+Notation: the ladder runs from the bar low (level 1) to the bar high (level $L$), untraded ticks included; $\Delta_i$, $V_i$ as in the [footprint representation](representation.mdx). With close level $i_c$ and $N_k=\{i:\lvert i-i_c\rvert\le k\}$,
+
+$$
+V_{near}=\sum_{i\in N_k}V_i,\qquad V_{far}=\sum_{i\notin N_k}V_i.
+$$
+
+Near plus far equals the bar total.
+
+## Availability and numerical behaviour
+
+Both are nonnegative; far is 0 once $k\ge L-1$. The window moves with the close, so values are final at bar close.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+With $k=1$ around 102, near $=10+16+12=38$; far $=74-38=36$. The demonstration reports the near sum and lists both.
+
+<FeatureDemo id="footprint/volume-near-close-vs-far-from-close" />
+
+## Variants
+
+The near share $V_{near}/(V_{near}+V_{far})\in[0,1]$, undefined when the total is 0 (derived).
+
+## Limitations
+
+This is executed volume, not liquidity, despite the draft's wording. Near-close volume is partly there by construction, since the last trades printed at or near the close. Acceptance and rejection readings are untested.
+
+## Related
+
+[footprint representation](representation.mdx), [imbalance near close and extremes](imbalance-near-close-vs-near-extremes.mdx), [overlap near the close](absorption-near-close.mdx).

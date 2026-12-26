@@ -1,0 +1,64 @@
+---
+status: proposed
+description: Signed share of liquidated volume by side.
+kind: feature
+inputs: liquidations
+operators: ratio, difference
+depends: derivatives/liquidation-volume
+output: scalar
+incremental: yes
+time: O(1) per record
+memory: O(1)
+clock: liquidation publications
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: (S-L)/(S+L)
+---
+
+# Liquidation imbalance
+
+## Summary
+
+Positive when short liquidations (forced buying) dominate, matching the sign convention of buy-positive order flow.
+
+## Formulation
+
+$$
+I^{liq}=\frac{S-L}{S+L}\in[-1,1]
+$$
+
+with $L$, $S$ from [liquidation volume](liquidation-volume.mdx). Undefined when nothing was observed, which is the common case in calm periods; do not report zero.
+
+## Algorithm, state and complexity
+
+$O(1)$ from the two sums.
+
+## Temporal behaviour and missing data
+
+Per sample. Invalid if the feed was down during part of it.
+
+## Worked example
+
+$L=3$, $S=5$: $I=0.25$.
+
+## Demonstration
+
+<FeatureDemo id="derivatives/liquidation-imbalance" />
+
+## Variants
+
+Raw $S-L$ keeps magnitude. A venue-by-venue version avoids mixing different coverage rates.
+
+## Limitations
+
+With one small record the value is $\pm1$. Publish $S+L$. Coverage can differ by side if a venue truncates during cascades.
+
+## Validation
+
+Bounds; sign flips when sides swap.
+
+## Implementation status
+
+Proposed for Spectra; website demonstration only.

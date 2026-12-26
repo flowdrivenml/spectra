@@ -1,0 +1,49 @@
+---
+status: proposed
+description: Adds two or more inputs that are valid at the same evaluation point.
+nav: Sum
+kind: operator
+inputs: features
+operators: sum
+depends: 
+output: scalar
+incremental: yes
+time: O(k) for k inputs
+memory: O(k) latest values
+clock: any input update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: addition
+preview: y = x^{(1)} + \dots + x^{(k)}
+---
+# Sum of aligned inputs
+
+## Summary
+
+$$
+y_i = \sum_{j=1}^{k} x^{(j)}_i
+$$
+
+All inputs must share a unit. The operator is stateless once its inputs are aligned; all the difficulty is in the alignment.
+
+## Alignment
+
+When the inputs update on different events, $x^{(j)}_i$ is the latest value of input $j$ processed up to event $i$. The sum is undefined until every input has a value, and becomes undefined again if any input is invalid. A stale input can be rejected with an age limit, which is a parameter of the alignment and part of the feature identity.
+
+## Worked example
+
+Pairs $(2,3)$, $(5,-1)$, $(4,4)$ give $5$, $4$, $8$.
+
+## Demonstration
+
+<FeatureDemo id="operators/sum" />
+
+## Numerical behaviour and validation
+
+Integer quantities and tick prices stay exact, with a checked overflow bound. Floating-point addition is commutative but not associative, so for $k \ge 3$ the evaluation order is recorded ([numerical conventions](../foundations/numerical-conventions.mdx)). Test: permuting two inputs leaves the output unchanged; an absent input gives no output rather than treating it as zero.
+
+## Related
+
+[Difference](difference.mdx), [rolling sum](rolling-sum.mdx), [cumulative sum](cumulative-sum.mdx).

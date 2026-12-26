@@ -1,0 +1,55 @@
+---
+status: proposed
+description: Spread relative to the mid in basis points.
+kind: feature
+inputs: quotes, l2
+depends: structural/relative-spread
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: bps spread
+preview: 10^4 S/m
+---
+# Spread in basis points
+
+## Summary
+
+The relative spread expressed in hundredths of a percent.
+
+## Formulation
+
+$$
+S^{bps}_n = 10^4\, \frac{P^a_n - P^b_n}{m_n}
+$$
+
+Half of this value is the usual first estimate of the cost of one marketable order of negligible size, before fees. It is a constant multiple of the [relative spread](relative-spread.mdx), so the two carry the same information; this page is the unit variant.
+
+## Temporal behaviour and missing data
+
+Books are ordered by the depth feed. A book is **usable** only when both sides exist and $P^b_n < P^a_n$; a locked or crossed book, a missing side or an unsynchronized reconstruction yields no value. The value changes on book events, is available when the event has been applied, and is held until the next one. A gap clears it until a new synchronized book arrives.
+
+## Worked example
+
+A spread of 1 on mids 100.5, 101.5 and 103.5 is about 99.50, 98.52 and 96.62 basis points. The demonstration uses a tick size of 1 on prices near 100, which is why the numbers are large.
+
+## Demonstration
+
+<FeatureDemo id="structural/spread-bps" />
+
+## Output
+
+`spread_bps` (basis points).
+
+## Limitations
+
+Exact rational form is $2 \cdot 10^4 (P^a - P^b)/(P^a + P^b)$; the FinThesis ladder stores that numerator and denominator separately.
+
+## Implementation status
+
+Demonstration on this page. No Spectra implementation.

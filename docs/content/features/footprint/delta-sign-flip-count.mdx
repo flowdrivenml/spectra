@@ -1,0 +1,64 @@
+---
+status: proposed
+description: Number of adjacent price levels whose delta signs differ.
+nav: Sign flips
+kind: feature
+inputs: trades
+operators: differencing, sum
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(L) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: Delta Sign Flip Count; FlipCount; Alternation Score; AlternationScore
+preview: F=\sum_{i<L}1[\operatorname{sgn}\Delta_i\ne\operatorname{sgn}\Delta_{i+1}]
+---
+
+# Delta sign changes across levels
+
+## Summary
+
+How often net aggression changes sign from one price level to the next. This page is also canonical for the draft's alternation score, a rescaling of the count.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Delta Sign Flip Count Across Levels*, written there as $\sum_{i=1}^{L-1}1(\operatorname{sgn}(\delta_i)\ne\operatorname{sgn}(\delta_{i+1}))$.
+
+## Formulation
+
+Notation: levels $i=1,\dots,L$ are the consecutive ticks (buckets) from bar low to bar high, untraded ones included with zero volume; $\Delta_i=B_i-S_i$ and $V_i=B_i+S_i$ (see the [footprint representation](representation.mdx)). With $\operatorname{sgn}x\in\{-1,0,1\}$,
+
+$$
+F=\sum_{i=1}^{L-1}\mathbf 1[\operatorname{sgn}\Delta_i\neq\operatorname{sgn}\Delta_{i+1}],\qquad
+\mathrm{Alt}=\frac{F}{L-1}\in[0,1].
+$$
+
+Zero is a sign of its own here: the sequence $+,0,+$ has two flips. $F+1$ is the number of maximal same-sign runs.
+
+## Availability and numerical behaviour
+
+$L=1$ gives $F=0$ and an undefined score. Requires contiguous levels: dropping empty ticks changes the answer. A trade can change one $\Delta_i$, so the count can be maintained from the two neighbouring comparisons. Final at bar close.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+Signs are $-,0,+,+,-,0,+$: five changes, so $F=5$ and $\mathrm{Alt}=5/6$.
+
+<FeatureDemo id="footprint/delta-sign-flip-count" />
+
+## Variants
+
+- **Alternation score** (draft heading): $\mathrm{Alt}=F/(L-1)$, listed here as an alias because it adds only the level count.
+- **Nonzero flips** (proposed): delete zero-delta levels first, then count changes. The sequence $+,0,+$ then has none.
+
+## Limitations
+
+The count ignores magnitude: a one-lot sign change weighs as much as a large one. It depends on bucket width. The draft's reading of high values as conflicted flow is descriptive only.
+
+## Related
+
+[footprint representation](representation.mdx), [mean run length](mean-run-length.mdx), [delta roughness](local-smoothness-of-delta-profile.mdx).

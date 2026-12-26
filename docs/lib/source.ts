@@ -60,9 +60,33 @@ export function resolveLink(file: string, href: string) {
   return basePath + "/" + path + suffix;
 }
 
-type Item = string | { title: string; open?: boolean; pages: Item[] };
+/** A family lists its overview, then every other page in content/features/<family>. */
+type Item =
+  | string
+  | {
+      title: string;
+      open?: boolean;
+      pages?: Item[];
+      family?: string;
+      overview?: string;
+    };
 
 const listed = new Set<string>();
+function familyPages({
+  family,
+  overview,
+  pages: first = [],
+}: Exclude<Item, string>) {
+  const head = overview ?? "features/" + family;
+  const inside = (items: Item[]): string[] =>
+    items.flatMap((p) => (typeof p === "string" ? [p] : inside(p.pages ?? [])));
+  const taken = new Set([head, ...inside(first)]);
+  const rest = pages
+    .filter((p) => p.slug.startsWith("features/" + family + "/"))
+    .filter((p) => !taken.has(p.slug))
+    .sort((a, b) => a.label.localeCompare(b.label));
+  return [head, ...first, ...rest.map((p) => p.slug)];
+}
 function nodes(items: Item[]): Node[] {
   return items.map((item): Node => {
     if (typeof item !== "string")
@@ -70,7 +94,7 @@ function nodes(items: Item[]): Node[] {
         type: "folder",
         name: item.title,
         defaultOpen: item.open ?? false,
-        children: nodes(item.pages),
+        children: nodes(item.family ? familyPages(item) : (item.pages ?? [])),
       };
     const page = pages.find((p) => p.slug === item);
     if (!page) throw Error("navigation.json names a missing page: " + item);

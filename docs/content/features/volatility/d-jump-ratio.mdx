@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Bar-to-bar change of the jump share.
+kind: feature
+inputs: features
+operators: differencing, lag
+depends: volatility/jump-ratio
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: d_jump_ratio
+preview: R_t-R_{t-1}
+---
+
+# Change in jump share
+
+## Summary
+
+Change in the dominance of the jump proxy.
+
+## Provenance
+
+`d_jump_ratio` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “d_jump_ratio — Jump Ratio Change”.
+
+## Formulation
+
+$$R_t - R_{t-1} \in [-1,1].$$
+
+Because $R_t$ is often exactly zero, the change is often exactly zero.
+
+## State, timing and missing data
+
+State is the previous bar's value. The difference is undefined for the first bar after start, after a gap, or after a null input; it never bridges a missing bar silently. Available at bar close.
+
+## Edge cases and limitations
+
+It reverses after an isolated jump bar, so one event gives two nonzero values of opposite sign.
+
+## Worked example
+
+Shares $0.4$ then $0.25$: $-0.15$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/d-jump-ratio" />
+
+## Output
+
+`d_jump_ratio`, unit: share, one value per completed bar, available at its close.
+
+## Validation
+
+Bounded by 1 in absolute value.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Jump share](jump-ratio.mdx).

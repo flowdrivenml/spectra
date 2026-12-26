@@ -1,0 +1,96 @@
+---
+status: proposed
+description: Stoikov micro-price, a fitted conditional expectation of the future mid given imbalance and spread.
+kind: method
+inputs: quotes, l2
+depends: structural/mid-price, structural/depth-imbalance
+output: series
+incremental: yes
+time: O(1) lookup after fitting
+memory: O(states)
+clock: each book update
+provenance: established-math
+review: verified
+fitted: yes
+implementation: demonstration
+preview: P^{micro} = M + g(I, S)
+---
+# Micro-price
+
+## Summary
+
+Stoikov's estimator of the future mid-price given the present imbalance and spread. Unlike the [weighted mid](weighted-mid-price.mdx), it is fitted from data.
+
+## Formulation
+
+Let $\tau_k$ be the time of the $k$-th mid-price change after $t$ and $M$ the mid. The micro-price is the limit
+
+$$
+P^{micro}_t = \lim_{k \to \infty} \mathbb E\left[ M_{\tau_k} \mid \mathcal F_t \right] = M_t + g(I_t, S_t)
+$$
+
+where the adjustment $g$ depends only on imbalance and spread under the paper's Markov assumption. With imbalance and spread discretized into states $x$, let $Q$ hold the probabilities of moving between states with no mid change, $R$ those of a mid change of each size $K$, and $T$ those of the new state after a change. Then
+
+$$
+G^1 = (I - Q)^{-1} R K, \qquad B = (I - Q)^{-1} T, \qquad g = G^1 + \sum_{k \ge 1} B^k G^1
+$$
+
+The sum converges under the symmetry condition used in the paper, which holds when the fitted data are mirrored between bid and ask.
+
+## Algorithm
+
+1. On a past window, record transitions between $(I, S)$ states and mid changes.
+2. Mirror each observation to enforce bid–ask symmetry.
+3. Estimate $Q$, $R$, $T$ and solve for $g$ as a lookup table.
+4. Online, look up the current state: $O(1)$ per book update.
+
+## Parameters
+
+| Parameter | Meaning |
+| --- | --- |
+| Imbalance bins | Discretization of $q^b/(q^b+q^a)$ |
+| Maximum spread state | Wider spreads pooled or rejected |
+| Fitting window | Past data used for the table |
+| Step between samples | Time or update sampling of the chain |
+
+## Temporal behaviour
+
+The table is a **fitted object**. It is usable only after its fitting window has ended, and the output must carry the table version. Fitting on the day being evaluated leaks the future.
+
+## Initialization, gaps and missing data
+
+No value before a table exists, for unusable books, for states with too few observations, or across a gap. Transitions that span a gap are excluded from fitting.
+
+## Worked example
+
+A toy chain with two states, high and low imbalance, one spread state and mid moves of one tick. From the high state: stay with probability $q = 0.5$, switch to low with $r = 0.1$, mid up with $u = 0.3$, down with $d = 0.1$; the low state mirrors it and the state after a move is high or low with equal probability. Antisymmetry gives $g(low) = -g(high)$ and the higher-order terms vanish, so
+
+$$
+g(high) = \frac{u - d}{1 - q + r} = \frac{0.2}{0.6} = \tfrac13 \text{ tick}
+$$
+
+With mid $100.5$ the micro-price in the high state is $100.833$. These probabilities are invented.
+
+## Demonstration
+
+<FeatureDemo id="structural/micro-price" />
+
+## Output
+
+`micro_price`, `adjustment`, `table_version`, `state_support`.
+
+## Limitations
+
+Stationarity of the chain is assumed. Stoikov reports better short-horizon prediction than mid and weighted mid on the data studied; Spectra has measured nothing and makes no such claim.
+
+## Validation
+
+Recover $g$ from a simulated chain with known matrices; check antisymmetry of the fitted table; evaluate only out of sample.
+
+## Implementation status
+
+The page demonstrates the two-state special case only. No implementation of the fitted estimator.
+
+## References
+
+- S. Stoikov, "The micro-price: a high-frequency estimator of future prices", *Quantitative Finance* 18(12), 2018, 1959–1966. [doi:10.1080/14697688.2018.1489139](https://doi.org/10.1080/14697688.2018.1489139)

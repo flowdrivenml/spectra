@@ -1,0 +1,166 @@
+---
+status: proposed
+nav: Feature registry
+description: A proposed registration record and illustrative Rust interfaces for adding features without editing the engine.
+---
+# Feature registry
+
+## Aim
+
+A contributor adds a feature in its own module or crate and registers it. The runtime, scheduler and benchmark drivers read the registration and need no feature-specific code. **This page is a design proposal. No registry, trait or descriptor shown here exists.**
+
+It extends two proposals already on this site: the [sampling operator interface](../sampling/framework.mdx#proposed-operator-interface), and the [component registry](../../benchmarking/component-registry.mdx#proposed-rust-interface) used for benchmarking.
+
+## What a registration declares
+
+| Field | Purpose |
+| --- | --- |
+| Identifier | Stable `family/name`, the same as the documentation page |
+| Definition version | Changes when values can change |
+| Implementation version | Changes when code changes but the definition does not |
+| Family, provenance | Catalogue grouping and origin |
+| Inputs | Streams, fields, units, ordering, continuity |
+| Dependencies | Other definitions and shared state consumed |
+| Output schema | Column names, types, units, ranges, validity |
+| Parameter schema | Types, domains, constraints, which are fitted |
+| Update behaviour | Update clock, emission clock, reset and availability rules |
+| Memory requirements | A function of parameters and universe size |
+| Numerical policy | Arithmetic, equivalence class and tolerance per column |
+| Gap policy | What is cleared, kept or invalidated |
+| Validation fixtures | Inputs and expected outputs |
+| Execution modes | Historical, incremental or both |
+| Supported hardware | Instruction sets or devices |
+| Benchmark definitions | Workloads and dimensions |
+
+The two versions are separate because a faster implementation must not look like a new definition, and a changed definition must never be read as the old one.
+
+## Proposed Rust interfaces
+
+The shapes differ by what they own. A stateless transform needs no checkpoint; a spatial accumulator needs eviction; a projection reads state that somebody else maintains.
+
+```rust
+/// Why a value is absent. Zero is never used to mean "no value".
+pub enum Absent { WarmingUp, Gap, Undefined, Stale }
+pub type Value<T> = Result<T, Absent>;
+
+/// Processing position and the time at which a value can be known.
+#[derive(Clone, Copy)]
+pub struct Stamp { pub seq: u64, pub event_time: i64, pub available_at: i64 }
+
+/// Stateless: the output depends on the current input only.
+pub trait Transform {
+    type In: ?Sized;
+    type Out;
+    fn apply(&self, input: &Self::In) -> Value<Self::Out>;
+}
+
+/// Stateful: the output depends on the history of inputs.
+pub trait Operator {
+    type In;
+    type Out;
+    fn update(&mut self, input: Self::In, at: Stamp);
+    fn value(&self) -> Value<Self::Out>;
+    /// Drop whatever may not cross a gap.
+    fn invalidate(&mut self);
+}
+
+/// Accumulates by price. Ticks are integers; the grid is configuration.
+pub trait SpatialAccumulator {
+    type Cell;
+    fn add(&mut self, tick: i64, side: i8, qty: i64, at: Stamp);
+    /// Remove what has left the window; a no-op for a session accumulator.
+    fn expire(&mut self, now: Stamp);
+    /// Occupied cells in ascending price order.
+    fn cells(&self) -> impl Iterator<Item = (i64, &Self::Cell)>;
+    fn invalidate(&mut self);
+}
+
+/// Reduces the events of one bar. The sampling rule owns the boundary.
+pub trait BarReducer {
+    type Event;
+    type Out;
+    fn absorb(&mut self, event: &Self::Event, at: Stamp);
+    /// Returns the bar's value and clears bar-local state only.
+    fn finish(&mut self, boundary: Stamp) -> Value<Self::Out>;
+    fn invalidate(&mut self);
+}
+
+/// A view of state maintained once and shared, such as the order book.
+pub trait Projection<S> {
+    type Out;
+    fn project(&self, state: &S, at: Stamp) -> Value<Self::Out>;
+}
+```
+
+A custom feature ties one of these shapes to its declaration and its output columns:
+
+```rust
+pub trait Feature: Sized {
+    type Config;
+    type Event;
+    fn descriptor() -> &'static FeatureDescriptor;
+    /// Rejects invalid parameters before any event is read.
+    fn new(config: &Self::Config) -> Result<Self, ConfigError>;
+    fn on_event(&mut self, event: &Self::Event, at: Stamp);
+    /// Append one row, with a validity flag per column.
+    fn emit(&self, row: &mut RowWriter, at: Stamp);
+    fn invalidate(&mut self);
+}
+
+pub struct FeatureDescriptor {
+    pub id: &'static str,           // "order-flow/trade-imbalance"
+    pub definition_version: u32,
+    pub implementation_version: &'static str,
+    pub provenance: Provenance,
+    pub inputs: &'static [InputSpec],
+    pub dependencies: &'static [&'static str],
+    pub outputs: &'static [ColumnSpec],
+    pub params: &'static [ParamSpec],
+    pub clock: UpdateClock,
+    pub memory: MemoryBound,
+    pub numerics: NumericPolicy,
+    pub gaps: GapPolicy,
+    pub fixtures: &'static [Fixture],
+    pub modes: &'static [ExecutionMode],
+    pub hardware: &'static [HardwareFeature],
+    pub benchmarks: &'static [BenchmarkSpec],
+}
+```
+
+`ConfigError`, `RowWriter` and the descriptor's field types are undesigned.
+
+## Checkpoint and restoration
+
+A checkpoint is only meaningful for the definition, implementation and configuration that wrote it.
+
+```rust
+pub struct Checkpoint<S> {
+    pub id: String,
+    pub definition_version: u32,
+    pub state_format: u32,
+    pub config_digest: [u8; 32],
+    /// Last event included; replay resumes after it.
+    pub position: Stamp,
+    pub state: S,
+}
+
+pub trait Checkpointed: Feature {
+    type State: serde::Serialize + serde::de::DeserializeOwned;
+    fn checkpoint(&self, position: Stamp) -> Checkpoint<Self::State>;
+    /// Fails on any identity, version or configuration mismatch.
+    fn restore(config: &Self::Config, saved: Checkpoint<Self::State>)
+        -> Result<Self, RestoreError>;
+}
+```
+
+The required property is that stopping, restoring and continuing gives the output of one uninterrupted run. It fails in practice when a state field is forgotten, so the [checkpoint test](validation.mdx#causality-and-invariance) restores at many positions, not one.
+
+## Registration and dependencies
+
+As in the component registry, the first proposal is an explicit `register` function, with a test that every expected identifier is present. At start-up the runtime would reject duplicate identifiers, unknown dependencies and dependency cycles, then order evaluation topologically. Two requested features share a calculation only when the definition, parameters, input, clock and gap policy of that calculation are identical.
+
+## Open questions
+
+- Whether dynamic dispatch per event is acceptable, or features are composed at compile time and dispatch happens per batch.
+- How a definition written in Python research code is matched to its Rust implementation beyond shared fixtures.
+- Whether third-party features run in process. A registered feature is arbitrary code.

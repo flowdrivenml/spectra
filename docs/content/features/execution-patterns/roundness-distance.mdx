@@ -1,0 +1,53 @@
+---
+status: proposed
+description: How far trade sizes fall from round values.
+kind: feature
+inputs: trades
+operators: histogram, absolute-value
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trades, reported at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: r(v)=\min_{k\in S}\lvert v-k\rvert
+---
+
+# Roundness distance
+
+## Provenance
+
+[original Spectra draft `round size bias.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/round%20size%20bias.md), where it is called the "instrument-agnostic" projection.
+
+## Formulation
+
+Original:
+
+$$
+r(v)=\min_{k\in S}\lvert v-k\rvert
+$$
+
+with a histogram of $r(v)$ per bar.
+
+**Correction.** This is not instrument-agnostic: $S$ and the distance are in size units, and beyond the largest element of a finite $S$ the distance grows without bound. The proposed scale-declared form measures distance to the nearest multiple of a unit $m$:
+
+$$
+r_m(v)=\frac{\min(v\bmod m,\;m-v\bmod m)}{m}\in[0,\tfrac12]
+$$
+
+The bar value is the mean or a histogram of $r_m$. $m$ still has to be chosen per instrument.
+
+## Interpretation and limitations
+
+A low mean indicates sizes near multiples of $m$. Sizes much smaller than $m$ sit near the multiple 0 and look round; exclude them or choose $m$ accordingly. If sizes were spread evenly across residues the mean would be about $0.25$.
+
+## Worked example
+
+$m=10$, sizes 10, 9, 25, 3: $r_m=0,\,0.1,\,0.5,\,0.3$, mean $0.225$. With the draft's set the original distances are 0, 1, 0, 2, mean $0.75$.
+
+## Demonstration
+
+<FeatureDemo id="execution-patterns/roundness-distance" />

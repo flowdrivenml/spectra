@@ -1,0 +1,71 @@
+---
+status: proposed
+description: Variance estimate from the high-low range alone.
+kind: feature
+inputs: bars
+operators: log-transform, rolling-moments
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(n) for an n-bar mean
+clock: completed bar
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+preview: (\ln H/L)^2/(4\ln 2)
+---
+
+# Parkinson estimator
+
+## Summary
+
+Variance estimate from the high-low range alone. A new addition to the Spectra catalogue; not in the original drafts.
+
+## Formulation
+
+The input is one bar of prices with $u=\ln(H/O)$, $d=\ln(L/O)$, $c=\ln(C/O)$. An $n$-bar estimate is the mean of the single-bar values. Results are variance **per bar**.
+
+$$
+\hat\sigma^2_P = \frac{(\ln H/L)^2}{4\ln 2}
+$$
+
+## Assumptions and applicability
+
+Parkinson (1980) derives it for a driftless Brownian motion with constant variance, observed **continuously**. Trades sample the path discretely, so the observed range is at most the true range and the estimate is biased low when trades are sparse. In continuously traded markets there is no overnight gap, but drift within a bar inflates it.
+
+## State, warm-up and missing data
+
+High and low are running extremes of the open bar, reset at each close. An n-bar mean is null until n valid bars exist. A bar with a feed gap may have missed its extreme and is invalid. Reject bars violating $L \le \min(O,C) \le \max(O,C) \le H$.
+
+## Worked example
+
+A bar with $O,H,L,C = 100, 103, 99, 102$: $\ln(103/99) = 396.09$ bp, so $\hat\sigma^2 = 396.09^2/(4\ln 2) = 56\,586$ bp², a volatility of 238 bp per bar.
+
+## Demonstration
+
+<FeatureDemo id="volatility/parkinson" />
+
+## Limitations
+
+One erroneous or isolated print sets the range. Jumps are counted in full but mis-scaled.
+
+## Validation
+
+Zero for a flat bar with $O=H=L=C$; unchanged if all prices are multiplied by a constant.
+
+## Output
+
+`parkinson_variance` (squared log units), at bar close.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Michael Parkinson. The extreme value method for estimating the variance of the rate of return. *Journal of Business* 53(1), 1980. [doi:10.1086/296071](https://doi.org/10.1086/296071)
+
+## Related
+
+[Garman–Klass](garman-klass.mdx), [Rogers–Satchell](rogers-satchell.mdx), [Yang–Zhang](yang-zhang.mdx), [realized variance](realized-variance.mdx).

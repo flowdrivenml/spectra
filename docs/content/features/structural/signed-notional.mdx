@@ -1,0 +1,65 @@
+---
+status: proposed
+description: Per-trade quote value signed by the taker side, and why it is not a rescaled volume delta.
+kind: feature
+inputs: trades
+depends: structural/trade-notional, structural/trade-direction
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each trade
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: signed notional; dollar delta; notional delta
+preview: y_i = s_i d_i
+---
+# Signed trade notional
+
+## Summary
+
+[Trade notional](trade-notional.mdx) carrying the aggressor sign.
+
+## Formulation
+
+$$
+y_i = s_i\, d_i
+$$
+
+Over a window $W$ of classified trades the net signed notional is $Y_W = \sum_{i \in W} y_i$, also called dollar delta. It is **not** a rescaling of volume delta: each trade is weighted by its own price, so
+
+$$
+Y_W = M \sum_{i \in W} s_i p_i v_i \ne M\, \bar p \sum_{i \in W} s_i v_i
+$$
+
+in general. Two buys of 1 at 100 and two sells of 1 at 110 have volume delta 0 and signed notional $-20$.
+
+## Temporal behaviour and missing data
+
+As for [signed volume](signed-volume.mdx): unknown direction is excluded and counted, and nothing is carried forward.
+
+## Worked example
+
+Notionals 400, 202, 606, 100, 306 with signs $+1, +1, -1, 0, +1$ give $400, 202, -606$, undefined, $306$.
+
+## Demonstration
+
+<FeatureDemo id="structural/signed-notional" />
+
+## Output
+
+`signed_notional` (quote units); windowed form `notional_delta`.
+
+## Limitations
+
+For inverse contracts the quote notional is price-free, so signed notional is proportional to signed contract count, while the base-asset delta is not.
+
+## Implementation status
+
+Demonstration on this page.
+
+## Related
+
+[Volume delta](../order-flow/volume-delta.mdx), [dollar imbalance bars](../sampling/dollar-imbalance-bars.mdx).

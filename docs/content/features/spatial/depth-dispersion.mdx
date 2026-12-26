@@ -1,0 +1,51 @@
+---
+status: proposed
+description: Size-weighted standard deviation of distance on one side of the book.
+nav: Depth dispersion
+kind: feature
+inputs: l2
+operators: rolling-moments
+depends: spatial/depth-profile
+output: scalar
+incremental: yes
+time: O(N) per book
+memory: O(N)
+clock: book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: \sigma=\sqrt{\sum q(d-\mu)^2/\sum q}
+---
+
+# Depth dispersion
+
+## Formulation
+
+With $\mu_c$ the [centre of mass](depth-center-of-mass.mdx) and the same band:
+
+$$
+\sigma_c = \sqrt{\frac{\sum_k q_{c,k}\,(d_k - \mu_c)^2}{\sum_k q_{c,k}}}
+$$
+
+Notation: $q_{c,k}$ is the size on side $c$ at the $k$-th tick from the best quote ($k = 0 \dots N-1$, empty ticks count as 0), as defined on [depth profile](depth-profile.mdx). This is a population (weights as mass) standard deviation, in ticks; no sample correction applies. $\sigma_c = 0$ when all size is on one tick.
+
+## Numerics
+
+Accumulate the centred sum or use a weighted Welford update; $E[d^2] - \mu^2$ loses digits when distances are large and nearly equal, and can come out slightly negative.
+
+## Worked example
+
+The example book has bids 6@95, 12@96, 4@98, 8@99 and asks 6@101, 2@102, 10@103, 30@105 (mid 100). Ask side: $\sum q d^2 = 854$, so $\sigma^2 = 854/48 - (190/48)^2 = 2.123264$ and $\sigma = 1.457143$.
+
+## Demonstration
+
+<FeatureDemo id="spatial/depth-dispersion" />
+
+## Related
+
+[Depth centre of mass](depth-center-of-mass.mdx) · [Depth concentration](depth-concentration.mdx) (spread across levels, not across distance) · [Rolling moments](../operators/rolling-moments.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

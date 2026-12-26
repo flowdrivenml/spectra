@@ -1,0 +1,70 @@
+---
+status: exploratory
+description: The quoted spread remembered in the price bucket where the mid was when it was sampled.
+nav: Spread by price
+kind: feature
+inputs: l2,bars
+operators: spatial-projection,ewma
+depends: spatial/price-grids
+output: field
+incremental: yes
+time: O(B) per sample
+memory: O(B)
+clock: completed sample
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: lA.spatial.grid.spread; bucketed spread; bucketed smoothed spread
+preview: S[b]=n[b]/w[b]
+---
+
+# Spread by price
+
+## Summary
+
+A field that attaches each sampled spread to the bucket of the mid at that sample, from the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid_spread_depth.md).
+
+## Original formulation
+
+At each bar end, $b_B = \pi(m_B)$, then either overwrite $S[b_B] \leftarrow \mathrm{Spr}_B$, or
+
+$$
+S_B[b] = \gamma_B S_{B-1}[b] + \mathbf 1[b = b_B]\,(1-\gamma_B)\,\mathrm{Spr}_B
+$$
+
+## Correction
+
+The second recursion has no record of how much weight a bucket has received. A bucket visited for the first time starts at $(1-\gamma)\mathrm{Spr}$, and an unvisited bucket decays towards 0, which reads as an ever tighter market. Keep numerator and weight:
+
+$$
+n_B[b] = \gamma n_{B-1}[b] + \mathbf 1[b=b_B]\,\mathrm{Spr}_B, \quad
+w_B[b] = \gamma w_{B-1}[b] + \mathbf 1[b=b_B], \quad
+S_B[b] = n_B[b]/w_B[b]
+$$
+
+The value is then a decayed average of spreads actually seen there; $w_B[b]$ reports how old the evidence is. A bucket never visited has no value. The last-value mode is valid when its sample time is stored with it.
+
+## Temporal behaviour
+
+One update per completed sample, available at its close. The mid-bucket uses the grid rules of [price grids](price-grids.mdx); the grid must be absolute.
+
+## Worked example
+
+Two samples of spread 2 at the same mid with half-life one sample: the draft gives 1 then 1.5; the ratio gives 2 and 2.
+
+## Demonstration
+
+<FeatureDemo id="spatial/spread-by-price" />
+
+## Limitations
+
+The price at which a spread was observed is mostly a proxy for when it was observed. No claim is made that spread belongs to a price.
+
+## Related
+
+[Spread state](../liquidity/spread-state.mdx) · [Spread ladder](spread-ladder.mdx)
+
+## Implementation status
+
+<Status value="exploratory" />. Website demonstration code only; no Spectra engine implementation.

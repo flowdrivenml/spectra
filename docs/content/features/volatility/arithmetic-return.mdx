@@ -1,0 +1,65 @@
+---
+status: proposed
+description: Relative price change between successive observations of a declared price series.
+kind: feature
+inputs: trades, quotes, bars
+operators: lag, ratio
+output: series
+incremental: yes
+time: O(1) per price
+memory: O(1)
+clock: each new price of the declared series
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: R_i = P_i/P_{i-1}-1
+---
+
+# Arithmetic returns
+
+## Summary
+
+The arithmetic return is the fraction gained or lost from one price to the next. It is what a position's value changes by, so it adds across assets in a portfolio. It does not add across time; [log returns](log-return.mdx) do.
+
+## Formulation
+
+$$
+R_i = \frac{P_i}{P_{i-1}} - 1, \qquad P_i > 0 .
+$$
+
+Over $M$ steps the total is the product $\prod_i (1+R_i) - 1$. $R_i > -1$ always, and $R_i$ is dimensionless.
+
+**Price series.** Trade price, [mid](../structural/mid-price.mdx) and [micro price](../structural/micro-price.mdx) give different returns. Trade prices alternate between bid and ask and add noise at short horizons.
+
+## State, timing and missing data
+
+State is the previous price. The first observation has no return. After a feed gap the previous price is discarded, so no return spans the gap (a choice; a variant keeps the cross-gap return and labels it). A non-positive price is invalid and does not replace the previous one. The value is available when the event carrying $P_i$ is processed. Events with equal timestamps are taken in processing order.
+
+## Worked example
+
+Prices $100, 102, 99.96$ give $R = +0.02$ and then $-0.02$. The compounded total is $1.02 \times 0.98 - 1 = -0.0004$, not zero.
+
+## Demonstration
+
+<FeatureDemo id="volatility/arithmetic-return" />
+
+## Limitations
+
+Equal and opposite arithmetic returns do not cancel. For moves of a few basis points the difference from log returns is negligible; for bar returns in violent markets it is not.
+
+## Validation
+
+Check that compounding the series reproduces $P_M/P_0 - 1$, and that no return is emitted across a gap.
+
+## Output
+
+`arithmetic_return`, dimensionless, range above $-1$, null on the first price after start or gap.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Log returns](log-return.mdx), [realized variance](realized-variance.mdx), [lag](../operators/lag.mdx).

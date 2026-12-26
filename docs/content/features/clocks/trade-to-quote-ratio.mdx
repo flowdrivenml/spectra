@@ -1,0 +1,68 @@
+---
+status: proposed
+description: Trades per book update over a trailing window.
+kind: feature
+inputs: trades, l2
+operators: rolling-sum, ratio
+depends: clocks/clock-ratio
+output: scalar
+incremental: yes
+time: O(1) amortised per event
+memory: O(events in h)
+clock: trades, book updates, timers
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: N_{\text{trade}}/N_{\text{book}}
+---
+
+# Trade-to-quote clock ratio
+
+## Summary
+
+Low values mean the book changes much more often than it trades.
+
+## Formulation
+
+$$
+TQ(t)=\frac{N_{\text{trade}}(t-h,t]}{N_{\text{book}}(t-h,t]},\qquad N_{\text{book}}>0
+$$
+
+It is the [clock ratio](clock-ratio.mdx) of the trade and book-update clocks. It can exceed 1.
+
+## Inputs
+
+Trades and committed book updates of one venue, on one receipt order. "Book update" must be declared: all depth messages, or only changes of the best quote. The two give different series.
+
+## Algorithm and state
+
+Two window counters; $O(1)$ amortised.
+
+## Temporal behaviour and missing data
+
+Undefined without any book update in the window. A gap in either feed invalidates it.
+
+## Worked example
+
+$h=1$ s at $t=2.5$ s: one trade and four book updates give $TQ=0.25$.
+
+## Demonstration
+
+<FeatureDemo id="clocks/trade-to-quote-ratio" />
+
+## Variants
+
+Exchange surveillance often quotes the inverse, an **order-to-trade ratio**, counting order messages of a participant. That needs order-level data; this ratio counts published book messages and is not the same measurement. A share $N_t/(N_t+N_b)$ lies in $[0,1]$ and is a monotone transform of $TQ$.
+
+## Limitations
+
+A feed that batches depth changes every 100 ms caps the denominator, so the value is not comparable across venues or feed types.
+
+## Validation
+
+Matches separate counts of the two streams over $(t-h,t]$; independent of how events are batched.
+
+## Implementation status
+
+Proposed; website demonstration only.

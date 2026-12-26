@@ -1,0 +1,79 @@
+---
+status: proposed
+description: A vector of order flow imbalances, one for each book rank.
+kind: feature
+inputs: l2
+operators: differencing, sum
+depends: order-flow/order-flow-imbalance
+output: vector
+incremental: yes
+time: O(M) per update
+memory: O(M)
+clock: each book update
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: MLOFI; depth-level OFI
+preview: e_{n,m},\; m = 1..M
+---
+# Multi-level order flow imbalance
+
+## Summary
+
+The [order flow imbalance](order-flow-imbalance.mdx) recursion applied separately to ranks $1$ to $M$, giving a vector.
+
+## Formulation
+
+For rank $m$ with price and size $(P^{b}_{n,m}, q^{b}_{n,m})$ and likewise for asks:
+
+$$
+\begin{aligned}
+e_{n,m} ={}& \mathbf{1}[P^b_{n,m} \ge P^b_{n-1,m}]\, q^b_{n,m} - \mathbf{1}[P^b_{n,m} \le P^b_{n-1,m}]\, q^b_{n-1,m} \\
+&- \mathbf{1}[P^a_{n,m} \le P^a_{n-1,m}]\, q^a_{n,m} + \mathbf{1}[P^a_{n,m} \ge P^a_{n-1,m}]\, q^a_{n-1,m}
+\end{aligned}
+$$
+
+$$
+\mathrm{MLOFI}_k = \Big( \sum_{n \in k} e_{n,1}, \dots, \sum_{n \in k} e_{n,M} \Big)
+$$
+
+The first component is ordinary OFI. Rank refers to the $m$-th occupied price, so when a level appears or disappears **every deeper rank shifts** and records large contributions. That is a property of the rank definition, not an error; a fixed-price-grid alternative is [generalized OFI](generalized-order-flow-imbalance.mdx).
+
+## Parameters
+
+| Symbol | Meaning | Domain |
+| --- | --- | --- |
+| $M$ | Number of ranks | integer from 1 up to published depth |
+
+## Initialization, gaps and recovery
+
+No contribution for the first book of a segment, or after a book that is unusable or has fewer than $M$ ranks. Sums restart with the segment.
+
+## Worked example
+
+The example books are: book 1 bids 100×8, 99×5, asks 101×2, 102×6; book 2 the best bid size becomes 11; book 3 moves up to bids 101×4, 100×11 and asks 102×6, 103×9; a gap; book 4 bids 103×5, 102×4, asks 104×7, 105×2; book 5 the best bid size drops to 3. At rank 2 the first transition changes nothing. In the second, the rank-2 bid price rises from 99 to 100 (+11) and the rank-2 ask rises from 102 to 103 (+6), giving 17. After the gap the last transition changes only rank 1, so rank 2 is 0.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/multi-level-order-flow-imbalance" />
+
+## Complexity
+
+$O(M)$ per book update, $O(M)$ memory.
+
+## Output
+
+`mlofi[1..M]` (quantity units), `updates`.
+
+## Limitations
+
+Components are strongly correlated; see [integrated OFI](integrated-order-flow-imbalance.mdx). Xu, Gould and Howison find that a linear model of contemporaneous mid-price change fits better out of sample as ranks are added, on six Nasdaq stocks. That is explanation of the same interval, not prediction.
+
+## Implementation status
+
+Demonstration on this page.
+
+## References
+
+- K. Xu, M. D. Gould and S. D. Howison, "Multi-Level Order-Flow Imbalance in a Limit Order Book", *Market Microstructure and Liquidity* 4(3n04), 1950011, 2018. [doi:10.1142/S2382626619500114](https://doi.org/10.1142/S2382626619500114)

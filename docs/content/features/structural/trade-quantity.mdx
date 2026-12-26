@@ -1,0 +1,66 @@
+---
+status: proposed
+description: The size of one execution and the units it carries for spot, linear and inverse instruments.
+kind: feature
+inputs: trades
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each trade
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: trade size; executed volume
+preview: v_i > 0
+---
+# Trade quantity
+
+## Summary
+
+The size of one execution, in the unit the venue reports.
+
+## Formulation
+
+$$
+v_i > 0
+$$
+
+The unit is part of the value and depends on the contract:
+
+| Instrument | Reported quantity | Base-asset quantity |
+| --- | --- | --- |
+| Spot | base units | $v_i$ |
+| Linear derivative | contracts | $v_i M$ with multiplier $M$ in base units per contract |
+| Inverse derivative | contracts of face value $F$ in quote units | $v_i F / p_i$ |
+
+Quantities are stored as integers of the instrument's quantity step. Summing quantities across venues requires conversion to one unit first; summing raw contract counts of different contracts is meaningless.
+
+## Temporal behaviour and missing data
+
+Available on receipt of the trade. Unlike a price it is a **flow** quantity, so it is never carried forward: an interval without trades has volume zero if the feed was live, and no value if it was not.
+
+## Worked example
+
+Trades of size 4, 2, 6, 1, 3 emit those numbers. A linear contract with $M = 0.01$ turns a size of 6 contracts into $0.06$ base units. An inverse contract with $F = 100$ quote units traded at $50\,000$ turns 6 contracts into $6 \cdot 100 / 50\,000 = 0.012$ base units.
+
+## Demonstration
+
+<FeatureDemo id="structural/trade-quantity" />
+
+## Output
+
+`trade_qty` (venue unit), `unit` as instrument metadata.
+
+## Limitations
+
+One large parent order usually appears as many prints, and one print may aggregate several resting orders. Trade quantity is not order quantity; see [order-size distribution](../order-flow/order-size-distribution.mdx).
+
+## Implementation status
+
+Demonstration on this page. No Spectra implementation.
+
+## Related
+
+[Trade notional](trade-notional.mdx), [signed volume](signed-volume.mdx), [trade-size moments](../order-flow/trade-size-moments.mdx).

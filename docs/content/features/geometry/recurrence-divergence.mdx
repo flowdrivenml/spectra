@@ -1,0 +1,62 @@
+---
+status: exploratory
+description: Reciprocal of the longest diagonal recurrence line.
+kind: feature
+inputs: features
+operators: distance
+depends: geometry/determinism
+output: scalar
+incremental: yes
+time: O(N) per sample
+memory: O(N^2) bits
+clock: consumer's sample times
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: 1/L_{\max}
+---
+
+# Recurrence divergence
+
+## Summary
+
+Reciprocal of the longest diagonal recurrence line.
+
+## Formulation
+
+$$\mathrm{DIV}=\frac1{L_{\max}}$$
+
+where $L_{\max}$ is the longest diagonal line, excluding the main diagonal. In $(0,1]$ when defined, undefined without points. It is **not** a probability divergence, and although it has been related to the instability of trajectories it is not a Lyapunov exponent.
+
+## Algorithm, state and complexity
+
+A maximum over the diagonal runs; under eviction keep the length histogram and read its largest occupied bin.
+
+## Temporal behaviour and missing data
+
+Evaluated on the window ending at $t$ of the [recurrence matrix](recurrence-matrix.mdx), which sets $\varepsilon$, $w$ and the treatment of invalid states. Excluded and invalid cells count as zeros, so they terminate lines.
+
+## Worked example
+
+Reference series: $L_{\max}=3$, $\mathrm{DIV}=1/3$.
+
+## Demonstration
+
+<FeatureDemo id="geometry/recurrence-divergence" />
+
+## Limitations
+
+Determined by one line, so it is very sensitive to noise and to $\varepsilon$; bounded by the window, $L_{\max}\le N-w-1$.
+
+## Validation
+
+The stated range on random input, undefined on the stated degenerate cases, and equality with an independent implementation using the same line conventions.
+
+## References
+
+- Marwan, N., Romano, M. C., Thiel, M. and Kurths, J. (2007). Recurrence plots for the analysis of complex systems. *Physics Reports*, 438(5–6), 237–329. [doi:10.1016/j.physrep.2006.11.001](https://doi.org/10.1016/j.physrep.2006.11.001)
+
+## Implementation status
+
+Experimental proposal; website demonstration only.

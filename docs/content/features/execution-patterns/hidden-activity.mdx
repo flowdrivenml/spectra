@@ -1,0 +1,67 @@
+---
+status: exploratory
+description: Volume executed at a price beyond the size that was displayed there.
+nav: Hidden activity
+kind: feature
+inputs: trades, l2
+operators: cumulative-sum, clipping
+depends: structural/trade-direction
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trades against the latest book
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \sum\max(0,\,T(p)-Q(p))
+---
+
+# Hidden activity (excess executions)
+
+## Summary
+
+An exploratory specification of a research direction. The [original Spectra draft `hidden_activity_feature.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/hidden_activity_feature.md) contains only the word "todo"; everything below is a proposed extension.
+
+## Formulation
+
+Let $Q_k(p)$ be the displayed size at price $p$ in the latest book $k$, and $T_k(p)$ the aggressive volume that trades at $p$ against that side before the next book. The excess is
+
+$$
+X_k(p)=\max(0,\;T_k(p)-Q_k(p)),\qquad X=\sum_{k,p}X_k(p)
+$$
+
+Buys compare with the ask, sells with the bid. Increment on the trade that crosses the threshold, so the output is causal.
+
+## Hypothesis and alternatives
+
+$X\gt0$ is consistent with hidden or iceberg liquidity. It is equally consistent with new visible orders placed between two book updates, delayed or conflated book data, and misaligned trade and book clocks. It also misses hidden orders that fill less than the displayed size. Frey and Sandås (2017) study iceberg orders with data where they are identifiable; public aggregated feeds generally do not mark them.
+
+## Requirements
+
+Trades and book from one venue with a declared ordering rule, ideally a common sequence number. If the book update reflecting a trade arrives first, the displayed size is already reduced and $X$ is overstated.
+
+## State, initialization, gaps
+
+Latest best sizes and volume taken since then: $O(1)$ for the best level. Nothing is emitted before the first book; a gap clears the reference.
+
+## Worked example
+
+Ask 101 shows 5. Buys of 4 and 4 at 101 before the next book: $X=0$, then $3$.
+
+## Demonstration
+
+<FeatureDemo id="execution-patterns/hidden-activity" />
+
+## Validation and open questions
+
+On a feed with order identifiers, compare flagged volume with known hidden fills. Sensitivity to feed latency is the main unresolved question.
+
+## Related
+
+[Liquidity refresh rate](../intensity/liquidity-refresh-rate.mdx), [absorption](../liquidity/absorption-impulse.mdx).
+
+## References
+
+- S. Frey, P. Sandås. *The impact of iceberg orders in limit order books.* Quarterly Journal of Finance 7(3), 2017. [RePEc record](https://ideas.repec.org/a/wsi/qjfxxx/v07y2017i03ns2010139217500070.html).

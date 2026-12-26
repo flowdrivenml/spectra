@@ -1,0 +1,70 @@
+---
+status: exploratory
+description: Survival analysis of how long an executed price level stays short of its refill, measured on time, trade and volume clocks.
+nav: Refill hazard
+kind: feature
+inputs: trades, l2
+operators: cumulative-sum, histogram, ratio
+depends: liquidity/liquidity-replenishment
+output: field
+incremental: delayed
+time: O(1) per event, O(bins) per read
+memory: O(P + bins)
+clock: events; an estimate changes when an episode ends
+provenance: new-extension
+review: unreviewed
+fitted: no
+implementation: none
+preview: \hat S_c(u)=\prod_{u_j\le u}(1-d_j/n_j)
+---
+# Refill hazard on several clocks
+
+**New research proposal.** It is not part of the original Spectra drafts, nothing is implemented and no empirical result is claimed. Index: [research extensions](research-extensions.mdx).
+
+## Hypothesis
+
+The time needed to refill consumed size depends on the clock used to measure it. In particular, the typical duration varies less between busy and quiet periods when measured in traded volume than in seconds.
+
+## Required observations
+
+Trades with aggressor side, L2 updates with coverage, and receipt-ordered sequence numbers. A refill cannot be observed below the publication interval of the feed.
+
+## Formulation
+
+Use the deficit $F_n$ of [replenishment](../liquidity/liquidity-replenishment.mdx). An episode at price $p$ starts when $F$ becomes positive and ends when it returns to 0. Its duration on clock $c$ is $\tau^c = N_c(\text{end}) - N_c(\text{start})$, with $N_c$ elapsed time, market trade count or market volume. With distinct event durations $u_j$, $d_j$ episodes cleared at $u_j$ and $n_j$ still at risk just before it,
+
+$$
+\hat S_c(u) = \prod_{u_j \le u}\Big(1 - \frac{d_j}{n_j}\Big)
+$$
+
+An episode cut by a gap, the end of data or loss of coverage is censored. An episode that ends because the market trades through the price is not independent censoring: treat it as a competing event and report the cumulative incidence of each outcome alongside $\hat S$. Strata (side, distance from the touch, deficit size) are fixed before looking at outcomes.
+
+## Computational state
+
+One open deficit per price with an episode, its start on each clock, and per stratum two counters per duration bin (cleared, censored). Binning the durations replaces the exact product by a grouped estimate.
+
+## Relationship to existing features
+
+[Replenishment](../liquidity/liquidity-replenishment.mdx) gives the fraction refilled; this gives the distribution of the waiting time. [Depth recovery](../liquidity/depth-recovery.mdx) and [resilience](../liquidity/liquidity-resilience.mdx) measure recovery of aggregate depth after a shock, not of one price.
+
+## Potential redundancy
+
+The three clocks give identical orderings of durations only when activity is constant; in that case they are rescalings and two can be dropped. A median duration is a summary of the curve, not additional information.
+
+## Literature
+
+- E. L. Kaplan and P. Meier, "Nonparametric estimation from incomplete observations", *Journal of the American Statistical Association* 53(282), 1958, 457–481. [doi:10.1080/01621459.1958.10501452](https://doi.org/10.1080/01621459.1958.10501452). The estimator; it assumes independent censoring.
+- A. W. Lo, A. C. MacKinlay and J. Zhang, "Econometric models of limit-order executions", *Journal of Financial Economics* 65(1), 2002, 31–71. [doi:10.1016/S0304-405X(02)00134-4](https://doi.org/10.1016/S0304-405X(02)00134-4). Survival analysis of order execution times, a related but different duration.
+- J. Large, "Measuring the resiliency of an electronic limit order book", *Journal of Financial Markets* 10(1), 2007, 1–25. [doi:10.1016/j.finmar.2006.09.001](https://doi.org/10.1016/j.finmar.2006.09.001). Models replenishment intensity; it does not compare clocks.
+
+## Limitations
+
+Aggregated L2 cannot tell whether the same participant refilled. Deficits at one price overlap when new executions arrive before clearing, which lengthens episodes. Sparse prices give few episodes.
+
+## Falsifiable expectations
+
+Split a sample into activity terciles by a measure fixed in advance, and compute the ratio of the largest to the smallest median duration for each clock. The hypothesis fails if the volume clock ratio is not smaller than the time clock ratio out of sample, with uncertainty from resampling whole days.
+
+## Implementation status
+
+<Status value="exploratory" />. No demonstration and no implementation.

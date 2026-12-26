@@ -1,0 +1,76 @@
+---
+status: proposed
+description: Scaled sum of products of adjacent absolute returns, robust to isolated jumps.
+kind: feature
+inputs: trades, quotes, bars
+operators: lag, rolling-sum
+depends: volatility/log-return
+output: scalar
+incremental: yes
+time: O(1) per return
+memory: O(1)
+clock: accumulates per return; published at bar close
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: BV; volatility_bipower_var
+preview: BV_t=\tfrac{\pi}{2}\sum \lvert r_i\rvert\lvert r_{i-1}\rvert
+---
+
+# Bipower variation
+
+## Summary
+
+$$
+BV_t = \frac{\pi}{2}\sum_{i=2}^{M_t} \lvert r_i\rvert\,\lvert r_{i-1}\rvert, \qquad \frac{\pi}{2} = \big(\mathbb{E}\lvert Z\rvert\big)^{-2},\ Z\sim N(0,1).
+$$
+
+An isolated large return is multiplied by two ordinary neighbours, so its influence vanishes as sampling becomes finer. Barndorff-Nielsen and Shephard (2004) show that BV then estimates the integrated (continuous) variance. The formula appears in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_volatility_ewma.md) as a per-bar diagnostic.
+
+## Conventions the draft leaves open
+
+- **Boundary.** Here both returns of a product lie inside the bar, so there are $M_t-1$ products. Carrying the previous bar's last return is a variant with $M_t$ products; it must still reset at a gap.
+- **Small sample.** With $M_t-1$ products against $M_t$ squares, BV is biased low by the factor $(M_t-1)/M_t$ under constant variance. Multiplying by $M_t/(M_t-1)$ is a labelled correction.
+- **One return.** $M_t = 1$ has no product. The value is undefined, not zero: zero would attribute the whole bar to a jump.
+
+## Zero returns
+
+On tick data many returns are exactly zero. Every product with a zero neighbour vanishes, so BV collapses even without jumps: the sequence $0, 5, 0, -5, 0$ has $RV = 50$ and $BV = 0$. Apply BV to a price series where zeros are rare (mid changes or coarser sampling), or report the zero-return share next to it.
+
+## State, timing and missing data
+
+Previous absolute return, running sum, count. Reset at bar close and at gaps.
+
+## Worked example
+
+Returns $2, -2, 10, -2$: products $4, 20, 20$, so $BV = \tfrac{\pi}{2}\cdot 44 = 69.12$ bp². $RV = 112$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/bipower-variation" />
+
+## Limitations
+
+Jumps in consecutive returns are not filtered, since their product is large. Microstructure noise biases BV as well as RV.
+
+## Validation
+
+Zero whenever nonzero returns are never adjacent. With the correction and constant absolute returns $a$, BV equals $\tfrac{\pi}{2} M a^2$.
+
+## Output
+
+`bipower_variation` (bp²), null when the bar has fewer than two returns.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Ole E. Barndorff-Nielsen, Neil Shephard. Power and bipower variation with stochastic volatility and jumps. *Journal of Financial Econometrics* 2(1), 2004. [doi:10.1093/jjfinec/nbh001](https://doi.org/10.1093/jjfinec/nbh001)
+- Ole E. Barndorff-Nielsen, Neil Shephard. Econometrics of testing for jumps in financial economics using bipower variation. *Journal of Financial Econometrics* 4(1), 2006. [doi:10.1093/jjfinec/nbi022](https://doi.org/10.1093/jjfinec/nbi022)
+
+## Related
+
+[Jump variation](jump-variation.mdx), [log bipower variation](log-bipower-var.mdx).

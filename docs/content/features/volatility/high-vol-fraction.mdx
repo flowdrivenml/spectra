@@ -1,0 +1,65 @@
+---
+status: proposed
+description: Share of the last w bars in the high volatility state.
+kind: feature
+inputs: features
+operators: rolling-sum
+depends: volatility/vol-quantile-state
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(w)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: high_vol_fraction
+preview: \frac1w\sum\mathbf{1}[s_{t-i}=2]
+---
+
+# High-volatility fraction
+
+## Summary
+
+Persistence of the high [volatility state](vol-quantile-state.mdx). Close to 1 means high relative to the rank window, not a crisis in absolute terms.
+
+## Provenance
+
+`high_vol_fraction` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “high_vol_fraction (window w)”.
+
+## Formulation
+
+$$I_t=\mathbf{1}[s_t=2], \qquad H_t = \frac1w\sum_{i=0}^{w-1}I_{t-i}\in[0,1].$$
+
+## State, timing and missing data
+
+A ring of the last $w$ high-state indicators with a running count. Needs $w$ defined states, so about twice the rank window of bars before the first value when both windows are $w$. A gap restarts both.
+
+## Edge cases and limitations
+
+The rank and fraction windows are separate parameters; the draft writes one $w$ only for the fraction and leaves the rank window implicit. Because states are relative to a moving window, a sustained high level stops counting as high.
+
+## Worked example
+
+Values 1, 2, 3, 4, 5, 0, 6 with both windows 4: the last four states are 2, 2, 0, 2, fraction 0.75.
+
+## Demonstration
+
+<FeatureDemo id="volatility/high-vol-fraction" />
+
+## Output
+
+`high_vol_fraction`, unit: share, one value per completed bar, available at its close.
+
+## Validation
+
+Low, neutral and high fractions sum to 1.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Low-volatility fraction](low-vol-fraction.mdx).

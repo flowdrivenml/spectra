@@ -1,0 +1,76 @@
+---
+status: exploratory
+description: Fixed distance threshold, or a threshold chosen as a quantile of window distances to target a recurrence rate.
+kind: feature
+inputs: features
+operators: quantile
+depends: geometry/distance-matrix
+output: scalar
+incremental: yes
+time: O(N log N) per sample
+memory: O(N^2)
+clock: consumer's sample times
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: \varepsilon_r=D_{(\lceil rm\rceil)}
+---
+
+# Recurrence threshold selection
+
+## Summary
+
+$\varepsilon$ decides everything downstream. Two policies.
+
+## Formulation
+
+**Fixed.** $\varepsilon$ is a configured distance in the units of the normalised state.
+
+**Target rate.** With $m$ admissible distances sorted $D_{(1)}\le\dots\le D_{(m)}$ and target $r\in(0,1]$,
+
+$$
+\varepsilon_r=D_{(\lceil rm\rceil)}
+$$
+
+the smallest observed distance whose achieved rate is at least $r$.
+
+## Unattainable rates
+
+With repeated states, many distances tie. The achieved rate can then exceed the target by a lot; with a silent market $\varepsilon_r=0$ already includes most pairs. Always publish the achieved rate. Adding random noise to break ties changes the data and is not done here.
+
+## Causality
+
+The quantile is taken over distances among states up to $t$. A threshold computed from the whole session and applied inside it uses the future.
+
+## Algorithm, state and complexity
+
+Selection over $m\approx N^2/2$ values is $O(N^2)$ per evaluation. An order-statistic structure over the window distances updates in $O(N\log N)$ per sample; a histogram approximation is cheaper and is a separate, approximate estimator.
+
+## Worked example
+
+Reference series, $r=0.2$: 16 of 56 admissible ordered distances are exactly 0, so $\varepsilon=0$ and the achieved rate is 0.286, above the target.
+
+## Demonstration
+
+<FeatureDemo id="geometry/recurrence-threshold" />
+
+## Temporal behaviour and missing data
+
+Recomputed per window. Excluded pairs do not enter the quantile.
+
+## Limitations
+
+A rate-controlled threshold removes changes in overall dispersion, which may be the signal of interest. Publish $\varepsilon_r$ too.
+
+## Validation
+
+Achieved rate is at least $r$ and no smaller observed distance achieves it.
+
+## References
+
+- Marwan, N., Romano, M. C., Thiel, M. and Kurths, J. (2007). Recurrence plots for the analysis of complex systems. *Physics Reports*, 438(5–6), 237–329. [doi:10.1016/j.physrep.2006.11.001](https://doi.org/10.1016/j.physrep.2006.11.001)
+
+## Implementation status
+
+Experimental proposal; website demonstration only.

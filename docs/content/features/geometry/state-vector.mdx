@@ -1,0 +1,95 @@
+---
+status: proposed
+description: A configured vector of causally normalised market features, the common input of the geometry family.
+nav: State vector
+kind: feature
+inputs: features
+operators: rolling-moments, normalization
+output: vector
+incremental: yes
+time: O(d) per sample
+memory: O(d) or O(Wd)
+clock: consumer's sample times
+provenance: spectra-research
+review: verified
+fitted: yes
+implementation: demonstration
+aliases: market state representation; state-space representation
+preview: X_t\in\mathbb R^d
+---
+
+# Market state vector
+
+## Summary
+
+$X_t\in\mathbb R^d$ collects $d$ feature values known at time $t$. It separates **what describes the market at one instant** from how that description evolves.
+
+## Candidate components
+
+| Block | Components listed in the original draft | Source family |
+| --- | --- | --- |
+| Price coordinates | mid-relative offsets in basis points, spread, microprice displacement | [structural](../structural-data.mdx) |
+| Liquidity shape | normalised and absolute distributions, slope, curvature, concentration, gaps | [spatial](../spatial.mdx) |
+| Balance | bid and ask depth imbalance, order flow imbalance | [order flow](../order-flow/index.mdx) |
+| Activity | trade intensity | [intensity](../intensity/index.mdx), [clocks](../clocks/index.mdx) |
+| Variability | realized volatility | [volatility](../volatility/index.mdx) |
+
+## Normalization
+
+For component $j$, with location and scale estimated from observations **before** $t$,
+
+$$
+x_{t,j}=\frac{r_{t,j}-\hat\mu_{t^-,j}}{\hat\sigma_{t^-,j}}
+$$
+
+| Choice | When it fits | Cost |
+| --- | --- | --- |
+| none | components already share a unit and scale | large units dominate |
+| rolling z-score | roughly symmetric values | heavy tails distort scale |
+| median and MAD | heavy tails | quantile state |
+| quantile rank | bounded output wanted | discards magnitude |
+| unit-sum of a profile | shape only | discards total mass, see [shape and mass](shape-mass-decomposition.mdx) |
+
+Full-sample normalization uses the future and is not allowed in a causal feature.
+
+## Algorithm
+
+```text
+at a sample time:
+    r = latest value and validity of each component
+    x = (r - mu) / sigma        using mu, sigma from earlier samples
+    update mu, sigma with r
+    emit x, validity mask, per-component age, scale version
+```
+
+## State and complexity
+
+$O(d)$ per sample with recursive scales; a window of $W$ costs $O(Wd)$ memory.
+
+## Temporal behaviour and missing data
+
+Components update on different clocks. The vector uses the latest value of each as of $t$ and records its age; a component older than its limit is invalid. After a gap, states that cross it are not differenced.
+
+## Worked example
+
+Past values 8, 10, 12 have mean 10 and sample standard deviation 2; a current value of 16 standardizes to 3.
+
+## Demonstration
+
+<FeatureDemo id="geometry/state-vector" />
+
+## Output
+
+Vector of length $d$, validity mask, ages and the identifier of the frozen scales.
+
+## Limitations
+
+The choice and scaling of components **is** the geometry: every distance below changes with them.
+
+## Validation
+
+Appending later observations never changes an earlier vector.
+
+## Implementation status
+
+Proposed; website demonstration of one component only.

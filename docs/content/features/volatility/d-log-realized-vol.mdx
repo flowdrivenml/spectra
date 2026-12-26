@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Bar-to-bar change of log realized volatility.
+kind: feature
+inputs: features
+operators: differencing, lag
+depends: volatility/log-realized-vol
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: d_log_realized_vol
+preview: \Delta\ln\sqrt{RV_t}
+---
+
+# Change in log realized volatility
+
+## Summary
+
+How much the bar's realized volatility grew relative to the previous bar.
+
+## Provenance
+
+`d_log_realized_vol` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “d_log_realized_vol — First Difference”.
+
+## Formulation
+
+$$\tfrac12\ln\frac{RV_t}{RV_{t-1}} \quad (\varepsilon=0)$$
+
+Split by $RV = N\cdot\overline{r^2}$: the value is half the log change in trade count plus half the log change in mean squared return. In time bars the first part can dominate.
+
+## State, timing and missing data
+
+State is the previous bar's value. The difference is undefined for the first bar after start, after a gap, or after a null input; it never bridges a missing bar silently. Available at bar close.
+
+## Edge cases and limitations
+
+A zero-variance bar produces a large negative then a large positive value set by the guard.
+
+## Worked example
+
+RV going from 25 to 64 bp²: $\tfrac12\ln(64/25) = 0.470$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/d-log-realized-vol" />
+
+## Output
+
+`d_log_realized_vol`, unit: dimensionless, one value per completed bar, available at its close.
+
+## Validation
+
+Equals the difference of the two log columns.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Log realized volatility](log-realized-vol.mdx).

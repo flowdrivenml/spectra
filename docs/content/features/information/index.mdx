@@ -1,0 +1,56 @@
+---
+status: proposed
+description: Features describing how predictable, repetitive or different a stream of observations is.
+review: verified
+---
+
+# Information theory and complexity
+
+These features describe how predictable, repetitive or different a stream of observations is. They work on **symbols** or on **probability distributions**, so every one of them depends on a choice made first: how market data is turned into symbols ([symbolization](symbolization.mdx)).
+
+## Functional, estimator, feature
+
+Three things are easy to confuse and are documented separately here.
+
+- A **functional** is a property of a probability law, such as [Shannon entropy](shannon-entropy.mdx) $H(p)$. It is not computable from data, because $p$ is unknown.
+- An **estimator** is a rule that approximates it from a finite sample, such as the [plug-in estimator](plug-in-entropy.mdx). Different estimators of the same functional give different numbers with different errors.
+- A **feature** fixes a symbolizer, an estimator, a memory clock and an emission clock. Only then is there a value on a given date.
+
+## How the quantities relate
+
+$$
+\begin{aligned}
+H(Y \mid X) &= H(X,Y) - H(X) \\
+I(X;Y) &= H(X) + H(Y) - H(X,Y) = D_{\mathrm{KL}}(p_{XY} \,\Vert\, p_X p_Y) \\
+T_{X \to Y} &= I(Y_t ; X_{t-1} \mid Y_{t-1})
+\end{aligned}
+$$
+
+The last line uses one lag of each series. Shared computation follows from these identities: one table of joint counts serves joint, marginal and conditional entropies and mutual information. See the [entropy estimator operator](../operators/entropy-estimator.mdx) and the [histogram operator](../operators/histogram.mdx).
+
+## Where they can be applied
+
+| Sequence | Symbol source | Main difficulty |
+| --- | --- | --- |
+| Trade direction | aggressor side, two symbols | unknown sides; split orders make long runs |
+| Order sizes | size bins | bin edges need a training window |
+| Price movements | sign of mid-price change | many zero changes at high frequency |
+| Liquidity distribution | depth per relative price level | a moving grid changes what a bin means |
+| Event arrivals | binned inter-event durations | diurnal pattern dominates |
+| Market state vectors | joint or composed symbols | alphabet grows multiplicatively |
+
+None of these has been shown here to predict anything. They are proposed diagnostics.
+
+## Choosing a method
+
+| Question | Start with |
+| --- | --- |
+| How concentrated is the symbol frequency now? | [EWMA symbol entropy](ewma-symbol-entropy.mdx), [normalized entropy](normalized-entropy.mdx) |
+| Is there order beyond the frequencies? | [entropy rate](entropy-rate.mdx), [LZ match length](lz-match-length.mdx), [permutation entropy](permutation-entropy.mdx) |
+| Is a numeric series regular at some resolution? | [sample entropy](sample-entropy.mdx), [approximate entropy](approximate-entropy.mdx) |
+| Has a distribution moved? | [Jensen–Shannon](js-divergence.mdx), [Kullback–Leibler](kl-divergence.mdx), [distribution distances](../statistics/distributional-divergence.mdx) |
+| Does one series help describe another? | [mutual information](mutual-information.mdx), [transfer entropy](transfer-entropy.mdx) |
+
+## Pages
+
+<FamilyIndex family="information" />

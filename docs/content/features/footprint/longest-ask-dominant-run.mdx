@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Largest number of consecutive price levels with net buyer aggression.
+nav: Positive-delta run
+kind: feature
+inputs: trades
+operators: sum
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(L) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: Ask-Dominant Stacking; MaxAskRun
+preview: \max\lvert S\rvert:\ \Delta_i>0\ \forall i\in S
+---
+
+# Longest positive-delta run
+
+## Summary
+
+The tallest unbroken stack of levels on which buyer-initiated volume exceeds the opposite side.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Longest Contiguous Run of $\delta > 0$ (Ask-Dominant Stacking)*, written there as $\max\lvert S\rvert,\ S\ \text{contiguous},\ \delta_i>0$.
+
+## Formulation
+
+Notation: levels $i=1,\dots,L$ are the consecutive ticks (buckets) from bar low to bar high, untraded ones included with zero volume; $\Delta_i=B_i-S_i$ and $V_i=B_i+S_i$ (see the [footprint representation](representation.mdx)).
+
+$$
+m=\max\{\lvert S\rvert : S=\{j,\dots,l\},\ \Delta_i>0\ \text{for all } i\in S\},
+$$
+
+with $m=0$ if no level qualifies. $0\le m\le L$. A balanced or untraded level ends a run.
+
+## Availability and numerical behaviour
+
+One pass over the ladder with a counter that resets on a non-qualifying level. Final at bar close; the value can fall during the bar when a level changes sign.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+Signs $-,0,+,+,-,0,+$: the longest positive run is levels 102 and 103, so $m=2$.
+
+<FeatureDemo id="footprint/longest-ask-dominant-run" />
+
+## Variants
+
+Require a minimum imbalance, for example $\lvert\Delta_i\rvert\ge\theta V_i$, so one-lot differences do not extend a stack (proposed). Divided by $L$ and combined with the opposite side it gives [run concentration](run-concentration.mdx).
+
+## Limitations
+
+Run length counts levels, not quantity, and halves or doubles with bucket width. Level-by-level comparison also differs from the diagonal comparison (buy at one tick against sell at the tick below) used by many footprint charts. The draft's association with continuation is untested.
+
+## Related
+
+[footprint representation](representation.mdx), [longest negative-delta run](longest-bid-dominant-run.mdx), [mean run length](mean-run-length.mdx).

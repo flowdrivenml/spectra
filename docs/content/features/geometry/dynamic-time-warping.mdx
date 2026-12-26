@@ -1,0 +1,86 @@
+---
+status: proposed
+description: Smallest cumulative mismatch between two short sequences when their time axes may be stretched within a band.
+kind: feature
+inputs: features
+operators: distance
+depends: geometry/state-vector
+output: scalar
+incremental: no
+time: O(n r) per pair
+memory: O(n)
+clock: consumer's sample times
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+preview: D(i,j)=c_{ij}+\min(\cdot)
+---
+
+# Dynamic time warping
+
+## Summary
+
+Compares the shape of two recent trajectories that may run at different speeds.
+
+## Formulation
+
+For series $x_{1..n}$, $y_{1..m}$, local cost $c(i,j)$ (here $\lvert x_i-y_j\rvert$; a vector distance for states) and band radius $r$,
+
+$$
+D(i,j)=c(i,j)+\min\{D(i-1,j),\,D(i,j-1),\,D(i-1,j-1)\},\quad \lvert i-j\rvert\le r
+$$
+
+with $D(0,0)=0$, other border cells and cells outside the band infinite; the result is $D(n,m)$. It requires $r\ge\lvert n-m\rvert$. With $r=0$ and equal lengths it is the lock-step sum of local costs. It is **not a metric**: it can be zero for different sequences and violates the triangle inequality.
+
+## Parameters
+
+| Parameter | Effect |
+| --- | --- |
+| $r$ | how much warping is allowed |
+| local cost | unit of the result |
+| path normalization | divide by path length only as a named variant |
+
+## Algorithm
+
+```text
+row = [0, inf, ..., inf]
+for i in 1..n:
+    next = [inf, inf, ..., inf]
+    for j in band around i:
+        next[j] = cost(x[i], y[j]) + min(row[j-1], row[j], next[j-1])
+    row = next
+return row[m]
+```
+
+## State and complexity
+
+$O(n\min(m,2r+1))$ time and $O(m)$ memory for the distance alone.
+
+## Temporal behaviour and missing data
+
+Both sequences must be complete and past: comparing the latest window with an earlier one is causal. Under activity sampling the samples are already re-timed, which changes what warping means.
+
+## Worked example
+
+$x=(1,3,4,4)$, $y=(1,1,3,4)$: the path pairs $x_1$ with both ones and both fours with $y_4$, cost 0, although the lock-step distance is 3.
+
+## Demonstration
+
+<FeatureDemo id="geometry/dynamic-time-warping" />
+
+## Limitations
+
+Wide bands can match unrelated features. Cost grows with every stored template.
+
+## Validation
+
+Band zero equals the lock-step sum; the result never exceeds it for equal lengths.
+
+## References
+
+- Sakoe, H. and Chiba, S. (1978). Dynamic programming algorithm optimization for spoken word recognition. *IEEE Transactions on Acoustics, Speech, and Signal Processing*, 26(1), 43–49. [doi:10.1109/TASSP.1978.1163055](https://doi.org/10.1109/TASSP.1978.1163055)
+
+## Implementation status
+
+Proposed; website demonstration only.

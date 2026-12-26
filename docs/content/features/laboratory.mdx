@@ -1,0 +1,81 @@
+---
+wide: true
+status: proposed
+nav: Feature laboratory
+description: Compose features into a shared computational graph, compare impact estimators and see what a final order book forgets.
+---
+# Feature laboratory
+
+Every stream and book on this page is invented and deterministic. Nothing here is market data, a performance measurement or evidence that a feature is useful, and the code is website code rather than the proposed engine.
+
+## Composing features
+
+Pick a stream, then build two branches from a measure, a temporal operator and a normalization, and read both at [sampling boundaries](sampling/index.mdx). Each node is identified by its operation, its own parameters and its inputs. Two branches that ask for the same work get one node; changing a parameter rebuilds that node and its descendants and nothing else, as described on [computational dependencies](foundations/computational-dependencies.mdx).
+
+<CompositionLab />
+
+Definitions used here:
+
+- [Signed volume](structural/signed-volume.mdx) is $q_i = s_i v_i$; an unknown side contributes zero.
+- [EWMA per observation](operators/event-ewma.mdx) has $\alpha = 1 - 2^{-1/h}$ and starts at the first value. The time-decayed mean divides a [decayed sum](operators/weighted-accumulator.mdx) by a decayed count, so two events with one timestamp both count.
+- The ratio divides the operator applied to $x$ by the same operator applied to $\lvert x\rvert$. With an EWMA or a rolling or cumulative sum it lies in $[-1, 1]$ and is undefined while the denominator is zero.
+- The z-score uses the population deviation of the last $W$ outputs, the current one included, and is undefined before $W$ values or at zero deviation.
+- A sampled output holds the value in force at the last closed bar. A time bar is only known to have closed when something later arrives, so its sample is the state at the interval end, not the state including the later event.
+- A feed gap clears every node.
+
+Things to try: give both branches signed volume and watch one node serve both; change only branch A's half-life and see which rows say rebuilt; switch the boundaries from tick to time bars, which leaves every continuous node untouched; switch the stream, which changes the data under an unchanged graph.
+
+## Market impact estimators
+
+One point per bar of a fixed number of trades: the change of the mid-price against the chosen driver accumulated over the same bar. This is a contemporaneous description, not a forecast. The synthetic stream moves its quotes in the direction of the aggressor by construction, so a positive slope here shows nothing about markets.
+
+<ImpactLab />
+
+- [Rolling](impact/rolling-kyle-lambda.mdx) and [recursive](impact/recursive-kyle-lambda.mdx) slopes follow [Kyle's lambda](impact/kyle-lambda.mdx). The recursive one has no intercept and starts from a wide prior (initial covariance $10^4$ in inverse squared driver units, initial slope zero).
+- Slopes from different drivers have different units and cannot be compared as numbers.
+- Imposing a zero intercept can never lower the in-sample residual sum of squares of the same bars. It changes the slope whenever the mean driver and the fitted intercept are both non-zero.
+- The order flow imbalance driver uses the [best-quote definition](order-flow/order-flow-imbalance.mdx). This stream redraws displayed sizes at every book, so that driver is mostly noise here.
+
+## Liquidity history
+
+All four paths below end with 10 units bid at one price. Additions and reductions are the lower bounds that follow from $D_{\text{new}} - D_{\text{old}} + E$, see [liquidity provision and withdrawal](liquidity/liquidity-provision-withdrawal.mdx). Raise the publication interval to see the histories lose detail: the final book never changes, executions stay known because trades are reported, and everything else that happened between two publications disappears.
+
+<HistoryLab />
+
+The full per-level record is [cumulative spatial liquidity history](spatial/cumulative-liquidity-history.mdx).
+
+## Other laboratories
+
+The remaining demonstrations live on the pages that define them. One of each kind is repeated here.
+
+### Event by event
+
+[Temporal semantics](foundations/temporal-semantics.mdx) separates the update, memory and emission clocks. Sampling rules have their own [sampling laboratory](sampling/laboratory.mdx).
+
+### Spatial: grid and reference price
+
+Change bucket size, origin and reference. See also [price grids](spatial/price-grids.mdx), [reprojection](spatial/reprojection.mdx) and the [footprint features](footprint/index.mdx), whose demonstrations have editable volumes per price level.
+
+<FeatureDemo id="spatial/price-grids" />
+
+### Temporal operators
+
+[Event EWMA](operators/event-ewma.mdx), [time EWMA](operators/time-ewma.mdx), [volume decay](operators/volume-decay.mdx) and [rolling sums](operators/rolling-sum.mdx) differ in the unit in which the past fades.
+
+<FeatureDemo id="operators/time-ewma" />
+
+### Volatility
+
+[Realized variance](volatility/realized-variance.mdx), [jump variation](volatility/jump-variation.mdx), [EWMA volatility](volatility/ewma-volatility.mdx), [GARCH](volatility/garch-11.mdx), [volatility states](volatility/vol-quantile-state.mdx).
+
+<FeatureDemo id="volatility/jump-variation" />
+
+### Information theory
+
+Edit the symbol sequence on [Shannon entropy](information/shannon-entropy.mdx), [Lempel–Ziv complexity](information/lempel-ziv-complexity.mdx) or [permutation entropy](information/permutation-entropy.mdx).
+
+<FeatureDemo id="information/shannon-entropy" />
+
+## Related
+
+[Feature catalogue](foundations/catalogue.mdx) · [Mathematical review](development/mathematical-review.mdx) · [Research extensions](development/research-extensions.mdx)

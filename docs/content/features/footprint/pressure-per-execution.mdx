@@ -1,0 +1,68 @@
+---
+status: proposed
+description: Sum of absolute level deltas divided by the number of trades.
+nav: Delta per trade
+kind: feature
+inputs: trades
+operators: absolute-value, ratio
+depends: footprint/representation, footprint/total-tick-count, footprint/total-absolute-delta
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: DeltaPerTick
+preview: \sum_i\lvert\Delta_i\rvert/T
+---
+
+# Absolute delta per execution
+
+## Summary
+
+Average net one-sided quantity per trade, measured level by level.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Pressure per Execution*, written there as $\sum|\delta_i|/\sum t_i$.
+
+## Formulation
+
+Notation: $t_i$ is the number of trade records at level $i$ of the bar ladder (untraded ticks are zero) and $T=\sum_i t_i$ (see the [footprint representation](representation.mdx)).
+
+$$
+\pi=\frac{\sum_i\lvert\Delta_i\rvert}{T}.
+$$
+
+Since $\lvert\Delta_i\rvert=V_i-2\min(B_i,S_i)$, this is $\bar q\,(1-2R)$: mean trade size times one minus the mismatch score of the [overlap ratio](absorption-ratio.mdx). Hence $0\le\pi\le\bar q$. The identity assumes that $T$ and $\bar q$ cover classified trades only; if unknown-aggressor records are counted in $T$, $\pi$ is smaller than the right-hand side.
+
+## Availability and numerical behaviour
+
+Undefined for an empty bar. A trade changes one level's $\lvert\Delta_i\rvert$, so the numerator is maintained by difference. It grows as buckets get finer, because netting within a level cancels less. Final at bar close.
+
+## Worked example
+
+Ten trades of one bar, in processing order (B buy aggressor, S sell aggressor):
+
+| # | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| price | 100 | 101 | 101 | 102 | 101 | 102 | 103 | 102 | 103 | 102 |
+| size | 2 | 1 | 3 | 4 | 1 | 2 | 5 | 2 | 1 | 1 |
+| side | S | B | B | B | S | B | B | S | B | S |
+
+Level deltas are $(-2,3,3,6)$, so $\sum\lvert\Delta_i\rvert=14$ and $\pi=1.4$. With $\bar q=2.2$ and $R=(22-14)/44$, $\bar q(1-2R)=1.4$.
+
+<FeatureDemo id="footprint/pressure-per-execution" />
+
+## Variants
+
+$\lvert\sum_i\Delta_i\rvert/T$ is a different, never larger quantity: net bar delta per trade (here $1.0$).
+
+## Limitations
+
+The draft reads low values as heavy absorption and high ones as efficient pressure transfer. No price response enters the formula, so it measures neither.
+
+## Related
+
+[footprint representation](representation.mdx), [executions per unit volume](aggression-vs-volume-ratio.mdx).

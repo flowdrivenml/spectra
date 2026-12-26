@@ -1,0 +1,30 @@
+---
+status: proposed
+description: Relationships between venues and instruments, with identity, units and as-of alignment made explicit.
+---
+
+# Cross-market features
+
+These features combine observations of **different** markets: two venues, spot and derivative, or two related instruments. Most of their errors come from comparing things that are not comparable or not simultaneous. Cross-venue aggregation is a capability recovered from [legacy Spectra](https://github.com/flowdrivenml/spectra/blob/93ec53bbf244ba7c1066f5bfbed9c1e95bcbc023/legacy/python-v1/StreamEngineBase/synthesis.py).
+
+## Comparability contract
+
+Before two observations are combined:
+
+| Requirement | Detail |
+| --- | --- |
+| Instrument relationship | same underlying; spot, linear, inverse or dated contract |
+| Price currency | USD, USDT and USDC are not identical; convert with a causal rate or keep them apart |
+| Quantity unit | contracts converted with the contract multiplier; inverse contracts need the price, see [derivatives](../derivatives/index.mdx) |
+| Tick and grid | common price bins for profile sums |
+| Venue identity | preserved in the output; an aggregate lists its members |
+
+## Temporal alignment
+
+Exchange timestamps from different venues come from different clocks and are **not** a synchronization. Order events by one receipt clock, then select **as of** $t$: the latest observation received at or before $t$, never a nearer later one. Each leg carries its age $a_v=t-t_v$; a value is valid only if every required age is at most $a_{\max}$. A gap on one venue removes its state. Receipt time mixes market timing with network delay, so lags measured this way are properties of the observer.
+
+The sampling family's [cross-venue divergence bars](../sampling/cross-venue-divergence-bars.mdx) apply the same contract to bar boundaries.
+
+## Pages
+
+<FamilyIndex family="cross-market" />

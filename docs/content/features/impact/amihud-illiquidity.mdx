@@ -1,0 +1,73 @@
+---
+status: proposed
+nav: Amihud illiquidity
+description: Mean absolute return per unit of traded value, the Amihud ratio adapted to bars.
+kind: feature
+inputs: trades, bars
+operators: ratio, absolute-value, rolling-sum
+depends: structural/mid-price
+output: series
+incremental: yes
+time: O(1) per trade and per bar
+memory: O(W)
+clock: completed bar
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+aliases: ILLIQ; Amihud measure
+preview: \frac{1}{W}\sum \lvert r_k \rvert / N_k
+---
+# Amihud illiquidity
+
+## Summary
+
+How much price moves per unit of money traded, without using trade direction.
+
+## Formulation
+
+Amihud (2002) defines, for stock $i$ over the $D$ days of year $y$ with daily return $R_{iyd}$ and dollar volume $V_{iyd}$:
+
+$$
+\text{ILLIQ}_{iy} = \frac{1}{D_{iy}} \sum_{d=1}^{D_{iy}} \frac{\lvert R_{iyd} \rvert}{V_{iyd}}
+$$
+
+Published values are usually multiplied by $10^6$. The **intraday adaptation** replaces days by bars $k$ with simple return $r_k$ of the price and notional $N_k = \sum_{j \in k} p_j v_j$:
+
+$$
+A_k = \frac{1}{\lvert W_k \rvert} \sum_{j \in W_k} \frac{\lvert r_j \rvert}{N_j}
+$$
+
+where $W_k$ holds the latest $W$ bars with $N_j > 0$. Units are inverse currency.
+
+## Missing data and edge cases
+
+A bar with no trades has no ratio; it is excluded, not counted as zero. A return spanning a gap is excluded. Very small $N_j$ produces very large terms, so report the count and consider a declared minimum notional; a trimmed or median version is a different feature.
+
+## Identity on dollar bars
+
+On [dollar bars](../sampling/dollar-bars.mdx) with notional exactly $N$, $A = \frac{1}{W N} \sum \lvert r_j \rvert$: a constant multiple of mean absolute return. It then adds nothing to a realized [volatility](../volatility/realized-variance.mdx)-type measure built from the same bars. Bars that overshoot $N$ are only approximately so.
+
+## Parameters
+
+Window $W$, the bar rule, the price (mid here; the original uses daily closing returns), and the scaling constant.
+
+## Worked example
+
+Mid moves 100 to 102 on 1000 of notional: term $0.02/1000 = 2 \times 10^{-5}$, shown as 20 after scaling. The next bar trades 1020 with no price change: term 0, mean 10. An empty bar leaves it at 10.
+
+## Demonstration
+
+<FeatureDemo id="impact/amihud-illiquidity" />
+
+## Limitations
+
+It mixes volatility and volume and ignores direction. Values depend strongly on bar length, so compare only like with like. Its evidence in the original paper concerns expected stock returns at annual and monthly frequency, not intraday execution.
+
+## References
+
+- Y. Amihud, "Illiquidity and stock returns: cross-section and time-series effects", *Journal of Financial Markets* 5(1), 2002. [doi:10.1016/S1386-4181(01)00024-6](https://doi.org/10.1016/S1386-4181%2801%2900024-6)
+
+## Related
+
+[Kyle's lambda](kyle-lambda.mdx) · [Liquidity-adjusted response](liquidity-adjusted-response.mdx)

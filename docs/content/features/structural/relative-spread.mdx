@@ -1,0 +1,55 @@
+---
+status: proposed
+description: Spread as a fraction of the mid-price.
+kind: feature
+inputs: quotes, l2
+depends: structural/absolute-spread, structural/mid-price
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: scaled spread
+preview: (P^a - P^b)/m
+---
+# Relative spread
+
+## Summary
+
+The spread divided by the mid-price, a dimensionless cost of crossing.
+
+## Formulation
+
+$$
+S^{rel}_n = \frac{P^a_n - P^b_n}{m_n}
+$$
+
+For a positive bid, $0 < S^{rel}_n < 2$. The original Spectra draft wrote a scaled form $\kappa\, S^{rel}_n$ with an unspecified constant; $\kappa = 10^4$ is [spread in basis points](spread-bps.mdx), and any other constant is a change of unit.
+
+## Temporal behaviour and missing data
+
+Books are ordered by the depth feed. A book is **usable** only when both sides exist and $P^b_n < P^a_n$; a locked or crossed book, a missing side or an unsynchronized reconstruction yields no value. The value changes on book events, is available when the event has been applied, and is held until the next one. A gap clears it until a new synchronized book arrives.
+
+## Worked example
+
+A spread of 1 tick on a mid of 100.5 is $1/100.5 \approx 0.00995$; on 103.5 it is $\approx 0.00966$.
+
+## Demonstration
+
+<FeatureDemo id="structural/relative-spread" />
+
+## Output
+
+`rel_spread` (dimensionless).
+
+## Limitations
+
+The tick-size floor makes it mechanically larger for low-priced instruments.
+
+## Implementation status
+
+Demonstration on this page. No Spectra implementation.

@@ -1,0 +1,81 @@
+---
+status: proposed
+nav: Trade-decayed imbalance
+description: Absolute difference of per-trade EWMAs of buy and sell volume over the EWMA of total volume.
+kind: feature
+inputs: trades
+operators: ewma, ratio, absolute-value
+depends: structural/trade-direction
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trade
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: lC.diag.flow.vpin.ewma; EWMA VPIN
+preview: \lvert V^+_t - V^-_t \rvert / V_t
+---
+# Trade-decayed imbalance
+
+## Summary
+
+The original draft "VPIN EWMA". It keeps no buckets and is synchronized to trades, so it is named for what it computes rather than VPIN.
+
+## Formulation (original)
+
+With $\alpha = 1 - 2^{-1/h}$, $h$ in trades:
+
+$$
+V^{\pm}_t = (1-\alpha) V^{\pm}_{t-1} + \alpha\, v_t\, [s_t = \pm 1], \qquad
+V_t = (1-\alpha) V_{t-1} + \alpha v_t
+$$
+
+$$
+I_t = \lvert V^+_t - V^-_t \rvert, \qquad F_t = \frac{I_t}{\max(\epsilon, V_t)}
+$$
+
+## Simplification
+
+With known signs and equal initial values, $V_t = V^+_t + V^-_t$ exactly, so the third state is redundant and
+
+$$
+F_t = \frac{\lvert \text{EWMA}(s v) \rvert}{\text{EWMA}(v)} \in [0, 1]
+$$
+
+The zero-initialization bias multiplies numerator and denominator alike and cancels. With $\epsilon$, a $V_t$ below $\epsilon$ reports a value smaller than the true ratio; emit no value when $V_t = 0$ and drop $\epsilon$.
+
+## Corrections to the draft
+
+- It states the construction is "volume-synchronized via exponential decay". The decay per step is the same for every trade, whatever its size: it is **trade**-synchronized. See the [volume-decayed form](volume-decayed-imbalance.mdx).
+- It depends on how prints are reported: splitting one trade into two changes the value.
+
+## Warm-up, gaps and emission
+
+State updates on every trade and persists across bars; a value is snapshotted at bar close with its age. The draft warms up after a configured multiple of $h$. After a gap, reset or mark stale by declared policy. Unknown signs: skip in both numerator and denominator (proposed).
+
+## Parameters
+
+$h > 0$ trades; the draft's range 100 to 50000 is unvalidated. Restricting to liquidation trades gives a variant with a different population.
+
+## Worked example
+
+$h = 1$: buy 10, sell 4, buy 2. $(V^+, V^-)$ is $(5, 0)$, $(2.5, 2)$, $(2.25, 1)$, so $F = 1, 1/9, 5/13$.
+
+## Demonstration
+
+<FeatureDemo id="toxicity/trade-decayed-imbalance" />
+
+## Limitations
+
+A single large trade dominates for about $h$ trades. It measures one-sidedness, not price impact or information.
+
+## References
+
+- [Original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_vpin_ewma.md)
+
+## Related
+
+[VPIN](vpin.mdx) · [Order flow](../order-flow/index.mdx) · [Normalized trade imbalance](../order-flow/normalized-trade-imbalance.mdx)

@@ -1,0 +1,52 @@
+---
+status: proposed
+description: Sizes indexed by level number with the price offsets kept beside them.
+nav: Rank-based depth representation
+kind: method
+inputs: l2
+operators: spatial-projection
+depends: spatial/price-grids
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: none
+aliases: level-indexed depth; top-L ladder
+preview: (Q_{c,\ell},\delta_{c,\ell})
+---
+
+# Rank-based depth representation
+
+## Formulation
+
+With the $\ell$-th best occupied price $P_{c,\ell}$ and its size $Q_{c,\ell}$, $\ell = 1\dots L$:
+
+$$
+\big(Q_{c,\ell},\; \delta_{c,\ell} = \lvert P_{c,\ell} - m\rvert\big)_{\ell=1}^{L}
+$$
+
+Rank $\ell$ is not a distance. Level 3 can be 3 ticks or 300 ticks away, so the offsets $\delta$ must be stored if distance matters.
+
+## Validity
+
+If a side has fewer than $L$ published levels the vector is invalid; do not pad with zeros. A new level inside the spread shifts every rank by one, so a per-rank time difference mixes different prices: difference by price, not by rank.
+
+## The spread ladder
+
+Pairing ranks across sides gives the [spread ladder](spread-ladder.mdx).
+
+## Example
+
+Bids 8@99, 4@98, 12@96 with mid 100 are ranks 1 to 3 with offsets 1, 2, 4.
+
+## Related
+
+[Depth profile](depth-profile.mdx) · [Tick grid](tick-grid.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

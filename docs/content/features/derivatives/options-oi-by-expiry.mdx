@@ -1,0 +1,66 @@
+---
+status: proposed
+description: Option open interest grouped by time to expiry.
+kind: feature
+inputs: options, open-interest
+operators: sum, histogram
+depends: derivatives/options-oi-by-strike
+output: vector
+incremental: yes
+time: O(contracts) per sample
+memory: O(contracts)
+clock: options publications and sample times
+provenance: legacy
+review: corrected
+fitted: no
+implementation: legacy
+preview: OI_j=\sum_{d_{j-1}<\tau_i\le d_j}\kappa_in_i
+---
+
+# Options open interest by expiry
+
+## Summary
+
+The term structure of outstanding options.
+
+## Formulation
+
+With time to expiry $\tau_i=T_i-t$ and horizon edges $0=d_0<d_1<\dots$,
+
+$$
+OI_j=\sum_{d_{j-1}<\tau_i\le d_j} \kappa_in_i,\qquad \text{share}_{\le d}=\frac{\sum_{0\le\tau_i\le d}\kappa_in_i}{\sum_i\kappa_in_i}
+$$
+
+The first bucket also includes $\tau_i=0$ (expiring now and not yet removed), and contracts beyond the last edge form an open bucket. Use exact expiry timestamps, not calendar-day differences.
+
+## Inputs
+
+As [by strike](options-oi-by-strike.mdx).
+
+## Algorithm, state and complexity
+
+Contracts move between buckets as time passes even without updates: re-bucket at sample times, $O(\text{contracts})$.
+
+## Temporal behaviour and missing data
+
+Expiry removes open interest mechanically; a drop at expiry is not position closing by choice.
+
+## Worked example
+
+Days 1, 7, 30, 90 with 10, 20, 30, 40: the share within 7 days is $30/100=0.3$.
+
+## Demonstration
+
+<FeatureDemo id="derivatives/options-oi-by-expiry" />
+
+## Behaviour of the legacy implementation
+
+Days to expiry were computed differently per venue. The Deribit and OKX helpers subtract day-of-year numbers and handle only the current year and the branch `today_year == expiration_year + 1`, which describes a contract that expired last year. A contract expiring **next** year matches neither branch and raises an error. [Source](https://github.com/flowdrivenml/spectra/blob/93ec53bbf244ba7c1066f5bfbed9c1e95bcbc023/legacy/python-v1/StreamEngineBase/utilis.py).
+
+## Validation
+
+Buckets partition the chain; totals reconcile.
+
+## Implementation status
+
+Grouped by expiry window in legacy Spectra (Python). Proposed for Spectra; website demonstration only.

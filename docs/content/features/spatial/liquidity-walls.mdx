@@ -1,0 +1,55 @@
+---
+status: proposed
+description: Displayed levels far larger than the typical occupied level near the touch.
+nav: Liquidity walls
+kind: feature
+inputs: l2
+depends: spatial/depth-profile
+output: event
+incremental: yes
+time: O(N) per book
+memory: O(N)
+clock: book update
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: large resting level
+preview: q_{c,k}\ge m\,\tilde q
+---
+
+# Liquidity walls
+
+## Formulation
+
+Notation: $q_{c,k}$ is the size on side $c$ at the $k$-th tick from the best quote ($k = 0 \dots N-1$, empty ticks count as 0), as defined on [depth profile](depth-profile.mdx). Let $\tilde q$ be the median of the non-zero sizes of both bands. Level $k$ is a wall when
+
+$$
+q_{c,k} \ge m\,\tilde q, \qquad m > 1
+$$
+
+Outputs: the count, and for each wall its side, distance and size. $\tilde q$ includes the candidate level itself. A reference from past books, a causal [quantile](../operators/quantile.mdx), is a separate variant.
+
+## Interpretation
+
+A description of displayed size. It does not establish that the order will stay, that it belongs to one participant, or that it will hold price. See [persistence](liquidity-persistence.mdx) for whether such levels last.
+
+## Worked example
+
+The example book has bids 6@95, 12@96, 4@98, 8@99 and asks 6@101, 2@102, 10@103, 30@105 (mid 100). Occupied sizes 2, 4, 6, 6, 8, 10, 12, 30 have median 7; with $m = 3$ the threshold is 21, so only the 30 at 105 qualifies.
+
+## Demonstration
+
+<FeatureDemo id="spatial/liquidity-walls" />
+
+## Edge cases
+
+With very few occupied levels the median is unstable; require a minimum count. No occupied level gives no value.
+
+## Related
+
+[Depth concentration](depth-concentration.mdx) · [Cumulative liquidity history](cumulative-liquidity-history.mdx) · [Footprint representation](../footprint/representation.mdx) (the footprint research also names a traded-volume "wall", which is a different quantity)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

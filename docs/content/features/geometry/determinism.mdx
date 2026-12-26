@@ -1,0 +1,65 @@
+---
+status: exploratory
+description: Share of recurrence points that lie on diagonal lines of at least a minimum length.
+kind: feature
+inputs: features
+operators: distance
+depends: geometry/recurrence-matrix
+output: scalar
+incremental: yes
+time: O(N) per sample
+memory: O(N^2) bits
+clock: consumer's sample times
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: \sum_{l\ge l_{\min}} lP(l)/\sum lP(l)
+---
+
+# Determinism
+
+## Summary
+
+Share of recurrence points that lie on diagonal lines of at least a minimum length.
+
+## Formulation
+
+With $P(l)$ the number of maximal diagonal lines of length $l$,
+
+$$\mathrm{DET}=\frac{\sum_{l\ge l_{\min}} l\,P(l)}{\sum_{l\ge1} l\,P(l)}\in[0,1],\qquad l_{\min}\ge2$$
+
+Undefined when there are no points. The name is conventional: a high value does not prove deterministic dynamics.
+
+## Algorithm, state and complexity
+
+Scan each diagonal for runs of ones: $O(N^2)$ per full evaluation. Incrementally, maintain the current run per diagonal and a histogram of lengths, $O(N)$ per sample, adjusting the runs cut by eviction.
+
+## Temporal behaviour and missing data
+
+Evaluated on the window ending at $t$ of the [recurrence matrix](recurrence-matrix.mdx), which sets $\varepsilon$, $w$ and the treatment of invalid states. Excluded and invalid cells count as zeros, so they terminate lines.
+
+## Worked example
+
+Reference series: the diagonals above the main one hold lines of length 2, 1, 3, 1, 1. Points on lines of at least 2 are $5$ of $8$; by symmetry $\mathrm{DET}=0.625$.
+
+## Demonstration
+
+<FeatureDemo id="geometry/determinism" />
+
+## Limitations
+
+Smooth or overlapping features give high values regardless of repetition; this is what $w$ is meant to control. Linear stochastic processes also give non-trivial values, so compare with surrogates.
+
+## Validation
+
+The stated range on random input, undefined on the stated degenerate cases, and equality with an independent implementation using the same line conventions.
+
+## References
+
+- Zbilut, J. P. and Webber, C. L. (1992). Embeddings and delays as derived from quantification of recurrence plots. *Physics Letters A*, 171(3–4), 199–203. [doi:10.1016/0375-9601(92)90426-M](https://doi.org/10.1016/0375-9601(92)90426-M)
+- Marwan, N., Romano, M. C., Thiel, M. and Kurths, J. (2007). Recurrence plots for the analysis of complex systems. *Physics Reports*, 438(5–6), 237–329. [doi:10.1016/j.physrep.2006.11.001](https://doi.org/10.1016/j.physrep.2006.11.001)
+
+## Implementation status
+
+Experimental proposal; website demonstration only.

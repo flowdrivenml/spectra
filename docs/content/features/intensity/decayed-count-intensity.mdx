@@ -1,0 +1,61 @@
+---
+status: proposed
+description: Exponential-kernel rate estimate that decays through silence.
+nav: Decayed count
+kind: feature
+inputs: trades, quotes, liquidations
+operators: event-ewma, weighted-accumulator
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: events, readable at any time
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: exponential kernel intensity; decaying event accumulator
+preview: \hat\lambda(t)=\frac{\ln2}{h}\sum_{t_i\le t}2^{-(t-t_i)/h}
+---
+
+# Decayed-count intensity
+
+## Summary
+
+Count events with exponential forgetting and scale the count so that it reads as events per second.
+
+## Formulation
+
+With $\beta=\ln2/h$:
+
+$$
+C(t)=\sum_{t_i\le t}2^{-(t-t_i)/h},\qquad \hat\lambda(t)=\beta\,C(t)
+$$
+
+The kernel $\beta e^{-\beta u}$ integrates to one. For a homogeneous Poisson stream of rate $\lambda$ observed since $t_0$, $E[\hat\lambda(t)]=\lambda\,(1-2^{-(t-t_0)/h})$, so a warm-up corrected estimate is $\hat\lambda(t)/(1-2^{-(t-t_0)/h})$ for $t>t_0$. For large ages the variance is $\lambda\beta/2$.
+
+The right limit just after an event includes that event; the value just before excludes it. A predictor of the arrival at $t_i$ must use the earlier one.
+
+## Algorithm
+
+Keep $C$ and its time $u$. To read at $t$: $C\cdot 2^{-(t-u)/h}$. On an event: decay to $t$, add one, set $u=t$. $O(1)$ time and memory.
+
+## Warm-up, missing data
+
+Gate or correct as above. A feed gap restarts $C$ and $t_0$. A timer read does not change later values: decay composes exactly.
+
+## Worked example
+
+$h=1$ s, events at 0, 1, 2 s: $C=1,\ 1.5,\ 1.75$. A read at 3 s gives $C=0.875$ and $\hat\lambda=0.875\ln2=0.6065$.
+
+## Demonstration
+
+<FeatureDemo id="intensity/decayed-count-intensity" />
+
+## Relation to the reciprocal-gap estimator
+
+At a tie both add $\ln2/h$. For long gaps the [reciprocal-gap estimator](event-arrival-rate.mdx) adds about $1/\Delta t$ instead and does not decay between events. This page is a proposed alternative, not a restatement of the draft.
+
+## Limitations
+
+The sawtooth between events is visible when $h$ is comparable to the typical gap. One half-life cannot serve both bursts and slow regimes; keep several states if needed.

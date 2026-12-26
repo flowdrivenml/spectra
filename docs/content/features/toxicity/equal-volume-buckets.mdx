@@ -1,0 +1,70 @@
+---
+status: proposed
+nav: Equal-volume buckets
+description: Partition of the trade stream into buckets of exactly equal volume, splitting trades at boundaries.
+kind: method
+inputs: trades
+operators: cumulative-sum
+depends: structural/trade-direction
+output: event
+incremental: yes
+time: O(1) per trade plus O(1) per completed bucket
+memory: O(1)
+clock: completed volume bucket
+provenance: established-indicator
+review: verified
+fitted: no
+implementation: toxicflow
+preview: V^B_\tau + V^S_\tau = V
+---
+# Equal-volume buckets
+
+## Summary
+
+A volume clock in which every bucket holds exactly $V$ units. It differs from [volume bars](../sampling/volume-bars.mdx) whenever those let the closing trade overshoot: here a trade is **split** across the boundary.
+
+## Formulation
+
+Let $C_i = \sum_{j \le i} v_j$ be cumulative volume. Trade $i$ contributes to bucket $\tau$ the length of the overlap
+
+$$
+q_{i\tau} = \max\big(0, \min(C_i, \tau V) - \max(C_{i-1}, (\tau-1) V)\big)
+$$
+
+and $V^B_\tau = \sum_i q_{i\tau} [s_i = 1]$, similarly $V^S_\tau$. After total volume $C$ there are $\lfloor C/V \rfloor$ complete buckets.
+
+## Algorithm
+
+```text
+rest = v
+while rest > 0:
+  take = min(V − filled, rest); add take to the side of the trade
+  rest −= take
+  if filled == V: emit (buy, sell, end_time); clear
+```
+
+A bucket's availability time is that of the trade that completes it. One trade can complete many buckets; bound the number and reject the whole trade beyond it, as Toxicflow does at one million.
+
+## Properties
+
+Splitting a trade into same-side parts leaves every bucket unchanged. Each complete bucket satisfies $V^B + V^S = V$, so the signed imbalance $(V^B - V^S)/V$ lies in $[-1, 1]$.
+
+## Parameters
+
+$V > 0$, and how it was chosen (see [bucket volume and causality](vpin.mdx#bucket-volume-and-causality)); the policy for unknown signs. Proposed default policy: leave unknown-sign volume out of the buckets and report its share; splitting it half to each side instead lowers imbalance.
+
+## Gaps and numerics
+
+Discard the open bucket at a gap. With floating quantities use a completion tolerance; integer quantity units avoid it.
+
+## Worked example
+
+$V = 10$, trades $+6, -7, +2, +9$. Bucket 1: buy 6, sell 4. Bucket 2: sell 3, buy 2, buy 5, so $(7, 3)$. Buy 4 stays open. Signed imbalances $0.2, 0.4$.
+
+## Demonstration
+
+<FeatureDemo id="toxicity/equal-volume-buckets" />
+
+## Related
+
+[VPIN](vpin.mdx) · [Volume bars](../sampling/volume-bars.mdx) · [Toxicflow bucketing](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/metrics.rs)

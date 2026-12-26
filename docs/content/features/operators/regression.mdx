@@ -1,0 +1,59 @@
+---
+status: proposed
+description: Batch or windowed linear regression from sufficient statistics.
+nav: Regression
+kind: operator
+inputs: features
+operators: rolling-moments
+depends: 
+output: vector
+incremental: yes
+time: O(1) per update for fixed dimension p; O(p³) solve
+memory: O(p²), plus O(W) when windowed
+clock: each completed observation pair
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: OLS; linear regression; rolling beta
+preview: \hat\beta = S_{xy}/S_{xx}
+---
+# Least-squares regression
+
+## Formulation
+
+For one regressor with intercept, over pairs $(x_j, y_j)$:
+
+$$
+\hat\beta = \frac{S_{xy}}{S_{xx}} = \frac{\sum (x_j-\bar x)(y_j - \bar y)}{\sum (x_j-\bar x)^2}, \qquad \hat\alpha = \bar y - \hat\beta \bar x
+$$
+
+Without an intercept, $\hat\beta = \sum x y / \sum x^2$, a different estimator. In vector form $\hat\beta = (X^\top X)^{-1} X^\top y$, undefined when $X^\top X$ is singular.
+
+## Pairing and availability
+
+A pair enters only when both members are known. If $y_j$ is a response over a following interval, the pair is available at the end of that interval, and the estimate at event $i$ may use only pairs completed by $i$. Regressing a price change on the signed volume of the same interval is contemporaneous: usable once the interval ends, not a forecast of it.
+
+## Algorithm
+
+Maintain $n$, means and co-moments with the [rolling moments](rolling-moments.mdx) updates, including the cross term $C' = C + (x - \bar x_{\text{prev}})(y - \bar y_{\text{new}})$. Window expiry reverses them. [Recursive least squares](recursive-least-squares.mdx) is the exponentially forgetting form.
+
+## Undefined and unstable states
+
+Fewer than two pairs, or $S_{xx} = 0$, give no estimate. With several regressors, report a condition diagnostic; near collinearity makes coefficients erratic while fitted values stay reasonable.
+
+## Worked example
+
+$(1,2),(2,3),(3,5)$: $\bar x = 2$, $\bar y = 10/3$, $S_{xy} = 3$, $S_{xx}=2$, so $\hat\beta = 1.5$, $\hat\alpha = 1/3$.
+
+## Demonstration
+
+<FeatureDemo id="operators/regression" />
+
+## Validation
+
+Residuals are orthogonal to the regressors. Compare with a QR-based batch solver; normal equations square the condition number (Higham 2002).
+
+## References
+
+- Higham, N. J. (2002). *Accuracy and Stability of Numerical Algorithms*, 2nd ed. SIAM. [doi:10.1137/1.9780898718027](https://doi.org/10.1137/1.9780898718027)

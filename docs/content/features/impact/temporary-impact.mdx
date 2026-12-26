@@ -1,0 +1,64 @@
+---
+status: proposed
+nav: Temporary impact
+description: The part of the effective cost that has reverted by a horizon, measured as the realized half-spread.
+kind: feature
+inputs: trades, quotes
+operators: difference, rolling-moments
+depends: impact/delayed-impact
+output: event
+incremental: delayed
+time: O(1) amortized per event
+memory: O(trades within one horizon)
+clock: horizon maturity
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: realized half-spread; transient impact
+preview: s_i(p_i - m_{t_i+\tau}) = E_i - M_i(\tau)
+---
+# Temporary impact
+
+## Summary
+
+A trade pays a price away from the mid. Part of that distance stays in the mid (price impact); the rest reverts. The reverting part is measured by the realized half-spread.
+
+## Formulation
+
+With effective half-spread $E_i = s_i (p_i - m_i^-)$ and the [markout](delayed-impact.mdx) $M_i(\tau)$:
+
+$$
+T_i(\tau) = s_i \big( p_i - m(t_i + \tau) \big) = E_i - M_i(\tau)
+$$
+
+The identity is exact for any horizon. Huang and Stoll (1996) use this effective, realized and price-impact decomposition to compare execution costs.
+
+## A different meaning of "temporary"
+
+Execution models such as Almgren and Chriss (2001) define temporary impact as a cost function of one's own trading rate that does not persist. That is a model term for a parent order. It cannot be estimated from anonymous public trades by this formula alone.
+
+## Availability and censoring
+
+As for the [markout](delayed-impact.mdx): known at maturity.
+
+## Worked example
+
+$\tau = 10$. Buy at 102 (mid 101), mid at maturity 103: $E = 1$, $M = 2$, $T = -1$. Sell at 102 (mid 103), mid at maturity 102: $E = 1$, $M = 1$, $T = 0$. Mean $-0.5$.
+
+## Demonstration
+
+<FeatureDemo id="impact/temporary-impact" />
+
+## Parameters and limitations
+
+Horizon $\tau$ and weighting. The split depends entirely on $\tau$; a negative value means the price kept moving past the trade price. Without parent-order data, later trades of the same order are counted as market movement.
+
+## References
+
+- R. Huang and H. Stoll, "Dealer versus auction markets: a paired comparison of execution costs on NASDAQ and the NYSE", *Journal of Financial Economics* 41(3), 1996. [doi:10.1016/0304-405X(95)00867-E](https://doi.org/10.1016/0304-405X%2895%2900867-E)
+- R. Almgren and N. Chriss, "Optimal execution of portfolio transactions", *Journal of Risk* 3(2), 2001. [doi:10.21314/JOR.2001.041](https://doi.org/10.21314/JOR.2001.041)
+
+## Related
+
+[Permanent impact](permanent-impact.mdx) · [Adverse selection markout](../toxicity/adverse-selection-markout.mdx) (the same quantity from the passive side)

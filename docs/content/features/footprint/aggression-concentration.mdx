@@ -1,0 +1,68 @@
+---
+status: proposed
+description: Share of a bar's trades at its most frequently traded level.
+nav: Count concentration
+kind: feature
+inputs: trades
+operators: ratio
+depends: footprint/representation, footprint/total-tick-count
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Aggression Concentration; AggressionConcentration
+preview: \max_i t_i/T
+---
+
+# Execution-count concentration
+
+## Summary
+
+How strongly executions cluster at one price. All trades count, so *aggression* in the draft's name means execution frequency.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Aggression Concentration*, written there as $\max t_i/\sum t_i$.
+
+## Formulation
+
+Notation: $t_i$ is the number of trade records at level $i$ of the bar ladder (untraded ticks are zero) and $T=\sum_i t_i$ (see the [footprint representation](representation.mdx)).
+
+$$
+K_t=\frac{\max_i t_i}{T}\in\Big[\frac1{L^{+}},1\Big],
+$$
+
+with $L^{+}$ the number of traded levels.
+
+## Availability and numerical behaviour
+
+Undefined for an empty bar. Counts only increase within a bar, so a running maximum suffices. Final at bar close.
+
+## Worked example
+
+Ten trades of one bar, in processing order (B buy aggressor, S sell aggressor):
+
+| # | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| price | 100 | 101 | 101 | 102 | 101 | 102 | 103 | 102 | 103 | 102 |
+| size | 2 | 1 | 3 | 4 | 1 | 2 | 5 | 2 | 1 | 1 |
+| side | S | B | B | B | S | B | B | S | B | S |
+
+Level 102 has four of ten trades: $0.4$.
+
+<FeatureDemo id="footprint/aggression-concentration" />
+
+## Variants
+
+Aggressor-specific versions use buy or sell counts per level (proposed).
+
+## Limitations
+
+Narrow bars are concentrated by construction, and order splitting raises counts at one price. The draft's association with stop runs is untested. A trade record is what the feed publishes; one aggressive order can appear as several records, or several fills as one aggregate, so counts are not comparable across feeds.
+
+## Related
+
+[footprint representation](representation.mdx), [execution-count center of mass](aggression-center-of-mass.mdx), [volume concentration](volume-concentration.mdx).

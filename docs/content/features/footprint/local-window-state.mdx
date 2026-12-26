@@ -1,0 +1,101 @@
+---
+status: proposed
+description: The shared per-price EWMA state and the window around the close that the local footprint features query.
+nav: Local window state
+kind: method
+inputs: trades, bars
+operators: ewma, spatial-projection
+depends: footprint/representation
+output: field
+incremental: yes
+time: O(1) amortized per touched level with lazy decay
+memory: O(P) retained price levels
+clock: bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+preview: \tilde x_{p,t}=(1-\lambda)\tilde x_{p,t-1}+\lambda x_{p,t}
+---
+# Local window state
+
+## Summary
+
+The local-window indicators of the footprint draft do not read one bar. They read a persistent map from price to smoothed footprint quantities, within $\pm k$ levels of the latest close. This page defines that state once; each feature page defines only its reduction over the window.
+
+## Provenance
+
+The original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md) says these indicators query "a persistent EWMA per-level map (volume, bid/ask, delta, ticks, absorption)" and writes smoothed quantities with a tilde. It gives no update equation, decay rate, clock or initialization. Everything below that fixes those choices is a proposed completion, not part of the original.
+
+## Notation
+
+| Symbol | Meaning |
+| --- | --- |
+| $p$ | Price bucket on a fixed absolute grid ([price grids](../spatial/price-grids.mdx)) |
+| $B_{p,t}$, $S_{p,t}$ | Buyer- and seller-initiated volume at $p$ in bar $t$ (the draft's ask and bid volume) |
+| $t_{p,t}$, $t^{up}_{p,t}$, $t^{down}_{p,t}$ | Execution counts: all, on upticks, on downticks |
+| $\tilde x_{p,t}$ | Smoothed value of quantity $x$ after bar $t$ |
+| $i_c$ | Bucket containing the close of bar $t$ |
+| $\mathcal I_k$ | $\{i:\lvert i-i_c\rvert\le k\}$: $2k+1$ grid levels, traded or not |
+| $\mathcal I_k^{+}$, $\mathcal I_k^{-}$ | The $k$ levels strictly above and strictly below $i_c$ |
+
+## Formulation
+
+For every price, including prices with no trades in bar $t$ (input zero):
+
+$$
+\tilde x_{p,t}=(1-\lambda)\,\tilde x_{p,t-1}+\lambda\,x_{p,t},\qquad\lambda=1-2^{-1/h},\qquad\tilde x_{p,0}=0
+$$
+
+with half-life $h$ in bars. Smoothed delta and total volume follow by linearity, $\tilde\delta=\tilde B-\tilde S$ and $\tilde v=\tilde B+\tilde S$. Nonlinear quantities do not: $\lvert\tilde\delta\rvert$ is not the smoothed $\lvert\delta\rvert$, and $\min(\tilde S,\tilde B)$ is not the smoothed $\min(S,B)$.
+
+The map is indexed by absolute price. A map keyed by offset from the close would add volume from different prices whenever the close moved; the window is a **query** relative to the close, not the storage coordinate.
+
+## Algorithm
+
+Decaying every retained price on every bar costs $O(P)$. Store the last update bar $u_p$ with each value and decay on access:
+
+```text
+on bar close t:
+  for each price p traded in bar t:
+    x[p] = x[p] * (1 - lambda)^(t - u[p]) + lambda * bar_x[p]
+    u[p] = t
+  query price p:  x[p] * (1 - lambda)^(t - u[p])     (0 if absent)
+```
+
+The lazy form equals the dense recursion. Updating only traded prices without the power of $(1-\lambda)$ would be wrong: untraded levels would never fade.
+
+## Initialization and warm-up
+
+**Canonical: zero start.** $\tilde x_{p,0}=0$ for every price, which is also what an absent map entry means. Magnitudes are understated by the factor $w_t=1-(1-\lambda)^t$ after $t$ bars. The factor is the same for every price, including one first traded late, so ratios of two smoothed sums are unaffected and only magnitudes need $\tilde x/w_t$ (the corrected zero start of the [EWMA operator](../operators/ewma.mdx)). Every demonstration of the local-window features uses the zero start without the correction.
+
+**Variant: first-bar seed.** The map is initialized to the first bar's own values, $\tilde x_{p,1}=x_{p,1}$. Prices traded in that bar then enter with full weight while a price first traded later enters with weight $\lambda$, so the two starts differ in ratios between prices, not only in scale. The difference decays as $(1-\lambda)^{t-1}$. It is a different feature configuration and must be recorded as such.
+
+Features that compare with the previous bar (churn, persistence) are left undefined on the first bar after a start or reset.
+
+## Missing data and recovery
+
+A bar with no trades is valid and decays everything. A feed gap leaves unobserved volume out of the state: either reset and restart warm-up, or keep the state and mark outputs as spanning a gap. Contract rolls and grid changes must reset it; a session reset is a declared policy. Entries whose value falls below a declared floor may be evicted.
+
+## Worked example
+
+One price, bar volumes $(8,0,0,4)$, $h=1$ so $\lambda=0.5$: the state is $4, 2, 1, 2.5$. The weight is $w_4=0.9375$, so the corrected value is $2.667$. The first-bar-seeded variant gives $8, 4, 2, 3$ (set the start parameter to 1).
+
+## Demonstration
+
+<FeatureDemo id="footprint/local-window-state" />
+
+## Limitations
+
+The memory is of **executed** trades, not resting orders; the draft often calls it liquidity. Decay per bar depends on the bar construction: the same half-life spans very different times on time, volume or dollar bars. Without eviction a level that traded once never becomes exactly zero, which matters for features that test only the sign of $\tilde\delta$.
+
+## Validation
+
+- The lazy and dense recursions agree on any stream.
+- Appending bars never changes an earlier state.
+- A checkpoint of values, update indices and bar count restores identical output.
+- $\tilde v=\tilde B+\tilde S$ at every level.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation.

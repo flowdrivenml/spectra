@@ -1,0 +1,82 @@
+---
+status: exploratory
+description: Tracking connected components and holes of a data set across all scales, demonstrated here in its simplest one-dimensional form.
+kind: feature
+inputs: features
+depends: geometry/state-vector
+output: series
+incremental: no
+time: O(n log n) for a series
+memory: O(n)
+clock: consumer's sample times
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: \{(b_i,\delta_i)\}
+---
+
+# Persistent homology
+
+**Longer-term research direction.** Preserved from the original draft. It is not an implementation commitment.
+
+## Summary
+
+Instead of choosing one threshold, sweep it and record when topological features are born and die. Long-lived features are robust to the threshold.
+
+## Formulation
+
+A filtration is a nested family of spaces $K_a\subseteq K_b$ for $a\le b$. Each feature of dimension $k$ has a birth $b$ and death $\delta$; the multiset of $(b,\delta)$ is the persistence diagram.
+
+Two constructions relevant here:
+
+| Data | Filtration | Features |
+| --- | --- | --- |
+| A scalar profile or series | sublevel sets $\{i: x_i\le a\}$ | components, dimension 0 |
+| A cloud of state vectors | Vietoris–Rips complex at growing radius | components, loops, voids |
+
+For the sublevel filtration of a series, each local minimum starts a component; when two merge, the one with the higher minimum dies (elder rule). The component of the global minimum never dies and is left out of the finite diagram. Zero-length pairs are dropped.
+
+## Algorithm
+
+```text
+visit indices by increasing value:
+    create a component at i
+    for each already visited neighbour:
+        if in a different component:
+            the younger minimum dies at x[i]; record (birth, x[i])
+            merge
+```
+
+## State and complexity
+
+The series case is $O(n\log n)$. Rips persistence grows combinatorially with the number of points, with worst-case cubic reduction in the number of simplices; it is not an online per-event operation.
+
+## Temporal behaviour and missing data
+
+Computed on a completed window; a later lower value can change the pairing, so results are per window, never revised.
+
+## Worked example
+
+Series $1,4,2,5,3,6$: the minima 2 and 3 die at 4 and 5, giving $(2,4)$ and $(3,5)$, total persistence 4.
+
+## Demonstration
+
+<FeatureDemo id="geometry/persistent-homology" />
+
+## Limitations
+
+The sublevel diagram ignores where features are along the axis. Any market interpretation is untested.
+
+## Validation
+
+Empty for monotone or constant series; stability: perturbing values by at most $\delta$ moves the diagram by at most $\delta$ in [bottleneck distance](topological-distance.mdx).
+
+## References
+
+- Edelsbrunner, H., Letscher, D. and Zomorodian, A. (2002). Topological persistence and simplification. *Discrete and Computational Geometry*, 28, 511–533. [doi:10.1007/s00454-002-2885-2](https://doi.org/10.1007/s00454-002-2885-2)
+- Gidea, M. and Katz, Y. (2018). Topological data analysis of financial time series: landscapes of crashes. *Physica A*, 491, 820–834. [doi:10.1016/j.physa.2017.09.028](https://doi.org/10.1016/j.physa.2017.09.028). An application to daily index returns; it does not establish anything about microstructure data.
+
+## Implementation status
+
+Experimental proposal; website demonstration only.

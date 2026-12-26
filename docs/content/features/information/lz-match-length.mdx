@@ -1,0 +1,117 @@
+---
+status: exploratory
+description: Entropy estimate from how far each continuation has already appeared in the past.
+nav: LZ match length
+kind: feature
+inputs: features
+operators: event-ewma, rolling-sum
+depends: information/symbolization
+output: scalar
+incremental: delayed
+time: O(n L) per symbol naive
+memory: O(n)
+clock: one symbol; emission at match resolution
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+aliases: lC.diag.lz.complexity.ewma; LZ Complexity (EWMA); LZ Complexity (Instant); LZ entropy-rate proxy
+preview: \hat h = \log_2 n \,/\, \overline{L}
+---
+
+# Lempel–Ziv match-length entropy estimate
+
+## Summary
+
+For each position, find the longest continuation that already appeared in the previous $n$ symbols. Long matches mean a compressible stream. The inverse mean match length, scaled by $\log_2 n$, estimates the [entropy rate](entropy-rate.mdx). The match **looks forward**, so a value is known later than the position it belongs to.
+
+## Provenance
+
+The [original Spectra draft: LZ complexity](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_lz_complexity.md) (lC.diag.lz.complexity.ewma). The estimator family is due to Wyner and Ziv and to Kontoyiannis and co-authors; the rolling window, EWMA smoothing and production rules are the draft's.
+
+## The lookahead in the draft
+
+The draft defines at time $t$ the longest $\ell$ such that $(s_t, s_{t+1}, \dots, s_{t+\ell-1})$ occurs inside $H_{t-1}^n$, then emits $L_t = 1 + \ell$ **at time $t$**. That substring contains symbols after $t$. A backtest that stamps the value at $t$ uses the future.
+
+The mathematics of the statistic is sound; the availability time is wrong. Define the **origin** $i$ and the **resolution index** $r_i = i + \ell_i$, the first symbol that shows the match cannot be longer (or $i + n - 1$ when $\ell_i = n$, the maximum). The value of origin $i$ exists only from $r_i$.
+
+## Formulation
+
+$$
+\ell_i = \max\{\ell \le n : (s_i,\dots,s_{i+\ell-1}) \text{ occurs contiguously in } (s_{i-n},\dots,s_{i-1})\}, \qquad L_i = 1 + \ell_i
+$$
+
+$$
+\hat h(t) = \left( \frac{1}{k_t}\sum_{i : r_i \le t} \frac{L_i}{\log_2 n} \right)^{-1} \quad \text{(bits per symbol)}
+$$
+
+where $k_t$ counts resolved origins. With EWMA smoothing, as in the draft, $u_i = L_i / \log_2 n$, $m \leftarrow (1-\alpha)m + \alpha u_i$ applied in origin order at resolution, and $\hat h = 1/m$, with $\alpha = 1 - 2^{-1/h}$ in resolved origins. Initialize $m$ with the first $u$.
+
+With $n$ fixed, $1 \le L_i \le n+1$, so $\log_2 n/(n+1) \le \hat h \le \log_2 n$. The estimate is **not** bounded by $\log_2 K$; for short histories it can exceed it. The draft's natural logarithm gives nats; the demonstration uses base 2.
+
+Kontoyiannis et al. define the match relative to strings that **start** in the previous $n$ symbols, which may run past position $i-1$. The draft requires the whole match to lie inside the history. The two agree when matches are much shorter than $n$; consistency results cited below are for their definition, under stationarity and mixing conditions.
+
+## Algorithm
+
+```text
+on symbol s_t:
+    append s_t
+    for each pending origin i, oldest first:
+        if the candidate s[i..t] occurs in s[i-n .. i-1] and length < n: keep waiting
+        else: L = 1 + longest matched length; feed u = L / log2(n); remove i
+    open origin t (needs n earlier symbols)
+    emit 1 / mean(u), stamped with availability t
+on gap or end of stream: discard pending origins (never close them as if resolved)
+```
+
+Resolution indices never decrease with origin, because $\ell_{i+1} \ge \ell_i - 1$, so pending origins resolve in order.
+
+## Causal alternative: backward match
+
+A second construction, defined independently, needs no delay: let $b_t$ be the longest suffix $(s_{t-b+1},\dots,s_t)$ that occurs in the $n$ symbols before that suffix, and use $1 + b_t$. It is available at $t$. It is a **different statistic**: the convergence theorems cited here are stated for forward matches and are not claimed for it. Treat it as an experimental regularity measure.
+
+## Initialization and warm-up
+
+The first origin is symbol $n+1$, which has $n$ predecessors. (The draft requires $n$ observations before its first search, one short.) With smoothing, also wait for $kh$ resolved origins; the draft uses $k \in [3,5]$, default 5.
+
+## Parameters
+
+| Parameter | Symbol | Domain | Draft research range |
+| --- | --- | --- | --- |
+| History | $n$ | integer at least 2 | 50–5000 |
+| Half-life | $h$ | $\gt 0$ resolved origins, or none | 5–2000 |
+| Match cap | — | $\le n$ | not given |
+
+A cap below $n$ truncates long matches and raises the estimate; it must be part of the feature version.
+
+## State and complexity
+
+History ring of $n + \ell_{\max}$ symbols, pending origins, $m$. Naive matching is $O(n\ell)$ per step; suffix structures or rolling hashes reduce it. The draft's $O(n^2)$ is a loose worst case.
+
+## Missing data and numerical behaviour
+
+$\log_2 n \gt 0$ and $L_i \ge 1$, so no division by zero. A history of a single repeated symbol is valid and gives long matches.
+
+## Worked example
+
+`0101011` with $n = 4$. Origin 4 (0-based) continues `0 1 1`; `01` is in `0101` but `011` is not, so $L = 3$, resolved at index 6. Origin 5: history `1010`, continuation `1 1`, so $L = 2$, also resolved at 6. Origin 6 is unresolved. $\hat h = \log_2 4 / 2.5 = 0.8$ bits, available at index 6 and at no earlier index.
+
+<FeatureDemo id="information/lz-match-length" />
+
+## Output
+
+`h_hat` (bits per symbol), `origin_index`, `available_at`, `resolved_count`. Thresholds for "structured" or "random" regimes are downstream choices.
+
+## Validation
+
+Recomputing on a truncated input must reproduce the earlier emitted values exactly; this is tested.
+
+## References
+
+- A. D. Wyner and J. Ziv, "Some asymptotic properties of the entropy of a stationary ergodic data source with applications to data compression", *IEEE Transactions on Information Theory* 35(6), 1250–1258, 1989. [DOI](https://doi.org/10.1109/18.45281). Asymptotics of match lengths in a sliding window.
+- I. Kontoyiannis, P. H. Algoet, Yu. M. Suhov and A. J. Wyner, "Nonparametric entropy estimation for stationary processes and random fields, with applications to English text", *IEEE Transactions on Information Theory* 44(3), 1319–1327, 1998. [DOI](https://doi.org/10.1109/18.669425). Sliding-window estimators of the form used here; consistency under conditions on the source.
+- Y. Gao, I. Kontoyiannis and E. Bienenstock, "Estimating the entropy of binary time series: methodology, some theory and a simulation study", *Entropy* 10(2), 71–99, 2008. [DOI](https://doi.org/10.3390/entropy-e10020071). Finite-sample behaviour of these estimators on binary series.
+
+## Related
+
+[LZ complexity](lempel-ziv-complexity.mdx), [EWMA word entropy](ewma-symbol-entropy.mdx), [feature timing](../specification-template.mdx).

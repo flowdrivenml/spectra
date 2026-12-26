@@ -1,0 +1,64 @@
+---
+status: exploratory
+nav: Bulk-volume VPIN
+description: VPIN with buy volume estimated from standardized price changes of small bars.
+kind: feature
+inputs: trades, bars
+operators: rolling-moments, rolling-sum
+depends: toxicity/vpin
+output: series
+incremental: yes
+time: O(1) per bar
+memory: O(n)
+clock: completed volume bucket
+provenance: established-indicator
+review: verified
+fitted: yes
+implementation: demonstration
+aliases: BVC VPIN; bulk classification
+preview: V^B_i = V_i\,Z(\Delta P_i / \sigma_{\Delta P})
+---
+# Bulk-volume-classified VPIN
+
+## Summary
+
+The classification of the original VPIN paper: trades are not signed one by one. Each small bar's volume is split by how far its price moved.
+
+## Formulation
+
+For bar $i$ with volume $V_i$ and closing price change $\Delta P_i$:
+
+$$
+\hat V^B_i = V_i\, Z\!\left(\frac{\Delta P_i}{\sigma_{\Delta P}}\right), \qquad \hat V^S_i = V_i - \hat V^B_i
+$$
+
+$Z$ is a cumulative distribution function (standard normal in the basic form). Bars are accumulated into [buckets](equal-volume-buckets.mdx) of size $V$, splitting a bar's estimated volumes proportionally when it straddles a boundary, and [VPIN](vpin.mdx) is computed from the estimates. Since $\hat V^B_i - \hat V^S_i = V_i (2 Z_i - 1)$, a bar with no price change is exactly balanced, whatever its actual trades did.
+
+## Causality and parameters
+
+$\sigma_{\Delta P}$ estimated over the whole sample uses the future; a causal form uses a trailing window ending before bar $i$ and is undefined until it is full or if it is zero. Parameters: bar length, $\sigma$ window, $Z$ (normal or a Student $t$), $V$, $n$. All are part of the feature identity.
+
+## Gaps
+
+$\Delta P$ across a gap is not used; drop the open bucket.
+
+## Numerics
+
+The demonstration uses a rational approximation to the normal CDF with error below $10^{-7}$.
+
+## Worked example
+
+$\sigma = 1$, one bucket of two bars: $(\Delta P, V) = (1, 30), (-1, 10)$. $2Z(1) - 1 = 0.682689$, so the imbalance is $(30 - 10)(0.682689)/40 = 0.341345$.
+
+## Demonstration
+
+<FeatureDemo id="toxicity/bulk-volume-vpin" />
+
+## Evidence
+
+The authors argue that bulk classification suits fast markets and links better to information (Easley et al. 2012, 2016). Others find it classifies less accurately than trade-level rules and that VPIN's behaviour depends on it: see [the disagreement](vpin.mdx#the-academic-disagreement). Where aggressor flags exist, the estimate is an approximation to something observed.
+
+## References
+
+- D. Easley, M. López de Prado and M. O'Hara, "Flow Toxicity and Liquidity in a High-frequency World", *Review of Financial Studies* 25(5), 2012. [doi:10.1093/rfs/hhs053](https://doi.org/10.1093/rfs/hhs053)
+- D. Easley, M. López de Prado and M. O'Hara, "Discerning information from trade data", *Journal of Financial Economics* 120(2), 269-285, 2016. [doi:10.1016/j.jfineco.2016.01.018](https://doi.org/10.1016/j.jfineco.2016.01.018)

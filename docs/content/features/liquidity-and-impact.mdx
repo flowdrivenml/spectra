@@ -1,63 +1,31 @@
 ---
 status: proposed
 nav: Liquidity and market impact
-description: Liquidity dynamics, absorption, price response, Kyle and Hasbrouck impact estimators and resilience.
+description: Liquidity dynamics, absorption, spread and depth recovery, with links to the price-impact pages.
+review: verified
 ---
+
 # Liquidity and market impact
 
-## Kyle's lambda
+Liquidity features describe how displayed size changes: what is added, removed, executed and restored, and how the market behaves when flow meets it. They build on the [spatial state primitives](spatial/spatial-state.mdx).
 
-Kyle (1985) defines $\lambda$ inside an equilibrium model as the price change per unit of order flow. Empirical work usually *estimates* it as a regression slope. With $y_k = \Delta m_k$ the mid-price change of bar $k$, $x_k = \sum_{i \in k} s_i v_i$ its signed volume, and $W$ the $n$ bars of the window, two different estimators are in use.
+## Observed, inferred, hypothetical
 
-**With an intercept**, $y_k = \alpha + \lambda x_k + \varepsilon_k$, the slope is the ratio of centred sums:
-
-$$
-\hat\lambda = \frac{S_{xy}}{S_{xx}}, \qquad
-S_{xy} = \sum_W x_k y_k - \frac{\sum_W x_k \sum_W y_k}{n}, \qquad
-S_{xx} = \sum_W x_k^2 - \frac{\left(\sum_W x_k\right)^2}{n}
-$$
-
-**Through the origin**, $y_k = \lambda x_k + \varepsilon_k$, uses raw sums:
-
-$$
-\hat\lambda_0 = \frac{\sum_W x_k y_k}{\sum_W x_k^2}
-$$
-
-The two agree only in special cases, such as a window whose mean flow and mean price change are both zero. An output must say which one it is.
-
-| Estimator choice | Variants to keep distinct |
+| Level | Examples |
 | --- | --- |
-| Intercept | Fitted, or constrained to zero |
-| Price variable | Mid change, or log return |
-| Weighting | Rolling window OLS, or recursive least squares with forgetting |
-| Flow variable | Signed volume, signed notional, or signed square root |
-| Gap handling | Restart the window at each segment |
+| Observed | displayed size, executed size, visible decreases |
+| Bounded by an identity | net additions and cancellations ([provision and withdrawal](liquidity/liquidity-provision-withdrawal.mdx)) |
+| Constructed score | [absorption impulse](liquidity/absorption-impulse.mdx), [flow-absorption intensity](liquidity/flow-absorption-intensity.mdx) |
+| Untested hypothesis | that any of these anticipates prices; hidden orders are not detected from aggregate data |
 
-### The Toxicflow estimator
+## Liquidity pages
 
-[`kyle_lambda`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/metrics.rs) <Status value="implemented" where="Toxicflow" /> fits **with an intercept** on fixed-time bars:
+<FamilyIndex family="liquidity" />
 
-- $x_k$ is signed base quantity and $y_k$ the change of the bar's last mid, in price units.
-- Sums are rolled forward by adding the new bar and subtracting the leaving one; $S_{xx}$, $S_{xy}$ and $S_{yy}$ are recovered from them as above. It also returns $R^2 = S_{xy}^2 / (S_{xx} S_{yy})$.
-- There is no value with fewer than 10 bars in the window.
-- The variance guard is relative: no value unless $S_{xx} > 10^{-12} \max\left(\left|\sum x^2\right|, (\sum x)^2 / n\right)$, and likewise for $y$. A constant series therefore gives no value instead of a slope fitted to rounding noise. A flat price window also gives no value, although its slope would be zero.
-- A bar flagged as following a gap is excluded, and the window restarts after it. Which bars are flagged is decided by the code that builds them.
+## Price impact
 
-## Hasbrouck-style impact
+Impact estimators have their own family: [impact](impact/index.mdx), including [Kyle's lambda](impact/kyle-lambda.mdx) (with the Toxicflow estimator), Hasbrouck-style measures and the universal response operator.
 
-Hasbrouck (1991) measures the lasting price effect of a trade through a vector autoregression of returns and signed trades. It depends on the lag order and on the ordering assumption within a period. A recursive estimator is a proposed approximation and should not be labelled as the original measure.
+## Implementation status
 
-## Universal response operator
-
-A generalization from early drafts: the ratio of exponentially weighted price response to any structural pressure series (signed volume, withdrawal, provision). It is a normalized association, not an identified causal effect. <Status value="exploratory" />
-
-## Liquidity dynamics and resilience
-
-| Feature | Idea | Status |
-| --- | --- | --- |
-| Withdrawal and provision rates | Net observable changes by side and distance | Proposed, see [structural data](structural-data.mdx) |
-| Absorption | Flow met without price movement | Exploratory |
-| Replenishment time | Time until depth recovers after consumption | Exploratory |
-| Resilience | Speed at which spread and depth return after a shock | Exploratory |
-
-Each needs a definition of the triggering event, the recovery target and a censoring rule for episodes that have not finished.
+Nothing on the liquidity pages is implemented in a Spectra engine; the demonstrations are website code.

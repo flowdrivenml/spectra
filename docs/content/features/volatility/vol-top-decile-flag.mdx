@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Indicator that the volatility rank exceeds 0.9.
+kind: feature
+inputs: features
+operators: quantile
+depends: volatility/vol-quantile-rank
+output: event
+incremental: yes
+time: O(1) after the rank
+memory: O(w) shared with the rank
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: vol_top_decile_flag
+preview: \mathbf{1}[q_t>0.9]
+---
+
+# Volatility top-decile flag
+
+## Summary
+
+Marks bars whose volatility is high relative to the window. The uses the draft lists (de-leveraging, crisis detection) are hypotheses.
+
+## Provenance
+
+`vol_top_decile_flag` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “vol_top_decile_flag”.
+
+## Formulation
+
+$$\mathbf{1}[q_t > 0.9]$$
+
+with the [volatility rank](vol-quantile-rank.mdx). Under the draft convention and no ties, it fires when the current value beats more than $0.9w$ of the window including itself: for $w\le 10$ only at the window maximum. Over i.i.d. continuous data the firing frequency is $(w - \lfloor 0.9w\rfloor)/w$, which is 10% only for some $w$.
+
+## State, timing and missing data
+
+A stateless comparison on the current rank; its warm-up, window memory and gap reset are those of the rank. Null rank gives a null flag, not 0.
+
+## Edge cases and limitations
+
+A constant window fires it. A calm market still has a top decile.
+
+## Worked example
+
+Values 1 to 10 in order, $w=10$: $q=1$, flag 1.
+
+## Demonstration
+
+<FeatureDemo id="volatility/vol-top-decile-flag" />
+
+## Output
+
+`vol_top_decile_flag`, unit: flag (0 or 1), one value per completed bar, available at its close.
+
+## Validation
+
+Never fires when the current value is the window minimum and $w \ge 2$ without ties.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Bottom-decile flag](vol-bottom-decile-flag.mdx).

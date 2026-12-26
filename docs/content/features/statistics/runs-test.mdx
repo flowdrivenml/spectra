@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Counts runs of equal signs and compares the count with random ordering.
+kind: feature
+inputs: trades, features
+operators: cumulative-sum
+output: scalar
+incremental: yes
+time: O(1)
+memory: O(1) expanding, O(W) rolling
+clock: one signed observation
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: runs test
+preview: Z = (R - E[R])/\sqrt{\mathrm{Var}(R)}
+---
+
+# Wald–Wolfowitz runs test
+
+## Summary
+
+Counts the runs of equal signs in a binary sequence and compares the count with what random ordering of the same number of each sign would give.
+
+## Formulation
+
+With $n_1$ positive and $n_2$ negative signs, $n = n_1 + n_2$, and $R$ the number of runs (one plus the number of sign changes), under the hypothesis that all arrangements are equally likely:
+
+$$
+\mathbb E[R] = \frac{2n_1n_2}{n} + 1, \qquad \mathrm{Var}(R) = \frac{2n_1n_2(2n_1n_2 - n)}{n^2(n-1)}, \qquad Z = \frac{R - \mathbb E[R]}{\sqrt{\mathrm{Var}(R)}}
+$$
+
+Negative $Z$ means fewer runs than expected (clustering), positive means more (alternation). $Z$ is approximately standard normal when both counts are large; for small counts use the exact runs distribution (Mood 1940). Wald and Wolfowitz introduced the statistic to test whether two samples come from the same population; the randomness-of-sequence use applies the same conditional distribution.
+
+The test is undefined if $n_1 = 0$ or $n_2 = 0$, or if the variance is zero.
+
+## Inputs
+
+Ordered signs. Zero or unknown signs are dropped before counting; a gap ends the sequence, so runs are not joined across it.
+
+## Algorithm, state, complexity
+
+Counts $n_1$, $n_2$, the change count and the previous sign; in a rolling window also the signs themselves. $O(1)$ per observation; $O(1)$ memory for an expanding or bar-local window, $O(W)$ rolling.
+
+## Temporal behaviour
+
+The value at $t$ uses signs to $t$. Classical significance applies to **one** pre-chosen sample. Checking after every trade and reacting to the first crossing has a much higher false-alarm rate, and trade signs are strongly autocorrelated, so rejection is expected.
+
+## Worked example
+
+$+++---$: $n_1 = n_2 = 3$, $R = 2$, $\mathbb E[R] = 4$, $\mathrm{Var} = 18 \cdot 12 / (36 \cdot 5) = 1.2$, $Z = -2/\sqrt{1.2} = -1.826$.
+
+<FeatureDemo id="statistics/runs-test" />
+
+## Validation
+
+The mean and variance formulas are checked against exhaustive enumeration of all arrangements of small samples.
+
+## References
+
+- A. Wald and J. Wolfowitz, "On a test whether two samples are from the same population", *Annals of Mathematical Statistics* 11(2), 147–162, 1940. [DOI](https://doi.org/10.1214/aoms/1177731909). The runs statistic and its moments.
+- A. M. Mood, "The distribution theory of runs", *Annals of Mathematical Statistics* 11(4), 367–392, 1940. [DOI](https://doi.org/10.1214/aoms/1177731825). Distribution theory of runs.
+
+## Related
+
+[EWMA runs score](ewma-runs-z.mdx), [sign persistence](sign-persistence.mdx), [run bars](../sampling/run-bars.mdx).

@@ -1,0 +1,45 @@
+---
+status: proposed
+description: Share of trades whose exact size also appears elsewhere in the window.
+kind: feature
+inputs: trades
+operators: histogram, ratio
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(distinct sizes)
+clock: trades, reported at bar close
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \frac1n\sum_{v:c_v>1}c_v
+---
+
+# Repeated trade-size frequency
+
+## Formulation
+
+With $c_v$ the number of the $n$ trades of exact integer size $v$:
+
+$$
+F^{rep}=\frac1n\sum_{v:\,c_v>1}c_v,\qquad F^{mode}=\frac{\max_vc_v}{n}
+$$
+
+Both lie in $[0,1]$; $F^{rep}$ is 0 when all sizes differ.
+
+## Interpretation and limitations
+
+Repeated odd sizes can reflect an order slicer with fixed child size. They also arise from minimum-size orders. $F^{rep}$ rises with $n$ by chance, so compare windows with equal trade counts or against a shuffled baseline from earlier data.
+
+## State and missing data
+
+A hash of counts; a sliding window decrements on eviction. Empty window: undefined.
+
+## Worked example
+
+Sizes 5, 7, 5, 5, 9, 7: five of six trades repeat, $F^{rep}=5/6$, mode share $0.5$.
+
+## Demonstration
+
+<FeatureDemo id="execution-patterns/repeated-size-frequency" />

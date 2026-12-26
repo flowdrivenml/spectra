@@ -1,0 +1,65 @@
+---
+status: proposed
+description: The part of realized variance produced by positive returns.
+kind: feature
+inputs: trades, quotes, bars
+operators: rolling-sum
+depends: volatility/log-return
+output: scalar
+incremental: yes
+time: O(1) per return
+memory: O(1)
+clock: accumulates per return; published at bar close
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: realized semivariance, positive
+preview: RS^+_t=\sum r_i^2\,\mathbf{1}[r_i>0]
+---
+
+# Upside semivariance
+
+## Summary
+
+$$
+RS^+_t = \sum_{i\in B_t} r_i^2\,\mathbf{1}[r_i>0] = RV_t - RS^-_t .
+$$
+
+The mirror of [downside semivariance](downside-semivariance.mdx), from the same source. Given RV and either side, the other is redundant: store two of the three.
+
+## Derived asymmetry (proposed extension)
+
+The signed difference $RS^+_t - RS^-_t = \sum r_i\lvert r_i\rvert$ and its share of RV, in $[-1,1]$, are candidate features. No predictive claim is made.
+
+## Worked example
+
+Returns $3, -4, 12, -5$: $RS^+ = 9 + 144 = 153$ bp², and $153 + 41 = 194$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/upside-semivariance" />
+
+## Limitations
+
+Same sensitivity to price-series choice and noise as RV. Undefined for a bar without returns.
+
+## Validation
+
+Non-negative; equals RV minus downside semivariance.
+
+## Output
+
+`semivariance_up` (bp²), at bar close.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Ole E. Barndorff-Nielsen, Silja Kinnebrock, Neil Shephard. Measuring downside risk: realised semivariance. In *Volatility and Time Series Econometrics*, Oxford University Press, 2010. [doi:10.1093/acprof:oso/9780199549498.003.0007](https://doi.org/10.1093/acprof:oso/9780199549498.003.0007)
+
+## Related
+
+[Realized variance](realized-variance.mdx).

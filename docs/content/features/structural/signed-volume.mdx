@@ -1,0 +1,65 @@
+---
+status: proposed
+description: Per-trade quantity signed by the taker side, the common input of order-flow features.
+kind: feature
+inputs: trades
+depends: structural/trade-quantity, structural/trade-direction
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each trade
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: signed volume; signed flow; signed quantity
+preview: x_i = s_i v_i
+---
+# Signed trade volume
+
+## Summary
+
+Trade quantity carrying the aggressor sign. It is the single per-trade input of most order-flow features.
+
+## Formulation
+
+$$
+x_i = s_i\, v_i
+$$
+
+with $s_i$ from [aggressor direction](trade-direction.mdx). For $s_i = 0$ the value is **undefined**, not zero: it is excluded and counted in unclassified volume.
+
+The sum of $x_i$ over a window is the [volume delta](../order-flow/volume-delta.mdx), and its running sum is [cumulative volume delta](../order-flow/cumulative-volume-delta.mdx). With buy volume $B$ and sell volume $S$ over the same trades:
+
+$$
+\sum_i x_i = B - S
+$$
+
+## Temporal behaviour and missing data
+
+Available with the trade. A flow quantity: never held or carried forward.
+
+## Worked example
+
+Sizes 4, 2, 6, 1, 3 with signs $+1, +1, -1, 0, +1$ give $+4$, $+2$, $-6$, undefined, $+3$. Their sum over classified trades is $3 = 9 - 6$.
+
+## Demonstration
+
+<FeatureDemo id="structural/signed-volume" />
+
+## Shared use
+
+One signed-volume node feeds volume delta, [flow asymmetry](../order-flow/flow-asymmetry.mdx), [Kyle's lambda](../impact/kyle-lambda.mdx), volume imbalance bars and toxicity measures. Changing a downstream half-life does not require recomputing it; changing the unknown-direction policy or the unit does.
+
+## Output
+
+`signed_qty` (venue quantity unit), `direction_source`.
+
+## Implementation status
+
+Demonstration on this page. Toxicflow implements `signed_qty`; FinThesis accumulates the signed sum as bar delta.
+
+## Related
+
+[Signed trade notional](signed-notional.mdx), [volume delta](../order-flow/volume-delta.mdx).

@@ -1,0 +1,68 @@
+---
+status: exploratory
+description: Frequency of adjacent jump flags relative to what independent flags would give.
+kind: feature
+inputs: features
+operators: lag, rolling-sum
+depends: volatility/jump-flag
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(w)
+clock: bar close
+provenance: new-extension
+review: corrected
+fitted: no
+implementation: demonstration
+preview: \overline{F_tF_{t-1}}/\bar F^2
+---
+
+# Jump clustering ratio
+
+## Summary
+
+An order-sensitive alternative to the drafted [jumpiness](jumpiness.mdx), which is a mean and cannot detect clustering. Proposed, with no empirical support yet.
+
+## Formulation
+
+For flags $F_1..F_w \in \{0,1\}$ from the [jump flag](jump-flag.mdx):
+
+$$
+p = \frac1w\sum F_t, \qquad \kappa = \frac{\frac{1}{w-1}\sum_{t=2}^{w}F_tF_{t-1}}{p^2}.
+$$
+
+Above 1 suggests jumps in adjacent bars; 0 means none adjacent. It is undefined when $p=0$ or $w<2$, and very noisy when jumps are rare.
+
+**The no-clustering value is not 1.** Because $p$ is estimated from the same window, the average of $\kappa$ over all orderings of $k$ flags among $w$ bars is $w(k-1)/(k(w-1))$, which is below 1 and far below it when jumps are rare: for $w=8$, $k=2$ it is $0.57$. It approaches 1 as $k$ grows. A normalized variant (proposed, $k \ge 2$) divides the adjacent-pair share by $k(k-1)/(w(w-1))$ instead of $p^2$; its average over orderings is exactly 1.
+
+## State and timing
+
+A ring of $w$ flags with two running counts; updated at bar close; restarted at a gap. Point-process intensity models are a richer alternative.
+
+## Worked example
+
+Flags $0,1,1,0,0,1,1,0$: $p = 0.5$, adjacent pairs $2$ of $7$, $\kappa = (2/7)/0.25 = 1.143$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/jump-clustering" />
+
+## Limitations
+
+Flags inherit every artefact of the bipower proxy; sparse-price periods cluster in time and would appear as jump clusters.
+
+## Validation
+
+Averaged over all orderings of a fixed window, $\kappa$ equals $w(k-1)/(k(w-1))$ and the normalized variant equals 1.
+
+## Output
+
+`jump_clustering_ratio`, non-negative, null without flags.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Jump share](jump-ratio.mdx).

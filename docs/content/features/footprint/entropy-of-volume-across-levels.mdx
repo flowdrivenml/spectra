@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Shannon entropy of the shares of a bar's volume across its price levels.
+nav: Volume entropy
+kind: feature
+inputs: trades, bars
+operators: normalization, entropy-estimator
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(L) per bar close
+memory: O(L) per open bar
+clock: bar close
+provenance: adaptation
+review: corrected
+fitted: no
+implementation: demonstration
+preview: H_v=-\sum_i s_i\log s_i
+---
+# Entropy of Volume Across Levels
+
+## Summary
+
+Measures how evenly the bar's traded volume is spread over prices: zero when one price holds all of it, $\log L$ when all $L$ levels hold the same amount.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section G, heading “Entropy of Volume Across Levels”. Drafted formula:
+
+$$
+s_i^{(v)}=\frac{v_i}{\sum_{j\in\mathcal I}v_j},\qquad \text{VolumeEntropy}=-\sum_{i\in\mathcal I}s_i^{(v)}\log s_i^{(v)}
+$$
+
+## Formulation
+
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+
+$$
+H_v=-\sum_{i:\,s_i>0}s_i\log s_i,\qquad H_v^{\text{norm}}=\frac{H_v}{\log L}\quad(L\ge 2)
+$$
+
+The natural logarithm gives nats. Terms with $s_i=0$ are zero by the limit $s\log s\to0$; the original does not say so, and a literal evaluation yields NaN. $0\le H_v\le\log m\le\log L$, where $m$ is the number of levels with volume.
+
+## Corrections, alternatives and interpretation
+
+$H_v$ does not change when empty levels are added, but $H_v^{\text{norm}}$ does, because $L$ counts them. State whether $L$ counts every grid level from the bar's low to its high or only traded levels. $e^{H_v}$, the effective number of levels, avoids the choice. The original calls a low value a sign of "concentrated liquidity (walls)": the input is executed volume, not resting liquidity.
+
+## State, timing and missing data
+
+A reducer over one completed bar: accumulate $B_i,S_i$ per price while the bar is open, evaluate at the close (O(L) per bar close). The value is available at the close and no state crosses bars. A bar with unknown-side or missing trades follows the [representation](representation.mdx) policy; a bar cut by a feed gap is not published.
+
+## Worked example
+
+The demonstration bar has five price levels (ticks 100 to 104), written as buy/sell: $2/6$, $5/5$, $14/6$, $0/0$, $2/0$. So $v=(8,10,20,0,2)$, $\delta=(-4,0,8,0,2)$, $\sum v=40$ and $\sum\lvert\delta\rvert=14$. Shares are $(0.2,0.25,0.5,0,0.05)$:
+
+$$
+H_v=0.3219+0.3466+0.3466+0.1498=1.1648,\qquad H_v/\log5=0.7237.
+$$
+
+Result: $H_v\approx1.1648$ nats.
+
+## Demonstration
+
+<FeatureDemo id="footprint/entropy-of-volume-across-levels" />
+
+## Output
+
+One scalar per bar: nats, in $[0,\log L]$.
+
+## Limitations
+
+Ignores order: permuting the levels leaves it unchanged, so two adjacent heavy prices and two distant ones score alike. It depends on the price-bucket width.
+
+## Validation
+
+- All volume at one level gives 0; equal volume on $L$ levels gives $\log L$.
+- Multiplying every volume by a positive constant changes nothing.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) keeps only signed net volume per bucket, which is not enough for this feature.
+
+## References
+
+- C. E. Shannon. A Mathematical Theory of Communication. Bell System Technical Journal 27(3), 379–423, 1948. [doi:10.1002/j.1538-7305.1948.tb01338.x](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x). Defines entropy; it says nothing about market footprints.
+- M. O. Hill. Diversity and Evenness: A Unifying Notation and Its Consequences. Ecology 54(2), 427–432, 1973. [doi:10.2307/1934352](https://doi.org/10.2307/1934352). Effective numbers linking entropy and the sum of squared shares.
+
+## Related
+
+[herfindahl index of volume shares](herfindahl-index-of-volume-shares.mdx), [gini coefficient of per level volume](gini-coefficient-of-per-level-volume.mdx), [entropy estimator operator](../operators/entropy-estimator.mdx).

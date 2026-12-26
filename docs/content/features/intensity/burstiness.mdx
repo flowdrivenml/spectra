@@ -1,0 +1,84 @@
+---
+status: proposed
+description: Exponentially weighted coefficient of variation of inter-arrival times.
+nav: Burstiness (CV)
+kind: feature
+inputs: trades, liquidations, open-interest
+operators: event-ewma, rolling-moments, ratio
+depends: intensity/inter-arrival-time
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: events
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: lC.intensity.burstiness.ewma; Burstiness Index
+preview: B_i=\sqrt{v_i}/m_i
+---
+
+# Burstiness of arrivals (coefficient of variation)
+
+## Summary
+
+Dispersion of recent gaps relative to their mean.
+
+## Provenance
+
+[original Spectra draft `lC_flow_burstiness_ewma.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_burstiness_ewma.md). The coefficient of variation is a standard statistic; the recursive specification is the draft's.
+
+## Formulation
+
+The original, with $h$ in events and $\alpha=1-2^{-1/h}$:
+
+$$
+m_i=(1-\alpha)m_{i-1}+\alpha\,\Delta t_i,\quad s_i=(1-\alpha)s_{i-1}+\alpha\,\Delta t_i^2,\quad v_i=\max(s_i-m_i^2,0),\quad B_i=\frac{\sqrt{v_i}}{m_i+\varepsilon}
+$$
+
+**Correction of the interpretation.** The draft calls low values "memoryless" and Poisson-like. Exponential gaps have standard deviation equal to their mean, so a Poisson stream has $B\approx1$. $B=0$ means perfectly periodic, $B>1$ clustered or heavy-tailed, $B<1$ more regular than Poisson.
+
+**Correction of the seed.** From $m_0=s_0=0$ the weights sum to $w_i=1-(1-\alpha)^i$, not 1, and $s-m^2$ is not then a variance. The proposed form divides first:
+
+$$
+\bar m_i=\frac{m_i}{w_i},\qquad\bar s_i=\frac{s_i}{w_i},\qquad B_i=\frac{\sqrt{\max(\bar s_i-\bar m_i^2,0)}}{\bar m_i}
+$$
+
+It is unavailable if $\bar m_i=0$; the guard $\varepsilon$ is not needed.
+
+## Inputs and edge cases
+
+One event stream. Ties give $\Delta t=0$ and are valid; the draft's demand for strictly increasing times excludes them unnecessarily. A sampled stream gives $B\approx0$ by construction.
+
+## Warm-up and parameters
+
+$h>0$ events. The draft recommends at least $5h$ events. Gaps spanning a feed interruption are dropped and the state restarts.
+
+## State and complexity
+
+$w,m,s$: $O(1)$. For nearly constant large gaps $\bar s-\bar m^2$ cancels; a Welford-style centred update avoids this.
+
+## Worked example
+
+$h=1$, gaps 1 then 3. $w=0.75$, $m=1.75$, $s=4.75$, so $\bar m=7/3$, $\bar s=19/3$, variance $8/9$ and $B=0.404$. The zero-seeded original gives $\sqrt{1.6875}/1.75=0.742$.
+
+## Demonstration
+
+<FeatureDemo id="intensity/burstiness" />
+
+## Limitations
+
+One long silence dominates both moments. The statistic ignores the order of gaps; compare [local variation](local-variation.mdx).
+
+## Validation
+
+Constant gaps give 0; scaling all times leaves $B$ unchanged in the corrected form.
+
+## Implementation status
+
+Website demonstration only.
+
+## Related
+
+[Goh–Barabási burstiness](goh-barabasi-burstiness.mdx) (a different formula under the same name in another original draft), [count dispersion](count-dispersion.mdx).

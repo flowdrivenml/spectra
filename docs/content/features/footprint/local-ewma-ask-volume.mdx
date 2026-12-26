@@ -1,0 +1,87 @@
+---
+status: proposed
+description: Smoothed buyer-initiated volume executed within k levels of the close.
+nav: Local ask volume
+kind: feature
+inputs: trades, bars
+operators: ewma, spatial-projection, sum
+depends: footprint/representation, footprint/local-window-state
+output: scalar
+incremental: yes
+time: O(k) per bar close
+memory: O(P) retained price levels
+clock: bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: \sum_{\mathcal I_k}\tilde v_i^{ask}
+---
+# Local EWMA Ask Volume (±k)
+
+## Summary
+
+Smoothed buyer-initiated volume executed within k levels of the close.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Local EWMA Ask Volume (±k)”. Drafted formula:
+
+$$
+\sum_{i\in\mathcal I_k}\tilde v_i^{ask}
+$$
+
+## Formulation
+
+The per-price smoothed volumes $\tilde B_i$ (ask side, buyer-initiated), $\tilde S_i$ (bid side, seller-initiated), $\tilde v_i=\tilde B_i+\tilde S_i$, $\tilde\delta_i=\tilde B_i-\tilde S_i$, the close level $i_c$ and the window $\mathcal I_k=\{i:\lvert i-i_c\rvert\le k\}$ are defined once on [local window state](local-window-state.mdx).
+
+$$\mathrm{LAV}_t=\sum_{i\in\mathcal I_k}\tilde B_{i,t},\qquad \tilde B\equiv\tilde v^{ask}$$
+
+$B_i$ is volume of trades whose aggressor **bought**, lifting resting asks.
+
+## Corrections, alternatives and interpretation
+
+The draft labels this "persistent buy-side liquidity". It is realized buy aggression, not resting orders. The draft's suggestion of a ratio to bid volume is $\mathrm{LAV}/(\mathrm{LBV}+\varepsilon)$, a monotone function of the local imbalance $\mathrm{LD}/\mathrm{LV}$ when $\varepsilon=0$: keep one of the two forms as the model input.
+
+## Parameters
+
+| Symbol | Unit | Domain | Default |
+| --- | --- | --- | --- |
+| $k$ | levels | integer $\ge1$ | none justified |
+| $h$ | bars | $\gt0$ | none justified; see [window state](local-window-state.mdx) |
+
+## State, timing and missing data
+
+Reads the shared state after the closing bar has been folded in, then scans at most $2k+1$ levels (O(k) per bar close). Available at bar close, never intrabar, because both the state update and $i_c$ need the completed bar. It keeps no state of its own. It is undefined until the state has a first bar and after a gap reset; warm-up and reset rules are those of the [window state](local-window-state.mdx).
+
+## Worked example
+
+Shared fixture: close at tick 103, $k=3$, state values as ask/bid for ticks 100 to 106: $2/8$, $1/1$, $3/3$, **$5/3$**, $0/0$, $10/4$, $5/3$. A level at tick 107 lies outside the window. Totals $\tilde v=(10,2,6,8,0,14,8)$, delta $\tilde\delta=(-6,0,0,2,0,6,2)$. $\mathrm{LAV}=2+1+3+5+0+10+5=26$.
+
+Result: $26$.
+
+## Demonstration
+
+<FeatureDemo id="footprint/local-ewma-ask-volume" />
+
+## Output
+
+One scalar per bar: volume units, $\ge0$.
+
+## Limitations
+
+Sensitive to the aggressor classification; inferred sides carry their error into every bar the memory still holds.
+
+## Validation
+
+- Local ask plus local bid equals local volume.
+- Local ask minus local bid equals local delta.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation.
+
+## Related
+
+[local ewma bid volume](local-ewma-bid-volume.mdx), [local total ewma delta](local-total-ewma-delta.mdx), [local ewma ask volume above close](local-ewma-ask-volume-above-close.mdx).

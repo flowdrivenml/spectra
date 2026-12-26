@@ -1,0 +1,63 @@
+---
+status: proposed
+description: Reduction in uncertainty about one variable from knowing another.
+kind: feature
+inputs: features
+operators: entropy-estimator, histogram
+depends: information/joint-entropy
+output: scalar
+incremental: yes
+time: O(Kx Ky)
+memory: O(Kx Ky)
+clock: aligned pairs
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: I(X;Y) = H(X) + H(Y) - H(X,Y)
+---
+
+# Mutual information
+
+## Summary
+
+The reduction in uncertainty about one variable from knowing another. It detects any dependence, not only linear.
+
+## Formulation
+
+$$
+I(X;Y) = \sum_{x,y} p(x,y)\log_2 \frac{p(x,y)}{p(x)\,p(y)} = H(X) + H(Y) - H(X,Y)
+$$
+
+$0 \le I(X;Y) \le \min(H(X), H(Y))$, symmetric, zero exactly when independent. It is the [KL divergence](kl-divergence.mdx) from the product of marginals to the joint.
+
+## Market use and alignment
+
+Candidate pairs: signed flow symbol and the **next** mid-price move; spread regime and size bin. For a lagged version $I(X_{t-k}; Y_t)$, the value for pair $t$ is available only when $Y_t$ is observed. If $Y$ is a future return over horizon $\tau$, the estimate at time $t$ may include only pairs whose horizon has ended by $t$.
+
+## Estimation and bias
+
+The plug-in $\hat I$ is biased **upward**: independent variables give a positive estimate. For independent data and fixed alphabets, $2 n \ln 2 \cdot \hat I$ is asymptotically chi-squared with $(K_X-1)(K_Y-1)$ degrees of freedom (the likelihood-ratio G statistic), so the mean of $\hat I$ under independence is about $(K_X-1)(K_Y-1)/(2n\ln 2)$. That calibration assumes independent observations and does not carry over to serially dependent or exponentially weighted counts. A practical null is obtained by re-estimating after circularly shifting one series.
+
+## State and complexity
+
+Joint counts; $O(K_X K_Y)$ per evaluation and memory. Compute from the three entropies over identical pairs and clamp rounding values just below zero to zero.
+
+## Worked example
+
+Pairs $(0,0), (0,0), (1,0), (1,1)$: $H(X) = 1$, $H(Y) = 0.8113$, $H(X,Y) = 1.5$, so $I = 0.3113$ bits.
+
+<FeatureDemo id="information/mutual-information" />
+
+## Limitations
+
+No direction and no causation. A shared driver such as activity level produces mutual information between unrelated mechanisms.
+
+## References
+
+- T. M. Cover and J. A. Thomas, *Elements of Information Theory*, 2nd edition, Wiley. [DOI](https://doi.org/10.1002/047174882X). Chapter 2.
+- L. Paninski, "Estimation of entropy and mutual information", *Neural Computation* 15(6), 1191–1253, 2003. [DOI](https://doi.org/10.1162/089976603321780272). Bias of plug-in estimates.
+
+## Related
+
+[Transfer entropy](transfer-entropy.mdx), [rolling correlation](../statistics/rolling-correlation.mdx).

@@ -1,0 +1,48 @@
+---
+status: proposed
+description: Subtracts one aligned input from another.
+nav: Difference
+kind: operator
+inputs: features
+operators: difference
+depends: 
+output: scalar
+incremental: yes
+time: O(1)
+memory: two latest values
+clock: either input update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: y = a - b
+---
+# Difference of aligned inputs
+
+## Summary
+
+$$
+d_i = a_i - b_i
+$$
+
+The inputs share a unit. Alignment, staleness and undefined states follow [sum](sum.mdx#alignment). Subtracting an input from its own past value is [differencing](differencing.mdx), which has different warm-up and gap behaviour.
+
+## Properties
+
+$d(a,b) = -d(b,a)$. A difference of two non-negative quantities lies in $[-b, a]$, and dividing it by $a+b$ gives the normalized imbalance in $[-1, 1]$ ([ratio](ratio.mdx)).
+
+## Worked example
+
+Pairs $(10,7)$, $(6,9)$, $(12,4)$ give $3$, $-3$, $8$.
+
+## Demonstration
+
+<FeatureDemo id="operators/difference" />
+
+## Numerical behaviour and validation
+
+Subtracting nearly equal floating-point numbers leaves few correct digits (catastrophic cancellation; Goldberg 1991). Take differences of exact integer sums, not of rounded floating-point sums, where the source quantities are integers. Test antisymmetry and $d(a,a) = 0$.
+
+## References
+
+- Goldberg, D. (1991). What every computer scientist should know about floating-point arithmetic. *ACM Computing Surveys*, 23(1), 5–48. [doi:10.1145/103162.103163](https://doi.org/10.1145/103162.103163)

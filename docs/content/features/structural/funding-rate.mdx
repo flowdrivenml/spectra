@@ -1,0 +1,65 @@
+---
+status: proposed
+description: Perpetual funding rate, its sign convention, interval and the difference between predicted and settled values.
+kind: feature
+inputs: funding
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each publication
+provenance: legacy
+review: verified
+fitted: no
+implementation: demonstration
+preview: f^{ann} = f \cdot 8760 / T
+---
+# Funding rate
+
+## Summary
+
+The periodic payment rate between long and short holders of a perpetual contract.
+
+## Formulation
+
+At settlement $j$ with rate $f_j$ and position notional $N$:
+
+$$
+\text{payment}_j = f_j\, N
+$$
+
+On venues using the common convention, $f_j > 0$ means longs pay shorts; record the convention per venue. Funding intervals differ between venues and contracts and can change, so rates are comparable only after normalization. The simple annualized rate with interval $T$ hours is
+
+$$
+f^{ann} = f_j \cdot \frac{24 \cdot 365}{T}
+$$
+
+This is a unit conversion, not a forecast of a year's payments, and it does not compound.
+
+## Predicted and settled rates
+
+Venues publish an estimate of the next rate that keeps changing until settlement, and a settled rate. They are different series. A backtest that uses the settled value before its settlement time has looked ahead.
+
+## Temporal behaviour and missing data
+
+Available at receipt and held until the next publication, with its age. A missing settlement is a missing observation, not a zero rate.
+
+## Worked example
+
+Rates $0.0001$ then $-0.00005$ with $T = 8$ hours: there are 1095 intervals a year, so the latest annualized value is $-0.05475$.
+
+## Demonstration
+
+<FeatureDemo id="structural/funding-rate" />
+
+## Output
+
+`funding_rate`, `kind` (predicted or settled), `interval_hours`, `settlement_time`, `received_at`.
+
+## Limitations
+
+Caps, floors and formulas are venue-specific. Funding is a price of positioning pressure, not a direct measurement of the number of longs or shorts.
+
+## Implementation status
+
+Demonstration on this page. The legacy Python Spectra collects funding rates.

@@ -1,0 +1,88 @@
+---
+status: proposed
+description: The median traded volume over the levels of the footprint ladder.
+nav: Median level volume
+kind: feature
+inputs: trades
+operators: quantile
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(L log L) at close
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: MedianLevelVolume
+preview: \operatorname{median}_i V_i
+---
+# Median Per-Level Volume
+
+## Summary
+
+The volume of a typical price step, little affected by a few very large nodes.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Median Per-Level Volume”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{MedianLevelVolume} = \text{median}(\{v_i\})
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+\tilde V=\operatorname{median}\{V_1,\dots,V_L\}
+$$
+
+over the contiguous ladder, so empty interior levels count as zeros. Even $L$ averages the two middle values. It satisfies $0\le\tilde V\le 2V/L$, since at least half the levels are at or above the median.
+
+## Algorithm
+
+Select the middle order statistic of the level volumes at the close.
+
+## Missing data and numerical behaviour
+
+Zero when more than half of the ladder is empty, which happens with bucket widths that are small relative to price jumps. Undefined for an empty footprint.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+Sorted volumes $(0,10,10,10,20)$ give $10$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/median-per-level-volume" />
+
+## Variants
+
+Median over traded levels only is strictly positive and is a labelled variant.
+
+## Limitations
+
+Depends on the grid; the draft's stability claim against the mean is empirical.
+
+## Validation
+
+Within its bounds and invariant to permutation of levels.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Mean level volume](mean-per-level-volume.mdx), [thin-air fraction](thin-air-fraction.mdx).

@@ -1,0 +1,55 @@
+---
+status: proposed
+description: The value below which a chosen fraction of the last W observations fall.
+kind: feature
+inputs: features
+operators: quantile
+output: scalar
+incremental: yes
+time: O(log W)
+memory: O(W)
+clock: one observation
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: Q(q)
+---
+
+# Rolling quantiles
+
+## Summary
+
+The value below which a fraction $q$ of the last $W$ observations fall.
+
+## Formulation
+
+Sample quantiles have several definitions. The one used here is Hyndman and Fan's type 7: with sorted values $x_{(1)} \le \dots \le x_{(W)}$, $h = (W-1)q$, $j = \lfloor h \rfloor$,
+
+$$
+Q(q) = x_{(j+1)} + (h - j)\,(x_{(j+2)} - x_{(j+1)})
+$$
+
+$Q(0)$ is the minimum, $Q(1)$ the maximum, $Q(0.5)$ the median. Other definitions give different numbers on small windows; record the type.
+
+## Algorithm, state, complexity
+
+Ring buffer for eviction order and an order-statistic tree (or two heaps with lazy deletion) for rank order: $O(\log W)$ per update, $O(W)$ memory. Sketches (P², t-digest) do not support eviction in their basic form and are approximations; see the [quantile operator](../operators/quantile.mdx).
+
+## Temporal behaviour
+
+Including the current value describes the window. A threshold used to judge the current value must come from earlier values.
+
+## Worked example
+
+$7,1,3,9,5$, $q = 0.9$: sorted $1,3,5,7,9$, $h = 3.6$, $Q = 7 + 0.6 \cdot 2 = 8.2$.
+
+<FeatureDemo id="statistics/rolling-quantiles" />
+
+## References
+
+- R. J. Hyndman and Y. Fan, "Sample quantiles in statistical packages", *The American Statistician* 50(4), 361–365, 1996. [DOI](https://doi.org/10.1080/00031305.1996.10473566). Classifies the sample quantile definitions.
+
+## Related
+
+[Quantile rank](quantile-rank.mdx), [median absolute deviation](median-absolute-deviation.mdx).

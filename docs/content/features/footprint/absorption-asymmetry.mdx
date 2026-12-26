@@ -1,0 +1,60 @@
+---
+status: proposed
+description: Volume overlap summed separately above and below the close level, with their difference.
+nav: Overlap asymmetry
+kind: feature
+inputs: trades
+operators: sum, difference, normalization
+depends: footprint/representation, footprint/absorption-per-level
+output: vector
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Absorption Asymmetry (Above vs Below Close); AbsAbove; AbsBelow
+preview: A^{+}-A^{-}=\sum_{i>i_c}a_i-\sum_{i<i_c}a_i
+---
+
+# Two-sided volume above and below the close
+
+## Summary
+
+Matched volume on each side of the closing level.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Absorption Asymmetry (Above vs Below Close)*, written there as $\sum_{i>i_c}a_i,\ \sum_{i<i_c}a_i$.
+
+## Formulation
+
+Notation: $B_i$ and $S_i$ are buyer- and seller-initiated volume at level $i$ of the ladder from the bar low to the bar high, untraded ticks included as zeros; $V_i=B_i+S_i$, $\Delta_i=B_i-S_i$ (see the [footprint representation](representation.mdx)).
+
+With $a_i=\min(B_i,S_i)$ and close level $i_c$,
+
+$$
+A^+=\sum_{i>i_c}a_i,\qquad A^-=\sum_{i<i_c}a_i .
+$$
+
+The close level belongs to neither side. These two numbers are the draft's output. Derived, not in this draft heading: $A^+-A^-$ and $(A^+-A^-)/(A^++A^-)\in[-1,1]$.
+
+## Availability and numerical behaviour
+
+Both sides are 0 if the close level is the only traded level; the normalized difference is then undefined. Final at bar close.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+Above 102: $3+1+6+1=11$. Below: $2+5=7$. Difference $4$, normalized $4/18\approx0.222$. The demonstration reports the difference and lists both sums.
+
+<FeatureDemo id="footprint/absorption-asymmetry" />
+
+## Limitations
+
+The draft states that overlap above the close implies resistance and below it support. Neither follows from executed volume; where the close falls in the range largely decides how many levels each side has. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
+
+## Related
+
+[footprint representation](representation.mdx), [overlap near the close](absorption-near-close.mdx), [volume above and below the close](volume-above-vs-below-close.mdx).

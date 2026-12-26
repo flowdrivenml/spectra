@@ -1,0 +1,27 @@
+---
+status: proposed
+description: Basis, open interest, funding, liquidations, options positioning and published ratios, with units and publication timing.
+---
+
+# Derivatives features
+
+Derivative markets publish quantities that spot markets do not. Most are **slow, venue-specific publications** rather than event streams of the market itself. The raw observations are specified in [structural market data](../structural-data.mdx); this family builds measurements on them. Most of the list is recovered from [legacy Spectra](https://github.com/flowdrivenml/spectra/blob/93ec53bbf244ba7c1066f5bfbed9c1e95bcbc023/legacy/python-v1/StreamEngineBase/synthesis.py), whose behaviour is recorded on each page, including its errors.
+
+## Units
+
+With contract multiplier $\kappa$, contracts $n$ and price $P$:
+
+| Contract | Base quantity | Quote notional |
+| --- | --- | --- |
+| Linear, $\kappa$ in base units per contract | $n\kappa$ | $n\kappa P$ |
+| Inverse, $\kappa$ in quote units per contract | $n\kappa/P$ | $n\kappa$ |
+
+For inverse contracts the base quantity changes with price even when no position changes. Record which price converted it and when. A venue field may already be in base or quote units; verify it per venue and contract rather than infer it from magnitudes.
+
+## Publication timing
+
+Every value has an **observation time** (what it describes), a **publication time** and a **receipt time**. It is usable from receipt. Join it to other data as of receipt, carry its age, and treat revisions as new observations.
+
+## Pages
+
+<FamilyIndex family="derivatives" />

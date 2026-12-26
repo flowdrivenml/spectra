@@ -1,0 +1,59 @@
+---
+status: proposed
+description: Pearson correlation of two aligned series over a window.
+kind: feature
+inputs: features
+operators: correlation, rolling-moments
+depends: statistics/rolling-covariance, statistics/rolling-variance
+output: scalar
+incremental: yes
+time: O(1)
+memory: O(W)
+clock: aligned pairs
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Pearson correlation
+preview: \rho = \mathrm{cov}(x,y)/(s_x s_y)
+---
+
+# Rolling correlation
+
+## Summary
+
+Pearson correlation over the window: covariance scaled to $[-1,1]$. It measures linear association only.
+
+## Formulation
+
+$$
+\rho_t = \frac{\sum (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum (x_i-\bar x)^2 \sum (y_i-\bar y)^2}}
+$$
+
+The divisor $W-d$ cancels. Undefined if either series is constant in the window; return no value, not zero. Clip rounding excursions beyond $\pm1$. With $W = 2$ the value is always $\pm1$ or undefined.
+
+## Algorithm, state, complexity
+
+The accumulators of [rolling covariance](rolling-covariance.mdx) plus the two sums of squares; $O(1)$ time, $O(W)$ memory. See the [correlation operator](../operators/correlation.mdx).
+
+## Temporal behaviour
+
+Both values of a pair must be available before the pair enters. Correlating a feature with a forward return is research labelling: it is available only after the return horizon ends.
+
+## Worked example
+
+Pairs $(1,2), (2,3), (3,7)$: cross-product sum 5, sums of squares 2 and 14, $\rho = 5/\sqrt{28} = 0.9449$.
+
+<FeatureDemo id="statistics/rolling-correlation" />
+
+## Variants
+
+Spearman (correlation of ranks) and Kendall; exponentially weighted correlation. None is equivalent to Pearson.
+
+## Limitations
+
+Dominated by outliers; trends or common level shifts give large values between unrelated series. Correlate changes or returns, not levels, unless levels are the question.
+
+## Related
+
+[Autocorrelation](autocorrelation.mdx), [mutual information](../information/mutual-information.mdx).

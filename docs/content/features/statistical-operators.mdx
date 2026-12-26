@@ -1,38 +1,67 @@
 ---
 status: proposed
-nav: Statistical operators
-description: Reusable estimators and filters that apply to many input series.
+nav: Mathematical operators
+description: Reusable computational primitives, documented independently of the financial features built from them.
+review: verified
 ---
-# Statistical and state-based operators
+# Mathematical operators
 
-These operators are documented once and applied to any compatible stream.
+An **operator** is a computation with a declared state and update rule that says nothing about finance. A **feature** binds operators to inputs, parameters and clocks. "Rolling mean of cancelled volume" is a feature; [rolling moments](operators/rolling-moments.mdx) is the operator, and it is specified once.
 
-| Operator | State | Causal and incremental | Reference |
-| --- | --- | --- | --- |
-| EWMA, event or time half-life | 1 to 2 values | Yes | |
-| Rolling mean and variance | Window buffer | Yes | |
-| Realized and EWMA volatility | Recursive | Yes | |
-| GARCH(1,1) | Recursive, fitted parameters | Only if parameters were fitted on earlier data | Bollerslev, 1986 |
-| GJR-GARCH | As above, asymmetric | As above | Glosten, Jagannathan and Runkle, 1993 |
-| Realized GARCH | Latent variance with a realized measure | As above | Hansen, Huang and Shek, 2012 |
-| CUSUM | Cumulative deviation | Yes with a causal reference mean | Page, 1954 |
-| Recursive-residual CUSUM | Regression plus cumulative residual | Yes | Brown, Durbin and Evans, 1975 |
-| Sequential monitoring CUSUM | Recursive residuals | Yes | Chu, Stinchcombe and White, 1996 |
-| Kalman filter | State and covariance | Filtering yes; smoothing no | Kalman, 1960 |
-| Hawkes intensity, exponential kernel | One value per kernel | Yes given parameters | Hawkes, 1971 |
+<FamilyIndex family="operators" />
 
-## EWMA and half-life
+## Kinds of operator
 
-$$
-x_t = (1 - \alpha_t)\, x_{t-1} + \alpha_t\, y_t
-$$
+| Kind | State | Operators |
+| --- | --- | --- |
+| Stateless maps | none | [sum](operators/sum.mdx), [difference](operators/difference.mdx), [absolute value](operators/absolute-value.mdx), [ratio](operators/ratio.mdx), [logarithm](operators/log-transform.mdx), [clipping](operators/clipping.mdx) |
+| Index operators | short buffer | [lag](operators/lag.mdx), [differencing](operators/differencing.mdx), [convolution](operators/convolution.mdx) |
+| Accumulators | one or a few numbers | [cumulative sum](operators/cumulative-sum.mdx), [weighted accumulator](operators/weighted-accumulator.mdx) |
+| Exponential memory | one or a few numbers | [EWMA](operators/ewma.mdx) in [event](operators/event-ewma.mdx), [time](operators/time-ewma.mdx) and [volume](operators/volume-decay.mdx) clocks |
+| Windows | buffer of the window | [rolling sum](operators/rolling-sum.mdx), [rolling moments](operators/rolling-moments.mdx), [quantile](operators/quantile.mdx), [histogram](operators/histogram.mdx), [normalization](operators/normalization.mdx) |
+| Estimators | sufficient statistics | [regression](operators/regression.mdx), [recursive least squares](operators/recursive-least-squares.mdx), [correlation](operators/correlation.mdx), [entropy](operators/entropy-estimator.mdx), [state-space filter](operators/state-space-filter.mdx) |
+| Vector and spatial | a vector or grid | [spatial projection](operators/spatial-projection.mdx), [distance](operators/distance.mdx), [polynomial fit](operators/polynomial-fit.mdx), [cosine transform](operators/cosine-transform.mdx) |
 
-With a half-life in events, $\alpha = 1 - 2^{-1/h}$. With a half-life in time, $\alpha_t = 1 - 2^{-\Delta t / h}$. These are different operators: the first forgets per event, the second per unit of time.
+## One operator, many features
+
+The original dataflow draft states the principle: separate *what stream is consumed* from *what transformation is applied*, so that there is one rolling mean rather than one per stream.
+
+```mermaid One EWMA implementation, instantiated on different streams
+flowchart LR
+  T[Trades] --> S[Signed volume]
+  B[Book updates] --> W[Liquidity withdrawal]
+  S --> E1[EWMA, trade clock]
+  W --> E2[EWMA, book clock]
+  E1 --> F1[Smoothed order flow]
+  E2 --> F2[Smoothed withdrawal]
+```
+
+The two EWMA nodes share code, not state. They can share **state** only when input stream, clock, parameters, initialization, reset rule and numeric representation are all equal. A contract is compatible when the input's unit, sign convention and missing-value meaning are what the operator expects: a smoother made for observed states is wrong for event quantities ([four quantities](operators/weighted-accumulator.mdx#four-different-quantities)).
+
+## Parameters and reuse
+
+In the [computational graph](../execution/computational-graph.mdx), changing a parameter invalidates the node that reads it and its descendants. Upstream observations and sibling branches are unaffected. A sweep over half-lives is one input pass with one state per half-life; a sweep over window lengths can share one buffer of the longest length.
+
+## Operations that do not commute
+
+Reordering these changes the feature, so an optimizer must not do it.
+
+| Pair | Why it differs |
+| --- | --- |
+| Absolute value and averaging | $\lvert \mathrm{EWMA}(x)\rvert \neq \mathrm{EWMA}(\lvert x\rvert)$ in general |
+| Ratio and averaging | ratio of averages is a weighted average of ratios, not the plain one |
+| Logarithm and summation | $\ln\sum x \neq \sum \ln x$ |
+| Clipping and summation | bounds apply to different quantities |
+| Sampling and filtering | filtering sampled values skips the observations between samples |
+| Projection and differencing | differencing bucket values from different reference prices mixes coordinates |
+| Time-varying decay and lag | $\alpha_i$ depends on the position being shifted |
+
+Linear, time-invariant filters on the same index with matching initial conditions do commute. See [composition](foundations/composition.mdx) for identities that an optimizer may use.
+
+## Estimators documented with their families
+
+Some estimators are financial enough to live with their features: [EWMA variance](volatility/ewma-variance.mdx) and the GARCH models in [volatility](volatility/index.mdx), change detectors in [regimes](regimes/index.mdx), and point-process intensities in [intensity](intensity/index.mdx).
 
 ## Fitted parameters
 
-A recursion can be causal while its parameters are not. GARCH or Hawkes parameters estimated on the whole sample leak the future into every output. Fitting belongs to research environments; Spectra should accept parameters with the interval they were fitted on.
-
-## Planned exploration
-
-Distance measures between market state vectors and recurrence quantification over them are recorded as research ideas. They are quadratic in window length and are not part of the initial scope. <Status value="exploratory" />
+A recursion can be causal while its parameters are not. Parameters estimated on the whole sample leak the future into every output. Spectra should accept fitted parameters together with the interval they were fitted on.

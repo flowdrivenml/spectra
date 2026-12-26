@@ -1,0 +1,43 @@
+---
+status: proposed
+description: Rate of depth messages or of changed price levels.
+nav: Book update rate
+kind: feature
+inputs: l2
+operators: time-ewma, weighted-accumulator
+depends: intensity/event-volume-intensity
+output: scalar
+incremental: yes
+time: O(changed levels) per message
+memory: O(1)
+clock: depth messages
+provenance: new-extension
+review: verified
+fitted: no
+implementation: none
+preview: \lambda^{\text{upd}}
+---
+
+# Order book update rate
+
+## Summary
+
+Two different quantities: **messages per second**, and **changed price levels per second** (each message weighted by the number of levels it changes).
+
+## Formulation
+
+Let message $i$ change $k_i\ge0$ levels. The message rate applies an [arrival estimator](decayed-count-intensity.mdx) to $t_i$; the level-change rate applies the same kernel with weight $k_i$, $\hat r(t)=\beta\sum_{t_i\le t}k_i\,2^{-(t-t_i)/h}$.
+
+## Interpretation and limitations
+
+Both describe the published feed. A diff stream batched every 100 ms shows at most ten messages per second whatever the matching engine did, and several changes to one level inside a batch appear as one. Level-change counts depend on the subscribed depth. Snapshot polls are not update events.
+
+This is not a cancellation rate: aggregated level data cannot separate cancellations, executions and amendments. See [observed removal rate](observed-removal-rate.mdx).
+
+## Worked example
+
+Two messages in a 1 s window change 3 and 5 levels: message rate 2 per second, level-change rate 8 per second.
+
+## Missing data
+
+A sequence-number break invalidates the book and both rates until a new snapshot; the snapshot itself is not counted.

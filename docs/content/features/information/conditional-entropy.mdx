@@ -1,0 +1,58 @@
+---
+status: proposed
+description: Uncertainty left in one variable once another is known.
+kind: method
+inputs: features
+operators: entropy-estimator, histogram
+depends: information/joint-entropy
+output: scalar
+incremental: yes
+time: O(1) per pair
+memory: O(Kx Ky)
+clock: aligned pairs
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: H(Y \mid X) = H(X,Y) - H(X)
+---
+
+# Conditional entropy
+
+## Summary
+
+The uncertainty left in $Y$ once $X$ is known.
+
+## Formulation
+
+$$
+H(Y \mid X) = -\sum_{x,y} p(x,y)\log_2 p(y \mid x) = H(X,Y) - H(X)
+$$
+
+$0 \le H(Y \mid X) \le H(Y)$. Zero means $X$ determines $Y$; equality with $H(Y)$ means independence. It is not symmetric.
+
+## Causal use
+
+As a market diagnostic choose $X$ from information available **before** $Y$ occurs, for example the previous trade side or the queue imbalance before a mid-price move. With $X$ simultaneous with $Y$ the number describes co-occurrence, not predictability.
+
+## Estimation
+
+Compute both entropies from the **same** set of pairs. Cells with one observation give conditional entropy zero, so sparse conditioning variables make $\hat H(Y \mid X)$ far too small; with a unique $x$ per observation it is exactly zero whatever the truth.
+
+## State and complexity
+
+The joint count table; $O(1)$ per pair, $O(K_X K_Y)$ memory.
+
+## Worked example
+
+Pairs $(0,0), (0,0), (1,0), (1,1)$: $H(X,Y) = 1.5$, $H(X) = 1$, so $H(Y \mid X) = 0.5$ bits. Indeed $X = 0$ always gives $Y = 0$, and $X = 1$, seen half the time, leaves one bit.
+
+<FeatureDemo id="information/conditional-entropy" />
+
+## References
+
+- T. M. Cover and J. A. Thomas, *Elements of Information Theory*, 2nd edition, Wiley. [DOI](https://doi.org/10.1002/047174882X). Chapter 2: chain rule and the inequality that conditioning cannot increase entropy.
+
+## Related
+
+[Joint entropy](joint-entropy.mdx), [entropy rate](entropy-rate.mdx), [transfer entropy](transfer-entropy.mdx).

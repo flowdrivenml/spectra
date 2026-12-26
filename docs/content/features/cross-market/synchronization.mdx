@@ -1,0 +1,64 @@
+---
+status: proposed
+description: Share of intervals in which two markets that both moved did so in the same direction.
+kind: feature
+inputs: quotes, trades, multi-venue
+operators: rolling-sum, ratio
+depends: cross-market/return-difference
+output: scalar
+incremental: delayed
+time: O(1) per interval
+memory: O(W)
+clock: completed intervals
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \#\{x_ky_k>0\}/N_{\ne0}
+---
+
+# Cross-market synchronization
+
+## Summary
+
+A direction-only measure of co-movement that ignores magnitude.
+
+## Formulation
+
+With interval returns $x_k,y_k$ over a window and $N_{\ne0}=\#\{k: x_k\ne0 \land y_k\ne0\}$,
+
+$$
+C=\frac{\#\{k: x_ky_k>0\}}{N_{\ne0}}\in[0,1]
+$$
+
+$0.5$ is what independent symmetric directions would give; it is undefined with no qualifying interval. Publish $N_{\ne0}$ and the share of intervals in which only one market moved.
+
+It differs from [correlation](cross-correlation.mdx), which weighs magnitudes, and from [clock synchronization](../clocks/clock-synchronization.mdx), which compares amounts of activity rather than price direction.
+
+## Algorithm, state and complexity
+
+Two counters over a window of signs: $O(1)$ per interval, $O(W)$ memory.
+
+## Temporal behaviour and missing data
+
+Updates on closed intervals; intervals with a stale leg are removed.
+
+## Worked example
+
+$x=(1,-1,0,2,1)$, $y=(2,1,3,-1,1)$: four intervals have both moving, two agree, $C=0.5$.
+
+## Demonstration
+
+<FeatureDemo id="cross-market/synchronization" />
+
+## Limitations
+
+At fine intervals most returns are zero, so few observations remain.
+
+## Validation
+
+Symmetric; invariant to positive rescaling of each series.
+
+## Implementation status
+
+Proposed for Spectra; website demonstration only.

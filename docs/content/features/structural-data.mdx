@@ -1,68 +1,29 @@
 ---
 status: proposed
+description: Direct observations of trades, quotes, depth and derivatives state, with units, reliability and coverage limits.
 nav: Structural market data
-description: Direct observations of trades and the order book that other features build on.
+review: verified
 ---
 # Structural market data
 
-Structural features are mechanical observations. They do no smoothing or inference, and everything else builds on them.
+Structural features are the observations other features are built from, and the simplest transforms of them. They do no smoothing. Three kinds are kept apart:
 
-## Trades
+| Kind | Meaning | Examples |
+| --- | --- | --- |
+| Direct observation | Published by the venue | [trade price](structural/trade-price.mdx), [open interest](structural/open-interest.mdx), [liquidations](structural/liquidations.mdx) |
+| Deterministic transformation | Exact function of observations | [mid-price](structural/mid-price.mdx), [spread](structural/absolute-spread.mdx), [depth imbalance](structural/depth-imbalance.mdx) |
+| Inferred or estimated | Depends on a model or rule | [inferred direction](structural/inferred-trade-direction.mdx), [micro-price](structural/micro-price.mdx), [provision and withdrawal](liquidity/liquidity-provision-withdrawal.mdx) |
 
-A trade observation is $(t_i, p_i, v_i, s_i)$ with exchange timestamp, receipt timestamp when available, and identity fields.
+## Conventions
 
-**Trade direction** should come from the exchange's aggressor flag when it exists. Otherwise it is *inferred*, by the tick rule or by quote comparison (Lee and Ready, 1991), and the output must say so: inferred direction is a different feature from reported direction.
+- **Units.** Prices are integer ticks times the tick size in force; quantities are integer multiples of the quantity step. Contract multiplier and linear or inverse type are instrument metadata; see [trade quantity](structural/trade-quantity.mdx) and [trade notional](structural/trade-notional.mdx).
+- **Books.** A book is usable only if synchronized, two-sided and neither locked nor crossed. Invalid data is reported, not repaired.
+- **Time.** Exchange time and receipt time differ. A value is available when its input has been received and processed.
+- **Asynchronous streams.** Trades, depth, funding and open interest arrive separately. Any join states its merge order and staleness limit.
+- **Coverage.** Published depth is limited and batched: changes between publications cancel out unseen, and prices outside coverage are unknown, not empty.
 
-## Quotes
+Price-indexed representations are under [spatial representations](spatial.mdx).
 
-$$
-\text{spread}_n = P^a_n - P^b_n, \qquad m_n = \frac{P^a_n + P^b_n}{2}
-$$
+## Features
 
-**Relative spread** divides by the mid-price and is usually given in basis points.
-
-**Weighted mid** leans towards the side with less displayed size:
-
-$$
-w_n = \frac{P^a_n q^b_n + P^b_n q^a_n}{q^b_n + q^a_n}
-$$
-
-It is often called the microprice. Stoikov (2018) defines the *micro-price* as a different, model-based estimator, so the two names should not be merged.
-
-## Visible liquidity and imbalance
-
-With levels $\ell = 1 \dots L$ on each side:
-
-$$
-I_n = \frac{\sum_{\ell} q^b_{n,\ell} - \sum_{\ell} q^a_{n,\ell}}{\sum_{\ell} q^b_{n,\ell} + \sum_{\ell} q^a_{n,\ell}} \in [-1, 1]
-$$
-
-If fewer than $L$ levels are available, the value is invalid rather than computed from a partial ladder.
-
-**Depth representations** include raw levels, levels bucketed by distance from mid in basis points, and cumulative depth curves. See [spatial representations](spatial.mdx).
-
-## Liquidity provision and withdrawal
-
-<Definition kind="derivation" title="Level conservation">
-
-For one price level over an interval, with additions $A$, cancellations $C$ and executed volume $E$ against that level:
-
-$$
-D_{\text{end}} = D_{\text{start}} + A - C - E
-\quad\Longrightarrow\quad
-A - C = \Delta D + E
-$$
-
-</Definition>
-
-Only the **net** $A - C$ is observable from aggregated depth and trades. Its positive part is a lower bound on additions and its negative part a lower bound on cancellations.
-
-<Callout type="warning" title="Unresolved definition">
-An early draft, and a FinThesis prototype, classify changes using $\Delta(D - T)$, where $T$ is the traded volume of each interval. That is $\Delta D - \Delta T$, not $\Delta D + E$. For a level that stays at 10 while 5 units trade in the second interval and none in the first, the identity above reports 5 units of provision; the difference form reports 5 units of withdrawal. This must be settled before implementation: [D010](../decisions/index.mdx#d010-liquidity-provision-and-withdrawal).
-</Callout>
-
-Other limits: trades and depth arrive on separate feeds with imperfect alignment, hidden orders execute without displayed size, and changes inside one publication interval cancel out.
-
-## Other structural streams
-
-Liquidations, open interest and its changes, and funding rates are existing concepts in the [original Spectra](../proposal/existing-foundations.mdx). Their availability times often lag their event times and must be recorded.
+<FamilyIndex family="structural" />

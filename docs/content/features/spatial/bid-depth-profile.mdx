@@ -1,0 +1,48 @@
+---
+status: proposed
+description: Displayed bid size by tick distance from the best bid.
+nav: Bid depth profile
+kind: feature
+inputs: l2
+depends: spatial/depth-profile
+output: vector
+incremental: yes
+time: O(N) per book
+memory: O(N)
+clock: book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: none
+preview: q_{bid,k}=D_{bid}(P_{bid}-k)
+---
+
+# Bid depth profile
+
+## Formulation
+
+$$
+q_{bid,k} = D_{bid}(P_{bid} - k), \qquad k = 0, \dots, N-1
+$$
+
+with $P_{bid}$ the best bid. Coordinates, coverage and availability follow [depth profile](depth-profile.mdx).
+
+## Interpretation
+
+Resting interest that an aggressive seller would meet. It is displayed interest only and can be withdrawn.
+
+## Worked example
+
+The example book has bids 6@95, 12@96, 4@98, 8@99 and asks 6@101, 2@102, 10@103, 30@105 (mid 100). The bid band for $N=5$ is 8, 4, 0, 12, 6. The empty tick is a real zero because it lies inside the published range.
+
+## Edge cases
+
+No bid quote gives no profile. A band that extends past the published window is invalid beyond it.
+
+## Related
+
+[Depth profile and demonstration](depth-profile.mdx) · [Ask depth profile](ask-depth-profile.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

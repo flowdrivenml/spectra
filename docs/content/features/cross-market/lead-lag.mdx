@@ -1,0 +1,76 @@
+---
+status: proposed
+description: Cross-correlation of two markets' returns over a range of lags, reporting where it is largest.
+kind: feature
+inputs: quotes, trades, multi-venue
+operators: lag, correlation
+depends: cross-market/cross-correlation
+output: vector
+incremental: delayed
+time: O(L) per interval
+memory: O(W+L)
+clock: completed intervals
+provenance: adaptation
+review: corrected
+fitted: no
+implementation: demonstration
+preview: \arg\max_\ell\lvert\rho(\ell)\rvert
+---
+
+# Lead–lag diagnostics
+
+## Summary
+
+Does one series resemble the other shifted in time? A diagnostic, **not** evidence of causation or of which venue discovers prices.
+
+## Formulation
+
+For interval returns $x_k$ (A), $y_k$ (B),
+
+$$
+\rho(\ell)=\operatorname{corr}(x_{k-\ell},\,y_k),\quad \ell\in[-L,L],\qquad \ell^*=\arg\max_\ell \lvert\rho(\ell)\rvert
+$$
+
+$\ell^*>0$ means A's past resembles B's present. Ties are broken towards the smaller lag in size, then towards the negative lag. The whole curve is the output; $\ell^*$ alone hides how flat it is.
+
+## Estimators for asynchronous data
+
+Measured correlation tends to fall as the interval shrinks (the Epps effect), and binning asynchronous observations to a forward-filled grid contributes to it. The Hayashi–Yoshida estimator uses every pair of overlapping observation intervals without a grid, and Hoffmann, Rosenbaum and Yoshida extend it to estimate a lag by shifting one series. That is a distinct estimator from the binned one above.
+
+## Parameters
+
+Interval $h$, window $W$, maximum lag $L$. Searching many lags inflates the largest absolute correlation by chance.
+
+## Algorithm, state and complexity
+
+Rolling cross-moments for each lag: $O(L)$ per interval, $O(W+L)$ memory.
+
+## Temporal behaviour and missing data
+
+At boundary $k$ all pairs use returns up to $k$, so negative and positive lags are both causal. Intervals with a gap are removed with every pair that uses them. Timing differences include feed delays.
+
+## Worked example
+
+B's returns $(0,1,-1,2,0,-2,1)$ are A's $(1,-1,2,0,-2,1,0)$ delayed by one interval: $\ell^*=1$ with correlation 1.
+
+## Demonstration
+
+<FeatureDemo id="cross-market/lead-lag" />
+
+## Limitations
+
+Unstable, and sensitive to differences in update frequency: the more active series tends to appear to lead.
+
+## Validation
+
+Swapping the series mirrors the curve; a shifted copy is recovered exactly.
+
+## References
+
+- Huth, N. and Abergel, F. (2014). High frequency lead/lag relationships: empirical facts. *Journal of Empirical Finance*, 26, 41–58. [doi:10.1016/j.jempfin.2014.01.003](https://doi.org/10.1016/j.jempfin.2014.01.003)
+- Hoffmann, M., Rosenbaum, M. and Yoshida, N. (2013). Estimation of the lead-lag parameter from non-synchronous data. *Bernoulli*, 19(2), 426–461. [doi:10.3150/11-BEJ407](https://doi.org/10.3150/11-BEJ407)
+- Epps, T. W. (1979). Comovements in stock prices in the very short run. *Journal of the American Statistical Association*, 74(366a), 291–298. [doi:10.1080/01621459.1979.10482508](https://doi.org/10.1080/01621459.1979.10482508)
+
+## Implementation status
+
+Proposed for Spectra; website demonstration only.

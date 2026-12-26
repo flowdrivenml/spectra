@@ -1,0 +1,45 @@
+---
+status: proposed
+description: Share of volume carried by the largest trades of a window.
+kind: feature
+inputs: trades
+operators: quantile, ratio
+output: scalar
+incremental: yes
+time: O(log k) per trade
+memory: O(k) for a bar
+clock: trades, reported at bar close
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: L_k=\frac{\sum_{top\,k}v_i}{\sum_iv_i}
+---
+
+# Large-trade concentration
+
+## Formulation
+
+For the sorted sizes $v_{(1)}\ge v_{(2)}\ge\dots$:
+
+$$
+L_k=\frac{\sum_{j\le\min(k,n)}v_{(j)}}{V}\in(0,1]
+$$
+
+The **threshold variant** is $\sum_iv_i\mathbf 1[v_i\ge\theta]/V$, with $\theta$ constant or a quantile of earlier data. A quantile of the current bar must not be used for decisions inside that bar.
+
+## Algorithm
+
+A min-heap of the $k$ largest sizes and the running total for bar-local use; sliding windows need an ordered multiset.
+
+## Limitations
+
+$L_k=1$ whenever $n\le k$. A sweep printed as many small fills hides a large order: see [trade splitting](trade-splitting-diagnostic.mdx).
+
+## Worked example
+
+Sizes 1, 10, 4, 5 and $k=2$: $(10+5)/20=0.75$.
+
+## Demonstration
+
+<FeatureDemo id="execution-patterns/large-trade-concentration" />

@@ -1,0 +1,68 @@
+---
+status: proposed
+description: Net signed flow divided by classified flow, bounded in minus one to one.
+kind: feature
+inputs: trades
+operators: ratio, normalization
+depends: order-flow/buy-volume, order-flow/sell-volume
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each trade
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: volume imbalance ratio; signed volume ratio; buy-sell imbalance
+preview: \rho = (B - S)/(B + S)
+---
+# Normalized trade imbalance
+
+## Summary
+
+The net signed share of classified flow.
+
+## Formulation
+
+$$
+\rho_W = \frac{B_W - S_W}{B_W + S_W} \in [-1, 1]
+$$
+
+The buy share is $B/(B+S) = (1+\rho)/2$. Replacing volume by trade counts or notional gives the count and notional versions; the weight is part of the name.
+
+**Coverage.** With unknown quantity $U$, report $(B+S)/(B+S+U)$ beside the ratio. Dividing by total volume instead gives $\Delta/V$, a different feature whose magnitude is at most the coverage.
+
+**Smoothed ratio versus ratio of smoothed.** $\mathrm{EWMA}(\rho_k)$ weights quiet and busy windows equally; $\mathrm{EWMA}(\Delta)/\mathrm{EWMA}(V')$ weights by activity. See [flow asymmetry](flow-asymmetry.mdx) for the flow-clocked recursion.
+
+## Temporal behaviour and missing data
+
+Defined only when $B + S > 0$; an empty window is **undefined**, not balanced. Sums restart at every feed segment: flow during an outage is unknown, so a value that spans it would be wrong rather than merely stale.
+
+## Numerical behaviour
+
+No guard constant is added to the denominator. Adding $\varepsilon$ shrinks small windows towards zero and breaks exact bounds at $\pm 1$.
+
+## Worked example
+
+The example tape is (price in ticks, size, side): (100, 4, +1), (101, 2, +1), (101, 6, −1), (100, 1, unknown), (102, 3, +1), then a feed gap, then (104, 5, −1). The ratio is 1, 1, 0, 0, 0.2, then $-1$.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/normalized-trade-imbalance" />
+
+## Output
+
+`imbalance` in $[-1,1]$ or invalid, `coverage`.
+
+## Limitations
+
+$\pm 1$ is easy to reach in small windows; use it with volume or count.
+
+## Implementation status
+
+Demonstration on this page.
+
+## Related
+
+[VPIN](../toxicity/vpin.mdx) averages the absolute value of this ratio over equal-volume buckets.

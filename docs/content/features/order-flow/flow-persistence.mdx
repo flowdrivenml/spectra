@@ -1,0 +1,64 @@
+---
+status: proposed
+description: Share of consecutive intervals whose net taker flow has the same sign.
+kind: feature
+inputs: trades
+operators: lag, ratio
+depends: order-flow/volume-delta, statistics/sign-persistence
+output: series
+incremental: delayed
+time: O(1) per event
+memory: O(1)
+clock: interval close
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+preview: \pi = P(z_k = z_{k-1})
+---
+# Flow persistence
+
+## Summary
+
+Whether net buying in one interval tends to be followed by net buying in the next.
+
+## Formulation
+
+Let $z_k = \operatorname{sign} \Delta_k$ be the sign of the [volume delta](volume-delta.mdx) of completed interval $k$. The measure is [sign persistence](../statistics/sign-persistence.mdx) applied to those signs, after dropping zeros:
+
+$$
+\pi = \frac{1}{n-1} \sum_{k=2}^{n} \mathbf 1[z_k = z_{k-1}] \in [0,1]
+$$
+
+The canonical page holds the identities with run counts and autocorrelation and the independence baseline. The same operator on individual trade sides is [directional persistence](../execution-patterns/directional-persistence.mdx). The two answer different questions: fills of one order make trade signs persistent, while interval signs depend on the interval clock.
+
+## Parameters
+
+| Parameter | Meaning |
+| --- | --- |
+| Interval clock | Time, volume or another [sampling rule](../sampling/index.mdx); part of the definition |
+| Number of intervals | Window over which pairs are counted |
+
+## Temporal behaviour and missing data
+
+Updated when an interval closes. A zero delta is skipped, which joins its neighbours; a gapped interval ends the chain instead, so no pair spans an outage.
+
+## Worked example
+
+Interval deltas $10, 5, 3, -4, -2, 7$ have signs $+,+,+,-,-,+$: three of five pairs match, $\pi = 0.6$, three runs with mean length 2.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/flow-persistence" />
+
+## Output
+
+`persistence`, `mean_run_length`, `pairs`.
+
+## Limitations
+
+Short windows give very noisy values, and persistence says nothing about the size of the flow.
+
+## Implementation status
+
+Demonstration on this page.

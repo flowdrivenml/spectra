@@ -1,0 +1,88 @@
+---
+status: proposed
+description: Cosine of the angle between the signed delta profiles of consecutive bars.
+nav: Delta cosine
+kind: feature
+inputs: trades, bars
+operators: lag, distance
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(L) per bar close
+memory: O(L) for the previous bar
+clock: bar close
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+preview: \cos(\delta^{(t)},\delta^{(t-1)})
+---
+# Cosine Similarity of Delta Profiles
+
+## Summary
+
+Near 1 when imbalance repeats with the same signs at the same prices, near −1 when the signs reverse in place.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section H, heading “Cosine Similarity of Delta Profiles”. Drafted formula:
+
+$$
+\frac{\sum_i\delta_i^{(t)}\delta_i^{(t-1)}}{\sqrt{\sum_i(\delta_i^{(t)})^2}\sqrt{\sum_i(\delta_i^{(t-1)})^2}}
+$$
+
+## Formulation
+
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+
+$$
+C_\delta=\frac{\sum_{i\in\mathcal I}\delta_i^{(t)}\delta_i^{(t-1)}}{\lVert\delta^{(t)}\rVert_2\,\lVert\delta^{(t-1)}\rVert_2}\in[-1,1]
+$$
+
+### Price alignment
+
+Levels are matched by **absolute price bucket** on the same grid; $\mathcal I$ is the union of both bars' levels and a price absent from a bar has volume zero. Matching by position within each bar, or by offset from each bar's close, compares different prices: it measures a change of shape, mixed with coordinate movement. A close-relative version is a legitimate separate feature and must be named as such ([price grids](../spatial/price-grids.mdx)).
+
+## Corrections, alternatives and interpretation
+
+Undefined when either bar is balanced at every price. A value near 0 means orthogonal, which includes bars that simply traded at different prices; publish the volume cosine or the price overlap with it. Only signed delta is required, so a signed-only footprint suffices.
+
+## State, timing and missing data
+
+Keeps the previous bar's per-price vector; evaluated at the close of bar $t$ (O(L) per bar close) and available then. The first bar, and the first bar after a feed gap or session reset, has no predecessor and yields no value.
+
+## Worked example
+
+Four absolute price levels, previous bar first. Buys $B^{(t-1)}=(2,4,6,0)$, sells $S^{(t-1)}=(4,4,2,0)$; buys $B^{(t)}=(1,3,9,5)$, sells $S^{(t)}=(3,3,3,1)$. Hence $v^{(t-1)}=(6,8,8,0)$, $v^{(t)}=(4,6,12,6)$, $\delta^{(t-1)}=(-2,0,4,0)$ and $\delta^{(t)}=(-2,0,6,4)$. Dot product $4+24=28$, squared norms $20$ and $56$: $C_\delta=28/\sqrt{1120}=0.8367$.
+
+Result: $\approx0.8367$.
+
+## Demonstration
+
+<FeatureDemo id="footprint/cosine-similarity-of-delta-profiles" />
+
+## Output
+
+One scalar per bar: dimensionless, in $[-1,1]$.
+
+## Limitations
+
+Scale-free, so a bar of tiny imbalances can match a large one perfectly.
+
+## Validation
+
+- Negating one bar negates the value.
+- Cauchy–Schwarz bound $\lvert C_\delta\rvert\le1$ up to rounding; clip only rounding error.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) stores signed net volume per price bucket, which is enough to derive this input, but it does not compute the feature.
+
+## References
+
+- G. Salton, A. Wong and C. S. Yang. A Vector Space Model for Automatic Indexing. Communications of the ACM 18(11), 613–620, 1975. [doi:10.1145/361219.361220](https://doi.org/10.1145/361219.361220). Vector-space similarity, in information retrieval.
+
+## Related
+
+[cosine similarity of volume profiles](cosine-similarity-of-volume-profiles.mdx), [change in total delta](change-in-total-delta.mdx), [correlation operator](../operators/correlation.mdx).

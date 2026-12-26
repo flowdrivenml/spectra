@@ -1,0 +1,68 @@
+---
+status: proposed
+description: Bits of surprise in the newest symbol under a model fitted only to earlier symbols.
+kind: feature
+inputs: features
+operators: histogram, log-transform
+depends: information/symbolization
+output: scalar
+incremental: yes
+time: O(1)
+memory: O(K)
+clock: one symbol
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: surprisal; self-information
+preview: I_t = -\log_2 \hat p_{t-1}(s_t)
+---
+
+# Statistical surprise
+
+## Summary
+
+The number of bits of surprise in the newest symbol under a model fitted only to earlier symbols.
+
+## Formulation
+
+With counts $c_a$ of the $n$ **earlier** symbols and pseudo-count $\kappa \gt 0$:
+
+$$
+I_t = -\log_2 \hat p_{t-1}(s_t), \qquad \hat p_{t-1}(a) = \frac{c_a + \kappa}{n + K\kappa}
+$$
+
+Non-negative; one bit for a first binary observation; unbounded as evidence accumulates against a symbol. $\kappa = 1/2$ is the Krichevsky–Trofimov rule. The mean of $I_t$ over a stretch is the log-loss of the model. In expectation it is never below the source's conditional entropy, and equals it only if the model assigns the true conditional probabilities.
+
+For a continuous variable the analogue is $-\log$ of a predictive density, which depends on the units of the variable; a volatility-surprise ratio is a different construction, in the [volatility family](../volatility/index.mdx).
+
+## Relation to sampling
+
+[Surprisal bars](../sampling/surprisal-bars.mdx) accumulate exactly this quantity for trade direction and close a bar at a threshold. This page is the per-observation feature; the decayed-count option and boundary rule are defined there.
+
+## Algorithm, state, complexity
+
+Score with the current counts, **then** update them. $O(1)$, $O(K)$. A gap keeps counts for frequency models; context models must drop the context.
+
+## Parameters
+
+$K$ (declared alphabet), $\kappa$, and optionally a decay half-life for counts. No default is justified beyond the stated conventions.
+
+## Worked example
+
+Past symbols $1,1,1$ and new symbol $0$, $K = 2$, $\kappa = 0.5$: $\hat p(0) = 0.5/4 = 1/8$, so $I = 3$ bits.
+
+<FeatureDemo id="statistics/statistical-surprise" />
+
+## Limitations
+
+Surprise relative to a frequency model says nothing about information in the economic sense. Early values mostly reflect $\kappa$.
+
+## References
+
+- C. E. Shannon, "A mathematical theory of communication", *Bell System Technical Journal* 27(3), 379–423, 1948. [DOI](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x). Self-information and entropy.
+- T. M. Cover and J. A. Thomas, *Elements of Information Theory*, 2nd edition, Wiley. [DOI](https://doi.org/10.1002/047174882X). Expected code length and the cost of a wrong model (Chapter 5).
+
+## Related
+
+[EWMA symbol entropy](../information/ewma-symbol-entropy.mdx), [KL divergence](../information/kl-divergence.mdx).

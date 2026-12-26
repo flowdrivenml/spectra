@@ -1,0 +1,65 @@
+---
+status: proposed
+description: Open interest of several venues converted to one unit and summed, with membership preserved.
+kind: feature
+inputs: open-interest, multi-venue
+operators: sum
+depends: structural/open-interest
+output: scalar
+incremental: yes
+time: O(1) per publication
+memory: O(venues)
+clock: open interest publications
+provenance: legacy
+review: verified
+fitted: no
+implementation: legacy
+aliases: total open interest; open interest level
+preview: \sum_v\kappa_v n_v
+---
+
+# Aggregate open interest
+
+## Summary
+
+Outstanding positions across venues, in base units. The single-venue observation is specified under [open interest](../structural/open-interest.mdx).
+
+## Formulation
+
+$$
+OI_t=\sum_{v\in V_t} \kappa_v\, n^v_t
+$$
+
+$\kappa_v$ converts venue $v$'s published unit to base units; for inverse or quote-denominated figures it is price dependent, see [units](index.mdx). Each contract outstanding has one long and one short, so this counts contracts, not participants.
+
+## Algorithm, state and complexity
+
+Latest value per venue: $O(1)$ per publication, $O(\lvert V\rvert)$ memory.
+
+## Temporal behaviour and missing data
+
+Publications arrive at different rates. Use each as of receipt with its age. When a venue goes stale, remove it **and report the changed membership**: otherwise the total drops and looks like closing positions.
+
+## Worked example
+
+5000 contracts of 0.001 base units and 30 base units give 35.
+
+## Demonstration
+
+<FeatureDemo id="derivatives/aggregate-open-interest" />
+
+## Behaviour of the legacy implementation
+
+`oiomnifier` summed the last value of each venue's minute into `total_oi` after per-venue conversions such as `value * 100 / price` for Binance inverse contracts. Some multipliers were, in the code's own comments, deduced from third-party aggregators rather than specifications. They must be verified before reuse.
+
+## Limitations
+
+Venues define and round open interest differently and some delay it.
+
+## Validation
+
+Removing a venue removes exactly its converted value.
+
+## Implementation status
+
+Implemented in legacy Spectra (Python) as `perp_total_oi`. Proposed for Spectra; website demonstration only.

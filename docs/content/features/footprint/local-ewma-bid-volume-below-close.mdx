@@ -1,0 +1,90 @@
+---
+status: exploratory
+description: Smoothed seller-initiated volume at up to k levels below the close, hypothesised as support.
+nav: Support mass
+kind: feature
+inputs: trades, bars
+operators: ewma, spatial-projection, sum
+depends: footprint/representation, footprint/local-window-state
+output: scalar
+incremental: yes
+time: O(k) per bar close
+memory: O(P) retained price levels
+clock: bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Support Mass
+preview: \sum_{\mathcal I_k^-}\tilde v_i^{bid}
+---
+# EWMA Bid Volume Below Close (Support Mass)
+
+## Summary
+
+Smoothed seller-initiated volume at up to k levels below the close, hypothesised as support.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “EWMA Bid Volume Below Close (Support Mass)”. Drafted formula:
+
+$$
+\text{SupportMass}=\sum_{i\in\mathcal I_k^{-}}\tilde v_i^{bid}
+$$
+
+## Formulation
+
+The per-price smoothed volumes $\tilde B_i$ (ask side, buyer-initiated), $\tilde S_i$ (bid side, seller-initiated), $\tilde v_i=\tilde B_i+\tilde S_i$, $\tilde\delta_i=\tilde B_i-\tilde S_i$, the close level $i_c$ and the window $\mathcal I_k=\{i:\lvert i-i_c\rvert\le k\}$ are defined once on [local window state](local-window-state.mdx).
+
+$$U_t=\sum_{i\in\mathcal I_k^{-}}\tilde S_{i,t},\qquad\mathcal I_k^{-}=\{i:1\le i_c-i\le k\}$$
+
+## Corrections, alternatives and interpretation
+
+The draft describes "persistent buy-side liquidity". The data are aggressive **sells** that executed below the current close. That buyers took that volume and price is now higher is observable; that buyers remain there is not. It is the mirror image of [resistance mass](local-ewma-ask-volume-above-close.mdx), not its negation.
+
+## Parameters
+
+| Symbol | Unit | Domain | Default |
+| --- | --- | --- | --- |
+| $k$ | levels | integer $\ge1$ | none justified |
+| $h$ | bars | $\gt0$ | none justified; see [window state](local-window-state.mdx) |
+
+## State, timing and missing data
+
+Reads the shared state after the closing bar has been folded in, then scans at most $2k+1$ levels (O(k) per bar close). Available at bar close, never intrabar, because both the state update and $i_c$ need the completed bar. It keeps no state of its own. It is undefined until the state has a first bar and after a gap reset; warm-up and reset rules are those of the [window state](local-window-state.mdx).
+
+## Worked example
+
+Shared fixture: close at tick 103, $k=3$, state values as ask/bid for ticks 100 to 106: $2/8$, $1/1$, $3/3$, **$5/3$**, $0/0$, $10/4$, $5/3$. A level at tick 107 lies outside the window. Totals $\tilde v=(10,2,6,8,0,14,8)$, delta $\tilde\delta=(-6,0,0,2,0,6,2)$. Below the close: $U=8+1+3=12$.
+
+Result: $12$.
+
+## Demonstration
+
+<FeatureDemo id="footprint/local-ewma-bid-volume-below-close" />
+
+## Output
+
+One scalar per bar: volume units, $\ge0$.
+
+## Limitations
+
+Which volume counts as below depends on the close; a one-tick move reassigns a level.
+
+## Validation
+
+- Mirroring prices and swapping sides maps it onto resistance mass.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation.
+
+## References
+
+- K. A. Kavajecz and E. R. Odders-White. Technical Analysis and Liquidity Provision. The Review of Financial Studies 17(4), 1043–1071, 2004. [doi:10.1093/rfs/hhg057](https://doi.org/10.1093/rfs/hhg057). Reports that support and resistance levels coincide with peaks in limit-order-book depth; it studies resting depth, not executed volume.
+- C. L. Osler. Currency Orders and Exchange Rate Dynamics: An Explanation for the Predictive Success of Technical Analysis. The Journal of Finance 58(5), 1791–1819, 2003. [doi:10.1111/1540-6261.00588](https://doi.org/10.1111/1540-6261.00588). Clustering of stop-loss and take-profit orders in currencies; not footprint volume.
+
+## Related
+
+[local ewma ask volume above close](local-ewma-ask-volume-above-close.mdx), [local resistance support mass ratio](local-resistance-support-mass-ratio.mdx), [local ewma bid volume](local-ewma-bid-volume.mdx).

@@ -1,0 +1,61 @@
+---
+status: proposed
+description: Entropy divided by its maximum, so alphabets of different sizes share one range.
+kind: feature
+inputs: features
+operators: entropy-estimator, normalization
+depends: information/shannon-entropy
+output: scalar
+incremental: yes
+time: O(1) after entropy
+memory: O(1)
+clock: that of the estimator
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: relative entropy of a source (Shannon); redundancy; efficiency
+preview: \eta = H / \log_2 K
+---
+
+# Normalized entropy and redundancy
+
+## Summary
+
+Entropy divided by its maximum, so that alphabets of different sizes share the range $[0,1]$.
+
+## Formulation
+
+$$
+\eta = \frac{H(p)}{\log_2 K}, \qquad R = 1 - \eta, \qquad K \ge 2
+$$
+
+$K$ is the **declared** alphabet size, not the number of symbols seen in the window. Dividing by $\log_2 \hat K$ makes a window that contains only two of ten symbols, equally often, report 1. $K = 1$ is undefined.
+
+$R$ and $\eta$ are exact complements: store one. $R$ is what the [original Spectra draft: Shannon entropy](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_entropy_shannon_ewma.md) draft calls redundancy. For word entropy the maximum is $w \log_2 K$.
+
+## Provenance
+
+Elementary normalization of [Shannon entropy](shannon-entropy.mdx); it appears as redundancy in Shannon (1948) and in the original draft.
+
+## Parameters, state, availability
+
+One parameter, $K$. State and availability are those of the underlying estimator. Plug-in bias is inherited: $\eta$ of a short window is too low even for a uniform source.
+
+## Worked example
+
+Symbols $0,0,1,2$ with $K = 4$: $H = 1.5$ bits, $\eta = 1.5/2 = 0.75$, $R = 0.25$.
+
+<FeatureDemo id="information/normalized-entropy" />
+
+## Limitations
+
+Equal normalized values on different alphabets do not mean equal structure. A symbol that cannot occur (for example "unknown side" on a venue that always reports it) inflates $K$ and lowers $\eta$.
+
+## References
+
+- C. E. Shannon, "A mathematical theory of communication", *Bell System Technical Journal* 27(3), 379–423, 1948. [DOI](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x). Discusses relative entropy of a source and redundancy.
+
+## Related
+
+[Normalization operator](../operators/normalization.mdx), [EWMA symbol entropy](ewma-symbol-entropy.mdx), [permutation entropy](permutation-entropy.mdx).

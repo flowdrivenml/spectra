@@ -1,0 +1,92 @@
+---
+status: proposed
+description: The number of price levels at which buyer-initiated volume exceeded seller-initiated volume.
+nav: Ask-dominant count
+kind: feature
+inputs: trades
+operators: sum
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: AskDominantCount; buy-dominant level count
+preview: \#\{i:\Delta_i>0\}
+---
+# Count of Ask-Dominant Levels
+
+## Summary
+
+Breadth of buying: how many prices had more volume lifted at the ask than hit at the bid.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Count of Ask-Dominant Levels”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{AskDominantCount} = \sum_i \mathbf 1(\delta_i>0)
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+n^{+}=\sum_{i=1}^{L}\mathbf 1(B_i>S_i),\qquad 0\le n^{+}\le\lvert\mathcal A\rvert
+$$
+
+Ask-dominant means buyer-initiated dominant, following the original convention $\delta_i=v_i^{ask}-v_i^{bid}$. Balanced and empty levels count for neither side:
+
+$$
+n^{+}+n^{-}+n^{0}=L .
+$$
+
+## Algorithm
+
+Keep $\Delta_i$ and the count. After a trade, adjust the count only if the sign of $\Delta_i$ at that level changed.
+
+## Missing data and numerical behaviour
+
+Ties are exact equality of quantities, so use integer quantity units. A level with one tiny buy counts as much as a large node.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+Positive deltas occur at prices 101, 102 and 104, so $n^+=3$ of $L=5$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/count-of-ask-dominant-levels" />
+
+## Variants
+
+**Ratio-thresholded variant**: count levels with $\Delta_i/V_i>\theta$, $\theta\in[0,1)$. No default is justified.
+
+## Limitations
+
+Counts depend strongly on bucket width and on the bar's price range.
+
+## Validation
+
+Never exceeds the number of traded levels; swaps with the bid-dominant count when sides are flipped.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Bid-dominant count](count-of-bid-dominant-levels.mdx), [ask-dominant fraction](fraction-of-ask-dominant-levels.mdx).

@@ -1,0 +1,85 @@
+---
+status: proposed
+description: Smoothed traded volume within k price levels of the close.
+nav: Local volume
+kind: feature
+inputs: trades, bars
+operators: ewma, spatial-projection, sum
+depends: footprint/representation, footprint/local-window-state
+output: scalar
+incremental: yes
+time: O(k) per bar close
+memory: O(P) retained price levels
+clock: bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: \sum_{\lvert i-i_c\rvert\le k}\tilde v_i
+---
+# Local Total EWMA Volume (±k)
+
+## Summary
+
+Smoothed traded volume within k price levels of the close.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Local Total EWMA Volume (±k)”. Drafted formula:
+
+$$
+\sum_{i\in\mathcal I_k}\tilde v_i
+$$
+
+## Formulation
+
+The per-price smoothed volumes $\tilde B_i$ (ask side, buyer-initiated), $\tilde S_i$ (bid side, seller-initiated), $\tilde v_i=\tilde B_i+\tilde S_i$, $\tilde\delta_i=\tilde B_i-\tilde S_i$, the close level $i_c$ and the window $\mathcal I_k=\{i:\lvert i-i_c\rvert\le k\}$ are defined once on [local window state](local-window-state.mdx).
+
+$$\mathrm{LV}_t=\sum_{i\in\mathcal I_k}\tilde v_{i,t}$$
+
+## Corrections, alternatives and interpretation
+
+The draft calls this "persistent liquidity". It is remembered **executed** volume: orders that rested there have been consumed, and nothing says any remain. For displayed size use the [depth profile](../spatial/depth-profile.mdx). Identity: $\mathrm{LV}$ is the sum of [local bid](local-ewma-bid-volume.mdx) and [local ask volume](local-ewma-ask-volume.mdx), because EWMA is linear.
+
+## Parameters
+
+| Symbol | Unit | Domain | Default |
+| --- | --- | --- | --- |
+| $k$ | levels | integer $\ge1$ | none justified |
+| $h$ | bars | $\gt0$ | none justified; see [window state](local-window-state.mdx) |
+
+## State, timing and missing data
+
+Reads the shared state after the closing bar has been folded in, then scans at most $2k+1$ levels (O(k) per bar close). Available at bar close, never intrabar, because both the state update and $i_c$ need the completed bar. It keeps no state of its own. It is undefined until the state has a first bar and after a gap reset; warm-up and reset rules are those of the [window state](local-window-state.mdx).
+
+## Worked example
+
+Shared fixture: close at tick 103, $k=3$, state values as ask/bid for ticks 100 to 106: $2/8$, $1/1$, $3/3$, **$5/3$**, $0/0$, $10/4$, $5/3$. A level at tick 107 lies outside the window. Totals $\tilde v=(10,2,6,8,0,14,8)$, delta $\tilde\delta=(-6,0,0,2,0,6,2)$. $\mathrm{LV}=10+2+6+8+0+14+8=48$.
+
+Result: $48$.
+
+## Demonstration
+
+<FeatureDemo id="footprint/local-total-ewma-volume" />
+
+## Output
+
+One scalar per bar: volume units, $\ge0$.
+
+## Limitations
+
+Depends on $k$, bucket width, half-life and bar clock. It jumps when the close moves and levels enter or leave the window.
+
+## Validation
+
+- Equals local bid plus local ask.
+- Non-decreasing in $k$.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation.
+
+## Related
+
+[local ewma bid volume](local-ewma-bid-volume.mdx), [local ewma ask volume](local-ewma-ask-volume.mdx), [total volume](total-volume.mdx).

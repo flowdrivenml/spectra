@@ -1,0 +1,55 @@
+---
+status: proposed
+description: Asymmetry of the distribution of values in a window.
+kind: feature
+inputs: features
+operators: rolling-moments
+output: scalar
+incremental: yes
+time: O(1)
+memory: O(n)
+clock: one observation
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: g_1 = m_3 / m_2^{3/2}
+---
+
+# Skewness
+
+## Summary
+
+Asymmetry of the distribution of the values in a window.
+
+## Formulation
+
+$$
+g_1 = \frac{m_3}{m_2^{3/2}}, \qquad G_1 = g_1\,\frac{\sqrt{n(n-1)}}{n-2}
+$$
+
+with central moments $m_k$ using divisor $n$. $g_1$ is the moment estimator; $G_1$ the common small-sample adjustment ($n \ge 3$). Dimensionless, sign positive for a longer right tail. Undefined when $m_2 = 0$. State which is emitted.
+
+Skewness over observations in **time**, as here, differs from skewness of a profile over **price levels** weighted by volume, which is a [footprint](../footprint/representation.mdx) or order-size construction.
+
+## Algorithm, state, complexity
+
+Keep power sums of values shifted by a reference level, or update central moments with add and remove formulas; see [rolling moments](../operators/rolling-moments.mdx). $O(1)$ per value, $O(n)$ memory. Third powers amplify cancellation: recompute periodically.
+
+## Worked example
+
+$1,1,1,5$: mean 2, $m_2 = 3$, $m_3 = 6$, $g_1 = 6/3^{1.5} = 1.1547$.
+
+<FeatureDemo id="statistics/skewness" />
+
+## Limitations
+
+Very high sampling variance for heavy-tailed data; if the third moment does not exist the estimate does not converge. One trade can determine the value.
+
+## References
+
+- D. N. Joanes and C. A. Gill, "Comparing measures of sample skewness and kurtosis", *Journal of the Royal Statistical Society: Series D* 47(1), 183–189, 1998. [DOI](https://doi.org/10.1111/1467-9884.00122). Compares the common definitions and their bias.
+
+## Related
+
+[Kurtosis](kurtosis.mdx).

@@ -1,0 +1,67 @@
+---
+status: proposed
+nav: Response function
+description: Average signed mid-price change a given number of trades after a trade.
+kind: feature
+inputs: trades, quotes
+operators: lag, rolling-moments
+depends: structural/trade-direction, structural/mid-price
+output: vector
+incremental: delayed
+time: O(number of lags) per trade
+memory: O(largest lag)
+clock: trade
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: price response function; price response R(l)
+preview: R(\ell) = \langle s_n (m_{n+\ell} - m_n) \rangle
+---
+# Price response function
+
+## Summary
+
+How far the mid has moved, on average and in the direction of the trade, $\ell$ trades later.
+
+## Formulation
+
+With $m_n$ the mid immediately before trade $n$ and $s_n$ its sign, Bouchaud, Gefen, Potters and Wyart (2004) study
+
+$$
+R(\ell) = \langle s_n (m_{n+\ell} - m_n) \rangle
+$$
+
+Their work shows that $R(\ell)$ is not the impact of one trade: order signs are strongly autocorrelated, so it accumulates the effects of the correlated trades that follow.
+
+## Algorithm and availability
+
+The pair for trade $n$ becomes known when trade $n+\ell$ arrives. Keep the last $\ell$ pairs $(s, m)$; on each new trade, complete the oldest one and add it to a running mean. The value published at trade $t$ uses only trades up to $t$: it is a causal summary **of the past**, while the per-trade term belongs to trade $n$ only as a label.
+
+## Conventions
+
+Lag counts all trades; one with unknown sign advances the count and contributes no term. Aggregating prints of one aggressive order first gives a different function from using raw prints. Pairs do not cross a gap. Cumulative mean here; a window or EWMA is a declared variant.
+
+## Parameters
+
+Lag $\ell$ (or a set of lags), averaging scheme, optional size weighting.
+
+## Worked example
+
+$\ell = 1$. Trade signs $+, +, -, +$ with prior mids $101, 102, 101, 100$. Terms: $+1(102-101) = 1$, $+1(101-102) = -1$, $-1(100-101) = 1$. Running means $1, 0, 1/3$.
+
+## Demonstration
+
+<FeatureDemo id="impact/response-function" />
+
+## Limitations
+
+Unconditional average, noisy at long lags, affected by overlap between pairs, which also invalidates naive standard errors.
+
+## References
+
+- J.-P. Bouchaud, Y. Gefen, M. Potters and M. Wyart, "Fluctuations and response in financial markets: the subtle nature of 'random' price changes", *Quantitative Finance* 4(2), 2004. [doi:10.1080/14697680400000022](https://doi.org/10.1080/14697680400000022)
+
+## Related
+
+[Delayed impact](delayed-impact.mdx) (the same idea with a time horizon) · [Permanent impact](permanent-impact.mdx)

@@ -1,0 +1,68 @@
+---
+status: proposed
+description: Number of buyer-initiated trades minus seller-initiated trades, and the family of signed-trade sums.
+kind: feature
+inputs: trades
+operators: sum
+depends: structural/trade-direction, structural/trade-count
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each trade
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: tick imbalance; count imbalance; signed trade count
+preview: \mathrm{TI} = N_b - N_s
+---
+# Trade imbalance
+
+## Summary
+
+The difference between the number of buyer- and seller-initiated trades. It is the count-weighted member of a family of signed sums.
+
+## Formulation
+
+$$
+\mathrm{TI}_W = \sum_{i \in W} s_i = N_b - N_s
+$$
+
+The family $\sum_{i \in W} s_i w_i$ has three common weights:
+
+| Weight $w_i$ | Name | Page |
+| --- | --- | --- |
+| 1 | Trade-count imbalance | this page |
+| $v_i$ | Volume delta | [volume delta](volume-delta.mdx) |
+| $d_i$ | Notional delta | [signed notional](../structural/signed-notional.mdx) |
+
+Each has a ratio form on [normalized trade imbalance](normalized-trade-imbalance.mdx).
+
+## Three different "imbalances"
+
+Trade imbalance counts **executions**. [Depth imbalance](../structural/depth-imbalance.mdx) compares **resting** size at one instant. [Order flow imbalance](order-flow-imbalance.mdx) sums signed **changes** of the best quotes. They have different inputs and are not substitutes.
+
+## Temporal behaviour and missing data
+
+A window reducer. Unknown signs are excluded and counted. Sums restart at every feed segment: flow during an outage is unknown, so a value that spans it would be wrong rather than merely stale.
+
+## Worked example
+
+The example tape is (price in ticks, size, side): (100, 4, +1), (101, 2, +1), (101, 6, −1), (100, 1, unknown), (102, 3, +1), then a feed gap, then (104, 5, −1). The count imbalance runs 1, 2, 1, 1, 2, then $-1$.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/trade-imbalance" />
+
+## Output
+
+`trade_imbalance` (trades), `buy_count`, `sell_count`, `unknown_count`.
+
+## Limitations
+
+A thousand one-lot prints outweigh one large trade, and the number of prints depends on venue aggregation. Splitting one order into child orders changes the value.
+
+## Implementation status
+
+Demonstration on this page. FinThesis uses it as a bar-closing statistic; see [tick imbalance bars](../sampling/tick-imbalance-bars.mdx).

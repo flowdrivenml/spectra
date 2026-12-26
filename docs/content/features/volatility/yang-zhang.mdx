@@ -1,0 +1,75 @@
+---
+status: proposed
+description: Multi-bar variance estimator combining opening jumps, open-to-close variance and Rogers–Satchell.
+kind: feature
+inputs: bars
+operators: rolling-moments
+depends: volatility/rogers-satchell
+output: scalar
+incremental: yes
+time: O(1) per bar with running sums
+memory: O(n)
+clock: completed bar
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+preview: V_o+kV_c+(1-k)V_{RS}
+---
+
+# Yang–Zhang estimator
+
+## Summary
+
+Yang and Zhang (2000) add the variance of the jump between the previous close and the open to a weighted mix of open-to-close and [Rogers–Satchell](rogers-satchell.mdx) variance. It is a new addition to the Spectra catalogue.
+
+## Formulation
+
+For bars $i = 1..n$ (with $n \ge 2$), $o_i = \ln(O_i/C_{i-1})$, $c_i = \ln(C_i/O_i)$:
+
+$$
+V = V_o + k V_c + (1-k)V_{RS}, \qquad k = \frac{0.34}{1.34 + \frac{n+1}{n-1}} .
+$$
+
+$V_o$ and $V_c$ are sample variances of $o_i$ and $c_i$ with divisor $n-1$; $V_{RS}$ is the mean Rogers–Satchell value.
+
+## Applicability
+
+The estimator was designed for markets with closed periods. On continuously traded data with contiguous bars, $O_i$ is nearly $C_{i-1}$, so $V_o$ is close to zero and carries little information. Across a feed gap $o_i$ would measure unobserved movement and must not be used unless that is intended.
+
+## State, warm-up and missing data
+
+Needs $n+1$ bars: the first supplies only a previous close. A gap restarts the window.
+
+## Worked example
+
+Bars $(100,101,99,100)$, $(101,103,100,102)$, $(101,102,98,99)$, so $n=2$: $V_o = 19\,607$, $V_c = 44\,560$, $V_{RS} = 49\,430$, $k = 0.0783$, giving $V = 68\,655$ bp².
+
+## Demonstration
+
+<FeatureDemo id="volatility/yang-zhang" />
+
+## Limitations
+
+The optimality argument assumes Brownian motion with constant parameters inside the window. Very small windows give noisy $V_o$ and $V_c$.
+
+## Validation
+
+Flat identical bars give zero; price rescaling leaves the value unchanged.
+
+## Output
+
+`yang_zhang_variance` (squared log units per bar).
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Dennis Yang, Qiang Zhang. Drift-independent volatility estimation based on high, low, open, and close prices. *Journal of Business* 73(3), 2000. [doi:10.1086/209650](https://doi.org/10.1086/209650)
+- L. C. G. Rogers, S. E. Satchell. Estimating variance from high, low and closing prices. *Annals of Applied Probability* 1(4), 1991. [doi:10.1214/aoap/1177005835](https://doi.org/10.1214/aoap/1177005835)
+
+## Related
+
+[Parkinson](parkinson.mdx), [Garman–Klass](garman-klass.mdx).

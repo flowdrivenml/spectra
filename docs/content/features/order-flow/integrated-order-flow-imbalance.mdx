@@ -1,0 +1,76 @@
+---
+status: proposed
+description: Projection of depth-scaled multi-level order flow imbalance onto its first principal component.
+kind: feature
+inputs: l2
+operators: normalization, sum
+depends: order-flow/multi-level-order-flow-imbalance
+output: series
+incremental: delayed
+time: O(M) per interval after fitting
+memory: O(M)
+clock: interval close
+provenance: established-math
+review: verified
+fitted: yes
+implementation: demonstration
+preview: w_1^{\top} \tilde o / \lVert w_1 \rVert_1
+---
+# Integrated order flow imbalance
+
+## Summary
+
+Cont, Cucuringu and Zhang compress the [multi-level vector](multi-level-order-flow-imbalance.mdx) into one number with principal component analysis.
+
+## Formulation
+
+1. Scale each component by the average depth $Q_k$ over the same interval and ranks:
+
+$$
+\tilde o_{k,m} = \frac{\mathrm{OFI}_{k,m}}{Q_k}
+$$
+
+2. On a past sample, take the first principal component $w_1$ of the vectors $\tilde o_k$.
+3. Project, normalizing by the $\ell_1$ norm:
+
+$$
+\mathrm{OFI}^{I}_k = \frac{w_1^{\top} \tilde o_k}{\lVert w_1 \rVert_1}
+$$
+
+The sign of an eigenvector is arbitrary. Fix it, for example by requiring $\sum_m w_{1,m} > 0$, or refits will flip the series.
+
+## Inputs, state and warm-up
+
+Online state is the loading vector and the current interval sums: $O(M)$. No value exists before a fitting sample has closed.
+
+## Temporal behaviour
+
+The loadings are **fitted**. A value for interval $k$ may use only loadings estimated on intervals that ended before $k$; fitting on the whole sample leaks the future. The output carries the loading version. The value is available when the interval closes.
+
+## Gaps and missing data
+
+Intervals with a gap or fewer than $M$ ranks are excluded from fitting and give no value. $Q_k = 0$ is invalid.
+
+## Worked example
+
+Raw values $(9, 11, -5)$, depth $Q = 10$ and loadings $(0.6, 0.6, 0.4)$: scaled values $(0.9, 1.1, -0.5)$, dot product $1.0$, $\ell_1$ norm $1.6$, result $0.625$. The loadings are invented, not estimated.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/integrated-order-flow-imbalance" />
+
+## Output
+
+`integrated_ofi` (dimensionless), `loading_version`.
+
+## Limitations
+
+The first component maximizes variance of order flow, not association with price. The paper reports higher explanatory power for contemporaneous returns on US equities; that result is not evidence for other markets or for forecasting.
+
+## Implementation status
+
+Demonstration of the projection with given loadings. No fitting implementation.
+
+## References
+
+- R. Cont, M. Cucuringu and C. Zhang, "Cross-impact of order flow imbalance in equity markets", *Quantitative Finance* 23(10), 2023, 1373–1393. [doi:10.1080/14697688.2023.2236159](https://doi.org/10.1080/14697688.2023.2236159); preprint [arXiv:2112.13213](https://arxiv.org/abs/2112.13213).

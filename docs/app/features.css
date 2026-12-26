@@ -1,0 +1,270 @@
+/* Feature demonstrations and catalogue. Builds on the .lab panel. */
+.feat input[type="number"],
+.feat-sequence {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--color-fd-background);
+  padding: 0.15rem 0.35rem;
+  max-width: 100%;
+}
+.feat input[type="number"] {
+  width: 4.6rem;
+  text-align: right;
+}
+.feat-sequence {
+  width: 100%;
+  font-family: var(--font-mono);
+}
+.feat input[type="range"] {
+  max-width: 100%;
+  accent-color: var(--primary);
+}
+.feat button[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.feat button:focus-visible,
+.feat summary:focus-visible,
+.feat input:focus-visible,
+.feat select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.feat-event {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.feat-value output {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--heading);
+  font-variant-numeric: tabular-nums;
+}
+.feat-value span,
+.feat-note,
+.feat-loading {
+  color: var(--color-fd-muted-foreground);
+}
+.lab.feat circle.point {
+  fill: var(--cyan);
+}
+.lab.feat .lab-panels dl {
+  display: block;
+}
+.lab.feat .lab-panels dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+  border-bottom: 1px solid var(--line);
+  padding: 0.1rem 0;
+}
+.lab.feat [role="alert"] {
+  color: var(--coral);
+}
+.feat .table-scroll {
+  overflow-x: auto;
+}
+.feat-levels tr[data-close] td {
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+}
+.feat-bar {
+  display: inline-block;
+  position: relative;
+  width: 6rem;
+  height: 0.7rem;
+  margin-right: 0.4rem;
+  background: linear-gradient(var(--strong), var(--strong)) center / 1px 100%
+    no-repeat;
+}
+.feat-bar span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.feat-bar .positive {
+  background: var(--mint);
+}
+.feat-bar .negative {
+  background: var(--coral);
+}
+.feat-catalogue fieldset {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.3rem 0.7rem;
+  margin-bottom: 0.7rem;
+  min-width: 0;
+}
+.feat-catalogue fieldset label {
+  display: inline-block;
+  margin-right: 0.9rem;
+}
+.feat-catalogue fieldset p {
+  margin: 0.2rem 0 0;
+  color: var(--color-fd-muted-foreground);
+}
+.feat-catalogue .lab-params label,
+.feat-catalogue .lab-params select,
+.feat-catalogue .lab-controls select {
+  max-width: 100%;
+}
+.feat-cards {
+  list-style: none;
+  padding: 0;
+}
+.feat-card {
+  border-top: 1px solid var(--line);
+  padding: 0.7rem 0;
+  overflow-wrap: anywhere;
+}
+.feat-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  margin: 0;
+}
+.feat-card h3 a {
+  color: var(--primary);
+}
+.feat-card h3 small {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  margin-left: 0.6rem;
+  color: var(--color-fd-muted-foreground);
+}
+.feat-math {
+  overflow-x: auto;
+  padding: 0.3rem 0;
+  font-size: 1.05rem;
+}
+.feat-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.2rem;
+  margin: 0.3rem 0;
+}
+.feat-facts dt {
+  color: var(--color-fd-muted-foreground);
+  font-size: 0.7rem;
+}
+.feat-facts dd {
+  margin: 0;
+}
+.feat-card ul,
+.feat-graph ul {
+  list-style: none;
+  padding-left: 0.9rem;
+  border-left: 1px solid var(--line);
+}
+.feat-ranked {
+  list-style: none;
+  padding: 0;
+}
+.feat-ranked button {
+  border: 0;
+  padding: 0;
+  text-align: left;
+  color: var(--primary);
+}
+@media (max-width: 640px) {
+  .feat input[type="number"] {
+    width: 3.6rem;
+  }
+  .feat-levels td,
+  .feat-levels th {
+    padding-inline: 0.2rem;
+    white-space: normal;
+  }
+}
+
+/* Feature Laboratory page. */
+.flab-branch {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.2rem 0.7rem;
+  margin-bottom: 0.6rem;
+  min-width: 0;
+}
+.flab .lab-controls label,
+.flab .lab-controls select {
+  max-width: 100%;
+  min-width: 0;
+}
+.flab-scroll {
+  overflow: auto;
+  max-width: 100%;
+}
+.lab .flab-graph {
+  margin: 0;
+  max-width: none;
+}
+.lab .flab-graph text {
+  font-size: 11px;
+  fill: var(--color-fd-foreground);
+}
+.flab-graph rect {
+  fill: var(--color-fd-card);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.flab-graph [data-use="shared"] rect {
+  stroke: var(--mint);
+}
+.flab-graph [data-use="B"] rect {
+  stroke: var(--blue);
+}
+.flab-graph [data-use="A"] rect {
+  stroke: var(--cyan);
+}
+.flab-graph [data-changed] rect {
+  stroke: var(--gold);
+  stroke-dasharray: 5 3;
+}
+.flab-graph [data-active] rect {
+  stroke-width: 3;
+}
+.flab-graph .edge {
+  stroke: var(--color-fd-muted-foreground);
+}
+.lab .flab-graph marker path {
+  fill: var(--color-fd-muted-foreground);
+}
+.flab-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin: 0 0 0.5rem;
+}
+.flab-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 1.2rem;
+  margin-right: 0.3rem;
+  vertical-align: middle;
+  border-top: 2px solid var(--cyan);
+}
+.flab-legend [data-tone="threshold"]::before {
+  border-top: 2px dashed var(--gold);
+}
+.flab-legend [data-tone="venue-b"]::before {
+  border-top: 2px dashed var(--blue);
+}
+
+/* Wide graphs and tables scroll inside the laboratory, not the page. */
+.flab,
+.flab * {
+  min-width: 0;
+}
+/* Absolutely positioned (screen-reader only) labels must not escape. */
+.table-scroll,
+.flab-scroll {
+  position: relative; /* keeps visually hidden labels inside the scroll box */
+}
+.flab {
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.lab .flab-scroll {
+  display: block;
+  width: 100%;
+  overflow: auto;
+}

@@ -1,0 +1,54 @@
+---
+status: proposed
+description: Signed distance from the mid in basis points, comparable across price levels.
+nav: Mid-relative basis-point grid
+kind: method
+inputs: trades,l2
+operators: spatial-projection
+depends: spatial/price-grids
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: none
+aliases: bps grid; mid-relative grid
+preview: d=10^4(p-m)/m
+---
+
+# Mid-relative basis-point grid
+
+## Formulation
+
+$$
+d_t(p) = 10^4\,\frac{p - m_t}{m_t}, \qquad b_t(p) = \Big\lfloor \frac{d_t(p)}{h} \Big\rfloor
+$$
+
+with bucket width $h$ in bps. Bids have $d < 0$, asks $d > 0$ whenever the book is neither crossed nor locked, so bucket $-1$ is the first bid bucket and bucket 0 the first ask bucket. Trades can print at any sign.
+
+## Precision
+
+Test the boundary with integers: with mid stored as $M = 2m$ in ticks, $d = 10^4 (2p - M)/M$, so $b = \lfloor 10^4 (2p - M) / (hM) \rfloor$ for integer $h$, with floor division.
+
+## Resolution
+
+One tick is $10^4 \tau/m$ bps. When $h$ is smaller than that, buckets alternate between empty and occupied for no market reason. Require $h \ge 10^4\tau/m$ or use [rank](rank-based-depth.mdx) or tick coordinates.
+
+## Availability
+
+Needs both sides of the book at or before $t$. One-sided or crossed books give no value.
+
+## Example
+
+$m = 100\,000$, $h = 5$: an ask at 100 060 has $d = 6$ bps, bucket 1; a bid at 99 990 has $d = -1$ bps, bucket $-1$.
+
+## Related
+
+[Relative price grid](relative-price-grid.mdx) · [Geometric grid](geometric-grid.mdx) · [Mid-price](../structural/mid-price.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

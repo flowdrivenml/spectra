@@ -1,0 +1,60 @@
+---
+status: proposed
+description: Time until a declared share of suddenly lost depth has returned.
+nav: Depth recovery
+kind: feature
+inputs: l2
+depends: liquidity/visible-liquidity
+output: event
+incremental: delayed
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: adaptation
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: replenishment time
+preview: \rho=(D-\underline D)/(D^- -\underline D)
+---
+
+# Depth recovery
+
+## Formulation
+
+A shock occurs at book $t_0$ when $D_{t_0} \le (1 - \sigma) D^-$, with $D^-$ the previous book's depth in the chosen region and $\sigma \in (0,1)$. With the running trough $\underline D_t = \min_{[t_0,t]} D$:
+
+$$
+\rho_t = \frac{D_t - \underline D_t}{D^- - \underline D_t}, \qquad
+\tau = \min\{t > t_0 : \rho_t \ge r\} - t_0
+$$
+
+$D^- > \underline D_t$, so the ratio is defined. The trough is causal: a later, lower value restarts the fraction, it does not revise the past.
+
+## Algorithm
+
+One episode at a time: further drops during an open episode lower the trough. $O(1)$ state per region.
+
+## Worked example
+
+Depth 20, 6, 10, 18 at 0, 100, 300, 500 ms with $\sigma = 0.5$, $r = 0.8$: shock at 100; $\rho = 4/14$ at 300 and $12/14$ at 500, so $\tau = 400$ ms.
+
+## Demonstration
+
+<FeatureDemo id="liquidity/depth-recovery" />
+
+## Availability and censoring
+
+Known at recovery. Gap or coverage loss censors. A region defined around a moving mid confounds recovery with price movement: fix absolute prices at $t_0$, or say that it follows the mid.
+
+## Limitations
+
+A shock between two publications that already recovered is invisible. The trigger compares consecutive books, so depth that drains in many small steps never opens an episode, however large the total loss; a reference taken over a past window is a different variant.
+
+## Related
+
+[Resilience](liquidity-resilience.mdx) · [Replenishment](liquidity-replenishment.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

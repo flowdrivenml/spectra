@@ -1,0 +1,96 @@
+---
+status: proposed
+description: The population skewness of per-level delta values over the price ladder, ignoring where the levels are.
+nav: Delta skewness
+kind: feature
+inputs: trades
+operators: rolling-moments
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+aliases: DeltaSkew
+preview: \tfrac1L\sum_i(\Delta_i-\bar\Delta)^3/\sigma_\Delta^3
+---
+# Delta skew across levels
+
+## Summary
+
+Whether the set of level deltas has a longer tail on the buying or the selling side.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Delta Skew Across Levels”. The statistic itself is standard; applying it across footprint levels is the draft's choice. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{DeltaSkew} = \frac{\mathbb E[(\delta_i-\mu_\delta)^3]}{\sigma_\delta^3}
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+The expectation is uniform over the $L$ ladder levels, empty ones included:
+
+$$
+\bar\Delta=\frac1L\sum_i\Delta_i,\quad
+m_k=\frac1L\sum_i(\Delta_i-\bar\Delta)^k,\quad
+\gamma_1=\frac{m_3}{m_2^{3/2}},\quad m_2>0
+$$
+
+It is permutation invariant: it says nothing about asymmetry in price, only about the distribution of the $L$ values. It is dimensionless, changes sign under a side swap and satisfies $\lvert\gamma_1\rvert\le(L-2)/\sqrt{L-1}$ for $L\ge2$, the value for one level differing from all others (Wilkins, 1944).
+
+## Algorithm
+
+At the close, compute the mean, then the second and third central moments, or use one-pass central-moment updates.
+
+## Missing data and numerical behaviour
+
+Undefined when all level deltas are equal, including every one-level bar. With two levels it is always zero when defined. Cubing large integer quantities needs wide integers or scaling before floating point.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+$\Delta=(-6,4,8,0,2)$ has $\bar\Delta=1.6$, $m_2=21.44$ and $m_3=-33.408$, so $\gamma_1\approx-0.33652$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/delta-skew-across-levels" />
+
+## Variants
+
+Excluding empty levels changes both $L$ and the value; it is a labelled variant. Bias-adjusted sample skewness multiplies by $\sqrt{L(L-1)}/(L-2)$ and is not used here.
+
+## Limitations
+
+Sensitive to single extreme levels, and unstable when $L$ is small.
+
+## Validation
+
+Compare with a reference statistics library in population mode; check scale invariance and the bound.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## References
+
+- J. E. Wilkins. A Note on Skewness and Kurtosis. *The Annals of Mathematical Statistics* 15(3), 333–335, 1944. [doi:10.1214/aoms/1177731243](https://doi.org/10.1214/aoms/1177731243). Cited for sample bounds on skewness; it is not a source for this footprint feature.
+
+## Related
+
+[Delta kurtosis](delta-kurtosis-across-levels.mdx), [delta dispersion](delta-dispersion-standard-deviation.mdx).

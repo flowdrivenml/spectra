@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Fraction of realized variance attributed to continuous movement.
+kind: feature
+inputs: features
+operators: ratio
+depends: volatility/cont-var
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: cont_ratio
+preview: C_t/(RV_t+\varepsilon)
+---
+
+# Continuous share of variance
+
+## Summary
+
+One minus the [jump share](jump-ratio.mdx).
+
+## Provenance
+
+`cont_ratio` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “cont_ratio — Continuous Share of Variance”.
+
+## Formulation
+
+$$\frac{C_t}{RV_t+\varepsilon} \in [0,1], \qquad \frac{C_t}{RV_t+\varepsilon} + \frac{J_t}{RV_t+\varepsilon} = \frac{RV_t}{RV_t+\varepsilon}.$$
+
+At $\varepsilon = 0$ the two shares are exact complements, so only one needs storing.
+
+## State, timing and missing data
+
+Computed at bar close from the bar's $RV_t$ and $BV_t$. Null when the bar has fewer than two returns; a bar containing a gap is flagged incomplete.
+
+## Edge cases and limitations
+
+$RV_t=0$ gives 0 with a positive guard, which reads as all jump although nothing moved. Emit null instead.
+
+## Worked example
+
+Returns $2,-2,10,-2$: $69.12/112 = 0.617$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/cont-ratio" />
+
+## Output
+
+`cont_ratio`, unit: share, one value per completed bar, available at its close.
+
+## Validation
+
+Sums with the jump share to 1 when RV is positive.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Jump share](jump-ratio.mdx).

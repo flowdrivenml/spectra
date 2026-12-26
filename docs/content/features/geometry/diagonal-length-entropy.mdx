@@ -1,0 +1,62 @@
+---
+status: exploratory
+description: Shannon entropy of the distribution of diagonal line lengths.
+kind: feature
+inputs: features
+operators: distance, entropy-estimator
+depends: geometry/determinism
+output: scalar
+incremental: yes
+time: O(N) per sample
+memory: O(N^2) bits
+clock: consumer's sample times
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: -\sum p(l)\ln p(l)
+---
+
+# Diagonal length entropy
+
+## Summary
+
+Shannon entropy of the distribution of diagonal line lengths.
+
+## Formulation
+
+$$p(l)=\frac{P(l)}{\sum_{k\ge l_{\min}}P(k)},\qquad \mathrm{ENTR}=-\sum_{l\ge l_{\min}}p(l)\ln p(l)$$
+
+In nats. Zero when all qualifying lines have one length; undefined when there are none. It describes variety of line lengths, not entropy of the states; the general functional is [Shannon entropy](../information/shannon-entropy.mdx).
+
+## Algorithm, state and complexity
+
+Uses the diagonal histogram of [determinism](determinism.mdx): $O(N)$ to read.
+
+## Temporal behaviour and missing data
+
+Evaluated on the window ending at $t$ of the [recurrence matrix](recurrence-matrix.mdx), which sets $\varepsilon$, $w$ and the treatment of invalid states. Excluded and invalid cells count as zeros, so they terminate lines.
+
+## Worked example
+
+Reference series: qualifying lines of length 2 and 3 occur equally often, $\mathrm{ENTR}=\ln 2$.
+
+## Demonstration
+
+<FeatureDemo id="geometry/diagonal-length-entropy" />
+
+## Limitations
+
+Few lines make the estimate noisy and biased downward. It depends on $l_{\min}$ and on window length, so do not compare across configurations.
+
+## Validation
+
+The stated range on random input, undefined on the stated degenerate cases, and equality with an independent implementation using the same line conventions.
+
+## References
+
+- Marwan, N., Romano, M. C., Thiel, M. and Kurths, J. (2007). Recurrence plots for the analysis of complex systems. *Physics Reports*, 438(5–6), 237–329. [doi:10.1016/j.physrep.2006.11.001](https://doi.org/10.1016/j.physrep.2006.11.001)
+
+## Implementation status
+
+Experimental proposal; website demonstration only.

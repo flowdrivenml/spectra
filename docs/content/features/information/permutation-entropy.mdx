@@ -1,0 +1,70 @@
+---
+status: proposed
+description: Entropy of the ordering patterns of short stretches of a numeric series.
+kind: feature
+inputs: features
+operators: entropy-estimator, histogram, lag
+output: scalar
+incremental: yes
+time: O(m log m) per value
+memory: O(m! + n)
+clock: one observation of the series
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: ordinal pattern entropy
+preview: \eta_m = H_m / \log_2 m!
+---
+
+# Permutation entropy
+
+## Summary
+
+Entropy of the ordering patterns of short stretches of a numeric series. It ignores magnitudes and needs no bin edges.
+
+## Formulation
+
+Take vectors $(x_t, x_{t+\tau}, \dots, x_{t+(m-1)\tau})$ and record the permutation $\pi$ that sorts each. With pattern frequencies $p(\pi)$,
+
+$$
+H_m = -\sum_{\pi} p(\pi)\log_2 p(\pi), \qquad \eta_m = \frac{H_m}{\log_2 m!} \in [0,1]
+$$
+
+## Availability and ties
+
+A pattern is complete when its last value $x_{t+(m-1)\tau}$ arrives; index it there for causal use. Bandt and Pompe assume ties are improbable or broken by small noise. Prices on a tick grid tie constantly. Here ties are broken by time order, which is deterministic but turns a flat series into the "increasing" pattern. Declare the rule, or apply the measure to a series with few ties, or add a tie symbol as a separate variant.
+
+## Parameters
+
+| Parameter | Symbol | Domain | Effect |
+| --- | --- | --- | --- |
+| Order | $m$ | integer at least 2 | $m!$ patterns; Bandt and Pompe suggest 3 to 7 for their examples |
+| Delay | $\tau$ | integer at least 1 | time scale |
+| Window | $n$ | much larger than $m!$ | variance and bias |
+
+## Algorithm, state, complexity
+
+Encode the newest pattern in $O(m \log m)$, update pattern counts, drop the oldest pattern. Memory $O(m! + n)$.
+
+## Worked example
+
+$(4,7,9,10,6,11,3)$ with $m = 3$, $\tau = 1$ gives five patterns: two increasing, two "third smallest then first then second" and one "middle". $H = 1.522$ bits and $\eta = 1.522 / \log_2 6 = 0.5888$. This is the illustrative series of Bandt and Pompe.
+
+<FeatureDemo id="information/permutation-entropy" />
+
+## Variants
+
+Weighted permutation entropy weights patterns by local variance; it is not specified here.
+
+## Limitations
+
+Blind to amplitude: a one-tick and a hundred-tick move are alike. Bid–ask bounce produces structure that is mechanical.
+
+## References
+
+- C. Bandt and B. Pompe, "Permutation entropy: a natural complexity measure for time series", *Physical Review Letters* 88, 174102, 2002. [DOI](https://doi.org/10.1103/PhysRevLett.88.174102). Defines ordinal patterns and their entropy.
+
+## Related
+
+[Normalized entropy](normalized-entropy.mdx), [sample entropy](sample-entropy.mdx).

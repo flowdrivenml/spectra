@@ -1,0 +1,48 @@
+---
+status: proposed
+description: Returns the value observed k positions earlier on a named index.
+kind: operator
+inputs: features
+operators: lag
+depends: 
+output: scalar
+incremental: delayed
+time: O(1)
+memory: O(k)
+clock: the index that is lagged
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: shift; delay; backshift
+preview: y_i = x_{i-k}
+---
+# Lag
+
+## Summary
+
+$$
+y_i = x_{i-k}, \qquad k \ge 0
+$$
+
+The index must be named: $k$ events, $k$ trades, $k$ completed bars. A lag in physical time, $y(t) = x(\text{last observation at or before } t - \tau)$, is a different operator whose buffer length depends on the arrival rate.
+
+## State and warm-up
+
+A ring buffer of $k+1$ values. Undefined for the first $k$ observations. A gap empties the buffer: values on either side are not neighbours.
+
+## Causality
+
+Only $k \ge 0$ is a feature. A negative lag reads the future; it belongs to label construction, where the output carries the availability time of the later observation.
+
+## Worked example
+
+$k=2$ on $5, 7, 9, 11$: undefined, undefined, $5$, $7$.
+
+## Demonstration
+
+<FeatureDemo id="operators/lag" />
+
+## Validation
+
+Lags compose additively, $L^a L^b = L^{a+b}$. Test the warm-up length and that no value crosses a gap.

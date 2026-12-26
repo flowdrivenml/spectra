@@ -1,0 +1,54 @@
+---
+status: proposed
+description: Arithmetic mean of the last W values.
+kind: feature
+inputs: features
+operators: rolling-sum, rolling-moments
+output: scalar
+incremental: yes
+time: O(1)
+memory: O(W)
+clock: one observation
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: simple moving average; SMA
+preview: \bar x_t = \frac1W\sum x_i
+---
+
+# Rolling mean
+
+## Summary
+
+The arithmetic mean of the last $W$ values.
+
+## Formulation
+
+$$
+\bar x_t = \frac1W\sum_{i=t-W+1}^{t} x_i, \qquad \bar x_t = \bar x_{t-1} + \frac{x_t - x_{t-W}}{W}
+$$
+
+The recursion holds once the window is full. Output has the unit of $x$ and lies between the window minimum and maximum.
+
+## Algorithm, state, complexity
+
+Ring buffer of $W$ values and their sum: add the new value, subtract the evicted one. $O(1)$ time, $O(W)$ memory. See [rolling sum](../operators/rolling-sum.mdx). With floating point, add-and-subtract drifts; use exact integers where the inputs are integers, or recompute periodically.
+
+## Temporal behaviour and missing data
+
+Updates and is available at each valid observation. Invalid values do not enter. Whether a gap empties the window is a declared policy: reset when the statistic describes contiguous market state.
+
+## Worked example
+
+Series $9,2,4,9$, $W = 3$: the window is $2,4,9$, sum $15$, mean $5$.
+
+<FeatureDemo id="statistics/rolling-mean" />
+
+## Variants and limitations
+
+Exponentially weighted mean ([EWMA](../operators/ewma.mdx)); time-weighted mean for a state held over durations. One large value moves the mean for exactly $W$ updates and then drops out abruptly.
+
+## Related
+
+[Rolling variance](rolling-variance.mdx), [median absolute deviation](median-absolute-deviation.mdx).

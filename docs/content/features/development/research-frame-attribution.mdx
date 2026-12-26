@@ -1,0 +1,72 @@
+---
+status: exploratory
+description: Whether the shape of displayed liquidity moved with the mid-price or stayed at its absolute prices.
+nav: Frame attribution
+kind: feature
+inputs: l2
+operators: cumulative-sum, spatial-projection, distance, ratio
+depends: geometry/wasserstein-distance
+output: scalar
+incremental: yes
+time: O(n) per snapshot pair
+memory: O(n)
+clock: consumer's sample times
+provenance: new-extension
+review: unreviewed
+fitted: no
+implementation: none
+preview: a=(W_{\mathrm{abs}}-W_{\mathrm{rel}})/\lvert\Delta m\rvert
+---
+# Liquidity frame attribution
+
+**New research proposal.** It is not part of the original Spectra drafts, nothing is implemented and no empirical result is claimed. Index: [research extensions](research-extensions.mdx).
+
+## Hypothesis
+
+After a price move, the extent to which the book re-forms around the new mid rather than staying anchored at old prices differs between market conditions.
+
+## Required observations
+
+Two L2 snapshots of one feed segment, with their mids, on absolute price coordinates.
+
+## Formulation
+
+Take one side of the book at two sample times, restrict both to one absolute price window covered by both, and normalise each to unit mass, giving $P_{t-1}$ and $P_t$. Let $\Delta m = m_t - m_{t-1}$ and let $P_{t-1}^{\rightarrow}$ be $P_{t-1}$ shifted by $\Delta m$. With $W_1$ the [Wasserstein distance](../geometry/wasserstein-distance.mdx) in price units,
+
+$$
+W_{\mathrm{abs}} = W_1(P_{t-1}, P_t), \quad W_{\mathrm{rel}} = W_1(P_{t-1}^{\rightarrow}, P_t), \quad a = \frac{W_{\mathrm{abs}} - W_{\mathrm{rel}}}{\lvert\Delta m\rvert}
+$$
+
+Since $W_1(P, P^{\rightarrow}) = \lvert\Delta m\rvert$, the triangle inequality gives $a \in [-1, 1]$. A book that moved rigidly with the mid has $W_{\mathrm{rel}} = 0$ and $a = 1$; an unchanged absolute book has $W_{\mathrm{abs}} = 0$ and $a = -1$. $a$ is undefined when $\Delta m = 0$ or either window is empty.
+
+Example: all depth at 105, then all at 106, with the mid up by 1: $W_{\mathrm{abs}} = 1$, $W_{\mathrm{rel}} = 0$, $a = 1$.
+
+## Computational state
+
+The previous normalised profile and mid. Each pair costs one pass over the window.
+
+## Relationship to existing features
+
+[Profile transport](../geometry/profile-transport.mdx) and [liquidity migration](../geometry/liquidity-migration.mdx) describe movement in one coordinate system. This compares the two systems, and addresses the [grid alignment question](mathematical-review.mdx#moving-price-grids).
+
+## Potential redundancy
+
+$a\lvert\Delta m\rvert$ is a difference of two Wasserstein distances already defined. Publishing $a$ with both distances adds nothing beyond them.
+
+## Literature
+
+- B. Biais, P. Hillion and C. Spatt, "An empirical analysis of the limit order book and the order flow in the Paris Bourse", *Journal of Finance* 50(5), 1995, 1655–1689. [doi:10.1111/j.1540-6261.1995.tb05192.x](https://doi.org/10.1111/j.1540-6261.1995.tb05192.x). Documents how order flow depends on the state of the book, including quote adjustment after events.
+
+No publication using this ratio was found in the searches made for this page; that is not evidence that none exists.
+
+## Limitations
+
+A price move mechanically removes consumed levels on one side, so condition on side and direction. Truncating to a common window discards depth near its edges. Normalisation discards size; keep the mass term of [shape and mass decomposition](../geometry/shape-mass-decomposition.mdx).
+
+## Falsifiable expectations
+
+The median of $a$ should differ between moves caused by executions and moves caused by quote changes alone. If the two distributions are indistinguishable across instruments and later periods, the hypothesis fails.
+
+## Implementation status
+
+<Status value="exploratory" />. No demonstration and no implementation.

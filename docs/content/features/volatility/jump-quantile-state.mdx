@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Three-level state of the jump rank.
+kind: feature
+inputs: features
+operators: quantile
+depends: volatility/jump-quantile-rank
+output: event
+incremental: yes
+time: O(1) after the rank
+memory: O(w)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: jump_quantile_state
+preview: j_t\in\{0,1,2\}
+---
+
+# Jump quantile state
+
+## Summary
+
+The [state mapping](vol-quantile-state.mdx) applied to the [jump rank](jump-quantile-rank.mdx).
+
+## Provenance
+
+`jump_quantile_state` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “jump_quantile_state”.
+
+## Formulation
+
+$$j_t = \begin{cases}0 & q^{(J)}_t<q_{lo}\\ 1 & q_{lo}\le q^{(J)}_t\le q_{hi}\\ 2 & q^{(J)}_t>q_{hi}\end{cases}$$
+
+Because jump-free bars share a rank equal to the zero fraction, their state depends on how many other bars were jump-free: in a window of zeros they are all state 2 (high jump). A proposed alternative reserves a state for $R_t=0$ and ranks only positive shares.
+
+## State, timing and missing data
+
+Inherits the rank's window and warm-up; no further state. A gap or null rank gives a null state.
+
+## Edge cases and limitations
+
+State numbers do not mean low or high jump activity when most shares are zero.
+
+## Worked example
+
+Shares 0, 0.1, 0.3, 0.2 with $w=4$: $q=0.75 > 0.66$, state 2.
+
+## Demonstration
+
+<FeatureDemo id="volatility/jump-quantile-state" />
+
+## Output
+
+`jump_quantile_state`, unit: state code (0, 1 or 2), one value per completed bar, available at its close.
+
+## Validation
+
+Under mid-rank an all-zero window gives state 1.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Jump state change](jump-state-change-flag.mdx).

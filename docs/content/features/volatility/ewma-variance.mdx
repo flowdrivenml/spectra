@@ -1,0 +1,121 @@
+---
+status: proposed
+description: Exponentially weighted variance of trade returns, in a time-weighted draft form and two alternatives.
+kind: feature
+inputs: trades
+operators: ewma, time-ewma, event-ewma
+depends: volatility/log-return
+output: scalar
+incremental: yes
+time: O(1) per trade and horizon
+memory: O(H) for H half-lives
+clock: every return; sampled at bar close
+provenance: adaptation
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: volatility_sigma2; lC.state.volatility.ewma.time_sync
+preview: \sigma^2_i=(1-\alpha_i)\sigma^2_{i-1}+\alpha_i r_i^2
+---
+
+# EWMA variance
+
+## Summary
+
+A recursive variance estimate that forgets old squared returns with a half-life. This is the canonical page for $\sigma_t^2$.
+
+## Provenance
+
+An exponentially weighted average of squared returns is the RiskMetrics method (J.P. Morgan and Reuters, *RiskMetrics Technical Document*, 4th edition, 1996), which uses a fixed daily decay. The time-dependent weight on tick data is the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_volatility_ewma.md).
+
+## Notation
+
+$r_i$ log return, $\tau_i$ timestamp in ms, $\Delta t_i = \tau_i - \tau_{i-1}$, $h$ half-life in ms.
+
+## Draft formulation (time-weighted smoothing)
+
+$$
+\alpha_i = 1 - 2^{-\Delta t_i/h}, \qquad \sigma^2_i = (1-\alpha_i)\,\sigma^2_{i-1} + \alpha_i\, r_i^2 .
+$$
+
+The state is a weighted mean of squared returns, so its unit is variance **per return**, not per second. Multiple horizons run independent states.
+
+### The simultaneous-trade problem
+
+The draft requires $\Delta t_i > 0$ and says bad timestamps "must be ignored or handled upstream". Trade feeds often stamp several fills with one millisecond. If such a return is processed, $\alpha_i = 0$ and it has **no effect**; if it is ignored, the same. The estimate therefore misses exactly the returns of orders that sweep several prices, while [realized variance](realized-variance.mdx) counts them. A return after a long silence, conversely, replaces most of the state.
+
+## Alternatives (not the draft)
+
+| Form | Recursion | Unit | Equal timestamps |
+| --- | --- | --- | --- |
+| Event count | $\alpha = 1-2^{-1/h_n}$ in the draft recursion | per return | all returns count |
+| Decayed rate (proposed) | $S_i = 2^{-\Delta t_i/h} S_{i-1} + r_i^2$, $v_i = S_i \ln 2 / h$ | per unit time | all returns count |
+
+With $h$ in milliseconds, $v_i$ is in bp²/ms; multiply by 1000 for bp²/s, as the demonstration does. The rate form treats each squared return as a mass that decays, instead of a value that is smoothed. It is the form to use when comparing with a bar total: expected bar variance is about $v \times$ duration. See [time EWMA](../operators/time-ewma.mdx) and [event EWMA](../operators/event-ewma.mdx).
+
+## Algorithm
+
+```text
+on trade with price p:
+    if previous price exists:
+        r = ln(p / prev_price) ; dt = t - prev_t
+        update state by the chosen form
+    prev_price = p ; prev_t = t
+on gap: prev_price = none ; keep or clear variance (declared reset policy)
+```
+
+## Initialization and warm-up
+
+The draft specifies no initial variance. The demonstration sets it to the first squared return, so early values are that one observation. Starting at zero biases the estimate low for several half-lives. In the rate form the kernel is incomplete for the first $t-t_0$, which biases it low by the factor $1-2^{-(t-t_0)/h}$.
+
+## Parameters
+
+| Parameter | Unit | Domain | Note |
+| --- | --- | --- | --- |
+| $h$ | ms | above 0 | The draft suggests 50 to 3 600 000; untested |
+| $h_n$ | returns | above 0 | Alternative form only |
+| $\epsilon$ | bp² | at least 0 | Draft floor applies to the volatility, not to the recursion |
+
+## Missing data and recovery
+
+No return is formed across a gap. The demonstration keeps the variance through a gap and waits for a new reference price, so in the rate form the unobserved time does not decay the state; clearing it is the other choice. Invalid prices are skipped without replacing the reference.
+
+## Temporal behaviour
+
+Updates on each trade. A bar-level $\sigma^2_t$ is the state after the last event of the bar, available at bar close. It already contains the bar's own returns, which matters for [shock ratios](shock-ratio-var.mdx). The value in force **before** return $i$ is $\sigma^2_{i-1}$.
+
+## Numerical behaviour
+
+A convex combination cannot become negative or overflow for finite inputs. Compute $\alpha$ as `-expm1(-ln2*dt/h)` for small $\Delta t/h$.
+
+## Worked example
+
+Draft form, $h = 1000$ ms, prices $1000, 1001, 1000, 1000$ at $0, 1000, 1000, 3000$ ms. The first return is $9.995$ bp, so $\sigma^2 = 99.90$ bp². The second return, $-9.995$ bp at the same millisecond, gets $\alpha = 0$: still $99.90$. The third return is zero after 2 s, $\alpha = 0.75$, giving $24.98$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/ewma-variance" />
+
+## Limitations
+
+Three forms, three different quantities: record which one produced a column. The estimate is inflated by bid-ask bounce on trade prices. Time weighting of per-return squares over-weights returns that follow quiet periods.
+
+## Validation
+
+Batch weighted sum equals the recursion; constant $\lvert r\rvert$ is a fixed point; prefix invariance; the demonstration tests the gap rule.
+
+## Output
+
+`ewma_variance` (bp² per return, or bp²/s for the rate form), one column per half-life.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Lan Zhang, Per A. Mykland, Yacine Aït-Sahalia. A tale of two time scales: determining integrated volatility with noisy high-frequency data. *Journal of the American Statistical Association* 100(472), 2005. [doi:10.1198/016214505000000169](https://doi.org/10.1198/016214505000000169)
+
+## Related
+
+[EWMA volatility](ewma-volatility.mdx), [GARCH(1,1)](garch-11.mdx), [EWMA operator](../operators/ewma.mdx), [horizons and comparability](horizons-and-comparability.mdx).

@@ -1,0 +1,74 @@
+---
+status: exploratory
+description: Difference between net flow share and price efficiency over the same window.
+kind: feature
+inputs: trades
+operators: difference, ratio
+depends: order-flow/normalized-trade-imbalance, structural/trade-price
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each trade
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: price-flow divergence; CVD divergence
+preview: \rho_W - \eta_W
+---
+# Flow divergence
+
+## Summary
+
+Whether price moved in the direction, and with the decisiveness, that net taker flow suggests.
+
+## Formulation
+
+With the [normalized trade imbalance](normalized-trade-imbalance.mdx) $\rho_W$ and the price efficiency of the window
+
+$$
+\eta_W = \frac{p_{last} - p_{first}}{\sum_{i} \lvert p_i - p_{i-1} \rvert} \in [-1, 1]
+$$
+
+define
+
+$$
+\mathrm{Div}_W = \rho_W - \eta_W \in [-2, 2]
+$$
+
+A large positive value means net buying while price failed to rise; negative, the mirror. A binary version tests $\operatorname{sign}\rho_W \ne \operatorname{sign}(p_{last} - p_{first})$.
+
+This is an experimental Spectra construction. The chart-reading habit of comparing CVD swings with price swings depends on choosing swing points afterwards; this definition uses only the window.
+
+## Alternative forms
+
+Residual from a regression of returns on signed volume estimated on past data (see [Kyle's lambda](../impact/kyle-lambda.mdx)); divergence between venues belongs to cross-market features.
+
+## Temporal behaviour and missing data
+
+A window reducer. Undefined when there is no classified volume or price never changed. A gap restarts the window.
+
+## Worked example
+
+The example tape is (price in ticks, size, side): (100, 4, +1), (101, 2, +1), (101, 6, −1), (100, 1, unknown), (102, 3, +1), then a feed gap, then (104, 5, −1). After the third trade $\rho = 0$ while price rose straight, $\eta = 1$: $\mathrm{Div} = -1$. After the fifth, $\rho = 0.2$ and $\eta = 2/4$: $-0.3$. Unknown-direction trades still move price.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/flow-divergence" />
+
+## Output
+
+`divergence`, `flow_share`, `price_efficiency`.
+
+## Limitations
+
+The two terms have different noise. No predictive property is claimed.
+
+## Validation
+
+Bounds; zero-path windows; price-reversal and flow-reversal fixtures.
+
+## Implementation status
+
+Demonstration on this page.

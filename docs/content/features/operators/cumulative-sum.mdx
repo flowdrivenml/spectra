@@ -1,0 +1,52 @@
+---
+status: proposed
+description: Adds every contribution since a declared reset point.
+kind: operator
+inputs: features
+operators: cumulative-sum
+depends: 
+output: scalar
+incremental: yes
+time: O(1)
+memory: O(1)
+clock: each contribution
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: running total; prefix sum
+preview: S_i = S_{i-1} + x_i
+---
+# Cumulative sum
+
+## Summary
+
+$$
+S_i = S_{i-1} + x_i, \qquad S_{r} = 0 \text{ at reset } r
+$$
+
+The reset point is part of the definition. Without one, the value depends on where the data begins and two runs over different files disagree by a constant.
+
+## Reset and gaps
+
+Possible resets: a session or calendar boundary, a bar boundary (then it is a bar-local reducer), a feed gap, or none within a named dataset segment. After a gap the earlier total is incomplete; the proposal restarts the segment. An alternative keeps accumulating and flags the value, which is a different feature.
+
+## Relationship to other operators
+
+A [rolling sum](rolling-sum.mdx) is $S_i - S_{i-W}$. Cumulative volume delta is this operator applied to signed volume. CUSUM detectors add a floor at zero and a drift, so they are not plain cumulative sums.
+
+## Worked example
+
+Signed volume $+3$, $-1$, $0$ (unknown side), gap, $+2$: $3$, $2$, $2$, undefined, $2$.
+
+## Demonstration
+
+<FeatureDemo id="operators/cumulative-sum" />
+
+## Numerical behaviour and validation
+
+Keep integer quantities exact with checked overflow. A floating-point total accumulates rounding error that grows with length; compensated summation (Kahan 1965) reduces it. Test reconciliation with a batch sum and equality across any batch or file split.
+
+## References
+
+- Kahan, W. (1965). Pracniques: further remarks on reducing truncation errors. *Communications of the ACM*, 8(1), 40. [doi:10.1145/363707.363723](https://doi.org/10.1145/363707.363723)

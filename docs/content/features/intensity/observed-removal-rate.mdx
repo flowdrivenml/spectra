@@ -1,0 +1,55 @@
+---
+status: proposed
+description: Displayed quantity that disappears from the visible book per unit time.
+nav: Removal rate
+kind: feature
+inputs: l2
+operators: differencing, clipping, weighted-accumulator
+depends: liquidity/liquidity-provision-withdrawal
+output: scalar
+incremental: yes
+time: O(L) per snapshot
+memory: O(L)
+clock: book updates
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \sum_p\max(0,Q_{i-1}(p)-Q_i(p))
+---
+
+# Observed removal rate
+
+## Summary
+
+The speed at which displayed size is removed, whatever the cause.
+
+## Formulation
+
+For one side, let $\mathcal V_i$ be the prices visible in both snapshot $i-1$ and $i$:
+
+$$
+q_i=\sum_{p\in\mathcal V_i}\max\big(0,\;Q_{i-1}(p)-Q_i(p)\big),\qquad\hat r(t)=\frac{\ln2}{h}\sum_{t_i\le t}q_i\,2^{-(t-t_i)/h}
+$$
+
+A price absent from a snapshot but inside its visible range has size 0. A price beyond the deepest visible level is unobserved, not removed. Sum both sides or keep them apart.
+
+## Interpretation
+
+A removal is an execution, a cancellation or an amendment; level data cannot say which. Subtracting matched trade volume at the same price gives an estimate of non-executed removal, subject to the alignment of the two feeds. Changes that net out between snapshots are invisible, so $q_i$ is a lower bound on gross removals.
+
+## Worked example
+
+Bids (100: 10, 99: 5) then (100: 6, 99: 8): $q=4$. Then (99: 8, 98: 4): price 100 is above the new best and therefore empty, so $q=6$; price 98 was not visible before. With $h=1$ s the demonstration gives $4\ln2$ at 1 s, and $(4\cdot\tfrac12+6)\ln2=8\ln2$ at 2 s.
+
+## Demonstration
+
+<FeatureDemo id="intensity/observed-removal-rate" />
+
+## Missing data
+
+The first book after a gap only initializes. 
+
+## Related
+
+[Liquidity provision and withdrawal](../liquidity/liquidity-provision-withdrawal.mdx), [update rate](order-book-update-rate.mdx).

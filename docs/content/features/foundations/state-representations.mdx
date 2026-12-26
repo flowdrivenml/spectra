@@ -1,0 +1,44 @@
+---
+status: proposed
+description: Scalar, vector and spatial states, memory policies, persistence and checkpoints.
+review: verified
+---
+# State representations
+
+## Shape
+
+| Shape | Contents | Example |
+| --- | --- | --- |
+| Scalar | one value or a few sufficient statistics | EWMA, cumulative delta |
+| Vector | a fixed set of related values | regression moments, bucket counts |
+| Spatial | a map from price coordinate to values | cumulative traded or cancelled volume by price |
+| Buffer | retained observations | exact rolling window, pending delayed items |
+
+The original continuous-state note puts it in one rule: spatial history is a continuous state feature with an additional price dimension, not a separate processing system. State is accumulated at absolute price coordinates and, at emission, projected to a relative grid ([spatial projection](../operators/spatial-projection.mdx)).
+
+## Memory policy is separate from shape
+
+| Policy | State needed |
+| --- | --- |
+| Since a reset | the accumulator |
+| Exponential decay (event, time or volume) | the accumulator and the last update coordinate |
+| Rolling window (time, count, volume) | the accumulator and the retained contributions, to remove them on expiry |
+| Bar local | the accumulator, cleared at each boundary |
+
+A spatial state with decay need not touch every price on each event: keep the last update coordinate per price, or a global scale factor, and apply decay on read.
+
+## Persistence
+
+| Class | At a bar boundary | At a gap |
+| --- | --- | --- |
+| Continuous | read | dropped or restarted, per feature |
+| Bar local | read, then cleared | open bar discarded |
+| Fitted parameters | unchanged | unchanged |
+
+## Bounded memory
+
+A spatial map over all prices ever visited grows without limit. A feature states its bound (a range around the current price, a minimum retained mass, a maximum entry count) and what is lost by it. Eviction is part of the definition when it can change an output.
+
+## Checkpoints
+
+The state $z$, the input position and the feature identity are sufficient to resume. Restoring must reproduce the uninterrupted run; see [incremental execution](../../execution/incremental.mdx).

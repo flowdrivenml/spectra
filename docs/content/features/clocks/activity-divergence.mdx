@@ -1,0 +1,70 @@
+---
+status: proposed
+description: Logarithm of the ratio of two clocks' relative velocities.
+kind: feature
+inputs: trades, l2
+operators: rolling-sum, ratio, log-transform
+depends: clocks/relative-clock-velocity
+output: scalar
+incremental: yes
+time: O(1) amortised per event
+memory: O(events in (K+1)h)
+clock: events and timers
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: D_{a,b}=\ln\rho_a-\ln\rho_b
+---
+
+# Activity divergence
+
+## Summary
+
+Positive when clock $a$ has sped up more than clock $b$, relative to their own recent norms.
+
+## Formulation
+
+$$
+D_{a,b}(t)=\ln\rho_a(t)-\ln\rho_b(t)
+$$
+
+with $\rho$ the [relative velocity](relative-clock-velocity.mdx). It is dimensionless, antisymmetric and unchanged by the units of either clock. Equivalently
+
+$$
+D_{a,b}=\ln\frac{R_{a,b}\ \text{now}}{R_{a,b}\ \text{in the baseline}},
+$$
+
+the log change of the [clock ratio](clock-ratio.mdx). Undefined if either $\rho$ is zero or undefined: the logarithm is not replaced by a silent constant.
+
+## State and complexity
+
+The two relative velocities; $O(1)$ amortised per event.
+
+## Temporal behaviour and missing data
+
+Warm-up $(K+1)h$. Both clocks must be valid over the whole span.
+
+## Worked example
+
+Book clock against volume clock, $h=1$ s, $K=2$, at $t=3$ s. $\rho_{\text{book}}=5/2=2.5$. Volume is 1 against a baseline of $9/2=4.5$, so $\rho_{\text{vol}}=2/9$. $D=\ln(2.5\times 4.5)=\ln 11.25\approx 2.42$.
+
+## Demonstration
+
+<FeatureDemo id="clocks/activity-divergence" />
+
+## Variants
+
+$\ln\frac{\Delta C+\kappa}{K^{-1}\Delta C_{\text{base}}+\kappa}$ with a declared pseudo-count $\kappa$ stays defined when a clock stops; it is a different estimator. A bounded form $\tanh(D/2)=(\rho_a-\rho_b)/(\rho_a+\rho_b)$ carries the same information.
+
+## Limitations
+
+A divergence says the mix of activity changed, not why.
+
+## Validation
+
+$D_{a,a}=0$; $D_{a,b}=-D_{b,a}$; $D_{a,c}=D_{a,b}+D_{b,c}$.
+
+## Implementation status
+
+Proposed; website demonstration only.

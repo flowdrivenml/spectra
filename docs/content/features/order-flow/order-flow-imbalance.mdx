@@ -2,6 +2,21 @@
 status: proposed
 description: Specification of order flow imbalance from best-quote changes, including gap and recovery behaviour.
 note: Specification draft · not implemented in Spectra
+kind: feature
+inputs: quotes, l2
+operators: differencing, sum
+depends: structural/best-bid, structural/best-ask
+output: scalar
+incremental: yes
+time: O(1) per update
+memory: O(1)
+clock: each best-quote update
+provenance: established-math
+review: corrected
+fitted: no
+implementation: toxicflow
+aliases: OFI; best-level order flow imbalance
+preview: \mathrm{OFI} = \sum_n e_n
 ---
 # Order flow imbalance
 
@@ -48,6 +63,19 @@ Toxicflow changed its handling in two releases, and they should not be merged in
 
 Version 1.4.0 was the fix for the [reported cross-gap case](https://github.com/FaiyazEnayet/toxicflow/issues/120). Segment identity and the wider recovery changes came with the 1.5.0 audit fixes ([changelog](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/CHANGELOG.md)). Proposed for Spectra: continuity comes from the data layer's segment signal, not from guessing from silence, with an optional staleness limit.
 
+## Empty intervals and invalid books
+
+| Situation | Proposed result |
+| --- | --- |
+| Live feed, no quote update in the interval | OFI 0, `updates` 0, valid |
+| Feed down for part or all of the interval | invalid; no contribution across the break |
+| Locked, crossed or one-sided book | no contribution from it; the next usable book has no predecessor |
+| First book after recovery | stored as predecessor only |
+
+Toxicflow's `ofi_events` compares whatever consecutive quotes it receives within a segment, so rejecting unusable books is the responsibility of the layer that builds them.
+
+Extensions: [multi-level](multi-level-order-flow-imbalance.mdx), [integrated](integrated-order-flow-imbalance.mdx) and [generalized](generalized-order-flow-imbalance.mdx) order flow imbalance.
+
 ## Parameters
 
 | Parameter | Domain | Effect |
@@ -74,6 +102,14 @@ With integer quantity units the sum is exact and independent of batch boundaries
 
 ## Worked example
 
+Bid 100×8 and ask 101×2; the bid size then becomes 11, which contributes $11 - 8 = 3$. Next the book moves to 101×4 bid and 102×6 ask: the higher bid contributes $+4$ and the higher ask $+2$, for a running sum of 9. After a gap the first book contributes nothing; a bid size falling from 5 to 3 then gives $-2$.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/order-flow-imbalance" />
+
+A step-by-step view of the same recursion:
+
 <OfiStepper />
 
 ## Output
@@ -92,7 +128,7 @@ Hand-computed tables like the one above; synthetic outage fixtures; batch and fi
 
 ## References
 
-- R. Cont, A. Kukanov and S. Stoikov, "The Price Impact of Order Book Events", *Journal of Financial Econometrics* 12(1), 2014.
+- R. Cont, A. Kukanov and S. Stoikov, "The Price Impact of Order Book Events", *Journal of Financial Econometrics* 12(1), 2014, 47–88. [doi:10.1093/jjfinec/nbt003](https://doi.org/10.1093/jjfinec/nbt003)
 - Toxicflow [`src/metrics.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/metrics.rs), inspected at commit `19b5ce2`.
 
 ## Implementation status

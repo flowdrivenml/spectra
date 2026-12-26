@@ -1,0 +1,72 @@
+---
+status: proposed
+description: Counts of upticks at levels above and below the closing level.
+nav: Upticks above/below
+kind: feature
+inputs: trades
+operators: sum, difference
+depends: footprint/representation, footprint/total-tick-count
+output: vector
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: UpticksAbove; UpticksBelow
+preview: \sum_{i>i_c}t_i^{up},\ \sum_{i<i_c}t_i^{up}
+---
+
+# Upticks above and below the close
+
+## Summary
+
+Where in the bar, relative to the close, the upticks occurred. Upticks and downticks are price-change classes, defined under [execution counts and price-tick classes](total-tick-count.mdx), not aggressor sides.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Uptick Dominance Above vs Below Close*, written there as $\sum_{i>i_c}t_i^{up},\ \sum_{i<i_c}t_i^{up}$.
+
+## Formulation
+
+Notation: $t_i$ is the number of trade records at level $i$ of the bar ladder (untraded ticks are zero) and $T=\sum_i t_i$ (see the [footprint representation](representation.mdx)). With close level $i_c$,
+
+$$
+U^{+}=\sum_{i>i_c}t_i^{up},\qquad U^{-}=\sum_{i<i_c}t_i^{up} .
+$$
+
+The close level is excluded from both. The demonstration reports the derived difference $U^+-U^-$ and lists the pair.
+
+## Availability and numerical behaviour
+
+Both are 0 when nothing traded on that side. The split depends on the final close, so it is known only at bar close; a running version reassigns counts when the last price moves.
+
+## Worked example
+
+Ten trades of one bar, in processing order (B buy aggressor, S sell aggressor):
+
+| # | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| price | 100 | 101 | 101 | 102 | 101 | 102 | 103 | 102 | 103 | 102 |
+| size | 2 | 1 | 3 | 4 | 1 | 2 | 5 | 2 | 1 | 1 |
+| side | S | B | B | B | S | B | B | S | B | S |
+
+The close is 102. Upticks by level are 101: 1, 102: 2, 103: 2. Above $U^+=2$, below $U^-=1$, difference $1$.
+
+<FeatureDemo id="footprint/uptick-dominance-above-vs-below-close" />
+
+## Variants
+
+Normalize by $T$ to remove activity, or by the number of levels on each side to remove the effect of where the close sits in the range (proposed).
+
+## Limitations
+
+The draft reads upticks above the close as breakout attempts and below it as absorption. Neither follows from the counts. The close position alone largely determines which side has room for counts.
+
+## References
+
+Charles M. C. Lee and Mark J. Ready, *Inferring Trade Direction from Intraday Data*, The Journal of Finance 46(2), 1991, 733–746, [doi:10.1111/j.1540-6261.1991.tb02683.x](https://doi.org/10.1111/j.1540-6261.1991.tb02683.x). Source for the tick test (classifying a trade by the preceding price change) as a proxy for the initiating side; it does not study the footprint features defined here.
+
+## Related
+
+[footprint representation](representation.mdx), [the opposite direction](downtick-dominance-above-vs-below-close.mdx), [uptick–downtick imbalance](uptick-downtick-imbalance.mdx).

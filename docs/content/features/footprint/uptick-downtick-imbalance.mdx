@@ -1,0 +1,70 @@
+---
+status: proposed
+description: Upticks minus downticks divided by all trades in a bar.
+nav: Tick imbalance
+kind: feature
+inputs: trades
+operators: difference, ratio
+depends: footprint/representation, footprint/uptick-share, footprint/downtick-share
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: TickImbalance; tick-direction imbalance
+preview: (N^{up}-N^{down})/T
+---
+
+# Uptick–downtick imbalance
+
+## Summary
+
+The net direction of trade-to-trade price changes, by count. Upticks and downticks are price-change classes, defined under [execution counts and price-tick classes](total-tick-count.mdx), not aggressor sides.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Uptick–Downtick Imbalance*, written there as $\sum(t_i^{up}-t_i^{down})/\sum t_i$.
+
+## Formulation
+
+Notation: $t_i$ is the number of trade records at level $i$ of the bar ladder (untraded ticks are zero) and $T=\sum_i t_i$ (see the [footprint representation](representation.mdx)). With $N^{up}=\sum_i t_i^{up}$ and $N^{down}=\sum_i t_i^{down}$,
+
+$$
+I_t=\frac{N^{up}-N^{down}}{T}=s^{up}-s^{down}\in[-1,1].
+$$
+
+## Availability and numerical behaviour
+
+Undefined for an empty bar. Exact counts; final at bar close.
+
+## Worked example
+
+Ten trades of one bar, in processing order (B buy aggressor, S sell aggressor):
+
+| # | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| price | 100 | 101 | 101 | 102 | 101 | 102 | 103 | 102 | 103 | 102 |
+| size | 2 | 1 | 3 | 4 | 1 | 2 | 5 | 2 | 1 | 1 |
+| side | S | B | B | B | S | B | B | S | B | S |
+
+$(5-3)/10=0.2$.
+
+<FeatureDemo id="footprint/uptick-downtick-imbalance" />
+
+## Variants
+
+Divide by $N^{up}+N^{down}$ to exclude unchanged prices; undefined if price never changed.
+
+## Limitations
+
+It counts changes, not their size: it is not the bar's price change. Despite the similar name it differs from the signed count of [tick imbalance bars](../sampling/tick-imbalance-bars.mdx), which may use aggressor flags and is a sampling statistic.
+
+## References
+
+Charles M. C. Lee and Mark J. Ready, *Inferring Trade Direction from Intraday Data*, The Journal of Finance 46(2), 1991, 733–746, [doi:10.1111/j.1540-6261.1991.tb02683.x](https://doi.org/10.1111/j.1540-6261.1991.tb02683.x). Source for the tick test (classifying a trade by the preceding price change) as a proxy for the initiating side; it does not study the footprint features defined here.
+
+## Related
+
+[footprint representation](representation.mdx), [uptick share](uptick-share.mdx), [downtick share](downtick-share.mdx).

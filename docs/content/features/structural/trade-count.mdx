@@ -1,0 +1,58 @@
+---
+status: proposed
+description: Number of trade records in a segment or window, and why it depends on venue aggregation.
+kind: feature
+inputs: trades
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each trade
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: tick count; number of trades
+preview: N = N_b + N_s + N_0
+---
+# Trade count
+
+## Summary
+
+The number of trade records processed since an anchor, or inside a window.
+
+## Formulation
+
+$$
+N(W) = \sum_{i} \mathbf 1[i \in W]
+$$
+
+Signed counts $N_b$ and $N_s$ restrict to $s_i = +1$ or $-1$; $N = N_b + N_s + N_0$ where $N_0$ counts unknown direction.
+
+## State and recovery
+
+One integer. A rolling count over time also needs the timestamps inside the window. A gap restarts the count and marks the interval incomplete: the number of missed trades is unknown and is not zero.
+
+## Worked example
+
+Five trades give 1, 2, 3, 4, 5. After a gap the next trade gives 1.
+
+## Demonstration
+
+<FeatureDemo id="structural/trade-count" />
+
+## Output
+
+`trade_count`, `complete`.
+
+## Limitations
+
+The count depends on what a record is. Raw fills and venue-aggregated trades of the same activity give different counts, so counts are not comparable across venues without stating the aggregation.
+
+## Implementation status
+
+Demonstration on this page. FinThesis bars store a tick count.
+
+## Related
+
+[Tick bars](../sampling/tick-bars.mdx), [trade imbalance](../order-flow/trade-imbalance.mdx).

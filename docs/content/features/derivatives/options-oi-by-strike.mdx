@@ -1,0 +1,64 @@
+---
+status: proposed
+description: Call or put open interest aggregated by strike price.
+kind: feature
+inputs: options, open-interest
+operators: sum, histogram
+depends: derivatives/aggregate-open-interest
+output: field
+incremental: yes
+time: O(1) per contract update
+memory: O(contracts)
+clock: options publications
+provenance: legacy
+review: verified
+fitted: no
+implementation: legacy
+preview: OI(K)=\sum_{K_i=K}\kappa_i n_i
+---
+
+# Options open interest by strike
+
+## Summary
+
+The strike distribution of outstanding options.
+
+## Formulation
+
+$$
+OI^{c}(K)=\sum_{i:\,K_i=K,\ type_i=c} \kappa_i n_i
+$$
+
+separately for calls $c$ and puts, in underlying units. Legacy `oiflowOption` grouped call and put open interest by distance of the strike from the current price and by expiry window, and `OOImerger` added venues.
+
+## Inputs
+
+Per contract: underlying, type, strike, expiry, open interest, multiplier.
+
+## Algorithm, state and complexity
+
+Latest value per contract, aggregates updated by difference: $O(1)$ per contract update.
+
+## Temporal behaviour and missing data
+
+A chain snapshot is valid only when complete; contracts polled at different moments carry their own ages. Listing and expiry change the set.
+
+## Worked example
+
+Strikes 90, 100, 110, 100 with open interest 5, 7, 9, 4: strike 100 holds 11, the largest.
+
+## Demonstration
+
+<FeatureDemo id="derivatives/options-oi-by-strike" />
+
+## Limitations
+
+Open interest does not say who holds which side. Levels such as "max pain" or dealer gamma exposure require assumptions about holders that this data does not contain; none is made here.
+
+## Validation
+
+Sum over strikes equals the total per type.
+
+## Implementation status
+
+Grouped by distance range in legacy Spectra (Python). Proposed for Spectra; website demonstration only.

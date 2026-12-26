@@ -1,0 +1,54 @@
+---
+status: proposed
+description: Self-excitation whose strength depends on a mark such as trade size.
+nav: Marked Hawkes
+kind: feature
+inputs: trades, liquidations
+operators: event-ewma, clipping
+depends: intensity/exponential-hawkes
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: events
+provenance: established-math
+review: corrected
+fitted: yes
+implementation: demonstration
+preview: \lambda(t)=\mu+\alpha\sum g(q_i)e^{-\beta(t-t_i)}
+---
+
+# Marked Hawkes intensity
+
+## Summary
+
+$$
+\lambda(t)=\mu+\alpha\sum_{t_i<t}g(q_i)\,e^{-\beta(t-t_i)},\qquad g\ge0
+$$
+
+The power mark $g(q)=(q/q_0)^\gamma$ used here, with a declared reference size $q_0$, is one choice; capped or logarithmic marks tame heavy tails. $\gamma=0$ recovers the [unmarked process](exponential-hawkes.mdx).
+
+## Stability
+
+If marks are independent of the past with common distribution, the branching ratio is $n=(\alpha/\beta)\,E[g(q)]$ and stationarity needs $n<1$. For heavy-tailed sizes $E[g]$ may be infinite when $\gamma$ is large. Serially dependent marks need a separate argument.
+
+## Algorithm and state
+
+$Z\leftarrow\phi Z+g(q_i)$: $O(1)$. $q_0$ must be constant or from an earlier window, never from the sample being evaluated.
+
+## Worked example
+
+$\mu=0.5$, $\alpha=0.25$, $h=1$ s, $q_0=2$, $\gamma=1$. A trade of 4 at 0 s: $Z=2$, $\lambda^+=1$. A trade of 2 at 1 s: $Z=1+1=2$, $\lambda^+=1$.
+
+## Demonstration
+
+<FeatureDemo id="intensity/marked-hawkes" />
+
+## Limitations
+
+The intensity models arrival times given marks; it does not model the marks. Print-level sizes depend on how orders were split. Known parameters are an input; see [fitting](index.mdx#evaluating-against-fitting).
+
+## References
+
+- A. G. Hawkes. *Spectra of some self-exciting and mutually exciting point processes.* Biometrika 58(1), 1971, 83–90. [doi:10.1093/biomet/58.1.83](https://doi.org/10.1093/biomet/58.1.83). Defines the self-exciting process without marks.
+- E. Bacry, I. Mastromatteo, J.-F. Muzy. *Hawkes processes in finance.* 2015. [doi:10.1142/S2382626615500057](https://doi.org/10.1142/S2382626615500057).

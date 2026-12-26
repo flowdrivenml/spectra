@@ -1,0 +1,62 @@
+---
+status: exploratory
+description: Indicator of strong one-sided trade at a bar end with the close near that end.
+nav: Acceptance signature
+kind: feature
+inputs: trades
+operators: ratio, absolute-value
+depends: footprint/representation, footprint/extreme-pressure-at-high, footprint/extreme-pressure-at-low
+output: vector
+incremental: delayed
+time: O(k) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: Acceptance Signature
+preview: 1[\lvert P_e\rvert>\tau\wedge\lvert C-p_e\rvert\le\varepsilon_p]
+---
+
+# Acceptance signature
+
+## Summary
+
+The draft leaves *ExtremePressure* and *p_extreme* undefined. This page applies the condition to each end of the bar separately, giving two indicators.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Acceptance Signature*, written there as $1(|\text{ExtremePressure}|>\tau \land |\text{close}-p_{extreme}|\le\varepsilon_p)$.
+
+## Formulation
+
+Notation: the ladder runs from the bar low (level 1) to the bar high (level $L$), untraded ticks included; $\Delta_i$, $V_i$ as in the [footprint representation](representation.mdx). For a chosen end $e\in\{H,L\}$ with extreme price $p_e$ (bar high or low) and extreme delta ratio $P_e$ ([high](extreme-pressure-at-high.mdx), [low](extreme-pressure-at-low.mdx)), threshold $\tau\in[0,1)$ and distance $\varepsilon_p\ge0$ in price units:
+
+$$
+A_e=\mathbf 1\big[\lvert P_e\rvert>\tau\ \wedge\ \lvert C-p_e\rvert \le \varepsilon_p\big].
+$$
+
+For the same parameters, $R_e+A_e=\mathbf 1[\lvert P_e\rvert>\tau]$: rejection and acceptance partition the flagged ends.
+
+## Availability and numerical behaviour
+
+Undefined if $P_e$ is undefined. The draft asks for a percentile-based $\tau$; if used, estimate it from completed bars only. Both comparisons are sharp switches, so state the inequality convention. Final at bar close.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+Low end, $k=2$, $\tau=0.2$: $\lvert P_L\rvert=0.2222>0.2$ and $\lvert102-100\rvert=2\le2$, so $A_L=1$. Note that $P_L$ is negative and the close finished near the low.
+
+<FeatureDemo id="footprint/acceptance-signature" />
+
+## Variants
+
+**Directional** (proposed, closer to the described meaning): require aggression towards the end, $P_H>\tau$ at the high and $-P_L>\tau$ at the low. The literal formula also fires on selling at the high.
+
+## Limitations
+
+Closing near an extreme with flow in that direction is what a trending bar looks like; the draft's note that it often precedes continuation is untested. A bar no taller than $\varepsilon_p$ can only be accepted.
+
+## Related
+
+[footprint representation](representation.mdx), [rejection signature](rejection-signature.mdx).

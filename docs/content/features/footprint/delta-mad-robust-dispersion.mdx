@@ -1,0 +1,94 @@
+---
+status: proposed
+description: The median absolute deviation of per-level delta about its median, without consistency scaling.
+nav: Delta MAD
+kind: feature
+inputs: trades
+operators: quantile, absolute-value
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(L log L) at close
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+aliases: DeltaMAD; median absolute deviation of delta
+preview: \operatorname{median}_i\lvert\Delta_i-\operatorname{median}(\Delta)\rvert
+---
+# Delta MAD (Robust Dispersion)
+
+## Summary
+
+A spread measure for level deltas that ignores the most extreme half of the levels.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Delta MAD (Robust Dispersion)”. The statistic itself is standard; applying it across footprint levels is the draft's choice. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{DeltaMAD} = \text{median}(\lvert\delta_i-\text{median}(\delta)\rvert)
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+\text{MAD}_\Delta=\operatorname{median}_{i}\,\big\lvert\Delta_i-\tilde\Delta\big\rvert,\qquad \tilde\Delta=\operatorname{median}_i\Delta_i
+$$
+
+over all $L$ ladder levels, in quantity units. Even counts average the two middle order statistics, in both medians. The factor 1.4826, often applied to estimate a normal standard deviation, is **not** applied.
+
+**Caution on the draft's recommendation.** The draft prefers MAD to standard deviation in sparse footprints. When more than half the levels share one value, which in a sparse ladder is often zero, MAD is exactly 0 however large the other levels are.
+
+## Algorithm
+
+Two selections at the close: the median, then the median of absolute deviations.
+
+## Missing data and numerical behaviour
+
+Zero for one level, and whenever a strict majority of levels have equal delta. Undefined for an empty footprint.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+Median of $(-6,4,8,0,2)$ is $2$; absolute deviations sorted are $(0,2,2,6,8)$, whose median is $2$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/delta-mad-robust-dispersion" />
+
+## Variants
+
+MAD over traded levels only avoids the zero-inflation and is a labelled variant. Rousseeuw and Croux (1993) discuss the scaled MAD and alternatives to it.
+
+## Limitations
+
+Robustness to outliers is a liability when the large levels are the object of study.
+
+## Validation
+
+Invariant to adding a constant to all deltas and to a side swap; check the majority-zero fixture.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## References
+
+- Peter J. Rousseeuw and Christophe Croux. Alternatives to the Median Absolute Deviation. *Journal of the American Statistical Association* 88(424), 1273–1283, 1993. [doi:10.1080/01621459.1993.10476408](https://doi.org/10.1080/01621459.1993.10476408). About the estimator, not about footprints.
+
+## Related
+
+[Delta standard deviation](delta-dispersion-standard-deviation.mdx), [median level imbalance](median-level-imbalance.mdx).

@@ -1,0 +1,71 @@
+---
+status: proposed
+description: Signed difference between realized and bipower variation.
+kind: feature
+inputs: features
+operators: difference
+depends: volatility/realized-variance, volatility/bipower-variation
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: adaptation
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: rv_minus_bv
+preview: RV_t-BV_t
+---
+
+# Realized minus bipower
+
+## Summary
+
+The untruncated jump estimate.
+
+## Provenance
+
+`rv_minus_bv` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “rv_minus_bv — Realized Minus Bipower”.
+
+## Formulation
+
+$$d_t = RV_t - BV_t, \qquad \max(d_t,0) = J_t \text{ at } c=1 .$$
+
+In bp², signed, not scale-free. On a continuous path with constant variance and the small-sample factor of [bipower variation](bipower-variation.mdx), $d_t$ has mean zero because negative values are kept, while $J_t$ has a positive mean. It takes no coefficient $c$.
+
+## State, timing and missing data
+
+Computed at bar close from the bar's $RV_t$ and $BV_t$. Null when the bar has fewer than two returns; a bar containing a gap is flagged incomplete.
+
+## Edge cases and limitations
+
+Without the small-sample factor the difference is biased upward in short bars.
+
+## Worked example
+
+Returns $2,-2,10,-2$: $112 - 69.12 = 42.88$ bp².
+
+## Demonstration
+
+<FeatureDemo id="volatility/rv-minus-bv" />
+
+## Output
+
+`rv_minus_bv`, unit: bp², one value per completed bar, available at its close.
+
+## Validation
+
+Its positive part equals jump variation at $c=1$.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Ole E. Barndorff-Nielsen, Neil Shephard. Econometrics of testing for jumps in financial economics using bipower variation. *Journal of Financial Econometrics* 4(1), 2006. [doi:10.1093/jjfinec/nbi022](https://doi.org/10.1093/jjfinec/nbi022)
+
+## Related
+
+[Jump variation](jump-variation.mdx).

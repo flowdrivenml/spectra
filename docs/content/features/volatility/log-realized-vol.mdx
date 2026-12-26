@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Natural log of the bar's realized volatility.
+kind: feature
+inputs: features
+operators: log-transform
+depends: volatility/realized-volatility
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: log_realized_vol
+preview: \ln(\sqrt{RV_t}+\varepsilon)
+---
+
+# Log realized volatility
+
+## Summary
+
+Within-bar movement on a log scale. The draft says it is directly comparable to [log sigma](log-sigma.mdx). **It is not**: $\sqrt{RV_t}$ covers $N_t$ returns, $\sigma_t$ one. They differ by about $\tfrac12\ln N_t$ even when nothing unusual happens.
+
+## Provenance
+
+`log_realized_vol` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “log_realized_vol — Log Realized Volatility”.
+
+## Formulation
+
+$$\ln\big(\sqrt{RV_t}+\varepsilon\big) \;\approx\; \tfrac12\ln RV_t$$
+
+A horizon-matched comparison subtracts $\ln\big(\sigma\sqrt{N_t}\big)$ instead of $\ln\sigma$, see [horizons](horizons-and-comparability.mdx).
+
+## State, timing and missing data
+
+Computed once when the bar closes; no memory of earlier bars. A bar with no returns is null.
+
+## Edge cases and limitations
+
+A bar whose trades all print at one price has $RV_t = 0$: the output is $\ln\varepsilon$, a number chosen by the guard, or null without one.
+
+## Worked example
+
+Returns $3,-4,12,-5$ bp: $\ln\sqrt{194} = 2.6339$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/log-realized-vol" />
+
+## Output
+
+`log_realized_vol`, unit: log of bp, one value per completed bar, available at its close.
+
+## Validation
+
+Twice the value equals $\ln RV_t$ when $\varepsilon=0$.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Log volatility surprise](vol-surprise-log.mdx).

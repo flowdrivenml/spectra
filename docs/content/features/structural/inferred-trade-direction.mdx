@@ -1,0 +1,97 @@
+---
+status: proposed
+description: Tick rule and quote-based classification of trades when the venue does not report the taker.
+kind: method
+inputs: trades, l2
+depends: structural/trade-price, structural/mid-price
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each trade, quotes held
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: tick rule; quote rule; Lee-Ready classification
+preview: \hat s_i = \operatorname{sign}(p_i - m)
+---
+# Inferred trade direction
+
+## Summary
+
+A sign estimated from prices and quotes when the venue does not report the taker. It is a different feature from a [reported sign](trade-direction.mdx) and must be labelled as such.
+
+## Formulation
+
+**Tick rule.** With $r_i = p_i - p_{i-1}$:
+
+$$
+b_i =
+\begin{cases}
+\operatorname{sign}(r_i) & r_i \ne 0 \\
+b_{i-1} & r_i = 0
+\end{cases}
+\qquad b_0 = 0
+$$
+
+**Quote rule with tick fallback** (the Lee–Ready construction). With $m$ the mid-price prevailing before the trade:
+
+$$
+\hat s_i =
+\begin{cases}
+\operatorname{sign}(p_i - m) & p_i \ne m \text{ and } m \text{ available} \\
+b_i & \text{otherwise}
+\end{cases}
+$$
+
+## State and algorithm
+
+Keep the last trade price, the last nonzero price direction and the latest valid mid. On a book event replace the mid; on a trade update the tick state first, then apply the quote comparison. $O(1)$ time and memory.
+
+## Initialization, warm-up and recovery
+
+Before the first price change the tick rule has no sign and emits $0$. A gap clears price, direction and mid.
+
+## Temporal behaviour
+
+"Prevailing before the trade" requires a defined order between trade and depth streams. Lee and Ready compared trades with quotes at least five seconds older, because of reporting delays in the NYSE data they studied; that lag is a property of that data, not a constant to copy. With separate crypto feeds, a quote stamped after the trade may already reflect it, so only quotes processed earlier in the declared merge order may be used.
+
+## Parameters
+
+| Symbol | Meaning | Domain |
+| --- | --- | --- |
+| $M$ | Method, tick rule or quote rule with tick fallback | 0 or 1 |
+
+## Worked example
+
+A trade at 100 arrives with no history, so the sign is $0$. The book is then 100 bid and 101 ask, mid $100.5$. Trades at 101, 100 and 100 are classified $+1$, $-1$, $-1$ by the quote rule. After a gap and a book at 103 and 104, a trade at 104 is above the mid $103.5$ and is classified $+1$. Without that book it would have no sign: the gap cleared both the mid and the tick history.
+
+## Demonstration
+
+<FeatureDemo id="structural/inferred-trade-direction" />
+
+## Output
+
+`side_inferred` in $\{-1,0,1\}$, `method`.
+
+## Limitations
+
+Classification is imperfect. Ellis, Michaely and O'Hara (2000) measured correct classification rates of roughly 76 to 81 percent for quote, tick and Lee–Ready rules on a Nasdaq sample, with weak results for trades inside the quotes. Those rates do not transfer to other markets. Bulk volume classification, which assigns fractions of bar volume from price changes, is a different estimator discussed with [VPIN](../toxicity/vpin.mdx).
+
+## Validation
+
+Compare with reported flags on a venue that provides them, and report the confusion matrix by trade size and spread state.
+
+## Implementation status
+
+Demonstration on this page.
+
+## References
+
+- C. M. C. Lee and M. J. Ready, "Inferring Trade Direction from Intraday Data", *The Journal of Finance* 46(2), 1991, 733–746. [doi:10.1111/j.1540-6261.1991.tb02683.x](https://doi.org/10.1111/j.1540-6261.1991.tb02683.x)
+- K. Ellis, R. Michaely and M. O'Hara, "The Accuracy of Trade Classification Rules: Evidence from Nasdaq", *Journal of Financial and Quantitative Analysis* 35(4), 2000, 529–551. [doi:10.2307/2676254](https://doi.org/10.2307/2676254)
+
+## Related
+
+[Aggressor direction](trade-direction.mdx), [mid-price](mid-price.mdx).

@@ -1,0 +1,54 @@
+---
+status: proposed
+description: Signed volume imbalance of trades in the first seconds of each period.
+kind: feature
+inputs: trades
+operators: rolling-sum, normalization
+depends: structural/trade-direction
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trades, reported at bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+preview: \frac{B_w-S_w}{B_w+S_w}
+---
+
+# Start-window imbalance
+
+## Provenance
+
+The draft [original Spectra draft `twap periodic execution detection.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/twap%20periodic%20execution%20detection.md) names a "start-window imbalance" with the first 3 seconds of each minute as example, without a formula. The formula below is the proposed completion.
+
+## Formulation
+
+Over trades in bar $B$ with $t_i\bmod P$ in $[0,w)$, $0<w\le P$, buy volume $B_w$ and sell volume $S_w$:
+
+$$
+SWI_B=\frac{B_w-S_w}{B_w+S_w}\in[-1,1]
+$$
+
+Unavailable when no signed volume falls in the windows. Also publish $(B_w+S_w)$ divided by bar volume. With $w=P$ it is the ordinary volume form of [normalized trade imbalance](../order-flow/normalized-trade-imbalance.mdx).
+
+## Timestamps
+
+A boundary burst lasting milliseconds is sensitive to whether exchange or receive time is used and to clock offsets. Record which.
+
+## Background
+
+Muravyev and Picard (2022) document trading and quoting concentrated at round one-second and sub-second marks in equities. That motivates looking at period starts; it does not validate this statistic.
+
+## Worked example
+
+$P=60$, $w=3$: buy 3 at 1 s, sell 1 at 2 s, a buy at 30 s (outside), buy 2 at 61 s. Running values: $1,\ 0.5,\ 0.5,\ 4/6$.
+
+## Demonstration
+
+<FeatureDemo id="execution-patterns/start-window-imbalance" />
+
+## References
+
+- D. Muravyev, J. Picard. *Does trade clustering reduce trading costs? Evidence from periodicity in algorithmic trading.* Financial Management 51(4), 2022. [doi:10.1111/fima.12405](https://doi.org/10.1111/fima.12405).

@@ -1,0 +1,69 @@
+---
+status: proposed
+description: Population standard deviation of the log volatility surprise over w bars.
+kind: feature
+inputs: features
+operators: rolling-moments
+depends: volatility/vol-surprise-log
+output: scalar
+incremental: yes
+time: O(1) per bar with running moments
+memory: O(w)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: surprise_vol_of_vol
+preview: \mathrm{std}_w(S)
+---
+
+# Surprise instability
+
+## Summary
+
+How erratic the gap between realized and EWMA volatility has been.
+
+## Provenance
+
+`surprise_vol_of_vol` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “surprise_vol_of_vol — Surprise Instability (window w)”.
+
+## Formulation
+
+With $S_t$ the [log volatility surprise](vol-surprise-log.mdx):
+
+$$U_t = \sqrt{\frac1w\sum_{i=0}^{w-1}(S_{t-i}-\bar S_{t,w})^2}.$$
+
+As drafted, $S_t$ contains $\tfrac12\ln N_t$, so this partly measures the variability of the trade count.
+
+## State, timing and missing data
+
+A ring buffer of the last $w$ inputs. Needs $w$ valid surprises. A single undefined bar makes the window undefined.
+
+## Edge cases and limitations
+
+Bars with $RV_t=0$ put guard-sized outliers into the window and dominate the result.
+
+## Worked example
+
+$S$ = 0.1, −0.2, 0.4 with $w=3$: mean $0.1$, result $\sqrt{0.06} = 0.245$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/surprise-vol-of-vol" />
+
+## Output
+
+`surprise_vol_of_vol`, unit: dimensionless, one value per completed bar, available at its close.
+
+## Validation
+
+Unchanged by adding a constant to $S$.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Volatility of volatility](vol-of-vol.mdx).

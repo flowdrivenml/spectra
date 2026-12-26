@@ -1,0 +1,80 @@
+---
+status: proposed
+description: A slow, normal or fast state derived from relative clock velocity with hysteresis, with an event on each change.
+kind: feature
+inputs: trades, quotes
+operators: ratio, clipping
+depends: clocks/relative-clock-velocity
+output: event
+incremental: yes
+time: O(1) amortised per event
+memory: O(events in (K+1)h)
+clock: events and timers
+provenance: new-extension
+review: corrected
+fitted: no
+implementation: demonstration
+preview: s_t\in\{-1,0,1\}
+---
+
+# Clock regime transitions
+
+## Summary
+
+Turns the continuous relative velocity into three states, so that transitions can be counted and timed.
+
+## Formulation
+
+With $u>1$, exit fraction $\chi\le 1$ and $u\chi\ge 1$, the state $s_t\in\{-1,0,1\}$ is updated from $\rho_t$ and $s_{t^-}$:
+
+$$
+s_t=\begin{cases}
+1 & \rho_t\ge u,\ \text{or}\ (s_{t^-}=1\ \text{and}\ \rho_t\ge u\chi)\\
+-1 & \rho_t\le 1/u,\ \text{or}\ (s_{t^-}=-1\ \text{and}\ \rho_t\le 1/(u\chi))\\
+0 & \text{otherwise}
+\end{cases}
+$$
+
+A transition event is emitted when $s_t\ne s_{t^-}$, carrying both states, the time and $\rho_t$.
+
+## Parameters
+
+| Parameter | Domain | Effect |
+| --- | --- | --- |
+| $u$ | above 1 | entry level for fast, reciprocal for slow |
+| $\chi$ | from $1/u$ to 1 | 1 removes hysteresis |
+| $h$, $K$ | see [relative velocity](relative-clock-velocity.mdx) | definition of $\rho$ |
+
+The thresholds are configuration, not estimates; any research choice of them belongs to fitting on past data.
+
+## Initialization, state and complexity
+
+$s=0$ at warm-up. State: the relative velocity plus one symbol; $O(1)$ amortised.
+
+## Temporal behaviour and missing data
+
+A transition is available at the event that reveals it, which during silence is a timer. While $\rho$ is undefined nothing is emitted and the last state is kept. A gap clears the state without emitting a transition.
+
+## Worked example
+
+Book clock, $u=2$, $\chi=0.75$. $\rho=2.5$ enters fast; $\rho=2.0$ stays (it still meets the entry condition); $\rho=2/3$ is below $u\chi=1.5$ and above $1/u=0.5$, so the state returns to normal.
+
+## Demonstration
+
+<FeatureDemo id="clocks/clock-regime" />
+
+## Variants
+
+[Regime duration and persistence](../regimes/index.mdx) apply to this state as to any other. Fitted regime models (hidden Markov) are a different method.
+
+## Limitations
+
+States depend strongly on thresholds; a value hovering at a boundary still flickers when $\chi=1$.
+
+## Validation
+
+With $\chi=1$ the state is a pure function of $\rho_t$; appending events never changes past transitions.
+
+## Implementation status
+
+Proposed; website demonstration only.

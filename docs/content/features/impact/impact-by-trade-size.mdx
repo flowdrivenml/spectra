@@ -1,0 +1,66 @@
+---
+status: exploratory
+nav: Impact by trade size
+description: Markouts grouped by trade size category with thresholds fixed from the past.
+kind: feature
+inputs: trades, quotes
+operators: histogram, quantile
+depends: impact/delayed-impact
+output: vector
+incremental: delayed
+time: O(log C) per trade for C categories
+memory: O(C) plus pending markouts
+clock: horizon maturity
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \bar M_c(\tau) = \text{mean}\{M_i(\tau) : v_i \in c\}
+---
+# Impact by trade-size category
+
+## Summary
+
+Do large prints move the mid further than small ones?
+
+## Formulation
+
+Size categories $c$ have boundaries in quantity or notional. Per category, average the [markout](delayed-impact.mdx):
+
+$$
+\bar M_c(\tau) = \frac{1}{n_c} \sum_{v_i \in c} M_i(\tau)
+$$
+
+The demonstration reports the two-category contrast $\bar M_{\text{large}} - \bar M_{\text{small}}$.
+
+## Causal thresholds
+
+Boundaries must be constants or [quantiles](../operators/quantile.mdx) of **earlier** trades. Full-sample quantiles use the future.
+
+## Interpretation
+
+A public print is not a parent order: large orders are usually split, and one sweep may be reported as many prints. Research finding that impact of *metaorders* grows roughly with the square root of size (for example Tóth et al. 2011, on proprietary order data) is not evidence about this feature.
+
+## Missing data and parameters
+
+Boundaries, horizon $\tau$, grouping of prints, minimum count per category. An empty category has no value.
+
+## Worked example
+
+$q^* = 10$, pairs (size, markout) $(2,1), (4,0), (20,3), (40,2)$: small mean 0.5, large mean 2.5, difference 2.
+
+## Demonstration
+
+<FeatureDemo id="impact/impact-by-trade-size" />
+
+## Limitations
+
+Traders choose size given the book, so larger prints occur when depth is high: selection bias. Heavy tails make category means unstable.
+
+## References
+
+- B. Tóth, Y. Lempérière, C. Deremble, J. de Lataillade, J. Kockelkoren and J.-P. Bouchaud, "Anomalous Price Impact and the Critical Nature of Liquidity in Financial Markets", *Physical Review X* 1, 021006, 2011. [doi:10.1103/PhysRevX.1.021006](https://doi.org/10.1103/PhysRevX.1.021006)
+
+## Related
+
+[Response function](response-function.mdx) · [Depth-normalized impact](depth-normalized-impact.mdx)

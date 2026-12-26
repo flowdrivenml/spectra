@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Least-squares slope of level delta against price within one footprint bar.
+nav: Delta slope
+kind: feature
+inputs: trades
+operators: regression
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Pressure Tilt; DeltaSlope
+preview: \beta=\frac{\sum_i (p_i-\bar p)\Delta_i}{\sum_i (p_i-\bar p)^2}
+---
+
+# Delta slope across price levels
+
+## Summary
+
+Whether net buying increases or decreases towards higher prices inside the bar.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Slope of Delta vs Level (Pressure Tilt)*, written there as $\delta_i=\alpha+\beta p_i+\varepsilon_i$.
+
+## Formulation
+
+Notation: levels $i=1,\dots,L$ are the consecutive ticks (buckets) from bar low to bar high, untraded ones included with zero volume; $\Delta_i=B_i-S_i$ and $V_i=B_i+S_i$ (see the [footprint representation](representation.mdx)). Fit $\Delta_i=\alpha+\beta p_i+e_i$ by unweighted least squares over all $L$ levels, with $\bar p=\frac1L\sum_i p_i$:
+
+$$
+\beta=\frac{\sum_i(p_i-\bar p)\,\Delta_i}{\sum_i(p_i-\bar p)^2}.
+$$
+
+For consecutive levels with unit spacing the denominator is $L(L^2-1)/12$. The unit is quantity per price unit (per tick here).
+
+## Availability and numerical behaviour
+
+Undefined for $L<2$. Centre the price before summing: raw prices make the normal equations ill-conditioned. New levels at the bar ends change $\bar p$; recompute at close. Untraded levels enter as zeros and influence the fit.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+Centred prices are $-3,\dots,3$, $\sum x_i\Delta_i=16$, $\sum x_i^2=28$: $\beta=16/28\approx0.5714$ per tick.
+
+<FeatureDemo id="footprint/slope-of-delta-vs-level" />
+
+## Variants
+
+Volume-weighted least squares down-weights thin levels. Fitting $\Delta_i/V_i$ on a height-normalized coordinate gives a scale-free tilt (both proposed).
+
+## Limitations
+
+A slope summarizes a profile that need not be linear, and no significance is claimed: levels of one bar are not independent observations. Short bars give unstable values.
+
+## Related
+
+[footprint representation](representation.mdx), [delta curvature](curvature-of-delta-profile.mdx), [execution-count slope](aggression-slope-vs-level.mdx).

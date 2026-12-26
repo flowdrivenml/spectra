@@ -1,0 +1,58 @@
+---
+status: exploratory
+description: How far the absorption state has fallen from its running peak.
+nav: Absorption exhaustion
+kind: feature
+inputs: features
+operators: ratio
+depends: liquidity/absorption-state
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: new-extension
+review: corrected
+fitted: no
+implementation: none
+preview: X=1-M/M^*
+---
+
+# Absorption exhaustion
+
+## Formulation
+
+With peak $M^\ast_t = \max_{u\le t} M(u)$ since the last reset:
+
+$$
+X_t = 1 - \frac{M(t)}{M^\ast_t} \in [0, 1], \qquad \text{undefined while } M^\ast = 0
+$$
+
+Report it only when $M^\ast \ge \theta$, so that fading from a trivial peak is ignored.
+
+## Two different causes
+
+| Cause | How to tell |
+| --- | --- |
+| No further absorbing events: pure decay | no trades at the price |
+| The quote gave way while still being hit | trades at the price and the price traded through |
+
+Only the second resembles exhaustion of a defence. $X$ alone does not distinguish them; output the trade-through flag beside it. A reset rule for the peak (on trade-through, or a rolling window) is part of the definition.
+
+## Worked example
+
+State 6 decays to 3: $X = 0.5$. A small new input raises it to 4: $X = 1/3$. Set the demonstration's Output to 2; it reports nothing while the peak is below $\theta = 4$.
+
+<FeatureDemo id="liquidity/absorption-state" />
+
+## Relation to flow exhaustion
+
+The flow exhaustion formula in the original research measures contraction of signed pressure and is documented separately ([execution patterns](../execution-patterns/index.mdx)); this quantity is non-negative and has no sign problem.
+
+## Related
+
+[Absorption state](absorption-state.mdx) · [Persistence](absorption-persistence.mdx)
+
+## Implementation status
+
+<Status value="exploratory" />. Not implemented in Spectra.

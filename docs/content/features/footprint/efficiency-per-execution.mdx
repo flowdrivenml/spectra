@@ -1,0 +1,68 @@
+---
+status: proposed
+description: Absolute open-to-close price change divided by the number of trades.
+nav: Price change per trade
+kind: feature
+inputs: trades
+operators: difference, absolute-value, ratio
+depends: footprint/representation, footprint/total-tick-count
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: PriceMovePerTick
+preview: \lvert C-O\rvert/T
+---
+
+# Bar price change per execution
+
+## Summary
+
+How far the bar moved from open to close per execution.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Efficiency per Execution*, written there as $|\Delta p_{bar}|/\sum t_i$.
+
+## Formulation
+
+Notation: $t_i$ is the number of trade records at level $i$ of the bar ladder (untraded ticks are zero) and $T=\sum_i t_i$ (see the [footprint representation](representation.mdx)). With $O$ and $C$ the first and last trade price of the bar,
+
+$$
+e=\frac{\lvert C-O\rvert}{T}\ \ge 0 .
+$$
+
+The unit is price per trade (ticks per trade here).
+
+## Availability and numerical behaviour
+
+Undefined for an empty bar; 0 when the close equals the open, however large the excursion. $O$, $C$ must come from the same trade stream and order as $T$. Final at bar close.
+
+## Worked example
+
+Ten trades of one bar, in processing order (B buy aggressor, S sell aggressor):
+
+| # | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| price | 100 | 101 | 101 | 102 | 101 | 102 | 103 | 102 | 103 | 102 |
+| size | 2 | 1 | 3 | 4 | 1 | 2 | 5 | 2 | 1 | 1 |
+| side | S | B | B | B | S | B | B | S | B | S |
+
+Open 100, close 102, ten trades: $e=0.2$ ticks per trade.
+
+<FeatureDemo id="footprint/efficiency-per-execution" />
+
+## Variants
+
+Use the range $H-L$ in place of $\lvert C-O\rvert$, or log return in place of price difference, for comparability across price levels (proposed).
+
+## Limitations
+
+The draft calls it a strong regime indicator; that is untested. On bars that close after a fixed number of trades the denominator is constant and only the price change remains.
+
+## Related
+
+[footprint representation](representation.mdx), [footprint–bar agreement](footprint-bar-agreement.mdx).

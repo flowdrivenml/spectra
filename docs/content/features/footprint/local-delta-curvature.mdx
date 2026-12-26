@@ -1,0 +1,88 @@
+---
+status: proposed
+description: Quadratic coefficient of the parabola fitted to signed delta around the close.
+nav: Delta curvature
+kind: feature
+inputs: trades
+operators: polynomial-fit,convolution
+depends: footprint/representation, footprint/local-window-state
+output: scalar
+incremental: yes
+time: O(k) per bar close
+memory: O(P) remembered price levels
+clock: bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: LocalDeltaCurvature
+preview: c_\Delta=\frac{\sum P_2(x)\,\tilde\Delta_x}{\sum P_2(x)^2}
+---
+
+# Local delta curvature
+
+## Summary
+
+Quadratic coefficient of the parabola fitted to signed delta around the close.
+
+## Provenance
+
+Heading "Local Curvature of EWMA Delta Profile" of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), local-window indicators around the close.
+
+## Inputs and notation
+
+Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume (the draft's $\tilde v^{ask}$, $\tilde v^{bid}$), $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
+
+## Formulation
+
+$$c_\Delta=\frac{\sum_x P_2(x)\,\tilde\Delta_x}{\sum_x P_2(x)^2},\qquad P_2(x)=x^2-\frac{k(k+1)}{3}.$$
+
+The same operator as [volume curvature](local-volume-curvature.mdx), applied to delta, and linear in its input: $c_\Delta=c_B-c_S$. Positive means delta is higher at the edges than near the close; this is more buying at the edges or more selling in the middle, and the two cannot be separated from $c_\Delta$ alone. Requires $k\ge1$.
+
+## Computation
+
+```text
+at each bar close:
+    update the per-price memory with the closed bar
+    read offsets -k..k around the close, using 0 for absent prices
+    evaluate the formula above
+```
+
+| Parameter | Meaning | Domain |
+| --- | --- | --- |
+| $k$ | window half-width in grid levels | integer, at least 1 unless stated |
+| $h$ | half-life of the per-price memory, in bars | positive; $\lambda=1-2^{-1/h}$ |
+
+No empirical default is proposed; demonstration values are illustrative.
+
+- **State and warm-up:** the per-price memory, plus any state named above. The memory starts at zero, the canonical convention of the [state page](local-window-state.mdx), which also gives the first-bar-seeded variant.
+- **Availability:** after the last trade of bar $t$ and the bar's closing boundary. It must not be joined to any earlier timestamp.
+- **Missing data:** unknown-side trades are not assigned to $B$ or $S$; report their volume. After a feed gap or grid change, reset the memory and warm up again.
+- **Complexity:** O(k) per bar close; memory grows with the number of remembered prices $P$ (lazy decay avoids touching all of them each bar).
+
+## Worked example
+
+Window memory at offsets $x=-2,\dots,2$ around close 100 (tick 1): $\tilde B=(2,3,5,0,12)$, $\tilde S=(6,1,5,0,4)$, so $\tilde V=(8,4,10,0,16)$ and $\tilde\Delta=(-4,2,0,0,8)$. $\sum P_2\tilde\Delta=-8-2+0+0+16=6$, so $c_\Delta=6/14\approx0.429$.
+
+## Demonstration
+
+The edited profile is read as the memory state $(\tilde B,\tilde S)$ at a bar close.
+
+<FeatureDemo id="footprint/local-delta-curvature" />
+
+## Limitations and validation
+
+The draft treats it as a diagnostic that selection may remove. It needs several occupied levels to mean anything, although it is computable for any profile.
+
+An automated test reproduces the worked example on the demonstration.
+
+## Implementation status
+
+Website demonstration only; no production implementation.
+
+## Related
+
+- [Polynomial fit of the signed-delta profile](local-delta-polyfit.mdx): all three coefficients.
+- [Local volume curvature](local-volume-curvature.mdx): shared operator.
+- [Local window state](local-window-state.mdx): the shared memory.
+- [Footprint representation](representation.mdx): grid, sides and notation.

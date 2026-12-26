@@ -1,0 +1,47 @@
+---
+status: proposed
+description: One minus the mean absolute error of each gap against the previous mean gap, relative to the mean.
+kind: feature
+inputs: trades
+operators: event-ewma, absolute-value
+depends: execution-patterns/twap-regularity
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trades
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: periodicity reinforcement; R dev
+preview: R^{dev}=1-A_t/\mu_t
+---
+
+# Spacing deviation score
+
+## Provenance
+
+The optional "periodicity reinforcement" of the [original Spectra draft `lC_execution_twap_ewma.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_execution_twap_ewma.md).
+
+## Formulation
+
+$$
+d_t=\Delta\tau_t-\mu_{t-1},\quad A_t=(1-\alpha)A_{t-1}+\alpha\lvert d_t\rvert,\quad R^{dev}_t=1-\frac{A_t}{\max(\epsilon,\mu_t)}
+$$
+
+**Corrections.** $d_t$ exists from the second gap, so $A$ starts there and both averages are divided by their own accumulated weights. The original can be negative (deviations can exceed the mean), so the proposed output is $\max(0,R^{dev}_t)$, with the raw value kept if needed. The score measures dispersion, not periodicity: it has no information about a period. See [phase coherence](phase-coherence.mdx) for that.
+
+Unlike $CV$ it uses absolute rather than squared errors, so single long silences weigh less, and each error is measured against the prediction made before the gap.
+
+## State
+
+$\mu$, $A$ and two weights: $O(1)$.
+
+## Worked example
+
+Gaps 1, 3, 1, $h=1$. Weighted $\mu$: $1,\,7/3,\,11/7$. Errors $2$ and $4/3$ give $A=14/9$. $R=1-(14/9)/(11/7)=0.0101$.
+
+## Demonstration
+
+<FeatureDemo id="execution-patterns/spacing-deviation-score" />

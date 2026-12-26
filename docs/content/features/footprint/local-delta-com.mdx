@@ -1,0 +1,100 @@
+---
+status: proposed
+description: Ratio of the first spatial moment of signed delta to net delta near the close; not a bounded centre of mass.
+nav: Local delta COM
+kind: feature
+inputs: trades
+operators: ewma,ratio,spatial-projection
+depends: footprint/representation, footprint/local-window-state
+output: scalar
+incremental: yes
+time: O(k) per bar close
+memory: O(P) remembered price levels
+clock: bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: LocalDeltaCOMRel
+preview: C_\Delta=\frac{\sum x\,\tilde\Delta_x}{\sum\tilde\Delta_x}
+---
+
+# Local delta centre of mass
+
+## Summary
+
+Ratio of the first spatial moment of signed delta to net delta near the close; not a bounded centre of mass.
+
+## Provenance
+
+Heading "Local EWMA Delta COM (Relative to Close)" of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), local-window indicators around the close. The ratio is not a centre of mass when delta changes sign: it is unbounded and its sign is not a direction.
+
+## Inputs and notation
+
+Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume (the draft's $\tilde v^{ask}$, $\tilde v^{bid}$), $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
+
+## Formulation
+
+Original definition:
+
+$$C_\Delta=\frac{\sum_{i\in\mathcal I_k}(i-i_c)\,\tilde\Delta_i}{\sum_{i\in\mathcal I_k}\tilde\Delta_i}$$
+
+**Correction of interpretation.** The weights have mixed signs, so this is not a centre of mass. It is unbounded as the net delta approaches zero and can lie far outside the window. Its sign does not give the direction of pressure: selling concentrated above the close gives a negative numerator over a negative denominator, hence a positive value.
+
+The draft already asks for a guard near zero. A scale-free one is to emit a value only when $\lvert\sum\tilde\Delta\rvert/\sum\lvert\tilde\Delta\rvert\ge\tau$. The bounded alternative, proposed here and distinct from the original, weights by magnitude:
+
+$$C_{\lvert\Delta\rvert}=\frac{\sum x\,\lvert\tilde\Delta_x\rvert}{\sum\lvert\tilde\Delta_x\rvert}\in[-k,k].$$
+
+The numerator $\sum x\tilde\Delta_x$ alone is always finite and equals [local delta slope](local-delta-slope.mdx) times $\sum x^2$.
+
+## Computation
+
+```text
+at each bar close:
+    update the per-price memory with the closed bar
+    read offsets -k..k around the close, using 0 for absent prices
+    evaluate the formula above
+```
+
+| Parameter | Meaning | Domain |
+| --- | --- | --- |
+| $k$ | window half-width in grid levels | integer, at least 1 unless stated |
+| $h$ | half-life of the per-price memory, in bars | positive; $\lambda=1-2^{-1/h}$ |
+| $\tau$ | optional minimum net-to-gross delta ratio | $[0,1]$ |
+
+No empirical default is proposed; demonstration values are illustrative.
+
+- **State and warm-up:** the per-price memory, plus any state named above. The memory starts at zero, the canonical convention of the [state page](local-window-state.mdx), which also gives the first-bar-seeded variant.
+- **Availability:** after the last trade of bar $t$ and the bar's closing boundary. It must not be joined to any earlier timestamp.
+- **Missing data:** unknown-side trades are not assigned to $B$ or $S$; report their volume. After a feed gap or grid change, reset the memory and warm up again.
+- **Complexity:** O(k) per bar close; memory grows with the number of remembered prices $P$ (lazy decay avoids touching all of them each bar).
+
+Return undefined, not zero, when the net delta is zero or below the guard.
+
+## Worked example
+
+Window memory at offsets $x=-2,\dots,2$ around close 100 (tick 1): $\tilde B=(2,3,5,0,12)$, $\tilde S=(6,1,5,0,4)$, so $\tilde V=(8,4,10,0,16)$ and $\tilde\Delta=(-4,2,0,0,8)$. $\sum x\tilde\Delta_x=8-2+0+0+16=22$ and $\sum\tilde\Delta_x=6$, so $C_\Delta\approx3.667$, outside a window of half-width 2. The magnitude-weighted version is $(-8-2+0+0+16)/14\approx0.429$.
+
+## Demonstration
+
+The edited profile is read as the memory state $(\tilde B,\tilde S)$ at a bar close.
+
+<FeatureDemo id="footprint/local-delta-com" />
+
+## Limitations and validation
+
+Unstable whenever buying and selling nearly cancel. Use the numerator, the slope, or separate buy and sell centres when a stable quantity is needed.
+
+An automated test reproduces the worked example on the demonstration.
+
+## Implementation status
+
+Website demonstration only; no production implementation.
+
+## Related
+
+- [Local volume centre of mass](local-volume-com.mdx): the bounded volume version.
+- [Local delta slope](local-delta-slope.mdx): the stable form of the same moment.
+- [Distance between volume and delta centres](local-com-distance.mdx): uses this value.
+- [Local window state](local-window-state.mdx): the shared memory.
+- [Footprint representation](representation.mdx): grid, sides and notation.

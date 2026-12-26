@@ -1,0 +1,54 @@
+---
+status: proposed
+description: Maps price-indexed mass onto a bucketed grid relative to a reference.
+kind: operator
+inputs: features
+operators: histogram
+depends: 
+output: field
+incremental: yes
+time: O(1) per entry
+memory: O(B)
+clock: emission, or each update if the grid is fixed
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: bucketing; rebucketing; grid projection
+preview: F_b = \sum_{j:\,\lfloor (p_j - p^*)/w\rfloor = b} m_j
+---
+# Spatial projection
+
+## Formulation
+
+With reference price $p^*$, width $w$ in ticks and retained buckets $-K \le b < K$:
+
+$$
+F_b = \sum_{j:\, \lfloor (p_j - p^*)/w \rfloor = b} m_j
+$$
+
+Mass outside the range is reported separately, so that total mass is conserved. Floor division must round towards minus infinity for negative offsets.
+
+## Absolute state, relative view
+
+The proposed rule, from the original continuous-state note, is to accumulate state at absolute price coordinates and project at emission. If mass is instead accumulated directly in moving relative buckets, contributions recorded under different references are mixed and differences between emissions include coordinate changes.
+
+## Alternatives
+
+Grids in basis points, linear or growing bucket widths, and interpolating a level between two buckets are different projections. The grid itself is owned by [price grids](../spatial/price-grids.mdx).
+
+## Missing coverage
+
+A bucket beyond the observed depth of a truncated book is unobserved, not empty.
+
+## Worked example
+
+Offsets and masses $(-3,4),(-1,2),(0,5),(1,1),(7,3)$ with $w=2$, $K=2$: buckets $-2..1$ hold $4, 2, 6, 0$; outside $3$; retained $12$.
+
+## Demonstration
+
+<FeatureDemo id="operators/spatial-projection" />
+
+## Numerical behaviour and validation
+
+Compute bucket indices from integer ticks. Test retained plus outside equals input mass, and that shifting all prices and the reference together leaves the result unchanged.

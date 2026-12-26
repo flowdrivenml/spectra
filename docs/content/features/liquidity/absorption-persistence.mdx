@@ -1,0 +1,57 @@
+---
+status: exploratory
+description: Share of elapsed time during which the absorption state stayed above a threshold.
+nav: Absorption persistence
+kind: feature
+inputs: features
+operators: weighted-accumulator
+depends: liquidity/absorption-state
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1) since start, O(n) per window
+clock: book update
+provenance: new-extension
+review: corrected
+fitted: no
+implementation: none
+preview: \Pi=T_{M>\theta}/T
+---
+
+# Absorption persistence
+
+## Formulation
+
+$$
+\Pi_t = \frac1{T}\int_{t-T}^{t} \mathbf 1[M(u) > \theta]\,du \in [0,1]
+$$
+
+Between events $M$ only decays, so the time above $\theta$ within a step of length $\Delta$ starting at $M_k > \theta$ is exactly
+
+$$
+\min\big(\Delta,\; h\log_2(M_k/\theta)\big)
+$$
+
+and 0 otherwise. No time grid is needed. The demonstration uses the whole history since the start as $T$ (set its Output to 1); that form needs $O(1)$ state. A sliding window of length $T$ must also keep the above-threshold intervals still inside the window, $O(n_T)$ for $n_T$ events in it, and has no value until $T$ has been observed.
+
+## Parameters
+
+$\theta > 0$ in units of the state's input; a causal [quantile](../operators/quantile.mdx) of past states is an adaptive alternative. $h$ belongs to the state.
+
+## Worked example
+
+State 6 from 1 s, $h = 1$, $\theta = 4$: above threshold for $\log_2 1.5 = 0.585$ s. At 2 s, $\Pi = 0.585/2 = 0.2925$.
+
+<FeatureDemo id="liquidity/absorption-state" />
+
+## Interpretation
+
+A long-lived state can be one large input decaying slowly or many small ones; also report the number of inputs.
+
+## Related
+
+[Absorption state](absorption-state.mdx) · [Liquidity persistence](../spatial/liquidity-persistence.mdx)
+
+## Implementation status
+
+<Status value="exploratory" />. Not implemented in Spectra.

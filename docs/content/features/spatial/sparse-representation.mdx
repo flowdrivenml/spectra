@@ -1,0 +1,49 @@
+---
+status: proposed
+description: A map holding only prices with state, and the retention rule it needs.
+nav: Sparse representation
+kind: method
+inputs: trades,l2
+operators: spatial-projection
+depends: spatial/price-grids
+output: field
+incremental: yes
+time: O(log P) per update
+memory: O(P)
+clock: book update
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: none
+preview: \{(k,X[k])\}
+---
+
+# Sparse representation
+
+## Formulation
+
+$$
+\mathcal S = \{(k, X[k]) : X[k] \text{ has been set and not evicted}\}
+$$
+
+A missing key means "no record", which is not the same as "zero displayed size": the price may be unobserved. Keep an emptied level as an explicit record when its history matters.
+
+## Cost
+
+Hash map: $O(1)$ expected update, but sorting for range queries. Ordered tree: $O(\log P)$ update and $O(\log P + R)$ range query over $R$ results. Memory is $O(P)$ with per-entry overhead, and $P$ grows without bound for history unless a rule evicts.
+
+## Eviction
+
+State the rule: age since last change, distance from price, or decayed mass below a floor. Each changes the values of history features, so it is a parameter of the feature, not an implementation detail. Eviction by distance from the current price depends on the path and must still be deterministic under replay.
+
+## Example
+
+Records at ticks 95, 99, 101 cost three entries although they span seven ticks.
+
+## Related
+
+[Dense representation](dense-representation.mdx) · [Cumulative liquidity history](cumulative-liquidity-history.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

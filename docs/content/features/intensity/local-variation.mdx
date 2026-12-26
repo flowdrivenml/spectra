@@ -1,0 +1,52 @@
+---
+status: proposed
+description: Irregularity of neighbouring inter-arrival times, insensitive to slow rate changes.
+nav: Local variation
+kind: feature
+inputs: trades, quotes
+operators: differencing, ratio, rolling-sum
+depends: intensity/inter-arrival-time
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(n) window
+clock: events
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: LV
+preview: LV=\frac3{n-1}\sum\Big(\frac{I_i-I_{i+1}}{I_i+I_{i+1}}\Big)^2
+---
+
+# Local variation of durations
+
+## Summary
+
+Compares each gap with the next one, so a slow change in the rate contributes little. Introduced for neuronal spike trains.
+
+## Formulation
+
+For gaps $I_1,\dots,I_n$:
+
+$$
+LV=\frac{3}{n-1}\sum_{i=1}^{n-1}\left(\frac{I_i-I_{i+1}}{I_i+I_{i+1}}\right)^2\in[0,3]
+$$
+
+Regular gaps give 0 and independent exponential gaps give expectation 1. A pair of two zero gaps is undefined; exclude it and reduce the pair count. Ties are common in trade data, so define the event unit first (see [trade arrival rate](trade-arrival-rate.mdx)).
+
+## Worked example
+
+Gaps 1, 3, 1: both pair terms equal $1/4$, so $LV=3\cdot0.5/2=0.75$.
+
+## Demonstration
+
+<FeatureDemo id="intensity/local-variation" />
+
+## Complexity and limitations
+
+Keep the previous gap and either a ring of terms ($O(n)$) or an EWMA of terms times 3 ($O(1)$, a labelled variant). Sensitive to timestamp quantization. A transfer from neuroscience to markets is a proposal, not an established financial indicator.
+
+## References
+
+- S. Shinomoto, K. Shima, J. Tanji. *Differences in spiking patterns among cortical neurons.* Neural Computation 15(12), 2003. [doi:10.1162/089976603322518759](https://doi.org/10.1162/089976603322518759).

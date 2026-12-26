@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Traded volume per market event, falling when the book is busy but little trades.
+kind: feature
+inputs: trades, l2
+operators: rolling-sum, ratio
+depends: clocks/clock-ratio
+output: scalar
+incremental: yes
+time: O(1) amortised per event
+memory: O(events in h)
+clock: trades, book updates, timers
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: \Delta C_{\text{vol}}/\Delta C_{\text{events}}
+---
+
+# Volume-to-event clock ratio
+
+## Summary
+
+How much volume is executed per message. It falls when update traffic grows while executions stagnate.
+
+## Formulation
+
+$$
+VE(t)=\frac{\sum_{t_i\in(t-h,t]} v_i}{N_{\text{trade}}(t-h,t]+N_{\text{book}}(t-h,t]}
+$$
+
+Unit: quantity per event. Undefined with no event.
+
+**Identity to avoid.** If "events" means trades only, $VE$ is the mean trade size. The definition here counts trades and book updates, which is what makes it different. Because $VE = (\text{mean trade size})\times N_t/(N_t+N_b)$, it mixes size and message traffic; report both factors when the cause matters.
+
+## Algorithm and state
+
+One volume sum and one event counter per window; $O(1)$ amortised.
+
+## Temporal behaviour and missing data
+
+Changes with every trade, book update and expiry from the window. A gap invalidates one window.
+
+## Worked example
+
+$h=1$ s at $t=2.5$ s: volume 1, one trade and four book updates give $VE=1/5=0.2$.
+
+## Demonstration
+
+<FeatureDemo id="clocks/volume-to-event-ratio" />
+
+## Limitations
+
+Depends on feed conflation and on quantity units. Compare across instruments only after dividing by a causal baseline.
+
+## Validation
+
+Equals the product of mean trade size and trade share whenever at least one trade is in the window.
+
+## Implementation status
+
+Proposed; website demonstration only.

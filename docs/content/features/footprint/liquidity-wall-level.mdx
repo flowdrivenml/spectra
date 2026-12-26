@@ -1,0 +1,90 @@
+---
+status: proposed
+description: The price level with the most traded volume in the bar, with a deterministic tie rule.
+nav: Highest-volume level
+kind: feature
+inputs: trades
+operators: sum
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: established-indicator
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Liquidity wall; point of control; POC; dominant volume node
+preview: i^{\star}=\arg\max_i V_i
+---
+# Liquidity Wall Level
+
+## Summary
+
+The footprint's point of control: the price where the most volume executed. The original name is liquidity wall.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Liquidity Wall Level”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+i^\star = \arg\max_i v_i
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+i^\star=\arg\max_{i}V_i,\qquad p^\star=p_{i^\star}
+$$
+
+**Tie rule** (the draft gives none): among equal maxima take the level nearest the close; if two are equally near, the lower price. The rule is a convention and is part of the feature's definition.
+
+**Naming.** The draft says strongest liquidity presence. Traded volume records consumed liquidity; a *wall* in the usual sense is resting depth visible in the order book. The original name is kept as an alias. Market-profile practice calls the busiest price the point of control.
+
+## Algorithm
+
+After each trade, compare the updated level with the current leader using volume, distance to the latest price and price. Because the close is only final at the boundary, resolve ties at the close by one scan.
+
+## Missing data and numerical behaviour
+
+Undefined for an empty footprint. The index depends on the bar's low, so publish the price (or the offset from the close), not the raw index. The location can jump far for one trade when two nodes are close in size.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+Volumes $(10,20,10,0,10)$ put the maximum at ladder position 2, price $101$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/liquidity-wall-level" />
+
+## Variants
+
+A smoothed or multi-level mode reduces jumping and is a separate definition.
+
+## Limitations
+
+The draft states that walls are often persistent across bars; that is a testable hypothesis, not a property.
+
+## Validation
+
+Translation equivariance, the tie rule on equal maxima, and agreement of its volume with the largest node.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Close to wall distance](distance-from-close-level-to-liquidity-wall.mdx), [extreme to wall distance](distance-from-extremes-to-liquidity-wall.mdx), [largest node](max-per-level-volume-largest-footprint-node.mdx).

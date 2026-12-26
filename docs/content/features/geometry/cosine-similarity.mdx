@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Cosine of the angle between two state vectors, comparing direction and ignoring length.
+kind: feature
+inputs: features
+operators: distance
+depends: geometry/state-vector
+output: scalar
+incremental: no
+clock: consumer's sample times
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+preview: \frac{x\cdot y}{\lVert x\rVert\,\lVert y\rVert}
+---
+
+# Cosine similarity
+
+## Summary
+
+Cosine of the angle between two state vectors, comparing direction and ignoring length.
+
+## Formulation
+
+$$c(x,y)=\frac{x\cdot y}{\lVert x\rVert_2\,\lVert y\rVert_2}\in[-1,1],\qquad \lVert x\rVert,\lVert y\rVert>0$$
+
+## Properties
+
+Unchanged by positive rescaling of either vector. For non-negative vectors such as depth profiles, $c\in[0,1]$. For unit vectors $\lVert x-y\rVert_2^2=2(1-c)$. $1-c$ is **not** a metric; the angle $\arccos(c)/\pi$ is a metric on directions (it is zero between any two positive multiples). Undefined for a zero vector.
+
+## State and complexity
+
+$O(d)$ per pair. Clamp the result to $[-1,1]$ against rounding before any arccosine.
+
+## Temporal behaviour and missing data
+
+Evaluated between two states that are both available; the result is available at the later one. Undefined if either state has a missing component. See the [family conventions](index.mdx).
+
+## Worked example
+
+$x=(3,4)$, $y=(4,3)$: $24/25=0.96$.
+
+## Demonstration
+
+<FeatureDemo id="geometry/cosine-similarity" />
+
+## Limitations
+
+Two books with identical shape and a tenfold difference in size have similarity 1.
+
+## Validation
+
+The properties above, checked on random vectors, and agreement with a direct reference implementation.
+
+## References
+
+Elementary. The same operation on consecutive footprint profiles belongs to [footprint analytics](../footprint/representation.mdx).
+
+## Implementation status
+
+Proposed; website demonstration only.

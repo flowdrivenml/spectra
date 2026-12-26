@@ -1,0 +1,60 @@
+---
+status: proposed
+description: Fraction of consecutive observations that keep the same sign.
+kind: feature
+inputs: trades, features
+operators: cumulative-sum, lag
+output: scalar
+incremental: yes
+time: O(1)
+memory: O(1)
+clock: one signed observation
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: same-sign fraction
+preview: \frac{1}{N-1}\sum \mathbf{1}[s_t = s_{t-1}]
+---
+
+# Sign persistence
+
+## Summary
+
+The fraction of consecutive observations that keep the same sign.
+
+## Formulation
+
+For nonzero signs $s_1,\dots,s_N$:
+
+$$
+\pi = \frac{1}{N-1}\sum_{t=2}^{N}\mathbf 1[s_t = s_{t-1}]
+$$
+
+$\pi \in [0,1]$. Exact identities on the same sequence:
+
+$$
+\frac{1}{N-1}\sum_{t=2}^N s_t s_{t-1} = 2\pi - 1, \qquad R = 1 + (N-1)(1-\pi)
+$$
+
+with $R$ the run count of the [runs test](runs-test.mdx). The mean product is not the sample [autocorrelation](autocorrelation.mdx), which also subtracts the mean; they agree approximately only when the signs are balanced.
+
+For independent signs with buy probability $p$, the expected value is $p^2 + (1-p)^2$, not $0.5$, unless $p = 1/2$.
+
+## Inputs, state, complexity
+
+Signed observations (trade sides, mid-price change signs). Previous sign and two counters; $O(1)$. Zeros are skipped; a gap clears the previous sign so no pair spans it.
+
+## Worked example
+
+$+++--$: three of four pairs agree, $\pi = 0.75$; mean product $0.5$; two runs.
+
+<FeatureDemo id="statistics/sign-persistence" />
+
+## Variants
+
+Exponentially weighted match fraction; mean run length $N/R$, a deterministic transform for long sequences.
+
+## Related
+
+[Autocorrelation](autocorrelation.mdx), [run bars](../sampling/run-bars.mdx), [trade direction](../structural/trade-direction.mdx).

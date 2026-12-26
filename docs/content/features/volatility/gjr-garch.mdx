@@ -1,0 +1,79 @@
+---
+status: proposed
+description: GARCH(1,1) with an extra response to negative returns.
+kind: method
+inputs: trades, bars
+operators: state-space-filter, lag
+depends: volatility/log-return
+output: series
+incremental: yes
+time: O(1) per return
+memory: O(1)
+clock: each return of the declared series
+provenance: established-math
+review: verified
+fitted: yes
+implementation: demonstration
+aliases: lC.state.volatility.gjr_garch11.trades
+preview: h_{t+1}=\omega+(\alpha+\gamma\mathbf{1}[r_t<0])r_t^2+\beta h_t
+---
+
+# GJR-GARCH
+
+## Summary
+
+Glosten, Jagannathan and Runkle (1993) let negative and positive shocks move variance differently. Source: the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_volatility_gjr_garch11.md).
+
+## Formulation
+
+$$
+h_t = \omega + \big(\alpha + \gamma\,\mathbf{1}[r_{t-1}<0]\big)\, r_{t-1}^2 + \beta\, h_{t-1}.
+$$
+
+The draft requires $\omega>0$ and $\alpha,\gamma,\beta\ge0$. Positivity only needs $\alpha\ge0$ and $\alpha+\gamma\ge0$; restricting $\gamma\ge0$ assumes the direction of the asymmetry instead of estimating it. With $z_t$ symmetric about zero the unconditional variance is
+
+$$
+\bar h = \frac{\omega}{1-\alpha-\gamma/2-\beta}, \qquad \alpha+\gamma/2+\beta<1 .
+$$
+
+The $\gamma/2$ relies on that symmetry. A zero return counts as non-negative, and on tick data zeros are common.
+
+## Interpretation
+
+The draft describes the leverage effect of equity markets. Whether negative trade returns raise variance more in the instruments Spectra targets is an empirical question; it is not claimed here.
+
+## State, initialization, recovery and estimation
+
+As in [GARCH(1,1)](garch-11.mdx): one number, a declared $h_1$, offline maximum likelihood on past data ([estimation](parameter-estimation.mdx)).
+
+## Worked example
+
+$\omega=1$, $\alpha=0.05$, $\gamma=0.1$, $\beta=0.8$, $h_1=10$, returns $3,-4$: $h_2 = 1+0.45+8 = 9.45$; the negative return uses $0.15$: $h_3 = 1+2.4+7.56 = 10.96$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/gjr-garch" />
+
+## Limitations
+
+Bid-ask bounce makes the sign of a tick return mostly noise. With $\gamma=0$ the model is GARCH(1,1).
+
+## Validation
+
+Compare the recursion with a direct batch evaluation; check the fixed point under constant squared returns; check prefix invariance for frozen parameters.
+
+## Output
+
+`conditional_variance` for the next return (bp²), available as soon as the latest return is processed.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Lawrence R. Glosten, Ravi Jagannathan, David E. Runkle. On the relation between the expected value and the volatility of the nominal excess return on stocks. *Journal of Finance* 48(5), 1993. [doi:10.1111/j.1540-6261.1993.tb05128.x](https://doi.org/10.1111/j.1540-6261.1993.tb05128.x)
+
+## Related
+
+[Parameter estimation](parameter-estimation.mdx), [EWMA variance](ewma-variance.mdx).

@@ -1,0 +1,88 @@
+---
+status: proposed
+description: The share of ladder levels at which buyer-initiated volume exceeded seller-initiated volume.
+nav: Ask-dominant fraction
+kind: feature
+inputs: trades
+operators: ratio, sum
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: AskDominantFrac
+preview: n^{+}/L
+---
+# Fraction of Ask-Dominant Levels
+
+## Summary
+
+Ask-dominant count normalized by the height of the bar in price levels.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Fraction of Ask-Dominant Levels”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{AskDominantFrac} = \tfrac1L\sum_i \mathbf 1(\delta_i>0)
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+f^{+}=\frac{n^{+}}{L}\in[0,1]
+$$
+
+$L$ counts every level of the contiguous ladder, including empty ones, so gaps in trading lower the fraction. With the bid fraction and the balanced-or-empty fraction, $f^{+}+f^{-}+f^{0}=1$.
+
+## Algorithm
+
+Compute from the running [ask-dominant count](count-of-ask-dominant-levels.mdx) and ladder height; no separate state is needed.
+
+## Missing data and numerical behaviour
+
+Undefined only for an empty footprint. A bar confined to one level gives 0 or 1. When the price range extends, $L$ increases and the fraction can fall without any change at existing levels.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+$f^+=3/5=0.6$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/fraction-of-ask-dominant-levels" />
+
+## Variants
+
+**Traded-level variant** $n^+/\lvert\mathcal A\rvert$ excludes empty levels; it is a different feature when the ladder has gaps.
+
+## Limitations
+
+The draft suggests high values indicate widespread pressure even with low intensity; that describes breadth and carries no predictive claim.
+
+## Validation
+
+Stays within the unit interval, and the ask and bid fractions never sum above one.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Bid-dominant fraction](fraction-of-bid-dominant-levels.mdx), [ask-dominant count](count-of-ask-dominant-levels.mdx).

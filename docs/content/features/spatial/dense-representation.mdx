@@ -1,0 +1,47 @@
+---
+status: proposed
+description: A contiguous array over a tick window, with explicit handling of prices outside it.
+nav: Dense representation
+kind: method
+inputs: trades,l2
+operators: spatial-projection
+depends: spatial/price-grids
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(W)
+clock: book update
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: none
+preview: X[k-k_0],\;0\le k-k_0<W
+---
+
+# Dense representation
+
+## Formulation
+
+For window base $k_0$ and length $W$, $X[k]$ is stored at index $k - k_0$ when $0 \le k - k_0 < W$. Anything outside goes to two overflow totals (below and above) or raises an error.
+
+## Cost
+
+$O(1)$ update, $O(R)$ range sum or $O(\log W)$ with a Fenwick tree, $O(W)$ memory per field. Moving the window as price drifts is amortized $O(1)$ per tick with a ring buffer keyed by $k \bmod W$, clearing slots that leave the window. Cleared history cannot be restored when price returns.
+
+## Precision
+
+Use integer quantity units for sums. In floating point, adding and later subtracting contributions leaves residue, and an emptied bucket may not return to exactly zero.
+
+## Example
+
+$k_0 = 95$, $W = 4$ holds ticks 95 to 98; size at 101 goes to the upper overflow.
+
+The FinThesis prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bb/engine/src/research/spectra/src/spatial.rs) is a fixed dense array that rejects out-of-range prices.
+
+## Related
+
+[Sparse representation](sparse-representation.mdx) · [Tick grid](tick-grid.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

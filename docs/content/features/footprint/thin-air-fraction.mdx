@@ -1,0 +1,104 @@
+---
+status: proposed
+description: The share of ladder levels whose traded volume is below a small threshold.
+nav: Thin-air fraction
+kind: feature
+inputs: trades
+operators: ratio, quantile
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: ThinAirFrac; low-volume node fraction; thin-volume regions
+preview: \tfrac1L\#\{i: V_i<\varepsilon_v\}
+---
+# Thin-Air Fraction
+
+## Summary
+
+How much of the bar's price range was crossed with little trading.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Thin-Air Fraction”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{ThinAirFrac} = \tfrac1L\sum_i \mathbf 1(v_i<\varepsilon_v)
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+\phi=\frac1L\sum_{i=1}^{L}\mathbf 1\big(V_i<\varepsilon_v\big),\qquad \varepsilon_v>0
+$$
+
+The threshold rule is part of the definition. The canonical rule here is relative to the bar's mean level volume:
+
+$$
+\varepsilon_v=\kappa\,\bar V,\qquad \kappa\ge0,
+$$
+
+which makes $\phi$ invariant to the quantity unit and gives $\phi=0$ for $\kappa=0$.
+
+**Correction to the suggested threshold.** The draft proposes a percentile threshold. A percentile taken **within the same bar** fixes the fraction of levels below it by construction (up to ties), so the feature would carry almost no information. A percentile must come from earlier bars.
+
+## Parameters
+
+| Parameter | Symbol | Domain | Unit | Effect |
+| --- | --- | --- | --- | --- |
+| Relative threshold | $\kappa$ | $\ge0$ | ratio | Larger values classify more levels as thin |
+
+The demonstration starts at $\kappa=0.5$ for illustration only. No empirical default is claimed.
+
+## Algorithm
+
+Compute the mean level volume, then count levels below the threshold at the close.
+
+## Missing data and numerical behaviour
+
+Undefined for an empty footprint. Empty interior levels are counted, so with $0<\kappa\ll1$ the value approaches the empty-level share. The comparison is strict.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+With $\kappa=0.5$ the threshold is $5$; only the empty level qualifies, so $\phi=1/5=0.2$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/thin-air-fraction" />
+
+## Variants
+
+**Absolute threshold** $\varepsilon_v$ in quantity units. **Causal quantile threshold**: the $q$-quantile of level volumes from a window of completed bars, with the current bar excluded. **Empty fraction** $\#\{V_i=0\}/L$ needs no parameter.
+
+## Limitations
+
+The draft reads high values as poor liquidity continuity. Untraded or lightly traded prices do not show that no orders rested there.
+
+## Validation
+
+Non-decreasing in $\kappa$, within the unit interval, unchanged when all quantities are rescaled.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Median level volume](median-per-level-volume.mdx), [price grids](../spatial/price-grids.mdx).

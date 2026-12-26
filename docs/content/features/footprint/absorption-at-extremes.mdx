@@ -1,0 +1,64 @@
+---
+status: proposed
+description: Volume overlap in the top and bottom k levels of a footprint bar.
+nav: Overlap at extremes
+kind: feature
+inputs: trades
+operators: sum
+depends: footprint/representation, footprint/absorption-per-level
+output: scalar
+incremental: delayed
+time: O(k) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Absorption at Extremes; AbsorptionAtExtremes
+preview: \sum_{i\in E_k} a_i
+---
+
+# Two-sided volume at the extremes
+
+## Summary
+
+Matched volume at the two ends of the bar's price range.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Absorption at Extremes*, written there as $\sum_{i\in I_{ext}} a_i$.
+
+## Formulation
+
+Notation: $B_i$ and $S_i$ are buyer- and seller-initiated volume at level $i$ of the ladder from the bar low to the bar high, untraded ticks included as zeros; $V_i=B_i+S_i$, $\Delta_i=B_i-S_i$ (see the [footprint representation](representation.mdx)).
+
+The extreme set is the **union** of the bottom and top $k$ levels, $E_k=\{i: i\le k\ \text{or}\ i>L-k\}$:
+
+$$
+A_{\mathrm{ext}}(k)=\sum_{i\in E_k}\min(B_i,S_i).
+$$
+
+The union matters when $L<2k$: each level counts once and $A_{\mathrm{ext}}$ equals the total overlap.
+
+## Availability and numerical behaviour
+
+High and low can move until the bar closes, so the value is final only then. Levels are ladder ticks, including untraded ones.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+With $k=2$ the set is 100, 101, 105, 106: $2+5+6+1=14$.
+
+<FeatureDemo id="footprint/absorption-at-extremes" />
+
+## Variants
+
+Reporting the two ends separately keeps which side was contested, information the sum discards.
+
+## Limitations
+
+The draft says it often precedes reversals when combined with rejection closes; no evidence is offered. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
+
+## Related
+
+[footprint representation](representation.mdx), [overlap above and below the close](absorption-asymmetry.mdx), [pressure at the high](extreme-pressure-at-high.mdx).

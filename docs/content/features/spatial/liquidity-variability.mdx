@@ -1,0 +1,55 @@
+---
+status: proposed
+description: Time-weighted coefficient of variation of the size at a price.
+nav: Liquidity variability
+kind: feature
+inputs: l2
+operators: weighted-accumulator,rolling-moments
+depends: spatial/cumulative-liquidity-history
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(P)
+clock: book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: \mathrm{CV}=\sigma/\mu
+---
+
+# Liquidity variability
+
+## Formulation
+
+Over observed time $T$:
+
+$$
+\mu = \frac1T\int D\,du, \qquad \sigma^2 = \frac1T\int (D - \mu)^2 du, \qquad \mathrm{CV} = \sigma/\mu
+$$
+
+defined for $\mu > 0$. Empty observed time counts with $D = 0$; to measure size only while occupied, condition the integrals on $D > 0$ and name it so.
+
+## Interpretation and limit
+
+High values mean the displayed size changed a lot relative to its level. It is a property of the **states**: 10 to 30 and back once or a hundred times with the same time shares give the same value. Churn is measured by [turnover](../liquidity/liquidity-turnover.mdx).
+
+## Worked example
+
+Size 10 for 100 ms, 30 for 100 ms, 10 for 200 ms: $\mu = 15$, $\sigma^2 = 75$, $\mathrm{CV} = 0.577350$.
+
+## Demonstration
+
+<FeatureDemo id="spatial/liquidity-variability" />
+
+## Numerics
+
+Use a weighted Welford recursion for long histories; clamp a variance that rounding makes negative.
+
+## Related
+
+[Occupancy](level-occupancy.mdx) · [Rolling moments](../operators/rolling-moments.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

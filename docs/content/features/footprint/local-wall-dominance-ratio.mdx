@@ -1,0 +1,85 @@
+---
+status: proposed
+description: Largest smoothed level volume in the window divided by the window mean.
+nav: Wall dominance
+kind: feature
+inputs: trades, bars
+operators: ratio
+depends: footprint/representation, footprint/local-window-state
+output: scalar
+incremental: yes
+time: O(k) per bar close
+memory: O(P) retained price levels
+clock: bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: \max\tilde v/\overline{\tilde v}
+---
+# Wall Dominance Ratio
+
+## Summary
+
+Largest smoothed level volume in the window divided by the window mean.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Wall Dominance Ratio”. Drafted formula:
+
+$$
+\frac{\max_{i\in\mathcal I_k}\tilde v_i}{\tilde v_{mean}^{(k)}},\ \tilde v_{mean}^{(k)}=\frac{1}{\lvert\mathcal I_k\rvert}\sum\tilde v_i
+$$
+
+## Formulation
+
+The per-price smoothed volumes $\tilde B_i$ (ask side, buyer-initiated), $\tilde S_i$ (bid side, seller-initiated), $\tilde v_i=\tilde B_i+\tilde S_i$, $\tilde\delta_i=\tilde B_i-\tilde S_i$, the close level $i_c$ and the window $\mathcal I_k=\{i:\lvert i-i_c\rvert\le k\}$ are defined once on [local window state](local-window-state.mdx).
+
+$$W=\frac{\max_{i\in\mathcal I_k}\tilde v_i}{\mathrm{LV}/(2k+1)}\in[1,\,2k+1],\qquad\mathrm{LV}>0$$
+
+## Corrections, alternatives and interpretation
+
+**Exact rescaling.** On the dense window, $W=(2k+1)\cdot$ [local volume concentration](local-volume-concentration.mdx) $\max\tilde v/\mathrm{LV}$. For fixed $k$ they are the same feature in different units; do not feed both to a model. If the mean is instead taken over traded levels only, the identity fails and that is a different definition.
+
+## Parameters
+
+| Symbol | Unit | Domain | Default |
+| --- | --- | --- | --- |
+| $k$ | levels | integer $\ge1$ | none justified |
+| $h$ | bars | $\gt0$ | none justified; see [window state](local-window-state.mdx) |
+
+## State, timing and missing data
+
+Reads the shared state after the closing bar has been folded in, then scans at most $2k+1$ levels (O(k) per bar close). Available at bar close, never intrabar, because both the state update and $i_c$ need the completed bar. It keeps no state of its own. It is undefined until the state has a first bar and after a gap reset; warm-up and reset rules are those of the [window state](local-window-state.mdx).
+
+## Worked example
+
+Shared fixture: close at tick 103, $k=3$, state values as ask/bid for ticks 100 to 106: $2/8$, $1/1$, $3/3$, **$5/3$**, $0/0$, $10/4$, $5/3$. A level at tick 107 lies outside the window. Totals $\tilde v=(10,2,6,8,0,14,8)$, delta $\tilde\delta=(-6,0,0,2,0,6,2)$. $W=14/(48/7)=2.0417$, equal to $7\times14/48$.
+
+Result: $\approx2.0417$.
+
+## Demonstration
+
+<FeatureDemo id="footprint/local-wall-dominance-ratio" />
+
+## Output
+
+One scalar per bar: dimensionless, in $[1,2k+1]$.
+
+## Limitations
+
+Comparisons across different k need the concentration form or a rescaled one.
+
+## Validation
+
+- Equals $(2k+1)\times$ local volume concentration.
+- Uniform volume gives 1.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation.
+
+## Related
+
+[local volume concentration](local-volume-concentration.mdx), [local strength of nearest wall above close](local-strength-of-nearest-wall-above-close.mdx), [volume concentration](volume-concentration.mdx).

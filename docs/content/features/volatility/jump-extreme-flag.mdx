@@ -1,0 +1,69 @@
+---
+status: proposed
+description: Indicator that the jump rank exceeds 0.9.
+kind: feature
+inputs: features
+operators: quantile
+depends: volatility/jump-quantile-rank
+output: event
+incremental: yes
+time: O(1) after the rank
+memory: O(w) shared with the rank
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: jump_extreme_flag
+preview: \mathbf{1}[q^{(J)}_t>0.9]
+---
+
+# Extreme jump flag
+
+## Summary
+
+Intended to isolate extreme jump-dominated bars.
+
+## Provenance
+
+`jump_extreme_flag` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “jump_extreme_flag”.
+
+## Formulation
+
+$$\mathbf{1}[q^{(J)}_t>0.9]$$
+
+Under the draft rank, **a window with no jumps at all fires this flag**, because a zero ties with every other zero. Require $R_t>0$ as well, or use a mid-rank:
+
+$$\mathbf{1}[q^{(J)}_t>0.9 \wedge R_t>0]\quad\text{(proposed correction)}$$
+
+## State, timing and missing data
+
+A stateless comparison on the current rank; its warm-up, window memory and gap reset are those of the rank. Null rank gives a null flag, not 0.
+
+## Edge cases and limitations
+
+Compare with the absolute [jump flag](jump-flag.mdx), which does not depend on history.
+
+## Worked example
+
+Five zero shares, $w=5$: draft flag 1 although no bar had a jump.
+
+## Demonstration
+
+<FeatureDemo id="volatility/jump-extreme-flag" />
+
+## Output
+
+`jump_extreme_flag`, unit: flag (0 or 1), one value per completed bar, available at its close.
+
+## Validation
+
+With the correction, a zero share never fires.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Jump rank](jump-quantile-rank.mdx).

@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Probability that an occupancy episode lasts longer than a given duration, estimated with censoring.
+nav: Liquidity persistence
+kind: feature
+inputs: l2
+operators: quantile
+depends: spatial/observed-lifetime
+output: vector
+incremental: yes
+time: O(bins) per finished episode
+memory: O(bins)
+clock: episode end
+provenance: adaptation
+review: verified
+fitted: no
+implementation: none
+aliases: persistence; level survival
+preview: \hat S(\tau)=\prod(1-d_j/n_j)
+---
+
+# Liquidity persistence
+
+## Formulation
+
+For episode durations of levels of a declared class (side, distance band, size floor), with distinct completed durations $\tau_j$, $d_j$ episodes ending at $\tau_j$ and $n_j$ still at risk just before it, the Kaplan–Meier product estimate is
+
+$$
+\hat S(\tau) = \prod_{\tau_j \le \tau} \Big(1 - \frac{d_j}{n_j}\Big)
+$$
+
+Persistence at horizon $\tau$ is $\hat S(\tau)$. A censored episode counts in $n_j$ up to its censoring time and never in $d_j$. The estimator assumes censoring is independent of the remaining lifetime. That is doubtful here: leaving coverage happens when price moves away, which is related to how long a level lasts. Report censoring shares by cause.
+
+Episodes already in progress when observation starts need delayed entry (they join the risk set at their observed age only if that age is known); with unknown age, exclude them.
+
+## Simpler alternatives
+
+| Name | Definition | Caveat |
+| --- | --- | --- |
+| Occupancy | [time share](level-occupancy.mdx) | Says nothing about churn |
+| Above-floor share | time share of $D \ge q_{min}$ | Depends on the floor |
+| Age | time since current birth | Unknown for initial levels |
+
+## Worked example
+
+Completed durations 2 and 5 s, one episode censored at 3 s. At 2 s: $n=3$, $d=1$, $\hat S = 2/3$. At 5 s only one is at risk: $\hat S = 2/3 \cdot 0 = 0$.
+
+## Temporal behaviour
+
+Updated when an episode ends or is censored; a causal estimate uses only episodes finished or censored by the emission time. Storage is $O(E)$ episodes, or fixed duration bins.
+
+## Related
+
+[Observed lifetime](observed-lifetime.mdx) · [Liquidity walls](liquidity-walls.mdx)
+
+## References
+
+- E. L. Kaplan and P. Meier, "Nonparametric Estimation from Incomplete Observations", *Journal of the American Statistical Association* 53(282), 1958, 457–481. [doi:10.1080/01621459.1958.10501452](https://doi.org/10.1080/01621459.1958.10501452). Source of the estimator; applying it to price-level episodes is an adaptation.
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

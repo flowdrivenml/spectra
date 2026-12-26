@@ -30,6 +30,7 @@ import { architecture } from "./benchmark/architecture";
 import { measurement } from "./benchmark/measurement";
 import { optimization } from "./benchmark/optimization";
 import { systems } from "./benchmark/systems";
+import { features } from "./features";
 import { ParameterTable, Provenance, WorkedExample } from "./sampling/spec";
 import { SchedulingDemo } from "./interactive/scheduling";
 import { ReplayDemo } from "./interactive/replay";
@@ -142,6 +143,7 @@ export async function renderPage(file: string) {
     ...measurement,
     ...optimization,
     ...systems,
+    ...features,
     ParameterTable,
     Provenance,
     WorkedExample,

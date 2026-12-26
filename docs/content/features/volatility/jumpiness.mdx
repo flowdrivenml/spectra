@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Rolling mean of the jump share.
+kind: feature
+inputs: features
+operators: rolling-sum
+depends: volatility/jump-ratio
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(w)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: jumpiness
+preview: \frac1w\sum R_{t-i}
+---
+
+# Mean jump share
+
+## Summary
+
+The draft names this a clustering proxy. It is a rolling **mean**, unchanged by reordering the bars in the window, so it measures how much jump share there was, not whether jumps cluster. See [jump clustering](jump-clustering.mdx) for an order-sensitive alternative.
+
+## Provenance
+
+`jumpiness` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “jumpiness — Jump Clustering Proxy (window w)”.
+
+## Formulation
+
+$$\frac1w\sum_{i=0}^{w-1}R_{t-i} \in [0,1], \qquad R_t = \text{jump share}.$$
+
+It weights every bar equally whatever its variance. The variance-weighted alternative (proposed) is $\sum J/\sum RV$ over the window.
+
+## State, timing and missing data
+
+A ring buffer of the last $w$ inputs. A running sum gives constant time. Null until $w$ shares exist.
+
+## Edge cases and limitations
+
+Quiet bars with sparse price changes can have shares near 1 and dominate.
+
+## Worked example
+
+Shares 0, 0.4, 0, 0.2 with $w=4$: $0.15$; any reordering gives the same.
+
+## Demonstration
+
+<FeatureDemo id="volatility/jumpiness" />
+
+## Output
+
+`jumpiness`, unit: share, one value per completed bar, available at its close.
+
+## Validation
+
+Bounded in [0,1]; permutation invariant.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Jump clustering](jump-clustering.mdx).

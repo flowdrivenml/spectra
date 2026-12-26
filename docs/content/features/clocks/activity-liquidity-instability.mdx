@@ -1,0 +1,79 @@
+---
+status: exploratory
+description: An untested hypothesis flag for busy order books with stagnant volume and declining displayed depth.
+kind: feature
+inputs: trades, l2
+operators: rolling-sum, ratio
+depends: clocks/relative-clock-velocity, structural/top-of-book-depth
+output: event
+incremental: yes
+time: O(L) per book update
+memory: O(events in (K+1)h)
+clock: trades, books, timers
+provenance: spectra-research
+review: verified
+fitted: yes
+implementation: demonstration
+aliases: structural instability hypothesis
+preview: \mathbf 1[\rho_b\ge\theta_b,\ \rho_v\le\theta_v,\ q\le\theta_d]
+---
+
+# Activity and liquidity instability condition
+
+## Summary
+
+The original draft proposes that accelerating order book activity, combined with stagnant executed volume and declining visible liquidity, may indicate structural instability. This page states one testable representation of that sentence. **It is a hypothesis. No evidence for it is presented.**
+
+## Formulation
+
+With book-update and volume relative velocities $\rho_b,\rho_v$ and total displayed depth $Q_t$ over the top $L$ levels,
+
+$$
+q_t=\frac{Q_t}{Q_{t-h}},\qquad
+I_t=\mathbf 1[\rho_b\ge\theta_b]\cdot\mathbf 1[\rho_v\le\theta_v]\cdot\mathbf 1[q_t\le\theta_d]
+$$
+
+$Q_{t-h}$ is the depth of the last book received at or before $t-h$. Publish the triple $(\rho_b,\rho_v,q_t)$ with the flag: the continuous values carry more than the conjunction.
+
+## Parameters
+
+| Parameter | Meaning | Note |
+| --- | --- | --- |
+| $\theta_b$ | minimum book speed | above 1 for "accelerating" |
+| $\theta_v$ | maximum volume speed | about 1 for "stagnant" |
+| $\theta_d$ | maximum depth ratio | below 1 for "declining" |
+| $L$, $h$, $K$ | depth levels, window, baseline | fixed before testing |
+
+No values are recommended.
+
+## Algorithm and state
+
+Two relative velocities and the depth history of one window. $O(L)$ per book update.
+
+## Temporal behaviour and missing data
+
+Undefined until $(K+1)h$, without a book at $t-h$, or if $\rho_b$ or $\rho_v$ is undefined. A gap restarts warm-up.
+
+## Worked example
+
+$\rho_b=2.5$, $\rho_v=2/9$, depth falls from 20 to 12 so $q=0.6$. With $\theta=(1.5,1,0.8)$ the flag is 1.
+
+## Demonstration
+
+<FeatureDemo id="clocks/activity-liquidity-instability" />
+
+## Falsifiable expectation
+
+Before looking at outcomes, fix the parameters and an outcome measured **strictly after** $t$, for example realized variance over the next window. The hypothesis fails if that outcome, conditional on $I_t=1$, does not differ from its value conditional on volatility and activity alone, on data not used to choose the parameters. The outcome is a delayed label and is never a feature input.
+
+## Limitations
+
+Depth can fall because the price moved and the level count is fixed, because a feed lost coverage, or because liquidity was replaced outside the visible range. The book-clock velocity depends on feed conflation.
+
+## Validation
+
+The flag is monotone: loosening any threshold never turns a 1 into a 0.
+
+## Implementation status
+
+Exploratory; website demonstration only.

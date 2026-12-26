@@ -1,0 +1,58 @@
+---
+status: proposed
+description: Weighted sum over neighbouring positions along time or price.
+kind: operator
+inputs: features
+operators: lag, sum
+depends: 
+output: field
+incremental: yes
+time: O(K) per output for kernel length K
+memory: O(K)
+clock: the filtered index
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: FIR filter; kernel smoothing
+preview: y_i = \sum_{k=0}^{K-1} w_k x_{i-k}
+---
+# Convolution
+
+## Formulation
+
+Causal filter along time:
+
+$$
+y_i = \sum_{k=0}^{K-1} w_k\, x_{i-k}
+$$
+
+Along price levels $b$ at one instant, a centred kernel $y_b = \sum_{\lvert k\rvert \le r} w_k x_{b-k}$ is legitimate: neighbouring prices are not the future. A centred kernel along **time** is not causal unless the output is stamped $r$ observations later.
+
+## Edges
+
+At the ends of a profile choose one: undefined, zero padding (assumes no mass outside) or renormalizing the remaining weights. They give different fields.
+
+## Properties
+
+Linear and shift invariant, so convolutions commute and associate with each other. A rolling mean is a box kernel; an [EWMA](ewma.mdx) is an infinite geometric kernel. Weights summing to one preserve a constant; weights summing to zero measure contrast.
+
+## Worked example
+
+$w = (0.5, 0.25, 0.25)$ on $4, 8, 2$: $y_3 = 0.5\cdot2 + 0.25\cdot8 + 0.25\cdot4 = 4$.
+
+## Demonstration
+
+<FeatureDemo id="operators/convolution" />
+
+## Validation
+
+An impulse input reproduces the kernel. Along time, check prefix invariance.
+
+## Related
+
+Savitzky and Golay (1964) derive kernels equivalent to local [polynomial fits](polynomial-fit.mdx); their centred form is a smoother, and along time it needs the delay stated above.
+
+## References
+
+- Savitzky, A. and Golay, M. J. E. (1964). Smoothing and differentiation of data by simplified least squares procedures. *Analytical Chemistry*, 36(8), 1627–1639. [doi:10.1021/ac60214a047](https://doi.org/10.1021/ac60214a047)

@@ -1,0 +1,56 @@
+---
+status: exploratory
+description: Open-interest changes assigned to the price prevailing when they were published: an attribution, not an observation.
+nav: Open interest change by price
+kind: feature
+inputs: open-interest,trades,l2
+operators: differencing,spatial-projection
+depends: spatial/price-grids
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: open-interest publication
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: none
+aliases: OI delta grid
+preview: O[b]=\sum_{p_i\in b}\Delta OI_i
+---
+
+# Open interest change by price
+
+## Formulation
+
+The [original Spectra grid draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid.md) lists
+
+$$
+O_B[b] = \sum_{i \in B} \Delta OI_i \quad \text{for } p_i \in b
+$$
+
+Open interest publications carry no price. Define explicitly: $\Delta OI_i = OI_i - OI_{i-1}$ and $p_i$ = the last trade or mid price known at the publication's availability time.
+
+## What it is not
+
+Contracts opened or closed between two publications may have traded anywhere in that interval. The field does not locate positions, entry prices or liquidation levels, and it is not the current distribution of open interest: closures are booked where they are published, not where the closed position was opened, so buckets can be negative.
+
+## Refinement, still an assumption
+
+Distribute $\Delta OI_i$ over the interval's traded volume by price, $\Delta OI_i \cdot v_i(b)/\sum_b v_i(b)$. This conserves the total and assumes openings are proportional to volume.
+
+## Temporal behaviour and gaps
+
+Availability is the publication's receipt time, often seconds after its stamp. A gap in open interest breaks the difference; a venue's correction must not be booked as activity.
+
+## Worked example
+
+$OI$ 1000, 1012, 1005 published at mids 100, 101, 101 with unit buckets: $O[101] = 12 - 7 = 5$.
+
+## Related
+
+[Price grids](price-grids.mdx) · [Derivatives features](../derivatives/index.mdx)
+
+## Implementation status
+
+<Status value="exploratory" />. Not implemented in Spectra.

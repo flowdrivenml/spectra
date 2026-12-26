@@ -1,0 +1,62 @@
+---
+status: exploratory
+description: Share of admissible state pairs that are recurrent.
+kind: feature
+inputs: features
+operators: distance
+depends: geometry/recurrence-matrix
+output: scalar
+incremental: yes
+time: O(N) per sample
+memory: O(N^2) bits
+clock: consumer's sample times
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: \sum R_{ij}/\#\text{pairs}
+---
+
+# Recurrence rate
+
+## Summary
+
+Share of admissible state pairs that are recurrent.
+
+## Formulation
+
+$$\mathrm{RR}=\frac{\sum_{i,j}R_{ij}}{\#\{(i,j):\lvert i-j\rvert>w\}}\in[0,1]$$
+
+A common convention divides by $N^2$ instead; with an exclusion window that version cannot reach 1. This page divides by admissible pairs. Undefined if there are none.
+
+## Algorithm, state and complexity
+
+A running point count, updated by the entering and leaving rows: $O(N)$ per sample.
+
+## Temporal behaviour and missing data
+
+Evaluated on the window ending at $t$ of the [recurrence matrix](recurrence-matrix.mdx), which sets $\varepsilon$, $w$ and the treatment of invalid states. Excluded and invalid cells count as zeros, so they terminate lines.
+
+## Worked example
+
+The reference series with $\varepsilon=0.5$: 16 points of 56 admissible pairs, $\mathrm{RR}=2/7\approx0.286$.
+
+## Demonstration
+
+<FeatureDemo id="geometry/recurrence-rate" />
+
+## Limitations
+
+A density, not a structure: white noise and a periodic orbit can have equal rates. With adaptive thresholds it is fixed by construction and carries no information.
+
+## Validation
+
+The stated range on random input, undefined on the stated degenerate cases, and equality with an independent implementation using the same line conventions.
+
+## References
+
+- Marwan, N., Romano, M. C., Thiel, M. and Kurths, J. (2007). Recurrence plots for the analysis of complex systems. *Physics Reports*, 438(5–6), 237–329. [doi:10.1016/j.physrep.2006.11.001](https://doi.org/10.1016/j.physrep.2006.11.001)
+
+## Implementation status
+
+Experimental proposal; website demonstration only.

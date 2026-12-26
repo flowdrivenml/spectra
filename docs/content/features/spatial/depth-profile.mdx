@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Displayed size by side and price: the base field for the spatial depth features.
+nav: Depth profile
+kind: feature
+inputs: l2
+output: vector
+incremental: yes
+time: O(N) per book
+memory: O(N)
+clock: book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: book shape; ladder shape; depth ladder
+preview: q_{c,k}=D_c(P_c\mp k)
+---
+
+# Depth profile
+
+## Summary
+
+The depth profile is the current book seen as two fields, $D_{bid}(p)$ and $D_{ask}(p)$, restricted to a declared region. It is a state, not a flow.
+
+## Formulation
+
+Shared primitives are on [spatial state](spatial-state.mdx). With best quotes $P_{bid}$, $P_{ask}$, the tick band of width $N$ is
+
+$$
+q_{bid,k} = D_{bid}(P_{bid} - k), \qquad q_{ask,k} = D_{ask}(P_{ask} + k), \qquad k = 0, \dots, N-1
+$$
+
+The alternatives are a [rank window](rank-based-depth.mdx) (first $N$ occupied levels) and a [bps window](mid-relative-bps-grid.mdx). They give different numbers and must be named in the output.
+
+## Availability and validity
+
+Available when the book message is received. Invalid if a side is empty, the book is crossed, or the published window does not reach $N$ ticks (the missing ticks are unknown, not zero).
+
+## Worked example
+
+The example book has bids 6@95, 12@96, 4@98, 8@99 and asks 6@101, 2@102, 10@103, 30@105 (mid 100). With $N=5$ the bid band is 8, 4, 0, 12, 6 (total 30) and the ask band 6, 2, 10, 0, 30 (total 48), 78 in all.
+
+## Demonstration
+
+<FeatureDemo id="spatial/depth-profile" />
+
+## Features built on it
+
+[Bid](bid-depth-profile.mdx), [ask](ask-depth-profile.mdx), [total](total-displayed-depth.mdx), [imbalance](depth-imbalance-profile.mdx), [concentration](depth-concentration.mdx), [centre of mass](depth-center-of-mass.mdx), [dispersion](depth-dispersion.mdx), [slope](depth-slope.mdx), [curvature](depth-curvature.mdx), [convexity](depth-convexity.mdx), [gaps](liquidity-gaps.mdx), [walls](liquidity-walls.mdx).
+
+## Limitations
+
+Published size omits hidden liquidity and may be cancelled before anyone can trade with it.
+
+## Related
+
+[Top-of-book depth](../structural/top-of-book-depth.mdx) · [Cumulative depth curve](cumulative-depth-curve.mdx) · [Time-weighted visible liquidity](time-weighted-depth.mdx)
+
+## References
+
+- B. Biais, P. Hillion and C. Spatt, "An Empirical Analysis of the Limit Order Book and the Order Flow in the Paris Bourse", *The Journal of Finance* 50(5), 1995, 1655–1689. [doi:10.1111/j.1540-6261.1995.tb05192.x](https://doi.org/10.1111/j.1540-6261.1995.tb05192.x). Studies depth at and behind the best quotes; it does not define this tick-band construction.
+- J.-P. Bouchaud, M. Mézard and M. Potters, "Statistical properties of stock order books: empirical results and models", *Quantitative Finance* 2(4), 2002, 251–256. [doi:10.1088/1469-7688/2/4/301](https://doi.org/10.1088/1469-7688/2/4/301). Reports the average shape of order books as a function of distance from the best price.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

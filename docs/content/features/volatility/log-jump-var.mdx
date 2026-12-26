@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Natural log of the bar's jump variation.
+kind: feature
+inputs: features
+operators: log-transform
+depends: volatility/jump-variation
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: log_jump_var
+preview: \ln(J_t+\varepsilon)
+---
+
+# Log jump variation
+
+## Summary
+
+The [jump proxy](jump-variation.mdx) on a log scale. Because $J_t$ is truncated at zero, it is **exactly zero in many bars**, and this feature is then a point mass at $\ln\varepsilon$ beside a continuous part.
+
+## Provenance
+
+`log_jump_var` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “log_jump_var — Log Jump Variation”.
+
+## Formulation
+
+$$\ln(J_t + \varepsilon)$$
+
+The distance between the mass and the rest of the distribution is set entirely by $\varepsilon$. Better alternatives (proposed): the jump share, which is bounded, or a pair made of an indicator $J_t>0$ and $\ln J_t$ when positive.
+
+## State, timing and missing data
+
+Bar-close transform of $J_t$; null when bipower variation is.
+
+## Edge cases and limitations
+
+Means, variances and regressions on this column are dominated by the arbitrary guard. Quantile ranks have large ties.
+
+## Worked example
+
+Returns $2,-2,10,-2$: $J = 42.885$ and $\ln J = 3.7585$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/log-jump-var" />
+
+## Output
+
+`log_jump_var`, unit: log of bp², one value per completed bar, available at its close.
+
+## Validation
+
+A bar with $J_t = 0$ must give $\ln\varepsilon$ or null, never $-\infty$ stored as a number.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Jump share](jump-ratio.mdx).

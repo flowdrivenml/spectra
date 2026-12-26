@@ -1,0 +1,51 @@
+---
+status: proposed
+description: Scale-free measure of whether cumulative depth lies below or above a uniform book.
+nav: Depth convexity
+kind: feature
+inputs: l2
+operators: cumulative-sum,normalization
+depends: spatial/depth-profile
+output: scalar
+incremental: yes
+time: O(N) per book
+memory: O(N)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \chi=\tfrac2N\sum(\tfrac{k+1}{N}-F_k)
+---
+
+# Depth convexity
+
+## Formulation
+
+Notation: $q_{c,k}$ is the size on side $c$ at the $k$-th tick from the best quote ($k = 0 \dots N-1$, empty ticks count as 0), as defined on [depth profile](depth-profile.mdx). With cumulative share $F_k = \sum_{j \le k} q_j / \sum_j q_j$:
+
+$$
+\chi = \frac{2}{N} \sum_{k=0}^{N-1} \Big( \frac{k+1}{N} - F_k \Big)
+$$
+
+A uniform band gives 0. All size on the farthest tick gives $(N-1)/N$, all on the best tick $-(N-1)/N$, so $\chi \in [-(N-1)/N,\,(N-1)/N]$. Positive means a convex cumulative curve (size concentrated far out).
+
+## Relation to other measures
+
+$\chi$ is the mean tick position rescaled: $\sum_k F_k = N - \bar k$ with $\bar k = \sum_j j s_j$, so $\chi = (2\bar k - (N-1))/N$. It is therefore an exact affine function of the [centre of mass](depth-center-of-mass.mdx) measured in band positions, and adds no information beyond it. It is kept as a bounded normalization, not as an independent feature. [Curvature](depth-curvature.mdx) is not such a function.
+
+## Worked example
+
+The example book has bids 6@95, 12@96, 4@98, 8@99 and asks 6@101, 2@102, 10@103, 30@105 (mid 100). Ask side: $F = 0.125, 0.1667, 0.375, 0.375, 1$; the differences sum to $0.958333$, so $\chi = 0.4 \times 0.958333 = 0.383333 = 23/60$.
+
+## Demonstration
+
+<FeatureDemo id="spatial/depth-convexity" />
+
+## Related
+
+[Depth curvature](depth-curvature.mdx) · [Depth centre of mass](depth-center-of-mass.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

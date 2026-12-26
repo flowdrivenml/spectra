@@ -1,0 +1,53 @@
+---
+status: proposed
+description: Excess of trades exactly on multiples of a unit relative to sizes one lot away.
+kind: feature
+inputs: trades
+operators: histogram, ratio
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trades, reported at bar close
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: C_m=\frac{N_0}{(N_1+N_{m-1})/2}
+---
+
+# Trade-size clustering ratio
+
+## Summary
+
+A proposed local control for heaping: compare sizes on a multiple of $m$ with their immediate neighbours, which are similar in magnitude.
+
+## Formulation
+
+Let $N_r$ count trades whose integer size has $v\bmod m=r$, with $m\ge3$:
+
+$$
+C_m=\frac{N_0}{(N_1+N_{m-1})/2}
+$$
+
+About 1 means no heaping; larger values mean excess mass on multiples. Undefined when both neighbours are empty; report the three counts. Sizes below $m-1$ can only reach the residue-1 cell, so declare a minimum size (for example $v\ge m-1$) where that matters.
+
+## Background
+
+Alexander and Peterson (2007) study clustering of equity trades on round sizes and relate it to stealth trading. Their setting is US stocks; the ratio here is a Spectra construction, not their statistic.
+
+## Limitations
+
+Venue minimums, lot changes and quote-notional order entry move the heap locations. Small samples give unstable ratios.
+
+## Worked example
+
+$m=10$, sizes 10, 10, 9, 11, 10, 20, 21, 7: $N_0=4$, $N_1=2$, $N_9=1$, $C=4/1.5=2.667$.
+
+## Demonstration
+
+<FeatureDemo id="execution-patterns/trade-size-clustering" />
+
+## References
+
+- G. J. Alexander, M. A. Peterson. *An analysis of trade-size clustering and its relation to stealth trading.* Journal of Financial Economics 84(2), 2007. [doi:10.1016/j.jfineco.2006.02.005](https://doi.org/10.1016/j.jfineco.2006.02.005).

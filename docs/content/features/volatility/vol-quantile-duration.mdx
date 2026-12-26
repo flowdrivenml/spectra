@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Consecutive bars spent in the current volatility state.
+kind: feature
+inputs: features
+operators: cumulative-sum
+depends: volatility/vol-quantile-state
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: vol_quantile_duration
+preview: d_t=d_{t-1}+1
+---
+
+# Volatility state duration
+
+## Summary
+
+Age of the current [volatility state](vol-quantile-state.mdx), including the current bar.
+
+## Provenance
+
+`vol_quantile_duration` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “vol_quantile_duration”.
+
+## Formulation
+
+$$d_t = \begin{cases} d_{t-1}+1 & s_t = s_{t-1}\\ 1 & \text{otherwise}\end{cases}$$
+
+Unbounded integer, at least 1. Rolling ranks limit how long an unchanged level can stay high: as the window fills with it, ties decide the state.
+
+## State, timing and missing data
+
+State: previous state and a counter. The counter is null while the state is null and restarts at 1 after a gap. Updated at each bar close.
+
+## Edge cases and limitations
+
+The first run after a start or gap is left-censored: its true length may be longer. The current run is always right-censored. Duration counts bars, so under activity bars it is not a time.
+
+## Worked example
+
+Values 1 to 6 rising, $w=4$: states are 2 from the fourth bar, duration 3 at the sixth.
+
+## Demonstration
+
+<FeatureDemo id="volatility/vol-quantile-duration" />
+
+## Output
+
+`vol_quantile_duration`, unit: bars, one value per completed bar, available at its close.
+
+## Validation
+
+Equals 1 exactly when the change flag is 1 or at the first defined state.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Change flag](vol-state-change-flag.mdx).

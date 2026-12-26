@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Mean squared log return inside the bar.
+kind: feature
+inputs: trades
+operators: ratio
+depends: volatility/realized-variance
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: var_per_return
+preview: RV_t/N_t
+---
+
+# Variance per return
+
+## Summary
+
+Realized variance normalized by activity: the bar's own per-return variance, and therefore the quantity that **is** comparable with a per-return [EWMA variance](ewma-variance.mdx).
+
+## Provenance
+
+`var_per_return` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “var_per_return”.
+
+## Formulation
+
+$$m_t = \frac{RV_t}{N_t+\varepsilon}.$$
+
+$N_t$ counts returns, not executions or orders: the first trade of a segment has none, and one sweeping order yields several fills. $\varepsilon$ is added to a count, so any tiny value leaves the result essentially unchanged and a large one biases it.
+
+## State, timing and missing data
+
+Both inputs are the bar's running accumulators; emitted at close, null for $N_t=0$.
+
+## Edge cases and limitations
+
+Under bounce, finer splitting of orders changes both numerator and denominator.
+
+## Worked example
+
+Returns $3,-4,12,-5$: $194/4 = 48.5$ bp².
+
+## Demonstration
+
+<FeatureDemo id="volatility/var-per-return" />
+
+## Output
+
+`var_per_return`, unit: bp² per return, one value per completed bar, available at its close.
+
+## Validation
+
+Times $N_t$ gives back RV.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Volatility per root count](vol-per-sqrt-n.mdx), [event-normalized volatility](event-normalized-volatility.mdx).

@@ -1,0 +1,69 @@
+---
+status: exploratory
+description: How the total variation of displayed size changes as the sampling interval is coarsened.
+nav: Churn scaling
+kind: feature
+inputs: l2
+operators: differencing, absolute-value, sum, log-transform, regression
+depends: spatial/liquidity-variability
+output: scalar
+incremental: yes
+time: O(number of scales) per finest sample
+memory: O(number of scales)
+clock: fixed sampling grid
+provenance: new-extension
+review: unreviewed
+fitted: no
+implementation: none
+preview: V(\delta)=\sum_k\lvert D_{k\delta}-D_{(k-1)\delta}\rvert
+---
+# Depth churn scaling
+
+**New research proposal.** It is not part of the original Spectra drafts, nothing is implemented and no empirical result is claimed. Index: [research extensions](research-extensions.mdx).
+
+## Hypothesis
+
+The rate at which measured churn disappears under coarser sampling distinguishes flickering quotes from persistent changes of size, and it differs between venues and conditions.
+
+## Required observations
+
+Displayed size at a price, or total near-touch depth, sampled on a fixed grid no finer than the publication interval.
+
+## Formulation
+
+On nested grids $\delta_j = 2^j\delta_0$ with common start and end,
+
+$$
+V(\delta) = \sum_{k=1}^{T/\delta} \lvert D_{k\delta} - D_{(k-1)\delta} \rvert, \qquad \rho_j = 1 - \frac{V(\delta_{j+1})}{V(\delta_j)} \in [0,1] \quad (V(\delta_j) > 0)
+$$
+
+and $\beta$ is minus the least-squares slope of $\log_2 V(\delta_j)$ on $j$. By the triangle inequality $V$ cannot increase when every second point is removed, so $\beta \ge 0$. A monotone path gives $\beta = 0$; independent noise around a constant gives $\beta$ near 1, because the number of differences halves with each doubling; a random walk gives $\beta$ near one half.
+
+## Computational state
+
+The last sample and a running sum per scale.
+
+## Relationship to existing features
+
+[Liquidity turnover](../liquidity/liquidity-turnover.mdx) and [variability](../spatial/liquidity-variability.mdx) are measured at one resolution. $\rho_j$ is the share of churn at one scale that is reversed within the next.
+
+## Potential redundancy
+
+$V$ at the finest grid and $\beta$ summarise the whole curve; individual $\rho_j$ are determined by the $V(\delta_j)$.
+
+## Literature
+
+- T. G. Andersen, T. Bollerslev, F. X. Diebold and P. Labys, "Great realizations", *Risk*, March 2000, 105–108. Introduces volatility signature plots, the analogous display for realised variance of prices; it concerns neither depth nor total variation.
+- J. Hasbrouck and G. Saar, *Journal of Financial Markets* 12(2), 2009, 143–172. [doi:10.1016/j.finmar.2008.06.002](https://doi.org/10.1016/j.finmar.2008.06.002). Short-lived orders as one source of reversed activity.
+
+## Limitations
+
+Activity faster than $\delta_0$ is invisible. Different feed intervals make $\beta$ incomparable unless both are resampled to a common grid. A gap requires restarting all scales together.
+
+## Falsifiable expectations
+
+If $\beta$ of a venue computed on a common grid is not stable across days, or if differences between venues vanish once the grid is coarser than the slower feed, the feature measures the feed and not the market.
+
+## Implementation status
+
+<Status value="exploratory" />. No demonstration and no implementation.

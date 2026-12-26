@@ -1,0 +1,55 @@
+---
+status: proposed
+description: A z-score built on the median and the median absolute deviation.
+kind: feature
+inputs: features
+operators: normalization, quantile
+depends: statistics/median-absolute-deviation
+output: scalar
+incremental: yes
+time: O(W) per evaluation
+memory: O(W)
+clock: one observation
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: modified z-score
+preview: (x_t - \mathrm{med})/(1.4826\,\mathrm{MAD})
+---
+
+# Robust z-score
+
+## Summary
+
+A z-score with median in place of mean and scaled MAD in place of standard deviation.
+
+## Formulation
+
+$$
+z^{\mathrm{rob}}_t = \frac{x_t - \mathrm{med}_{t-1}}{1.4826 \cdot \mathrm{MAD}_{t-1}}
+$$
+
+with [median and MAD](median-absolute-deviation.mdx) of the $W$ values before $t$. Undefined when the MAD is zero; a fallback (for example to the mean absolute deviation) is a separate variant and must be flagged in the output. The "modified z-score" $0.6745\,(x - \mathrm{med})/\mathrm{MAD}$ is the same quantity up to rounding of the constant ($1/1.4826 = 0.67449$).
+
+## Algorithm, state, complexity
+
+Query median and MAD from the reference window, then insert $x_t$. $O(W)$ per evaluation by selection, $O(W)$ memory.
+
+## Worked example
+
+Reference $1,2,3,4,100$: median 3, MAD 1. New value 6: $z = 3/1.4826 = 2.0235$. The ordinary z-score on the same data is about $-0.4$ because the outlier moved the mean to 22.
+
+<FeatureDemo id="statistics/robust-z-score" />
+
+## Limitations
+
+The constant calibrates to the normal distribution only. Median and MAD jump in steps on discrete data.
+
+## References
+
+- P. J. Rousseeuw and C. Croux, "Alternatives to the median absolute deviation", *Journal of the American Statistical Association* 88(424), 1273–1283, 1993. [DOI](https://doi.org/10.1080/01621459.1993.10476408). Consistency constant of the MAD and robustness properties.
+
+## Related
+
+[Z-score](z-score.mdx), [quantile rank](quantile-rank.mdx).

@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Quantity of buyer-initiated trades in a window.
+kind: feature
+inputs: trades
+operators: sum
+depends: structural/trade-quantity, structural/trade-direction
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each trade
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: buyer-initiated volume; taker buy volume
+preview: B = \sum v_i \mathbf 1[s_i = +1]
+---
+# Buy volume
+
+## Summary
+
+The quantity traded in a window where the buyer took liquidity.
+
+## Formulation
+
+$$
+B_W = \sum_{i \in W} v_i \, \mathbf 1[s_i = +1]
+$$
+
+with $s_i$ from [aggressor direction](../structural/trade-direction.mdx). Total volume is $V = B + S + U$, where $U$ is the quantity with unknown direction. Every trade has a buyer and a seller; "buyer volume" refers only to which side was the taker.
+
+The window $W$ is any declared interval: a [sampled bar](../sampling/index.mdx), a trailing time span, or everything since an anchor. The window is part of the definition.
+
+## Algorithm and state
+
+Add $v_i$ to one accumulator when $s_i = +1$; reset at the window boundary. A trailing window also keeps the contributions that will expire, $O(n_W)$ memory.
+
+## Temporal behaviour and missing data
+
+The running value is available after each trade; the window value only once the window has closed. Sums restart at every feed segment: flow during an outage is unknown, so a value that spans it would be wrong rather than merely stale. A live, complete window without such trades has value 0; a window with no feed has no value.
+
+## Worked example
+
+The example tape is (price in ticks, size, side): (100, 4, +1), (101, 2, +1), (101, 6, −1), (100, 1, unknown), (102, 3, +1), then a feed gap, then (104, 5, −1). The running B is 4, 6, 6, 6, 9, then after the gap 0.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/buy-volume" />
+
+## Output
+
+`buy_volume` (quantity units), with `unknown_volume`.
+
+## Limitations
+
+Depends on the reliability of the direction source. See also [sell volume](sell-volume.mdx).
+
+## Implementation status
+
+Demonstration on this page. FinThesis bars accumulate buy and sell volume.

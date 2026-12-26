@@ -1,0 +1,80 @@
+---
+status: proposed
+description: The price coordinate systems a spatial feature can use and the cost of each choice.
+nav: Price grids
+kind: method
+inputs: trades,l2,bars
+operators: spatial-projection
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: spatial grid; fixed grid; lB.spatial.grid; price bucketing
+preview: \pi(p)=\lfloor (p-r)/w \rfloor
+---
+
+# Price grids
+
+## Summary
+
+A grid is a map $\pi$ from a price to a bucket index. All state that is added or compared across time or features must use the same $\pi$, or be stored in exact ticks and projected later.
+
+## Notation
+
+Price $p$ in ticks of size $\tau$, mid $m_t$ (see [mid-price](../structural/mid-price.mdx)), bar close $c$, origin $p_0$, width $w$.
+
+## Formulation
+
+All buckets here are left closed:
+
+$$
+\pi(p) = \Big\lfloor \frac{p - r}{w} \Big\rfloor, \qquad b \text{ covers } [r + bw,\; r + (b+1)w)
+$$
+
+| Grid | Reference $r$, width | Page |
+| --- | --- | --- |
+| Exact ticks | $r=0$, $w=1$ | [Tick grid](tick-grid.mdx) |
+| Absolute | fixed $p_0$, fixed $w$ | [Absolute grid](absolute-price-grid.mdx) |
+| Relative | a moving or frozen reference | [Relative grid](relative-price-grid.mdx) |
+| Mid-relative bps | $m_t$, width in basis points | [Mid-relative bps grid](mid-relative-bps-grid.mdx) |
+| Close-relative | bar close | [Close-relative grid](close-relative-grid.mdx) |
+| Geometric | widths grow with distance | [Geometric grid](geometric-grid.mdx) |
+| Adaptive | width chosen from past data | [Adaptive grid](adaptive-grid.mdx) |
+| Rank | level number, not price | [Rank-based depth](rank-based-depth.mdx) |
+
+The rule to follow: **accumulate in exact ticks, project at emission**. [Reprojection](reprojection.mdx) shows what goes wrong otherwise.
+
+## Original Spectra grid draft
+
+The [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid.md) uses $b = \lfloor (p - p_0)/\Delta p \rfloor$, with $p_0$ "typically mid-price at bar open", and also requires $\Delta p$ and $p_0$ to stay constant across all bars and features. The two statements conflict: a mid at bar open changes from bar to bar, so bucket $b$ of one bar and bucket $b$ of the next cover different prices and $X^{(1)}[b] + X^{(2)}[b]$ adds unrelated prices. Correction: either fix $p_0$ for the whole stream (an absolute grid), or keep $p_0$ per bar as metadata and reproject from ticks before any cross-bar operation. The second is a relative grid and should be named one.
+
+The FinThesis prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bb/engine/src/research/spectra/src/spatial.rs) uses a fixed origin, a fixed width in ticks, a fixed number of buckets, and rejects prices outside the range. It stores signed executed volume only.
+
+## Boundaries and precision
+
+Compute $\pi$ with integer division that rounds toward negative infinity; truncation toward zero puts both sides of $r$ into bucket 0 and makes it twice as wide. Keep prices as integer ticks: a price such as 0.1 is not exact in binary floating point, and a value on a boundary can fall in either bucket. A mid can be a half tick, so store twice the mid.
+
+## Worked example
+
+One invented book (bids 6@95, 12@96, 4@98, 8@99; asks 6@101, 2@102, 10@103, 30@105; close 101, mid 100) with $w = 2$. The bucket containing the mid holds 6 under the mid reference and under the absolute origin 0 (both cover 100 and 101), but 8 under the close reference (it covers 99 and 100). The demonstration also applies an optional weight $e^{-\lambda \lvert p - m\rvert}$.
+
+## Demonstration
+
+<FeatureDemo id="spatial/price-grids" />
+
+## Edge cases
+
+A missing mid (one side empty) leaves relative grids undefined; do not reuse an older mid silently. Prices outside a dense range must be counted in overflow buckets or raise an error, never dropped.
+
+## Related
+
+[Spatial state](spatial-state.mdx) · [Cumulative depth curve](cumulative-depth-curve.mdx) · [Footprint representation](../footprint/representation.mdx) · [Spatial projection operator](../operators/spatial-projection.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

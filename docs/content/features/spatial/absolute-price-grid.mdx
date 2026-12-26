@@ -1,0 +1,52 @@
+---
+status: proposed
+description: Fixed origin and width: exactly additive across time, but a bucket means different relative distances at different price levels.
+nav: Absolute price grid
+kind: method
+inputs: trades,l2
+operators: spatial-projection
+depends: spatial/price-grids
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: none
+aliases: fixed absolute-price grid
+preview: b=\lfloor (p-p_0)/\Delta p\rfloor
+---
+
+# Absolute price grid
+
+## Formulation
+
+$$
+b(p) = \Big\lfloor \frac{p - p_0}{\Delta p} \Big\rfloor
+$$
+
+with $p_0$ and $\Delta p$ constant for the whole stream. This is the grid of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid.md) once its origin is held fixed (see the correction on [price grids](price-grids.mdx)).
+
+## Properties
+
+- Bucket $b$ always covers the same prices, so states can be added, decayed and merged across bars.
+- Relative width is $\Delta p / p$: a 10 unit bucket is 10 bps at 10 000 and 1 bps at 100 000.
+- The occupied index range grows as price travels; a dense array needs a window policy.
+
+## Example
+
+$p_0 = 0$, $\Delta p = 10$: price 100 017 falls in bucket 10 001, covering 100 010 up to but excluding 100 020. A trade of 2 there and one of 3 an hour later add to 5 regardless of where the market went in between.
+
+## Edge cases
+
+Changing $\Delta p$ or $p_0$ starts a new state; coarse buckets cannot be split back into fine ones. Across venues, the same absolute bucket compares prices in possibly different quote currencies.
+
+## Related
+
+[Price grids](price-grids.mdx) · [Tick grid](tick-grid.mdx) · [Relative price grid](relative-price-grid.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

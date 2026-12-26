@@ -1,0 +1,68 @@
+---
+status: exploratory
+description: Change in net additions at the same price on a second venue after size is consumed on the first.
+nav: Venue substitution
+kind: feature
+inputs: trades, l2, multi-venue
+operators: difference, rolling-sum, ratio
+depends: liquidity/liquidity-provision-withdrawal
+output: scalar
+incremental: delayed
+time: O(1) per event
+memory: O(events in 2H)
+clock: consumption events; value at horizon end
+provenance: new-extension
+review: unreviewed
+fitted: yes
+implementation: none
+preview: S=(N_B^{+}-N_B^{-})/E_A
+---
+# Cross-venue liquidity substitution
+
+**New research proposal.** It is not part of the original Spectra drafts, nothing is implemented and no empirical result is claimed. Index: [research extensions](research-extensions.mdx).
+
+## Hypothesis
+
+Liquidity consumed on venue A is followed on venue B either by withdrawal at the same price (liquidity was duplicated) or by additions (supply moves to the other venue).
+
+## Required observations
+
+Trades and L2 from two venues for the same instrument, ordered by receipt time at one collector, with a price alignment rule and coverage on both.
+
+## Formulation
+
+Let venue A trade $E_A > 0$ against one side at price $p$ at receipt time $t_e$. For a window $w$ on venue B at the aligned price, the net addition is $N_B(w) = D_B(\text{end}) - D_B(\text{start}) + E_B(w)$, by the [conservation identity](../liquidity/liquidity-provision-withdrawal.mdx). Compare the window after with the window before:
+
+$$
+S = \frac{N_B\big((t_e, t_e+H]\big) - N_B\big((t_e-H, t_e]\big)}{E_A}
+$$
+
+$S < 0$ indicates withdrawal relative to the earlier window, $S > 0$ substitution. It is available at $t_e + H$. Events whose windows overlap are merged or dropped by a declared rule.
+
+## Computational state
+
+Recent depth and executions per venue and aligned price over $2H$.
+
+## Relationship to existing features
+
+Unlike [replenishment](../liquidity/liquidity-replenishment.mdx), which stays on one venue. [Cross-venue divergence bars](../sampling/cross-venue-divergence-bars.mdx) compare prices, not liquidity response.
+
+## Potential redundancy
+
+Not derivable from single-venue features. If both venues follow the common mid, part of $S$ is ordinary repricing that a mid-change control should absorb.
+
+## Literature
+
+- V. van Kervel, "Competition for order flow with fast and slow traders", *Review of Financial Studies* 28(7), 2015, 2094–2127. [doi:10.1093/rfs/hhv023](https://doi.org/10.1093/rfs/hhv023). Finds that trades on one venue are followed by cancellations on competing venues, in the equity markets studied. It does not establish the same for crypto venues or this normalisation.
+
+## Limitations
+
+Receipt-time ordering includes network delay differences, which can reorder cause and effect at short horizons. Fees and basis mean that equal prices are not equivalent. $S$ is unbounded.
+
+## Falsifiable expectations
+
+Compare the distribution of $S$ with the same statistic at placebo times matched for hour and volatility, for several horizons. The hypothesis fails if they do not differ, or if the difference disappears when windows shorter than the measured clock uncertainty are excluded.
+
+## Implementation status
+
+<Status value="exploratory" />. No demonstration and no implementation.

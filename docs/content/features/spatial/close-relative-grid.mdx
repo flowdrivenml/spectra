@@ -1,0 +1,47 @@
+---
+status: proposed
+description: Coordinates relative to the last trade price of a completed bar.
+nav: Close-relative grid
+kind: method
+inputs: trades,bars
+operators: spatial-projection
+depends: spatial/price-grids
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: none
+preview: b=\lfloor (p-c_B)/w\rfloor
+---
+
+# Close-relative grid
+
+## Formulation
+
+For bar $B$ with close $c_B$:
+
+$$
+b_B(p) = \Big\lfloor \frac{p - c_B}{w} \Big\rfloor
+$$
+
+The footprint research uses this split: volume above and below the close. Price $p = c_B$ belongs to bucket 0, so a definition of "above" and "below" must say where the close itself goes; a symmetric alternative uses $\operatorname{sign}(p - c_B)$ with a separate zero class.
+
+## Temporal behaviour
+
+The reference is the last trade of the bar and is known only when the bar closes. A bar with no trade has no close; do not carry an earlier one without marking it stale. The close can be a bid or ask print, so the grid moves with bid-ask bounce even when the mid does not.
+
+## Example
+
+Close 101, $w = 1$: executed 4 at 103, 2 at 101 and 5 at 99 project to buckets $2$, $0$ and $-2$.
+
+## Related
+
+[Relative price grid](relative-price-grid.mdx) · [Footprint representation](../footprint/representation.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

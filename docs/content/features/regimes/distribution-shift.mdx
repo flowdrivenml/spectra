@@ -1,0 +1,90 @@
+---
+status: proposed
+description: Distance between a frozen reference sample and a rolling current window, computed causally.
+nav: Online distribution shift
+kind: feature
+inputs: features
+operators: distance, histogram, quantile
+output: scalar
+incremental: yes
+time: O(n + m) per evaluation
+memory: O(n + m)
+clock: observation
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: two-window drift detection
+preview: D_t = \sup_u \lvert F_{\mathrm{ref}}(u) - F_t(u)\rvert
+---
+# Online distribution shift
+
+## Summary
+
+Compare the distribution of recent values with that of a reference period. Unlike a mean chart, it reacts to changes of shape and spread.
+
+## Formulation
+
+With $F_{\text{ref}}$ the empirical distribution function of $n$ reference values and $F_t$ that of the last $m$ values:
+
+$$
+D_t = \sup_u \lvert F_{\text{ref}}(u) - F_t(u) \rvert \in [0, 1]
+$$
+
+the two-sample Kolmogorov–Smirnov distance.
+
+The reference is **frozen** here. A reference that slides with the current window detects abrupt change but follows gradual drift and hides it. Which is used is part of the definition.
+
+## Significance
+
+For independent samples from a continuous distribution, $\sqrt{nm/(n+m)}\, D$ has the Kolmogorov limit distribution. Market series are dependent and often discrete, and testing at every observation is repeated testing on overlapping windows, so the textbook critical values do not give the textbook error rate. Treat $D_t$ as a feature and calibrate any threshold on earlier data.
+
+## Inputs, parameters and warm-up
+
+One scalar series. $n \ge 1$ reference and $m \ge 1$ current observations, non-overlapping; undefined until both are full. Larger windows are less noisy and slower.
+
+## State and algorithm
+
+A sorted reference and an ordered multiset of the current window. Each step inserts one value, removes one and recomputes the supremum over the merged order: $O(n+m)$ by a linear merge, or $O(\log(n+m))$ with an augmented tree.
+
+## Missing data
+
+Skip missing values. After a gap, restart the current window; keep the reference only if it still describes the same instrument and units.
+
+## Worked example
+
+$n = m = 4$, series $1, 2, 3, 4, 3, 4, 5, 6$. Reference $\{1,2,3,4\}$, current $\{3,4,5,6\}$. At $u = 2$ the two distribution functions are 0.5 and 0, the largest gap, so $D = 0.5$.
+
+## Demonstration
+
+<FeatureDemo id="regimes/distribution-shift" />
+
+## Output
+
+$D_t$ with both window sizes and the reference identity.
+
+## Variants
+
+Total variation or Jensen–Shannon distance on fixed histograms; maximum mean discrepancy with a kernel (Gretton et al. 2012); adaptive windows such as ADWIN (Bifet and Gavaldà 2007), which chooses the split itself. Gama et al. (2014) survey drift detection.
+
+## Limitations
+
+The distance says nothing about direction. Intraday seasonality appears as shift unless the reference is matched by time of day.
+
+## Validation
+
+$D = 0$ for identical multisets and 1 for disjoint ranges; invariant to any strictly increasing transformation of the data.
+
+## Implementation status
+
+Website demonstration.
+
+## References
+
+- J. Gama, I. Žliobaitė, A. Bifet, M. Pechenizkiy and A. Bouchachia, "A survey on concept drift adaptation", *ACM Computing Surveys* 46(4), 2014. [doi:10.1145/2523813](https://doi.org/10.1145/2523813)
+- A. Bifet and R. Gavaldà, "Learning from Time-Changing Data with Adaptive Windowing", *Proceedings of the 2007 SIAM International Conference on Data Mining*, 443–448. [doi:10.1137/1.9781611972771.42](https://doi.org/10.1137/1.9781611972771.42)
+- A. Gretton, K. M. Borgwardt, M. J. Rasch, B. Schölkopf and A. Smola, "A Kernel Two-Sample Test", *Journal of Machine Learning Research* 13, 723–773, 2012. [jmlr.org](https://jmlr.org/papers/v13/gretton12a.html)
+
+## Related
+
+[Distance](../operators/distance.mdx), [histogram](../operators/histogram.mdx).

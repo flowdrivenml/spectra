@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Quadratic coefficient of a least-squares fit of level delta against price.
+nav: Delta curvature
+kind: feature
+inputs: trades
+operators: polynomial-fit, regression
+depends: footprint/representation, footprint/slope-of-delta-vs-level
+output: scalar
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: DeltaCurvature
+preview: \Delta_i=a+bp_i+cp_i^2+e_i
+---
+
+# Delta curvature across price levels
+
+## Summary
+
+Whether the delta profile bends upwards or downwards across the bar's price range.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Curvature of Delta Profile (2nd-Order Shape)*, written there as $\delta_i=a+bp_i+cp_i^2+\varepsilon_i$.
+
+## Formulation
+
+Notation: levels $i=1,\dots,L$ are the consecutive ticks (buckets) from bar low to bar high, untraded ones included with zero volume; $\Delta_i=B_i-S_i$ and $V_i=B_i+S_i$ (see the [footprint representation](representation.mdx)). The fit is $\Delta_i=a+bp_i+cp_i^2+e_i$. For equally spaced levels use the centred coordinate $x_i=i-(L+1)/2$ and the orthogonal quadratic $P_2(x)=x^2-(L^2-1)/12$:
+
+$$
+c=\frac{\sum_i P_2(x_i)\,\Delta_i}{\sum_i P_2(x_i)^2}.
+$$
+
+The unit is quantity per price unit squared. $c$ is unchanged by centring.
+
+## Availability and numerical behaviour
+
+Needs $L\ge3$. Forming $p_i^2$ with raw prices loses precision; the orthogonal form avoids solving a system. Final at bar close.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+$P_2 = (5,0,-3,-4,-3,0,5)$, $\sum P_2\Delta=-20$, $\sum P_2^2=84$: $c=-20/84\approx-0.2381$.
+
+<FeatureDemo id="footprint/curvature-of-delta-profile" />
+
+## Variants
+
+Chebyshev or cosine coefficients of the profile are bounded-basis alternatives; the draft defines those in its function-fit section.
+
+## Limitations
+
+$c>0$ says the signed profile is convex: delta at the ends is high relative to the middle. It does not say that pressure in absolute size is away from the centre, as the draft suggests, since strongly negative ends give $c<0$. Sensitive to single levels.
+
+## Related
+
+[footprint representation](representation.mdx), [delta slope](slope-of-delta-vs-level.mdx).

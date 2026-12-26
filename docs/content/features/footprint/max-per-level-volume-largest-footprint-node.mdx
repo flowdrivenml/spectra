@@ -1,0 +1,88 @@
+---
+status: proposed
+description: The traded volume of the busiest price level in the bar.
+nav: Largest node volume
+kind: feature
+inputs: trades
+operators: sum
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: established-indicator
+review: verified
+fitted: no
+implementation: demonstration
+aliases: MaxLevelVolume; largest footprint node; volume at the point of control
+preview: \max_i V_i
+---
+# Max Per-Level Volume (Largest Footprint Node)
+
+## Summary
+
+The quantity traded at the single most active level.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Max Per-Level Volume (Largest Footprint Node)”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{MaxLevelVolume} = \max_i v_i
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+V^{max}=\max_i V_i,\qquad \frac{V}{L}\le V^{max}\le V
+$$
+
+Its price is the [highest-volume level](liquidity-wall-level.mdx), and $V^{max}=C_V\,V$ with $C_V$ the [volume concentration](volume-concentration.mdx): any two of the three determine the third.
+
+## Algorithm
+
+Volumes only grow during a bar, so compare the updated level with the running maximum after each trade.
+
+## Missing data and numerical behaviour
+
+Undefined for an empty footprint. Ties leave the value unique even though the level is not.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+The busiest level is price 101 with $12+8=20$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/max-per-level-volume-largest-footprint-node" />
+
+## Variants
+
+Maximum over a window of adjacent levels measures a band rather than a single bucket.
+
+## Limitations
+
+The draft links large nodes to absorption or price acceptance. Both are hypotheses: a footprint records executions, not how quotes or depth responded to them.
+
+## Validation
+
+Never decreases as trades are added within a bar; lies between the mean level volume and the total.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Volume concentration](volume-concentration.mdx), [highest-volume level](liquidity-wall-level.mdx).

@@ -1,0 +1,71 @@
+---
+status: proposed
+description: Exchange-published long/short ratios of accounts or positions, pooled correctly when combined.
+kind: feature
+inputs: features, multi-venue
+operators: ratio
+depends: derivatives/aggregate-open-interest
+output: scalar
+incremental: yes
+time: O(venues) per publication
+memory: O(venues)
+clock: ratio publications
+provenance: legacy
+review: verified
+fitted: no
+implementation: legacy
+aliases: TTA ratio; TTP ratio; GTA ratio; long/short ratio
+preview: \bar R=\bar f/(1-\bar f)
+---
+
+# Positioning ratios
+
+## Summary
+
+Some venues publish ratios of long to short among all accounts, or among top traders by accounts or positions. They are **venue statistics with their own definitions**, not observable market events, and are usable only when the source and definition are known.
+
+## Formulation
+
+A ratio $R_v=L_v/S_v$ corresponds to a long fraction $f_v=R_v/(1+R_v)$. Combine fractions, then convert:
+
+$$
+\bar f=\frac{\sum_v w_vf_v}{\sum_v w_v},\qquad \bar R=\frac{\bar f}{1-\bar f}
+$$
+
+With weights equal to the number of the counted units on each venue this is the pooled ratio. Averaging ratios directly is biased upward: ratios 3 and $\tfrac13$ are symmetric around balance but average to $1.67$.
+
+## Inputs
+
+Ratio, its definition (accounts or positions, all or top traders), aggregation period, publication time.
+
+## Algorithm, state and complexity
+
+Latest value per venue and type: $O(\lvert V\rvert)$.
+
+## Temporal behaviour and missing data
+
+Periodic and delayed; usable from receipt. Never interpolate between publications.
+
+## Worked example
+
+Ratios 3 and 1 with equal weights: fractions 0.75 and 0.5, pooled fraction 0.625, ratio $5/3$. The mean of ratios would be 2.
+
+## Demonstration
+
+<FeatureDemo id="derivatives/positioning-ratios" />
+
+## Behaviour of the legacy implementation
+
+`indomnifier` took the open-interest-weighted mean of the ratios themselves, including account ratios, for which open interest is not the counted unit. It exposed them as `TTA`, `TTP` and `GTA` ratios.
+
+## Limitations
+
+Definitions are not comparable across venues and can change without notice. Account ratios count a small and a large account equally.
+
+## Validation
+
+Swapping long and short inverts the result.
+
+## Implementation status
+
+A mean of ratios is implemented in legacy Spectra (Python). Proposed for Spectra; website demonstration only.

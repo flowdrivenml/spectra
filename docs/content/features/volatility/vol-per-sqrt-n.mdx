@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Root mean squared return of the bar.
+kind: feature
+inputs: trades
+operators: ratio
+depends: volatility/var-per-return
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: vol_per_sqrt_n
+preview: \sqrt{RV_t}/\sqrt{N_t}
+---
+
+# Volatility per root count
+
+## Summary
+
+The volatility-scale version of [variance per return](var-per-return.mdx).
+
+## Provenance
+
+`vol_per_sqrt_n` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “vol_per_sqrt_n”.
+
+## Formulation
+
+$$\frac{\sqrt{RV_t}}{\sqrt{N_t}+\varepsilon} = \sqrt{m_t} \quad(\varepsilon=0).$$
+
+It is exactly the square root of variance per return. The draft says it separates many small moves from few large ones. **It does not**: four returns of 5 bp and one return of 10 bp with three zeros give the same $RV=100$, $N=4$ and value. Separating them needs a shape statistic such as the [jump share](jump-ratio.mdx) or the ratio of the largest squared return to RV.
+
+## State, timing and missing data
+
+Same accumulators and availability as variance per return.
+
+## Edge cases and limitations
+
+Undefined for an empty bar.
+
+## Worked example
+
+Returns $3,-4,12,-5$: $\sqrt{194}/2 = 6.964$ bp.
+
+## Demonstration
+
+<FeatureDemo id="volatility/vol-per-sqrt-n" />
+
+## Output
+
+`vol_per_sqrt_n`, unit: bp per return, one value per completed bar, available at its close.
+
+## Validation
+
+Its square equals variance per return at zero guard.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Variance per return](var-per-return.mdx).

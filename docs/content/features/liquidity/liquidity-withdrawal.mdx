@@ -1,0 +1,60 @@
+---
+status: proposed
+description: Interval total of observed net cancellations across a declared set of prices.
+nav: Liquidity withdrawal
+kind: feature
+inputs: trades,l2
+operators: clipping,rolling-sum
+depends: liquidity/liquidity-provision-withdrawal
+output: scalar
+incremental: yes
+time: O(changed levels) per book
+memory: O(L)
+clock: book update
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: none
+aliases: observed cancellations; liquidity pulling
+preview: W=\sum\sum[-N]^+
+---
+
+# Liquidity withdrawal
+
+## Formulation
+
+With the per-price terms of [provision and withdrawal](liquidity-provision-withdrawal.mdx), side $c$, price set $\mathcal R$ and interval $I$:
+
+$$
+W_{c,I} = \sum_{n \in I} \sum_{p \in \mathcal R} \max(-N_{c,n}(p), 0)
+$$
+
+$\mathcal R$ must be declared: fixed absolute prices, or the prices within $d$ ticks of the mid **at the start of each transition** (the same set for both books of the transition).
+
+## Rate and normalization
+
+$W/\lvert I\rvert$ is a rate in size per second; $W/\bar D$ is relative to [average visible size](visible-liquidity.mdx). Both depend on the feed's publication interval, so compare only like feeds.
+
+## Interpretation
+
+A lower bound on cancellations when trades are attributed to the right interval, not their amount, and no statement about intent: a market maker repricing shows as withdrawal at one price and provision at another.
+
+## Example
+
+Per-price nets $+4$, $-7$ and $+1$ in one transition give $P = 5$, $W = 7$; taking positive parts of the total $-2$ would give 0 and 2.
+
+Set Output to 2 in the demonstration to see the summed withdrawal (0, 0, 6 over its three transitions).
+
+<FeatureDemo id="liquidity/liquidity-provision-withdrawal" />
+
+## Edge cases
+
+No covered transition gives no value, not zero.
+
+## Related
+
+[Spatial form](../spatial/spatial-liquidity-withdrawal.mdx) · [Net liquidity change](net-liquidity-change.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

@@ -1,0 +1,78 @@
+---
+status: exploratory
+description: Binary matrix marking which pairs of states in a window are close and not merely adjacent in time.
+kind: feature
+inputs: features
+operators: distance
+depends: geometry/distance-matrix
+output: field
+incremental: yes
+time: O(Nd) per sample
+memory: O(N^2) bits
+clock: consumer's sample times
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: R_{ij}=\mathbf 1[D_{ij}\le\varepsilon]\,\mathbf 1[\lvert i-j\rvert>w]
+---
+
+# Recurrence matrix
+
+## Summary
+
+Thresholding the distance matrix shows when the market revisited earlier states. Diagonal lines mean a stretch of trajectory repeated; vertical lines mean the state stayed put.
+
+## Formulation
+
+$$
+R_{ij}=\mathbf 1[D_{ij}\le\varepsilon]\cdot\mathbf 1[\lvert i-j\rvert>w]
+$$
+
+This is the construction of the original draft. $w\ge0$ is the exclusion window (often called the Theiler window); $w=0$ removes only the trivial diagonal. $R$ is symmetric.
+
+## Parameters
+
+| Parameter | Effect | Choosing it |
+| --- | --- | --- |
+| $\varepsilon$ | density of points | fixed, or [adaptive to a target rate](recurrence-threshold.mdx) |
+| $w$ | removes short-lag similarity caused by smoothness or overlapping windows | at least the decorrelation time of the slowest component |
+| $N$ | history considered | cost grows with $N^2$ |
+| embedding | stacking lagged states before measuring | changes the state, so it is part of the configuration |
+
+## Degeneracy
+
+A constant or repeated state (a silent market, stale features) produces solid blocks that look like perfect structure. With $\varepsilon$ too small $R$ is empty; too large, it is full. Report the point count with every derived measure.
+
+## State and complexity
+
+One bit per pair: $O(N^2)$ bits; $O(Nd)$ per new sample.
+
+## Temporal behaviour and missing data
+
+Cells involving an invalid state are zero **and** excluded from denominators. Lines are broken by gaps.
+
+## Worked example
+
+States $1,2,3,1,2,3,3,3$, $\varepsilon=0.5$, $w=0$: 8 equal pairs, hence 16 points. The last row is $00100110$. This series is used by all measures that follow.
+
+## Demonstration
+
+<FeatureDemo id="geometry/recurrence-matrix" />
+
+## Limitations
+
+The picture depends on $\varepsilon$, $w$, the metric and the sampling clock at once.
+
+## Validation
+
+Symmetry; zero band of width $w$; monotone growth in $\varepsilon$.
+
+## References
+
+- Marwan, N., Romano, M. C., Thiel, M. and Kurths, J. (2007). Recurrence plots for the analysis of complex systems. *Physics Reports*, 438(5–6), 237–329. [doi:10.1016/j.physrep.2006.11.001](https://doi.org/10.1016/j.physrep.2006.11.001)
+- Theiler, J. (1986). Spurious dimension from correlation algorithms applied to limited time-series data. *Physical Review A*, 34(3), 2427–2432. [doi:10.1103/PhysRevA.34.2427](https://doi.org/10.1103/PhysRevA.34.2427). The temporal exclusion window.
+
+## Implementation status
+
+Experimental proposal; website demonstration only.

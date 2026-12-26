@@ -1,0 +1,70 @@
+---
+status: exploratory
+description: Absorption scores accumulated by the price of the quote that was hit.
+nav: Spatial absorption
+kind: feature
+inputs: trades,l2
+operators: spatial-projection,time-ewma
+depends: liquidity/flow-absorption-intensity
+output: field
+incremental: yes
+time: O(1) per scored trade
+memory: O(B)
+clock: trade
+provenance: spectra-research
+review: open
+fitted: no
+implementation: none
+aliases: bucketed absorption; absorption map; lA.spacial.grid.absorption; absorption footprint
+preview: A_s[b]=\sum_k \mathcal A_{s,k}1[p^*_k\in b]
+---
+
+# Spatial absorption
+
+## Summary
+
+A projection of a per-event absorption quantity onto price. It inherits every limitation of its input and adds none of its own evidence.
+
+## Original formulation
+
+The [original Spectra spatial draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid_absorption.md) takes the intensity $\mathcal A_{s,k}$ and the defended price $p^\star_{s,k}$ (the quote hit by aggressor side $s$) from the [flow-absorption intensity](../liquidity/flow-absorption-intensity.mdx) and forms
+
+$$
+A_s[b] = \sum_k \mathcal A_{s,k}\,\mathbf 1[p^\star_{s,k} \in b]
+\quad\text{or}\quad
+A_{s,k}[b] = \gamma_k A_{s,k-1}[b] + \mathbf 1[b = \pi(p^\star_{s,k})]\,\mathcal A_{s,k}
+$$
+
+with $A_{net} = A_+ - A_-$ and $A_{tot} = A_+ + A_-$. The [grid draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid.md) lists the shorter $A_B[b] = \sum_{i\in B} \text{score}_i$.
+
+## Corrections
+
+- **Sign.** $s = +1$ is aggressive buying, hitting the ask, so $A_{net} > 0$ means absorption at the **ask**. The [absorption impulse](../liquidity/absorption-impulse.mdx) uses the opposite convention ($a_k > 0$ is a sell absorbed by bids). Never combine the two without flipping one.
+- **Event-rate dependence.** $\mathcal A_{s,k}$ is computed from decayed memories on every trade or depth event. Summing it on every event makes the field grow with message rate. Accumulating it on trades of side $s$ only removes the dependence on depth messages, but not on how an order is split into prints (two prints of 5 can add 15 where one print of 10 adds 10). Scoring once per side and timestamp, available when a later timestamp or watermark arrives, removes splitting at equal timestamps only; time-integrating the held value is a different feature. Which to adopt is open.
+- The draft calls stored mass "defensive effort" and "defended liquidity". What is stored is a score; nothing shows that any participant defended a price.
+
+## Alternative observable input
+
+For a version with units of size, accumulate the refilled executed quantity of [replenishment](../liquidity/liquidity-replenishment.mdx) by price:
+
+$$
+M_c[b] \leftarrow \gamma M_c[b] + \sum_{p\in b} r_{c}(p)
+$$
+
+See [absorption state](../liquidity/absorption-state.mdx). It is a proposal, not an equivalent of the draft.
+
+## Worked example
+
+Scores 3 (ask, bucket 101), 2 (bid, bucket 99), then after one half-life 4 (ask, bucket 101): $A_+[101] = 1.5 + 4 = 5.5$, $A_-[99] = 1$.
+
+## Temporal behaviour
+
+Emit the state at the sample boundary; decay is lazy per bucket. Gaps clear the input's memories; the map may be kept if flagged.
+
+## Related
+
+[Directional absorption](../liquidity/directional-absorption.mdx) · [Footprint representation](../footprint/representation.mdx) (traded overlap $\min(B,S)$ is not passive defence) · [Absorption impulse](../liquidity/absorption-impulse.mdx)
+
+## Implementation status
+
+<Status value="exploratory" />. Not implemented in Spectra.

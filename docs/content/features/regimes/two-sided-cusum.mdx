@@ -1,0 +1,104 @@
+---
+status: proposed
+description: Upward and downward Page sums run together to detect a shift in either direction.
+nav: Two-sided CUSUM
+kind: feature
+inputs: features, trades
+operators: cumulative-sum, differencing
+depends: regimes/page-cusum
+output: event
+incremental: yes
+time: O(1) per observation
+memory: O(1)
+clock: observation
+provenance: established-math
+review: verified
+fitted: yes
+implementation: demonstration
+aliases: symmetric CUSUM
+preview: S^+_n = \max(0, S^+_{n-1}+y_n-k),\; S^-_n = \min(0, S^-_{n-1}+y_n+k)
+---
+# Two-sided CUSUM
+
+## Summary
+
+Two [Page schemes](page-cusum.mdx), one for increases and one for decreases, on the same series.
+
+## Formulation
+
+$$
+S^+_n = \max(0,\; S^+_{n-1} + y_n - k), \qquad S^-_n = \min(0,\; S^-_{n-1} + y_n + k)
+$$
+
+Alarm up when $S^+_n \ge h$, down when $S^-_n \le -h$; the signalling sum is then reset to zero. Here $y$ is measured from its in-control mean. Asymmetric $k$ and $h$ for the two sides are allowed.
+
+The two-sided run length is approximately given by $1/\mathrm{ARL} = 1/\mathrm{ARL}^+ + 1/\mathrm{ARL}^-$, so the symmetric Gaussian case with $k = 0.5$, $h = 4$ alarms falsely about twice as often as one side: roughly every 169 observations.
+
+## Original Spectra usage
+
+The original draft applies these sums, with $k_c \gt 0$, to standardized recursive residuals as an option beside its unreset sum. The residual series is defined on the [forgetting-factor CUSUM](adaptive-rls-cusum.mdx) page; the recursion is this one.
+
+## Inputs and availability
+
+A scalar series; in the demonstration, trade-price changes in ticks. The first trade, and the first after a gap, only sets the reference price. Alarms are known at the observation that crosses.
+
+## Algorithm
+
+```text
+on observation y:
+    up   = max(0, up + y - k)
+    down = min(0, down + y + k)
+    if up >= h:      emit up;   up = 0
+    elif down <= -h: emit down; down = 0
+on gap: up = down = 0; forget the previous price
+```
+
+With $k \ge 0$, both sides cannot cross on the same observation when each is reset after its own alarm: if both new sums are non-zero, $S^+_n - S^-_n = S^+_{n-1} - S^-_{n-1} - 2k$, which is below $2h$.
+
+## Parameters
+
+$k \ge 0$ and $h \gt 0$, in the units of $y$. No default is justified.
+
+## State, warm-up and complexity
+
+Two sums and, for differenced input, the previous value. No warm-up beyond that. $O(1)$.
+
+## Missing data
+
+Skip invalid values. Never difference across a gap.
+
+## Worked example
+
+$k = 0.5$, $h = 3$, trade prices $100, 101, 103, 103, 102, 99$, a gap, then $110, 111$.
+
+| Price change | +1 | +2 | 0 | −1 | −3 | gap | +1 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| $S^+$ | 0.5 | 2 | 1.5 | 0 | 0 | reset | 0.5 |
+| $S^-$ | 0 | 0 | 0 | −0.5 | **−3** | reset | 0 |
+
+The statistic shown is the sum larger in magnitude. The fifth change raises a down alarm. The jump from 99 to 110 across the gap is not counted.
+
+## Demonstration
+
+<FeatureDemo id="regimes/two-sided-cusum" />
+
+## Output
+
+Both sums, a signed statistic, and alarm events with direction.
+
+## Numerical behaviour and limitations
+
+As for the one-sided scheme. In volatile periods both sides alarm repeatedly; that indicates scale, not direction. Divide by a causal volatility estimate if that is not wanted, and remember that this changes the statistic.
+
+## Validation
+
+$S^+ \ge 0 \ge S^-$; negating $y$ swaps and negates the two sums; the upper sum equals a one-sided Page scheme on $y$.
+
+## Implementation status
+
+Website demonstration. The [CUSUM event bars](../sampling/cusum-bars.mdx) are the case $k = 0$ used as a sampling rule.
+
+## References
+
+- E. S. Page, "Continuous Inspection Schemes", *Biometrika* 41(1–2), 100–115, 1954. [doi:10.1093/biomet/41.1-2.100](https://doi.org/10.1093/biomet/41.1-2.100)
+- D. Siegmund, *Sequential Analysis: Tests and Confidence Intervals*, Springer, 1985. [doi:10.1007/978-1-4757-1862-1](https://doi.org/10.1007/978-1-4757-1862-1)

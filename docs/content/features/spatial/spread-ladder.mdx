@@ -1,0 +1,51 @@
+---
+status: proposed
+description: Rank-paired spreads of the best N ask and bid levels, relative to the mid.
+nav: Spread ladder
+kind: feature
+inputs: l2
+depends: spatial/depth-profile
+output: vector
+incremental: yes
+time: O(N) per book
+memory: O(N)
+clock: book update
+provenance: finthesis
+review: verified
+fitted: no
+implementation: finthesis
+aliases: spread shape; bar_spread_shape; spread geometry
+preview: S[\ell]=(P_{a,\ell}-P_{b,\ell})\kappa/m
+---
+
+# Spread ladder
+
+## Formulation
+
+The [original Spectra grid draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid.md) lists a ladder snapshot
+
+$$
+S_t[\ell] = \frac{P_{ask,\ell} - P_{bid,\ell}}{m_t}\,\kappa, \qquad \ell = 1,\dots,N
+$$
+
+with $m_t$ the best mid and $\kappa = 10^4$ for basis points. $S_t[1]$ is the quoted relative spread and $S_t[\ell]$ is strictly increasing in $\ell$.
+
+## Reading it correctly
+
+Rank $\ell$ of one side has no economic link to rank $\ell$ of the other, and no order trades at this difference. It equals $(\delta_{ask,\ell} + \delta_{bid,\ell})\,\kappa/m_t$, the sum of the [rank offsets](rank-based-depth.mdx): keeping the two offsets separately preserves strictly more information. It also ignores sizes.
+
+## Worked example
+
+Asks 101, 102, 103 and bids 99, 98, 96 with mid 100 and $\kappa = 10^4$: 200, 400, 700 bps.
+
+## Validity
+
+Requires $N$ published levels on both sides of one committed book; otherwise no value. The FinThesis prototype `ladder` computes exactly this with integers, returning $(P_{ask,\ell} - P_{bid,\ell}) \cdot 20000$ and twice the mid ([source](https://github.com/flowdrivenml/finthesis/blob/e8e191bb/engine/src/research/spectra/src/spatial.rs)).
+
+## Related
+
+[Rank-based depth](rank-based-depth.mdx) · [Spread state](../liquidity/spread-state.mdx) · [Execution cost curve](execution-cost-curve.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

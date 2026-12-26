@@ -1,0 +1,43 @@
+---
+status: proposed
+description: How features are assembled from other operators, which rewrites are exact, and how redundancy is identified.
+nav: Composition
+review: verified
+---
+# Feature composition
+
+## Series and parallel
+
+For operators $A = (F_A, G_A)$ and $B = (F_B, G_B)$, the series composition $B \circ A$ has state $(z_A, z_B)$ and feeds each output of $A$ to $B$ as an event. An undefined output of $A$ is not passed as zero: $B$ either skips it or becomes undefined, and says which. Parallel composition runs both on the same events and joins the outputs, with availability equal to the later of the two.
+
+Warm-up composes: a lag of $k$ after a window of $W$ needs $W + k$ inputs. Availability delay composes the same way and can never decrease downstream.
+
+## Feature identity
+
+A feature instance is identified by its input streams, operator graph, parameters, initialization, clocks, reset policy and implementation version ([overview](../index.mdx#how-a-feature-is-defined)). Equal identities must give equal output. Two graphs that differ but are mathematically equal remain two identities unless an explicit rewrite rule says otherwise, since rounding may differ.
+
+## What commutes
+
+The table of [operations that do not commute](../statistical-operators.mdx#operations-that-do-not-commute) applies to composition. Exact rewrites include:
+
+| Rewrite | Condition |
+| --- | --- |
+| Sum of rolling sums equals rolling sum of the sum | same window, same clock, inputs aligned |
+| $\mathrm{EWMA}(a x + b y) = a\,\mathrm{EWMA}(x) + b\,\mathrm{EWMA}(y)$ | same $\alpha_i$, same initialization, same validity |
+| $\Delta_k$ equals rolling sum of $\Delta_1$ | no gap inside the span |
+| Buy and sell sums give signed and total volume | unknown sides are accounted for separately |
+
+The second row fails if $x$ and $y$ update on different events and each EWMA advances only on its own.
+
+## Redundancy
+
+Four relations are different and must not be confused.
+
+| Relation | Meaning | Treatment |
+| --- | --- | --- |
+| Exact duplicate | same function | one canonical page, other names as aliases |
+| Deterministic transform | $g = h(f)$ with $h$ invertible, such as a rescaling or a complement | one canonical definition; variant listed |
+| Algebraic dependence | one output is a function of several others, such as imbalance from buy and sell totals | keep if useful; record the dependency |
+| Empirical correlation | often moving together in some data | a finding, never a reason to delete a definition |
+
+Example from the footprint research: $B + S - \lvert B - S\rvert = 2\min(B,S)$, so several "overlap" and "mismatch" quantities are rescalings of one another. The footprint pages give the canonical forms.

@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Observed liquidated quantity over a sample, split by the side of the liquidated position.
+kind: feature
+inputs: liquidations
+operators: rolling-sum
+depends: structural/liquidations
+output: vector
+incremental: yes
+time: O(1) per record
+memory: O(1) per sample
+clock: liquidation publications
+provenance: legacy
+review: verified
+fitted: no
+implementation: legacy
+aliases: perp_liquidations_longsTotal; perp_liquidations_shortsTotal
+preview: V^{liq}=L+S
+---
+
+# Liquidation volume
+
+## Summary
+
+Forced position closures that the venue reports. Raw records are specified under [liquidations](../structural/liquidations.mdx).
+
+## Formulation
+
+$$
+L=\sum_{i\in\text{long liq.}} q_i,\qquad S=\sum_{i\in\text{short liq.}} q_i,\qquad V^{liq}=L+S
+$$
+
+in base units, or notional as $\sum p_iq_i$ with a declared price (bankruptcy, order or fill price differ).
+
+**Name the liquidated side, not the order side.** A liquidated long is closed by a sell order; a liquidated short by a buy order. Venues publish one or the other. Bybit's [all-liquidation feed](https://bybit-exchange.github.io/docs/v5/websocket/public/all-liquidation) reports the position side; Binance's [force-order stream](https://developers.binance.com/docs/derivatives/usds-margined-futures/websocket-market-streams/Liquidation-Order-Streams) reports the side of the order. Each adapter must normalise this.
+
+## Coverage
+
+Observed volume is what the feed publishes, which can be **less than all liquidations**: some streams push at most a snapshot per symbol per time window. Treat cross-venue sums as lower bounds with venue-dependent coverage.
+
+## Algorithm, state and complexity
+
+Two sums per sample: $O(1)$.
+
+## Temporal behaviour and missing data
+
+Assigned by receipt time. No message and a disconnected feed look alike; use heartbeats or segment ids so that zero means observed zero.
+
+## Worked example
+
+Signed records $+2$ (long liquidated), $-5$ (short), $+1$: $L=3$, $S=5$, total 8.
+
+## Demonstration
+
+<FeatureDemo id="derivatives/liquidation-volume" />
+
+## Behaviour of the legacy implementation
+
+`liquidationsflow` filed records whose side field was `buy` as "longs" and `sell` as "shorts". For a feed that reports the order side, such as Binance's, a sell order closes a long, so those labels are **inverted**; for a feed that reports the position side they are not. The merged totals therefore mixed two conventions. Its short snapshot was also initialized as a copy of the long table.
+
+## Validation
+
+$L+S$ equals the sum of record quantities; fixtures per venue for the side mapping.
+
+## Implementation status
+
+Implemented in legacy Spectra (Python) with the side mapping described above. Proposed for Spectra; website demonstration only.

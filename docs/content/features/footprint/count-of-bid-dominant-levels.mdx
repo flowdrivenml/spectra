@@ -1,0 +1,88 @@
+---
+status: proposed
+description: The number of price levels at which seller-initiated volume exceeded buyer-initiated volume.
+nav: Bid-dominant count
+kind: feature
+inputs: trades
+operators: sum
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: BidDominantCount; sell-dominant level count
+preview: \#\{i:\Delta_i<0\}
+---
+# Count of Bid-Dominant Levels
+
+## Summary
+
+Breadth of selling: how many prices had more volume hit at the bid than lifted at the ask.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Count of Bid-Dominant Levels”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{BidDominantCount} = \sum_i \mathbf 1(\delta_i<0)
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+n^{-}=\sum_{i=1}^{L}\mathbf 1(S_i>B_i),\qquad n^{+}+n^{-}\le\lvert\mathcal A\rvert\le L
+$$
+
+Bid volume here is **traded** volume of seller-initiated executions at the bid. It is unrelated to resting bid depth. The count complements [ask-dominant count](count-of-ask-dominant-levels.mdx) but does not determine it unless the number of balanced and empty levels is known.
+
+## Algorithm
+
+Maintain per-level delta and update this count when a level crosses into or out of negative delta.
+
+## Missing data and numerical behaviour
+
+Exactly balanced levels are excluded. An empty bar has no footprint and the count is undefined, not 0.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+Only price 100 has negative delta ($2-8=-6$), so $n^-=1$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/count-of-bid-dominant-levels" />
+
+## Variants
+
+**Ratio-thresholded variant**: count levels with $\Delta_i/V_i<-\theta$.
+
+## Limitations
+
+Measures breadth only, not size.
+
+## Validation
+
+With both counts, verify that dominant, balanced and empty levels add up to the ladder length.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Bid-dominant fraction](fraction-of-bid-dominant-levels.mdx), [total delta](total-delta.mdx).

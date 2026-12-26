@@ -1,0 +1,54 @@
+---
+status: proposed
+description: Displayed size at the best bid and why its changes are ambiguous.
+kind: feature
+inputs: quotes, l2
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: bid size
+preview: q^b_n
+---
+# Best bid quantity
+
+## Summary
+
+Displayed size resting at the best bid.
+
+## Formulation
+
+$$
+q^b_n = q^b_n(P^b_n)
+$$
+
+The quantity unit follows the instrument, as on [trade quantity](trade-quantity.mdx). A change in $q^b_n$ with an unchanged price mixes additions, cancellations and executions.
+
+## Temporal behaviour and missing data
+
+Books are ordered by the depth feed. A book is **usable** only when both sides exist and $P^b_n < P^a_n$; a locked or crossed book, a missing side or an unsynchronized reconstruction yields no value. The value changes on book events, is available when the event has been applied, and is held until the next one. A gap clears it until a new synchronized book arrives.
+
+## Worked example
+
+Best bid sizes are 8, 11, 4, then 5, 3. The drop from 11 to 4 happens because the best price moved from 100 to 101; the sizes belong to different price levels.
+
+## Demonstration
+
+<FeatureDemo id="structural/best-bid-quantity" />
+
+## Output
+
+`best_bid_qty` (quantity units), `price` it belongs to.
+
+## Limitations
+
+Displayed size excludes hidden and iceberg reserve. Series across price changes compare different queues.
+
+## Implementation status
+
+Demonstration on this page. No Spectra implementation.

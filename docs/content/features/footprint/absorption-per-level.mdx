@@ -1,0 +1,69 @@
+---
+status: proposed
+description: The smaller of aggressive buy and sell volume at each price level of a bar.
+nav: Overlap per level
+kind: feature
+inputs: trades
+operators: ratio
+depends: footprint/representation
+output: field
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Absorption per Level; per-level volume overlap
+preview: a_i=\min(B_i,S_i)
+---
+
+# Two-sided volume per level
+
+## Summary
+
+Volume at a level that is matched by volume of the opposite aggressor. The draft calls it *absorption*; this page calls it two-sided volume, or overlap, because that is what is measured.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Absorption per Level*, written there as $a_i=\min(v_i^{bid},v_i^{ask})$.
+
+## Formulation
+
+Notation: $B_i$ and $S_i$ are buyer- and seller-initiated volume at level $i$ of the ladder from the bar low to the bar high, untraded ticks included as zeros; $V_i=B_i+S_i$, $\Delta_i=B_i-S_i$ (see the [footprint representation](representation.mdx)).
+
+$$
+a_i=\min(B_i,S_i)=\frac{V_i-\lvert\Delta_i\rvert}{2},\qquad 0\le a_i\le \frac{V_i}{2}.
+$$
+
+The unit is traded quantity. $a_i=0$ when the level is empty or one-sided.
+
+## What overlap can and cannot show
+
+- At one instant in an uncrossed visible book, an aggressive buy and an aggressive sell do not execute at the same price. Both sides at one tick therefore usually mean that the quotes moved, and the price was the ask at one time and the bid at another. Hidden or midpoint liquidity is an exception.
+- With buckets wider than one tick, a single one-way move followed by a return fills both sides without any level holding.
+- Overlap is not additive over time or price. For two sub-bars or two merged buckets, $\min(B'+B'',\,S'+S'')\ge\min(B',S')+\min(B'',S'')$. It depends on bar length and bucket width, so compare values only under one sampling rule and one grid.
+- Testing whether displayed liquidity absorbed flow needs book data and event alignment, as in the [absorption impulse](../sampling/absorption-impulse.mdx).
+
+## Availability and numerical behaviour
+
+Both sides only grow within a bar, so $a_i$ is nondecreasing and can be updated on each trade. The final value is available when the bar closes. Trades of unknown aggressor enter neither side. A feed gap inside the bar makes the profile incomplete.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+Level by level, $a=(2,5,4,3,1,6,1)$. At the close level 102, $a=\min(12,4)=4$; the demonstration reports that level and plots all of them.
+
+<FeatureDemo id="footprint/absorption-per-level" />
+
+## Variants
+
+A normalized field $a_i/V_i\in[0,0.5]$, undefined on empty levels, removes the dependence on level size.
+
+## Limitations
+
+A balanced level of two tiny trades and a heavily contested one differ only in magnitude. Nothing is implied about later prices; any support or resistance reading is an untested hypothesis.
+
+## Related
+
+[footprint representation](representation.mdx), [total two-sided volume](total-absorption.mdx), [overlap ratio](absorption-ratio.mdx).

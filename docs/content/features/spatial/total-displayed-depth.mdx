@@ -1,0 +1,53 @@
+---
+status: proposed
+description: Sum of displayed size on one or both sides within a declared window.
+nav: Total displayed depth
+kind: feature
+inputs: l2
+operators: sum
+depends: spatial/depth-profile
+output: scalar
+incremental: yes
+time: O(N) per book
+memory: O(N)
+clock: book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: none
+preview: T_N=\sum_{k<N}(q_{b,k}+q_{a,k})
+---
+
+# Total displayed depth
+
+## Formulation
+
+$$
+T_N = \sum_{k=0}^{N-1} q_{bid,k} + \sum_{k=0}^{N-1} q_{ask,k}
+$$
+
+Notation: $q_{c,k}$ is the size on side $c$ at the $k$-th tick from the best quote ($k = 0 \dots N-1$, empty ticks count as 0), as defined on [depth profile](depth-profile.mdx). $T_N \ge 0$ and is non-decreasing in $N$. A distance-weighted variant is $\sum_k \omega_k q_{c,k}$ with declared non-negative weights such as $e^{-\lambda k}$; it is no longer in units of executable size.
+
+The rank-based sum over $L$ occupied levels is [multi-level depth](../structural/multi-level-depth.mdx); this page's tick window differs whenever the book has empty ticks.
+
+## Interpretation
+
+The amount of size on display near the touch. Size is not comparable across instruments without normalization, which must use past data only.
+
+## Worked example
+
+The example book has bids 6@95, 12@96, 4@98, 8@99 and asks 6@101, 2@102, 10@103, 30@105 (mid 100). $T_5 = 30 + 48 = 78$.
+
+<FeatureDemo id="spatial/depth-profile" />
+
+## Edge cases
+
+Zero is valid only when the whole band is covered. The single-level case is [top-of-book depth](../structural/top-of-book-depth.mdx). As a time series, average it with [time weighting](time-weighted-depth.mdx), not by counting updates.
+
+## Related
+
+[Depth profile](depth-profile.mdx) · [Depth imbalance profile](depth-imbalance-profile.mdx) · [Visible liquidity](../liquidity/visible-liquidity.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

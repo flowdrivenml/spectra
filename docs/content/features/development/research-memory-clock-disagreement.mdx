@@ -1,0 +1,72 @@
+---
+status: exploratory
+description: Difference between the same flow imbalance remembered per trade and per unit of volume, with matched half-lives.
+nav: Memory clocks
+kind: feature
+inputs: trades
+operators: time-ewma, event-ewma, volume-decay, ratio, difference
+depends: operators/volume-decay
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trades
+provenance: new-extension
+review: unreviewed
+fitted: yes
+implementation: none
+preview: D=m^{\mathrm{ev}}-m^{\mathrm{vol}}
+---
+# Memory-clock disagreement
+
+**New research proposal.** It is not part of the original Spectra drafts, nothing is implemented and no empirical result is claimed. Index: [research extensions](research-extensions.mdx).
+
+## Hypothesis
+
+When recent flow was concentrated in large trades or in bursts, estimators that forget by trade count, traded volume or elapsed time disagree, and the disagreement carries information that no single clock does.
+
+## Required observations
+
+Trades with time, size and aggressor side.
+
+## Formulation
+
+For clock $c$ with decay coordinate $N_c$ and half-life $h_c$, weight trade $j$ by $w_{ij} = 2^{-(N_c(i) - N_c(j))/h_c}$ and set
+
+$$
+m^c_i = \frac{\sum_{j \le i} w_{ij}\, s_j v_j}{\sum_{j \le i} w_{ij}\, v_j} \in [-1, 1], \qquad D_i = m^{\mathrm{ev}}_i - m^{\mathrm{vol}}_i \in [-2, 2]
+$$
+
+$N_c$ is the trade index, cumulative volume or time. Match the half-lives on an earlier calibration segment and freeze them: $h_{\mathrm{vol}} = h_{\mathrm{ev}}\bar v$ and $h_{\mathrm{time}} = h_{\mathrm{ev}}\overline{\Delta t}$. The time version is defined the same way. Because numerator and denominator are decayed sums, trades with equal timestamps all count.
+
+## Computational state
+
+Two decayed sums per clock and the last clock value: constant size.
+
+## Relationship to existing features
+
+Uses the recursions of [event EWMA](../operators/event-ewma.mdx), [time EWMA](../operators/time-ewma.mdx) and [volume decay](../operators/volume-decay.mdx). [Clock desynchronization](../clocks/clock-desynchronization.mdx) compares how fast clocks advance; this compares what each clock remembers about direction.
+
+## Potential redundancy
+
+If every trade has the same size $v$ and $h_{\mathrm{vol}} = h_{\mathrm{ev}}v$, the weights coincide and $D \equiv 0$. With evenly spaced trades the event and time versions coincide likewise. $D$ is therefore driven by heterogeneity of sizes and spacing, and may be largely a function of $m^{\mathrm{ev}}$ and a [size concentration](../execution-patterns/size-concentration.mdx) measure.
+
+## Literature
+
+- P. K. Clark, "A subordinated stochastic process model with finite variance for speculative prices", *Econometrica* 41(1), 1973, 135. [doi:10.2307/1913889](https://doi.org/10.2307/1913889). Volume as an operational time for price variance.
+- T. Ané and H. Geman, "Order flow, transaction clock, and normality of asset returns", *Journal of Finance* 55(5), 2000, 2259–2284. [doi:10.1111/0022-1082.00286](https://doi.org/10.1111/0022-1082.00286). Argues for trade count as the clock.
+- D. Easley, M. López de Prado and M. O'Hara, "The volume clock: insights into the high-frequency paradigm", *Journal of Portfolio Management* 39(1), 2012, 19–29. [doi:10.3905/jpm.2012.39.1.019](https://doi.org/10.3905/jpm.2012.39.1.019). A position paper for volume time.
+
+None of these studies the difference between clocked imbalances proposed here.
+
+## Limitations
+
+Matching half-lives by average size is one choice and drifts as sizes change. Exchange trade aggregation changes the event clock but not the volume clock.
+
+## Falsifiable expectations
+
+Regress $D$ out of sample on $m^{\mathrm{ev}}$, size concentration and their products. If they explain almost all of its variance, or if adding $D$ does not improve a declared response model over those inputs, the feature is redundant.
+
+## Implementation status
+
+<Status value="exploratory" />. No demonstration and no implementation.

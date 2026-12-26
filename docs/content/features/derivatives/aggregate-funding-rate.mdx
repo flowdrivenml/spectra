@@ -1,0 +1,76 @@
+---
+status: proposed
+description: Open-interest-weighted funding rate across venues after conversion to a common interval.
+kind: feature
+inputs: funding, open-interest, multi-venue
+operators: sum, ratio
+depends: structural/funding-rate, derivatives/aggregate-open-interest
+output: scalar
+incremental: yes
+time: O(venues) per update
+memory: O(venues)
+clock: funding and open interest publications
+provenance: legacy
+review: corrected
+fitted: no
+implementation: legacy
+aliases: weighted funding
+preview: \sum_v OI_v r^{(8)}_v/\sum_v OI_v
+---
+
+# Aggregate funding rate
+
+## Summary
+
+One funding figure for an underlying. The venue observation is specified under [funding rate](../structural/funding-rate.mdx).
+
+## Formulation
+
+A rate $r_v$ quoted per $T_v$ hours converts to an eight-hour equivalent $r^{(8)}_v=8r_v/T_v$ (simple, without compounding). Then
+
+$$
+\bar r^{(8)}=\frac{\sum_v OI_v\, r^{(8)}_v}{\sum_v OI_v}
+$$
+
+with open interest in one common unit. Positive rates conventionally mean longs pay shorts; confirm the sign convention per venue.
+
+Venues publish different things: a **predicted** rate that changes during the interval, the **settled** rate, and averages over a trailing period. These must not be mixed in one series.
+
+## Algorithm, state and complexity
+
+Latest rate, interval and weight per venue: $O(\lvert V\rvert)$ per update.
+
+## Temporal behaviour and missing data
+
+A settled rate is known only at or after settlement. A predicted rate is causal at receipt and may differ from the settlement. Exclude stale venues and report membership.
+
+## Worked example
+
+$0.01\%$ per 8 h with weight 300 and $0.002\%$ per 1 h (that is $0.016\%$ per 8 h) with weight 100 give $0.0115\%$.
+
+## Demonstration
+
+<FeatureDemo id="derivatives/aggregate-funding-rate" />
+
+## Behaviour of the legacy implementation
+
+`oiomnifier` took the open-interest-weighted average of the venues' fields without converting intervals. Among them were Deribit's `funding_8h`, an eight-hour figure rather than a scheduled settlement rate, and for MEXC the ticker field `riseFallRate`. MEXC's [ticker documentation](https://www.mexc.com/api-docs/futures/websocket-api/get-a-single-ticker), as read in December 2026, describes `riseFallRate` only as "Change rate" and lists `fundingRate` separately as "Funding rate", so that input was **not a funding rate**.
+
+## Limitations
+
+Funding formulas, caps and intervals differ and change over time; keep the interval with every value.
+
+## Validation
+
+Equal rates give that rate for any weights; the result lies between the smallest and largest input.
+
+## References
+
+Both works concern how funding ties a perpetual to spot. Neither defines this cross-venue aggregation.
+
+- He, S., Manela, A., Ross, O. and von Wachter, V. (2022, revised). Fundamentals of perpetual futures. [arXiv:2212.06888](https://arxiv.org/abs/2212.06888). Preprint.
+- Ackerer, D., Hugonnier, J. and Jermann, U. (2023, revised). Perpetual futures pricing. [arXiv:2310.11771](https://arxiv.org/abs/2310.11771); NBER Working Paper 32936; published in *Mathematical Finance*, 36(3), 481–499, [doi:10.1111/mafi.70018](https://doi.org/10.1111/mafi.70018).
+
+## Implementation status
+
+A version without interval conversion is implemented in legacy Spectra as `perp_weighted_funding`. Proposed for Spectra; website demonstration only.

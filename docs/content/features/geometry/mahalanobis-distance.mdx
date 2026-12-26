@@ -1,0 +1,89 @@
+---
+status: proposed
+description: Distance that accounts for the scale and correlation of state components through an estimated covariance.
+kind: feature
+inputs: features
+operators: distance, rolling-moments
+depends: geometry/state-vector
+output: scalar
+incremental: no
+time: O(d^2) per pair
+memory: O(d^2)
+clock: consumer's sample times
+provenance: established-math
+review: verified
+fitted: yes
+implementation: demonstration
+preview: \sqrt{(x-y)^\top\Sigma^{-1}(x-y)}
+---
+
+# Mahalanobis distance
+
+## Summary
+
+Differences along directions that normally vary a lot count less than differences against the usual correlation.
+
+## Formulation
+
+$$
+d_M(x,y)=\sqrt{(x-y)^\top\Sigma^{-1}(x-y)}
+$$
+
+with $\Sigma$ symmetric positive definite. With diagonal $\Sigma$ it is the Euclidean distance of standardized components; with $\Sigma=I$ it is the Euclidean distance. It is invariant to any invertible linear change of coordinates applied to both states and covariance. In two dimensions with scales $\sigma_1,\sigma_2$, correlation $r$ and $z_j=(x_j-y_j)/\sigma_j$,
+
+$$
+d_M^2=\frac{z_1^2-2r z_1 z_2+z_2^2}{1-r^2}
+$$
+
+## Estimating the covariance
+
+$\Sigma$ is estimated from states **before** the pair being compared. A sample covariance from $n$ states is singular when $n\le d$, and unstable when $n$ is only a little above $d$. A shrinkage variant, with a declared $\lambda\in(0,1]$,
+
+$$
+\Sigma_\lambda=(1-\lambda)S+\lambda\,\operatorname{diag}(S)
+$$
+
+is positive definite if all variances are positive. Using a pseudo-inverse instead silently ignores directions and is a different distance.
+
+## Algorithm
+
+```text
+on recalibration (not every event):
+    S = covariance of the past window; S = shrink(S, lambda)
+    L = cholesky(S)               # fails if not positive definite
+for a pair:
+    solve L u = x - y
+    return norm(u)
+```
+
+## State and complexity
+
+$O(d^3)$ per refactorization, $O(d^2)$ per distance, $O(d^2)$ memory.
+
+## Temporal behaviour and missing data
+
+The covariance carries a version and an estimation interval. Distances under different versions are not comparable.
+
+## Worked example
+
+$x-y=(2,1)$, $\sigma=(2,1)$, $r=0.5$: $z=(1,1)$, $d^2=(1-1+1)/0.75=4/3$, $d\approx1.155$.
+
+## Demonstration
+
+<FeatureDemo id="geometry/mahalanobis-distance" />
+
+## Limitations
+
+Assumes one covariance describes all regimes. Heavy tails inflate it.
+
+## Validation
+
+Equality with Euclidean distance for $\Sigma=I$; invariance under rescaled coordinates.
+
+## References
+
+- Mahalanobis, P. C. (1936). On the generalised distance in statistics. *Proceedings of the National Institute of Sciences of India*, 2(1), 49–55.
+
+## Implementation status
+
+Proposed; website demonstration only.

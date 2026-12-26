@@ -1,0 +1,61 @@
+---
+status: proposed
+description: The execution price of one reported trade, in exact tick units, with its availability rules.
+kind: feature
+inputs: trades
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each trade
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: x_n = p_{i(n)}
+---
+# Trade price
+
+## Summary
+
+The price at which one reported execution took place. It is a direct observation and the most reused input in the catalogue.
+
+## Inputs and notation
+
+Trade event $i$ carries event time $t_i$, a receipt time when the collector records one, a venue trade or aggregate-trade identifier, price $p_i > 0$ and quantity $v_i > 0$. This notation is used by every page that reads trades.
+
+## Formulation
+
+$$
+x_n = p_{i(n)}, \qquad i(n) = \text{index of the latest trade processed by event } n
+$$
+
+Prices are stored as integers $k_i = p_i / \delta$, where $\delta$ is the instrument tick size, so that equality and ordering are exact. An **aggregated** trade (one taker order matched at one price, reported once) and a **raw** fill are different records; a feed must say which it delivers because [trade count](trade-count.mdx) and every size statistic depend on it.
+
+## Temporal behaviour and missing data
+
+The value is available when the trade is received, not at its exchange time $t_i$. It is held between trades. A feed gap clears it, because the last price before an outage is not the last price. A held price is never a new observation: a reducer over trades must not count it twice.
+
+## Worked example
+
+Trades at 100, 101, 101, 100, 102 ticks give the outputs 100, 101, 101, 100, 102. After a gap the output is undefined until the next trade, here 104.
+
+## Demonstration
+
+<FeatureDemo id="structural/trade-price" />
+
+## Output
+
+`trade_price` (price units or ticks), `event_time`, `valid`.
+
+## Limitations
+
+The last trade may be stale and alternates between bid and ask executions without any change in the quotes (bid–ask bounce). Use [mid-price](mid-price.mdx) when the question is where the market is quoted.
+
+## Implementation status
+
+Demonstration on this page. No Spectra implementation. FinThesis and Toxicflow both consume trade prices.
+
+## Related
+
+[Trade quantity](trade-quantity.mdx), [trade notional](trade-notional.mdx), [mid-price](mid-price.mdx).

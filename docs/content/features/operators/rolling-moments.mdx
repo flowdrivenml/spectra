@@ -1,0 +1,72 @@
+---
+status: proposed
+description: Mean, variance and higher moments over a sliding window.
+nav: Rolling mean and variance
+kind: operator
+inputs: features
+operators: rolling-sum
+depends: 
+output: vector
+incremental: yes
+time: amortised O(1)
+memory: O(W)
+clock: entry and expiry
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: rolling mean; rolling variance; moving average
+preview: s^2 = \tfrac{1}{W-d}\sum (x_j - \bar x)^2
+---
+# Rolling moments
+
+## Formulation
+
+Over the $W$ values $x_j$ in the window:
+
+$$
+\bar x = \frac1W \sum_j x_j, \qquad s_d^2 = \frac{1}{W-d} \sum_j (x_j - \bar x)^2
+$$
+
+$d=1$ gives the unbiased variance estimator for independent identically distributed data; $d=0$ the plug-in variance. Neither is unbiased for the standard deviation. Skewness and kurtosis are $m_3/m_2^{3/2}$ and $m_4/m_2^{2}$ with $m_k = \frac1W\sum (x_j-\bar x)^k$, undefined when $m_2 = 0$.
+
+## Algorithm
+
+With $M_2 = \sum (x_j - \bar x)^2$, adding a value $x$ to $n-1$ values (Welford 1962):
+
+$$
+\bar x_n = \bar x_{n-1} + \frac{x - \bar x_{n-1}}{n}, \qquad M_{2,n} = M_{2,n-1} + (x - \bar x_{n-1})(x - \bar x_n)
+$$
+
+Replacing $x_{\text{old}}$ by $x$ in a full window:
+
+$$
+\bar x' = \bar x + \frac{x - x_{\text{old}}}{W}, \qquad M_2' = M_2 + (x - x_{\text{old}})\big(x - \bar x' + x_{\text{old}} - \bar x\big)
+$$
+
+West (1979) gives the weighted form. The textbook expression $\sum x^2 - (\sum x)^2/W$ can lose all precision, even turning negative, when the mean is large relative to the spread.
+
+## Warm-up and undefined states
+
+First output at $W$ values; variance needs $W > d$. A constant window has variance $0$, which is valid; ratios that divide by it are undefined.
+
+## Worked example
+
+$2,4,4,6$: $\bar x = 4$, $M_2 = 8$, $s_1^2 = 8/3$, $s_0^2 = 2$.
+
+## Demonstration
+
+<FeatureDemo id="operators/rolling-moments" />
+
+## Variants and related
+
+Exponentially weighted moments ([EWMA](ewma.mdx)), realized variance as a sum of squared returns without mean subtraction ([volatility](../volatility/realized-variance.mdx)), and normalization by the result ([normalization](normalization.mdx)).
+
+## Validation
+
+Variance is non-negative, invariant to adding a constant and scales with $c^2$. Compare with a two-pass batch computation.
+
+## References
+
+- Welford, B. P. (1962). Note on a method for calculating corrected sums of squares and products. *Technometrics*, 4(3), 419–420. [doi:10.1080/00401706.1962.10490022](https://doi.org/10.1080/00401706.1962.10490022)
+- West, D. H. D. (1979). Updating mean and variance estimates: an improved method. *Communications of the ACM*, 22(9), 532–535. [doi:10.1145/359146.359153](https://doi.org/10.1145/359146.359153)

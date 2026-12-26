@@ -1,0 +1,66 @@
+---
+status: proposed
+description: Quote-currency value of one execution, stated separately for spot, linear and inverse contracts.
+kind: feature
+inputs: trades
+depends: structural/trade-price, structural/trade-quantity
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each trade
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: dollar value; turnover per trade
+preview: d_i = p_i v_i M
+---
+# Trade notional
+
+## Summary
+
+The value of one execution in the quote currency.
+
+## Formulation
+
+$$
+d_i =
+\begin{cases}
+p_i\, v_i & \text{spot} \\
+p_i\, v_i\, M & \text{linear contract, multiplier } M \\
+v_i\, F & \text{inverse contract, face value } F \text{ in quote units}
+\end{cases}
+$$
+
+For an inverse contract the quote value does not depend on the trade price; the price determines the **base** amount $v_i F / p_i$ instead. Using $p_i v_i$ on an inverse feed overstates value by a factor of order $p_i / F$.
+
+With integer ticks and quantity steps, $k_i u_i$ is exact and needs an integer type wide enough for the session total.
+
+## Temporal behaviour and missing data
+
+A flow quantity, available with the trade. Never carried forward.
+
+## Worked example
+
+Prices 100, 101, 101, 100, 102 with sizes 4, 2, 6, 1, 3, multiplier 1: notionals 400, 202, 606, 100, 306.
+
+## Demonstration
+
+<FeatureDemo id="structural/trade-notional" />
+
+## Output
+
+`notional` (quote units, or quote units times the price and quantity scales).
+
+## Limitations
+
+Comparable across price levels of one instrument, but not across quote currencies without a conversion rate observed at the same time.
+
+## Implementation status
+
+Demonstration on this page. The FinThesis [feature prototype](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/lib.rs) accumulates exact integer notional per bar; its contract multiplier is left to the caller.
+
+## Related
+
+[Signed trade notional](signed-notional.mdx), [dollar bars](../sampling/dollar-bars.mdx).

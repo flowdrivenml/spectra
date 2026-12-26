@@ -1,0 +1,88 @@
+---
+status: proposed
+description: Shannon entropy of the shares of absolute delta across a bar's price levels.
+nav: Delta-magnitude entropy
+kind: feature
+inputs: trades, bars
+operators: absolute-value, normalization, entropy-estimator
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(L) per bar close
+memory: O(L) per open bar
+clock: bar close
+provenance: adaptation
+review: corrected
+fitted: no
+implementation: demonstration
+preview: H_{\lvert\delta\rvert}=-\sum_i s_i\log s_i
+---
+# Entropy of Absolute Delta Across Levels
+
+## Summary
+
+Measures how widely the per-price imbalances are spread. It uses only magnitudes, so buy-dominated and sell-dominated levels count alike.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section G, heading “Entropy of Absolute Delta Across Levels”. Drafted formula:
+
+$$
+s_i^{(\lvert\delta\rvert)}=\frac{\lvert\delta_i\rvert}{\sum_j\lvert\delta_j\rvert},\qquad \text{AbsDeltaEntropy}=-\sum_i s_i^{(\lvert\delta\rvert)}\log s_i^{(\lvert\delta\rvert)}
+$$
+
+## Formulation
+
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+
+$$
+s_i=\frac{\lvert\delta_i\rvert}{D},\quad D=\sum_j\lvert\delta_j\rvert>0,\qquad H_{\lvert\delta\rvert}=-\sum_{i:\,s_i>0}s_i\log s_i\;\in[0,\log L]
+$$
+
+## Corrections, alternatives and interpretation
+
+If every level is balanced, $D=0$ and the value is undefined, not zero: zero would claim that imbalance is concentrated at one price. A tiny $D$ gives a well-defined but uninformative entropy (two one-unit imbalances give $\log2$), so publish $D$ beside it. Only net delta per level is needed, so this feature, unlike volume entropy, can be computed from a signed-only footprint. The value depends on the price grid: merging two levels nets their deltas before the absolute value.
+
+## State, timing and missing data
+
+A reducer over one completed bar: accumulate $B_i,S_i$ per price while the bar is open, evaluate at the close (O(L) per bar close). The value is available at the close and no state crosses bars. A bar with unknown-side or missing trades follows the [representation](representation.mdx) policy; a bar cut by a feed gap is not published.
+
+## Worked example
+
+The demonstration bar has five price levels (ticks 100 to 104), written as buy/sell: $2/6$, $5/5$, $14/6$, $0/0$, $2/0$. So $v=(8,10,20,0,2)$, $\delta=(-4,0,8,0,2)$, $\sum v=40$ and $\sum\lvert\delta\rvert=14$. $s=(2/7,0,4/7,0,1/7)$:
+
+$$
+H=0.3579+0.3198+0.2780=0.9557.
+$$
+
+Result: $H\approx0.9557$ nats.
+
+## Demonstration
+
+<FeatureDemo id="footprint/entropy-of-absolute-delta-across-levels" />
+
+## Output
+
+One scalar per bar: nats, in $[0,\log L]$, undefined when $D=0$.
+
+## Limitations
+
+Says nothing about direction or size of pressure. Interpreting low values as localized aggression is a hypothesis to test.
+
+## Validation
+
+- Changing the sign of any $\delta_i$ leaves the value unchanged.
+- A bar with $D=0$ returns undefined.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) stores signed net volume per price bucket, which is enough to derive this input, but it does not compute the feature.
+
+## References
+
+- C. E. Shannon. A Mathematical Theory of Communication. Bell System Technical Journal 27(3), 379–423, 1948. [doi:10.1002/j.1538-7305.1948.tb01338.x](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x). Defines entropy; it says nothing about market footprints.
+
+## Related
+
+[entropy of volume across levels](entropy-of-volume-across-levels.mdx), [herfindahl index of absolute delta shares](herfindahl-index-of-absolute-delta-shares.mdx), [delta concentration](delta-concentration.mdx).

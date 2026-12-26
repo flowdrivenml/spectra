@@ -1,0 +1,74 @@
+---
+status: proposed
+description: Running sum of signed volume from a declared anchor.
+kind: feature
+inputs: trades
+operators: cumulative-sum
+depends: structural/signed-volume
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each trade
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: CVD; cumulative delta
+preview: \mathrm{CVD}_n = \mathrm{CVD}_{n-1} + s_n v_n
+---
+# Cumulative volume delta
+
+## Summary
+
+The running total of [signed trade volume](../structural/signed-volume.mdx).
+
+## Formulation
+
+$$
+\mathrm{CVD}_n = \mathrm{CVD}_{n-1} + s_n v_n, \qquad \mathrm{CVD}_{a} = 0
+$$
+
+for an anchor $a$. The level has no meaning apart from the anchor: only differences do, and $\mathrm{CVD}_n - \mathrm{CVD}_m = \Delta_{(m,n]}$, the [volume delta](volume-delta.mdx) of the interval.
+
+## Parameters
+
+| Parameter | Choices |
+| --- | --- |
+| Anchor or reset | Stream start, session or day start, each feed segment |
+
+## Initialization, gaps and recovery
+
+A session reset is a definition choice. A feed gap is different: the missing flow cannot be recovered. The proposed behaviour is to restart at each segment and emit the segment id. Carrying the level across a gap is allowed only with a flag saying that the series has an unknown jump.
+
+## Temporal behaviour
+
+Available after each trade. Sampling it at a bar close takes a snapshot; it must not include trades processed after the boundary, including equal-timestamp ones.
+
+## Worked example
+
+The example tape is (price in ticks, size, side): (100, 4, +1), (101, 2, +1), (101, 6, −1), (100, 1, unknown), (102, 3, +1), then a feed gap, then (104, 5, −1). CVD is 4, 6, 0, 0, 3, restarts at the gap, then $-5$. The unknown trade changes nothing but is counted.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/cumulative-volume-delta" />
+
+## Numerical behaviour
+
+Integer quantity units give exact, batch-independent sums. Floating sums drift and depend on order.
+
+## Output
+
+`cvd`, `anchor_time`, `segment`.
+
+## Limitations
+
+A trending series with no stationarity; correlating its level with price level is spurious. Compare changes.
+
+## Implementation status
+
+Demonstration on this page.
+
+## Related
+
+[Flow divergence](flow-divergence.mdx).

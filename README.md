@@ -114,6 +114,10 @@ Contributions to mathematics, data engineering, Rust performance, verification a
 
 Implementations of one contract should be interchangeable, verified for correctness first and compared on measured performance second. The [proposal](https://flowdrivenml.github.io/spectra/benchmarking/) covers the component registry, workloads, optimization and an [explorer on illustrative data](https://flowdrivenml.github.io/spectra/benchmarking/explorer/). Nothing in it has been implemented or measured.
 
+## Feature catalogue (specifications)
+
+The [features section](https://flowdrivenml.github.io/spectra/features/) specifies several hundred features and operators with formulas, worked examples and browser demonstrations on illustrative data, a [searchable catalogue](https://flowdrivenml.github.io/spectra/features/foundations/catalogue/) and a [mathematical review](https://flowdrivenml.github.io/spectra/features/development/mathematical-review/) of the original drafts. None of it is an engine implementation.
+
 ## Working on the documentation
 
 The website is in [`docs/`](docs/); see the [contributor guide](docs/README.md).

@@ -1,0 +1,61 @@
+---
+status: proposed
+description: How much the distribution in the current window differs from a reference window.
+kind: feature
+inputs: features
+operators: histogram, distance
+depends: information/symbolization
+output: scalar
+incremental: yes
+time: O(K)
+memory: O(K + window)
+clock: window close
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: total variation; Hellinger distance; binned Kolmogorov-Smirnov distance
+preview: \tfrac12\sum\lvert p_a - q_a\rvert
+---
+
+# Distribution distances
+
+## Summary
+
+How much the distribution of a quantity in the current window differs from a reference window. Information-theoretic versions are [Kullback–Leibler](../information/kl-divergence.mdx) and [Jensen–Shannon](../information/js-divergence.mdx) divergence; this page covers three bounded distances that need no logarithm.
+
+## Formulation
+
+For binned distributions $p, q$ on the same $K$ bins:
+
+$$
+\mathrm{TV} = \tfrac12\sum_a \lvert p_a - q_a\rvert, \qquad H_e = \sqrt{1 - \sum_a \sqrt{p_a q_a}}, \qquad D_{\mathrm{KS}} = \max_j \Big\lvert \sum_{a \le j} p_a - \sum_{a\le j} q_a \Big\rvert
+$$
+
+All lie in $[0,1]$. Total variation and Hellinger ignore bin order. The binned Kolmogorov–Smirnov distance uses it, so bins must be ordered; on unordered categories it depends on the arbitrary order and is meaningless. $D_{\mathrm{KS}} \le \mathrm{TV}$.
+
+## Inputs
+
+Two windows of the same symbolized quantity, the reference strictly earlier. Bins fixed before both ([symbolization](../information/symbolization.mdx)).
+
+## Significance
+
+The classical two-sample Kolmogorov–Smirnov critical values assume independent samples from continuous distributions; they do not apply to binned, serially dependent market data.
+
+## Algorithm, state, complexity
+
+Two histograms maintained by the [histogram operator](../operators/histogram.mdx); $O(K)$ per evaluation and $O(K)$ plus window memory. Undefined if either window is empty. Available when the current window closes.
+
+## Worked example
+
+Counts $(2,1,1)$ against $(1,1,2)$: $p = (0.5, 0.25, 0.25)$, $q = (0.25, 0.25, 0.5)$. TV $= 0.25$, $D_{\mathrm{KS}} = 0.25$.
+
+<FeatureDemo id="statistics/distributional-divergence" />
+
+## Limitations
+
+Positive even between samples of one distribution, more so with more bins or fewer observations.
+
+## Related
+
+[Distance operator](../operators/distance.mdx), [statistical surprise](statistical-surprise.mdx).

@@ -1,0 +1,60 @@
+---
+status: proposed
+description: Longest same-sign delta run as a fraction of bar height.
+nav: Run concentration
+kind: feature
+inputs: trades
+operators: ratio
+depends: footprint/representation, footprint/delta-sign-flip-count
+output: scalar
+incremental: yes
+time: O(L) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: RunConcentration
+preview: \max_j\lvert R_j\rvert/L
+---
+
+# Run concentration
+
+## Summary
+
+The share of the bar's height covered by its longest same-sign stretch.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Run Concentration*, written there as $\max|R_j|/L$.
+
+## Formulation
+
+Notation: levels $i=1,\dots,L$ are the consecutive ticks (buckets) from bar low to bar high, untraded ones included with zero volume; $\Delta_i=B_i-S_i$ and $V_i=B_i+S_i$ (see the [footprint representation](representation.mdx)). With the runs $R_j$ of equal sign (zero included, as in [mean run length](mean-run-length.mdx)),
+
+$$
+K_r=\frac{\max_j\lvert R_j\rvert}{L}\in\Big[\frac1L,\,1\Big].
+$$
+
+## Availability and numerical behaviour
+
+Defined for $L\ge1$. A single-level bar gives 1 whatever its delta. Final at bar close.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+The longest run (102, 103) has two of seven levels: $2/7\approx0.2857$.
+
+<FeatureDemo id="footprint/run-concentration" />
+
+## Variants
+
+**Directional** (proposed): $\max(\text{positive run},\text{negative run})/L$. It does not let a gap of untraded or balanced levels count as pressure, and can be 0.
+
+## Limitations
+
+The draft reads values near 1 as near-monolithic pressure. A run of balanced or empty levels also produces that value under the original definition. Short bars are biased towards 1.
+
+## Related
+
+[footprint representation](representation.mdx), [longest positive-delta run](longest-ask-dominant-run.mdx), [longest negative-delta run](longest-bid-dominant-run.mdx).

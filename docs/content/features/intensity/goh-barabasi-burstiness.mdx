@@ -1,0 +1,58 @@
+---
+status: proposed
+description: Bounded burstiness parameter of inter-arrival times, with its finite-sample correction.
+nav: Burstiness (G-B)
+kind: feature
+inputs: trades, liquidations
+operators: rolling-moments, ratio
+depends: intensity/burstiness
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(n) for a window, O(1) recursively
+clock: events
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: B=\frac{\sigma-\mu}{\sigma+\mu}
+---
+
+# Goh–Barabási burstiness
+
+## Summary
+
+The feature index of the original Spectra drafts defines burstiness as $B=(\sigma_\tau-\mu_\tau)/(\sigma_\tau+\mu_\tau)$ over gaps $\tau$. This is the parameter of Goh and Barabási (2008). The dedicated draft instead uses the [coefficient of variation](burstiness.mdx) $r=\sigma/\mu$; both are kept, and $B=(r-1)/(r+1)$ is an increasing function of it.
+
+## Formulation
+
+$B\in[-1,1]$ for positive mean gap: $-1$ periodic, 0 Poisson (in the limit), towards 1 extremely bursty.
+
+For $n$ gaps the population coefficient of variation is at most $\sqrt{n-1}$, so short samples cannot reach 1. Kim and Jo (2016) give
+
+$$
+A_n(r)=\frac{\sqrt{n+1}\,r-\sqrt{n-1}}{(\sqrt{n+1}-2)\,r+\sqrt{n-1}},\qquad 0\le r\le\sqrt{n-1}
+$$
+
+which is $-1$ at $r=0$ and $1$ at $r=\sqrt{n-1}$. It needs $n\ge2$ gaps.
+
+## Inputs and recovery
+
+Gaps of one stream over a declared window or memory. Unavailable for fewer than two gaps or zero mean. Gaps across a feed interruption are excluded.
+
+## Worked example
+
+Gaps 1, 1, 1, 5: $\mu=2$, $\sigma=\sqrt3$, $r=0.8660$, $B=-0.0718$, $A_4=0.1056$. The correction changes the sign here.
+
+## Demonstration
+
+<FeatureDemo id="intensity/goh-barabasi-burstiness" />
+
+## Limitations
+
+Depends only on the distribution of gaps, not their order. Intraday rate changes raise it even if arrivals are Poisson at every instant.
+
+## References
+
+- K.-I. Goh, A.-L. Barabási. *Burstiness and memory in complex systems.* EPL 81, 48002, 2008. [doi:10.1209/0295-5075/81/48002](https://doi.org/10.1209/0295-5075/81/48002).
+- E.-K. Kim, H.-H. Jo. *Measuring burstiness for finite event sequences.* Physical Review E 94, 032311, 2016. [doi:10.1103/PhysRevE.94.032311](https://doi.org/10.1103/PhysRevE.94.032311).

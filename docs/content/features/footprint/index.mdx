@@ -1,0 +1,24 @@
+---
+status: proposed
+description: Features computed from the per-price-level record of buyer-initiated and seller-initiated volume.
+nav: Footprint analytics
+---
+
+# Footprint analytics
+
+A footprint splits the trades of one bar by price level and aggressor side. The features in this family describe that two-column profile: how much pressure it holds, where volume sits, how the two sides overlap, how runs of dominance are arranged, how the shape changes from bar to bar, and how it looks in a window around the current price.
+
+Start with the [footprint representation](representation.mdx). It fixes the direction convention of the original research (ask volume is buyer-initiated, $\Delta_i=B_i-S_i$), the price ladder, the treatment of empty levels and unknown direction, and when a value becomes available. Every page of the family relies on it.
+
+## Reading the values
+
+- Features of one bar are final only when the bar closes.
+- Many values depend on bucket width. Compare them only across identical grids.
+- A footprint shows executions. It does not show resting liquidity, so words such as wall, support, resistance and absorption name hypotheses about executed volume unless a page also uses book data.
+- No feature here carries a claim of predictive value.
+
+Several quantities are exact functions of others, for example $V_i-\lvert\Delta_i\rvert=2\min(B_i,S_i)$. Pages state such identities so that redundant inputs can be recognized.
+
+## Pages
+
+<FamilyIndex family="footprint" />

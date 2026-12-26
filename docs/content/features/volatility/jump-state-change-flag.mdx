@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Indicator that the jump state differs from the previous bar.
+kind: feature
+inputs: features
+operators: lag
+depends: volatility/jump-quantile-state
+output: event
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: jump_state_change_flag
+preview: \mathbf{1}[j_t\ne j_{t-1}]
+---
+
+# Jump state change
+
+## Summary
+
+Marks transitions of the [jump state](jump-quantile-state.mdx).
+
+## Provenance
+
+`jump_state_change_flag` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “jump_state_change_flag”.
+
+## Formulation
+
+$$\mathbf{1}[j_t\ne j_{t-1}]$$
+
+Under the draft ranking it can **miss a jump**: after jump-free bars the state is already 2, so the first jump bar causes no change.
+
+## State, timing and missing data
+
+State: the previous state $j_{t-1}$. Null on the first defined state and after a gap, so a reset is never reported as a transition. Available at the bar close that reveals the new state.
+
+## Edge cases and limitations
+
+A change can come from the current value moving or from an old value leaving the window, with volatility itself unchanged.
+
+## Worked example
+
+Shares 0, 0, 0, 0, 0.4 with $w=4$: states 2 and 2, flag 0 although a jump arrived.
+
+## Demonstration
+
+<FeatureDemo id="volatility/jump-state-change-flag" />
+
+## Output
+
+`jump_state_change_flag`, unit: flag (0 or 1), one value per completed bar, available at its close.
+
+## Validation
+
+Sum of flags counts state runs minus one within a gap-free segment.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Jump flag](jump-flag.mdx).

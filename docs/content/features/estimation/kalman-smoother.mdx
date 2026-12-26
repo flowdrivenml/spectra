@@ -1,0 +1,85 @@
+---
+status: proposed
+description: Retrospective state estimates that use later observations, for research only.
+nav: Kalman smoothing
+kind: method
+inputs: features
+operators: state-space-filter
+depends: estimation/kalman-filter
+output: series
+incremental: delayed
+time: O(T n³) per sample
+memory: O(T n²)
+clock: after the sample ends
+provenance: established-math
+review: verified
+fitted: yes
+implementation: demonstration
+aliases: Rauch-Tung-Striebel smoother
+preview: \hat x_{t|T} = \hat x_{t|t} + J_t(\hat x_{t+1|T} - \hat x_{t+1|t})
+---
+# Kalman smoothing
+
+## Summary
+
+The smoother revises each filtered estimate with everything observed afterwards. It answers "what was the state then, as we understand it now", and **must not feed a feature used for a decision at time $t$**.
+
+## Formulation
+
+Run the [filter](kalman-filter.mdx) forward, keeping $\hat x_{t\mid t}, P_{t\mid t}, \hat x_{t+1\mid t}, P_{t+1\mid t}$. Then backwards from $T$ (Rauch, Tung and Striebel):
+
+$$
+J_t = P_{t\mid t} A' P_{t+1\mid t}^{-1}
+$$
+
+$$
+\hat x_{t\mid T} = \hat x_{t\mid t} + J_t (\hat x_{t+1\mid T} - \hat x_{t+1\mid t})
+$$
+
+$$
+P_{t\mid T} = P_{t\mid t} + J_t (P_{t+1\mid T} - P_{t+1\mid t}) J_t'
+$$
+
+At $t = T$ smoothed and filtered estimates coincide, and $P_{t\mid T} \preceq P_{t\mid t}$ everywhere.
+
+## Temporal behaviour
+
+The value indexed $t$ becomes available at $T$. **Fixed-lag smoothing**, $\hat x_{t \mid t+L}$, is a legitimate delayed feature if it is published at time $t+L$ with that availability time; it must never be joined back to time $t$.
+
+## Initialization and missing data
+
+As for the filter. A missing observation simply has no correction step in the forward pass; the backward pass is unchanged. Smoothing across a feed gap assumes the model holds through it.
+
+## Worked example
+
+The [filter example](kalman-filter.mdx#worked-example): filtered $11, 11, 12.5$, with $P = 1$, predicted variance $2$, so $J = 0.5$.
+
+$$
+\hat x_{2\mid 3} = 11 + 0.5\,(12.5 - 11) = 11.75, \qquad \hat x_{1\mid 3} = 11 + 0.5\,(11.75 - 11) = 11.375
+$$
+
+Smoothed variances are $0.6875, 0.75, 1$.
+
+## Demonstration
+
+<FeatureDemo id="estimation/kalman-smoother" />
+
+## Numerical behaviour and complexity
+
+The covariance recursion subtracts two close matrices; symmetrize or use a square-root form. All filtered quantities must be stored, so memory grows with $T$.
+
+## Validation
+
+Last smoothed value equals last filtered value; smoothed variance never exceeds filtered variance. On a small sample, compare with the exact joint Gaussian conditional mean.
+
+## Implementation status
+
+Website demonstration only.
+
+## References
+
+- H. E. Rauch, F. Tung and C. T. Striebel, "Maximum likelihood estimates of linear dynamic systems", *AIAA Journal* 3(8), 1445–1450, 1965. [doi:10.2514/3.3166](https://doi.org/10.2514/3.3166)
+
+## Related
+
+[State estimation: filtering and smoothing](index.mdx#filtering-smoothing-and-prediction).

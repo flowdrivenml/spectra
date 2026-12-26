@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Bar-to-bar change of log EWMA volatility.
+kind: feature
+inputs: features
+operators: differencing, lag
+depends: volatility/log-sigma
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: d_log_sigma
+preview: \Delta\ln\sigma_t
+---
+
+# Change in log volatility
+
+## Summary
+
+Volatility momentum: the log growth factor of [EWMA volatility](ewma-volatility.mdx) across one bar.
+
+## Provenance
+
+`d_log_sigma` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “d_log_sigma — First Difference”.
+
+## Formulation
+
+$$D_t = \ln(\sigma_t+\varepsilon)-\ln(\sigma_{t-1}+\varepsilon)$$
+
+Unit-free at $\varepsilon=0$: $D_t = \ln(\sigma_t/\sigma_{t-1})$. It is a change per bar, not per unit time.
+
+## State, timing and missing data
+
+State is the previous bar's value. The difference is undefined for the first bar after start, after a gap, or after a null input; it never bridges a missing bar silently. Available at bar close.
+
+## Edge cases and limitations
+
+Under activity bars the elapsed time differs between bars, so equal values are not equal speeds.
+
+## Worked example
+
+$\sigma$ going from 5 to 8 bp: $\ln 1.6 = 0.470$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/d-log-sigma" />
+
+## Output
+
+`d_log_sigma`, unit: dimensionless, one value per completed bar, available at its close.
+
+## Validation
+
+Sum over bars telescopes to the total log change.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Volatility of volatility](vol-of-vol.mdx), [acceleration](dd-log-sigma.mdx).

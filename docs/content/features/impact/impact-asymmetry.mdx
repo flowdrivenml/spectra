@@ -1,0 +1,60 @@
+---
+status: exploratory
+nav: Impact asymmetry
+description: Difference between the price response to net buying and to net selling.
+kind: feature
+inputs: trades, quotes, bars
+operators: regression, ratio
+depends: impact/kyle-lambda
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(W)
+clock: completed bar
+provenance: new-extension
+review: verified
+fitted: yes
+implementation: demonstration
+preview: A = (\lambda^+ - \lambda^-) / (\lambda^+ + \lambda^-)
+---
+# Impact asymmetry
+
+## Summary
+
+Fits separate slopes for bars with net buying and net selling.
+
+## Formulation
+
+$x^+ = \max(x, 0)$, $x^- = \min(x, 0)$ and $\Delta m = \lambda^+ x^+ + \lambda^- x^-$. Without an intercept $x^+ x^- = 0$ makes the two slopes separate:
+
+$$
+\hat\lambda^{+} = \frac{\sum_{x_k \gt 0} x_k \Delta m_k}{\sum_{x_k \gt 0} x_k^2}, \qquad
+\hat\lambda^{-} = \frac{\sum_{x_k \lt 0} x_k \Delta m_k}{\sum_{x_k \lt 0} x_k^2}, \qquad
+A = \frac{\hat\lambda^+ - \hat\lambda^-}{\hat\lambda^+ + \hat\lambda^-}
+$$
+
+$A$ is defined when both slopes exist and their sum is positive; it lies in $[-1, 1]$ only if both are non-negative. The raw difference is the safer output.
+
+## Variants
+
+With an intercept the two halves no longer separate and a joint fit is required. Two independent fits with their own intercepts are a different model again. A regression on gross buy and gross sell volume separately asks another question: within-bar two-sided flow.
+
+## Missing data and parameters
+
+Window $W$, minimum count **per side** (in a trend one side can be nearly empty), intercept, bar rule.
+
+## Worked example
+
+$(x, \Delta m) = (10, 3), (5, 1.5), (-10, -1), (-5, -0.5)$: $\lambda^+ = 0.3$, $\lambda^- = 0.1$, $A = 0.5$.
+
+## Demonstration
+
+<FeatureDemo id="impact/impact-asymmetry" />
+
+## Limitations
+
+Half the data per slope; the difference of two noisy slopes is noisier still. Report sample counts and do not read small differences as structure.
+
+## Related
+
+[Kyle's lambda](kyle-lambda.mdx) · [Toxicity persistence](../toxicity/toxicity-persistence.mdx)

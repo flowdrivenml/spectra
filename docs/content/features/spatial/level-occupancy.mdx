@@ -1,0 +1,49 @@
+---
+status: proposed
+description: Share of observed time during which a price had displayed size.
+nav: Level occupancy
+kind: feature
+inputs: l2
+operators: weighted-accumulator,ratio
+depends: spatial/cumulative-liquidity-history
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(P)
+clock: book update
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: \Omega=T_{occ}/T_{obs}
+---
+
+# Level occupancy
+
+## Formulation
+
+$$
+\Omega_t(p) = \frac{\int_{0}^{t} \mathbf 1[D_u(p) > 0]\; o_u(p)\,du}{\int_0^t o_u(p)\,du} \in [0,1]
+$$
+
+The denominator is **observed** time, not wall time, and must be reported with the ratio. A price covered for one second and occupied throughout has $\Omega = 1$ on almost no evidence.
+
+## Worked example
+
+Price 99 is occupied during 0 to 100, 300 to 900 and 1000 to 1100 ms and empty otherwise; it leaves coverage at 1100. At the end $\Omega = 800/1100 = 0.727273$.
+
+## Demonstration
+
+<FeatureDemo id="spatial/level-occupancy" />
+
+## Variants
+
+Occupancy of a bucket: at least one tick occupied, or the average occupancy of its ticks; these differ. Decayed occupancy uses [time EWMA](../operators/time-ewma.mdx) on the indicator.
+
+## Related
+
+[Persistence](liquidity-persistence.mdx) · [Dormancy](level-dormancy.mdx) · [Time-weighted depth](time-weighted-depth.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

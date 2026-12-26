@@ -1,0 +1,63 @@
+---
+status: exploratory
+nav: PIN
+description: Probability of informed trading estimated from daily buy and sell counts with a mixture of Poisson rates.
+kind: method
+inputs: trades
+operators: histogram
+depends: structural/trade-direction
+output: scalar
+incremental: delayed
+time: fit O(days x optimizer iterations)
+memory: O(days)
+clock: trading day
+provenance: established-math
+review: verified
+fitted: yes
+implementation: demonstration
+aliases: probability of informed trading; EKOP model
+preview: \text{PIN} = \alpha\mu / (\alpha\mu + \varepsilon_b + \varepsilon_s)
+---
+# PIN
+
+## Summary
+
+The structural model that VPIN takes its name from. It is listed as an established comparison measure, not a recommendation for intraday use.
+
+## Formulation
+
+Each day has news with probability $\alpha$, bad with probability $\delta$. Uninformed buys and sells arrive as Poisson counts with rates $\varepsilon_b, \varepsilon_s$; informed traders add rate $\mu$ to sells on bad-news days and to buys on good-news days. For $B$ buys and $S$ sells, writing $P(k; r)$ for the Poisson probability:
+
+$$
+\begin{aligned}
+L ={}& (1-\alpha) P(B; \varepsilon_b) P(S; \varepsilon_s)
++ \alpha\delta\, P(B; \varepsilon_b) P(S; \varepsilon_s + \mu) \\
+&+ \alpha (1-\delta) P(B; \varepsilon_b + \mu) P(S; \varepsilon_s)
+\end{aligned}
+$$
+
+Parameters maximize $\prod_{\text{days}} L$, and $\text{PIN} = \alpha\mu/(\alpha\mu + \varepsilon_b + \varepsilon_s)$.
+
+## Algorithm and numerics
+
+Evaluate each branch in log space and combine with log-sum-exp; counts of thousands overflow the direct form. Use several optimizer starts and report boundary solutions. The demonstration does **not** fit: it takes parameters and returns the posterior probability that the given day had news.
+
+## Availability
+
+Parameters fitted over a window are known after its last day. A value assigned to days inside the window is in-sample.
+
+## Worked example
+
+$\alpha = 0.4$, $\delta = 0.5$, $\mu = \varepsilon_b = \varepsilon_s = 10$: PIN $= 4/24 = 1/6$. A day with $B = 20$, $S = 10$ has posterior news probability $0.9408$.
+
+## Demonstration
+
+<FeatureDemo id="toxicity/pin" />
+
+## Limitations
+
+Assumes independent days, constant rates and Poisson counts, which high-frequency crypto activity violates. It is a different estimator from [VPIN](vpin.mdx); agreement between the two should not be assumed.
+
+## References
+
+- D. Easley, N. Kiefer, M. O'Hara and J. Paperman, "Liquidity, Information, and Infrequently Traded Stocks", *Journal of Finance* 51(4), 1405-1436, 1996. [doi:10.1111/j.1540-6261.1996.tb04074.x](https://doi.org/10.1111/j.1540-6261.1996.tb04074.x)

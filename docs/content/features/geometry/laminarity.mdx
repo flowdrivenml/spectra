@@ -1,0 +1,64 @@
+---
+status: exploratory
+description: Share of recurrence points that lie on vertical lines of at least a minimum length.
+kind: feature
+inputs: features
+operators: distance
+depends: geometry/recurrence-matrix
+output: scalar
+incremental: yes
+time: O(N) per sample
+memory: O(N^2) bits
+clock: consumer's sample times
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: \sum_{v\ge v_{\min}} vP_v(v)/\sum vP_v(v)
+---
+
+# Laminarity
+
+## Summary
+
+Share of recurrence points that lie on vertical lines of at least a minimum length.
+
+## Formulation
+
+With $P_v(v)$ the number of maximal vertical lines of length $v$,
+
+$$\mathrm{LAM}=\frac{\sum_{v\ge v_{\min}} v\,P_v(v)}{\sum_{v\ge1} v\,P_v(v)}\in[0,1]$$
+
+High values mean many states were followed by stretches that stayed near them. Undefined when there are no points.
+
+## Algorithm, state and complexity
+
+Run lengths per column: $O(N^2)$ batch; $O(N)$ per appended sample with per-column run state.
+
+## Temporal behaviour and missing data
+
+Evaluated on the window ending at $t$ of the [recurrence matrix](recurrence-matrix.mdx), which sets $\varepsilon$, $w$ and the treatment of invalid states. Excluded and invalid cells count as zeros, so they terminate lines.
+
+## Worked example
+
+Reference series: vertical runs of at least 2 have lengths 3, 2 and 2, holding 7 of 16 points, $\mathrm{LAM}=0.4375$.
+
+## Demonstration
+
+<FeatureDemo id="geometry/laminarity" />
+
+## Limitations
+
+Sampling a slow market quickly creates vertical lines by itself. The exclusion window splits lines near the diagonal, so LAM depends on $w$.
+
+## Validation
+
+The stated range on random input, undefined on the stated degenerate cases, and equality with an independent implementation using the same line conventions.
+
+## References
+
+- Marwan, N., Wessel, N., Meyerfeldt, U., Schirdewan, A. and Kurths, J. (2002). Recurrence-plot-based measures of complexity and their application to heart-rate-variability data. *Physical Review E*, 66, 026702. [doi:10.1103/PhysRevE.66.026702](https://doi.org/10.1103/PhysRevE.66.026702). Introduces laminarity and trapping time.
+
+## Implementation status
+
+Experimental proposal; website demonstration only.

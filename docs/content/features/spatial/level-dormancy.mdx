@@ -1,0 +1,49 @@
+---
+status: proposed
+description: Time a previously occupied price has been observed empty.
+nav: Level dormancy
+kind: feature
+inputs: l2
+depends: spatial/cumulative-liquidity-history
+output: field
+incremental: yes
+time: O(1) per query
+memory: O(P)
+clock: book update
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: none
+aliases: time since emptied
+preview: \delta=t-t_d
+---
+
+# Level dormancy
+
+## Formulation
+
+For a price whose last disappearance was observed at $t_d$ and which has stayed covered and empty:
+
+$$
+\delta_t(p) = t - t_d
+$$
+
+If the price left coverage or a gap occurred since, the emptiness was not observed throughout: report the value as unknown, with the lower bound measured up to the loss of observation. A price never seen occupied has no dormancy.
+
+## Variants
+
+Time since the last trade at the price (needs only trades), or since any change. They answer different questions.
+
+## Example
+
+Price 99 empties at 900 ms and is still empty at 1000 ms: $\delta = 100$ ms.
+
+<FeatureDemo id="spatial/level-occupancy" />
+
+## Related
+
+[Reactivation](level-reactivation.mdx) · [Occupancy](level-occupancy.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

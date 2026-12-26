@@ -1,0 +1,52 @@
+---
+status: proposed
+description: Measures of difference between two aligned vectors such as profiles or state vectors.
+nav: Distance
+kind: operator
+inputs: features
+operators: absolute-value, sum
+depends: 
+output: scalar
+incremental: yes
+time: O(d) for d components
+memory: O(d)
+clock: emission of either vector
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: L1 distance; L2 distance; cosine similarity
+preview: \lVert a - b\rVert_p
+---
+# Distance and similarity
+
+## Formulation
+
+| Measure | Definition | Metric | Sensitive to scale |
+| --- | --- | --- | --- |
+| $L_1$ | $\sum_i \lvert a_i - b_i\rvert$ | yes | yes |
+| $L_2$ | $\sqrt{\sum_i (a_i-b_i)^2}$ | yes | yes |
+| Cosine distance | $1 - \frac{a\cdot b}{\lVert a\rVert\,\lVert b\rVert}$ | no: triangle inequality fails | no |
+| Total variation | $\tfrac12 \sum_i \lvert p_i - q_i\rvert$ for probability vectors | yes | by construction no |
+
+Cosine distance lies in $[0,2]$, and in $[0,1]$ for non-negative vectors. It is undefined for a zero vector.
+
+## Alignment
+
+Both vectors must be indexed by the same coordinates. Profiles on grids centred on different mid-prices must be re-projected first ([spatial projection](spatial-projection.mdx)); otherwise the distance measures grid motion. A component that was not observed is missing, not zero.
+
+## Mixed units
+
+A distance over components with different units is arbitrary until each is [normalized](normalization.mdx), and the normalization then belongs to the definition.
+
+## Worked example
+
+$a=(1,2)$, $b=(4,6)$: $L_1 = 7$, $L_2 = 5$, cosine distance $1 - 16/\sqrt{260} \approx 0.0077$.
+
+## Demonstration
+
+<FeatureDemo id="operators/distance" />
+
+## Validation
+
+Symmetry and zero self-distance for all four; the triangle inequality for the metrics; scale invariance for cosine.

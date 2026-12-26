@@ -1,0 +1,72 @@
+---
+status: proposed
+description: Matched removed and added displayed depth between two absolute-price snapshots, with the signed distance between them.
+nav: Depth migration
+kind: feature
+inputs: l2
+operators: difference, spatial-projection
+depends: spatial/depth-profile
+output: scalar
+incremental: yes
+time: O(n) per snapshot pair
+memory: O(n)
+clock: consumer's sample times
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+preview: \mu=\bar x_{\text{added}}-\bar x_{\text{removed}}
+---
+
+# Removed-to-added depth migration
+
+## Summary
+
+Depth disappears at some prices and appears at others. This summarizes how much could be a relocation and how far the additions sit from the removals.
+
+It is a companion to [spatial liquidity migration](../spatial/liquidity-migration.mdx), which measures the shift of the whole **normalised** profile (its centroid and Wasserstein distance). Here only the **changed** depth is compared, so a large untouched book does not dilute the distance, and the quantities moved stay visible. When total size $M$ is unchanged, the spatial centroid shift equals $\mu\,M^{\text{matched}}/M$ with $\mu$ and $M^{\text{matched}}$ defined below, so the two have the same sign but not the same size.
+
+The original Spectra draft names liquidity migration as something to investigate without defining it; the definition here is a proposal.
+
+## Formulation
+
+On **absolute** price bins $x_j$ with depth $a_j$ before and $b_j$ after,
+
+$$
+r_j=\max(a_j-b_j,0),\qquad g_j=\max(b_j-a_j,0)
+$$
+
+$$
+M^{\text{matched}}=\min\Big(\sum_j r_j,\ \sum_j g_j\Big),\qquad
+\mu=\frac{\sum_j x_j g_j}{\sum_j g_j}-\frac{\sum_j x_j r_j}{\sum_j r_j}
+$$
+
+$\mu$ is in price units, positive when additions lie above removals, undefined if either total is zero. The [Wasserstein distance](wasserstein-distance.mdx) between normalised $r$ and $g$ is at least $\lvert\mu\rvert$. Compute each book side separately.
+
+## State and complexity
+
+One previous snapshot: $O(n)$.
+
+## Temporal behaviour and missing data
+
+Only between snapshots of one feed segment. Restrict to prices inside the covered depth of **both**: a level leaving a top-$L$ window has not been removed.
+
+## Worked example
+
+Before $(5,3,1,0)$, after $(1,3,1,4)$: removed $(4,0,0,0)$, added $(0,0,0,4)$, matched 4, $\mu=3$ bins.
+
+## Demonstration
+
+<FeatureDemo id="geometry/liquidity-migration" />
+
+## Limitations
+
+"Matched" is bookkeeping: executions, cancellations and unrelated new orders are indistinguishable. Subtract attributed executed volume first if it can be done reliably, and name that variant.
+
+## Validation
+
+$\sum g-\sum r=\sum b-\sum a$; identical snapshots give zero matched mass.
+
+## Implementation status
+
+Proposed; website demonstration only.

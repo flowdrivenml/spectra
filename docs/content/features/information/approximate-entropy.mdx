@@ -1,0 +1,69 @@
+---
+status: proposed
+description: How often stretches that are similar for m points remain similar for one more point.
+kind: feature
+inputs: features
+operators: distance, rolling-sum
+output: scalar
+incremental: yes
+time: O(N m) per value with stored counts
+memory: O(N)
+clock: one observation of the series
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: ApEn
+preview: \mathrm{ApEn} = \Phi^m(r) - \Phi^{m+1}(r)
+---
+
+# Approximate entropy
+
+## Summary
+
+Approximate entropy (ApEn) asks how often stretches that are similar for $m$ points remain similar for $m+1$. Low values mean regularity at the tolerance $r$.
+
+## Formulation
+
+Templates $u_i = (x_i,\dots,x_{i+m-1})$, $i = 1 \dots N-m+1$, with distance the largest coordinate difference.
+
+$$
+C_i^m(r) = \frac{\#\{j : d(u_i,u_j) \le r\}}{N-m+1}, \qquad \Phi^m = \frac{1}{N-m+1}\sum_i \ln C_i^m(r)
+$$
+
+$$
+\mathrm{ApEn}(m,r,N) = \Phi^m(r) - \Phi^{m+1}(r)
+$$
+
+Each template matches itself, so $C_i^m \gt 0$ and the logarithm is defined. The self-match also biases ApEn toward regularity, and the value depends on $N$. On short series it can be slightly negative, as in the example.
+
+## Parameters
+
+| Parameter | Symbol | Domain | Note |
+| --- | --- | --- | --- |
+| Template length | $m$ | integer at least 1 | literature commonly uses 2 |
+| Tolerance | $r$ | $\ge 0$, input units | often a fraction of the standard deviation; compute that deviation from past data only |
+| Series length | $N$ | greater than $m+1$ | keep fixed when comparing |
+
+## Algorithm and complexity
+
+All pairs of templates: $O(N^2 m)$ per window, $O(N)$ memory. A sliding window can keep match counts and update them in $O(Nm)$ per new value. The window ending at $t$ uses only values to $t$.
+
+## Worked example
+
+$1,2,1,2,1,2$ with $m=1$, $r=0$: $\Phi^1 = \ln(1/2) = -0.6931$; the five pairs give $\Phi^2 = (3\ln 0.6 + 2\ln 0.4)/5 = -0.6730$; so ApEn $= -0.0201$.
+
+<FeatureDemo id="information/approximate-entropy" />
+
+## Limitations
+
+Biased, dependent on record length, sensitive to trend and to outliers in the scale used for $r$. Prefer [sample entropy](sample-entropy.mdx) when comparing windows of different length.
+
+## References
+
+- S. M. Pincus, "Approximate entropy as a measure of system complexity", *Proceedings of the National Academy of Sciences* 88(6), 2297–2301, 1991. [DOI](https://doi.org/10.1073/pnas.88.6.2297). Defines ApEn.
+- J. S. Richman and J. R. Moorman, "Physiological time-series analysis using approximate entropy and sample entropy", *American Journal of Physiology: Heart and Circulatory Physiology* 278(6), H2039–H2049, 2000. [DOI](https://doi.org/10.1152/ajpheart.2000.278.6.H2039). Documents the self-match bias and length dependence.
+
+## Related
+
+[Sample entropy](sample-entropy.mdx), [distance operator](../operators/distance.mdx).

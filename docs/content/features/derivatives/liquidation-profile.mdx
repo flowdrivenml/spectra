@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Liquidated quantity accumulated by the reported liquidation price.
+kind: feature
+inputs: liquidations
+operators: spatial-projection, sum
+depends: derivatives/liquidation-volume, spatial/price-grids
+output: field
+incremental: yes
+time: O(1) per record
+memory: O(occupied bins)
+clock: liquidation publications
+provenance: legacy
+review: corrected
+fitted: no
+implementation: legacy
+preview: Z[b]=\sum_{p_i\in b}q_i
+---
+
+# Liquidation profile by price
+
+## Summary
+
+Where in price forced closures were reported. Legacy Spectra kept these per-level maps for both sides.
+
+## Formulation
+
+$$
+Z^{side}[b]=\sum_{i\in side,\ p_i\in b} q_i
+$$
+
+with price bins of width $\Delta p$, open below and closed above, labelled by the upper edge. Totals reconcile with [liquidation volume](liquidation-volume.mdx).
+
+It records **executed** forced closures. It is not a map of where future liquidations would occur, which depends on unobserved positions and margin.
+
+## Algorithm, state and complexity
+
+Sparse map: $O(1)$ per record.
+
+## Temporal behaviour and missing data
+
+Reset per sample or decayed; a decayed version must state its half-life domain.
+
+## Worked example
+
+Records at 100.2 (long liquidated, 2), 101 (short, 5) and 121 (long, 1) with bins of 20: bin 120 holds 2 long and 5 short, 7 in total; bin 140 holds 1 long. The demonstration shows both sides of each bin and returns the largest two-sided bin total.
+
+## Demonstration
+
+<FeatureDemo id="derivatives/liquidation-profile" />
+
+## Limitations
+
+The reported price can be the order or bankruptcy price rather than the fill price.
+
+## Validation
+
+Bin totals equal record totals per side.
+
+## Implementation status
+
+Implemented in legacy Spectra (Python) as `perp_liquidations_longs` and `perp_liquidations_shorts`, subject to the side convention described under liquidation volume. Proposed for Spectra; website demonstration only.

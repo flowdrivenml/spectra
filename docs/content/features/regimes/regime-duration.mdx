@@ -1,0 +1,84 @@
+---
+status: proposed
+description: Number of observations, or time, for which the current state label has held.
+nav: Regime duration
+kind: feature
+inputs: features
+operators: cumulative-sum
+output: scalar
+incremental: yes
+time: O(1) per observation
+memory: O(1)
+clock: regime label updates
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: state age; time since last regime change
+preview: d_t = 1 + d_{t-1}\,\mathbf 1[s_t = s_{t-1}]
+---
+# Regime duration
+
+## Summary
+
+The age of the current state.
+
+## Formulation
+
+$$
+d_t = \begin{cases} d_{t-1} + 1 & s_t = s_{t-1} \\ 1 & \text{otherwise} \end{cases} \qquad d_1 = 1
+$$
+
+In physical time, $t - t_{\text{entry}}$, where the entry time is when the new label became available.
+
+**Age is not spell length.** The current spell is right-censored: its final length is unknown until it ends. Averaging ages, or treating an unfinished spell as complete, biases durations downwards.
+
+With completed and censored spell lengths, the hazard of ending at length $d$ is estimated by the number of spells ending at $d$ divided by the number that reached $d$, the Kaplan–Meier construction. A constant hazard corresponds to the Markov chain of [persistence](regime-persistence.mdx).
+
+## Algorithm
+
+Compare with the previous label; increment or set to 1, appending the finished spell length on a change.
+
+## Initialization and missing data
+
+The first observed spell has unknown start: its duration is a lower bound (left-censored), and should be flagged. The same applies after a feed gap.
+
+## Parameters and state
+
+None; state is the label and the age.
+
+## Worked example
+
+Labels $0,0,0,1,1,0,0,2,2,2$: ages $1,2,3,1,2,1,2,1,2,3$. Completed spells are 3, 2, 2; the last spell, currently 3, is censored.
+
+## Demonstration
+
+<FeatureDemo id="regimes/regime-duration" />
+
+## Output
+
+$d_t$, the current label, and a censoring flag.
+
+## Variants
+
+The original volatility catalogue's volatility-state and jump-state durations are this operator applied to particular labels; see [volatility](../volatility/index.mdx). A minimum-dwell or hysteresis rule on the label changes durations and is part of the label's definition.
+
+## Limitations
+
+Entirely determined by the labeller. Short flickers reset the age.
+
+## Validation
+
+$d_t \ge 1$; completed spells plus the open spell sum to the number of observations.
+
+## Complexity
+
+$O(1)$.
+
+## Implementation status
+
+Website demonstration.
+
+## References
+
+The age recursion is elementary. For censored durations: E. L. Kaplan and P. Meier, "Nonparametric Estimation from Incomplete Observations", *Journal of the American Statistical Association* 53(282), 457–481, 1958. [doi:10.1080/01621459.1958.10501452](https://doi.org/10.1080/01621459.1958.10501452)

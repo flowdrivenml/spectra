@@ -1,0 +1,66 @@
+---
+status: exploratory
+description: A decayed memory of absorbed quantity per side or price.
+nav: Absorption state
+kind: feature
+inputs: trades,l2
+operators: time-ewma,weighted-accumulator
+depends: liquidity/liquidity-replenishment
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: absorption memory
+preview: M=2^{-\Delta t/h}M+u
+---
+
+# Absorption state
+
+## Summary
+
+Turns a sequence of per-event absorption inputs into a state that persists and fades.
+
+## Formulation
+
+For side $c$ with inputs $u_k \ge 0$ at times $t_k$:
+
+$$
+M_c(t_k) = 2^{-(t_k - t_{k-1})/h}\,M_c(t_{k-1}) + u_k, \qquad M_c(t) = 2^{-(t - t_k)/h} M_c(t_k) \text{ until the next event}
+$$
+
+This is decayed event **mass**: inputs at one timestamp all count, and $M$ has the units of $u$.
+
+## Choice of input
+
+| Input $u_k$ | Units | Evidence |
+| --- | --- | --- |
+| Refilled executed size $r_k$ ([replenishment](liquidity-replenishment.mdx)), used here | size | observed: trades happened and size returned |
+| $\max(a_k,0)$ or $\max(-a_k,0)$ ([impulse](absorption-impulse.mdx)) | score in size units | heuristic gates |
+| $\mathcal A_{s,k}$ on trades ([flow intensity](flow-absorption-intensity.mdx)) | score | heuristic |
+
+The choice changes the feature; name it in the output.
+
+## Worked example
+
+A bid at 99 with $h = 1$ s: 6 executed and refilled at 1 s gives $M = 6$; one second later $M = 3$; then 4 executes and only 1 returns, $M = 4$.
+
+## Demonstration
+
+<FeatureDemo id="liquidity/absorption-state" />
+
+## Availability and recovery
+
+$u_k$ is available at the book that shows the refill; the state can be read at any later time with decay applied. A gap clears it. Whether to clear when the price is traded through is a choice; keeping it records history, not a current defence.
+
+## Related
+
+[Directional absorption](directional-absorption.mdx) · [Persistence](absorption-persistence.mdx) · [Exhaustion](absorption-exhaustion.mdx) · [Spatial absorption](../spatial/spatial-absorption.mdx)
+
+## Implementation status
+
+<Status value="exploratory" />. Website demonstration code only; no Spectra engine implementation.

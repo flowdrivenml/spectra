@@ -1,0 +1,92 @@
+---
+status: proposed
+description: The unweighted average of per-level delta over volume across the traded levels of a bar.
+nav: Mean level imbalance
+kind: feature
+inputs: trades
+operators: ratio, sum
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: MeanLevelImbalance
+preview: \tfrac{1}{\lvert\mathcal A\rvert}\sum_{i\in\mathcal A} \Delta_i/V_i
+---
+# Mean Level Imbalance
+
+## Summary
+
+Gives each traded price one vote on direction, regardless of how much traded there.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Mean Level Imbalance”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+r_i = \delta_i / v_i,\quad \text{MeanLevelImbalance} = \tfrac1L \sum_i r_i
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+r_i=\frac{\Delta_i}{V_i}\in[-1,1]\ \ (V_i>0),
+\qquad
+\bar r=\frac{1}{\lvert\mathcal A\rvert}\sum_{i\in\mathcal A} r_i ,
+\qquad
+\mathcal A=\{i: V_i>0\}
+$$
+
+**Correction.** The draft divides by $L$ over all levels, but $r_i$ is $0/0$ on an empty level of a contiguous ladder. The canonical definition averages over traded levels only. Setting empty ratios to zero and dividing by $L$ is a different, labelled variant equal to $\bar r\,\lvert\mathcal A\rvert/L$.
+
+## Algorithm
+
+Accumulate $B_i,S_i$ during the bar. At close, average the ratios of the traded levels.
+
+## Missing data and numerical behaviour
+
+Undefined only when no level traded. One unit on a level has the same weight as a large node, so single-trade levels, whose ratio is exactly $\pm1$, can dominate.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+Traded ratios are $-0.6,\ 0.2,\ 0.8,\ 0.2$; their mean is $0.6/4=0.15$. The empty level is excluded.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/mean-level-imbalance" />
+
+## Variants
+
+**Masked variant** (suggested by the draft): average only levels with $V_i\ge v_{min}$. The floor $v_{min}$ is a parameter with quantity units and must be recorded; no default is justified. The volume-weighted average is exactly [net imbalance ratio](net-imbalance-ratio.mdx).
+
+## Limitations
+
+Sensitive to bucket width and to thin levels.
+
+## Validation
+
+Stays within the closed unit interval, changes sign under a side swap, and is unchanged by adding empty levels.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Median level imbalance](median-level-imbalance.mdx), [max](max-level-imbalance-ratio.mdx) and [min level imbalance](min-level-imbalance-ratio.mdx).

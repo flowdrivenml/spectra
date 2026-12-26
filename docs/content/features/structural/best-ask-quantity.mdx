@@ -1,0 +1,54 @@
+---
+status: proposed
+description: Displayed size at the best ask.
+kind: feature
+inputs: quotes, l2
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: ask size
+preview: q^a_n
+---
+# Best ask quantity
+
+## Summary
+
+Displayed size resting at the best ask.
+
+## Formulation
+
+$$
+q^a_n = q^a_n(P^a_n)
+$$
+
+The mirror of [best bid quantity](best-bid-quantity.mdx).
+
+## Temporal behaviour and missing data
+
+Books are ordered by the depth feed. A book is **usable** only when both sides exist and $P^b_n < P^a_n$; a locked or crossed book, a missing side or an unsynchronized reconstruction yields no value. The value changes on book events, is available when the event has been applied, and is held until the next one. A gap clears it until a new synchronized book arrives.
+
+## Worked example
+
+Best ask sizes are 2, 2, 6, then 7, 7.
+
+## Demonstration
+
+<FeatureDemo id="structural/best-ask-quantity" />
+
+## Output
+
+`best_ask_qty` (quantity units), `price` it belongs to.
+
+## Limitations
+
+Displayed size is an offer that can be withdrawn before it is reached.
+
+## Implementation status
+
+Demonstration on this page. No Spectra implementation.

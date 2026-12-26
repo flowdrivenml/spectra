@@ -1,0 +1,85 @@
+---
+status: exploratory
+description: Difference between resistance mass and support mass in volume units.
+nav: R minus S
+kind: feature
+inputs: trades, bars
+operators: difference
+depends: footprint/representation, footprint/local-window-state
+output: scalar
+incremental: yes
+time: O(k) per bar close
+memory: O(P) retained price levels
+clock: bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: R-U
+---
+# Resistance Minus Support Mass (Signed)
+
+## Summary
+
+Difference between resistance mass and support mass in volume units.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Resistance Minus Support Mass (Signed)”. Drafted formula:
+
+$$
+\text{ResistMass}-\text{SupportMass}
+$$
+
+## Formulation
+
+The per-price smoothed volumes $\tilde B_i$ (ask side, buyer-initiated), $\tilde S_i$ (bid side, seller-initiated), $\tilde v_i=\tilde B_i+\tilde S_i$, $\tilde\delta_i=\tilde B_i-\tilde S_i$, the close level $i_c$ and the window $\mathcal I_k=\{i:\lvert i-i_c\rvert\le k\}$ are defined once on [local window state](local-window-state.mdx).
+
+$$N=R-U$$
+
+## Corrections, alternatives and interpretation
+
+Positive values mean more remembered aggressive buying above the close than aggressive selling below it. The draft reads that as "overhead pressure"; note the sign convention is opposite to the usual bid-minus-ask. Note also $N$ is **not** local delta: it mixes buys on one side with sells on the other and omits the remaining four side-by-price sums. $N$, $R$ and $U$ span two dimensions, so keep at most two.
+
+## Parameters
+
+| Symbol | Unit | Domain | Default |
+| --- | --- | --- | --- |
+| $k$ | levels | integer $\ge1$ | none justified |
+| $h$ | bars | $\gt0$ | none justified; see [window state](local-window-state.mdx) |
+
+## State, timing and missing data
+
+Reads the shared state after the closing bar has been folded in, then scans at most $2k+1$ levels (O(k) per bar close). Available at bar close, never intrabar, because both the state update and $i_c$ need the completed bar. It keeps no state of its own. It is undefined until the state has a first bar and after a gap reset; warm-up and reset rules are those of the [window state](local-window-state.mdx).
+
+## Worked example
+
+Shared fixture: close at tick 103, $k=3$, state values as ask/bid for ticks 100 to 106: $2/8$, $1/1$, $3/3$, **$5/3$**, $0/0$, $10/4$, $5/3$. A level at tick 107 lies outside the window. Totals $\tilde v=(10,2,6,8,0,14,8)$, delta $\tilde\delta=(-6,0,0,2,0,6,2)$. $N=15-12=3$.
+
+Result: $+3$.
+
+## Demonstration
+
+<FeatureDemo id="footprint/local-resistance-minus-support-mass" />
+
+## Output
+
+One scalar per bar: signed volume units.
+
+## Limitations
+
+Scales with activity; normalize by local volume or use the bounded ratio for comparisons.
+
+## Validation
+
+- Equals $R-U$ exactly.
+- Mirroring prices and swapping sides negates it.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation.
+
+## Related
+
+[local resistance support mass ratio](local-resistance-support-mass-ratio.mdx), [local ewma ask volume above close](local-ewma-ask-volume-above-close.mdx), [local total ewma delta](local-total-ewma-delta.mdx).

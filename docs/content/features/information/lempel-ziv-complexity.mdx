@@ -1,0 +1,77 @@
+---
+status: proposed
+description: Number of new phrases needed to build a symbol sequence from left to right.
+kind: feature
+inputs: features
+operators: entropy-estimator
+depends: information/symbolization
+output: scalar
+incremental: no
+time: O(n^2) naive per window
+memory: O(n)
+clock: bar or window close
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: LZ76 complexity; LZc
+preview: C(n) = c(n)\log_K n / n
+---
+
+# Lempel–Ziv complexity
+
+## Summary
+
+The number of new phrases needed to build a finite sequence from left to right, each phrase being the shortest one not reproducible from what came before. Few phrases mean repetitive data. This is the 1976 complexity measure; the [match-length estimator](lz-match-length.mdx) used by the original Spectra draft is a related but different computation.
+
+## Formulation
+
+Parse $s_1 \dots s_n$ into phrases. A phrase starting at position $i$ is extended while it also occurs as a substring starting **before** $i$ (the copy may overlap the phrase). It ends with the first symbol that breaks this. A final unfinished phrase counts. With $c(n)$ phrases over $K$ symbols,
+
+$$
+C(n) = \frac{c(n)\,\log_K n}{n}
+$$
+
+For stationary ergodic sources $C(n)$ tends to the entropy rate in units of $\log_2 K$ bits as $n$ grows. Convergence is slow and short sequences often give $C(n) \gt 1$: it is not a number in $[0,1]$.
+
+## Inputs, parameters, output
+
+A symbol window; alphabet size $K \ge 2$; window length $n \ge 2$. Output $c(n)$ (integer) and $C(n)$.
+
+## Algorithm
+
+```text
+start = 1
+while start <= n:
+    len = 1
+    while start + len - 1 <= n and s[start : start+len-1] occurs starting before start: len += 1
+    emit phrase s[start : min(start+len-1, n)]; start += len
+```
+
+The direct method is $O(n^2)$ or worse; suffix automata give $O(n)$ for one window. A sliding window has no cheap exact update, so recompute per bar.
+
+## Temporal behaviour
+
+The parse of a window ending at symbol $t$ uses no later symbol, so the value is causal and available at $t$. A gap starts a new window.
+
+## Worked example
+
+`00011010` parses as `0 · 001 · 10 · 10`, four phrases (the last one repeats history and is unfinished). $C = 4 \cdot \log_2 8 / 8 = 1.5$.
+
+<FeatureDemo id="information/lempel-ziv-complexity" />
+
+## Limitations
+
+Depends strongly on $n$ and $K$; compare only equal settings. It is not the file size produced by any particular compressor. LZ77 and LZ78 compression use different parsings.
+
+## Validation
+
+The sequence `0001101001000101` parses into the six phrases `0 · 001 · 10 · 100 · 1000 · 101` given by Lempel and Ziv.
+
+## References
+
+- A. Lempel and J. Ziv, "On the complexity of finite sequences", *IEEE Transactions on Information Theory* 22(1), 75–81, 1976. [DOI](https://doi.org/10.1109/TIT.1976.1055501). Defines the exhaustive history and the phrase count.
+
+## Related
+
+[Entropy rate](entropy-rate.mdx), [symbolization](symbolization.mdx).

@@ -1,0 +1,90 @@
+---
+status: proposed
+description: The smallest per-level delta-to-volume ratio in a bar, identifying the most sell-dominated price.
+nav: Min level imbalance
+kind: feature
+inputs: trades
+operators: ratio
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: MinLevelImbalance
+preview: \min_{i\in\mathcal A}\Delta_i/V_i
+---
+# Min Level Imbalance Ratio
+
+## Summary
+
+How one-sided the most seller-dominated traded price was. The value is negative for seller dominance.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Min Level Imbalance Ratio”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{MinLevelImbalance} = \min_{i\in\mathcal I} r_i
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+r^{min}=\min_{i\in\mathcal A}\frac{\Delta_i}{V_i}\in[-1,1],
+\qquad
+r^{min}(B,S)=-r^{max}(S,B)
+$$
+
+It is $-1$ exactly when some traded level has no buyer-initiated volume. The pair $(r^{min},r^{max})$ spans the range of level imbalance; $r^{max}-r^{min}\in[0,2]$ is a labelled derived quantity.
+
+## Algorithm
+
+Scan traded levels at the bar close, keeping the smallest ratio and, if reported, its price.
+
+## Missing data and numerical behaviour
+
+Positive when every traded level was buyer-dominated. Saturates at $-1$ on thin levels. Undefined with no traded level.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+The smallest of $(-0.6,0.2,0.8,0.2)$ is $-0.6$, at price 100 where $B=2$ and $S=8$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/min-level-imbalance-ratio" />
+
+## Variants
+
+**Volume-floored variant**: minimize over levels with $V_i\ge v_{min}$.
+
+## Limitations
+
+The draft says it mirrors the maximum; that symmetry is exact as an identity, but market behaviour at the two ends need not be symmetric.
+
+## Validation
+
+Never above mean level imbalance; check the mirror identity on swapped fixtures.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Max level imbalance](max-level-imbalance-ratio.mdx), [mean level imbalance](mean-level-imbalance.mdx).

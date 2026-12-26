@@ -1,0 +1,77 @@
+---
+status: proposed
+description: Average uncertainty of one draw from a discrete distribution.
+kind: method
+inputs: features
+operators: entropy-estimator
+output: scalar
+incremental: yes
+time: O(K) per evaluation
+memory: O(K)
+clock: whenever the masses change
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: information entropy; lC.diag.entropy.shannon
+preview: H(p) = -\sum_a p(a)\log_2 p(a)
+---
+
+# Shannon entropy
+
+## Summary
+
+Shannon entropy measures the average uncertainty of one draw from a discrete distribution $p$ over $K$ outcomes. It is a **functional** of the distribution. How $p$ is obtained from data is an [estimator](plug-in-entropy.mdx) question.
+
+## Formulation
+
+$$
+H(p) = -\sum_{a \in \mathcal A} p(a)\,\log_2 p(a), \qquad 0 \log 0 = 0
+$$
+
+The unit is bits; natural logarithms give nats, with $1 \text{ nat} = 1/\ln 2$ bits. Bounds: $0 \le H(p) \le \log_2 K$. Zero means one outcome has all the mass; $\log_2 K$ means all are equally likely. $H$ is concave in $p$ and unchanged by relabelling the outcomes.
+
+## Interpretation
+
+High entropy of trade direction means buys and sells are about equally frequent. It does **not** mean the order of trades is random: the sequences `0101…` and a fair coin have the same symbol entropy. For order, use the [entropy rate](entropy-rate.mdx).
+
+## Inputs and notation
+
+Non-negative masses $c_a$ with $C = \sum_a c_a \gt 0$, and $p(a) = c_a / C$. Masses may be counts, weighted counts or volumes. Weighting by volume measures concentration of volume, which is a different feature from concentration of trade count.
+
+## Algorithm
+
+```text
+C = sum(mass)
+if C <= 0: undefined
+H = -sum( (m / C) * log2(m / C) for m in mass if m > 0 )
+```
+
+When one mass changes at a time, keep $C$ and $S = \sum_a c_a \log_2 c_a$; then $H = \log_2 C - S/C$, updated in $O(1)$. Recompute from the masses periodically, because cancellation accumulates.
+
+## Missing data and numerical behaviour
+
+No mass gives an undefined value, not zero. Do not clamp zero probabilities to a small $\epsilon$: the term is exactly zero by continuity, and clamping makes the probabilities sum to more than one.
+
+## Worked example
+
+Masses $(2,1,1)$ give $p = (1/2, 1/4, 1/4)$ and $H = 1/2 \cdot 1 + 2 \cdot (1/4 \cdot 2) = 1.5$ bits.
+
+<FeatureDemo id="information/shannon-entropy" />
+
+## Variants
+
+Rényi and Tsallis entropies change the averaging; they are not specified here. [Normalized entropy](normalized-entropy.mdx) divides by the maximum.
+
+## Implementation status
+
+Demonstration on this page only. No Spectra engine implementation.
+
+## References
+
+- C. E. Shannon, "A mathematical theory of communication", *Bell System Technical Journal* 27(3), 379–423, 1948. [DOI](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x). Defines the quantity and its axiomatic justification.
+- T. M. Cover and J. A. Thomas, *Elements of Information Theory*, 2nd edition, Wiley. [DOI](https://doi.org/10.1002/047174882X). Chapter 2 gives the identities used across this family.
+
+## Related
+
+[Plug-in entropy](plug-in-entropy.mdx), [joint entropy](joint-entropy.mdx), [conditional entropy](conditional-entropy.mdx), [entropy estimator operator](../operators/entropy-estimator.mdx).

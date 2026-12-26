@@ -1,0 +1,64 @@
+---
+status: exploratory
+description: Largest volume overlap among levels above the shelf threshold.
+nav: Largest overlap shelf
+kind: feature
+inputs: trades
+operators: quantile
+depends: footprint/representation, footprint/stop-zone-proximity
+output: scalar
+incremental: delayed
+time: O(L log L) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Stop Zone Strength; StopZoneStrength
+preview: \max_{i:\,a_i>\tau_a} a_i
+---
+
+# Largest high-overlap level
+
+## Summary
+
+The draft describes this as the strength of the *nearest* shelf. Its formula does not do that: it returns the largest overlap in the bar.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Stop Zone Strength*, written there as $\max_{i\in I_{highA}} a_i$.
+
+## Formulation
+
+Notation: $B_i$ and $S_i$ are buyer- and seller-initiated volume at level $i$ of the ladder from the bar low to the bar high, untraded ticks included as zeros; $V_i=B_i+S_i$, $\Delta_i=B_i-S_i$ (see the [footprint representation](representation.mdx)).
+
+With $a_i=\min(B_i,S_i)$ and the shelf set $H=\{i:a_i>\tau_a\}$ defined on [the distance page](stop-zone-proximity.mdx),
+
+$$
+G=\max_{i\in H}a_i=\begin{cases}\max_i a_i & H\neq\emptyset\\ \text{undefined} & H=\emptyset.\end{cases}
+$$
+
+The threshold only decides whether the value exists. Nearness to the close does not enter.
+
+## Availability and numerical behaviour
+
+Unit is quantity. Undefined when $H$ is empty. Final at bar close.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+With $q=0.7$, $H=\{101,105\}$ with overlaps 5 and 6. The draft formula gives 6; the nearest shelf (101) has 5.
+
+<FeatureDemo id="footprint/stop-zone-strength" />
+
+## Variants
+
+**Nearest-shelf strength** (proposed correction matching the draft's description): $a_{i^\dagger}$ with $i^\dagger=\arg\min_{i\in H}\lvert i-i_c\rvert$, ties going to the larger overlap and then the lower price. The demonstration lists it as an intermediate value.
+
+## Limitations
+
+As written it carries nothing beyond the maximum overlap, and divided by total overlap it is the [overlap concentration](absorption-concentration.mdx). The note that stronger shelves persist across bars is unmeasured. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
+
+## Related
+
+[footprint representation](representation.mdx), [distance to the nearest high-overlap level](stop-zone-proximity.mdx).

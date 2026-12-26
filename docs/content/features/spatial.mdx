@@ -1,49 +1,37 @@
 ---
 status: proposed
 nav: Spatial representations
-description: Price-level aggregation, footprints, relative grids, liquidity distributions and spatial state.
+description: Price-level aggregation, price grids, depth profiles and per-level liquidity history.
+review: verified
 ---
+
 # Spatial market representations
 
-A spatial feature keeps the price dimension. Its state is a map from price to value instead of one number. The update model is the same as for any continuous state: observe, update, snapshot or finalize.
+A spatial feature keeps the price dimension: its state is a map from price to value instead of one number. It is an ordinary continuous state with one more index, updated and snapshotted like any other.
 
-## Grids
+Start with [spatial state](spatial/spatial-state.mdx), which defines the shared primitives (displayed size, coverage, executions, level transitions), then [price grids](spatial/price-grids.mdx).
 
-| Grid | Bucket of price $p$ | Trade-off |
-| --- | --- | --- |
-| Absolute | $\lfloor (p - p_0)/\Delta p \rfloor$ | Exact and additive across time; width means different things at different prices |
-| Relative to a reference | Distance from mid or close in bps | Comparable across time; needs a reference known at the time of projection |
-| Geometric or exponential | Widths grow with distance | Fine near the touch, coarse in the tail |
+## Principles
 
-Proposed: accumulate in exact price ticks and project into a relative grid only at the sample boundary. Accumulating directly into relative buckets mixes prices as the reference moves.
+- **Accumulate in exact price ticks, project at emission.** Moving accumulated mass between relative buckets as the reference moves mixes prices ([reprojection](spatial/reprojection.mdx)).
+- **Depth is a state; trades are flows.** Average states over time, sum flows.
+- **Coverage is part of the data.** A level that leaves the published window was not cancelled.
+- **A score is not a fact.** [Absorption by price](spatial/spatial-absorption.mdx) locates a heuristic, not an observed defence.
 
-## Catalogue
+## Groups
 
-| Representation | Source | Status |
-| --- | --- | --- |
-| Price-level aggregation | Trades or depth | <Status value="implemented" where="legacy Spectra" /> |
-| Volume profile | Trades | <Status value="implemented" where="legacy Spectra" /> |
-| Footprint, signed volume by price | Trades | <Status value="implemented" where="FinThesis" /> as a fixed grid prototype |
-| Time-weighted visible liquidity | Depth | Proposed; prototype exposure in FinThesis |
-| Depth profiles and ladder shape | Depth | Proposed |
-| Provision and withdrawal by price | Trades and depth | Proposed, see [D010](../decisions/index.mdx#d010-liquidity-provision-and-withdrawal) |
-| Absorption by price | Trades and depth | Exploratory |
-| Cumulative liquidity history per level | Depth and trades | Exploratory |
+| Group | Entry point |
+| --- | --- |
+| Coordinates and storage | [Price grids](spatial/price-grids.mdx) |
+| Instantaneous book shape | [Depth profile](spatial/depth-profile.mdx) |
+| History per price level | [Cumulative liquidity history](spatial/cumulative-liquidity-history.mdx) |
+| Traded activity by price | [Footprint representation](footprint/representation.mdx) |
+| Dynamics through time | [Liquidity](liquidity-and-impact.mdx) |
 
-## Weighting
+## All pages
 
-Depth is a **state**, so averages over an interval should be time-weighted:
+<FamilyIndex family="spatial" />
 
-$$
-\bar D_B[b] = \frac{1}{\Delta T_B} \int_B D_t[b] \, dt
-$$
+## Implementation status
 
-Trades are **flows**, so they are summed. Mixing the two conventions is a common error.
-
-## Absorption
-
-Informally, aggressive volume that fails to move price because displayed liquidity holds or refills. Early drafts give several candidate scores. None is established, so this is an exploratory family until one definition is specified and tested.
-
-## Cumulative history
-
-Aggregate depth can look stable while individual levels churn. A per-level history keeps additions, removals, executions, births, deaths and lifetimes, including for levels now empty. Memory grows with the number of distinct prices, so it needs a decay or eviction policy. It describes observed level episodes, not individual orders.
+The FinThesis prototype has a fixed-grid signed-volume footprint, spread ladders and interval exposure; legacy Spectra has price-level aggregation. Nothing here is implemented in a Spectra engine, and the demonstrations are website code.

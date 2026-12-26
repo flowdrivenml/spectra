@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Normalized difference of displayed bid and ask quantity over L levels.
+kind: feature
+inputs: l2
+depends: structural/multi-level-depth
+output: series
+incremental: yes
+time: O(L) per update
+memory: O(L)
+clock: each book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: order book imbalance; queue imbalance; book imbalance
+preview: I_L = (D^b - D^a)/(D^b + D^a)
+---
+# Depth imbalance
+
+## Summary
+
+Which side of the displayed book is larger, on a scale from $-1$ to $+1$.
+
+## Formulation
+
+$$
+I_{n,L} = \frac{D^b_{n,L} - D^a_{n,L}}{D^b_{n,L} + D^a_{n,L}} \in [-1, 1]
+$$
+
+with the sums of [multi-level depth](multi-level-depth.mdx). $L = 1$ is best-level or queue imbalance. The bid share $D^b/(D^b + D^a) = (1 + I)/2$ is the same quantity on another scale.
+
+This is a **state** of the book. It is not [trade imbalance](../order-flow/normalized-trade-imbalance.mdx), which counts executions, and not [order flow imbalance](../order-flow/order-flow-imbalance.mdx), which measures changes between states.
+
+## Parameters
+
+| Symbol | Meaning | Domain |
+| --- | --- | --- |
+| $L$ | Levels per side | integer from 1 |
+
+## Temporal behaviour and missing data
+
+A book is used only if both sides exist, it is not locked or crossed, and it follows a synchronized reconstruction. If a side has fewer than $L$ levels the value is **undefined**: a partial ladder is not padded with zeros. A zero denominator also gives no value.
+
+## Worked example
+
+The example uses three books. Book 1 is bids 100×8, 99×5, 98×7 and asks 101×2, 102×6, 103×9 (price×size in ticks). Book 2 raises the best bid size to 11. Book 3 moves both sides up one tick: bids 101×4, 100×11, 99×5 and asks 102×6, 103×9, 104×3. With $L = 2$: $(13-8)/21 = 0.238$, $(16-8)/24 = 0.333$, $(15-15)/30 = 0$.
+
+## Demonstration
+
+<FeatureDemo id="structural/depth-imbalance" />
+
+## Output
+
+`depth_imbalance` in $[-1,1]$, `levels`, `valid`.
+
+## Limitations
+
+Gould and Bonart find best-level queue imbalance informative about the direction of the next mid-price move in a Nasdaq sample, more so for large-tick stocks. That says nothing about economic value after costs, and displayed size can be placed and cancelled strategically.
+
+## Implementation status
+
+Demonstration on this page. Toxicflow's `Quote::imbalance` is the $L=1$ case and returns $0$ for an empty touch; Spectra proposes an undefined value instead, so that no data is not read as balance.
+
+## References
+
+- M. D. Gould and J. Bonart, "Queue Imbalance as a One-Tick-Ahead Price Predictor in a Limit Order Book", 2015. [arXiv:1512.03492](https://arxiv.org/abs/1512.03492)

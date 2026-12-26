@@ -1,0 +1,62 @@
+---
+status: proposed
+description: The family of measurements of how quickly spread and depth return after a shock.
+nav: Liquidity resilience
+kind: method
+inputs: l2
+depends: liquidity/depth-recovery
+output: event
+incremental: delayed
+time: O(1) per event
+memory: O(1)
+clock: book update and horizon
+provenance: adaptation
+review: verified
+fitted: no
+implementation: none
+aliases: resiliency
+preview: R(h)
+---
+
+# Liquidity resilience
+
+## Summary
+
+Resilience is not one number. It needs a shock definition, a recovery target, a horizon and a censoring rule. Kyle (1985) uses resiliency for the speed at which prices recover from a random shock; the book-based measurements below are later, different operationalizations.
+
+## Components
+
+| Question | Feature |
+| --- | --- |
+| How long until the spread is normal again? | [Spread recovery](spread-recovery.mdx) |
+| How long until depth returns? | [Depth recovery](depth-recovery.mdx) |
+| How much executed size is refilled? | [Replenishment](liquidity-replenishment.mdx) |
+
+## Fixed-horizon form
+
+With shock time $t_0$, pre-shock depth $D^-$, trough $D_{min}$ and horizon $h$:
+
+$$
+R(h) = \frac{D_{t_0+h} - \min D}{D^- - \min D}
+$$
+
+with the minimum over $[t_0, t_0+h]$, so $R \ge 0$; it can exceed 1. It is available at $t_0 + h$, never earlier.
+
+## Rules that must be stated
+
+Overlapping shocks (ignore, restart or nest), a gap during an episode (censored, not recovered), and whether the pre-shock level is one state or an average of past states. Averaging recovery times over completed episodes only is biased downward; use a survival estimate as on [persistence](../spatial/liquidity-persistence.mdx).
+
+## Example
+
+Depth 20 drops to 6 and is 13 after 2 s: $R(2) = 7/14 = 0.5$.
+
+## References
+
+- A. S. Kyle, "Continuous Auctions and Insider Trading", *Econometrica* 53(6), 1985, 1315–1335. [doi:10.2307/1913210](https://doi.org/10.2307/1913210). Source of the term; a model concept, not this measurement.
+- J. Large, "Measuring the resiliency of an electronic limit order book", *Journal of Financial Markets* 10(1), 2007, 1–25. [doi:10.1016/j.finmar.2006.09.001](https://doi.org/10.1016/j.finmar.2006.09.001). Intensity-based model of book replenishment after large trades.
+- H. Degryse, F. de Jong, M. van Ravenswaaij and G. Wuyts, "Aggressive Orders and the Resiliency of a Limit Order Market", *Review of Finance* 9(2), 2005, 201–242. [doi:10.1007/s10679-005-7590-6](https://doi.org/10.1007/s10679-005-7590-6). Event-study of spreads and depth around aggressive orders.
+- A. A. Obizhaeva and J. Wang, "Optimal trading strategy and supply/demand dynamics", *Journal of Financial Markets* 16(1), 2013, 1–32. [doi:10.1016/j.finmar.2012.09.001](https://doi.org/10.1016/j.finmar.2012.09.001). A model in which the recovery speed of the book matters for execution.
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

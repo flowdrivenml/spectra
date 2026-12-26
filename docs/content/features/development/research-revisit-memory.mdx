@@ -1,0 +1,70 @@
+---
+status: exploratory
+description: How the outcome of a return to a price relates to what was traded and displayed there on earlier visits.
+nav: Revisit memory
+kind: feature
+inputs: trades, l2
+operators: cumulative-sum, ratio, lag
+depends: spatial/cumulative-liquidity-history
+output: event
+incremental: delayed
+time: O(1) per event
+memory: O(P)
+clock: visits to a price; outcome at resolution
+provenance: new-extension
+review: unreviewed
+fitted: yes
+implementation: none
+preview: \hat q=\frac{b+1}{b+k+2}
+---
+# Price revisit memory
+
+**New research proposal.** It is not part of the original Spectra drafts, nothing is implemented and no empirical result is claimed. Index: [research extensions](research-extensions.mdx).
+
+## Hypothesis
+
+A price where much volume traded on earlier visits is more (or less) likely to turn the mid back than a price without that history.
+
+## Required observations
+
+Trades, L2 updates and absolute price coordinates kept after the level empties.
+
+## Formulation
+
+A **visit** to level $p$ starts when the mid first comes within one tick of $p$ after having been at least $g$ ticks away. At arrival record, from earlier visits only, executed volume $E^{\text{prev}}_p$, the number of visits, and $\ln(D_{\text{now}}/D_{\text{last}})$ for displayed size at $p$ (undefined if either is zero). The visit resolves as **bounce** if the mid returns $g$ ticks to the side it came from before moving $g$ ticks beyond its arrival value, as **break** in the opposite case, and is censored at a gap. In a stratum with $b$ bounces and $k$ breaks,
+
+$$
+\hat q = \frac{b+1}{b+k+2}
+$$
+
+The estimate at a visit uses only visits already resolved. Barriers are measured from the arrival mid so that they are symmetric.
+
+## Computational state
+
+The per-level history record, the open visit, and two counters per stratum.
+
+## Relationship to existing features
+
+Built on the [cumulative liquidity history](../spatial/cumulative-liquidity-history.mdx), [executed volume by price](../spatial/executed-volume-by-price.mdx) and [level occupancy](../spatial/level-occupancy.mdx). Those describe the past of a price; this conditions a later outcome on it.
+
+## Potential redundancy
+
+Past executed volume at a price is strongly related to time spent there, which in turn rises with low volatility. Compare only within strata of volatility and of visit count, or the history variable proxies for them.
+
+## Literature
+
+- C. Osler, "Currency orders and exchange rate dynamics", *Journal of Finance* 58(5), 2003, 1791–1819. [doi:10.1111/1540-6261.00588](https://doi.org/10.1111/1540-6261.00588). Clustering of foreign-exchange stop-loss and take-profit orders at round numbers.
+- K. A. Kavajecz and E. R. Odders-White, "Technical analysis and liquidity provision", *Review of Financial Studies* 17(4), 2004, 1043–1071. [doi:10.1093/rfs/hhg057](https://doi.org/10.1093/rfs/hhg057). Relates support and resistance levels to depth in the limit order book.
+- F. Garzarelli, M. Cristelli, G. Pompa, A. Zaccaria and L. Pietronero, "Memory effects in stock price dynamics: evidences of technical trading", *Scientific Reports* 4, 2014. [doi:10.1038/srep04487](https://doi.org/10.1038/srep04487). Reports more rebounds than crossings at previously identified levels; it does not use order book history.
+
+## Limitations
+
+Levels are chosen by the price path, so the sample of visits is not random. Outcomes of nearby levels overlap and are dependent. A tick-discrete mid does not give an exact one-half null.
+
+## Falsifiable expectations
+
+Compare $\hat q$ between the top and bottom thirds of past executed volume, and against first visits to placebo levels drawn at the same distances. Reject the hypothesis if the difference is within the placebo range on later data.
+
+## Implementation status
+
+<Status value="exploratory" />. No demonstration and no implementation.

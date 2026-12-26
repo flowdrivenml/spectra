@@ -1,0 +1,98 @@
+---
+status: exploratory
+description: Entropy-style score of how price levels split between positive and negative delta, with the drafted formula and a normalized correction.
+nav: Delta-sign entropy
+kind: feature
+inputs: trades, bars
+operators: histogram, entropy-estimator
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(L) per bar close
+memory: O(L) per open bar
+clock: bar close
+provenance: adaptation
+review: corrected
+fitted: no
+implementation: demonstration
+preview: -p_+\log p_+-p_-\log p_-
+---
+# Entropy of Delta Signs Across Levels
+
+## Summary
+
+Intended to measure how mixed the direction of per-price imbalance is. As drafted it also depends on how many levels are exactly balanced or empty.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section G, heading “Entropy of Delta Signs Across Levels”. Drafted formula:
+
+$$
+p_+=\frac1L\sum_i\mathbf 1(\delta_i>0),\;\; p_-=\frac1L\sum_i\mathbf 1(\delta_i<0),\qquad -(p_+\log p_++p_-\log p_-)
+$$
+
+## Formulation
+
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+
+With $n_+,n_-,n_0$ the counts of levels with positive, negative and zero delta, $L=n_++n_-+n_0$:
+
+$$
+E_{\text{orig}}=-\sum_{c\in\{+,-\}}\frac{n_c}{L}\log\frac{n_c}{L}\qquad\text{(drafted; kept and computed by the demonstration)}
+$$
+
+## Corrections, alternatives and interpretation
+
+$p_++p_-\le1$, so $E_{\text{orig}}$ is not the entropy of a distribution when any level has $\delta_i=0$. One buy level and one sell level among ten give $0.461$, although the two signs that exist are perfectly mixed; the draft would read that as "dominance by one side". Two proposed replacements, different quantities under different names:
+
+$$
+E_{\text{cond}}=-\sum_{c\in\{+,-\}}q_c\log q_c,\quad q_c=\frac{n_c}{n_++n_-}\;\in[0,\log2],
+\qquad
+E_{3}=-\sum_{c\in\{+,-,0\}}\frac{n_c}{L}\log\frac{n_c}{L}\;\in[0,\log3].
+$$
+
+Use $E_{\text{cond}}$ (with $n_++n_-$ published beside it) for "how mixed are the signs"; use $E_3$ to keep balance as a third state.
+
+## State, timing and missing data
+
+A reducer over one completed bar: accumulate $B_i,S_i$ per price while the bar is open, evaluate at the close (O(L) per bar close). The value is available at the close and no state crosses bars. A bar with unknown-side or missing trades follows the [representation](representation.mdx) policy; a bar cut by a feed gap is not published.
+
+## Worked example
+
+The demonstration bar has five price levels (ticks 100 to 104), written as buy/sell: $2/6$, $5/5$, $14/6$, $0/0$, $2/0$. So $v=(8,10,20,0,2)$, $\delta=(-4,0,8,0,2)$, $\sum v=40$ and $\sum\lvert\delta\rvert=14$. $n_+=2$, $n_-=1$, $n_0=2$:
+
+$$
+E_{\text{orig}}=-(0.4\log0.4+0.2\log0.2)=0.6884,\qquad E_{\text{cond}}=-\left(\tfrac23\log\tfrac23+\tfrac13\log\tfrac13\right)=0.6365.
+$$
+
+Result: $E_{\text{orig}}\approx0.6884$, with $E_{\text{cond}}\approx0.6365$.
+
+## Demonstration
+
+<FeatureDemo id="footprint/entropy-of-delta-signs-across-levels" />
+
+## Output
+
+One scalar per bar: nats; $E_{\text{orig}}$ lies in $[0,2/e]$ (about $0.736$), reached only approximately, when $p_+$ and $p_-$ are both near $1/e$; it never reaches $\log 3$.
+
+## Limitations
+
+Counts levels, so a one-unit imbalance weighs as much as a thousand-unit one.
+
+## Validation
+
+- With no zero-delta level, $E_{\text{orig}}=E_{\text{cond}}$.
+- Swapping buys and sells leaves all three values unchanged.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) stores signed net volume per price bucket, which is enough to derive this input, but it does not compute the feature.
+
+## References
+
+- C. E. Shannon. A Mathematical Theory of Communication. Bell System Technical Journal 27(3), 379–423, 1948. [doi:10.1002/j.1538-7305.1948.tb01338.x](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x). Defines entropy; it says nothing about market footprints.
+
+## Related
+
+[count of ask dominant levels](count-of-ask-dominant-levels.mdx), [delta sign flip count](delta-sign-flip-count.mdx), [entropy estimator operator](../operators/entropy-estimator.mdx).

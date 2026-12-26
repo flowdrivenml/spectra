@@ -1,0 +1,71 @@
+---
+status: proposed
+description: Realized variance divided by bipower variation.
+kind: feature
+inputs: features
+operators: ratio
+depends: volatility/realized-variance, volatility/bipower-variation
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+aliases: rv_bv_ratio
+preview: RV_t/(BV_t+\varepsilon)
+---
+
+# Realized-to-bipower ratio
+
+## Summary
+
+Above 1 suggests that isolated large returns inflate RV beyond its jump-robust counterpart; below 1 occurs by sampling noise.
+
+## Provenance
+
+`rv_bv_ratio` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “rv_bv_ratio — Realized-to-Bipower Ratio”.
+
+## Formulation
+
+$$\frac{RV_t}{BV_t+\varepsilon} \ge 0 .$$
+
+It is the two-sided parent of the truncated features: at $\varepsilon=0$, $R_t = \max(1 - c/q, 0)$ with $q$ this ratio. It keeps the information below 1 that truncation discards. No bipower-based significance test is applied here; Barndorff-Nielsen and Shephard (2006) give one.
+
+## State, timing and missing data
+
+Computed at bar close from the bar's $RV_t$ and $BV_t$. Null when the bar has fewer than two returns; a bar containing a gap is flagged incomplete.
+
+## Edge cases and limitations
+
+Explodes when BV is near zero (many unchanged prices). The missing-product bias pushes it upward in short bars: at $M$ returns, roughly by $M/(M-1)$.
+
+## Worked example
+
+Returns $2,-2,10,-2$: $112/69.115 = 1.620$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/rv-bv-ratio" />
+
+## Output
+
+`rv_bv_ratio`, unit: dimensionless, one value per completed bar, available at its close.
+
+## Validation
+
+Equals 1 plus residual over BV.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Ole E. Barndorff-Nielsen, Neil Shephard. Econometrics of testing for jumps in financial economics using bipower variation. *Journal of Financial Econometrics* 4(1), 2006. [doi:10.1093/jjfinec/nbi022](https://doi.org/10.1093/jjfinec/nbi022)
+
+## Related
+
+[Realized minus bipower](rv-minus-bv.mdx).

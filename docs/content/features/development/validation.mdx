@@ -1,0 +1,69 @@
+---
+status: proposed
+nav: Feature validation
+description: The verification categories shared by all features, what each test does, and which invariants a feature adds.
+---
+# Feature validation
+
+Validation shows that a calculation matches its definition. It says nothing about whether the feature predicts anything. Properties of the execution engine are on [execution consistency](../../execution/consistency.mdx), and tolerance rules on [correctness and equivalence](../../benchmarking/correctness.mdx#floating-point-tolerance).
+
+## Reference values
+
+| Category | Test | Catches |
+| --- | --- | --- |
+| Hand-calculated fixture | A few events with every intermediate value worked by hand | A wrong formula, sign, unit or update order |
+| Mathematical invariants | Properties asserted on generated input, including adversarial input | Errors no chosen example reaches |
+| Independent reference | A separately written implementation, or a trusted library, on the same input | Mistakes that self-comparison repeats |
+
+A fixture produced by running the implementation under test is a regression record, not a reference.
+
+## Causality and invariance
+
+| Category | Test |
+| --- | --- |
+| Prefix invariance | Outputs for the first $n$ events are unchanged when later events are appended |
+| Batch-size invariance | Feed the same events in batches of 1, 7 and 4096 |
+| File-boundary invariance | Split the same data at different places, including inside a bar |
+| Checkpoint equivalence | Checkpoint at many positions, restore, continue, compare with one run |
+| Offline and incremental consistency | The batch formulation equals event-by-event replay |
+| Equal timestamps | Processing order is declared and deterministic; permuting ties either leaves the output unchanged or is documented as changing it |
+
+Prefix invariance does not detect every leak. A parameter, threshold or normalization fitted on the whole sample can be fixed before the test starts, so fitted inputs must carry the interval they were fitted on.
+
+## Data faults
+
+| Category | Expected behaviour to test |
+| --- | --- |
+| Missing observations | The declared policy: skip, hold with an age, or invalidate. Never a silent zero |
+| Gap recovery | No state that may not cross a gap survives it; readiness returns only after warm-up |
+| Session resets | State cleared at the declared boundary and nowhere else |
+| Invalid market states | Crossed or locked book, non-positive quantity, out-of-range price: rejected or flagged as declared |
+| Delayed observations | Availability time is that of arrival, not of the event |
+
+## Numerical edges
+
+| Category | Test |
+| --- | --- |
+| Zero denominators | The result is undefined, not zero or infinity, unless the definition says otherwise. An added $\varepsilon$ is part of the definition and needs a unit |
+| Zero variance and degenerate distributions | Constant series, one observation, all mass in one level or symbol |
+| Insufficient warm-up | No value before the declared first valid output |
+| Extreme parameters | Smallest and largest allowed window, half-life and grid |
+| Overflow | Largest plausible quantities and counts in the accumulator types used |
+| Floating-point stability | Long runs with add and subtract windows compared against recomputation; subtraction of nearly equal numbers |
+
+## Feature-specific invariants
+
+Each page lists its own. Examples:
+
+| Quantity | Invariant |
+| --- | --- |
+| Normalized imbalance $(B-S)/(B+S)$ | In $[-1,1]$ when $B,S \ge 0$ and $B+S>0$ |
+| Variance | Non-negative within the declared numerical policy |
+| Signed volume | Equals buy volume minus sell volume; unknown-side volume is reported separately |
+| Footprint | Buy, sell and unknown totals over all levels reconcile with the contributing trades |
+| Time-weighted depth | Each state is weighted by the time it was actually valid; gap time is excluded |
+| Any causal output | Unchanged when future events are appended |
+
+## In this website
+
+The demonstrations are tested with deterministic fixtures: each one must reproduce the worked example printed on its page, and family test files add invariants such as bounds and prefix invariance. These tests cover the website's TypeScript only. They are not validation of a Spectra engine, which does not exist.

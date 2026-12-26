@@ -1,0 +1,88 @@
+---
+status: proposed
+description: The population kurtosis of per-level delta values, a non-excess fourth standardized moment.
+nav: Delta kurtosis
+kind: feature
+inputs: trades
+operators: rolling-moments
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+aliases: DeltaKurtosis
+preview: \tfrac1L\sum_i(\Delta_i-\bar\Delta)^4/\sigma_\Delta^4
+---
+# Delta Kurtosis Across Levels
+
+## Summary
+
+Whether the spread of level deltas comes from a few extreme levels or from many moderate ones.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Delta Kurtosis Across Levels”. The statistic itself is standard; applying it across footprint levels is the draft's choice. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{DeltaKurtosis} = \frac{\mathbb E[(\delta_i-\mu_\delta)^4]}{\sigma_\delta^4}
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+\kappa=\frac{m_4}{m_2^2},\qquad m_k=\frac1L\sum_{i=1}^{L}(\Delta_i-\bar\Delta)^k,\qquad m_2>0
+$$
+
+This is the plain kurtosis of the draft; the excess form $\kappa-3$ is a different output and is not produced. It always satisfies Pearson's inequality $\kappa\ge1+\gamma_1^2$, and for $L$ values $\kappa\le(L^2-3L+3)/(L-1)$. It is invariant to a side swap, to scaling and to permutation of levels.
+
+## Algorithm
+
+Compute central moments at the close. Share the mean and $m_2$ with [delta dispersion](delta-dispersion-standard-deviation.mdx) and skewness.
+
+## Missing data and numerical behaviour
+
+Undefined for a constant profile. With two levels it equals 1 whatever the values. The fourth power overflows 64-bit integers for modest quantities, so standardize first.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+$m_4=1010.7392$ and $m_2^2=459.6736$, so $\kappa\approx2.198819$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/delta-kurtosis-across-levels" />
+
+## Variants
+
+Bias-adjusted estimators exist and are not used here.
+
+## Limitations
+
+The draft calls it mostly diagnostic. Its further remark that it rarely survives feature selection is not supported by any reported experiment.
+
+## Validation
+
+Check the two inequalities and agreement with a population-moment reference.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Delta skewness](delta-skew-across-levels.mdx), [volume kurtosis](volume-kurtosis-across-levels.mdx).

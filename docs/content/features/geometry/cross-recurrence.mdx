@@ -1,0 +1,69 @@
+---
+status: exploratory
+description: Pairs of closely matching states between two different trajectories.
+kind: feature
+inputs: features, multi-venue
+operators: distance
+depends: geometry/distance-matrix
+output: field
+incremental: yes
+time: O((N+M)d) per sample
+memory: O(NM)
+clock: consumer's sample times
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: CR_{ij}=\mathbf 1[d(X_i,Y_j)\le\varepsilon]
+---
+
+# Cross-recurrence
+
+## Summary
+
+When did trajectory $y$ visit states that trajectory $x$ visited? Both must live in the same state space, for example the same features of two venues.
+
+## Formulation
+
+$$
+CR_{ij}=\mathbf 1[d(X_i,Y_j)\le\varepsilon],\qquad \mathrm{CRR}=\frac1{NM}\sum_{i,j}CR_{ij}
+$$
+
+$CR$ need not be square or symmetric and has no trivial diagonal. A line along $j=i+k$ means $y$ repeats $x$ with a lag of $k$ samples; that is similarity at a lag, not evidence of influence.
+
+## Inputs
+
+Both trajectories normalised to comparable units. Normalizing each by its own past compares shapes; using common scales compares levels. State which.
+
+## Algorithm, state and complexity
+
+$O((N+M)d)$ per paired sample incrementally, $O(NM)$ memory.
+
+## Temporal behaviour and missing data
+
+At time $t$, only states received by $t$ from either source enter. Lags between venues include transport delay.
+
+## Worked example
+
+$x=(1,2,3)$, $y=(2,3,4)$, $\varepsilon=0.5$: matches $(x_2,y_1)$ and $(x_3,y_2)$, $\mathrm{CRR}=2/9$.
+
+## Demonstration
+
+<FeatureDemo id="geometry/cross-recurrence" />
+
+## Limitations
+
+With different state definitions the distance is meaningless. Common trends produce recurrence without any relation.
+
+## Validation
+
+$CR(x,x)$ reproduces the auto-recurrence matrix before exclusion; swapping arguments transposes it.
+
+## References
+
+- Zbilut, J. P., Giuliani, A. and Webber, C. L. (1998). Detecting deterministic signals in exceptionally noisy environments using cross-recurrence quantification. *Physics Letters A*, 246(1–2), 122–128. [doi:10.1016/S0375-9601(98)00457-5](https://doi.org/10.1016/S0375-9601(98)00457-5)
+- Marwan, N., Romano, M. C., Thiel, M. and Kurths, J. (2007). Recurrence plots for the analysis of complex systems. *Physics Reports*, 438(5–6), 237–329. [doi:10.1016/j.physrep.2006.11.001](https://doi.org/10.1016/j.physrep.2006.11.001)
+
+## Implementation status
+
+Experimental proposal; website demonstration only.

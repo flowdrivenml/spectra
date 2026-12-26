@@ -1,0 +1,57 @@
+---
+status: proposed
+description: Difference of consecutive open-interest publications and what it cannot reveal.
+kind: feature
+inputs: open-interest
+operators: differencing
+depends: structural/open-interest
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each publication
+provenance: legacy
+review: verified
+fitted: no
+implementation: demonstration
+preview: \Delta OI_k = OI_k - OI_{k-1}
+---
+# Open interest change
+
+## Summary
+
+The difference between consecutive open-interest publications.
+
+## Formulation
+
+$$
+\Delta OI_k = OI_k - OI_{k-1}
+$$
+
+in the unit of [open interest](open-interest.mdx), taken in **contracts or base units**. Differencing quote notional mixes position changes with price changes.
+
+A positive change means net new contracts; a negative one, net closing. It does **not** split into new longs versus new shorts, because each new contract creates one of each. The [original asymmetry draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_assymetry_flow_synced.md) listed "new longs vs new shorts" from open interest change as paired inputs; the data cannot provide that pair. Combining $\Delta OI$ with price direction or aggressor flow to guess is an inference and must be labelled.
+
+## Temporal behaviour and missing data
+
+Belongs to the interval between the two publications and is available when the later one arrives. The first publication has no change. Across a missed publication the change covers a longer interval; record the duration, and after a feed gap do not difference across it.
+
+## Worked example
+
+Levels 1000, 1200, 1100 give changes $+200$ and $-100$.
+
+## Demonstration
+
+<FeatureDemo id="structural/open-interest-change" />
+
+## Output
+
+`oi_change`, `interval_seconds`.
+
+## Limitations
+
+Trading that opens and closes within one interval is invisible.
+
+## Implementation status
+
+Demonstration on this page. The legacy Python Spectra differences successive values and allocates the change to a price bucket.

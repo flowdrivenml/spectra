@@ -1,0 +1,69 @@
+---
+status: proposed
+description: Population standard deviation of log-volatility changes over w bars.
+kind: feature
+inputs: features
+operators: rolling-moments
+depends: volatility/d-log-sigma
+output: scalar
+incremental: yes
+time: O(1) per bar with running moments
+memory: O(w)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: vol_of_vol
+preview: \mathrm{std}_w(\Delta\ln\sigma)
+---
+
+# Volatility of volatility
+
+## Summary
+
+Instability of volatility momentum. It is the dispersion of an estimate, not the volatility-of-volatility parameter of a stochastic volatility model.
+
+## Provenance
+
+`vol_of_vol` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “vol_of_vol — Volatility of Volatility (window w)”.
+
+## Formulation
+
+With $D_t$ the [change in log volatility](d-log-sigma.mdx):
+
+$$\bar D_{t,w} = \frac1w\sum_{i=0}^{w-1}D_{t-i}, \qquad V_t = \sqrt{\frac1w\sum_{i=0}^{w-1}(D_{t-i}-\bar D_{t,w})^2}.$$
+
+Divisor $w$, as drafted. The mean telescopes to $(\ln\sigma_t-\ln\sigma_{t-w})/w$, so steady geometric growth gives $V_t=0$.
+
+## State, timing and missing data
+
+A ring buffer of the last $w$ inputs. Needs $w+1$ volatility values. A gap or null restarts the window.
+
+## Edge cases and limitations
+
+$w=1$ is identically zero. Much of $\sigma$'s bar-to-bar change reflects the EWMA half-life: longer half-lives mechanically lower this feature.
+
+## Worked example
+
+$\sigma$ = 4, 5, 4, 8 with $w=3$: $D = 0.223, -0.223, 0.693$, mean $0.231$, result $0.374$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/vol-of-vol" />
+
+## Output
+
+`vol_of_vol`, unit: dimensionless, one value per completed bar, available at its close.
+
+## Validation
+
+Invariant to rescaling $\sigma$.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Surprise instability](surprise-vol-of-vol.mdx), [rolling moments](../operators/rolling-moments.mdx).

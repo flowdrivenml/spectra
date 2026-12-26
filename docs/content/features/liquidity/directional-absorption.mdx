@@ -1,0 +1,56 @@
+---
+status: exploratory
+description: Normalized contrast between bid-side and ask-side absorption states.
+nav: Directional absorption
+kind: feature
+inputs: features
+operators: difference,ratio
+depends: liquidity/absorption-state
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: none
+aliases: net absorption
+preview: (M_b-M_a)/(M_b+M_a)
+---
+
+# Directional absorption
+
+## Formulation
+
+With two [absorption states](absorption-state.mdx) built from the same kind of input and the same half-life:
+
+$$
+\mathcal D = \frac{M_{bid} - M_{ask}}{M_{bid} + M_{ask}} \in [-1, 1], \qquad \text{undefined if both are 0}
+$$
+
+The raw difference $M_{bid} - M_{ask}$ keeps the scale and is a separate output.
+
+## Sign
+
+Positive means more absorption of **selling** at bids, the convention of the [absorption impulse](absorption-impulse.mdx). The spatial drafts' $A_+ - A_-$ has the opposite sign ([spatial absorption](../spatial/spatial-absorption.mdx)).
+
+## Behaviour
+
+Common decay cancels: with no new input both states shrink by the same factor and $\mathcal D$ is unchanged, however stale. Report the total $M_{bid} + M_{ask}$ or require it above a floor.
+
+## Example
+
+$M_{bid} = 6$, $M_{ask} = 2$: $\mathcal D = 0.5$; a minute later without input, still 0.5 on a negligible total.
+
+## Limitations
+
+Not a forecast of direction; no empirical study has been done.
+
+## Related
+
+[Absorption state](absorption-state.mdx) · [Depth imbalance profile](../spatial/depth-imbalance-profile.mdx)
+
+## Implementation status
+
+<Status value="exploratory" />. Not implemented in Spectra.

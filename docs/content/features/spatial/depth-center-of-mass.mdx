@@ -1,0 +1,56 @@
+---
+status: proposed
+description: Size-weighted mean distance of displayed depth from the mid.
+nav: Depth centre of mass
+kind: feature
+inputs: l2
+operators: sum,ratio
+depends: spatial/depth-profile
+output: scalar
+incremental: yes
+time: O(N) per book
+memory: O(N)
+clock: book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: depth COM
+preview: \mu=\sum d q/\sum q
+---
+
+# Depth centre of mass
+
+## Formulation
+
+For one side, with $d_k$ the distance in ticks of band position $k$ from the mid:
+
+$$
+\mu_c = \frac{\sum_k d_k\, q_{c,k}}{\sum_k q_{c,k}}
+$$
+
+Notation: $q_{c,k}$ is the size on side $c$ at the $k$-th tick from the best quote ($k = 0 \dots N-1$, empty ticks count as 0), as defined on [depth profile](depth-profile.mdx). $\mu_c$ lies between $d_0$ and $d_{N-1}$. It is per side: pooling signed distances of both sides gives a different quantity that mixes imbalance with location.
+
+## Interpretation
+
+How far from the mid the typical unit of displayed size rests. It depends strongly on $N$ because far levels carry large distances.
+
+## Worked example
+
+The example book has bids 6@95, 12@96, 4@98, 8@99 and asks 6@101, 2@102, 10@103, 30@105 (mid 100). Ask side, $N=5$: $(1\cdot6 + 2\cdot2 + 3\cdot10 + 5\cdot30)/48 = 190/48 = 3.958333$ ticks.
+
+## Demonstration
+
+<FeatureDemo id="spatial/depth-center-of-mass" />
+
+## Edge cases
+
+No mass or no mid gives no value. In price units the quantity is $m \pm \mu_c \tau$.
+
+## Related
+
+[Depth dispersion](depth-dispersion.mdx) · [Liquidity migration](liquidity-migration.mdx) · [Footprint representation](../footprint/representation.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

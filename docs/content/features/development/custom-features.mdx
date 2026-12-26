@@ -1,0 +1,119 @@
+---
+status: proposed
+nav: Custom features
+description: The eight parts of a feature contribution, worked through for a decayed imbalance built from existing primitives.
+---
+# Developing a custom feature
+
+## What a contribution contains
+
+1. A mathematical specification, following the [template](../specification-template.mdx).
+2. A declared input contract: streams, fields, units, ordering, required continuity.
+3. An implementation of one of the [proposed interfaces](registry.mdx#proposed-rust-interfaces).
+4. Reference fixtures: small inputs with outputs worked by hand.
+5. Validation tests, from the [shared categories](validation.mdx) plus the feature's own invariants.
+6. Performance benchmarks over its parameters and [workloads](../../benchmarking/workloads.mdx).
+7. Registration metadata.
+8. An interactive documentation example, where it helps.
+
+## Before writing anything
+
+Search the [catalogue](../foundations/catalogue.mdx) for the formula, not only the name. A rolling or decayed version of an existing quantity is usually a configuration of an [operator](../statistical-operators.mdx), not a new feature.
+
+The example below is a tutorial for exactly that reason: it is a decayed variant of [normalized trade imbalance](../order-flow/normalized-trade-imbalance.mdx), rebuilt step by step. It is not a new catalogue entry.
+
+## Worked example: decayed signed-volume imbalance
+
+### 1. Specification
+
+For the $k$-th trade of known direction, with sign $s_k \in \{-1,+1\}$, quantity $q_k > 0$ and half-life $h > 0$ counted in signed trades:
+
+$$
+\lambda = 2^{-1/h},\qquad
+N_k = \lambda N_{k-1} + s_k q_k,\qquad
+D_k = \lambda D_{k-1} + q_k,\qquad
+I_k = \frac{N_k}{D_k}
+$$
+
+with $N_0 = D_0 = 0$. Since $\lvert N_k\rvert \le D_k$ by induction, $I_k \in [-1,1]$. $D_k \ge q_k > 0$, so the ratio is defined from the first signed trade.
+
+$N_k$ and $D_k$ are two [event-weighted averages](../operators/ewma.mdx) without the common factor $1-\lambda$, which cancels in the [ratio](../operators/ratio.mdx). That identity needs both to use the same $\lambda$ and the same zero start.
+
+### 2. Input contract
+
+| Field | Requirement |
+| --- | --- |
+| Trades | One venue and instrument, in processing order |
+| `side` | $+1$, $-1$ or unknown. Unknown trades do not update or age the state, and are counted |
+| `qty` | Positive, in one unit. A non-positive quantity is rejected input, not zero |
+| Gap marker | Clears $N$ and $D$; the value is undefined until the next signed trade |
+
+Each choice changes the number. Aging the state on unknown trades, or carrying it across a gap, would be a different definition and needs a different name.
+
+### 3. Implementation
+
+```rust
+pub struct DecayedImbalance {
+    decay: f64, // 2^(-1/h), h > 0
+    net: f64,
+    total: f64,
+    unsigned: u64,
+}
+
+impl DecayedImbalance {
+    fn on_trade(&mut self, side: i8, qty: f64) {
+        if side == 0 {
+            self.unsigned += 1;
+            return;
+        }
+        self.net = self.decay * self.net + f64::from(side) * qty;
+        self.total = self.decay * self.total + qty;
+    }
+    fn on_gap(&mut self) {
+        (self.net, self.total) = (0.0, 0.0);
+    }
+    fn value(&self) -> Option<f64> {
+        (self.total > 0.0).then(|| self.net / self.total)
+    }
+}
+```
+
+Time and memory are $O(1)$ per trade. After a very long run of unknown trades nothing decays, so the last value persists: an output column for the age of the last signed trade is needed to judge staleness.
+
+### 4. Fixture
+
+With $h = 1$, so $\lambda = 0.5$:
+
+| Event | $N$ | $D$ | $I$ |
+| --- | --- | --- | --- |
+| buy 4 | 4 | 4 | 1 |
+| sell 2 | 0 | 4 | 0 |
+| buy 2 | 2 | 4 | 0.5 |
+| unknown 5 | 2 | 4 | 0.5 |
+| gap | 0 | 0 | undefined |
+| sell 3 | -3 | 3 | -1 |
+
+The website's test suite computes this table from the recurrence, so that the page and the arithmetic cannot drift apart silently.
+
+### 5. Validation
+
+- The fixture above, exactly: every value in it is representable in binary floating point.
+- $-1 \le I \le 1$ on random input, within the declared tolerance.
+- Flipping every side negates $I$; multiplying every quantity by a positive constant leaves it unchanged.
+- [Prefix, batch and checkpoint invariance](validation.mdx#causality-and-invariance).
+
+### 6. Benchmarks
+
+Per-trade update cost against trade rate and against the number of half-lives evaluated together. Several half-lives over one stream are the natural candidate for a [shared or vectorized evaluation](benchmarking.mdx); whether that helps is a measurement, not an assumption.
+
+### 7. Registration
+
+The descriptor names the identifier, definition version 1, inputs, the parameter $h$ with its domain, the output column with range $[-1,1]$, the gap policy, the numerical policy and this fixture. See the [registry](registry.mdx).
+
+### 8. Documentation example
+
+A page embeds a demonstration by identifier. The demonstration is a small pure step function with a hand-checked example that equals the page's table; it is website code, not the Rust implementation, and the two are compared through the shared fixture.
+
+## When it is a new feature
+
+It deserves its own page when the inputs, the formula, the clock or the validity rules differ in a way that changes values and is not a parameter of an existing page. Otherwise document it as a variant there.

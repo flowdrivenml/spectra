@@ -1,0 +1,60 @@
+---
+status: proposed
+description: Indicator that the sign of bar delta differs from the sign of the price change.
+nav: Contrarian flag
+kind: feature
+inputs: trades
+operators: sum, difference
+depends: footprint/representation, footprint/total-delta, footprint/footprint-bar-agreement
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: final at bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: ContrarianFootprint
+preview: 1[\operatorname{sgn}D\ne\operatorname{sgn}(C-O)]
+---
+
+# Contrarian footprint
+
+## Summary
+
+A flag for bars whose net aggression and price direction are not the same.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Contrarian Footprint*, written there as $1(\operatorname{sgn}(\sum\delta_i)\ne\operatorname{sgn}(\Delta p_{bar}))$.
+
+## Formulation
+
+$$
+x=\mathbf 1[\operatorname{sgn}D\neq\operatorname{sgn}(C-O)],
+$$
+
+with $D$ the bar delta. It is 1 for opposite signs **and** when exactly one of $D$, $C-O$ is zero; it is 0 when both are zero. So $x$ is not simply $1$ minus the positive part of [agreement](footprint-bar-agreement.mdx).
+
+## Availability and numerical behaviour
+
+Exact with integer inputs; undefined for an empty bar. Final at bar close.
+
+## Worked example
+
+Three trades: buy 6 at 102, sell 1 at 101, buy 2 at 101. Delta is $+7$, the open 102 and the close 101.
+
+$\operatorname{sgn}D=+1$, $\operatorname{sgn}(C-O)=-1$: $x=1$.
+
+<FeatureDemo id="footprint/contrarian-footprint" />
+
+## Variants
+
+**Strict divergence** (proposed): $\mathbf 1[g=-1]$, which requires opposite nonzero signs.
+
+## Limitations
+
+One lot of delta against an unchanged price raises the flag. A minimum absolute delta or price change is usually wanted. The draft's link to exhaustion or defence is an untested hypothesis.
+
+## Related
+
+[footprint representation](representation.mdx), [overlap ratio](absorption-ratio.mdx).

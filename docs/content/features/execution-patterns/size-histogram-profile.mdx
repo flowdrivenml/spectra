@@ -1,0 +1,56 @@
+---
+status: proposed
+description: Fixed-length per-bar vector of trade counts, signed counts and volume by size bin.
+kind: feature
+inputs: trades
+operators: histogram
+output: vector
+incremental: yes
+time: O(1) per trade
+memory: O(K)
+clock: trades, reported at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: size-domain profile
+preview: x_B=[H_B,SH_B,VH_B]
+---
+
+# Size histogram profile
+
+## Summary
+
+A representation of the whole size distribution, instead of a test for round numbers only.
+
+## Provenance
+
+[original Spectra draft `round size bias.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/round%20size%20bias.md).
+
+## Formulation
+
+For predeclared bins $b=0,\dots,K-1$:
+
+$$
+H_B[b]=\sum_{i\in B}\mathbf 1[v_i\in b],\quad SH_B[b]=\sum_{i\in B}s_i\,\mathbf 1[v_i\in b],\quad VH_B[b]=\sum_{i\in B}v_i\,\mathbf 1[v_i\in b]
+$$
+
+and $x_B=[H_B,SH_B,VH_B]\in\mathbb R^{3K}$. Bins are half-open and cover every positive size, with an open last bin. Linear bins of width $w$ use $b=\min(K-1,\lfloor v/w\rfloor)$; logarithmic bins use edges in a geometric sequence.
+
+Edges must be fixed or taken from earlier data. Edges fitted to the whole sample leak the future. Unknown sides add 0 to $SH$, so $\lvert SH_B[b]\rvert\le H_B[b]$.
+
+## Invariants
+
+$\sum_bH_B[b]=\lvert B\rvert$ and $\sum_bVH_B[b]$ equals bar volume. An empty bar gives a zero vector with a validity flag.
+
+## Downstream use
+
+The draft proposes $x_B$ as input to autoencoders, clustering and anomaly detection. Training such a model is outside Spectra.
+
+## Worked example
+
+Signed sizes $+3,-7,+12,-2$, $w=5$, $K=4$: $H=(2,1,1,0)$, $SH=(0,-1,1,0)$, $VH=(5,7,12,0)$. The demonstration reports $H[0]$ as its scalar.
+
+## Demonstration
+
+<FeatureDemo id="execution-patterns/size-histogram-profile" />

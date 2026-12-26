@@ -1,0 +1,54 @@
+---
+status: proposed
+description: Observed net cancellations by price, over an interval or cumulatively.
+nav: Spatial liquidity withdrawal
+kind: feature
+inputs: trades,l2
+operators: differencing,clipping,rolling-sum,spatial-projection
+depends: liquidity/liquidity-provision-withdrawal
+output: field
+incremental: yes
+time: O(changed levels) per book
+memory: O(P)
+clock: book update
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: none
+aliases: bucketed liquidity withdrawal; estimated net withdrawal
+preview: \mathcal W[b]=\sum_{p\in b}\sum_n[-N_n(p)]^+
+---
+
+# Spatial liquidity withdrawal
+
+## Formulation
+
+$$
+\mathcal W_I[p] = \sum_{n \in I} \max(-N_n(p), 0), \qquad \mathcal W_I[b] = \sum_{p\in b} \mathcal W_I[p], \qquad N_n = \Delta D_n + E_n
+$$
+
+A lower bound on cancelled size in the bucket. Executions are already removed, so this is not depth [depletion](../liquidity/liquidity-depletion.mdx). The draft's "estimated net withdrawal" is the cumulative form.
+
+## Original formulation
+
+$\bar W_B[b] = \sum_{t\in B}\max(-\Delta(D_t[b] - T_t[b]), 0)$ in the [original draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid.md) and in the FinThesis prototype ([source](https://github.com/flowdrivenml/finthesis/blob/e8e191bb/engine/src/research/spectra/src/spatial.rs)). With 10 displayed, unchanged, and 5 executed in the second interval only, it reports 5 withdrawn although the identity implies 5 **added**. Details and numbers are on [provision and withdrawal](../liquidity/liquidity-provision-withdrawal.mdx).
+
+## Failure modes
+
+Hidden executions inflate $E$ and so deflate withdrawal; a trade attributed to the wrong interval creates a spurious withdrawal in one interval and provision in the next; bucket differences on a moving grid create both from nothing.
+
+## Worked example
+
+Displayed 10 falls to 4 with no trades: withdrawal 6. The same fall with 6 executed: withdrawal 0.
+
+The demonstration follows one price; set Output to 2 for its summed withdrawal.
+
+<FeatureDemo id="liquidity/liquidity-provision-withdrawal" />
+
+## Related
+
+[Provision by price](spatial-liquidity-provision.mdx) · [Interval withdrawal](../liquidity/liquidity-withdrawal.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

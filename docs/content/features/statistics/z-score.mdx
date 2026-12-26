@@ -1,0 +1,61 @@
+---
+status: proposed
+description: Distance of a new value from a reference mean in reference standard deviations.
+kind: feature
+inputs: features
+operators: normalization, rolling-moments
+depends: statistics/rolling-variance
+output: scalar
+incremental: yes
+time: O(1)
+memory: O(W)
+clock: one observation
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: standard score
+preview: z_t = (x_t - \bar x_{t-1})/s_{t-1}
+---
+
+# Z-score
+
+## Summary
+
+The distance of the new value from the reference mean in reference standard deviations.
+
+## Formulation
+
+$$
+z_t = \frac{x_t - \bar x_{t-1}}{s_{t-1}}
+$$
+
+where mean and standard deviation use the $W$ values ending at $t-1$. Dimensionless and unbounded. Undefined if $s_{t-1} = 0$.
+
+**Variant: self-inclusive.** Using a window that contains $x_t$, with the $W-1$ divisor, bounds the score by $\lvert z\rvert \le (W-1)/\sqrt W$ (Samuelson's inequality). With $W = 10$ no value can exceed 2.85, so a threshold of 3 never fires. The two variants are different features.
+
+## Interpretation
+
+A z-score is not a probability. Tail probabilities from the normal table require normality and a stable distribution, which market series usually lack.
+
+## Algorithm, state, complexity
+
+Score first, then update the [rolling variance](rolling-variance.mdx) accumulators with $x_t$. $O(1)$, $O(W)$.
+
+## Parameters
+
+$W$ (at least 2) and the divisor choice. No default is justified here.
+
+## Worked example
+
+Reference $2,4,6$: mean 4, $s = 2$. New value 10: $z = 3$.
+
+<FeatureDemo id="statistics/z-score" />
+
+## Limitations
+
+After a large value enters the window, $s$ inflates and later outliers are masked. See [robust z-score](robust-z-score.mdx).
+
+## Related
+
+[Normalization operator](../operators/normalization.mdx), [quantile rank](quantile-rank.mdx).

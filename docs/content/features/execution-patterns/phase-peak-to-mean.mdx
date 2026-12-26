@@ -1,0 +1,44 @@
+---
+status: proposed
+description: Largest phase-bin volume divided by the average over all bins.
+kind: feature
+inputs: trades
+operators: ratio
+depends: execution-patterns/periodic-phase-profile
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(K)
+clock: trades, reported at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: \frac{\max_bV[b]}{\frac1K\sum_bV[b]}
+---
+
+# Phase peak-to-mean ratio
+
+## Provenance
+
+[original Spectra draft `twap periodic execution detection.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/twap%20periodic%20execution%20detection.md).
+
+## Formulation
+
+$$
+PM_B=\frac{\max_bV_B[b]}{\frac1K\sum_bV_B[b]}\in[1,K]
+$$
+
+The mean includes empty bins; averaging only occupied bins would be a different statistic. 1 is a flat profile, $K$ means all volume in one bin. Undefined for zero volume.
+
+## Limitations
+
+The maximum of $K$ noisy bins exceeds the mean even without structure, more so for few trades. Judge it against earlier data or shuffled times.
+
+## Worked example
+
+Volumes (6, 1, 1, 0): $6/2=3$.
+
+## Demonstration
+
+<FeatureDemo id="execution-patterns/phase-peak-to-mean" />

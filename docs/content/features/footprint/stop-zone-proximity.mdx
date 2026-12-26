@@ -1,0 +1,64 @@
+---
+status: exploratory
+description: Level distance from the close to the nearest level whose volume overlap exceeds a threshold.
+nav: Overlap shelf distance
+kind: feature
+inputs: trades
+operators: quantile
+depends: footprint/representation, footprint/absorption-per-level
+output: scalar
+incremental: delayed
+time: O(L log L) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: Stop Zone Proximity; StopZoneDist
+preview: \min_{i:\,a_i>\tau_a}\lvert i-i_c\rvert
+---
+
+# Distance to the nearest high-overlap level
+
+## Summary
+
+How many levels separate the close from the closest strongly two-sided level. The draft's name refers to stop orders, which are not observed here.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Stop Zone Proximity*, written there as $\min_{i\in I_{highA}}|i-i_c|$.
+
+## Formulation
+
+Notation: $B_i$ and $S_i$ are buyer- and seller-initiated volume at level $i$ of the ladder from the bar low to the bar high, untraded ticks included as zeros; $V_i=B_i+S_i$, $\Delta_i=B_i-S_i$ (see the [footprint representation](representation.mdx)).
+
+The **shelf set** is $H=\{i: a_i>\tau_a\}$ with $a_i=\min(B_i,S_i)$ and
+
+$$
+d=\min_{i\in H}\lvert i-i_c\rvert,
+$$
+
+in levels, $i_c$ being the close level. The draft asks for a percentile-based $\tau_a$ without fixing the population. Proposed default: the nearest-rank $q$-quantile of $a_i$ over all $L$ levels of the finished bar, with a strict inequality. This is causal at bar close.
+
+## Availability and numerical behaviour
+
+Undefined when $H$ is empty, which happens exactly when the threshold equals the largest overlap (for example when all overlaps are equal, when enough levels tie for the maximum, or when $q=1$); do not replace it with 0, which means the close level itself qualifies. With many empty levels the quantile can be 0, and then every two-sided level qualifies.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+Sorted overlaps are $1,1,2,3,4,5,6$. For $q=0.7$ the rank is $\lceil 4.9\rceil=5$, so $\tau_a=4$ and $H=\{101,105\}$. The close is at 102, so $d=1$.
+
+<FeatureDemo id="footprint/stop-zone-proximity" />
+
+## Variants
+
+A threshold from the pooled level overlaps of earlier bars removes the self-reference of a within-bar quantile. A fixed quantity threshold is comparable over time but depends on the instrument.
+
+## Limitations
+
+The draft states that proximity suggests immediate defence. That is a hypothesis. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
+
+## Related
+
+[footprint representation](representation.mdx), [largest high-overlap level](stop-zone-strength.mdx), [distance to the largest volume level](distance-from-close-level-to-liquidity-wall.mdx).

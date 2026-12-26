@@ -1,0 +1,72 @@
+---
+status: proposed
+description: Correlation of a series with its own earlier values.
+kind: feature
+inputs: features
+operators: correlation, lag
+output: scalar
+incremental: yes
+time: O(1) per value and lag
+memory: O(N)
+clock: one observation
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: serial correlation; ACF
+preview: r_k = \gamma_k / \gamma_0
+---
+
+# Autocorrelation
+
+## Summary
+
+Correlation of a series with its own value $k$ observations earlier.
+
+## Formulation
+
+The sample autocorrelation on a window $x_1,\dots,x_N$ with common mean and common denominator:
+
+$$
+r_k = \frac{\sum_{t=k+1}^{N}(x_t-\bar x)(x_{t-k}-\bar x)}{\sum_{t=1}^{N}(x_t-\bar x)^2}
+$$
+
+This normalization guarantees $\lvert r_k\rvert \le 1$ and a non-negative definite sequence, which the [partial autocorrelation](partial-autocorrelation.mdx) recursion relies on. It shrinks long lags toward zero. The alternative, a Pearson correlation of the two overlapping segments with their own means, is a different finite-sample estimator.
+
+## Meaning of the lag
+
+The lag counts observations of the chosen clock. Lag 1 in trade time and lag 1 in one-second bars answer different questions. For trade signs, long positive autocorrelation is a documented feature of the London Stock Exchange data studied by Lillo and Farmer (2004).
+
+## Significance
+
+For independent, identically distributed data $r_k$ is approximately normal with standard error $1/\sqrt N$ for $k \ge 1$, a special case of Bartlett's formula. That band is not valid under heteroskedasticity or for exponentially weighted estimates.
+
+## Parameters
+
+| Parameter | Symbol | Domain |
+| --- | --- | --- |
+| Lag | $k$ | integer $1 \dots N-1$; small relative to $N$ |
+| Window | $N$ | integer |
+
+## Algorithm, state, complexity
+
+Keep the window, $\sum x_t$, $\sum x_t^2$ and $\sum x_t x_{t-k}$, and correct for the end terms when expanding the centred sum. $O(1)$ per value and lag, $O(N)$ memory. A gap resets the lag buffer so no product spans it. Constant windows are undefined.
+
+## Worked example
+
+$1,2,3,4,5$, $k = 1$: deviations $-2,-1,0,1,2$; lagged products $2+0+0+2 = 4$; denominator 10; $r_1 = 0.4$.
+
+<FeatureDemo id="statistics/autocorrelation" />
+
+## Variants
+
+The exponentially weighted estimator of the original draft for signed flow is documented on [signed flow autocorrelation](../order-flow/signed-flow-autocorrelation.mdx), together with a correction of its normalization; it is not repeated here.
+
+## Related
+
+[Sign persistence](sign-persistence.mdx), [lag operator](../operators/lag.mdx), [correlation operator](../operators/correlation.mdx).
+
+## References
+
+- M. S. Bartlett, "On the theoretical specification and sampling properties of autocorrelated time-series", *Supplement to the Journal of the Royal Statistical Society* 8(1), 27–41, 1946. [DOI](https://doi.org/10.2307/2983611). Sampling variance of autocorrelation estimates.
+- F. Lillo and J. D. Farmer, "The long memory of the efficient market", *Studies in Nonlinear Dynamics and Econometrics* 8(3), 2004. [DOI](https://doi.org/10.2202/1558-3708.1226). Empirical long memory of order signs on one exchange; not a claim about other markets.

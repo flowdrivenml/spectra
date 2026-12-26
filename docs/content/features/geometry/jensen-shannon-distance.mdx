@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Square root of the Jensen–Shannon divergence, a bounded metric between two distributions.
+kind: feature
+inputs: features
+operators: distance
+depends: geometry/state-vector
+output: scalar
+incremental: no
+time: O(n) per pair
+memory: O(n)
+clock: consumer's sample times
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: d_{JS}=\sqrt{\mathrm{JSD}(p,q)}
+---
+
+# Jensen–Shannon distance
+
+## Summary
+
+The metric form of the [Jensen–Shannon divergence](../information/js-divergence.mdx), for comparing market-state distributions.
+
+## Formulation
+
+With $M=\tfrac12(p+q)$ and base-2 Kullback–Leibler divergence,
+
+$$
+d_{JS}(p,q)=\sqrt{\tfrac12 D_{KL}(p\,\Vert\,M)+\tfrac12 D_{KL}(q\,\Vert\,M)}
+$$
+
+Terms with $p_k=0$ contribute zero; $M_k$ is positive wherever $p_k$ or $q_k$ is, so no smoothing is needed. $d_{JS}\in[0,1]$. The divergence itself is defined and discussed on the linked page; only its square root satisfies the triangle inequality.
+
+## State and complexity
+
+$O(n)$ per pair. Clamp the divergence at zero before the square root.
+
+## Temporal behaviour and missing data
+
+Undefined if either profile has no mass.
+
+## Worked example
+
+$p=(1,0)$, $q=(0,1)$: $M=(0.5,0.5)$, each divergence to $M$ is 1 bit, $d_{JS}=1$.
+
+## Demonstration
+
+<FeatureDemo id="geometry/jensen-shannon-distance" />
+
+## Limitations
+
+Ignores bin order and total mass, like the [Hellinger distance](hellinger-distance.mdx). Plug-in estimates from sparse counts are biased upward.
+
+## Validation
+
+Symmetry, bounds, triangle inequality.
+
+## References
+
+- Lin, J. (1991). Divergence measures based on the Shannon entropy. *IEEE Transactions on Information Theory*, 37(1), 145–151. [doi:10.1109/18.61115](https://doi.org/10.1109/18.61115). The divergence.
+- Endres, D. M. and Schindelin, J. E. (2003). A new metric for probability distributions. *IEEE Transactions on Information Theory*, 49(7), 1858–1860. [doi:10.1109/TIT.2003.813506](https://doi.org/10.1109/TIT.2003.813506). The square root is a metric.
+
+## Implementation status
+
+Proposed; website demonstration only.

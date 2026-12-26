@@ -1,0 +1,133 @@
+---
+status: proposed
+description: The common per-price-level representation behind every footprint feature, with its direction convention, price grid, bar boundaries and availability.
+nav: Representation
+kind: method
+inputs: trades, bars
+operators: histogram, sum
+output: field
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: footprint; signed footprint; lB.spatial.footprint; volume profile by aggressor
+preview: (B_i, S_i)\;\Rightarrow\;V_i=B_i+S_i,\;\Delta_i=B_i-S_i
+---
+
+# Footprint representation
+
+## Summary
+
+A footprint records, for one sampled bar, how much volume buyers and sellers initiated at each price level. Footprint features are functions of this array, the bar's grid and, where stated, the bar's close or the footprints of earlier bars. It is a map of executions only: it contains no resting orders.
+
+## Provenance
+
+Original Spectra drafts: the notation of the [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md) and the [spatial footprint construction](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spacial_grid_footprints.md) (lB.spatial.footprint).
+
+## Inputs
+
+Trades $(t_k,p_k,q_k,s_k)$ in one processing order, with price $p_k$, quantity $q_k>0$ and aggressor sign $s_k\in\{+1,-1,0\}$; and the boundaries of the bar, from a [sampling rule](../sampling/index.mdx).
+
+## Direction convention
+
+| Name here | Original footprint draft | lB draft | Meaning |
+| --- | --- | --- | --- |
+| $B_i$ | $v_i^{ask}$ | $V_{+}[b]$ | Buyer-initiated volume: the aggressor bought, at the ask |
+| $S_i$ | $v_i^{bid}$ | $V_{-}[b]$ | Seller-initiated volume: the aggressor sold, at the bid |
+| $\Delta_i=B_i-S_i$ | $\delta_i$ | $V[b]$ | Signed delta |
+| $V_i=B_i+S_i$ | $v_i$ | $V_{tot}[b]$ | Total classified volume |
+
+*Bid volume* and *ask volume* name the quote that was executed against, not resting bid or ask depth. Note that the lB draft uses $V[b]$ for **net** volume, whereas $V_i$ here and in the feature draft is **total** volume.
+
+How $s_k$ is obtained, from an exchange flag or an inference rule, belongs to [trade direction](../structural/trade-direction.mdx). Inferred signs are a different input from reported ones and must be recorded as such. Volume with $s_k=0$ is accumulated as unknown volume $U_i$ and is not split between the sides.
+
+## Price grid
+
+With origin $o$ and bucket width $w>0$, fixed for the whole bar, a trade belongs to the left-closed bucket
+
+$$
+g_k=\Big\lfloor\frac{p_k-o}{w}\Big\rfloor .
+$$
+
+Compute it in integer ticks so that boundary prices are unambiguous. The level price $p_i$ is the single price of a one-tick bucket; for wider buckets state whether it is the left edge or the midpoint. Grid choices are discussed under [price grids](../spatial/price-grids.mdx).
+
+The **ladder** of a bar is the contiguous run of buckets from the lowest to the highest bucket with classified volume, indexed $i=1,\dots,L$ from low to high. Interior buckets without trades are levels with $B_i=S_i=0$. Two other sets recur:
+
+- the traded levels $\mathcal A=\{i:V_i>0\}$, over which level ratios $\Delta_i/V_i$ exist;
+- the close level $i_c$, the bucket of the bar's last trade price.
+
+The original draft says only that there are $L$ levels indexed $1,\dots,L$. Including interior empty levels is a choice made here, and it affects every per-level mean, fraction and moment. Pages state when they use $\mathcal A$ instead.
+
+## Formulation
+
+$$
+B_i=\sum_{k\in\text{bar}} q_k\,\mathbf 1[s_k=+1,\ g_k=g(i)],\qquad
+S_i=\sum_{k\in\text{bar}} q_k\,\mathbf 1[s_k=-1,\ g_k=g(i)]
+$$
+
+with $g(i)$ the grid bucket of ladder level $i$. Bar totals are $B=\sum_iB_i$, $S=\sum_iS_i$, $V=B+S$. Where a feature needs execution counts, the representation also keeps trade counts $N_i$, $N_i^{B}$ and $N_i^{S}$. An aggressive order filled against several resting orders may arrive as several trade records, so record which kind of count the feed provides.
+
+Two identities are used throughout:
+
+$$
+V_i-\lvert\Delta_i\rvert=2\min(B_i,S_i),\qquad B_i=\tfrac12(V_i+\Delta_i),\quad S_i=\tfrac12(V_i-\Delta_i).
+$$
+
+The second shows that either $(B_i,S_i)$ or $(V_i,\Delta_i)$ is a complete description. Neither field alone is.
+
+## Algorithm
+
+```text
+on trade (price, qty, side):
+    g = floor((price - origin) / width)
+    cell = cells[g]                    # created on first use
+    if side == +1: cell.B += qty; cell.nB += 1
+    elif side == -1: cell.S += qty; cell.nS += 1
+    else:          cell.U += qty; cell.nU += 1
+    update close price
+    if side != 0: update low and high bucket   # the ladder spans classified volume
+on bar close:
+    emit contiguous ladder, grid metadata, boundaries, close
+    clear cells
+```
+
+A dense array gives constant-time updates when the range is bounded in advance; a sorted map costs $O(\log L)$ and needs no bound. A fixed-capacity array must report out-of-range trades, never drop or clamp them silently.
+
+## Temporal behaviour
+
+The event clock is the trade. The memory and aggregation interval is one bar, and the state is reset at its boundary. The completed footprint, and every bar-level feature of it, becomes available when the closing event is processed: for a time bar this is the first event or timer at or after the boundary, not the last trade inside it. A value read from the open bar is a different, partial output and must be labelled so.
+
+Trades with equal timestamps are applied in processing order, and a trade processed after the boundary event belongs to the next bar.
+
+## Missing data and recovery
+
+A feed gap inside a bar makes its volumes lower bounds: mark the footprint incomplete and do not publish features from it as valid. A bar without classified trades has no ladder; its features are undefined rather than zero. After restoring a checkpoint, the open bar's cells, grid and close price must be identical to those of an uninterrupted run.
+
+## Worked example
+
+Trades in a bar with one-tick buckets: buy 2 and sell 8 at 100; buy 12 and sell 8 at 101; buy 9 and sell 1 at 102; buy 6 and sell 4 at 104, the last trade overall being at 102. Then $L=5$, price 103 is an empty level, $i_c=3$, $V=50$, $\sum_i\Delta_i=8$ and $\sum_i\min(B_i,S_i)=2+8+1+0+4=15$. This fixture is used by the pressure and volume-geometry pages.
+
+## Implementation status
+
+The FinThesis prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) accumulates **net** signed quantity into a fixed number of left-closed buckets above a fixed origin, rejects trades outside them and clears on close. Net volume alone cannot reconstruct $B_i$, $S_i$ or $V_i$, so it cannot supply the features in this catalogue that need them. It stores no counts and no unknown volume.
+
+The representation specified above is not implemented in Spectra. The website demonstrations use a small profile of $(B_i,S_i)$ with one-tick buckets.
+
+## Limitations
+
+- Values depend on bucket width and origin; features from different grids are different features.
+- Offsetting within a bucket makes $\lvert\Delta_i\rvert$ smaller as buckets widen.
+- Very fine buckets fragment the ladder and very wide ones blur structure, as the lB draft notes.
+- Executed volume does not reveal how much liquidity was displayed or how it changed.
+
+## References
+
+- Charles M. C. Lee and Mark J. Ready. Inferring Trade Direction from Intraday Data. *The Journal of Finance* 46(2), 733–746, 1991. [doi:10.1111/j.1540-6261.1991.tb02683.x](https://doi.org/10.1111/j.1540-6261.1991.tb02683.x). A classification method for feeds without an aggressor flag; it does not define footprints.
+
+## Related
+
+[Footprint family](index.mdx), [signed volume](../structural/signed-volume.mdx), [cumulative volume delta](../order-flow/cumulative-volume-delta.mdx), [depth profile](../spatial/depth-profile.mdx) for the resting-order counterpart.

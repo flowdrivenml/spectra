@@ -1,0 +1,81 @@
+---
+status: proposed
+description: Features as stateful operators over ordered events, and the concepts that build them.
+review: verified
+---
+# Mathematical architecture
+
+## Parts of a feature
+
+| Concept | Meaning | Example |
+| --- | --- | --- |
+| Input observation | A record delivered by a source | a trade, a book update |
+| Derived observation | A deterministic function of observations | signed volume, mid-price |
+| Structural state | What the market currently shows, maintained from observations | the reconstructed book |
+| Spatial representation | State or mass indexed by price | a footprint, a depth profile |
+| Transformation | A stateless map | logarithm, ratio |
+| Temporal operator | State carried through time or activity | EWMA, rolling sum |
+| Statistical estimator | A temporal operator that estimates a model quantity | regression slope, entropy |
+| Sampling rule | When rows are emitted | time, volume or imbalance bars |
+| Output projection | Which parts of the state are published | value, validity, coordinates |
+
+A sampling rule does not change what a continuous feature computes; it changes when it is read. An estimator is an interpretation: its page states the model under which the number estimates something.
+
+## The generic operator
+
+$$
+z_i = F(z_{i-1}, e_i;\theta), \qquad y_i = G(z_i;\theta)
+$$
+
+| Symbol | Meaning |
+| --- | --- |
+| $e_i$ | The $i$-th available input event, in processing order |
+| $z_i$ | Internal computational state after $e_i$ |
+| $\theta$ | Parameter configuration, fixed during a run |
+| $F$ | State transition |
+| $G$ | Output function |
+| $y_i$ | Observable result, possibly undefined |
+
+$z_0$ is part of the definition. $F$ and $G$ are deterministic and read no clock or event other than their arguments. It follows that $y_i$ depends only on $e_1,\dots,e_i$: appending events cannot change it (**prefix invariance**), and processing in two batches with $z$ carried across gives the same result as one.
+
+## The cases it covers
+
+| Case | State and events |
+| --- | --- |
+| Stateless transformation | $z$ empty, $y_i = G(e_i)$ |
+| Stateful transformation | $z$ holds the last values needed, as in [differencing](../operators/differencing.mdx) |
+| Rolling operator | $z$ holds a buffer and running statistics; expiry is part of $F$ |
+| Recursive estimator | $z$ is a fixed-size sufficient statistic, as in [RLS](../operators/recursive-least-squares.mdx) |
+| Spatial accumulator | $z$ maps price coordinates to values |
+| Multi-input operator | $e_i$ comes from a deterministic merge of streams; $z$ keeps the latest valid value of each |
+| Bar-local reducer | a boundary event makes $G$ emit and resets $z$ |
+| Bar-driven estimator | the events $e_k$ are completed bars |
+| Hierarchical composition | the output of one operator is an input event of another |
+| Delayed availability | $z$ holds pending items; $G$ emits when the information completes them |
+
+## Delayed availability
+
+Some quantities about event $i$ need later events, for example a price response over the next $\Delta$. The operator stays causal by emitting late:
+
+$$
+y = \big(\text{value}, \;\text{reference index } i, \;\text{availability index } a \ge i\big)
+$$
+
+$F$ keeps item $i$ pending until the event at which the response is complete. Consumers may use the value only from $a$ onward. Stamping it at $i$ is look-ahead.
+
+## Operators as graph nodes
+
+Each node has inputs, a state type, parameters, a clock and an output schema. Edges carry observations or derived observations. Evaluation in topological order for each event gives every node the outputs its inputs produced for that event. A cycle is allowed only through an explicit lag. Details are in [composition](composition.mdx), [computational dependencies](computational-dependencies.mdx) and the [computational graph](../../execution/computational-graph.mdx).
+
+```mermaid From observations to an emitted row
+flowchart LR
+  O[Observations] --> D[Derived observations]
+  O --> M[Structural state]
+  M --> D
+  D --> S[Spatial representation]
+  D --> T[Temporal operators]
+  S --> T
+  T --> E[Estimators]
+  E --> P[Output projection]
+  R[Sampling rule] --> P
+```

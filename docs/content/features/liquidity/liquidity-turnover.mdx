@@ -1,0 +1,56 @@
+---
+status: proposed
+description: Observed order activity and executions at a price relative to its average displayed size.
+nav: Liquidity turnover
+kind: feature
+inputs: trades,l2
+operators: rolling-sum,ratio,weighted-accumulator
+depends: liquidity/liquidity-provision-withdrawal
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: level turnover
+preview: \mathrm{TO}=(P+W+E)/\bar D
+---
+
+# Liquidity turnover
+
+## Formulation
+
+Over a window, with $P$, $W$, $E$ from [provision and withdrawal](liquidity-provision-withdrawal.mdx) and $\bar D$ the [time-weighted size](../spatial/time-weighted-depth.mdx):
+
+$$
+\mathrm{TO} = \frac{P + W + E}{\bar D}, \qquad \bar D > 0
+$$
+
+Dimensionless count of "book sizes" of activity. $\mathrm{TO}/T$ is a rate per second. The executed-only form $E/\bar D$ is consumption turnover; [turnover bars](../sampling/liquidity-turnover-bars.mdx) use a per-trade variant of it as a clock.
+
+## Interpretation
+
+A high value with a flat size is churn a snapshot cannot show. It depends on the publication interval: a faster feed reveals more of $P$ and $W$, so values from different feeds are not comparable.
+
+## Worked example
+
+10 displayed; at 500 ms a sell of 5 is immediately replaced. $E = 5$, $N = +5$, $\bar D = 10$: $\mathrm{TO} = (5 + 0 + 5)/10 = 1$. Between the trade and the next book only $E$ is known and the value reads 0.5.
+
+## Demonstration
+
+<FeatureDemo id="liquidity/liquidity-turnover" />
+
+## Edge cases
+
+Zero average size or zero observed time: undefined.
+
+## Related
+
+[Variability](../spatial/liquidity-variability.mdx) · [Replenishment](liquidity-replenishment.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

@@ -1,0 +1,56 @@
+---
+status: proposed
+description: Executed size, optionally relative to the displayed size it met.
+nav: Liquidity consumption
+kind: feature
+inputs: trades,l2
+operators: rolling-sum,ratio
+depends: spatial/executed-volume-by-price
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: none
+preview: \kappa=E/D_{start}
+---
+
+# Liquidity consumption
+
+## Formulation
+
+$$
+E_I = \sum_{i \in I} q_i \text{ (against side } c\text{)}, \qquad
+\kappa_I = E_I / D_{start}
+$$
+
+with $D_{start} > 0$ the displayed size at the price (or region) in the last book before the interval. $\kappa$ can exceed 1 because of replenishment and hidden size.
+
+Per-trade fractions $q_i / D_i$ against the last pre-trade book, summed, are the statistic of [liquidity turnover bars](../sampling/liquidity-turnover-bars.mdx). That sum differs from $\kappa_I$ because its denominator moves.
+
+## Interpretation
+
+How much of the offered size was taken. Consumption is observed from trades; it is not the same as depth [depletion](liquidity-depletion.mdx).
+
+## Worked example
+
+10 displayed at 99, a sell of 6 executes: $\kappa = 0.6$, whatever the size does afterwards.
+
+Set Output to 1 in the demonstration to see consumption (0.6 after the sell).
+
+<FeatureDemo id="liquidity/liquidity-retention" />
+
+## Edge cases
+
+$D_{start} = 0$ or unknown: no ratio. Unknown trade side cannot be attributed.
+
+## Related
+
+[Executed volume by price](../spatial/executed-volume-by-price.mdx) · [Retention](liquidity-retention.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

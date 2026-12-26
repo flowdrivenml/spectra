@@ -1,0 +1,88 @@
+---
+status: proposed
+description: Classified traded volume of one footprint bar, summed over all price levels.
+nav: Total volume
+kind: feature
+inputs: trades
+operators: sum
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trade updates, published at bar close
+provenance: established-indicator
+review: verified
+fitted: no
+implementation: demonstration
+aliases: TotalVolume; bar volume; footprint volume
+preview: \sum_i V_i
+---
+# Total Volume
+
+## Summary
+
+The size of the footprint: all buyer-initiated plus seller-initiated quantity in the bar.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Total Volume”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{TotalVolume} = \sum_i v_i
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+V=\sum_{i=1}^{L}V_i=B+S
+$$
+
+The grid does not affect it. It is the ordinary bar volume minus unknown-direction volume $U$; with a feed that flags every trade, $U=0$ and it is bar volume. It should therefore be taken from the sampled bar rather than recomputed, and reconciling the two is a useful integrity check.
+
+## Algorithm
+
+Add each classified trade quantity to one counter and reset at the bar boundary.
+
+## Missing data and numerical behaviour
+
+Zero only for a footprint without classified trades. Base units, quote notional and contracts give different features; record the unit. Use integer quantity units to avoid accumulation error.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+$10+20+10+0+10=50$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/total-volume" />
+
+## Variants
+
+Notional volume $\sum p\,q$ is computed from trade prices, not from bucket representatives, and is a separate feature.
+
+## Limitations
+
+Strongly dependent on bar construction: under volume bars it is nearly constant by design.
+
+## Validation
+
+Equals $B+S$ and, with all sides known, the bar's volume.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Total delta](total-delta.mdx), [mean level volume](mean-per-level-volume.mdx), [volume bars](../sampling/volume-bars.mdx).

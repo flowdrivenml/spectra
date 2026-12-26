@@ -1,0 +1,90 @@
+---
+status: proposed
+description: The number of grid levels from the highest-volume level to the nearer end of the bar's range.
+nav: Extreme-to-wall distance
+kind: feature
+inputs: trades
+operators: absolute-value, difference
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: ExtremeToWallDist
+preview: \min(i^{\star}-1,\;L-i^{\star})
+---
+# Distance from Extremes to Liquidity Wall
+
+## Summary
+
+Whether the busiest price sits at an edge of the bar or inside it.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Distance from Extremes to Liquidity Wall”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{ExtremeToWallDist} = \min(\lvert i^\star-i_{low}\rvert, \lvert i^\star-i_{high}\rvert)
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+With $i_{low}=1$ and $i_{high}=L$:
+
+$$
+d_e=\min\big(i^\star-1,\;L-i^\star\big),\qquad 0\le d_e\le\Big\lfloor\frac{L-1}{2}\Big\rfloor
+$$
+
+It is 0 when the node is the high or the low. It does not say which of the two; the position $(i^\star-1)/(L-1)\in[0,1]$ does, and is offered below as a variant.
+
+## Algorithm
+
+Find the node at the close and compare its two end distances.
+
+## Missing data and numerical behaviour
+
+Undefined for an empty footprint. Bars with one or two levels always give 0. A tie for the maximum is resolved toward the close, which can move the node away from an extreme.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+Node position 2 of 5: $\min(1,3)=1$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/distance-from-extremes-to-liquidity-wall" />
+
+## Variants
+
+**Relative position** $(i^\star-1)/(L-1)$, or $d_e/\lfloor(L-1)/2\rfloor$ for a unit-free edge distance; both need $L\ge2$ and $L\ge3$ respectively.
+
+## Limitations
+
+The draft suggests central walls stabilize price and extreme walls act as rejection zones. Neither is established.
+
+## Validation
+
+Unchanged when the ladder is mirrored, provided no tie for the maximum exists.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Highest-volume level](liquidity-wall-level.mdx), [volume near extremes](volume-near-extremes-vs-mid.mdx).

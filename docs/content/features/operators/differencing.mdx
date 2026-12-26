@@ -1,0 +1,48 @@
+---
+status: proposed
+description: Subtracts the value k positions earlier from the current value.
+kind: operator
+inputs: features
+operators: lag, difference
+depends: 
+output: scalar
+incremental: yes
+time: O(1)
+memory: O(k)
+clock: the differenced index
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: delta; first difference; change
+preview: \Delta_k x_i = x_i - x_{i-k}
+---
+# Differencing
+
+## Summary
+
+$$
+\Delta_k x_i = x_i - x_{i-k} = (1 - L^k)\,x_i
+$$
+
+where $L$ is the [lag](lag.mdx). Warm-up is $k$ observations, and a gap restarts it.
+
+## Identities
+
+$\Delta_k x_i = \sum_{j=0}^{k-1} \Delta_1 x_{i-j}$: a $k$-step difference is the [rolling sum](rolling-sum.mdx) of one-step differences. The [cumulative sum](cumulative-sum.mdx) of $\Delta_1 x$ recovers $x_i - x_0$, not $x_i$.
+
+## What a difference is not
+
+The difference of a stock quantity is a net change. Visible depth satisfies $D_i - D_{i-1} = A_i - C_i - E_i$ (additions, cancellations, executions), so $\Delta D$ alone cannot separate them; the [liquidity family](../liquidity-and-impact.mdx) treats this. On a price grid that moves with the mid, a difference between equal indices can compare different prices ([spatial family](../spatial.mdx)).
+
+## Worked example
+
+$k=1$ on $5, 8, 6$: undefined, $3$, $-2$.
+
+## Demonstration
+
+<FeatureDemo id="operators/differencing" />
+
+## Numerical behaviour and validation
+
+See [cancellation](difference.mdx#numerical-behaviour-and-validation). Differencing amplifies noise: for uncorrelated noise the variance of $\Delta_1$ is twice that of the input. Test the telescoping identity.

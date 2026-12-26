@@ -1,0 +1,56 @@
+---
+status: proposed
+nav: Directional proxies
+description: Signed bucket imbalance over the VPIN window, keeping the direction that VPIN discards.
+kind: feature
+inputs: trades
+operators: rolling-sum
+depends: toxicity/equal-volume-buckets
+output: scalar
+incremental: yes
+time: O(1) per bucket
+memory: O(n)
+clock: completed volume bucket
+provenance: new-extension
+review: corrected
+fitted: no
+implementation: demonstration
+preview: D_\tau = \frac{1}{nV}\sum (V^B_j - V^S_j)
+---
+# Directional flow toxicity proxy
+
+## Summary
+
+Which side of the book has been absorbing the one-sided flow.
+
+## Formulation
+
+$$
+D_\tau = \frac{1}{nV} \sum_{j=\tau-n+1}^{\tau} (V^B_j - V^S_j) \in [-1, 1]
+$$
+
+By the triangle inequality $\lvert D_\tau \rvert \le \text{VPIN}_\tau$, with equality exactly when all non-zero bucket imbalances share a sign.
+
+## Redundancy
+
+$D_\tau$ is the plain signed [trade imbalance](../order-flow/trade-imbalance.mdx) of the last $nV$ units of volume; bucketing only quantizes its window. It should be computed from the same stored buckets as [VPIN](vpin.mdx), not separately. Positive $D$ means aggressive buying, so passive **sellers** are the exposed side.
+
+## Parameters and missing data
+
+$V$, $n$, classification, gap rule: all inherited from the buckets. No value until $n$ buckets.
+
+## Worked example
+
+Bucket imbalances $0.2, 0.4, -0.3$ with $n = 3$: $D = 0.1$ and VPIN $= 0.3$.
+
+## Demonstration
+
+<FeatureDemo id="toxicity/directional-toxicity" />
+
+## Limitations
+
+One-sided flow is not the same as flow that loses money for the passive side; that is [measured by markouts](adverse-selection-markout.mdx).
+
+## Related
+
+[Toxicity persistence](toxicity-persistence.mdx)

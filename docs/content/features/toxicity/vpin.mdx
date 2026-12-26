@@ -2,6 +2,21 @@
 status: proposed
 description: Specification of VPIN, separating causal from whole-session bucket sizing.
 note: Specification draft · not implemented in Spectra
+kind: feature
+inputs: trades
+operators: rolling-sum, absolute-value
+depends: toxicity/equal-volume-buckets, structural/trade-direction
+output: series
+incremental: yes
+time: amortized O(1) per trade plus O(1) per bucket
+memory: O(n)
+clock: completed volume bucket
+provenance: established-indicator
+review: corrected
+fitted: no
+implementation: toxicflow
+aliases: volume-synchronized probability of informed trading; VPIN (Volume-Synchronized Toxicity)
+preview: \frac{1}{nV}\sum_{j} \lvert V^B_j - V^S_j \rvert
 ---
 # VPIN
 
@@ -11,7 +26,9 @@ Volume-synchronized probability of informed trading (VPIN) is the average absolu
 
 ## Motivation and interpretation
 
-Sampling in volume time gives busy periods more observations. Easley, López de Prado and O'Hara (2012) propose VPIN as a measure of flow toxicity. Its predictive value is disputed, notably by Andersen and Bondarenko (2014). Spectra would compute it and take no position.
+Sampling in volume time gives busy periods more observations. Easley, López de Prado and O'Hara (2012) propose VPIN as a measure of flow toxicity. Its predictive value is [disputed](#the-academic-disagreement). Spectra would compute it and take no position.
+
+This page holds the shared definition. The classification variants have their own pages: [aggressor flag](aggressor-vpin.mdx) and [bulk volume classification](bulk-volume-vpin.mdx). Bucket construction is defined in [equal-volume buckets](equal-volume-buckets.mdx).
 
 ## Inputs
 
@@ -93,13 +110,33 @@ With $V = 10$, trades buy 6, sell 7 give bucket 1: buy 6, sell 4, imbalance 0.2,
 
 <VpinBuckets />
 
+<FeatureDemo id="toxicity/vpin" />
+
 ## Output
 
 Raw series: `vpin`, `bucket_end_time`, `buckets_in_window`, `bucket_volume`, `volume_source`, `valid`. Aligned to another clock, add `age` and judge `valid` again at the boundary.
 
+## Parameter calibration
+
+$V$, $n$, the classifier and any threshold are calibrated on data that ends before the period they are applied to, then recorded with the output. Changing any of them changes the raw series; a threshold change does not.
+
+## The academic disagreement
+
+| Source | Position |
+| --- | --- |
+| Easley, López de Prado, O'Hara (2012) | VPIN, with bulk volume classification, is a useful indicator of short-term, toxicity-induced volatility |
+| Andersen and Bondarenko (2014), E-mini S&P 500 | A poor predictor of short-run volatility; reached its all-time high after the flash crash, not before; predictive content due mainly to a mechanical relation with trading intensity |
+| Easley, López de Prado, O'Hara, rejoinder (2014) | The critique's conclusions are incorrect; far from replicating the results, it attacks a method and an analysis the authors did not advocate or perform |
+| Andersen and Bondarenko, reply (2014) | Results depend on trade classification; no incremental predictive power for volatility once current volume and volatility are controlled for |
+| Andersen and Bondarenko (2015) | Against an accurate benchmark, bulk classification is inferior to a tick rule, and VPIN predicts volatility solely through classification errors that rise with volatility |
+| Chakrabarty, Pascual, Shkilko (2015), equities | Tick rule and Lee-Ready classify significantly better than bulk volume classification and give more accurate VPIN estimates; bulk order imbalances are comparable in explaining returns, liquidity and trading costs |
+| Pöppe, Moos, Schiereck (2016) | VPIN and the identification of toxic periods differ substantially between classification schemes |
+
+These studies use particular markets, periods and constructions. They do not settle the question for crypto perpetuals with exchange-reported aggressor flags, where classification error is largely absent but the other objections, especially the link to volume and volatility, still need testing. Toxicflow's [conditional-toxicity pilot](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/experiments/p3/README.md) was designed to test incremental value against controls; its README reports no stable contribution, in results the repository marks as archived and not reproducible.
+
 ## Limitations
 
-Depends heavily on $V$, $n$ and classification. Measures imbalance, not information. Correlates with volatility and volume, which research must control for.
+Depends heavily on $V$, $n$ and classification. Measures imbalance, not information; it is not an estimate of [PIN](pin.mdx) in any verified sense. Correlates with volatility and volume, which research must control for.
 
 ## Validation
 
@@ -107,8 +144,13 @@ Exact fixtures including split trades; prefix invariance for causal forms; parit
 
 ## References
 
-- D. Easley, M. López de Prado and M. O'Hara, "Flow Toxicity and Liquidity in a High-Frequency World", *Review of Financial Studies* 25(5), 2012.
-- T. Andersen and O. Bondarenko, "VPIN and the Flash Crash", *Journal of Financial Markets* 17, 2014.
+- D. Easley, M. López de Prado and M. O'Hara, "Flow Toxicity and Liquidity in a High-frequency World", *Review of Financial Studies* 25(5), 1457-1493, 2012. [doi:10.1093/rfs/hhs053](https://doi.org/10.1093/rfs/hhs053)
+- T. Andersen and O. Bondarenko, "VPIN and the flash crash", *Journal of Financial Markets* 17, 1-46, 2014. [doi:10.1016/j.finmar.2013.05.005](https://doi.org/10.1016/j.finmar.2013.05.005)
+- D. Easley, M. López de Prado and M. O'Hara, "VPIN and the Flash Crash: A rejoinder", *Journal of Financial Markets* 17, 47-52, 2014. [doi:10.1016/j.finmar.2013.06.007](https://doi.org/10.1016/j.finmar.2013.06.007)
+- T. Andersen and O. Bondarenko, "Reflecting on the VPIN dispute", *Journal of Financial Markets* 17, 53-64, 2014. [doi:10.1016/j.finmar.2013.08.002](https://doi.org/10.1016/j.finmar.2013.08.002)
+- T. Andersen and O. Bondarenko, "Assessing Measures of Order Flow Toxicity and Early Warning Signals for Market Turbulence", *Review of Finance* 19(1), 1-54, 2015. [doi:10.1093/rof/rfu041](https://doi.org/10.1093/rof/rfu041)
+- B. Chakrabarty, R. Pascual and A. Shkilko, "Evaluating trade classification algorithms: Bulk volume classification versus the tick rule and the Lee-Ready algorithm", *Journal of Financial Markets* 25, 52-79, 2015. [doi:10.1016/j.finmar.2015.06.001](https://doi.org/10.1016/j.finmar.2015.06.001)
+- T. Pöppe, S. Moos and D. Schiereck, "The sensitivity of VPIN to the choice of trade classification algorithm", *Journal of Banking & Finance* 73, 165-181, 2016. [doi:10.1016/j.jbankfin.2016.08.006](https://doi.org/10.1016/j.jbankfin.2016.08.006)
 
 ## Implementation status
 

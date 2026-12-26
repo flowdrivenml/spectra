@@ -1,0 +1,71 @@
+---
+status: proposed
+description: Realized variance with the jump proxy removed.
+kind: feature
+inputs: features
+operators: difference, clipping
+depends: volatility/jump-variation
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: cont_var
+preview: \max(RV_t-J_t,0)
+---
+
+# Continuous variance
+
+## Summary
+
+The part of the bar's variance attributed to continuous movement.
+
+## Provenance
+
+`cont_var` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “cont_var — Continuous Variance Component”.
+
+## Formulation
+
+$$C_t = \max(RV_t - J_t,\,0), \qquad J_t = \max(RV_t-c\,BV_t,0)$$
+
+The outer maximum never acts, because $J_t \le RV_t$ for $c\ge0$. Substituting gives
+
+$$C_t = \min(RV_t,\; c\,BV_t).$$
+
+So this is bipower variation capped at RV, not a separate measurement.
+
+## State, timing and missing data
+
+Computed at bar close from the bar's $RV_t$ and $BV_t$. Null when the bar has fewer than two returns; a bar containing a gap is flagged incomplete.
+
+## Edge cases and limitations
+
+Where zero returns collapse BV, $C_t$ collapses with it.
+
+## Worked example
+
+Returns $2,-2,10,-2$, $c=1$: $\min(112, 69.12) = 69.12$ bp².
+
+## Demonstration
+
+<FeatureDemo id="volatility/cont-var" />
+
+## Output
+
+`cont_var`, unit: bp², one value per completed bar, available at its close.
+
+## Validation
+
+$C_t + J_t = RV_t$ exactly.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Continuous share](cont-ratio.mdx).

@@ -1,0 +1,59 @@
+---
+status: proposed
+description: Order statistics of a window or stream, with an explicit interpolation rule.
+kind: operator
+inputs: features
+operators: quantile
+depends: 
+output: scalar
+incremental: yes
+time: O(log W) with an ordered structure; O(W log W) by sorting
+memory: O(W)
+clock: entry and expiry
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: percentile; rolling median
+preview: x_{(h)},\ h = (n-1)q
+---
+# Quantile estimator
+
+## Formulation
+
+For sorted values $x_{(0)} \le \dots \le x_{(n-1)}$, position $h = (n-1)q$ and $i = \lfloor h\rfloor$:
+
+$$
+Q(q) = x_{(i)} + (h - i)\,\big(x_{(i+1)} - x_{(i)}\big)
+$$
+
+This is definition 7 in the taxonomy of Hyndman and Fan (1996). Other definitions give different values on small samples, so the choice is part of feature identity. The median is $Q(0.5)$.
+
+## State and algorithm
+
+Exact rolling quantiles keep the window in arrival order and in value order (balanced tree, two heaps with lazy deletion, or counts over an integer tick domain). Streaming approximations such as the P² algorithm of Jain and Chlamtac (1985) use constant memory, do not support expiry and carry no worst-case error bound.
+
+## Uses and hazards
+
+Quantile thresholds define regimes and clipping bounds. A threshold computed from the whole sample is not causal. Excluding or including the current value changes the meaning of "above the 90th percentile".
+
+## Warm-up and missing data
+
+First output at $W$ valid values. Invalid observations are not inserted; say whether they still consume a window slot.
+
+## Worked example
+
+$7,1,5,3,9$, $q=0.9$: sorted $1,3,5,7,9$, $h = 3.6$, $Q = 7 + 0.6 \cdot 2 = 8.2$.
+
+## Demonstration
+
+<FeatureDemo id="operators/quantile" />
+
+## Validation
+
+$Q$ is non-decreasing in $q$, $Q(0)$ and $Q(1)$ are the extremes, and monotone affine transforms pass through. Compare with a reference library configured for the same definition.
+
+## References
+
+- Hyndman, R. J. and Fan, Y. (1996). Sample quantiles in statistical packages. *The American Statistician*, 50(4), 361–365. [doi:10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566)
+- Jain, R. and Chlamtac, I. (1985). The P² algorithm for dynamic calculation of quantiles and histograms without storing observations. *Communications of the ACM*, 28(10), 1076–1085. [doi:10.1145/4372.4378](https://doi.org/10.1145/4372.4378)

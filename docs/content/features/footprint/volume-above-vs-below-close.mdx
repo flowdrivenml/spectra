@@ -1,0 +1,89 @@
+---
+status: proposed
+description: Traded volume in levels strictly above and strictly below the closing price's bucket.
+nav: Volume above and below close
+kind: feature
+inputs: trades
+operators: sum
+depends: footprint/representation
+output: vector
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: VolAbove; VolBelow
+preview: \big(\sum_{i>i_c}V_i,\;\sum_{i<i_c}V_i\big)
+---
+# Volume Above vs Below Close
+
+## Summary
+
+Splits the bar's executed volume around where it ended.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Volume Above vs Below Close”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{VolAbove}=\sum_{i>i_c}v_i,\quad\text{VolBelow}=\sum_{i<i_c}v_i
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+V^{\uparrow}=\sum_{i>i_c}V_i,\qquad V^{\downarrow}=\sum_{i<i_c}V_i,\qquad
+V^{\uparrow}+V^{\downarrow}+V_{i_c}=V
+$$
+
+The close level belongs to neither side. A dimensionless summary, labelled as a variant, is $(V^\uparrow-V^\downarrow)/V\in[-1,1]$.
+
+## Algorithm
+
+Volumes per level are kept during the bar; the split needs the close, so it is computed at the boundary. A running version against the latest price must move volume between sides when price changes.
+
+## Missing data and numerical behaviour
+
+One side is exactly zero when the bar closes at its high or low. Undefined if the close bucket is outside the classified ladder.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+Close $102$: above are prices $103,104$ with $0+10=10$; below are $100,101$ with $10+20=30$; at the close $10$. The demonstration headline is $V^\uparrow$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/volume-above-vs-below-close" />
+
+## Variants
+
+Bid and ask volumes split the same way give support and resistance mass in the local-window family.
+
+## Limitations
+
+The draft uses this to infer support versus resistance. Volume above a close is history of executions, not orders waiting there; the reading is a hypothesis.
+
+## Validation
+
+The three parts reconcile with total volume; mirroring prices around the close swaps the two sides.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Volume above and below VWAP](volume-above-vs-below-vwap.mdx), [total volume](total-volume.mdx).

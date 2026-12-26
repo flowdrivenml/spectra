@@ -1,0 +1,81 @@
+---
+status: proposed
+description: First difference of the share of absolute delta held by the largest level.
+nav: Change in delta concentration
+kind: feature
+inputs: trades, bars
+operators: lag, differencing, ratio
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(L) per bar close
+memory: O(L) for the previous bar
+clock: bar close
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+preview: c_t-c_{t-1}
+---
+# Change in Delta Concentration
+
+## Summary
+
+Whether this bar's imbalance sat more or less at a single price than the previous bar's.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section H, heading “Change in Delta Concentration”. Drafted formula:
+
+$$
+\text{DeltaConcentration}^{(t)}-\text{DeltaConcentration}^{(t-1)}
+$$
+
+## Formulation
+
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+
+$$
+\Delta c_t=c_t-c_{t-1},\qquad c_t=\frac{\max_i\lvert\delta_i^{(t)}\rvert}{\sum_i\lvert\delta_i^{(t)}\rvert}\in[0,1]
+$$
+
+with $c_t$ from [delta concentration](delta-concentration.mdx). Each bar is reduced to a scalar first, so price alignment is irrelevant. $\Delta c_t\in(-1,1)$.
+
+## Corrections, alternatives and interpretation
+
+Undefined if either bar has zero absolute delta; do not substitute $c=0$. Since $c_t\ge1/L_t$, the floor moves with the number of levels, so part of a change can come from bar range alone. The draft's "rising concentration often precedes breakouts or defenses" is a hypothesis with no evidence attached.
+
+## State, timing and missing data
+
+Keeps the previous bar's scalar; evaluated at the close of bar $t$ (O(L) per bar close) and available then. The first bar, and the first bar after a feed gap or session reset, has no predecessor and yields no value.
+
+## Worked example
+
+Four absolute price levels, previous bar first. Buys $B^{(t-1)}=(2,4,6,0)$, sells $S^{(t-1)}=(4,4,2,0)$; buys $B^{(t)}=(1,3,9,5)$, sells $S^{(t)}=(3,3,3,1)$. Hence $v^{(t-1)}=(6,8,8,0)$, $v^{(t)}=(4,6,12,6)$, $\delta^{(t-1)}=(-2,0,4,0)$ and $\delta^{(t)}=(-2,0,6,4)$. $c_{t-1}=4/6$, $c_t=6/12$, so $\Delta c_t=-1/6=-0.1667$.
+
+Result: $\approx-0.1667$.
+
+## Demonstration
+
+<FeatureDemo id="footprint/change-in-delta-concentration" />
+
+## Output
+
+One scalar per bar: dimensionless, in $(-1,1)$.
+
+## Limitations
+
+The largest level may be a different price in each bar; the number does not show it.
+
+## Validation
+
+- Scaling either bar's deltas by a positive constant changes nothing.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) stores signed net volume per price bucket, which is enough to derive this input, but it does not compute the feature.
+
+## Related
+
+[delta concentration](delta-concentration.mdx), [herfindahl index of absolute delta shares](herfindahl-index-of-absolute-delta-shares.mdx), [change in wall location](change-in-wall-location.mdx).

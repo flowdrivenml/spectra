@@ -1,0 +1,103 @@
+---
+status: proposed
+nav: Hasbrouck-style lambda
+description: Recursive impact of signed square-root notional flow on returns, controlling for lagged returns.
+kind: feature
+inputs: trades, quotes, bars
+operators: recursive-least-squares, lag
+depends: structural/trade-direction, structural/mid-price
+output: scalar
+incremental: yes
+time: O(1) per trade, O((1+L)^2) per bar
+memory: O((1+L)^2)
+clock: completed bar
+provenance: adaptation
+review: verified
+fitted: yes
+implementation: demonstration
+aliases: lC.impact.hasbrouck_lambda.var.rls; Impact Coefficient (Hasbrouck-type λ)
+preview: r_k = \lambda Q_k + \sum_{\ell=1}^{L} \phi_\ell r_{k-\ell} + \varepsilon_k
+---
+# Hasbrouck-style impact coefficient
+
+## Summary
+
+A recursive regression of the bar's log mid return on signed square-root notional flow, with $L$ lagged returns as controls.
+
+## Provenance
+
+This is the original Spectra draft. It combines two ideas and reproduces neither paper:
+
+- the regressor $\sum \text{sign}\,\sqrt{\text{dollar volume}}$ is the form used for the intraday $\lambda$ in Hasbrouck (2009) and Goyenko, Holden and Trzcinka (2009), who use five-minute intervals and no return lags;
+- lagged returns echo the vector autoregression of Hasbrouck (1991), which also has lagged trades, a trade equation and an impulse response. That measure is [documented separately](var-price-impact.mdx).
+
+The draft calls itself "VAR-style"; it is a single equation, not a VAR.
+
+## Notation and formulation
+
+Trade $j$: price $p_j$, quantity $v_j$, sign $b_j$; notional $q_j = p_j v_j$ (times the contract multiplier). Bar flow and return:
+
+$$
+Q_k = \sum_{j \in k} b_j \sqrt{q_j}, \qquad r_k = \ln m_k - \ln m_{k-1}
+$$
+
+$$
+r_k = \lambda Q_k + \sum_{\ell=1}^{L} \phi_\ell r_{k-\ell} + \varepsilon_k, \qquad z_k = (Q_k, r_{k-1}, \dots, r_{k-L})^\top
+$$
+
+The square root applies per trade, so splitting one order into $n$ equal prints multiplies its contribution by $\sqrt n$. The feature depends on how the venue reports trades.
+
+## Algorithm
+
+With $\rho = 2^{-1/h}$, [recursive least squares](../operators/recursive-least-squares.mdx):
+
+$$
+K_k = \frac{P_{k-1} z_k}{\rho + z_k^\top P_{k-1} z_k}, \quad
+\beta_k = \beta_{k-1} + K_k (r_k - \beta_{k-1}^\top z_k), \quad
+P_k = \frac{P_{k-1} - K_k z_k^\top P_{k-1}}{\rho}
+$$
+
+$\hat\lambda_k$ is the first element of $\beta_k$. There is no intercept. Keep $P$ symmetric after each step. The update needs $L$ earlier returns of the same segment, so the first one uses $L+2$ bar-close mids.
+
+## Parameters
+
+| Parameter | Domain | Effect |
+| --- | --- | --- |
+| $h$ | $> 0$ bars | Adaptation speed |
+| $L$ | integer $\ge 0$ | Return controls |
+| $\gamma$ | $> 0$, $P_0 = \gamma I$ | Weight of the zero prior |
+| Warm-up | bars | Draft: at least $5(1+L)$ |
+
+## Numerical behaviour
+
+The draft's single scalar $\gamma$ is **not scale free**: $Q$ is of order $\sqrt{\text{currency}}$ and $r$ of order $10^{-4}$, so the same prior variance shrinks $\lambda$ and $\phi$ by very different amounts. Use a diagonal $P_0$ matched to each regressor's scale, or standardize with trailing (never whole-sample) scales. Covariance windup occurs as for the [recursive Kyle estimator](recursive-kyle-lambda.mdx).
+
+## Missing data
+
+Return lags must not cross a gap. Keep $\beta$ and $P$ or reset them, by declared policy. Unknown signs add nothing to $Q$; report their notional share.
+
+## Worked example
+
+With $L = 0$, $h = 1$, $\gamma = 1$ the recursion reduces to $J_k = J_{k-1}/2 + Q_k^2$, $b_k = b_{k-1}/2 + Q_k r_k$, $\hat\lambda_k = b_k / J_k$, $J_0 = 1$, $b_0 = 0$. For one buy of quantity 10 at price 102 and a mid move 101 to 103: $Q = \sqrt{1020} = 31.94$, $r = 0.019608$, $J = 1020.5$, $\hat\lambda = 6.14 \times 10^{-4}$. The next two bars give $5.23 \times 10^{-4}$ and $6.90 \times 10^{-4}$.
+
+## Demonstration
+
+<FeatureDemo id="impact/hasbrouck-lambda" />
+
+## Output
+
+$\hat\lambda$ (return per square-root currency), $\hat\phi_\ell$, prediction error, $Q_k$, validity.
+
+## Limitations
+
+Contemporaneous association; $Q_k$ is endogenous to the return in the same bar. Lag controls do not identify causality.
+
+## References
+
+- J. Hasbrouck, "Trading Costs and Returns for U.S. Equities: Estimating Effective Costs from Daily Data", *Journal of Finance* 64(3), 2009. [doi:10.1111/j.1540-6261.2009.01469.x](https://doi.org/10.1111/j.1540-6261.2009.01469.x)
+- R. Goyenko, C. Holden and C. Trzcinka, "Do liquidity measures measure liquidity?", *Journal of Financial Economics* 92(2), 2009. [doi:10.1016/j.jfineco.2008.06.002](https://doi.org/10.1016/j.jfineco.2008.06.002)
+- [Original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_impact_hasbrouck_lambda_var_rls.md)
+
+## Related
+
+[VAR price impact](var-price-impact.mdx) · [Recursive Kyle](recursive-kyle-lambda.mdx)

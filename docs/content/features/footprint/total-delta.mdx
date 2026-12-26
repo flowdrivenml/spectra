@@ -1,0 +1,86 @@
+---
+status: proposed
+description: Net aggressive volume of one footprint bar: buyer-initiated minus seller-initiated quantity summed over all price levels.
+nav: Total delta
+kind: feature
+inputs: trades
+operators: sum
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trade updates, published at bar close
+provenance: established-indicator
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: TotalDelta; bar delta; footprint delta
+preview: \sum_i \Delta_i = B - S
+---
+# Total Delta
+
+## Summary
+
+The signed difference between aggressive buying and aggressive selling in one bar. Positive means more volume was initiated by buyers.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Total Delta”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{TotalDelta} = \sum_{i \in \mathcal I} \delta_i
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+\text{TotalDelta}=\sum_{i=1}^{L}\Delta_i=\sum_{i=1}^{L}B_i-\sum_{i=1}^{L}S_i=B-S
+$$
+
+Units are those of traded quantity, and $-V\le\text{TotalDelta}\le V$ for total classified volume $V$.
+
+The value does not depend on the price grid: any assignment of trades to levels gives the same sum. It therefore needs no footprint at all. It equals the sum of [signed volume](../structural/signed-volume.mdx) over the bar, which is the increment of [cumulative volume delta](../order-flow/cumulative-volume-delta.mdx) between the two bar boundaries.
+
+## Algorithm
+
+Keep one signed integer: add the quantity of each buyer-initiated trade, subtract that of each seller-initiated trade, and reset at the bar boundary. Unknown-direction trades leave it unchanged.
+
+## Missing data and numerical behaviour
+
+A bar with no classified trade is undefined as a footprint, which is different from a balanced bar with value 0. Report the unknown-direction volume beside the value, because an unclassified share $U$ means the true difference can lie anywhere within $\pm U$ of the reported one.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+Level deltas $(-6,4,8,0,2)$ sum to $8$; equivalently $B=29$, $S=21$, so $B-S=8$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/total-delta" />
+
+## Limitations
+
+The same total arises from one large print or from many small ones, and from pressure at the high or at the low. Aggressor volume is not net buying by the market as a whole: every trade has both a buyer and a seller.
+
+## Validation
+
+Equals the sum of signed trade quantities between the boundaries for every grid width; changes sign when all aggressor sides are flipped.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Volume delta](../order-flow/volume-delta.mdx), the same quantity over any window; [net imbalance ratio](net-imbalance-ratio.mdx), [total absolute delta](total-absolute-delta.mdx), [total volume](total-volume.mdx).

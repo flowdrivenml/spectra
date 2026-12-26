@@ -1,0 +1,59 @@
+---
+status: proposed
+description: Correlation between values k steps apart after removing the values between them.
+kind: feature
+inputs: features
+operators: correlation, regression
+depends: statistics/autocorrelation
+output: scalar
+incremental: yes
+time: O(K^2) per emission
+memory: O(N + K)
+clock: one observation
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: PACF
+preview: \phi_{kk}
+---
+
+# Partial autocorrelation
+
+## Summary
+
+The correlation between $x_t$ and $x_{t-k}$ left after the linear effect of the values between them is removed. It is the last coefficient of the best linear autoregression of order $k$.
+
+## Formulation (Durbin–Levinson)
+
+$$
+\phi_{11} = r_1, \qquad \phi_{kk} = \frac{r_k - \sum_{j=1}^{k-1}\phi_{k-1,j}\,r_{k-j}}{1 - \sum_{j=1}^{k-1}\phi_{k-1,j}\,r_j}, \qquad \phi_{k,j} = \phi_{k-1,j} - \phi_{kk}\,\phi_{k-1,k-j}
+$$
+
+with $r_k$ from [autocorrelation](autocorrelation.mdx). The sequence from those estimates satisfies $\lvert\phi_{kk}\rvert \le 1$. For an autoregression of order $p$, the population values beyond $p$ are zero.
+
+## Algorithm, state, complexity
+
+Maintain $r_1,\dots,r_K$ incrementally ($O(K)$ per value), then run the recursion at emission time in $O(K^2)$. A denominator near zero means the series is almost perfectly predictable at that order; report no value.
+
+## Temporal behaviour
+
+As for autocorrelation; available when the last value of the window arrives.
+
+## Worked example
+
+$1,2,3,4,5$: $r_1 = 0.4$, $r_2 = -0.1$, so $\phi_{22} = (-0.1 - 0.16)/(1 - 0.16) = -0.3095$.
+
+<FeatureDemo id="statistics/partial-autocorrelation" />
+
+## Limitations
+
+Noisy for large $k$; same independence caveats for significance as autocorrelation.
+
+## References
+
+- J. Durbin, "The fitting of time-series models", *Revue de l'Institut International de Statistique* 28(3), 233–244, 1960. [DOI](https://doi.org/10.2307/1401322). The recursion for fitting autoregressions of increasing order.
+
+## Related
+
+[Autocorrelation](autocorrelation.mdx), [regression operator](../operators/regression.mdx).

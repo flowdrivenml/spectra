@@ -1,0 +1,63 @@
+---
+status: exploratory
+description: Movement of the depth distribution across prices between two books.
+nav: Liquidity migration
+kind: feature
+inputs: l2
+operators: normalization,differencing,distance
+depends: spatial/depth-center-of-mass
+output: scalar
+incremental: yes
+time: O(range) per book
+memory: O(L)
+clock: book update
+provenance: new-extension
+review: corrected
+fitted: no
+implementation: demonstration
+preview: W_1=\sum_x|F_n-F_{n-1}|
+---
+
+# Liquidity migration
+
+## Formulation
+
+For one side with shares $s_n(p) = D_n(p)/\sum D_n$ over covered prices and $F_n$ their cumulative distribution:
+
+$$
+\Delta\mu_n = \sum_p p\,s_n(p) - \sum_p p\,s_{n-1}(p) = \sum_x \big(F_{n-1}(x) - F_n(x)\big),
+\qquad
+W_1 = \sum_x \lvert F_n(x) - F_{n-1}(x)\rvert
+$$
+
+with $x$ running over unit ticks. $\Delta\mu$ is the signed shift of the centre of mass; $W_1$ is the one-dimensional Wasserstein (earth mover's) distance between the normalized profiles, and $\lvert\Delta\mu\rvert \le W_1$.
+
+In relative coordinates subtract the mid's move: $\Delta\mu^{rel} = \Delta\mu - \Delta m$. A book that simply follows the price has $\Delta\mu^{rel} = 0$.
+
+## Relation to matched migration
+
+The matched removed and added depth view, [matched removed and added depth](../geometry/liquidity-migration.mdx), is a different statistic with the same name: the distance between the mean price of additions and the mean price of removals. When total size $M$ is unchanged and $G = \sum_p \max(\Delta D(p), 0) > 0$, it equals $\Delta\mu \, M / G$.
+
+## Not observed
+
+Aggregated depth cannot show that the same orders moved. "Migration" is a change of distribution, which cancellations at one price and new orders elsewhere produce equally.
+
+## Worked example
+
+Bids 10@99, 10@98 become 10@100, 10@99 with the mid up 1, both books taken as complete (price 98 is observed empty in the second): $\Delta\mu = +1$, $W_1 = 1$, $\Delta\mu^{rel} = 0$. On a windowed feed the same two books would have to be restricted to prices covered by both.
+
+## Demonstration
+
+<FeatureDemo id="spatial/liquidity-migration" />
+
+## Edge cases
+
+Coverage changes move mass in or out of view; restrict both books to the common covered range. Normalization hides changes of total size, so report it alongside.
+
+## Related
+
+[Depth centre of mass](depth-center-of-mass.mdx) · [Reprojection](reprojection.mdx) · [Distance operator](../operators/distance.mdx)
+
+## Implementation status
+
+<Status value="exploratory" />. Website demonstration code only; no Spectra engine implementation.

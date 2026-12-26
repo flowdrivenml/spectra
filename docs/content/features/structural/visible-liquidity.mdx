@@ -1,0 +1,62 @@
+---
+status: proposed
+description: The displayed resting quantity at each price inside a declared scope.
+kind: feature
+inputs: l2
+output: vector
+incremental: yes
+time: O(L) per update
+memory: O(L)
+clock: each book update
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: displayed liquidity; visible depth
+preview: V = \sum_{p \in \mathcal P} q(p)
+---
+# Visible liquidity
+
+## Summary
+
+What the book shows. It is the state from which every depth feature is computed.
+
+## Formulation
+
+For a price set $\mathcal P$ (the scope):
+
+$$
+\mathcal L_n = \{ (p, q_n(p)) : p \in \mathcal P \}, \qquad V_n = \sum_{p \in \mathcal P} q_n(p)
+$$
+
+The scope is one of: the best $L$ levels per side, a price band around the mid, or a fixed set of prices. A price inside the published coverage but absent from the book has $q_n(p) = 0$. A price **outside** coverage has an unknown quantity, not zero.
+
+With the scope "best $L$ levels per side", $V_n$ is exactly [multi-level depth](multi-level-depth.mdx), which is the canonical page for that sum. This page adds the level list and the explicit scope.
+
+## Observation, not liquidity
+
+Visible liquidity omits hidden and iceberg reserve, includes orders that may be cancelled, and describes one venue. Exchange batching (for example, depth changes published once per interval) means intermediate states are never seen.
+
+## Temporal behaviour and missing data
+
+A state, held between updates. Unsynchronized books and gaps make it unknown.
+
+## Worked example
+
+With scope "best 2 levels per side", the three books of [depth imbalance](depth-imbalance.mdx) hold 21, 24 and 30 units.
+
+## Demonstration
+
+<FeatureDemo id="structural/visible-liquidity" />
+
+## Output
+
+The level list, `visible_qty`, `scope`, `valid`.
+
+## Implementation status
+
+Demonstration on this page. FinThesis and Toxicflow both maintain reconstructed books.
+
+## Related
+
+[Depth profile](../spatial/depth-profile.mdx), [price grids](../spatial/price-grids.mdx).

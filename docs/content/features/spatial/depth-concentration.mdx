@@ -1,0 +1,56 @@
+---
+status: proposed
+description: Herfindahl index of the share of displayed depth held by each tick.
+nav: Depth concentration
+kind: feature
+inputs: l2
+operators: normalization,sum
+depends: spatial/depth-profile
+output: scalar
+incremental: yes
+time: O(N) per book
+memory: O(N)
+clock: book update
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+aliases: depth HHI
+preview: H=\sum_j s_j^2
+---
+
+# Depth concentration
+
+## Formulation
+
+Notation: $q_{c,k}$ is the size on side $c$ at the $k$-th tick from the best quote ($k = 0 \dots N-1$, empty ticks count as 0), as defined on [depth profile](depth-profile.mdx). With shares $s_j = q_j / \sum q$ over the chosen ticks:
+
+$$
+H = \sum_j s_j^2, \qquad \frac1M \le H \le 1, \qquad H^{-1} = \text{effective number of levels}
+$$
+
+where $M$ is the number of ticks in the window. The lower bound is reached by equal sizes, the upper by one occupied tick. Related choices: the largest share, or the share of the largest three.
+
+## Interpretation
+
+High values mean displayed size sits at few prices. $H$ ignores where those prices are; use [centre of mass](depth-center-of-mass.mdx) for location. $H$ depends on the bucket width: merging buckets can only raise it.
+
+## Worked example
+
+The example book has bids 6@95, 12@96, 4@98, 8@99 and asks 6@101, 2@102, 10@103, 30@105 (mid 100). Over both bands of $N=5$, $H = (64+16+144+36+36+4+100+900)/78^2 = 1300/6084 = 0.213675$, about 4.68 effective levels.
+
+## Demonstration
+
+<FeatureDemo id="spatial/depth-concentration" />
+
+## Edge cases
+
+Total zero gives no value. Scale invariant in size.
+
+## Related
+
+[Liquidity walls](liquidity-walls.mdx) · [Historical liquidity concentration](historical-liquidity-concentration.mdx) · [Entropy estimator](../operators/entropy-estimator.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

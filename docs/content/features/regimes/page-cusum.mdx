@@ -1,0 +1,119 @@
+---
+status: proposed
+description: Page's sequential scheme, a sum of scores held at zero until it climbs to a decision interval.
+nav: CUSUM (Page)
+kind: feature
+inputs: features
+operators: cumulative-sum
+output: event
+incremental: yes
+time: O(1) per observation
+memory: O(1)
+clock: observation
+provenance: established-math
+review: verified
+fitted: yes
+implementation: demonstration
+aliases: tabular CUSUM; one-sided CUSUM
+preview: W_n = \max(0,\, W_{n-1} + z_n),\; W_n \ge h
+---
+# Page's CUSUM
+
+## Summary
+
+Accumulate a score that drifts downwards while nothing has changed and upwards after a change. Signal when the sum has risen $h$ above its lowest point.
+
+## Formulation
+
+$$
+W_n = \max(0,\; W_{n-1} + x_n - k), \qquad W_0 = 0, \qquad \tau = \min\{n : W_n \ge h\}
+$$
+
+Equivalently $W_n = C_n - \min_{0 \le i \le n} C_i$ with $C_n = \sum_{i \le n}(x_i - k)$, which is Page's rule on the path of scores.
+
+If the pre- and post-change densities $f_0, f_1$ are known, the score is the log-likelihood ratio $z_n = \log f_1(y_n)/f_0(y_n)$. For a Gaussian mean shift from $\mu_0$ to $\mu_0 + \delta$ with variance $\sigma^2$,
+
+$$
+z_n = \frac{\delta}{\sigma^2}\left(y_n - \mu_0 - \frac{\delta}{2}\right)
+$$
+
+so the reference value is half the shift to be detected. With independent observations and known $f_0, f_1$, this scheme minimizes the worst-case expected detection delay for a given average time between false alarms (Lorden 1971, asymptotically; Moustakides 1986, exactly).
+
+### Error rate
+
+The relevant measure is the average run length (ARL). For independent Gaussian observations standardized to unit variance, Siegmund's approximation for one side is
+
+$$
+\mathrm{ARL} \approx \frac{e^{-2\Delta b} + 2\Delta b - 1}{2\Delta^2}, \qquad \Delta = \mu - k, \; b = h + 1.166
+$$
+
+where $\mu$ is the true mean in standard deviations. With $k = 0.5$ it gives about 338 observations between false alarms for $h = 4$ and about 938 for $h = 5$. **These numbers do not transfer to market data**, which are dependent, heavy-tailed and heteroskedastic. Calibrate $h$ by replaying earlier data.
+
+## Algorithm
+
+```text
+on observation x:
+    w = max(0, w + x - k)
+    if w == 0: onset = next index
+    if w >= h: emit alarm(onset); w = 0
+```
+
+Resetting after an alarm is one policy; holding the alarm, or restarting with a head start, are others. The post-alarm policy is part of the definition.
+
+## Parameters
+
+| Parameter | Symbol | Unit | Effect |
+| --- | --- | --- | --- |
+| Reference value | $k$ | observation units | Shifts below $k$ are ignored on average |
+| Decision interval | $h$ | observation units | Larger: fewer false alarms, longer delay |
+
+Both depend on the scale of $x$. Standardize with a location and scale estimated from earlier data only.
+
+## Inputs, state and recovery
+
+One scalar series, typically a standardized residual or innovation. State is $W$ and the onset index. A missing value leaves $W$ unchanged; after a feed gap or parameter change, reset $W$.
+
+## Availability
+
+The alarm is known at $\tau$. The last zero of $W$ estimates when the change began; it is a diagnostic published at $\tau$, not an earlier signal.
+
+## Worked example
+
+$k = 1$, $h = 2$, $x = 0.5, 1.5, 2, 0, 2.5$.
+
+| $n$ | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| $W_n$ | 0 | 0.5 | 1.5 | 0.5 | **2.0** |
+
+The alarm is at $n = 5$ (equality signals), with onset estimate 2.
+
+## Demonstration
+
+<FeatureDemo id="regimes/page-cusum" />
+
+## Variants
+
+[Two-sided](two-sided-cusum.mdx) scheme; [event sampling filter](../sampling/cusum-bars.mdx) with $k = 0$ on price changes; Shiryaev–Roberts, which sums likelihood ratios instead of maximizing.
+
+## Limitations
+
+Tuned to one shift size. A variance change can trigger a mean chart. Estimating $\mu_0$ and $\sigma$ from a short history makes the real run length very different from the nominal one.
+
+## Validation
+
+$W_n \ge 0$; equality with the running-minimum form between alarms; prefix invariance; an all-$k$ input never alarms.
+
+## Complexity and numerical behaviour
+
+$O(1)$. Integer scores are exact; with floating point, the alarm index can differ between machines only if the arithmetic order differs.
+
+## Implementation status
+
+Website demonstration. The sampling demonstrations implement the event filter separately.
+
+## References
+
+- E. S. Page, "Continuous Inspection Schemes", *Biometrika* 41(1–2), 100–115, 1954. [doi:10.1093/biomet/41.1-2.100](https://doi.org/10.1093/biomet/41.1-2.100)
+- G. Lorden, "Procedures for Reacting to a Change in Distribution", *Annals of Mathematical Statistics* 42(6), 1897–1908, 1971. [doi:10.1214/aoms/1177693055](https://doi.org/10.1214/aoms/1177693055)
+- G. V. Moustakides, "Optimal Stopping Times for Detecting Changes in Distributions", *Annals of Statistics* 14(4), 1379–1387, 1986. [doi:10.1214/aos/1176350164](https://doi.org/10.1214/aos/1176350164)
+- D. Siegmund, *Sequential Analysis: Tests and Confidence Intervals*, Springer, 1985. [doi:10.1007/978-1-4757-1862-1](https://doi.org/10.1007/978-1-4757-1862-1), for the run-length approximation.

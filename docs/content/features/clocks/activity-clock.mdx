@@ -1,0 +1,80 @@
+---
+status: proposed
+description: The cumulative amount of one kind of activity, used as an alternative time coordinate.
+nav: Clock progression
+kind: feature
+inputs: trades, quotes
+operators: cumulative-sum
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: every event with a positive increment
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: market clock progression; generalized market clock
+preview: C_f(t)=\sum_{t_i\le t} f(e_i)
+---
+
+# Activity clock progression
+
+## Summary
+
+A clock counts how much of something has happened: events, trades, book updates, volume or notional. Its value is a second coordinate for every market state, next to physical time.
+
+## Formulation
+
+$$
+C_f(t)=\sum_{i:\,t_i\le t} f(e_i), \qquad f(e_i)\ge 0
+$$
+
+$f$ must be non-negative, so that $C_f$ never decreases.
+
+| Clock | $f(e_i)$ | Unit | Sampling rule |
+| --- | --- | --- | --- |
+| Physical time | elapsed time | s | [time bars](../sampling/time-bars.mdx) |
+| Event | 1 | events | [event-count bars](../sampling/event-count-bars.mdx) |
+| Trade | 1 on trades | trades | [tick bars](../sampling/tick-bars.mdx) |
+| Volume | $v_i$ | base units | [volume bars](../sampling/volume-bars.mdx) |
+| Notional | $p_i v_i$ times the contract multiplier | quote units | [dollar bars](../sampling/dollar-bars.mdx) |
+| Price variation | $\lvert p_i-p_{i-1}\rvert$ | price units | [price-variation bars](../sampling/price-variation-bars.mdx) |
+| Absolute order flow | $\lvert e_i\rvert$ of the [OFI contribution](../order-flow/order-flow-imbalance.mdx) | quantity | none |
+| Turnover | traded volume over displayed depth | ratio | [liquidity-turnover bars](../sampling/liquidity-turnover-bars.mdx) |
+| Surprisal | $-\ln \hat p_{t^-}(e_i)$ for a discrete symbol | nats | [surprisal bars](../sampling/surprisal-bars.mdx) |
+
+**Correction to the original draft.** It lists order flow imbalance as a candidate clock with boundaries $\tau_{k+1}=\inf\{t>\tau_k : \sum f(e_i)\ge\theta\}$. OFI is signed, so its running sum is not monotone and is not a clock. Either use $\lvert e_i\rvert$, as above, or a two-sided stopping rule, which is an [imbalance bar](../sampling/order-flow-imbalance-bars.mdx). The draft also leaves the summation range open; it must be the events after $\tau_k$.
+
+## State and complexity
+
+One running sum: $O(1)$ time and memory. Use integer lots and ticks where possible; a floating-point total eventually loses small increments, so progressions should be accumulated per segment.
+
+## Temporal behaviour and missing data
+
+Updates on each event that has $f>0$. After a gap the clock restarts or carries a new segment identifier: $C_f(t_2)-C_f(t_1)$ is only defined inside one segment.
+
+## Worked example
+
+Volume clock on the events book, trade of 2, book, trade of 4, timer, book, trade of 3, book: the successive values are $0, 2, 2, 6, 6, 6, 9, 9$.
+
+## Demonstration
+
+<FeatureDemo id="clocks/activity-clock" />
+
+## Limitations
+
+Counts depend on how a venue publishes. A fill split into many prints advances a trade clock several times, and conflated book feeds advance an update clock less often than the true book changes.
+
+## Validation
+
+Non-decreasing over any stream; equal to a batch recomputation at every prefix; independent of batch and file boundaries.
+
+## References
+
+- Clark, P. K. (1973). A subordinated stochastic process model with finite variance for speculative prices. *Econometrica*, 41(1), 135–155. [doi:10.2307/1913889](https://doi.org/10.2307/1913889). Supports volume as a subordinating clock, not the other rows.
+- Ané, T. and Geman, H. (2000). Order flow, transaction clock, and normality of asset returns. *Journal of Finance*, 55(5), 2259–2284. [doi:10.1111/0022-1082.00286](https://doi.org/10.1111/0022-1082.00286). Supports the trade-count clock on their data.
+
+## Implementation status
+
+Proposed; website demonstration only.

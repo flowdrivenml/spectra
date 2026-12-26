@@ -1,0 +1,94 @@
+---
+status: proposed
+description: Volume-weighted interquartile price range of a bar.
+nav: Activity IQR
+kind: feature
+inputs: trades, bars
+operators: cumulative-sum, quantile, difference
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(L log L) per bar close
+memory: O(L) per open bar
+clock: bar close
+provenance: adaptation
+review: corrected
+fitted: no
+implementation: demonstration
+preview: p_{0.75}-p_{0.25}
+---
+# Interquartile Width of Activity (25–75%)
+
+## Summary
+
+Width of the central band of the bar's volume, between the 25% and 75% volume-weighted price quantiles.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section G, heading “Interquartile Width of Activity (25–75%)”. Drafted formula:
+
+$$
+\text{IQRWidth}=p_{75}-p_{25}
+$$
+
+## Formulation
+
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+
+Order levels by price. With mass $m_i\ge0$ and $F(p)=\sum_{p_i\le p}m_i/\sum_i m_i$, define the quantile as the first level price reaching the share:
+
+$$
+p_q=\min\{p_i:\;F(p_i)\ge q\},\qquad 0<q<1.
+$$
+
+Here $m_i=v_i$, $\mathrm{IQR}=p_{0.75}-p_{0.25}$. It is the [volume quantile span](quantile-span-of-volume-profile-10-90.mdx) with other parameters, so one implementation serves both.
+
+## Corrections, alternatives and interpretation
+
+For the same quantile rule, $\mathrm{IQR}\le$ the 10–90 span always. The draft's "often more stable across regimes" is an empirical expectation that has not been measured here.
+
+## Parameters
+
+| Symbol | Unit | Domain | Default |
+| --- | --- | --- | --- |
+| $q_{lo}, q_{hi}$ | fraction | $0<q_{lo}<q_{hi}<1$ | 0.25, 0.75 |
+
+## State, timing and missing data
+
+A reducer over one completed bar: accumulate $B_i,S_i$ per price while the bar is open, evaluate at the close (O(L log L) per bar close). The value is available at the close and no state crosses bars. A bar with unknown-side or missing trades follows the [representation](representation.mdx) policy; a bar cut by a feed gap is not published.
+
+## Worked example
+
+The demonstration bar has five price levels (ticks 100 to 104), written as buy/sell: $2/6$, $5/5$, $14/6$, $0/0$, $2/0$. So $v=(8,10,20,0,2)$, $\delta=(-4,0,8,0,2)$, $\sum v=40$ and $\sum\lvert\delta\rvert=14$. Cumulative shares $(0.2,0.45,0.95,\dots)$ give $p_{0.25}=101$ and $p_{0.75}=102$: width $1$ tick.
+
+Result: $1$ tick.
+
+## Demonstration
+
+<FeatureDemo id="footprint/interquartile-width-of-activity-25-75" />
+
+## Output
+
+One scalar per bar: price difference, $\ge0$.
+
+## Limitations
+
+With a bimodal profile the band can cover the empty middle between two clusters.
+
+## Validation
+
+- At most the 10–90 span on the same bar.
+- One traded level gives 0.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) keeps only signed net volume per bucket, which is not enough for this feature.
+
+## References
+
+- R. J. Hyndman and Y. Fan. Sample Quantiles in Statistical Packages. The American Statistician 50(4), 361–365, 1996. [doi:10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566). Catalogue of sample-quantile conventions.
+
+## Related
+
+[quantile span of volume profile 10 90](quantile-span-of-volume-profile-10-90.mdx), [volume dispersion variance](volume-dispersion-variance.mdx), [quantile operator](../operators/quantile.mdx).

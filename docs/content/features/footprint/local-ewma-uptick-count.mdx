@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Smoothed count of executions on upticks within k levels of the close.
+nav: Local upticks
+kind: feature
+inputs: trades, bars
+operators: ewma, spatial-projection, sum
+depends: footprint/representation, footprint/local-window-state
+output: scalar
+incremental: yes
+time: O(k) per bar close
+memory: O(P) retained price levels
+clock: bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: \sum_{\mathcal I_k}\tilde t_i^{up}
+---
+# Local EWMA Uptick Count (±k)
+
+## Summary
+
+Smoothed count of executions on upticks within k levels of the close.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Local EWMA Uptick Count (±k)”. Drafted formula:
+
+$$
+\sum_{i\in\mathcal I_k}\tilde t_i^{up}
+$$
+
+## Formulation
+
+The per-price smoothed volumes $\tilde B_i$ (ask side, buyer-initiated), $\tilde S_i$ (bid side, seller-initiated), $\tilde v_i=\tilde B_i+\tilde S_i$, $\tilde\delta_i=\tilde B_i-\tilde S_i$, the close level $i_c$ and the window $\mathcal I_k=\{i:\lvert i-i_c\rvert\le k\}$ are defined once on [local window state](local-window-state.mdx).
+
+$$\mathrm{LU}_t=\sum_{i\in\mathcal I_k}\tilde t^{up}_{i,t},\qquad t^{up}_{i,t}=\#\{n\in\text{bar }t:\;p_n\in i,\;p_n>p_{n-1}\}$$
+
+The predecessor $p_{n-1}$ is the previous trade in processing order, even if it is in an earlier bar; after a feed gap the first trade has none.
+
+## Corrections, alternatives and interpretation
+
+An uptick is a trade at a higher price than the previous trade; it is a **price-direction** classification, not the aggressor side. The draft calls it "buy-side execution activity", which holds only as far as the tick rule agrees with true sides (it is one classifier, evaluated by Lee and Ready). Trades at an unchanged price are zero ticks: the draft's formulas do not assign them, so either drop them or carry the last nonzero direction, and record which. With dropping, $\tilde t^{up}_i+\tilde t^{down}_i\le\tilde t_i$.
+
+## Parameters
+
+| Symbol | Unit | Domain | Default |
+| --- | --- | --- | --- |
+| $k$ | levels | integer $\ge1$ | none justified |
+| $h$ | bars | $\gt0$ | none justified; see [window state](local-window-state.mdx) |
+
+## State, timing and missing data
+
+Reads the shared state after the closing bar has been folded in, then scans at most $2k+1$ levels (O(k) per bar close). Available at bar close, never intrabar, because both the state update and $i_c$ need the completed bar. It keeps no state of its own. It is undefined until the state has a first bar and after a gap reset; warm-up and reset rules are those of the [window state](local-window-state.mdx).
+
+## Worked example
+
+Take the shared numbers with the first value of each pair as the uptick count: $\mathrm{LU}=2+1+3+5+0+10+5=26$.
+
+Result: $26$.
+
+## Demonstration
+
+<FeatureDemo id="footprint/local-ewma-uptick-count" />
+
+## Output
+
+One scalar per bar: executions, $\ge0$.
+
+## Limitations
+
+Bid–ask bounce produces alternating up and down ticks with no change in the mid.
+
+## Validation
+
+- At most the local tick count.
+- A trade at the previous price adds nothing under the drop convention.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation.
+
+## References
+
+- C. M. C. Lee and M. J. Ready. Inferring Trade Direction from Intraday Data. The Journal of Finance 46(2), 733–746, 1991. [doi:10.1111/j.1540-6261.1991.tb02683.x](https://doi.org/10.1111/j.1540-6261.1991.tb02683.x). Tick test and quote rule for inferring trade direction.
+
+## Related
+
+[local ewma downtick count](local-ewma-downtick-count.mdx), [uptick share](uptick-share.mdx), [local ewma tick count](local-ewma-tick-count.mdx).

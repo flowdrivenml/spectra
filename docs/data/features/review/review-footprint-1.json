@@ -1,0 +1,65 @@
+{
+  "reviewed": 84,
+  "findings": [
+    {
+      "page": "footprint/volume-dispersion-variance",
+      "severity": "error",
+      "finding": "Worked example gave the price-weighted variance as 1.44 ticks squared; it is 1.84 (the demo already computed 1.84). \"Correction\" of the draft reworded as a conditional clarification.",
+      "action": "fixed"
+    },
+    {
+      "page": "footprint/net-imbalance-ratio",
+      "severity": "error",
+      "finding": "Linked as canonical to order-flow/trade-imbalance, which is a trade-count difference; the matching quantity is order-flow/normalized-trade-imbalance.",
+      "action": "fixed page and inventory note"
+    },
+    {
+      "page": "footprint/*",
+      "severity": "minor",
+      "finding": "Section C, D, F demonstrations built the ladder from all supplied levels, including volume-less ones, against the representation and the A/B demos; editing an end level to zero changed results.",
+      "action": "grid() now trims to classified volume; test added"
+    },
+    {
+      "page": "footprint/stop-zone-proximity",
+      "severity": "minor",
+      "finding": "Stated that the shelf set is empty only when all overlaps are equal or q=1; it is empty whenever the threshold equals the largest overlap.",
+      "action": "fixed"
+    },
+    {
+      "page": "footprint/total-absorption",
+      "severity": "minor",
+      "finding": "Said an empty bar gives 0, contradicting the representation (no footprint, undefined).",
+      "action": "fixed"
+    },
+    {
+      "page": "footprint/representation",
+      "severity": "minor",
+      "finding": "Algorithm extended the ladder on unknown-direction trades, against the definition of the ladder.",
+      "action": "fixed"
+    },
+    {
+      "page": "footprint/pressure-per-execution",
+      "severity": "minor",
+      "finding": "Identity with mean trade size holds only if count and size cover classified trades.",
+      "action": "condition stated"
+    },
+    {
+      "page": "footprint/imbalance-near-close-vs-near-extremes",
+      "severity": "minor",
+      "finding": "Claimed the near-close ratio is always defined; not if the closing trade is unclassified.",
+      "action": "fixed"
+    },
+    {
+      "page": "footprint/volume-above-vs-below-vwap",
+      "severity": "minor",
+      "finding": "Demo compared prices with a floating VWAP although the page prescribes exact comparison.",
+      "action": "demo uses integer comparison"
+    },
+    {
+      "page": "footprint/total-delta",
+      "severity": "minor",
+      "finding": "No link to order-flow/volume-delta (same quantity); volume-delta itself links footprint/index instead of footprint/total-delta (outside this scope).",
+      "action": "link added here; order-flow page left to its reviewer"
+    }
+  ]
+}

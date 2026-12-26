@@ -1,0 +1,65 @@
+---
+status: exploratory
+description: The per-trade absorption score as a reusable feature, its consumers and its open problems.
+nav: Absorption impulse
+kind: feature
+inputs: trades,l2
+operators: ewma,distance
+depends: structural/trade-direction,structural/mid-price
+output: event
+incremental: delayed
+time: O(L) per trade
+memory: O(L)
+clock: first book after a trade
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+preview: a_k=-x_k\,\mathrm{Dom}\,G^sG^dG^r
+---
+
+# Absorption impulse
+
+## Summary
+
+$a_k$ scores one aggressive trade by how little the market gave way to it. It is the input of two sampling rules and of other possible consumers. The full formulation, temporal alignment, open problems and variants are maintained on one page, [absorption impulse methodology](../sampling/absorption-impulse.mdx); this page is its entry in the feature catalogue and does not restate them.
+
+## Definition in brief
+
+$$
+a_k = -\operatorname{sign}(x_k)\,\lvert x_k\rvert\;\mathrm{Dom}_k\;G^{stick}_k\;G^{depth}_k\;G^{refill}_k
+$$
+
+with signed size $x_k$ and three gates and a dominance factor in $[0,1]$. $a_k > 0$: a sell met by bids. Units: size. Available only at the first book **after** trade $k$.
+
+## Consumers
+
+| Consumer | Use of $a_k$ |
+| --- | --- |
+| [Absorption imbalance bars](../sampling/absorption-imbalance-bars.mdx) | cumulative signed sum against a threshold |
+| [Absorption run bars](../sampling/absorption-run-bars.mdx) | separate positive and negative sums |
+| [Spatial absorption](../spatial/spatial-absorption.mdx) | a price projection would use $\lvert a_k\rvert$ by hit quote; its sign convention is opposite to the flow-intensity drafts |
+| [Absorption state](absorption-state.mdx) | possible input to a decayed state |
+
+## Observable, inferred, hypothetical
+
+| Level | Statement |
+| --- | --- |
+| Observed | trade side and size; mid and displayed size before and after |
+| Computed | the score |
+| Inferred, unverified | that resting liquidity absorbed the order |
+| Hypothesis, untested | that large scores say anything about later prices |
+
+Known weaknesses include a depth gate that rewards depth behind the aggressor and a score that falls when the absorbing quote grows.
+
+## Worked example
+
+A buy of 10 into an unchanged `20@99 / 20@101` book with full dominance gives $a = -10 \cdot 1 \cdot 1 \cdot 0.5 \cdot 1 = -5$. Further rows are on the [methodology page](../sampling/absorption-impulse.mdx#worked-example-one-buy-five-responses).
+
+## Demonstration
+
+<SamplingLab op="absorption-imbalance" />
+
+## Implementation status
+
+<Status value="exploratory" />. Website demonstration code only; no Spectra engine implementation.

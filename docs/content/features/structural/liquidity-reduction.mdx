@@ -1,0 +1,65 @@
+---
+status: proposed
+description: Gross level-wise reductions in displayed quantity on jointly covered absolute prices.
+kind: feature
+inputs: l2
+operators: differencing
+depends: structural/visible-liquidity
+output: scalar
+incremental: yes
+time: O(L) per update
+memory: O(L)
+clock: each book update
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+preview: R = \sum_p [-\Delta q(p)]_+
+---
+# Observed liquidity reductions
+
+## Summary
+
+The total of level-by-level reductions in displayed quantity between two consecutive books. It is a deterministic transformation of observations; it does not say why size changed.
+
+## Formulation
+
+With $\mathcal C_n$ the prices covered by both books $n-1$ and $n$:
+
+$$
+R_n = \sum_{p \in \mathcal C_n} \max\big(q_{n-1}(p) - q_n(p),\, 0\big)
+$$
+
+Net change satisfies $\sum_{p \in \mathcal C_n} \Delta q_n(p) = U_n - R_n$. Over an interval, $\sum_n R_n$ is a gross quantity and depends on how often the venue publishes: on a fixed set of prices, coarser batching nets opposite changes and can only reduce it.
+
+## Coverage
+
+Compare quantities at **absolute prices**, never by rank: when the best price moves, rank 1 refers to a different queue. A price is compared only if both books cover it. For a ladder, a bid price is covered if it is at or above the worst (lowest) listed bid of both books, and an ask price if it is at or below the worst (highest) listed ask of both. A level that scrolls into view is not an increase, and one that scrolls out is not a reduction.
+
+## What it is not
+
+An increase includes new orders and reserve refills. A reduction includes cancellations **and** executions. Separating cancellation from execution needs trades and assumptions: [estimated provision and withdrawal](../liquidity/liquidity-provision-withdrawal.mdx).
+
+## Initialization, gaps and missing data
+
+The first book of a segment has no predecessor and gives no value. An unusable book breaks the chain.
+
+## Worked example
+
+Book 1 to book 2 removes nothing. Book 2 to book 3 removes the 2 units that rested at ask 101. The demonstration emits 0 and 2 for these transitions; its last book pair, after a gap, shows a bid reduction of 2 and no increase.
+
+## Demonstration
+
+<FeatureDemo id="structural/liquidity-reduction" />
+
+## Complexity
+
+$O(L)$ per update with a price-keyed map of the previous book.
+
+## Output
+
+`reduction_qty` (quantity units), `covered_levels`.
+
+## Implementation status
+
+Demonstration on this page.

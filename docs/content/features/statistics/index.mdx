@@ -1,0 +1,34 @@
+---
+status: proposed
+description: General-purpose statistics of location, spread, shape, dependence, rank and randomness.
+review: corrected
+---
+
+# Statistical diagnostics
+
+These are the general-purpose statistics that many features reuse: location, spread, shape, dependence, rank and unusualness of a series, and tests of randomness of signs. The input series can be any feature.
+
+## Conventions shared by these pages
+
+- A window of size $W$ ending at $t$ holds $x_{t-W+1},\dots,x_t$. Before $W$ values exist the statistic is undefined unless an expanding warm-up is declared.
+- A missing input is not zero. The pages use a window of the last $W$ **valid** observations; a fixed-time window with fewer observations is a variant and must report its count.
+- **Scoring against the past.** When the question is "how unusual is the new value", the reference window ends at $t-1$. Including $x_t$ in its own reference bounds the score and hides outliers.
+- Divisors matter. $m_k = \frac1W\sum (x_i - \bar x)^k$ denotes a central moment with divisor $W$; the sample variance $s^2$ divides by $W-1$.
+- Classical standard errors and significance levels assume independent, identically distributed observations. Market series are dependent and change over time; a rolling or exponentially weighted statistic needs its own calibration.
+
+The incremental primitives live in the operator library: [rolling moments](../operators/rolling-moments.mdx), [correlation](../operators/correlation.mdx), [quantile](../operators/quantile.mdx), [EWMA](../operators/ewma.mdx).
+
+## Algebraic relations
+
+| Relation | Consequence |
+| --- | --- |
+| Correlation is covariance over two standard deviations | compute all three from one accumulator |
+| Lag-one partial autocorrelation equals lag-one autocorrelation | one value, not two features |
+| For signs, mean lag-one product $= 2 \times$ persistence $- 1$ | persistence, sign-change rate and run count carry the same information |
+| Modified z-score with 0.6745 equals the MAD-scaled z-score with 1.4826, up to rounding | aliases |
+
+Signed-flow serial correlation, the exponentially weighted estimator from the original draft, is specified as [signed-flow autocorrelation](../order-flow/signed-flow-autocorrelation.mdx); it is the application of [autocorrelation](autocorrelation.mdx) to trade signs.
+
+## Pages
+
+<FamilyIndex family="statistics" />

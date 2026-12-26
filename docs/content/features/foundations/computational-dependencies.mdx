@@ -1,0 +1,53 @@
+---
+status: proposed
+description: Shared intermediate calculations, what a parameter change invalidates, and what stays reusable.
+nav: Dependencies
+review: verified
+---
+# Computational dependencies
+
+## Shared intermediates
+
+Many features read the same few derived streams. Signed trade volume $q_i = s_i v_i$ is the clearest case.
+
+```mermaid One signed-volume node and its consumers
+flowchart LR
+  T[Trades] --> S[Trade direction]
+  S --> Q[Signed volume]
+  Q --> TI[Trade imbalance]
+  Q --> CVD[Cumulative volume delta]
+  Q --> K[Kyle lambda]
+  M[Mid-price] --> K
+  Q --> SI[Signed intensity]
+  Q --> VB[Volume imbalance bars]
+  Q --> FA[Flow asymmetry]
+  Q --> VK[Volume buckets]
+  VK --> VP[Toxicity measures such as VPIN]
+```
+
+Features: [normalized trade imbalance](../order-flow/normalized-trade-imbalance.mdx), [cumulative volume delta](../order-flow/cumulative-volume-delta.mdx), [Kyle lambda](../impact/kyle-lambda.mdx), signed [intensity](../intensity/index.mdx), [volume imbalance bars](../sampling/volume-imbalance-bars.mdx), [VPIN](../toxicity/vpin.mdx).
+
+Sharing $q_i$ requires that all consumers agree on how direction is obtained and how unknown sides are treated. A consumer that uses the tick rule where another uses the exchange flag reads a **different node**. VPIN with bulk volume classification does not read $q_i$ at all.
+
+## Parameters and invalidation
+
+Changing a parameter recomputes the node that reads it and everything downstream, and nothing else.
+
+| Changed | Recomputed | Reused |
+| --- | --- | --- |
+| Half-life of an asymmetry EWMA | its EWMA nodes and descendants | signed volume, CVD, buckets |
+| Bucket volume of VPIN | buckets and VPIN | signed volume, CVD |
+| Direction rule | signed volume and all consumers | trades, mid-price |
+| Bar rule | boundaries, bar reducers, post-bar estimators | continuous states, read at new points |
+
+## Demonstration
+
+One trade stream feeds signed volume; four consumers read it. Changing the half-life alters only the EWMA values and the asymmetry. Unknown-side trades contribute zero signed volume and still count in total volume.
+
+<FeatureDemo id="foundations/computational-dependencies" />
+
+With $h=1$, trades $+3, -1, +2$ and one unknown of size $2$ give asymmetry $1, 0.5, 0.75, 0.75$ and cumulative delta $3, 2, 4, 4$.
+
+## Planning
+
+A calculation should read the narrowest input view that holds what it needs, and features sharing an expensive derived stream should run near each other. Placement across cores is a matter of measurement: see [execution](../../execution/computational-graph.mdx), [parameter sweeps](../../execution/parameter-sweeps.mdx) and [benchmarking](../../benchmarking/index.mdx).

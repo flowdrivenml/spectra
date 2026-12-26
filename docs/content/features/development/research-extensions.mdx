@@ -1,0 +1,41 @@
+---
+status: exploratory
+description: Eleven new research directions that are not part of the original Spectra drafts, with formulations and tests that could reject them.
+nav: Research extensions
+---
+# Research extensions
+
+These are **new proposals**, written while the catalogue was assembled. They are not the original author's drafts, which are recovered in the feature families and keep their own provenance. Nothing here is implemented, and no claim is made that any of them is useful.
+
+Each page states a hypothesis, the observations it needs, a formulation, the state it keeps, its relation to existing features and possible redundancy, what the cited literature does and does not support, limitations, and an outcome that would reject it. Completing and checking the existing catalogue comes first.
+
+| Proposal | What it measures |
+| --- | --- |
+| [Refill hazard on several clocks](research-refill-hazard.mdx) | Survival analysis of how long an executed price level stays short of its refill, measured on time, trade and volume clocks. |
+| [Memory-clock disagreement](research-memory-clock-disagreement.mdx) | Difference between the same flow imbalance remembered per trade and per unit of volume, with matched half-lives. |
+| [Price revisit memory](research-revisit-memory.mdx) | How the outcome of a return to a price relates to what was traded and displayed there on earlier visits. |
+| [Liquidity frame attribution](research-frame-attribution.mdx) | Whether the shape of displayed liquidity moved with the mid-price or stayed at its absolute prices. |
+| [Clock of execution regularity](research-participation-regularity.mdx) | Whether repeated same-size trades are spaced more evenly in elapsed time or in traded volume. |
+| [Cross-venue liquidity substitution](research-cross-venue-substitution.mdx) | Change in net additions at the same price on a second venue after size is consumed on the first. |
+| [Book state transition surprise](research-transition-surprise.mdx) | Surprisal of each change in a discretised book state under transition frequencies learned from the past. |
+| [Flow-price signed area](research-flow-price-area.mdx) | Signed area enclosed by the path of cumulative flow and price, measuring which of the two tends to move first. |
+| [Persistent core depth](research-persistent-core-depth.mdx) | The smallest size seen at a price over a look-back window, an upper bound on what rested there throughout. |
+| [Depth churn scaling](research-churn-scaling.mdx) | How the total variation of displayed size changes as the sampling interval is coarsened. |
+| [Depletion horizon asymmetry](research-depletion-horizon.mdx) | Compares how long recent aggressive flow would take to consume near depth on each side. |
+
+## What they draw on
+
+| Capability | Proposals |
+| --- | --- |
+| Per-price history | [Refill hazard](research-refill-hazard.mdx), [revisit memory](research-revisit-memory.mdx), [core depth](research-persistent-core-depth.mdx) |
+| Several clocks and scales | [Refill hazard](research-refill-hazard.mdx), [memory clocks](research-memory-clock-disagreement.mdx), [regularity clock](research-participation-regularity.mdx), [churn scaling](research-churn-scaling.mdx) |
+| Book geometry and transport | [Frame attribution](research-frame-attribution.mdx) |
+| Multiple venues | [Venue substitution](research-cross-venue-substitution.mdx) |
+| Pressure and response | [Signed area](research-flow-price-area.mdx), [depletion horizon](research-depletion-horizon.mdx), [transition surprise](research-transition-surprise.mdx) |
+
+## Before testing any of them
+
+- Fix bins, windows and horizons on data that precede the test period, and count how many variants were tried.
+- Stamp every outcome-dependent value with the time its outcome became known.
+- Compare against the simpler features named under redundancy, not against nothing.
+- Predictive evaluation belongs to FinThesis research, not to these specifications.

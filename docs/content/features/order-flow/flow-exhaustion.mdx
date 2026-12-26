@@ -1,0 +1,122 @@
+---
+status: proposed
+description: Contraction of smoothed directional pressure, separated from its reversal, with a correction to the original formula.
+kind: feature
+inputs: trades
+operators: ewma, ratio, clipping
+depends: structural/signed-volume
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each flow update
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: exhaustion indicator; pressure contraction
+preview: K_t = \min(1, \max(0, 1 - u_t/\lvert\Phi_{t-1}\rvert))
+---
+# Flow exhaustion
+
+## Summary
+
+How much of the previously dominant pressure has gone.
+
+## Provenance
+
+Original Spectra draft [`lC.flow.exhaustion.ewma`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_exhaustion_ewma.md).
+
+## Notation
+
+Signed flow $f_t$ per update; $\Phi_t = (1-\alpha)\Phi_{t-1} + \alpha f_t$ with $\alpha = 1 - 2^{-1/h}$, $h$ in **updates**. A half-life in seconds needs $\alpha_t = 1 - 2^{-\Delta t/h}$ and is a different [operator](../operators/time-ewma.mdx).
+
+## Original formulation
+
+$$
+E^{orig}_t = \max\left(0, \frac{\Phi_{t-1} - \Phi_t}{\lvert \Phi_{t-1} \rvert + \varepsilon}\right), \qquad \text{declared } E_t \in [0,1]
+$$
+
+**Errors.** The numerator is signed, not a magnitude:
+
+| Change | Meaning | Original value |
+| --- | --- | --- |
+| $8 \to 2$ | buy pressure contracts | $0.75$ |
+| $-8 \to -2$ | sell pressure contracts | $0$, missed |
+| $-2 \to -8$ | sell pressure strengthens | $3$, reported as exhaustion |
+| $8 \to -8$ | reversal | $2$, above the declared bound |
+
+## Corrected formulation
+
+Project the new state on the previous direction, $u_t = \operatorname{sign}(\Phi_{t-1})\,\Phi_t$, and keep two quantities:
+
+$$
+K_t = \min\left(1, \max\left(0,\, 1 - \frac{u_t}{\lvert \Phi_{t-1} \rvert}\right)\right) \in [0,1]
+$$
+
+$$
+R_t = \frac{\max(0, -u_t)}{\lvert \Phi_{t-1} \rvert} \ge 0
+$$
+
+$K_t$ is **contraction** of the prior pressure and equals 1 once it is gone. $R_t$ is the **reversal** size relative to it. Both are unchanged when all flow signs are flipped. When $\lvert \Phi_{t-1} \rvert$ is zero or below a declared floor, both are undefined; no $\varepsilon$ is added.
+
+## Original binary flag
+
+$$
+\mathbf 1\big[\lvert \Phi_{t-1} \rvert > q_p,\; \lvert \Phi_t \rvert < (1-\beta)\lvert \Phi_{t-1} \rvert,\; \Phi_{t-1}\,\Delta P_t \le 0\big]
+$$
+
+with threshold $q_p$, drop fraction $\beta$ and price change $\Delta P_t$. Two limits: it compares magnitudes, so a reversal to a larger opposite value is not flagged; and it compares **one** update. From the recursion, one update with no opposing flow contracts the state by only $\alpha$, so for $h$ much larger than 1 the condition almost never holds.
+
+## Proposed extension: drop from the episode peak
+
+Let $M_t$ be the signed state of largest magnitude since $\Phi$ last changed sign, and
+
+$$
+X_t = 1 - \frac{\Phi_t}{M_t} \in [0, 1]
+$$
+
+This accumulates gradual fading that one-step contraction misses. It is a new Spectra construction, not part of the draft.
+
+## Inputs
+
+Any signed flow with a stated unit: [signed volume](../structural/signed-volume.mdx) by default; liquidity and open-interest flows inherit the limits of their sources.
+
+## Initialization, warm-up and recovery
+
+$\Phi_0 = 0$. The draft requires $3h$ to $5h$ updates before validity. A gap resets state and peak.
+
+## Temporal behaviour
+
+Updated on every flow event. A bar close samples the latest one-step values, which describe only the last update; aggregate $\max K$ inside the bar if the bar is the question. Price confirmation uses the price change known at the same update.
+
+## Parameters
+
+| Symbol | Meaning | Domain |
+| --- | --- | --- |
+| $h$ | Half-life in updates | positive |
+| $q_p$, $\beta$ | Flag threshold and drop fraction | $q_p \ge 0$, $0 < \beta < 1$ |
+
+## Worked example
+
+Flow $-8, -8, 0$ with $h = 1$: $\Phi = -4, -6, -3$. The last update halves sell pressure, so $K = 0.5$, $R = 0$, $X = 0.5$. The original formula returns $0$.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/flow-exhaustion" />
+
+## Output
+
+`pressure`, `contraction`, `reversal`, `peak_drop`, `valid`.
+
+## Limitations
+
+Fading flow may be a pause. No relation to later price moves has been measured; the draft's reading of exhaustion as a reversal signal is a hypothesis.
+
+## Validation
+
+Sign symmetry, bounds, the four cases in the table.
+
+## Implementation status
+
+Demonstration on this page.

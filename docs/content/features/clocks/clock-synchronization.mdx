@@ -1,0 +1,73 @@
+---
+status: proposed
+description: Correlation of the per-interval progressions of two clocks over a rolling set of completed intervals.
+kind: feature
+inputs: trades, l2
+operators: rolling-moments, correlation
+depends: clocks/activity-clock
+output: scalar
+incremental: delayed
+time: O(1) per interval
+memory: O(n)
+clock: completed intervals
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \operatorname{corr}(\Delta C_a,\Delta C_b)
+---
+
+# Clock synchronization
+
+## Summary
+
+Do two kinds of activity rise and fall together from one interval to the next?
+
+## Formulation
+
+Let $x_k=\Delta C_a$ and $y_k=\Delta C_b$ over completed physical intervals of length $h$. Over the last $n$ intervals,
+
+$$
+S_{a,b}=\frac{\sum_k (x_k-\bar x)(y_k-\bar y)}{\sqrt{\sum_k (x_k-\bar x)^2\,\sum_k (y_k-\bar y)^2}}\in[-1,1]
+$$
+
+This is the Pearson [correlation](../operators/correlation.mdx) of the two increment series. Undefined if $n$ is below 2 or either series is constant.
+
+## Parameters
+
+| Parameter | Domain | Effect |
+| --- | --- | --- |
+| $h$ | positive duration | interval of one observation |
+| $n$ | integer of at least 2 | observations per estimate |
+
+## State and complexity
+
+A ring of $n$ pairs with running moments: $O(1)$ per completed interval, $O(n)$ memory.
+
+## Temporal behaviour and missing data
+
+Updates only when an interval closes, which is observed through the first event or timer at or after its end. Intervals touching a gap are excluded, not counted as zero.
+
+## Worked example
+
+$x=(2,4,6,8)$, $y=(10,30,20,40)$: $S_{xy}=80$, $S_{xx}=20$, $S_{yy}=500$, $S=80/100=0.8$.
+
+## Demonstration
+
+<FeatureDemo id="clocks/clock-synchronization" />
+
+## Variants
+
+Rank correlation resists bursts. For clocks driven by the same events, correlation is high by construction: volume and trade counts share every trade.
+
+## Limitations
+
+Correlation ignores level and drift: $y=10x$ and $y=x$ give the same value. See [desynchronization](clock-desynchronization.mdx), which is not one minus this quantity.
+
+## Validation
+
+Invariant to positive rescaling of either clock; $S_{a,a}=1$ for a non-constant clock.
+
+## Implementation status
+
+Proposed; website demonstration only.

@@ -1,0 +1,45 @@
+---
+status: proposed
+description: Arrival rate of trades under an explicit definition of one trade.
+nav: Trade rate
+kind: feature
+inputs: trades
+operators: time-ewma, rolling-sum
+depends: intensity/event-arrival-rate
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: trade events
+provenance: new-extension
+review: verified
+fitted: no
+implementation: none
+preview: \lambda^{\text{trade}}
+---
+
+# Trade arrival rate
+
+## Summary
+
+Any estimator of this family applied to trades. What must be specified is what counts as one trade, because venues publish different units.
+
+| Event unit | Definition | Consequence |
+| --- | --- | --- |
+| Print | Every trade message | A sweep through five resting orders counts five times |
+| Aggregated trade | The venue's own aggregation | Rule differs by venue and channel |
+| Aggressive-order proxy | Consecutive prints with equal time and aggressor side | Closer to decisions; merges distinct orders that tie |
+
+Rates built from different units are not comparable. The output metadata must name the unit and the venue.
+
+## Formulation
+
+With the accepted unit's times $t_i$, use [reciprocal-gap smoothing](event-arrival-rate.mdx), a [decayed count](decayed-count-intensity.mdx) or a [window](windowed-arrival-rate.mdx). Restricting to one [aggressor side](../structural/trade-direction.mdx) gives buy and sell rates; unknown-side trades count in the total only.
+
+## Worked example
+
+Prints at 0, 0, 0 and 0.5 s, all buys, in a 1 s window ending at 0.5 s: the print rate is $4$ per second and the grouped rate is $2$ per second. The [splitting diagnostic](../execution-patterns/trade-splitting-diagnostic.mdx) gives the ratio of the two units.
+
+## Missing data
+
+Duplicate trade identifiers must be removed before counting. A reconnect that drops trades invalidates the interval.

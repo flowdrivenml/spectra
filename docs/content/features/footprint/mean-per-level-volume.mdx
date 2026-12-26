@@ -1,0 +1,90 @@
+---
+status: proposed
+description: Total footprint volume divided by the number of price levels spanned by the bar.
+nav: Mean level volume
+kind: feature
+inputs: trades
+operators: sum, ratio
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: MeanLevelVolume
+preview: V/L
+---
+# Mean Per-Level Volume
+
+## Summary
+
+Average traded quantity per price step of the bar's range, including steps where nothing traded.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Mean Per-Level Volume”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{MeanLevelVolume} = \tfrac1L\sum_i v_i
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+\bar V=\frac{V}{L},\qquad L=\frac{p_{high}-p_{low}}{w}+1
+$$
+
+for bucket width $w$. It is a deterministic function of total volume and the grid-aligned range, so it adds no information to a model that already has both.
+
+**Wording.** The draft describes it as liquidity transacted per level. It is executed volume, not displayed liquidity.
+
+## Algorithm
+
+Track volume, lowest bucket and highest bucket; divide at the close.
+
+## Missing data and numerical behaviour
+
+Undefined for an empty footprint. A price gap inside the bar raises $L$ and lowers the mean.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+$50/5=10$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/mean-per-level-volume" />
+
+## Variants
+
+**Traded-level variant** $V/\lvert\mathcal A\rvert$, which the draft's formula also permits if the ladder is read as only the traded prices. Here it would be $12.5$.
+
+## Limitations
+
+Comparable only across equal bucket widths.
+
+## Validation
+
+Product with $L$ reconciles to total volume.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Median level volume](median-per-level-volume.mdx), [total volume](total-volume.mdx).

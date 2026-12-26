@@ -1,0 +1,49 @@
+---
+status: proposed
+description: Change in displayed size and its decomposition into order activity and executions.
+nav: Net liquidity change
+kind: feature
+inputs: trades,l2
+operators: differencing
+depends: liquidity/liquidity-provision-withdrawal
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: none
+preview: \Delta D=P-W-E
+---
+
+# Net liquidity change
+
+## Formulation
+
+$$
+\Delta D_I = D_{end} - D_{start} = (P - W) - E
+$$
+
+summed over a fixed absolute price set with continuous coverage. $\Delta D$ needs depth only; $P - W = \Delta D + E$ also needs trades. Name the output by which one it is.
+
+## Telescoping
+
+$\Delta D$ depends only on the two end books, unlike $P$, $W$ or [depletion](liquidity-depletion.mdx), which depend on every state in between. A relative window breaks this: the end prices differ from the start prices.
+
+## Example
+
+$D$ goes 20 to 14 with 9 executed: $\Delta D = -6$, net order activity $+3$.
+
+## Edge cases
+
+A change across a gap is defined as a difference of states but contains unknown activity; flag it.
+
+## Related
+
+[Provision and withdrawal](liquidity-provision-withdrawal.mdx) · [Order flow imbalance](../order-flow/order-flow-imbalance.mdx) · [Differencing](../operators/differencing.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

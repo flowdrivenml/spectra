@@ -1,0 +1,55 @@
+---
+status: proposed
+description: Unweighted average of the best quotes, stored exactly and undefined for locked or crossed books.
+kind: feature
+inputs: quotes, l2
+depends: structural/best-bid, structural/best-ask
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: midpoint; mid quote
+preview: m = (P^b + P^a)/2
+---
+# Mid-price
+
+## Summary
+
+The average of the best bid and best ask. A reference price, not a price at which anyone traded.
+
+## Formulation
+
+$$
+m_n = \frac{P^b_n + P^a_n}{2}
+$$
+
+In integer ticks the mid is a multiple of one half, so store $P^b_n + P^a_n$ (twice the mid) to stay exact. It is the unweighted member of the family that also contains the [weighted mid-price](weighted-mid-price.mdx) and the [micro-price](micro-price.mdx).
+
+## Temporal behaviour and missing data
+
+Books are ordered by the depth feed. A book is **usable** only when both sides exist and $P^b_n < P^a_n$; a locked or crossed book, a missing side or an unsynchronized reconstruction yields no value. The value changes on book events, is available when the event has been applied, and is held until the next one. A gap clears it until a new synchronized book arrives.
+
+## Worked example
+
+Books with best quotes 100/101, 100/101, 101/102 give mids 100.5, 100.5, 101.5; after a gap 103/104 gives 103.5.
+
+## Demonstration
+
+<FeatureDemo id="structural/mid-price" />
+
+## Output
+
+`mid` (price units), `twice_mid_ticks`, `valid`.
+
+## Limitations
+
+Ignores size. With a wide spread it can move when a single small order improves one side.
+
+## Implementation status
+
+Demonstration on this page. No Spectra implementation.

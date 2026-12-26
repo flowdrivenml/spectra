@@ -1,0 +1,37 @@
+---
+status: proposed
+description: How fast events arrive, how unevenly they arrive, and whether arrivals excite further arrivals.
+---
+
+# Event intensity and point processes
+
+An intensity is an expected number of events per unit time. It is not observed: each page in this family states which estimator or model turns timestamps into a number.
+
+<FamilyIndex family="intensity" />
+
+## Ways of estimating a rate
+
+| Approach | State | Behaviour in silence | Page |
+| --- | --- | --- | --- |
+| Fixed-window counting | Timestamps in the window | Falls in steps as events leave | [Windowed arrival rate](windowed-arrival-rate.mdx) |
+| Event-synchronized smoothing of reciprocal gaps | One rate, one time | Holds its last value | [Event arrival rate](event-arrival-rate.mdx) |
+| Physical-time decay of a count (exponential kernel) | One count, one time | Decays continuously | [Decayed-count intensity](decayed-count-intensity.mdx) |
+| Parametric point process | Kernel states and fitted parameters | Returns to the baseline | [Exponential Hawkes](exponential-hawkes.mdx) |
+
+A **decaying event accumulator** and an **exponentially smoothed instantaneous rate** are different estimators. The first smooths events; the second smooths the numbers $1/\Delta t$. On arrivals evenly spaced $\Delta$ apart, the smoothed reciprocal gap converges to $1/\Delta$ exactly. The decayed count read just after an event converges to $(\ln 2/h)/(1-2^{-\Delta/h})$, which is larger and approaches $1/\Delta$ only when $h \gg \Delta$. They differ further on irregular arrivals and between events.
+
+A general kernel estimator is $\hat\lambda(t)=\sum_{t_i\le t}K(t-t_i)$ with $K\ge0$ and $\int_0^\infty K=1$. Exponential kernels give constant-size state; a general kernel needs the event history.
+
+## Ties, zero gaps and long silences
+
+- Equal timestamps are ordinary (one aggressive order can produce several prints). Processing order is the input order. A counting estimator adds each event; a reciprocal-gap estimator must use its limit at $\Delta t=0$, not divide by zero.
+- A silence is information. An estimator that updates only on events cannot fall during one, so its reader must also receive the age $t-t_i$ (see [inter-arrival time](inter-arrival-time.mdx)).
+- A feed gap is not a silence. After a gap the elapsed time is unobserved, so event-time state restarts and warm-up begins again.
+
+## Evaluating against fitting
+
+Evaluating a configured estimator or an already parameterized intensity is incremental and belongs to Spectra. Estimating $\mu$, $\alpha$, $\beta$ by likelihood, choosing kernels and testing goodness of fit are research tasks that belong primarily to FinThesis. A Spectra output from a fitted model must record the parameter set and the data interval it was fitted on, which must end before the first use.
+
+## Related
+
+[Time and event weighted EWMA](../operators/time-ewma.mdx), [execution patterns](../execution-patterns/index.mdx), [liquidity provision and withdrawal](../liquidity/liquidity-provision-withdrawal.mdx).

@@ -1,0 +1,96 @@
+---
+status: exploratory
+description: Number of price levels at or above a volume percentile of the same bar, and why that count mostly reflects the number of levels.
+nav: Node count
+kind: feature
+inputs: trades, bars
+operators: quantile
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(L log L) per bar close
+memory: O(L) per open bar
+clock: bar close
+provenance: adaptation
+review: corrected
+fitted: no
+implementation: demonstration
+preview: \#\{i: v_i\ge q_{90}\}
+---
+# Node Count Above Percentile Threshold
+
+## Summary
+
+Intended to count major volume nodes. Because the threshold is a percentile of the same values, the count is largely fixed by how many levels the bar has.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section G, heading “Node Count Above Percentile Threshold”. Drafted formula:
+
+$$
+\text{NodeCount}_{p90}=\sum_i\mathbf 1(v_i\ge q_{90})
+$$
+
+## Formulation
+
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+
+$$
+N_q=\sum_{i=1}^{L}\mathbf 1\!\left(v_i\ge Q_q\right),\qquad Q_q=v_{(\lceil qL\rceil)}\quad\text{(nearest rank, ascending)}
+$$
+
+## Corrections, alternatives and interpretation
+
+With distinct volumes $N_q=L-\lceil qL\rceil+1$, whatever the values: every bar with at most nine levels of distinct volume has $N_{0.9}=1$ (ten give 2). Ties are the only way the shape enters. So it does **not** distinguish one wall from several, contrary to the draft. Proposed alternative (a new experimental definition, not the original):
+
+$$
+N^{\max}_\tau=\sum_i\mathbf 1\!\left(v_i\ge\tau\max_j v_j\right),\qquad 0<\tau\le1.
+$$
+
+Counting contiguous runs of such levels counts separate nodes instead of levels. A percentile taken from **earlier** bars' level volumes would also break the circularity, at the cost of state and a warm-up.
+
+## Parameters
+
+| Symbol | Unit | Domain | Default |
+| --- | --- | --- | --- |
+| $q$ | fraction | $0<q<1$ | 0.9 (drafted) |
+
+## State, timing and missing data
+
+A reducer over one completed bar: accumulate $B_i,S_i$ per price while the bar is open, evaluate at the close (O(L log L) per bar close). The value is available at the close and no state crosses bars. A bar with unknown-side or missing trades follows the [representation](representation.mdx) policy; a bar cut by a feed gap is not published.
+
+## Worked example
+
+The demonstration bar has five price levels (ticks 100 to 104), written as buy/sell: $2/6$, $5/5$, $14/6$, $0/0$, $2/0$. So $v=(8,10,20,0,2)$, $\delta=(-4,0,8,0,2)$, $\sum v=40$ and $\sum\lvert\delta\rvert=14$. Sorted volume $(0,2,8,10,20)$, $\lceil0.9\cdot5\rceil=5$, $Q=20$, so $N_{0.9}=1$. With $\tau=0.5$ the alternative counts $v\ge10$: two levels.
+
+Result: $1$.
+
+## Demonstration
+
+<FeatureDemo id="footprint/node-count-above-percentile-threshold" />
+
+## Output
+
+One scalar per bar: count in $\{1,\dots,L\}$, undefined for a bar without volume.
+
+## Limitations
+
+The interpolated-percentile convention gives different counts from nearest rank. When more than a fraction $q$ of the ladder is empty the threshold is zero and every level, empty ones included, is counted.
+
+## Validation
+
+- Distinct volumes reproduce $L-\lceil qL\rceil+1$.
+- Equal volumes give $L$.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) keeps only signed net volume per bucket, which is not enough for this feature.
+
+## References
+
+- R. J. Hyndman and Y. Fan. Sample Quantiles in Statistical Packages. The American Statistician 50(4), 361–365, 1996. [doi:10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566). Catalogue of sample-quantile conventions.
+
+## Related
+
+[liquidity wall level](liquidity-wall-level.mdx), [max per level volume largest footprint node](max-per-level-volume-largest-footprint-node.mdx), [quantile operator](../operators/quantile.mdx).

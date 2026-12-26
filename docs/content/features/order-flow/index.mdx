@@ -1,25 +1,31 @@
 ---
 status: proposed
+description: Trade-based flow, order flow imbalance, dependence, exhaustion and trade sizes, with the distinctions between them.
 nav: Overview
-description: Imbalance, intensity, arrival, burstiness, asymmetry, dependence and complexity of order flow.
+review: verified
 ---
 # Order flow
 
-| Feature | Definition sketch | Input | Status |
-| --- | --- | --- | --- |
-| [Order flow imbalance](order-flow-imbalance.mdx) | Signed contributions of best-quote changes | Depth | Proposed |
-| Trade imbalance | $\sum s_i v_i / \sum v_i$ over a window | Trades | Proposed |
-| Flow intensity | Events or volume per unit time, rolling or decayed | Any | Proposed |
-| Trade arrival | Inter-arrival times $\Delta t_i$ and their rate | Trades | Proposed; decayed rate prototype in FinThesis |
-| Burstiness | $B = (\sigma_\tau - \mu_\tau)/(\sigma_\tau + \mu_\tau)$ of inter-arrival times (Goh and Barabási, 2008) | Any | Proposed |
-| Flow asymmetry | $(X^+ - X^-)/(X^+ + X^-)$ for paired event types | Any | Proposed |
-| Exhaustion | Fading continuation after persistent imbalance | Trades | Exploratory: no settled definition |
-| Serial dependence | Lag-$k$ autocorrelation of signs or signed volume | Trades | Proposed |
-| Runs test | Standardized count of sign runs (Wald and Wolfowitz, 1940) | Any sign stream | Proposed |
-| Entropy | $H = -\sum_i p_i \log p_i$ over a declared alphabet (Shannon, 1948) | Symbolized stream | Proposed |
-| Complexity | Lempel–Ziv phrase count of a symbol sequence (1976) | Symbolized stream | Proposed |
-| Periodic execution | Regular timing consistent with time-sliced orders | Trades | Exploratory |
+Order flow features describe who took liquidity, how much, in what order and in what sizes, and how displayed quotes changed. All are proposals; the demonstrations are website code.
 
-For entropy and complexity, the **symbolization** is part of the definition. Two alphabets give two different features.
+## Five objects that are often confused
 
-Estimators on short windows are biased; plug-in entropy in particular underestimates. Each page must state the minimum sample it needs.
+| Object | Input | Definition |
+| --- | --- | --- |
+| [Trade-based imbalance](normalized-trade-imbalance.mdx) | Executions | Net taker share of classified volume in a window |
+| [Order book imbalance](../structural/depth-imbalance.mdx) | One book state | Resting bid size against ask size |
+| [Order flow imbalance](order-flow-imbalance.mdx) | Two consecutive books | Signed change of best-quote interest |
+| Signed book transitions | Two books at fixed prices | Level-wise [increases](../structural/liquidity-increase.mdx) and [reductions](../structural/liquidity-reduction.mdx) by side |
+| [Cumulative signed trading](cumulative-volume-delta.mdx) | Executions since an anchor | Running sum of signed volume |
+
+## Shared conventions
+
+- Aggressor sign and the unknown-direction policy are defined once, on [aggressor direction](../structural/trade-direction.mdx).
+- Every windowed value states its window and clock. Sums do not cross feed gaps.
+- A ratio with an empty denominator is undefined, not zero.
+
+Event timing and arrival belong to [intensity](../intensity/index.mdx), symbol entropy and complexity to [information](../information/index.mdx), runs tests to [statistics](../statistics/index.mdx), and timed execution schedules to [execution patterns](../execution-patterns/index.mdx).
+
+## Features
+
+<FamilyIndex family="order-flow" />

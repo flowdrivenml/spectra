@@ -1,0 +1,101 @@
+---
+status: exploratory
+description: Flag for an unusually large sell volume memory below the close coinciding with a falling bar.
+nav: Support, down bar
+kind: feature
+inputs: trades,bars
+operators: quantile,lag
+depends: footprint/representation, footprint/local-window-state
+output: scalar
+incremental: yes
+time: O(k + log W) per bar with an ordered window
+memory: O(P) remembered price levels
+clock: bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: SupportDownFlag
+preview: \mathbf 1(U_t\gt Q_q\ \wedge\ C_t\lt O_t)
+---
+
+# Strong sell volume below on a down bar
+
+## Summary
+
+Flag for an unusually large sell volume memory below the close coinciding with a falling bar. This is a support hypothesis, not an established effect.
+
+## Provenance
+
+Heading "Local Support Below + Down-Bar (Continuation Risk)" of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), local-window indicators around the close. Rolling quantile restricted to past bars; the heading names a hypothesis, not a measured likelihood.
+
+## Inputs and notation
+
+Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume (the draft's $\tilde v^{ask}$, $\tilde v^{bid}$), $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
+
+## Formulation
+
+$$F_t=\mathbf 1\big(U_t\gt Q_q(U_{t-W},\dots,U_{t-1})\big)\cdot\mathbf 1(C_t<O_t),\qquad U_t=\sum_{i\in\mathcal I_k^-}\tilde S_i^{(t)}$$
+
+The draft names $U$ "support mass"; it is seller-initiated volume remembered below the close, at executed prices.
+
+**Causality made explicit.** The draft's rolling quantile $q_{hi}$ must exclude the current bar and use no later bar. The quantile here is over the previous $W$ values with linear interpolation, and the flag is undefined until $W$ values exist. Ties do not fire.
+
+"Continuation risk" in the draft heading is a hypothesis about limited downside follow-through. The output is a 0/1 condition, not a probability or likelihood.
+
+The up and down flags on this side sum to $\mathbf 1(U_t\gt Q_q)\cdot\mathbf 1(C_t\ne O_t)$, so the two flags and the strength indicator are dependent.
+
+## Computation
+
+```text
+at each bar close:
+    update memory; U = side mass of the current window
+    if fewer than W past values: undefined
+    else: flag = U > quantile(past W, q) and C < O
+    append U to the history (after the decision)
+```
+
+| Parameter | Meaning | Domain |
+| --- | --- | --- |
+| $k$ | window half-width in grid levels | integer, at least 1 unless stated |
+| $h$ | half-life of the per-price memory, in bars | positive; $\lambda=1-2^{-1/h}$ |
+| $W$ | number of past bars for the quantile | integer, at least 1 |
+| $q$ | strength quantile; the draft mentions 0.8 or 0.9 as examples | $(0,1)$ |
+
+No empirical default is proposed; demonstration values are illustrative.
+
+- **State and warm-up:** the per-price memory, plus any state named above. The memory starts at zero, the canonical convention of the [state page](local-window-state.mdx), which also gives the first-bar-seeded variant.
+- **Availability:** after the last trade of bar $t$ and the bar's closing boundary. It must not be joined to any earlier timestamp.
+- **Missing data:** unknown-side trades are not assigned to $B$ or $S$; report their volume. After a feed gap or grid change, reset the memory and warm up again.
+- **Complexity:** O(k + log W) per bar with an ordered window; memory grows with the number of remembered prices $P$ (lazy decay avoids touching all of them each bar).
+
+## Worked example
+
+Demonstration with $k=2$, $h=1$, $W=2$, $q=0.8$. With the zero start, past values of $U$ are 2 and 2, so the 0.8 quantile is $2$. A third bar opening at 101, selling 20 at 99 and closing at 100 gives $U=11$ on a down bar: the flag is 1.
+
+## Demonstration
+
+Trades fill the current bar; each timer event closes it and emits a value.
+
+<FeatureDemo id="footprint/local-support-down-bar" />
+
+## Limitations and validation
+
+A single interaction term with two hand-chosen settings. To support the hypothesis, compare subsequent returns, measured strictly after bar close, against bars with the same direction but unremarkable mass, out of sample. Osler (2003) and Kavajecz and Odders-White (2004) study support and resistance through resting orders, not through this traded-volume construction.
+
+An automated test reproduces the worked example on the demonstration.
+
+## Implementation status
+
+Website demonstration only; no production implementation.
+
+## References
+
+C. L. Osler, "Currency orders and exchange rate dynamics: an explanation for the predictive success of technical analysis", Journal of Finance 58(5), 1791-1819, 2003, [doi:10.1111/1540-6261.00588](https://doi.org/10.1111/1540-6261.00588). K. A. Kavajecz and E. R. Odders-White, "Technical analysis and liquidity provision", Review of Financial Studies 17(4), 1043-1071, 2004, [doi:10.1093/rfs/hhg057](https://doi.org/10.1093/rfs/hhg057).
+
+## Related
+
+- [Strong sell volume below on an up bar](local-support-up-bar.mdx): the opposite bar direction.
+- [EWMA Bid Volume Below Close (Support Mass)](local-ewma-bid-volume-below-close.mdx): the underlying mass.
+- [Local window state](local-window-state.mdx): the shared memory.
+- [Footprint representation](representation.mdx): grid, sides and notation.

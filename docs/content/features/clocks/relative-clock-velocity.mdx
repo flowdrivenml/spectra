@@ -1,0 +1,73 @@
+---
+status: proposed
+description: Current clock velocity divided by its own earlier baseline, giving a dimensionless speed.
+kind: feature
+inputs: trades, quotes
+operators: rolling-sum, ratio
+depends: clocks/clock-velocity
+output: scalar
+incremental: yes
+time: O(1) amortised per event
+memory: O(events in (K+1)h)
+clock: events and timers
+provenance: new-extension
+review: corrected
+fitted: no
+implementation: demonstration
+preview: \rho_f=v_f/\bar v_f
+---
+
+# Relative clock velocity
+
+## Summary
+
+Raw velocities of different clocks cannot be compared. Dividing each by its recent norm gives a dimensionless speed: 1 means usual, 2 means twice as fast.
+
+## Formulation
+
+$$
+\bar v_f(t)=\frac{C_f(t-h)-C_f(t-(K+1)h)}{Kh},\qquad \rho_f(t)=\frac{v_f(t;h)}{\bar v_f(t)}
+$$
+
+The baseline covers the $K$ windows **before** the current one. Including the current window would pull $\rho$ towards 1 and bound it by $K+1$. $\rho_f\ge 0$, and it is undefined when $\bar v_f=0$.
+
+## Parameters
+
+| Parameter | Domain | Effect |
+| --- | --- | --- |
+| $h$ | positive duration | resolution of the current speed |
+| $K$ | positive integer | how slowly the notion of usual adapts |
+
+No default is justified without data. A baseline shorter than the daily cycle adapts to the time of day; a longer one does not, and then $\rho$ mixes intraday seasonality with surprises.
+
+## State and complexity
+
+Keep $K+1$ window totals or the events of $(K+1)h$. $O(1)$ amortised per event.
+
+## Temporal behaviour and missing data
+
+Warm-up $(K+1)h$; a gap restarts it.
+
+## Worked example
+
+Book clock, $h=1$ s, $K=2$, at $t=3$ s. Current window: 5 updates. The two earlier seconds hold 4, so the baseline is 2 per window and $\rho=2.5$.
+
+## Demonstration
+
+<FeatureDemo id="clocks/relative-clock-velocity" />
+
+## Variants
+
+A baseline from the same time of day on earlier days removes seasonality but needs stored history and calendar rules. An [EWMA](../operators/ewma.mdx) baseline must also be read before it absorbs the current window.
+
+## Limitations
+
+Persistent high activity becomes the baseline, so $\rho$ returns to 1 while the market stays busy.
+
+## Validation
+
+$\rho=1$ for evenly spaced identical events when $h$ is a multiple of the spacing; unchanged by rescaling the units of $f$; the baseline never contains an event of the current window.
+
+## Implementation status
+
+Proposed; website demonstration only.

@@ -1,0 +1,100 @@
+---
+status: proposed
+description: Conditional intensity with a baseline and exponentially decaying self-excitation.
+nav: Exponential Hawkes
+kind: feature
+inputs: trades, liquidations
+operators: event-ewma
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: events, readable at any time
+provenance: established-math
+review: corrected
+fitted: yes
+implementation: demonstration
+aliases: lC.intensity.hawkes.exp; Intensity Estimator (Hawkes-style)
+preview: \lambda(t)=\mu+\alpha\sum_{t_i<t}e^{-\beta(t-t_i)}
+---
+
+# Exponential Hawkes intensity
+
+## Summary
+
+Each past event raises the current intensity by $\alpha$, and that increase decays at rate $\beta$.
+
+## Provenance
+
+Model: Hawkes (1971). Spectra's half-life parameterization and streaming form: [original Spectra draft `lC_intensity_hawkes_exp.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_intensity_hawkes_exp.md).
+
+## Formulation
+
+$$
+\lambda(t)=\mu+\alpha\sum_{t_i<t}e^{-\beta(t-t_i)},\qquad\beta=\frac{\ln2}{h_H}
+$$
+
+$\mu>0$ and $\alpha\ge0$ are in events per second, $\beta$ in inverse seconds. The draft's $\alpha>0$ is relaxed to include the Poisson case.
+
+The **branching ratio** $n=\alpha/\beta$ is the expected number of events directly triggered by one event. Stationarity needs $n<1$, that is $\alpha h_H<\ln2$; the stationary mean rate is then $\mu/(1-n)$.
+
+## Algorithm
+
+With $Z$ the decayed count including the last processed event:
+
+$$
+\lambda(t_i^-)=\mu+\alpha\,\phi_iZ_{i-1},\qquad Z_i=\phi_iZ_{i-1}+1,\qquad\lambda(t_i^+)=\mu+\alpha Z_i,\qquad\phi_i=e^{-\beta(t_i-t_{i-1})}
+$$
+
+**Correction.** The draft writes $\lambda_i=\mu+\alpha Z_i$ next to a sum over $t_i<t$. That value is the right limit, after event $i$. The intensity that applies to event $i$, needed for likelihoods and surprise measures, is $\lambda(t_i^-)$. An output must say which it is.
+
+**Correction.** The draft clamps gaps to a minimum $\varepsilon$. No clamp is needed: at a tie $\phi=1$ and the recursion is exact. A clamp adds decay that did not occur.
+
+## Initialization, warm-up, recovery
+
+$Z_0=0$ treats the past as empty and underestimates intensity for a while; after $k$ half-lives the missing contribution has decayed by $2^{-k}$ (the draft recommends $k=5$). Restart after a feed gap.
+
+## Parameters
+
+| Parameter | Domain | Effect |
+| --- | --- | --- |
+| $\mu$ | $>0$ events/s | Baseline |
+| $\alpha$ | $\ge0$ events/s | Jump per event |
+| $h_H$ | $>0$ s | Half-life of excitation |
+
+Known parameters are an input; see [fitting](index.mdx#evaluating-against-fitting).
+
+## State, complexity, numerics
+
+$Z$ and its time: $O(1)$. If $n\ge1$ the evaluation is still finite on any sample but has no stationary reading; reject or flag such parameters.
+
+## Worked example
+
+$\mu=0.5$, $\alpha=0.5$, $h_H=1$ s, so $n=0.721$. Events at 0, 1, 1 s: $Z=1,\,1.5,\,2.5$ and $\lambda^+=1,\,1.25,\,1.75$. At 2 s, $Z=1.25$, $\lambda=1.125$.
+
+## Demonstration
+
+<FeatureDemo id="intensity/exponential-hawkes" />
+
+## Interpretation and limitations
+
+The draft reads $\lambda\approx\mu$ as externally driven activity. Instantaneous excess over $\mu$ shows recent events under the model; it does not identify causes. Fitted branching ratios are sensitive to baseline changes, timestamp precision and the fitting window; Filimonov and Sornette (2012) propose $n$ as a measure of endogeneity, which is a model-based reading.
+
+## Validation
+
+With $\alpha=0$ the output is $\mu$. The recursion matches the direct sum. Residuals under data simulated from the model are unit exponential: see [intensity residuals](intensity-residuals.mdx).
+
+## Implementation status
+
+Website demonstration only; no fitting.
+
+## Related
+
+[Multivariate](multivariate-hawkes.mdx), [marked](marked-hawkes.mdx).
+
+## References
+
+- A. G. Hawkes. *Spectra of some self-exciting and mutually exciting point processes.* Biometrika 58(1), 1971, 83–90. [doi:10.1093/biomet/58.1.83](https://doi.org/10.1093/biomet/58.1.83).
+- T. Ozaki. *Maximum likelihood estimation of Hawkes' self-exciting point processes.* Annals of the Institute of Statistical Mathematics 31, 1979. [doi:10.1007/BF02480272](https://doi.org/10.1007/BF02480272).
+- E. Bacry, I. Mastromatteo, J.-F. Muzy. *Hawkes processes in finance.* 2015. [doi:10.1142/S2382626615500057](https://doi.org/10.1142/S2382626615500057).
+- V. Filimonov, D. Sornette. *Quantifying reflexivity in financial markets: towards a prediction of flash crashes.* Physical Review E 85, 056108, 2012. [arXiv:1201.3572](https://arxiv.org/abs/1201.3572).

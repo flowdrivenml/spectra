@@ -1,25 +1,43 @@
 ---
 status: proposed
 nav: Feature overview
-description: Taxonomy, shared conventions and the planned catalogue of microstructure features.
+description: Families, shared notation and the catalogue of proposed microstructure features.
 ---
 # Features
 
-The long-term purpose of this section is to be the mathematical and technical reference for every feature Spectra supports. Spectra supports none yet: every entry is a proposal.
+The mathematical and technical reference for the features Spectra intends to support. Spectra implements none of them yet: every page is a definition open for discussion, and some carry demonstrations that run invented data in the browser.
 
-## Taxonomy
+Start with the [feature catalogue](foundations/catalogue.mdx) to search and filter every entry, or with a family below.
 
-| Family | Question it answers | Typical state |
-| --- | --- | --- |
-| [Structural market data](structural-data.mdx) | What does the market show right now? | Book, last quote |
-| [Sampling and segmentation](sampling/index.mdx) | When is a row emitted? | Accumulator, threshold |
-| [Spatial representations](spatial.mdx) | Where in price did it happen? | Price-indexed vectors |
-| [Order flow](order-flow/index.mdx) | Who is pressing, and how? | Recursive or windowed |
-| [Liquidity and impact](liquidity-and-impact.mdx) | How does price respond? | Regression or ratio state |
-| [Toxicity](toxicity/index.mdx) | Is flow one-sided enough to hurt liquidity providers? | Bucket or decayed volumes |
-| [Statistical and state-based operators](statistical-operators.mdx) | How does any series behave over time? | Generic estimators |
+## Families
 
-The last family is different. An **operator** (EWMA, entropy, a regression) applies to many input streams. A **feature** is a named composition of inputs, operator and parameters. Operators are documented once and referenced, so that "rolling mean of withdrawals" is not a new feature page.
+| Family | Question it answers |
+| --- | --- |
+| [Foundations](foundations/index.mdx) | What do all features share: state, time, composition, provenance? |
+| [Structural market data](structural-data.mdx) | What does the market show right now? |
+| [Order flow](order-flow/index.mdx) | Who is pressing, and how? |
+| [Event intensity](intensity/index.mdx) | How fast do events arrive, and do they cluster? |
+| [Spatial microstructure](spatial.mdx) | Where in price did it happen? |
+| [Footprint analytics](footprint/index.mdx) | How is traded volume arranged across the prices of an interval? |
+| [Liquidity dynamics](liquidity-and-impact.mdx) | How is displayed liquidity added, consumed and withdrawn? |
+| [Market impact](impact/index.mdx) | How does price respond to flow? |
+| [Flow toxicity](toxicity/index.mdx) | Is flow one-sided enough to hurt liquidity providers? |
+| [Volatility](volatility/index.mdx) | How much does price move? |
+| [Execution patterns](execution-patterns/index.mdx) | Does the flow show regular or repeated behaviour? |
+| [Information theory](information/index.mdx) | How predictable or complex is a sequence? |
+| [Statistical diagnostics](statistics/index.mdx) | What are the statistical properties of a series? |
+| [State estimation](estimation/index.mdx) | What unobserved state explains the observations? |
+| [Regime detection](regimes/index.mdx) | Has the behaviour changed? |
+| [Market clock dynamics](clocks/index.mdx) | What changes when time is measured by activity? |
+| [Market state geometry](geometry/index.mdx) | How are market states related to each other? |
+| [Cross-market features](cross-market/index.mdx) | What do several venues or instruments say together? |
+| [Derivatives](derivatives/index.mdx) | What do funding, open interest, liquidations and options add? |
+| [Mathematical operators](statistical-operators.mdx) | How does any series behave over time? |
+| [Development and validation](development/index.mdx) | How is a new feature defined, registered and tested? |
+
+[Sampling and segmentation](sampling/index.mdx), which decides when a row is emitted, has its own section.
+
+An **operator** (EWMA, entropy, a regression) applies to many input streams. A **feature** is a named composition of inputs, operator and parameters. Operators are documented once and referenced, so that "rolling mean of withdrawals" is not a new feature page.
 
 ## How a feature is defined
 
@@ -37,6 +55,8 @@ A feature instance is the tuple of input streams, an operator graph, parameter v
 | Parameters | Domains, units, defaults |
 | Sampling relationship | Continuous snapshot or window reducer |
 | Output | Name, type, unit, availability time, validity |
+
+"Equal output" is subject to the declared [equivalence class](../benchmarking/correctness.mdx#equivalence-classes) of each column.
 
 ## Composition
 
@@ -57,6 +77,8 @@ Features compose by feeding one operator's output into another. Sharing follows 
 | $h$ | Half-life, in the unit stated on the page |
 | $\alpha = 1 - 2^{-1/h}$ | EWMA weight for half-life $h$ |
 
+A page that needs a different meaning for one of these symbols says so in its own notation section. Trades of unknown direction have no $s_i$; each page states what it does with them.
+
 ## Extending the catalogue
 
-Copy the [specification template](specification-template.mdx), write the definition before the code, mark the status, and add the page to `docs/navigation.json`. Three pages set the intended standard: [order flow imbalance](order-flow/order-flow-imbalance.mdx), [VPIN](toxicity/vpin.mdx) and [tick imbalance bars](sampling/tick-imbalance-bars.mdx).
+Follow the [specification template](specification-template.mdx) and the steps for [developing a custom feature](development/custom-features.mdx): write the definition before the code and mark its status.

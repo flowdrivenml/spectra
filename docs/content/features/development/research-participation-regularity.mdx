@@ -1,0 +1,68 @@
+---
+status: exploratory
+description: Whether repeated same-size trades are spaced more evenly in elapsed time or in traded volume.
+nav: Regularity clock
+kind: feature
+inputs: trades
+operators: lag, rolling-moments, ratio, log-transform
+depends: execution-patterns/twap-regularity
+output: scalar
+incremental: yes
+time: O(1) per matched trade
+memory: O(groups)
+clock: matched trades
+provenance: new-extension
+review: unreviewed
+fitted: yes
+implementation: none
+preview: R=\ln(\mathrm{CV}_{\mathrm{time}}/\mathrm{CV}_{\mathrm{vol}})
+---
+# Clock of execution regularity
+
+**New research proposal.** It is not part of the original Spectra drafts, nothing is implemented and no empirical result is claimed. Index: [research extensions](research-extensions.mdx).
+
+## Hypothesis
+
+Schedule-driven execution leaves evenly spaced child trades in elapsed time, while participation-driven execution leaves them evenly spaced in the volume traded by others. The clock in which spacing is most regular separates the two.
+
+## Required observations
+
+Trades with time, size and aggressor side. Trades are grouped by a rule fixed in advance, for example identical side and size.
+
+## Formulation
+
+For the last $W+1$ trades of one group, take the gaps $\Delta t_k$ and $\Delta V_k$, where $V$ is cumulative market volume **excluding** the group's own trades. With $\mathrm{CV}$ the standard deviation of the gaps divided by their mean,
+
+$$
+R = \ln\frac{\mathrm{CV}(\Delta t)}{\mathrm{CV}(\Delta V)}
+$$
+
+$R > 0$ means more regular in volume, $R < 0$ more regular in time. It is undefined when a mean is zero or either $\mathrm{CV}$ is zero. A child order of size $s$ following a constant participation rate $\pi$ exactly would give $\Delta V = s(1-\pi)/\pi$ for every gap.
+
+## Computational state
+
+Per active group the last clock values and rolling sums of gaps and squared gaps. The number of groups must be capped and evicted.
+
+## Relationship to existing features
+
+Extends [TWAP regularity](../execution-patterns/twap-regularity.mdx) and [phase coherence](../execution-patterns/phase-coherence.mdx), which work in elapsed time, and [repeated size frequency](../execution-patterns/repeated-size-frequency.mdx), which supplies candidate groups.
+
+## Potential redundancy
+
+At a constant market volume rate both clocks are proportional and $R = 0$ for every group. The feature is informative only when activity varies.
+
+## Literature
+
+- J. Hasbrouck and G. Saar, "Low-latency trading", *Journal of Financial Markets* 16(4), 2013, 646–679. [doi:10.1016/j.finmar.2013.05.003](https://doi.org/10.1016/j.finmar.2013.05.003). Infers linked strategic runs from order messages with matching sizes, using order-level data that aggregated trades do not provide.
+
+## Limitations
+
+Public trades carry no participant identity: a group can mix unrelated traders, and randomised child sizes escape it. A regular pattern is not proof of an algorithm.
+
+## Falsifiable expectations
+
+On synthetic streams with injected time-scheduled and volume-participation orders, the sign of $R$ must recover the generator. On market data, the spread of $R$ for repeated sizes must exceed that of groups formed from size-shuffled trades; otherwise the grouping finds nothing.
+
+## Implementation status
+
+<Status value="exploratory" />. No demonstration and no implementation.

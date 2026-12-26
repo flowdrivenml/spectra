@@ -1,0 +1,46 @@
+---
+status: proposed
+description: Sign persistence applied to trade aggressor sides, read as an execution pattern.
+kind: feature
+inputs: trades
+operators: lag, rolling-sum, ratio
+depends: statistics/sign-persistence, structural/trade-direction
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trades, reported at bar close
+provenance: established-math
+review: verified
+fitted: no
+implementation: none
+aliases: same-sign fraction; sign persistence
+preview: P_{same}=\frac1{n-1}\sum\mathbf 1[s_i=s_{i-1}]
+---
+
+# Directional persistence
+
+## Summary
+
+This is [sign persistence](../statistics/sign-persistence.mdx), the canonical definition, applied to trade aggressor sides $s_i\in\{-1,1\}$:
+
+$$
+P_{same}=\frac{1}{n-1}\sum_{i=2}^n\mathbf 1[s_i=s_{i-1}]
+$$
+
+The formula, identities, state and demonstration are on that page. Only the choices specific to execution data are listed here.
+
+## Choices for trade data
+
+- Fills of one aggressive order repeat its sign and inflate the value. Decide whether to count prints or groups; see [trade splitting](trade-splitting-diagnostic.mdx).
+- Unknown sides break the pairing: count only adjacent known pairs, and none across a feed gap.
+- One-sided flow raises the value even without memory, so compare with $p^2+(1-p)^2$ for buy share $p$.
+- High persistence is compatible with a large order being worked in pieces (Lillo, Mike and Farmer, 2005) and with several traders reacting to the same information. It does not separate them.
+
+## Worked example
+
+Prints $+,+,+,-$, where the first three are fills of one order: $P_{same}=2/3$ on prints and $0$ on groups.
+
+## References
+
+- F. Lillo, S. Mike, J. D. Farmer. *Theory for long memory in supply and demand.* Physical Review E 71, 066122, 2005. [doi:10.1103/PhysRevE.71.066122](https://doi.org/10.1103/PhysRevE.71.066122).

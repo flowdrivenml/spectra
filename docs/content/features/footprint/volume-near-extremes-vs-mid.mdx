@@ -1,0 +1,99 @@
+---
+status: proposed
+description: The share of bar volume traded in the k lowest and k highest levels of the ladder.
+nav: Edge volume fraction
+kind: feature
+inputs: trades
+operators: sum, ratio
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: EdgeVolumeFrac
+preview: \sum_{i\in\mathcal I_{edge}}V_i/V
+---
+# Volume Near Extremes vs Mid
+
+## Summary
+
+Whether trading was concentrated at the ends of the bar's range or in its middle.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Volume Near Extremes vs Mid”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{EdgeVolumeFrac} = \frac{\sum_{i\in\mathcal I_{edge}}v_i}{\sum_i v_i}
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+\mathcal I_{edge}=\{i: i\le k \text{ or } i>L-k\},\qquad
+E_k=\frac{\sum_{i\in\mathcal I_{edge}}V_i}{V}\in[0,1]
+$$
+
+$\mathcal I_{edge}$ is a set, so no level counts twice; $E_k=1$ whenever $2k\ge L$. The middle share is $1-E_k$.
+
+A flat profile gives $E_k=\min(1,2k/L)$, so with fixed $k$ the value falls mechanically as the bar gets taller. The draft asks for $k$ to scale with resolution; the variant below does so.
+
+## Parameters
+
+| Parameter | Symbol | Domain | Unit | Effect |
+| --- | --- | --- | --- | --- |
+| Edge depth | $k$ | integer $\ge1$ | levels | More interior volume counts as edge |
+
+The demonstration uses $k=1$ for illustration.
+
+## Algorithm
+
+At the close, sum the first and last k ladder entries without overlap.
+
+## Missing data and numerical behaviour
+
+Undefined for an empty footprint. Short bars saturate at 1 and carry no information.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+With $k=1$: levels 100 and 104 hold $10+10=20$ of $50$, so $E_1=0.4$, which here equals the flat-profile value $2/5$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/volume-near-extremes-vs-mid" />
+
+## Variants
+
+**Proportional edges** $k=\max(1,\lceil\alpha L\rceil)$ for $\alpha\in(0,0.5)$. **Excess over flat** $E_k-\min(1,2k/L)$.
+
+## Limitations
+
+The draft says high values often precede rejection or failed continuation. No evidence is supplied; it is a hypothesis.
+
+## Validation
+
+Non-decreasing in k, equal to one once the edges cover the ladder, and mirror symmetric.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Extreme to wall distance](distance-from-extremes-to-liquidity-wall.mdx), [price grids](../spatial/price-grids.mdx).

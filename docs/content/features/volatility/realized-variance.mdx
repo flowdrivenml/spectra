@@ -1,0 +1,89 @@
+---
+status: proposed
+description: Sum of squared log returns inside one bar or window.
+kind: feature
+inputs: trades, quotes, bars
+operators: rolling-sum, cumulative-sum
+depends: volatility/log-return
+output: scalar
+incremental: yes
+time: O(1) per return
+memory: O(1) per open bar
+clock: accumulates per return; published at bar close
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: RV; volatility_realized_var; quadratic variation estimate
+preview: RV_t=\sum_{i\in t} r_i^2
+---
+
+# Realized variance
+
+## Summary
+
+Realized variance is the sum of squared log returns in an interval. This is the canonical page for $RV_t$; other volatility pages build on it.
+
+## Motivation and interpretation
+
+For a semimartingale log price, the sum of squares converges to the quadratic variation, which includes both diffusive movement and jumps, as sampling becomes finer (Andersen and Bollerslev 1998; Andersen et al. 2003; Barndorff-Nielsen and Shephard 2002). That limit assumes prices are observed without noise. Tick prices are not.
+
+## Formulation
+
+$$
+RV_t = \sum_{i \in B_t} r_i^2, \qquad N_t = \#B_t .
+$$
+
+$B_t$ is the set of returns assigned to bar $t$; a return belongs to the bar of its later price. $RV_t \ge 0$, in squared log units, and it is a **total for the bar**, not a rate: it grows with bar length and with $N_t$. It has no subtracted mean.
+
+## Algorithm
+
+```text
+on return r in the open bar:  rv += r*r ; n += 1
+on bar close:                 emit (rv, n) ; rv = 0 ; n = 0
+on feed gap:                  mark the open bar incomplete ; drop the previous price
+```
+
+## Sampling choice and noise
+
+With bid-ask bounce and discrete ticks, adjacent observed returns are negatively correlated and $RV$ grows as the sampling is made finer. Zhang, Mykland and Aït-Sahalia (2005) and Hansen and Lunde (2006) study this bias and correct it. Sampling every trade, every mid change or every few seconds therefore defines different features. Using the [mid](../structural/mid-price.mdx) removes bounce but not other noise.
+
+## State, warm-up and recovery
+
+Two accumulators. A bar with $N_t = 0$ has no observation: emit null, not zero. A bar with a gap inside understates variance and should carry an incomplete flag.
+
+## Worked example
+
+Returns $3, -4, 12, -5$ bp: $RV = 9+16+144+25 = 194$ bp², $N = 4$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/realized-variance" />
+
+## Limitations
+
+One return of 12 bp supplies 74% of the value above. RV does not separate jumps from diffusion ([bipower variation](bipower-variation.mdx) helps). The legacy Python implementation reports a standard deviation of trade **prices** per snapshot, which is a different quantity in price units.
+
+## Validation
+
+Additivity: RV of two adjacent bars equals RV of their union. Invariant to reordering returns inside a bar. Compare against a batch sum.
+
+## Output
+
+`realized_variance` (bp²), `n_returns` (count), `complete` (flag). Available at bar close.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Torben G. Andersen, Tim Bollerslev. Answering the skeptics: yes, standard volatility models do provide accurate forecasts. *International Economic Review* 39(4), 1998. [doi:10.2307/2527343](https://doi.org/10.2307/2527343)
+- Torben G. Andersen, Tim Bollerslev, Francis X. Diebold, Paul Labys. Modeling and forecasting realized volatility. *Econometrica* 71(2), 2003. [doi:10.1111/1468-0262.00418](https://doi.org/10.1111/1468-0262.00418)
+- Ole E. Barndorff-Nielsen, Neil Shephard. Econometric analysis of realized volatility and its use in estimating stochastic volatility models. *Journal of the Royal Statistical Society B* 64(2), 2002. [doi:10.1111/1467-9868.00336](https://doi.org/10.1111/1467-9868.00336)
+- Lan Zhang, Per A. Mykland, Yacine Aït-Sahalia. A tale of two time scales: determining integrated volatility with noisy high-frequency data. *Journal of the American Statistical Association* 100(472), 2005. [doi:10.1198/016214505000000169](https://doi.org/10.1198/016214505000000169)
+- Peter R. Hansen, Asger Lunde. Realized variance and market microstructure noise. *Journal of Business and Economic Statistics* 24(2), 2006. [doi:10.1198/073500106000000071](https://doi.org/10.1198/073500106000000071)
+
+## Related
+
+[Realized volatility](realized-volatility.mdx), [EWMA variance](ewma-variance.mdx), [jump variation](jump-variation.mdx), [rolling sum](../operators/rolling-sum.mdx).

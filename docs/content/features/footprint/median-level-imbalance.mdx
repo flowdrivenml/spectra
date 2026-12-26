@@ -1,0 +1,84 @@
+---
+status: proposed
+description: The median of per-level delta over volume across traded levels.
+nav: Median level imbalance
+kind: feature
+inputs: trades
+operators: quantile, ratio
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(L log L) at close
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: MedianLevelImbalance
+preview: \operatorname{median}_{i\in\mathcal A}\,\Delta_i/V_i
+---
+# Median Level Imbalance
+
+## Summary
+
+The directional bias of a typical traded price, insensitive to a few extreme levels.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Median Level Imbalance”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{MedianLevelImbalance} = \text{median}(\{r_i\}_{i\in\mathcal I})
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+\tilde r=\operatorname{median}\{r_i: i\in\mathcal A\},\qquad r_i=\Delta_i/V_i
+$$
+
+With $n=\lvert\mathcal A\rvert$ sorted values $r_{(1)}\le\dots\le r_{(n)}$, the median is $r_{((n+1)/2)}$ for odd $n$ and $(r_{(n/2)}+r_{(n/2+1)})/2$ for even $n$. The draft does not fix the even-count rule; this is the choice made here. Empty levels are excluded because their ratio does not exist.
+
+## Algorithm
+
+At the bar close, compute the ratios and select the middle order statistic (sorting, or linear-time selection).
+
+## Missing data and numerical behaviour
+
+Undefined with no traded level. With one traded level it equals that level's ratio. If more than half the traded levels are one-sided in the same direction it sits at $\pm1$.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+Sorted ratios $(-0.6,\ 0.2,\ 0.2,\ 0.8)$; the two middle values give $0.2$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/median-level-imbalance" />
+
+## Limitations
+
+Still weights a one-unit level like a large one. Whether it is more stable than the mean in sparse footprints, as the draft suggests, is an empirical question.
+
+## Validation
+
+Invariant to permutation of levels and to insertion of empty levels; antisymmetric under a side swap.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Mean level imbalance](mean-level-imbalance.mdx), [delta MAD](delta-mad-robust-dispersion.mdx).

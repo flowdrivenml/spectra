@@ -1,0 +1,68 @@
+---
+status: proposed
+description: Product of the signs of bar delta and open-to-close price change.
+nav: Delta–bar agreement
+kind: feature
+inputs: trades
+operators: sum, difference
+depends: footprint/representation, footprint/total-delta
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: final at bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: FootprintBarAgreement
+preview: \operatorname{sgn}(D)\,\operatorname{sgn}(C-O)
+---
+
+# Footprint–bar agreement
+
+## Summary
+
+Whether net aggression and the bar moved in the same direction.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Footprint–Bar Agreement*, written there as $\operatorname{sgn}(\sum\delta_i)\cdot\operatorname{sgn}(\Delta p_{bar})$.
+
+## Formulation
+
+With bar delta $D=\sum_i\Delta_i$ (see [total delta](total-delta.mdx)), open $O$ and close $C$:
+
+$$
+g=\operatorname{sgn}(D)\,\operatorname{sgn}(C-O)\in\{-1,0,+1\}.
+$$
+
+$g=0$ whenever either sign is zero.
+
+## Availability and numerical behaviour
+
+Exact with integer quantities and ticks. With floating-point volumes a near-zero $D$ has an unstable sign; accumulate in integer units. An empty bar is undefined, not 0. Final at bar close.
+
+## Worked example
+
+Ten trades of one bar, in processing order (B buy aggressor, S sell aggressor):
+
+| # | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| price | 100 | 101 | 101 | 102 | 101 | 102 | 103 | 102 | 103 | 102 |
+| size | 2 | 1 | 3 | 4 | 1 | 2 | 5 | 2 | 1 | 1 |
+| side | S | B | B | B | S | B | B | S | B | S |
+
+$D=10$, $C-O=2$: $g=1$.
+
+<FeatureDemo id="footprint/footprint-bar-agreement" />
+
+## Variants
+
+The continuous product $(D/\sum V_i)\cdot\operatorname{sgn}(C-O)$ keeps the strength of the pressure (proposed).
+
+## Limitations
+
+Agreement is the common case because aggressive trades move prices within the same bar; it is a contemporaneous description. The draft's readings (continuation, absorption, late pressure) are untested.
+
+## Related
+
+[footprint representation](representation.mdx), [contrarian footprint](contrarian-footprint.mdx).

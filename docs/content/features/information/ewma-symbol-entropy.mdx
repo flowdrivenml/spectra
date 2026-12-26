@@ -1,0 +1,135 @@
+---
+status: exploratory
+description: Plug-in entropy of exponentially weighted counts of recent symbols or words.
+nav: EWMA word entropy
+kind: feature
+inputs: trades, l2, open-interest, funding, features
+operators: event-ewma, entropy-estimator
+depends: information/symbolization, information/plug-in-entropy
+output: scalar
+incremental: yes
+time: O(observed words) per symbol
+memory: O(min(K^w, N))
+clock: one symbol update
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: lC.diag.entropy.shannon.ewma; lC.diag.entropy.plugin.ewma; EWMA plug-in entropy; EWMA entropy rate; redundancy
+preview: c_t(y) = (1-\alpha)c_{t-1}(y) + \alpha\,\mathbf{1}[y_t = y]
+---
+
+# EWMA symbol and word entropy
+
+## Summary
+
+The [plug-in estimator](plug-in-entropy.mdx) applied to exponentially weighted counts of the most recent words of length $w$. With $w = 1$ it is the exponentially weighted symbol entropy. It needs no window buffer.
+
+## Motivation and interpretation
+
+It asks how broad the recent vocabulary of market behaviour is. Low values mean a few words dominate; high values mean many words appear about equally. It measures diversity of the chosen symbols, not direction, size or predictability of prices.
+
+## Provenance
+
+Two original drafts, merged here because one is the $w = 1$ case of the other: the [original Spectra draft: Shannon entropy](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_entropy_shannon_ewma.md) (lC.diag.entropy.shannon.ewma) and the [original Spectra draft: plug-in entropy](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_entropy_plugin.md) (lC.diag.entropy.plugin.ewma). Entropy is Shannon's; the weighted plug-in construction is the drafts'.
+
+## Inputs
+
+A symbol stream from a fixed alphabet of size $K$ ([symbolization](symbolization.mdx)). The drafts allow trades, liquidity, withdrawals, provision, open-interest change and spread as sources, on the bid side, ask side or their imbalance.
+
+## Notation and formulation
+
+The word is $y_t = (s_{t-w+1}, \dots, s_t)$, the half-life $h \gt 0$ is measured in symbol updates, and $\alpha = 1 - 2^{-1/h}$.
+
+$$
+c_t(y) = (1-\alpha)\,c_{t-1}(y) + \alpha\,\mathbf 1[y_t = y], \qquad c_{w-1} = 0
+$$
+
+$$
+C_t = \sum_y c_t(y) = 1 - (1-\alpha)^{N}, \qquad \hat p_t(y) = \frac{c_t(y)}{C_t}
+$$
+
+$$
+\hat H_t = -\sum_y \hat p_t(y)\log_2 \hat p_t(y), \qquad \hat h_t = \frac{\hat H_t}{w}
+$$
+
+with $N$ the number of word updates. Then $0 \le \hat H_t \le \log_2 \min(K^w, N)$ and the redundancy $R_t = 1 - \hat H_t / (w \log_2 K)$ lies in $[0,1]$.
+
+## Algorithm
+
+```text
+on symbol s (on gap: clear word buffer; keep or reset masses as configured):
+    buffer = last w symbols including s
+    if len(buffer) < w: return undefined
+    scale *= (1 - alpha)                  # lazy decay: one multiplication
+    mass[buffer] += alpha / scale
+    renormalize all masses when scale underflows a chosen floor
+    H = entropy(mass)                     # ratios: scale cancels
+```
+
+## Initialization and warm-up
+
+Because $\hat p = c / C$ divides by the accumulated mass, zero initialization introduces no bias toward any symbol. What early values lack is **sample size**: at $N = 1$ entropy is zero by construction. The drafts require $N \ge k h$ with $k \in [3,5]$ (default 5); keep that as a validity gate on reliability, not as a correction. A measure of current sample size is $N_{\mathrm{eff}} = C_t^2 / \sum_i \omega_i^2$ for weights $\omega_i = \alpha(1-\alpha)^{N-i}$, which tends to $(2-\alpha)/\alpha \approx 2.9h$.
+
+## Parameters
+
+| Parameter | Symbol | Domain | Draft research range | Effect |
+| --- | --- | --- | --- | --- |
+| Word length | $w$ | integer at least 1 | 1–10 | longer patterns; $K^w$ cells |
+| Half-life | $h$ | $\gt 0$, symbol updates | 5–2000 (words), 10–5000 (symbols) | memory |
+| Log base | — | 2 here | 2 or e, fixed | unit |
+
+The drafts give no default for $h$ and none is justified here. If $K^w$ is large compared with $N_{\mathrm{eff}}$, the estimate is dominated by downward bias: with $h = 20$, $N_{\mathrm{eff}} \approx 58$, fewer than the $64$ binary words of length 6.
+
+## State
+
+Word buffer of length $w$, masses of observed words only, a common scale factor, update count. $O(\min(K^w, N))$ memory.
+
+## Temporal behaviour
+
+Updates once per symbol; the memory clock is symbol count, so the half-life does not shrink during quiet periods. A bar snapshots the latest value; nothing is aggregated inside the bar. Available when symbol $t$ arrives.
+
+## Missing data and recovery
+
+Unknown sides are skipped. A gap clears the word buffer so that no word spans it. The demonstration keeps the masses; resetting them is a variant.
+
+## Numerical behaviour
+
+Omit zero-mass cells rather than clamping them to $\epsilon$ (the drafts offer both). Entries whose mass falls below a documented floor may be dropped to bound the table; that changes values very slightly and must be versioned.
+
+## Corrections to the drafts
+
+- "Per-symbol entropy rate" $\hat H_t / w$ is the block-entropy average. For stationary sources it decreases to the entropy rate only as $w \to \infty$, and from above; at finite $w$ it is not the rate, while the finite sample pushes the estimate down. See [entropy rate](entropy-rate.mdx) for the faster-converging difference form.
+- The word draft says both that $\alpha$ is derived and not configurable and that either $\alpha$ or $h$ must be given. Here $h$ is the only parameter.
+- A rule of the form "wait for $5h$ updates to wash out initialization" is a sample-size rule; normalized weights need no bias removal.
+
+## Worked example
+
+Trade sides buy, buy, sell, buy with $w = 1$, $h = 1$ ($\alpha = 1/2$), buy coded 1. After two buys the value is 0. After the sell the masses are buy $0.375$, sell $0.5$, so $\hat p = (3/7, 4/7)$ and $\hat H = 0.9852$. After the last buy the masses are $0.6875$ and $0.25$, $\hat p = (11/15, 4/15)$, $\hat H = 0.8366$ bits.
+
+<FeatureDemo id="information/ewma-symbol-entropy" />
+
+## Output
+
+`entropy` (bits), `entropy_rate` (bits per symbol), `redundancy` in $[0,1]$, `mass`, `updates`; validity false before the warm-up gate. Optional external thresholds $\hat h_t \lt \tau_{\mathrm{low}}$ and $\gt \tau_{\mathrm{high}}$ are decisions made downstream, not part of the feature.
+
+## Limitations
+
+Sparse for large $w$; noisy for small $h$; mixes regimes for large $h$; changes meaning if the symbolizer drifts.
+
+## Validation
+
+Constant stream gives 0; recursive values equal a direct weighted recomputation; a prefix of the input gives a prefix of the output.
+
+## Implementation status
+
+Demonstration only.
+
+## References
+
+- C. E. Shannon, "A mathematical theory of communication", *Bell System Technical Journal* 27(3), 379–423, 1948. [DOI](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x)
+- L. Paninski, "Estimation of entropy and mutual information", *Neural Computation* 15(6), 1191–1253, 2003. [DOI](https://doi.org/10.1162/089976603321780272). Finite-sample bias. It analyses equally weighted samples, not exponential weights.
+
+## Related
+
+[Event-synchronized EWMA](../operators/event-ewma.mdx), [LZ match length](lz-match-length.mdx), [surprisal bars](../sampling/surprisal-bars.mdx), [statistical surprise](../statistics/statistical-surprise.mdx).

@@ -1,0 +1,54 @@
+---
+status: proposed
+description: Position of the new value within a reference window.
+kind: feature
+inputs: features
+operators: quantile
+output: scalar
+incremental: yes
+time: O(log W)
+memory: O(W)
+clock: one observation
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: percentile rank
+preview: \#\{x_i \lt x_t\}/W
+---
+
+# Quantile rank
+
+## Summary
+
+The position of the new value within a reference window, from 0 to 1.
+
+## Formulation
+
+Against the $W$ values **before** $t$, using mid-ranks for ties:
+
+$$
+\mathrm{rank}_t = \frac{\#\{i : x_i \lt x_t\} + \tfrac12\#\{i : x_i = x_t\}}{W}, \qquad i = t-W,\dots,t-1
+$$
+
+$0$ means below everything seen, $1$ above everything. It is invariant to any strictly increasing transformation of the series and needs no distributional assumption. Variants use $\le$ or $\lt$ only, or include $x_t$; they differ by up to the tie fraction or $1/W$.
+
+The inverse question, which value sits at rank $q$, is [rolling quantiles](rolling-quantiles.mdx).
+
+## Algorithm, state, complexity
+
+An order-statistic structure over the reference window: query before inserting. $O(\log W)$ time, $O(W)$ memory.
+
+## Worked example
+
+Reference $1,3,3,8$ and new value $3$: one below, two equal, rank $(1 + 1)/4 = 0.5$.
+
+<FeatureDemo id="statistics/quantile-rank" />
+
+## Limitations
+
+Saturates at 0 and 1: two very different extremes get the same rank. Under a trend, ranks stay near one end. Volatility-specific rank features are part of the [volatility family](../volatility/index.mdx).
+
+## Related
+
+[Z-score](z-score.mdx), [quantile operator](../operators/quantile.mdx).

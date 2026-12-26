@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Recursive estimate of a hidden state from noisy observations, shown for the linear Gaussian case.
+nav: Kalman filter
+kind: operator
+inputs: features
+operators: weighted-accumulator
+depends: 
+output: vector
+incremental: yes
+time: O(d³) per observation for state dimension d
+memory: O(d²)
+clock: each observation
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: Kalman filter; local level filter
+preview: \hat x_t = \hat x_t^- + K_t(y_t - H\hat x_t^-)
+---
+# State-space filter
+
+## Formulation
+
+For $x_t = A x_{t-1} + w_t$, $y_t = H x_t + v_t$ with noise covariances $Q$ and $R$ (Kalman 1960):
+
+$$
+\hat x_t^- = A \hat x_{t-1}, \quad P_t^- = A P_{t-1} A^\top + Q
+$$
+
+$$
+K_t = P_t^- H^\top (H P_t^- H^\top + R)^{-1}, \quad \hat x_t = \hat x_t^- + K_t (y_t - H \hat x_t^-), \quad P_t = (I - K_t H) P_t^-
+$$
+
+For linear systems with Gaussian noise of known covariance this is the conditional mean; without Gaussianity it is the best linear estimator.
+
+## Local level
+
+With $A = H = 1$ the gain tends to a constant and the filter approaches an [EWMA](ewma.mdx); it differs during warm-up and whenever $q$ depends on the elapsed time, $Q_t = q\,\Delta t_t$.
+
+## Filtering is not smoothing
+
+$\hat x_{t \mid t}$ uses observations up to $t$. A smoother $\hat x_{t \mid T}$ uses later ones and must not appear as a feature at time $t$. Parameters fitted on the whole sample leak the future even when the recursion is causal.
+
+## Initialization and missing data
+
+State the prior $(\hat x_0, P_0)$; here the first observation with variance $R$. A missing observation runs the prediction step only, so $P$ grows. A feed gap may warrant a full reset instead.
+
+## Worked example
+
+$q = r = 1$, observations $10, 12, 11$: after $12$, $K = 2/3$, level $11.333$; after $11$, $K = 0.625$, level $11.125$.
+
+## Demonstration
+
+<FeatureDemo id="operators/state-space-filter" />
+
+## Numerical behaviour and validation
+
+$P$ must stay symmetric positive semidefinite; the Joseph form is more robust than $(I-KH)P^-$. Test that normalized innovations have roughly unit variance on synthetic data from the model.
+
+## Related
+
+The estimator as a feature, with its derivation, numerical form and temporal rules, is the [linear Kalman filter](../estimation/kalman-filter.mdx).
+
+## References
+
+- Kalman, R. E. (1960). A new approach to linear filtering and prediction problems. *Journal of Basic Engineering*, 82(1), 35–45. [doi:10.1115/1.3662552](https://doi.org/10.1115/1.3662552)

@@ -1,0 +1,83 @@
+---
+status: proposed
+description: Entropy estimated by replacing unknown probabilities with observed frequencies.
+kind: feature
+inputs: features
+operators: entropy-estimator, histogram
+output: scalar
+incremental: yes
+time: O(1) per symbol
+memory: O(n + K)
+clock: one symbol
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: maximum-likelihood entropy; empirical entropy
+preview: \hat H = -\sum_a \frac{c_a}{n}\log_2\frac{c_a}{n}
+---
+
+# Plug-in entropy estimator
+
+## Summary
+
+The plug-in (maximum-likelihood) estimator replaces the unknown probabilities with observed frequencies: $\hat H = H(\hat p)$, $\hat p(a) = c_a / n$. It estimates [Shannon entropy](shannon-entropy.mdx); it is not a different quantity.
+
+## Formulation
+
+$$
+\hat H_{\mathrm{PI}} = -\sum_{a : c_a > 0} \frac{c_a}{n}\log_2\frac{c_a}{n}
+$$
+
+Because $H$ is concave, $\mathbb E[\hat H_{\mathrm{PI}}] \le H(p)$: for independent draws the estimator is biased **downward**. The first-order Miller–Madow correction is
+
+$$
+\hat H_{\mathrm{MM}} = \hat H_{\mathrm{PI}} + \frac{\hat K - 1}{2n\ln 2}
+$$
+
+in bits, with $\hat K$ the number of symbols observed. It is an asymptotic correction: it does not remove the bias when $n$ is not much larger than $K$, and it can exceed $\log_2 K$. Paninski (2003) shows that no estimator is uniformly unbiased here.
+
+## Inputs and notation
+
+A window of $n$ symbols from a [symbolizer](symbolization.mdx); counts $c_a$ with $\sum_a c_a = n$.
+
+## Parameters
+
+| Parameter | Symbol | Domain | Effect |
+| --- | --- | --- | --- |
+| Window | $n$ | integer at least 1 | variance falls and reaction slows as $n$ grows |
+| Correction | — | none or Miller–Madow | adds a positive term |
+
+Markets give dependent observations. Then the effective sample size is smaller than $n$, and neither the bias formula nor any independent-sampling error bar applies as stated.
+
+## Algorithm, state and complexity
+
+Keep the ring buffer of $n$ symbols and the counts. On each symbol: add it, remove the oldest, update $\sum c \log c$. $O(1)$ time, $O(n + K)$ memory. Output is undefined until the window is full (or, in an expanding variant, until $n \ge 1$, which should be labelled as warm-up).
+
+## Temporal behaviour
+
+The value after symbol $t$ uses symbols $t-n+1 \dots t$ and is available when symbol $t$ arrives. A gap empties the window if symbol order matters; for single-symbol frequencies, retaining counts across a gap is a declared variant.
+
+## Worked example
+
+Symbols $0,0,0,1$: $\hat p = (3/4, 1/4)$, $\hat H_{\mathrm{PI}} = 0.8113$. The correction is $1/(2 \cdot 4 \cdot \ln 2) = 0.1803$, so $\hat H_{\mathrm{MM}} = 0.9916$ bits.
+
+<FeatureDemo id="information/plug-in-entropy" />
+
+## Variants
+
+- Exponentially weighted counts: [EWMA symbol entropy](ewma-symbol-entropy.mdx).
+- Pseudo-counts $c_a + \kappa$ (Krichevsky–Trofimov for $\kappa = 1/2$, Laplace for $\kappa = 1$) remove zero cells and bias toward uniform.
+
+## Validation
+
+Constant input gives 0; a perfectly balanced window gives $\log_2 \hat K$; relabelling symbols does not change the value; the incremental and batch values agree.
+
+## References
+
+- L. Paninski, "Estimation of entropy and mutual information", *Neural Computation* 15(6), 1191–1253, 2003. [DOI](https://doi.org/10.1162/089976603321780272). Bias and variance of plug-in entropy and mutual information estimates, including the Miller–Madow correction.
+- T. M. Cover and J. A. Thomas, *Elements of Information Theory*, 2nd edition, Wiley. [DOI](https://doi.org/10.1002/047174882X). Concavity of entropy.
+
+## Related
+
+[Entropy rate](entropy-rate.mdx), [normalized entropy](normalized-entropy.mdx), [entropy estimator operator](../operators/entropy-estimator.mdx).

@@ -1,0 +1,64 @@
+---
+status: proposed
+description: Decayed sums of weights and weighted values, and the distinction between event mass, smoothed observations and time integrals.
+nav: Weighted accumulator
+kind: operator
+inputs: features
+operators: cumulative-sum, ratio
+depends: 
+output: vector
+incremental: yes
+time: O(1)
+memory: O(1)
+clock: each contribution
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: decayed sum; decayed mass; exponentially weighted volume
+preview: S_i = \lambda_i S_{i-1} + w_i x_i
+---
+# Weighted accumulator and decayed mass
+
+## Formulation
+
+With decay factor $\lambda_i \in [0,1]$ and weight $w_i \ge 0$:
+
+$$
+S_i = \lambda_i S_{i-1} + w_i x_i, \qquad W_i = \lambda_i W_{i-1} + w_i, \qquad \mu_i = S_i / W_i \; (W_i > 0)
+$$
+
+$\lambda_i = 1$ gives the cumulative weighted mean, $\lambda_i = 2^{-\Delta t_i/h}$ time decay. $\lambda$ is applied once, using the time since the previous update, and then the contribution is added. Events with equal timestamps therefore all count, in any order.
+
+## Four different quantities
+
+The original drafts write one EWMA symbol for operations that are not interchangeable:
+
+| Quantity | Recursion | Unit | Simultaneous events | Silence |
+| --- | --- | --- | --- | --- |
+| Decayed event mass $S$ | $\lambda S + q$ | quantity | both add | decays to $0$ |
+| Smoothed observation | $\lambda m + (1-\lambda) x$ | unit of $x$ | see [time EWMA](time-ewma.mdx#simultaneous-events) | unchanged until the next input |
+| Decayed time integral $J$ | $\lambda J + \int 2^{-(t_i-u)/h} x(u)\,du$ | unit of $x$ times time | no extra time | integrates the held state |
+| Event-count decayed mean | $\lambda$ fixed per event | unit of $x$ | each counts | unchanged |
+
+For a piecewise-constant state the integral has a closed form, $J_i = \lambda_i J_{i-1} + x_{i-1}\,\frac{h}{\ln 2}(1-\lambda_i)$, and dividing by $\int 2^{-u/h}du$ over the same span gives the previous-value time EWMA with a corrected zero start.
+
+## Rates
+
+If events of size $q$ arrive at a stationary rate $r$ per unit time, the expected decayed mass is $r\,\mathbb E[q]\,h/\ln 2$. So $S_i \ln 2 / h$ estimates quantity per unit time once the state has warmed up. With fixed per-event decay, $S$ does not measure a rate in time at all.
+
+## Ratios of masses
+
+$\mu_i = S_i/W_i$ is invariant to a common decay of both, so it can be read at any later time without updating, while $S_i$ and $W_i$ themselves must be decayed to the query time.
+
+## Worked example
+
+$h = 1000$ ms; trades (time, price, size): $(0,100,1)$, $(1000,110,1)$, $(1000,104,2)$. $(S, W) = (100, 1)$, $(160, 1.5)$, $(368, 3.5)$; means $100$, $106.67$, $105.14$.
+
+## Demonstration
+
+<FeatureDemo id="operators/weighted-accumulator" />
+
+## Validation
+
+The mean lies within the range of contributing values. Reordering equal-timestamp events leaves the final state unchanged up to rounding. With $\lambda = 1$ the state equals batch sums.

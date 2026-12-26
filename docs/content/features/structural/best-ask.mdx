@@ -1,0 +1,53 @@
+---
+status: proposed
+description: Lowest displayed sell price of a usable book.
+kind: feature
+inputs: quotes, l2
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: P^a_n
+---
+# Best ask price
+
+## Summary
+
+The lowest price at which displayed sell interest rests.
+
+## Formulation
+
+$$
+P^a_n = \min \{ p : q^a_n(p) > 0 \}
+$$
+
+Notation and source rules are those of the [best bid](best-bid.mdx). A usable book has $P^a_n > P^b_n$.
+
+## Temporal behaviour and missing data
+
+Books are ordered by the depth feed. A book is **usable** only when both sides exist and $P^b_n < P^a_n$; a locked or crossed book, a missing side or an unsynchronized reconstruction yields no value. The value changes on book events, is available when the event has been applied, and is held until the next one. A gap clears it until a new synchronized book arrives.
+
+## Worked example
+
+Best asks of the same five books are 101, 101, 102, then after a gap 104, 104.
+
+## Demonstration
+
+<FeatureDemo id="structural/best-ask" />
+
+## Output
+
+`best_ask` (ticks or price units), `valid`.
+
+## Limitations
+
+The quoted price may be available for only the smallest size; see [best ask quantity](best-ask-quantity.mdx).
+
+## Implementation status
+
+Demonstration on this page. No Spectra implementation.

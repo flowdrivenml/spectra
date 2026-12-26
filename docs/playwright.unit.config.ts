@@ -3,6 +3,6 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "tests",
-  testMatch: /(logic|sampling-.*|bench-.*)\.spec\.ts/,
+  testMatch: /(logic|sampling-.*|bench-.*|feature-.*)\.spec\.ts/,
   fullyParallel: true,
 });

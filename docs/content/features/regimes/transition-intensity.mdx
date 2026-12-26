@@ -1,0 +1,88 @@
+---
+status: proposed
+description: Rate of transitions from one state to another per unit of time spent in the first.
+nav: Transition intensity
+kind: feature
+inputs: features
+operators: ratio, weighted-accumulator
+output: scalar
+incremental: yes
+time: O(1) per state update
+memory: O(K²)
+clock: physical time between label updates
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: switching rate
+preview: \hat q_{ij} = N_{ij} / T_i
+---
+# Transition intensity
+
+## Summary
+
+How often state $i$ switches to state $j$, per unit of time actually spent in $i$.
+
+## Formulation
+
+For a continuous-time Markov chain with generator $q_{ij}$, observed continuously, the likelihood is $\prod_{i \ne j} q_{ij}^{N_{ij}} e^{-q_{ij} T_i}$, so
+
+$$
+\hat q_{ij} = \frac{N_{ij}}{T_i}, \qquad i \ne j
+$$
+
+where $N_{ij}$ counts jumps and $T_i$ is total holding time in $i$, including the unfinished spell. The unit is transitions per unit time. The total exit rate is $\sum_{j} \hat q_{ij}$ and its reciprocal the mean holding time.
+
+It differs from the [persistence](regime-persistence.mdx) probability $p_{ij}$, which is per observation and dimensionless. If the label is only sampled at intervals, switches in between are missed and $N_{ij}/T_i$ underestimates the rate.
+
+## Inputs
+
+Time-stamped causal labels. Time in state runs from the availability of one label to the availability of the next.
+
+## Algorithm
+
+```text
+on (t, s):
+    if a previous (t0, s0) exists and no gap between them:
+        T[s0] += t - t0
+        if s != s0: N[s0][s] += 1
+    remember (t, s)
+```
+
+For a discounted estimate, decay $N$ and $T$ by the same time factor before adding.
+
+## Parameters, warm-up and missing data
+
+States, and optionally a half-life or window. Undefined while $T_i = 0$. Gap time is excluded from $T_i$ and no jump is counted across it.
+
+## Worked example
+
+Label changes at times 0 (state 0), 4 (1), 6 (0), 11 (1), observed until 13. State 0 is held for $4 + 5 = 9$ units with two jumps to 1, so $\hat q_{01} = 2/9$ per unit.
+
+## Demonstration
+
+<FeatureDemo id="regimes/transition-intensity" />
+
+## Output
+
+$\hat q_{ij}$ with $N_{ij}$ and $T_i$.
+
+## Limitations
+
+Assumes rates constant over the estimation period and independent of the age of the state. Intraday seasonality breaks the first; [duration](regime-duration.mdx) dependence breaks the second. Self-exciting switching needs a point-process model, see [event intensity](../intensity/index.mdx).
+
+## Validation
+
+Rates are non-negative; changing the time unit rescales them inversely.
+
+## Complexity and numerical behaviour
+
+$O(1)$ per update. Accumulate holding times in integer time units to avoid drift.
+
+## Implementation status
+
+Website demonstration.
+
+## References
+
+The estimator follows from the displayed likelihood. For inference on discrete-time chains see T. W. Anderson and L. A. Goodman, *Annals of Mathematical Statistics* 28(1), 89–110, 1957. [doi:10.1214/aoms/1177707039](https://doi.org/10.1214/aoms/1177707039)

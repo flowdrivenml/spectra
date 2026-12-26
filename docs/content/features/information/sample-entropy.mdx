@@ -1,0 +1,56 @@
+---
+status: proposed
+description: Negative logarithm of the fraction of template matches that survive one more point.
+kind: feature
+inputs: features
+operators: distance, rolling-sum
+output: scalar
+incremental: yes
+time: O(N m) per value with stored counts
+memory: O(N)
+clock: one observation of the series
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: SampEn
+preview: \mathrm{SampEn} = -\ln(A/B)
+---
+
+# Sample entropy
+
+## Summary
+
+Sample entropy (SampEn) is the negative logarithm of the fraction of template matches of length $m$ that are still matches at length $m+1$, excluding self-matches.
+
+## Formulation
+
+Use the same $N-m$ starting points for both lengths. Let $B$ count unordered pairs $i \lt j$ whose length-$m$ templates are within $r$ (maximum-coordinate distance), and $A$ the same for length $m+1$.
+
+$$
+\mathrm{SampEn}(m,r,N) = -\ln\frac{A}{B}
+$$
+
+$A \le B$, so it is non-negative. It is **undefined** when $A = 0$ or $B = 0$; report no value and the counts, never infinity or zero.
+
+## Parameters and computation
+
+As for [approximate entropy](approximate-entropy.mdx): $m$, $r$, $N$. $O(N^2 m)$ per window; sliding updates $O(Nm)$; $O(N)$ memory. The estimate is noisy when $B$ is small.
+
+## Worked example
+
+$1,2,1,2,1,1$, $m=1$, $r=0$: templates of length one from the first five values give $B = 3 + 1 = 4$; the length-two templates (12, 21, 12, 21, 11) give $A = 2$. SampEn $= \ln 2 = 0.6931$.
+
+<FeatureDemo id="information/sample-entropy" />
+
+## Limitations
+
+With $r$ smaller than one tick, matches require equality. Non-stationary level or variance dominates the result.
+
+## References
+
+- J. S. Richman and J. R. Moorman, "Physiological time-series analysis using approximate entropy and sample entropy", *American Journal of Physiology: Heart and Circulatory Physiology* 278(6), H2039–H2049, 2000. [DOI](https://doi.org/10.1152/ajpheart.2000.278.6.H2039). Defines SampEn and compares it with ApEn.
+
+## Related
+
+[Approximate entropy](approximate-entropy.mdx), [permutation entropy](permutation-entropy.mdx).

@@ -4,7 +4,12 @@ import { options } from "@/lib/layout.shared";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <DocsLayout tree={tree} {...options}>
+    <DocsLayout
+      tree={tree}
+      {...options}
+      // Hundreds of feature pages: do not prefetch every visible link.
+      sidebar={{ prefetch: false }}
+    >
       {children}
     </DocsLayout>
   );

@@ -1,0 +1,68 @@
+---
+status: proposed
+description: Trade-count-weighted mean price of a bar.
+nav: Count COM
+kind: feature
+inputs: trades
+operators: weighted-accumulator, ratio
+depends: footprint/representation, footprint/total-tick-count
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: AggressionCOM
+preview: \sum_i p_i t_i/T
+---
+
+# Execution-count center of mass
+
+## Summary
+
+The price around which executions, counted one each, are centred.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Aggression Center of Mass*, written there as $\sum p_i t_i/\sum t_i$.
+
+## Formulation
+
+Notation: $t_i$ is the number of trade records at level $i$ of the bar ladder (untraded ticks are zero) and $T=\sum_i t_i$ (see the [footprint representation](representation.mdx)).
+
+$$
+\bar p_t=\frac{\sum_i p_i\,t_i}{T}\in[p_1,p_L].
+$$
+
+With one-tick levels this is exactly the arithmetic mean of trade prices; with wider buckets it approximates it to within half a bucket.
+
+## Availability and numerical behaviour
+
+Undefined for an empty bar. Accumulate price offsets in integer ticks. Final at bar close.
+
+## Worked example
+
+Ten trades of one bar, in processing order (B buy aggressor, S sell aggressor):
+
+| # | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| price | 100 | 101 | 101 | 102 | 101 | 102 | 103 | 102 | 103 | 102 |
+| size | 2 | 1 | 3 | 4 | 1 | 2 | 5 | 2 | 1 | 1 |
+| side | S | B | B | B | S | B | B | S | B | S |
+
+$(100\cdot1+101\cdot3+102\cdot4+103\cdot2)/10=101.7$.
+
+<FeatureDemo id="footprint/aggression-center-of-mass" />
+
+## Variants
+
+Comparing with the volume center of mass shows whether large trades sat higher or lower than typical ones.
+
+## Limitations
+
+Feed aggregation changes the weights. The draft contrasts trade placement with liquidity; volume COM is traded volume, not displayed liquidity.
+
+## Related
+
+[footprint representation](representation.mdx), [volume center of mass](volume-center-of-mass.mdx).

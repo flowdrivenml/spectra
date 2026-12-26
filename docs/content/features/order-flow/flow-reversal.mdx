@@ -1,0 +1,68 @@
+---
+status: proposed
+description: An event marking a sign change of smoothed signed flow beyond a dead band.
+kind: feature
+inputs: trades
+operators: ewma
+depends: structural/signed-volume
+output: event
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each flow update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: c_t = -c_{t-1}
+---
+# Flow reversal
+
+## Summary
+
+The moment smoothed flow, previously on one side, is confirmed on the other.
+
+## Formulation
+
+Let $\Phi_t = (1-\alpha)\Phi_{t-1} + \alpha f_t$ for signed flow $f_t$, with dead band $\theta \ge 0$. Define the confirmed side $c_t = \operatorname{sign}\Phi_t$ if $\lvert \Phi_t \rvert > \theta$, otherwise $c_t = c_{t-1}$. A reversal occurs when
+
+$$
+c_{t-1} \ne 0 \quad \text{and} \quad c_t = -c_{t-1}
+$$
+
+and the event carries $c_t$. It is separate from [exhaustion](flow-exhaustion.mdx), which measures loss of magnitude on the same side.
+
+## Parameters
+
+| Symbol | Meaning | Domain |
+| --- | --- | --- |
+| $h$ | Half-life in updates | positive |
+| $\theta$ | Dead band in flow units | nonnegative |
+
+## Initialization and recovery
+
+$\Phi_0 = 0$, $c_0 = 0$: the first confirmed side is not a reversal. A gap resets both.
+
+## Temporal behaviour
+
+Known at the update where the band is crossed, which lags the true change of flow by an amount set by $h$ and $\theta$. It must not be back-dated to the first opposite trade.
+
+## Worked example
+
+Flow $4, 4, -8, -8$ with $h = 1$ gives $\Phi = 2, 3, -2.5, -5.25$. With $\theta = 0.5$ the third update is a reversal to $-1$; the fourth is not a new event.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/flow-reversal" />
+
+## Output
+
+`reversal` in $\{-1,0,1\}$, `confirmed_side`, `count`.
+
+## Limitations
+
+A reversal of flow is not a reversal of price.
+
+## Implementation status
+
+Demonstration on this page. The [directional change](../sampling/directional-change-bars.mdx) sampler applies a related idea to price.

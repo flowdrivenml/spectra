@@ -1,0 +1,130 @@
+---
+status: exploratory
+description: The original Spectra construction, a CUSUM of one-step errors from a forgetting regression, with corrections to its standardization and interpretation.
+nav: Forgetting-factor CUSUM
+kind: feature
+inputs: features
+operators: recursive-least-squares, cumulative-sum
+depends: estimation/recursive-least-squares, regimes/two-sided-cusum
+output: series
+incremental: yes
+time: O(p²) per observation
+memory: O(p²)
+clock: observation; snapshot at bar close
+provenance: spectra-research
+review: corrected
+fitted: yes
+implementation: demonstration
+aliases: lC.regime.cusum.bde.rls; Adaptive BDE CUSUM
+preview: S_t = S_{t-1} + \omega_t,\; \lvert S_t\rvert \gt c
+---
+# Forgetting-factor residual CUSUM
+
+## Summary
+
+Track whether a relationship $y_t \approx x_t'\beta_t$ is failing by accumulating the one-step errors of a [recursive least squares](../estimation/recursive-least-squares.mdx) fit that is itself allowed to drift. The idea and its structural motivation come from the original Spectra draft.
+
+## Original definition
+
+With $\lambda = 2^{-1/h_\beta}$, RLS coefficients $\hat\beta_t$ and matrix $P_t$:
+
+$$
+\hat\omega_t = \frac{y_t - \hat\beta_{t-1}' x_t}{\sqrt{1 + x_t' P_{t-1} x_t}}, \qquad S_t = S_{t-1} + \hat\omega_t, \qquad \text{break if } \lvert S_t\rvert \gt c
+$$
+
+with optional [two-sided sums](two-sided-cusum.mdx) using allowance $k_c$. Mandatory forgetting distinguishes it from the [BDE test](recursive-residual-cusum.mdx), which uses an expanding fit.
+
+## Corrections
+
+**1. The standardization is not correct under forgetting.** $1 + x' P x$ is the variance factor of a prediction error only when $\lambda = 1$. For constant coefficients and independent errors of variance $\sigma^2$, the [variance of the discounted estimator](../estimation/recursive-least-squares.mdx#what-p-is-not) gives the labelled alternative
+
+$$
+\omega_t^{*} = \frac{v_t}{\sigma \sqrt{1 + x_t' P_{t-1} M_{t-1} P_{t-1} x_t}}, \qquad M_t = \lambda^2 M_{t-1} + x_t x_t'
+$$
+
+**2. A scale is missing.** $\hat\omega_t$ has the units of $y$, so $c$ depends on the target's units and on current volatility. $\sigma$ must be declared and estimated from earlier data.
+
+**3. Residuals are not independent.** Even $\omega^*$ is serially correlated, because consecutive errors share estimation error. BDE boundaries do not apply.
+
+**4. The unreset sum does not behave like a CUSUM of recursive residuals.** With a constant regressor in steady state the fit is an EWMA, $\hat\beta_t = \hat\beta_{t-1} + (1-\lambda) v_t$, so the raw errors telescope:
+
+$$
+\sum_{i=1}^{t} v_i = \frac{\hat\beta_t - \hat\beta_0}{1-\lambda}
+$$
+
+The sum measures how far the coefficient has moved from its starting value. Under stability it does not wander like a random walk: with independent errors it is stationary with variance tending to $\sigma^2/(1-\lambda^2)$ around its level. A threshold $c$ therefore has a false-alarm rate that depends on $\lambda$ and on the starting estimate, and Gaussian noise still crosses any finite $c$ eventually. The identity is specific to a constant regressor; no general statement is made for other regressors. Declare the threshold together with $\lambda$, or use the reset two-sided sums with $k_c \gt 0$, and obtain the false-alarm rate by replay or simulation.
+
+**5. Adaptation hides breaks.** With a constant regressor in steady state, after a mean shift $\delta$ the $j$-th later error is $\delta \lambda^j$, so the total unstandardized drift is at most $\delta/(1-\lambda)$. The draft notes this qualitatively. A short half-life can make a real break undetectable at a given $c$.
+
+## Inputs
+
+Aligned $(x_t, y_t)$ on one clock, for example a mid log-return target and structural features known *before* the interval the return covers. If $x_t$ and $y_t$ cover the same interval the statistic monitors a contemporaneous relationship, not a predictive one; say which.
+
+## Algorithm
+
+```text
+on (x, y):
+    v = y - x'beta
+    z = v / (sigma * sqrt(1 + x' P M P x))     # corrected form
+    up = max(0, up + z - k); down = min(0, down + z + k)
+    emit; update beta and P by RLS; M = lambda² M + x x'
+```
+
+## Parameters
+
+| Parameter | Symbol | Unit | Effect |
+| --- | --- | --- | --- |
+| Regression half-life | $h_\beta$ | observations | Short follows breaks and hides them |
+| Noise scale | $\sigma$ | units of $y$ | Standardizes the errors |
+| Allowance | $k_c$ | standard errors | Ignores small persistent bias |
+| Threshold | $c$ | standard errors | Sensitivity |
+| Warm-up | $k$ | observations | Must give a full-rank initial fit |
+
+## State, warm-up and recovery
+
+$\hat\beta$, $P$, $M$, the sums and $\sigma$. Sums start at zero after warm-up. On a feed gap, reset the sums; whether the regression survives is declared policy. Watch for [covariance windup](../estimation/recursive-least-squares.mdx#numerical-behaviour).
+
+## Temporal behaviour
+
+Updates every aligned observation; a bar-close value is a snapshot. Availability is the time $y_t$ is known.
+
+## Worked example
+
+Constant regressor, $h_\beta = 1$ ($\lambda = 0.5$), $\sigma = 1$, $y = 0, 0, 3, 3$, initialized from the first observation ($\hat\beta = 0$, $P = M = 1$).
+
+| $t$ | $v_t$ | $P_{t-1}$ | $M_{t-1}$ | $\omega^*_t$ | $\hat\omega_t$ (original) |
+| --- | --- | --- | --- | --- | --- |
+| 2 | 0 | 1 | 1 | 0 | 0 |
+| 3 | 3 | 2/3 | 1.25 | 2.405 | 2.324 |
+| 4 | 9/7 | 4/7 | 1.3125 | 1.076 | 1.026 |
+
+So $S_4 = 3.481$ with the corrected standardization and 3.349 with the original one. The second error after the shift is already less than half the first.
+
+## Demonstration
+
+<FeatureDemo id="regimes/adaptive-rls-cusum" />
+
+## Output
+
+As in the draft: $\hat\beta_t$, the standardized error, $S_t$ and the two one-sided sums. $S^+$ rising means the model under-predicts.
+
+## Limitations
+
+Heteroskedasticity and collinearity affect both the fit and the statistic. An alarm says the errors have been one-sided, not why. Whether this detects anything useful in market data is an open research question; no result is claimed.
+
+## Validation
+
+With $\lambda = 1$, exact initialization and $\sigma$ from the sample, it reproduces the BDE path. For $\lambda \lt 1$, simulate constant-coefficient data and check that $\omega^*$ has unit variance.
+
+## Complexity
+
+$O(p^2)$ per observation for $P$; maintaining $M$ is $O(p^2)$, and the quadratic form is $O(p^2)$.
+
+## Implementation status
+
+Website demonstration with a constant regressor. No implementation in Spectra, FinThesis or Toxicflow was found.
+
+## References
+
+- Original Spectra draft, [lC.regime.cusum.bde.rls](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_cusum_bde.md).
+- R. L. Brown, J. Durbin and J. M. Evans, *Journal of the Royal Statistical Society, Series B* 37(2), 149–163, 1975. [doi:10.1111/j.2517-6161.1975.tb01532.x](https://doi.org/10.1111/j.2517-6161.1975.tb01532.x), for the residual it adapts.

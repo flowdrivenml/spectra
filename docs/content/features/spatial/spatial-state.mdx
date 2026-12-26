@@ -1,0 +1,84 @@
+---
+status: proposed
+description: Price-indexed state, its shared notation and the level-transition primitives every spatial and liquidity page builds on.
+nav: Spatial market state
+kind: method
+inputs: trades,l2
+output: field
+incremental: yes
+time: O(changed levels) per book
+memory: O(P)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: none
+aliases: spatial feature; price-indexed state; spatial accumulator
+preview: X_t:\mathcal P\to\mathbb R^d
+---
+
+# Spatial market state
+
+## Summary
+
+A spatial feature keeps the price dimension. Its state is a map from a price coordinate to a small vector,
+
+$$
+X_t : \mathcal P \to \mathbb R^d ,
+$$
+
+where $\mathcal P$ is a set of prices or buckets. This page is the one definition of the shared primitives; other pages link here instead of restating them. Coordinates are defined on [price grids](price-grids.mdx).
+
+## Primitive quantities
+
+| Symbol | Meaning | Kind |
+| --- | --- | --- |
+| $p$ | Price in integer ticks | coordinate |
+| $c \in \{\text{bid},\text{ask}\}$ | Book side | coordinate |
+| $D_c(p,t)$ | Displayed size at $p$ after the last book processed up to $t$ | state (stock) |
+| $o_c(p,t) \in \{0,1\}$ | Whether the feed covers $p$ at $t$ | validity |
+| $E_c(p,I)$ | Size executed at $p$ against side $c$ in interval $I$: sells hit bids, buys hit asks | flow |
+| $N_c(p,I)$ | Net of additions and cancellations, $\Delta D + E$ | derived flow |
+
+A stock is averaged over time; a flow is summed. Mixing the two is a common error.
+
+## Coverage is part of the state
+
+A depth feed usually publishes a limited window. For a book listing bid levels, price $p$ is
+
+- **listed**: $D = $ the published size;
+- **not listed but at or above the lowest listed bid**: observed empty, $D = 0$;
+- **below the lowest listed bid**: unknown, $o = 0$.
+
+The ask side mirrors this. A level that leaves coverage has not been cancelled, and a level that enters coverage was not necessarily born then. A venue that publishes the complete book has $o = 1$ everywhere.
+
+## Level transition
+
+For two consecutive book states $n-1$, $n$ of one venue with $o = 1$ in both, and $E_n$ the trades attributed to the interval between them:
+
+$$
+D_n = D_{n-1} + A_n - C_n - E_n
+\quad\Longrightarrow\quad
+N_n = A_n - C_n = (D_n - D_{n-1}) + E_n
+$$
+
+$A_n$ and $C_n$ (additions and cancellations) are not observed separately. See [provision and withdrawal](../liquidity/liquidity-provision-withdrawal.mdx) for the bounds and assumptions.
+
+## Update, availability and reset
+
+- A book message is applied atomically: all its level changes first, features after.
+- A state is available when the book (and any trades it is aligned with) has been received. A transition needs the later of its two books.
+- A feed gap ends every open transition, episode and pending trade attribution. Accumulated totals survive only if they are flagged as covering less than the whole interval.
+- Equal timestamps are processed in the declared stream order; a sample never sees an event processed after its boundary.
+
+## Storage
+
+A sparse map from tick to record costs $O(P)$ for $P$ distinct prices retained; a dense array costs $O(W)$ for a window of $W$ ticks. See [sparse](sparse-representation.mdx) and [dense](dense-representation.mdx) representations. History that must survive emptied levels needs an explicit retention rule.
+
+## Related
+
+[Price grids](price-grids.mdx) · [Depth profile](depth-profile.mdx) · [Cumulative liquidity history](cumulative-liquidity-history.mdx) · [Footprint representation](../footprint/representation.mdx) · [Structural data](../structural-data.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

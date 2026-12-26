@@ -1,0 +1,74 @@
+---
+status: proposed
+description: Nearest-rank quantiles of trade size over a window.
+kind: feature
+inputs: trades
+operators: quantile
+depends: structural/trade-quantity
+output: series
+incremental: yes
+time: O(log N) per trade
+memory: O(N)
+clock: each trade
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: size percentiles
+preview: Q(q) = x_{(\lceil qN \rceil)}
+---
+# Trade-size quantiles
+
+## Summary
+
+The size below which a chosen share of trades falls. Robust to a few very large prints.
+
+## Formulation
+
+Sort the $N$ sizes, $x_{(1)} \le \dots \le x_{(N)}$. The nearest-rank quantile at level $q \in (0,1]$ is
+
+$$
+Q(q) = x_{(\lceil qN \rceil)}
+$$
+
+It always returns an observed size. Interpolating definitions give other values; Hyndman and Fan catalogue nine, so the definition must be stated.
+
+## Algorithm and state
+
+Exact: keep the window, $O(N)$ memory, with an order-statistics structure for $O(\log N)$ updates. Approximate constant-memory estimators such as P² (Jain and Chlamtac) are different methods with their own error; see the [quantile operator](../operators/quantile.mdx).
+
+## Temporal behaviour and missing data
+
+Defined from the first trade, but high quantiles need many observations: $Q(0.99)$ with $N$ below 100 is just the maximum. A gap makes the window incomplete.
+
+## Parameters
+
+| Symbol | Meaning | Domain |
+| --- | --- | --- |
+| $N$ | Window in trades | integer from 1 |
+| $q$ | Quantile level | above 0 up to 1 |
+
+## Worked example
+
+Sizes $5, 1, 9, 3, 7$ and $q = 0.5$: rank $\lceil 2.5 \rceil = 3$ of $1, 3, 5, 7, 9$ is $5$.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/trade-size-quantiles" />
+
+## Output
+
+`quantile`, `level`, `count`.
+
+## Limitations
+
+Size conventions create large ties at round values, so quantiles move in jumps.
+
+## Implementation status
+
+Demonstration on this page.
+
+## References
+
+- R. J. Hyndman and Y. Fan, "Sample Quantiles in Statistical Packages", *The American Statistician* 50(4), 1996, 361–365. [doi:10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566)
+- R. Jain and I. Chlamtac, "The P² algorithm for dynamic calculation of quantiles and histograms without storing observations", *Communications of the ACM* 28(10), 1985, 1076–1085. [doi:10.1145/4372.4378](https://doi.org/10.1145/4372.4378)

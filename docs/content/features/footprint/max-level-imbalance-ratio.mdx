@@ -1,0 +1,90 @@
+---
+status: proposed
+description: The largest per-level delta-to-volume ratio in a bar, identifying the most buy-dominated price.
+nav: Max level imbalance
+kind: feature
+inputs: trades
+operators: ratio
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: MaxLevelImbalance
+preview: \max_{i\in\mathcal A}\Delta_i/V_i
+---
+# Max Level Imbalance Ratio
+
+## Summary
+
+How one-sided the most buyer-dominated traded price was.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Max Level Imbalance Ratio”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{MaxLevelImbalance} = \max_{i\in\mathcal I} r_i
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+r^{max}=\max_{i\in\mathcal A}\frac{\Delta_i}{V_i}\in[-1,1]
+$$
+
+It equals $1$ exactly when some traded level has no seller-initiated volume. It is negative when every traded level was seller-dominated, so the name describes a ranking and does not guarantee buying.
+
+Swapping aggressor sides maps it to the negated [minimum](min-level-imbalance-ratio.mdx): $\max r(B,S)=-\min r(S,B)$.
+
+## Algorithm
+
+At the close, scan the traded levels. An implementation that also reports the price should break ties by the larger $V_i$, then the lower price.
+
+## Missing data and numerical behaviour
+
+Saturates at $1$ in most bars whose outer levels receive only a few trades, which leaves little information in the value. Undefined with no traded level.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+Ratios $(-0.6,0.2,0.8,0.2)$; the maximum is $0.8$, at price 102 where $B=9$ and $S=1$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/max-level-imbalance-ratio" />
+
+## Variants
+
+**Volume-floored variant**, following the draft's advice to combine with a volume filter: maximize over $V_i\ge v_{min}$ only; undefined when no level passes.
+
+## Limitations
+
+An order statistic over ratios with very unequal sample sizes. Diagonal footprint imbalance (ask volume at one price against bid volume one level below) is a different construction and is not defined in the original draft.
+
+## Validation
+
+Never below mean level imbalance; equals one whenever a traded level has zero sell volume.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Min level imbalance](min-level-imbalance-ratio.mdx), [max level volume](max-per-level-volume-largest-footprint-node.mdx).

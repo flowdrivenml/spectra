@@ -1,0 +1,53 @@
+---
+status: proposed
+description: Episodes of at least a minimum number of trades separated by short gaps.
+nav: Burst detection
+kind: feature
+inputs: trades
+operators: differencing
+depends: intensity/inter-arrival-time
+output: event
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trades; an episode closes on a later event
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \Delta t_i\le\tau
+---
+
+# Execution burst detection
+
+## Summary
+
+A transparent rule for flurries of trading.
+
+## Formulation
+
+Trades $i-1$ and $i$ belong to the same cluster if $t_i-t_{i-1}\le\tau$. A cluster with at least $n_{\min}$ trades is a burst. Outputs: start, count, volume, buy share, duration.
+
+## Availability
+
+The burst is **detectable** when its $n_{\min}$-th trade arrives, and **complete** only when a later trade, or a timer, shows a gap above $\tau$. Its final size must not be attributed to its start time.
+
+## Algorithm and state
+
+Keep the start, last time, count and volumes of the open cluster: $O(1)$.
+
+## Parameters
+
+$\tau>0$ (seconds), $n_{\min}\ge2$. Fix them in advance or from earlier data. A feed gap discards the open cluster.
+
+## Limitations
+
+Sweep fills with equal timestamps form bursts by construction; group prints first if that is not intended. A busy market can be one endless cluster.
+
+## Worked example
+
+$\tau=0.5$, $n_{\min}=3$, times 0, 0.1, 0.3, 3, 3.1: clusters of 3 and 2, so one burst. The demonstration counts bursts as they become detectable.
+
+## Demonstration
+
+<FeatureDemo id="execution-patterns/execution-burst-detection" />

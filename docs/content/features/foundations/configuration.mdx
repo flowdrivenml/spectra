@@ -1,0 +1,53 @@
+---
+status: proposed
+description: Selecting feature instances, parameter sweeps and explicit cases, and giving each instance a deterministic identity.
+nav: Configuration
+review: verified
+---
+# Feature configuration
+
+## Scope
+
+Configuration states **which instances** to compute and with **which parameters**. The meaning of a feature lives in its operator definition and specification, not in configuration. This section keeps the research-facing part of the original configuration draft; file locations, formats and the command line are engine concerns outside it. No syntax here is implemented or final.
+
+## Declaring instances
+
+```yaml
+features:
+  - trade_entropy                      # hypothetical name, documented defaults
+  - trade_entropy: {h: 200, w: 3}      # one configured instance
+  - trade_entropy:                     # Cartesian sweep: 3 x 2 = 6 instances
+      log_base: 2
+      sweep:
+        h: [100, 500, 1000]
+        w: [2, 3]
+  - trade_entropy:                     # exactly these two
+      cases:
+        - {h: 200, w: 3}
+        - {h: 800, w: 5}
+```
+
+## Rules from the original draft
+
+| Rule | Reason |
+| --- | --- |
+| Presence means enabled; no inactive catalogue | the file shows what runs |
+| Unknown names, keys and parameters are errors | nothing is silently ignored |
+| Only values under `sweep` expand; other lists are literal | bin edges and lag sets are parameters |
+| A parameter is fixed or varied, not both | no precedence rules |
+| An entry uses `sweep` or `cases`, not both | expansion stays readable |
+| Duplicate resolved instances are rejected | no accidental double work |
+| Validate every instance before reading data | fail early |
+| Expansion order follows the file | stable column order |
+
+Resolution order: documented defaults, then fixed overrides, then one value per sweep dimension or one case, then validation.
+
+One parser detail matters for the draft's examples: under YAML 1.1 rules, a number written `1e-10` without a decimal point is read by some parsers as a string. Strict type checking turns that into an error instead of a silent surprise.
+
+## Identity
+
+An instance identity covers the feature name, all resolved parameters including defaults, shared settings it reads (such as a price grid), clocks, reset policy and definition version. Short hashes may serve as column suffixes if the full resolved record is stored with the output. Changing a default changes the identity of instances that relied on it, so defaults are versioned.
+
+## Choices the proposal leaves open
+
+The original draft fixes one grid for all features, forbids user-defined features and declares no dependencies in configuration. Spectra's aim of [custom feature development](../sampling/custom-functions.mdx) and multi-resolution research conflicts with the first two. Dependencies should follow from definitions in all cases. Sweeps and shared computation are discussed under [parameter sweeps](../../execution/parameter-sweeps.mdx).

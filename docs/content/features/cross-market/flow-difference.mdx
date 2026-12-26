@@ -1,0 +1,64 @@
+---
+status: proposed
+description: Difference of the normalised trade imbalance of two markets over the same interval.
+kind: feature
+inputs: trades, multi-venue
+operators: rolling-sum, ratio, difference
+depends: order-flow/normalized-trade-imbalance
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trades of both markets; common boundaries
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: I^A-I^B
+---
+
+# Cross-market flow difference
+
+## Summary
+
+Is aggressive buying concentrated in one market?
+
+## Formulation
+
+$$
+\Delta I_k=\frac{B^A-S^A}{B^A+S^A}-\frac{B^B-S^B}{B^B+S^B}\in[-2,2]
+$$
+
+with buyer- and seller-initiated volume $B$, $S$ per market in sample $k$. Undefined if either market did not trade. Each term is [normalized trade imbalance](../order-flow/normalized-trade-imbalance.mdx).
+
+## Variants
+
+The raw difference of signed volume $(B^A-S^A)-(B^B-S^B)$ is in base units and weighs the larger market more. It answers a different question and needs unit conversion first.
+
+## Algorithm, state and complexity
+
+Four running sums, reset per sample: $O(1)$.
+
+## Temporal behaviour and missing data
+
+Sample membership by receipt time. A gap on either venue invalidates the sample. Aggressor flags must be reported or inferred by the same stated method, see [trade direction](../structural/trade-direction.mdx).
+
+## Worked example
+
+A: 6 bought, 2 sold, $I=0.5$. B: 30 bought, 50 sold, $I=-0.25$. Difference $0.75$.
+
+## Demonstration
+
+<FeatureDemo id="cross-market/flow-difference" />
+
+## Limitations
+
+A market with few trades has an extreme imbalance; publish the volumes.
+
+## Validation
+
+Bounds; antisymmetry; zero for proportional flow.
+
+## Implementation status
+
+Proposed for Spectra; website demonstration only.

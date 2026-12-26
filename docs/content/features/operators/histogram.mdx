@@ -1,0 +1,54 @@
+---
+status: proposed
+description: Counts or masses in fixed bins, the estimate of a distribution used by entropy, profiles and quantiles.
+kind: operator
+inputs: features
+operators: histogram
+depends: 
+output: vector
+incremental: yes
+time: O(1) per value for uniform bins
+memory: O(B), plus O(W) when windowed
+clock: each value
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: binning; empirical distribution
+preview: n_b = \#\{j : x_j \in [a+bw, a+(b+1)w)\}
+---
+# Histogram
+
+## Formulation
+
+With lower edge $a$, width $w > 0$ and $B$ bins:
+
+$$
+n_b = \sum_j \mathbf 1\big[\lfloor (x_j - a)/w \rfloor = b\big], \qquad \hat p_b = n_b / n
+$$
+
+Bins are closed below and open above. Values outside the range go to explicit underflow and overflow counts, so that $n$ still reconciles. A mass histogram adds a weight instead of $1$.
+
+## Edges
+
+Edges are configuration. Edges fitted to the data they summarize are not causal, and edges that move between emissions make bin indices incomparable.
+
+## Algorithm
+
+Increment on entry; with a window or decay, decrement on expiry or multiply all bins by $\lambda$ (lazily, by keeping a global scale factor).
+
+## Worked example
+
+$a=0$, $w=2$, $B=3$, values $1,2,5,3,7,-1$: counts $1, 2, 1$, overflow $1$, underflow $1$. The largest in-range bin holds a share $2/6$.
+
+## Demonstration
+
+<FeatureDemo id="operators/histogram" />
+
+## Numerical behaviour and validation
+
+A value on an edge must land deterministically: compute bin indices from integer ticks where possible. Test that all counts including overflow sum to $n$.
+
+## Related
+
+[Entropy estimator](entropy-estimator.mdx), [quantile](quantile.mdx), [spatial projection](spatial-projection.mdx) (the price-indexed case).

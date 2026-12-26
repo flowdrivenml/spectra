@@ -1,0 +1,71 @@
+---
+status: proposed
+description: Fraction of realized variance attributed to jumps.
+kind: feature
+inputs: features
+operators: ratio
+depends: volatility/jump-variation
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+aliases: jump_ratio
+preview: J_t/(RV_t+\varepsilon)
+---
+
+# Jump share of variance
+
+## Summary
+
+The canonical page for $R_t$, the jump share used by the flag, rolling and quantile features.
+
+## Provenance
+
+`jump_ratio` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “jump_ratio — Jump Share of Variance”.
+
+## Formulation
+
+$$R_t = \frac{J_t}{RV_t+\varepsilon} = \max\Big(1 - \frac{c\,BV_t}{RV_t},\,0\Big)\quad(\varepsilon=0),\qquad R_t\in[0,1].$$
+
+It is a function of the [realized-to-bipower ratio](rv-bv-ratio.mdx) alone. Huang and Tauchen (2005) study a relative jump measure of this form (without truncation) as a test statistic.
+
+## State, timing and missing data
+
+Computed at bar close from the bar's $RV_t$ and $BV_t$. Null when the bar has fewer than two returns; a bar containing a gap is flagged incomplete.
+
+## Edge cases and limitations
+
+$R_t = 1$ whenever $BV_t = 0$ and $RV_t > 0$, which tick data produces when nonzero returns are never adjacent. The draft interprets high values as jump-driven; on such data they mean sparse price changes.
+
+## Worked example
+
+Returns $2,-2,10,-2$: $42.885/112 = 0.383$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/jump-ratio" />
+
+## Output
+
+`jump_ratio`, unit: share, one value per completed bar, available at its close.
+
+## Validation
+
+Within [0,1]; non-increasing in $c$.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Xin Huang, George Tauchen. The relative contribution of jumps to total price variance. *Journal of Financial Econometrics* 3(4), 2005. [doi:10.1093/jjfinec/nbi025](https://doi.org/10.1093/jjfinec/nbi025)
+
+## Related
+
+[Jump flag](jump-flag.mdx), [jump rank](jump-quantile-rank.mdx).

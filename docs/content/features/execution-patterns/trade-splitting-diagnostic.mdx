@@ -1,0 +1,51 @@
+---
+status: proposed
+description: Average number of prints per group of same-time, same-side trades.
+nav: Splitting
+kind: feature
+inputs: trades
+operators: ratio, cumulative-sum
+depends: structural/trade-direction
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trades, reported at bar close
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \frac{\#\text{prints}}{\#\text{groups}}
+---
+
+# Trade splitting diagnostic
+
+## Summary
+
+Measures the mechanical splitting of one aggressive order into several fills. It does not detect the slicing of a large parent order over time.
+
+## Formulation
+
+Group consecutive prints with identical exchange timestamp and aggressor side. With $N$ prints in $G$ groups, $M=N/G\ge1$. Unknown-side prints are excluded. Also publish the share of volume in groups with more than one print.
+
+A venue aggressive-order identifier, where available, replaces the timestamp rule; aggregated-trade feeds already merge part of the effect.
+
+## Parent-order splitting
+
+Persistence of trade signs over long horizons has been explained by the splitting of large orders: Lillo, Mike and Farmer (2005) model it. Without account identifiers this cannot be confirmed from a tape; [directional persistence](directional-persistence.mdx) and [repeated sequences](repeated-execution-sequences.mdx) only describe compatible patterns.
+
+## State, missing data, limitations
+
+Previous time, side and two counters: $O(1)$. Coarse timestamps merge unrelated orders.
+
+## Worked example
+
+Three buys at time 0 and one sell at 0.5 s: after each print $M=1,2,3,2$.
+
+## Demonstration
+
+<FeatureDemo id="execution-patterns/trade-splitting-diagnostic" />
+
+## References
+
+- F. Lillo, S. Mike, J. D. Farmer. *Theory for long memory in supply and demand.* Physical Review E 71, 066122, 2005. [doi:10.1103/PhysRevE.71.066122](https://doi.org/10.1103/PhysRevE.71.066122).

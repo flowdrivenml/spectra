@@ -1,0 +1,55 @@
+---
+status: proposed
+description: Compensator increments that are unit exponential when a point-process model is right.
+kind: feature
+inputs: trades, features
+operators: cumulative-sum, differencing
+depends: intensity/exponential-hawkes
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: events
+provenance: established-math
+review: verified
+fitted: yes
+implementation: demonstration
+preview: \tau_i=\int_{t_{i-1}}^{t_i}\lambda(u)\,du
+---
+
+# Intensity residuals
+
+## Summary
+
+The time-rescaling theorem: if $\lambda$ is the true conditional intensity, then $\tau_i=\int_{t_{i-1}}^{t_i}\lambda(u)\,du$ are independent exponential variables with mean 1.
+
+## Formulation
+
+For the [exponential Hawkes](exponential-hawkes.mdx) model, with $Z_{i-1}$ including event $i-1$:
+
+$$
+\tau_i=\mu\,\Delta t_i+\frac{\alpha}{\beta}Z_{i-1}\big(1-e^{-\beta\Delta t_i}\big)
+$$
+
+$u_i=1-e^{-\tau_i}$ should then be uniform on $(0,1)$. A tie gives $\tau_i=0$, which a continuous-time model assigns probability zero: group ties or randomize them by a declared rule before testing.
+
+## Inputs and availability
+
+Frozen parameters and event times. $\tau_i$ is available at $t_i$. Running means of $\tau$ far from 1 indicate that the model no longer describes the stream. Parameters fitted on the same data make the residuals look better than out of sample.
+
+## Worked example
+
+$\mu=0.5$, $\alpha=0.5$, $h=1$ s, events at 0, 1, 2 s. $\tau_2=0.5+0.25/\ln2=0.861$; $\tau_3=0.5+0.375/\ln2=1.041$.
+
+## Demonstration
+
+<FeatureDemo id="intensity/intensity-residuals" />
+
+## Validation
+
+The increments sum to the integral of $\lambda$ over the whole interval.
+
+## References
+
+- E. N. Brown, R. Barbieri, V. Ventura, R. E. Kass, L. M. Frank. *The time-rescaling theorem and its application to neural spike train data analysis.* Neural Computation 14(2), 2002. [doi:10.1162/08997660252741149](https://doi.org/10.1162/08997660252741149).
+- T. Ozaki. *Maximum likelihood estimation of Hawkes' self-exciting point processes.* Annals of the Institute of Statistical Mathematics 31, 1979. [doi:10.1007/BF02480272](https://doi.org/10.1007/BF02480272).

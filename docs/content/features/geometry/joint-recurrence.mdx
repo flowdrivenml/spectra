@@ -1,0 +1,66 @@
+---
+status: exploratory
+description: Times at which two systems, each in its own state space, recur simultaneously.
+kind: feature
+inputs: features
+operators: distance
+depends: geometry/recurrence-matrix
+output: field
+incremental: yes
+time: O(N) per sample beyond its inputs
+memory: O(N^2) bits
+clock: consumer's sample times
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: JR_{ij}=R^x_{ij}R^y_{ij}
+---
+
+# Joint recurrence
+
+## Summary
+
+Do the price state and the liquidity state return to earlier values at the same moments?
+
+## Formulation
+
+$$
+JR_{ij}=R^x_{ij}(\varepsilon_x)\cdot R^y_{ij}(\varepsilon_y)
+$$
+
+Each factor is an [auto-recurrence matrix](recurrence-matrix.mdx) with its own metric and threshold; both use the same $N$ sample times and exclusion window. The joint rate is the share of admissible pairs with $JR=1$, at most the smaller of the two rates.
+
+This differs from [cross-recurrence](cross-recurrence.mdx), which compares a state of $x$ with a state of $y$, and from recurrence of the concatenated vector, which uses one distance and one threshold.
+
+## Algorithm, state and complexity
+
+An elementwise AND of two matrices: $O(N)$ extra per sample.
+
+## Temporal behaviour and missing data
+
+A pair counts only if both systems are valid at both times.
+
+## Worked example
+
+$x=(1,2,1,2)$ recurs at pairs $(1,3),(2,4)$; $y=(5,6,5,6)$ at the same pairs: the joint rate is $4/12=1/3$.
+
+## Demonstration
+
+<FeatureDemo id="geometry/joint-recurrence" />
+
+## Limitations
+
+Compare with the product of the individual rates, the value expected if recurrences were unrelated; serial dependence can still inflate it.
+
+## Validation
+
+$JR\le R^x$ elementwise; $JR(x,x)=R^x$ with equal thresholds.
+
+## References
+
+- Romano, M. C., Thiel, M., Kurths, J. and von Bloh, W. (2004). Multivariate recurrence plots. *Physics Letters A*, 330(3–4), 214–223. [doi:10.1016/j.physleta.2004.07.066](https://doi.org/10.1016/j.physleta.2004.07.066)
+
+## Implementation status
+
+Experimental proposal; website demonstration only.

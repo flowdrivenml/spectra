@@ -1,0 +1,49 @@
+---
+status: proposed
+description: An observed change of a covered price from empty to occupied.
+nav: Level birth
+kind: feature
+inputs: l2
+depends: spatial/cumulative-liquidity-history
+output: event
+incremental: yes
+time: O(1) per event
+memory: O(P)
+clock: book update
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: none
+aliases: level appearance
+preview: D_{n-1}=0,\,D_n>0
+---
+
+# Level birth
+
+## Formulation
+
+$$
+\text{birth at } t_n \iff o_{n-1} = o_n = 1,\; D_{n-1}(p) = 0,\; D_n(p) > 0
+$$
+
+## What is not a birth
+
+A price entering coverage; the first snapshot after start or resync; a resting order added to an already occupied price.
+
+## Limitations
+
+The level may have been occupied and emptied several times between the two books. The event time is bounded by the interval $(t_{n-1}, t_n]$ and is known at $t_n$.
+
+## Example
+
+Price 99 shows 0 at 100 ms and 7 at 300 ms: birth recorded at 300 ms, true time somewhere in that interval.
+
+<FeatureDemo id="spatial/observed-lifetime" />
+
+## Related
+
+[Disappearance](level-disappearance.mdx) · [Observed lifetime](observed-lifetime.mdx) · [Reactivation](level-reactivation.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

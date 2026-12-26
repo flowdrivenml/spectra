@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Sum of absolute component differences between two state vectors.
+kind: feature
+inputs: features
+operators: distance
+depends: geometry/state-vector
+output: scalar
+incremental: no
+clock: consumer's sample times
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: d_1=\sum_j\lvert x_j-y_j\rvert
+---
+
+# Manhattan distance
+
+## Summary
+
+Sum of absolute component differences between two state vectors.
+
+## Formulation
+
+$$d_1(x,y)=\sum_{j=1}^d \lvert x_j-y_j\rvert$$
+
+## Properties
+
+A metric. Less dominated by one large difference than the [Euclidean distance](euclidean-distance.mdx). For two unit-sum profiles it equals twice their total variation distance and lies in $[0,2]$.
+
+## State and complexity
+
+$O(d)$ per pair, no state. No squares, so no intermediate overflow for moderate inputs.
+
+## Temporal behaviour and missing data
+
+Evaluated between two states that are both available; the result is available at the later one. Undefined if either state has a missing component. See the [family conventions](index.mdx).
+
+## Worked example
+
+$x=(1,2,3)$, $y=(4,6,3)$: $3+4+0=7$.
+
+## Demonstration
+
+<FeatureDemo id="geometry/manhattan-distance" />
+
+## Limitations
+
+Ignores the order of price bins: moving depth one level or ten levels away costs the same.
+
+## Validation
+
+The properties above, checked on random vectors, and agreement with a direct reference implementation.
+
+## References
+
+Elementary; no reference needed.
+
+## Implementation status
+
+Proposed; website demonstration only.

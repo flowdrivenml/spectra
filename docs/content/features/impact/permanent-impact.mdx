@@ -1,0 +1,62 @@
+---
+status: exploratory
+nav: Permanent impact
+description: Long-horizon markout as an estimate of impact that persists, with a plateau check.
+kind: method
+inputs: trades, quotes
+operators: difference, rolling-moments
+depends: impact/delayed-impact
+output: scalar
+incremental: delayed
+time: O(1) amortized per event per horizon
+memory: O(trades within the longest horizon)
+clock: horizon maturity
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+preview: \hat I_{\infty} \approx \bar M(\tau_2), \quad D = \bar M(\tau_2) - \bar M(\tau_1)
+---
+# Permanent impact estimation
+
+## Summary
+
+Impact that "stays" cannot be observed: every measurement ends at a finite horizon. This method reports the mean markout at a long horizon $\tau_2$ and how much it still changed since a shorter $\tau_1$.
+
+## Formulation
+
+With $\bar M(\tau)$ the mean [markout](delayed-impact.mdx):
+
+$$
+\hat I = \bar M(\tau_2), \qquad D = \bar M(\tau_2) - \bar M(\tau_1), \quad \tau_1 \lt \tau_2
+$$
+
+$D$ near zero is consistent with a plateau over that range and does not prove one. Compare both means on the **same set of matured trades** when censoring differs much between horizons.
+
+## Model-based alternative
+
+The long-run cumulative response of a [VAR](var-price-impact.mdx) is a permanent impact *within that model*. Execution models define permanent impact as a function of a parent order, which needs order-level data.
+
+## Availability
+
+At the maturity of $\tau_2$. Never a causal input at trade time.
+
+## Parameters
+
+$\tau_1$, $\tau_2$, weighting and grouping of prints.
+
+## Worked example
+
+The stream of the [markout example](delayed-impact.mdx) with $\tau_1 = 5$, $\tau_2 = 10$: $\bar M(5) = 1$, $\bar M(10) = 1.5$, $D = 0.5$.
+
+## Demonstration
+
+<FeatureDemo id="impact/permanent-impact" />
+
+## Limitations
+
+Variance of a markout grows with the horizon, so long horizons need much more data. Autocorrelated order flow makes later same-direction trades part of the measured "permanent" move.
+
+## Related
+
+[Temporary impact](temporary-impact.mdx) · [Response function](response-function.mdx)

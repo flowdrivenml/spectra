@@ -1,0 +1,54 @@
+---
+status: exploratory
+nav: Persistence
+description: Share of bucket imbalance that points the same way over a window, and the current same-sign run.
+kind: feature
+inputs: trades
+operators: rolling-sum, ratio, absolute-value
+depends: toxicity/equal-volume-buckets, toxicity/vpin, toxicity/directional-toxicity
+output: scalar
+incremental: yes
+time: O(1) per bucket
+memory: O(n)
+clock: completed volume bucket
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \kappa = \lvert\sum OI_j\rvert / \sum\lvert OI_j\rvert
+---
+# Toxicity persistence
+
+## Summary
+
+VPIN cannot distinguish ten buckets of buying from buckets that alternate between heavy buying and heavy selling. This measure does.
+
+## Formulation
+
+With signed bucket imbalance $o_j = (V^B_j - V^S_j)/V$ over the last $n$ buckets:
+
+$$
+\kappa_\tau = \frac{\lvert \sum o_j \rvert}{\sum \lvert o_j \rvert} = \frac{\lvert D_\tau \rvert}{\text{VPIN}_\tau} \in [0, 1]
+$$
+
+It is undefined when VPIN is zero, and it is a deterministic function of [VPIN](vpin.mdx) and [the signed proxy](directional-toxicity.mdx): a convenience, not new information. The **run length** (consecutive latest buckets with the same non-zero sign) depends on order and is new information beyond those two.
+
+## Alternatives
+
+Lag-one autocorrelation of $o_j$; time or buckets spent above a VPIN threshold ([regimes](toxicity-regime.mdx)).
+
+## Parameters and missing data
+
+$n$ and the bucket parameters. Restart at gaps.
+
+## Worked example
+
+$o = 0.2, 0.4, -0.3$: $\kappa = 0.3/0.9 = 1/3$; run length 1.
+
+## Demonstration
+
+<FeatureDemo id="toxicity/toxicity-persistence" />
+
+## Hypothesis
+
+That high $\kappa$ with high VPIN precedes worse passive markouts than high VPIN alone. Testable; untested.

@@ -1,0 +1,93 @@
+---
+status: proposed
+description: The population skewness of the set of level volumes, positive when a few large nodes stand above many small levels.
+nav: Volume skewness
+kind: feature
+inputs: trades
+operators: rolling-moments
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+aliases: VolumeSkew
+preview: \tfrac1L\sum_i(V_i-\bar V)^3/\sigma_V^3
+---
+# Volume Skewness Across Levels
+
+## Summary
+
+Asymmetry of the distribution of level volumes. It is not asymmetry of the profile between high and low prices.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Volume Skewness Across Levels”. The statistic itself is standard; applying it across footprint levels is the draft's choice. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{VolumeSkew} = \frac{\mathbb E[(v_i-\mu_v)^3]}{\sigma_v^3}
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+\gamma_1^{V}=\frac{\frac1L\sum_i(V_i-\bar V)^3}{\sigma_V^{3}},\qquad \sigma_V>0,
+\qquad \lvert\gamma_1^{V}\rvert\le\frac{L-2}{\sqrt{L-1}}
+$$
+
+Positive values mean a long upper tail. A profile with its mass near the high and one with its mass near the low have the same value if they hold the same set of volumes. The price-asymmetry counterpart replaces the level values by prices weighted by $V_i/V$.
+
+## Algorithm
+
+Third and second central moments of the level volumes at the close.
+
+## Missing data and numerical behaviour
+
+Undefined for equal volumes at all levels. A zero value does not imply a flat profile: symmetric value sets such as $(0,10,10,10,20)$ also give zero.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+Deviations $(0,10,0,-10,0)$ have cubes summing to zero, so $\gamma_1^V=0$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/volume-skewness-across-levels" />
+
+## Variants
+
+Price skewness of traded volume, $\sum V_i(p_i-\mu_V)^3/(V\sigma_p^3)$, is the positional alternative.
+
+## Limitations
+
+Sensitive to one dominant node and unstable for short ladders.
+
+## Validation
+
+Scale and permutation invariant; within the sample bound.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## References
+
+- J. E. Wilkins. A Note on Skewness and Kurtosis. *The Annals of Mathematical Statistics* 15(3), 333–335, 1944. [doi:10.1214/aoms/1177731243](https://doi.org/10.1214/aoms/1177731243). Cited for the sample bound only.
+
+## Related
+
+[Volume kurtosis](volume-kurtosis-across-levels.mdx), [delta skewness](delta-skew-across-levels.mdx).

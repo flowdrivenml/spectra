@@ -1,0 +1,69 @@
+---
+status: proposed
+description: Realized volatility of the bar divided by EWMA volatility.
+kind: feature
+inputs: features
+operators: ratio
+depends: volatility/shock-ratio-var
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: shock_ratio_vol
+preview: \sqrt{RV_t}/(\sigma_t+\varepsilon)
+---
+
+# Volatility shock ratio
+
+## Summary
+
+The volatility-scale version of the [variance shock ratio](shock-ratio-var.mdx).
+
+## Provenance
+
+`shock_ratio_vol` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “shock_ratio_vol — Realized vs EWMA Volatility Shock”.
+
+## Formulation
+
+$$\frac{\sqrt{RV_t}}{\sigma_t+\varepsilon} = \sqrt{Q_t} \quad (\varepsilon = 0)$$
+
+It is a deterministic monotone transform of the variance ratio, so ranks and threshold events are the same after transforming the threshold. It inherits the horizon error: an ordinary bar gives about $\sqrt{N_t}$, and the matched form divides by $\sigma\sqrt{N_t}$.
+
+The demonstration takes $RV_t$, a per-return variance and the count $N$; parameter `matched` switches between the draft (0) and the horizon-matched form (1).
+
+## State, timing and missing data
+
+Uses $RV_t$ and $\sigma$ at bar close. The draft's $\sigma_t$ includes the bar's own returns; the baseline that could have been known in advance is $\sigma_{t-1}$, the state before the bar. Null until both exist.
+
+## Edge cases and limitations
+
+Zero EWMA volatility with no guard is undefined. Keep only one of the two ratios in a model that is insensitive to monotone transforms.
+
+## Worked example
+
+$RV=112$, $\sigma^2=16$, $N=4$: draft $\sqrt{112}/4 = 2.646$; matched $1.323$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/shock-ratio-vol" />
+
+## Output
+
+`shock_ratio_vol`, unit: dimensionless, one value per completed bar, available at its close.
+
+## Validation
+
+Its square equals the variance ratio at $\varepsilon=0$.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Log volatility surprise](vol-surprise-log.mdx).

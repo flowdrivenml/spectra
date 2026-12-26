@@ -1,0 +1,55 @@
+---
+status: proposed
+description: Quadratic-fit curvature of the cumulative depth curve.
+nav: Depth curvature
+kind: feature
+inputs: l2
+operators: cumulative-sum,polynomial-fit
+depends: spatial/depth-profile
+output: scalar
+incremental: yes
+time: O(N) per book
+memory: O(N)
+clock: book update
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+preview: \kappa=2\sum u_kC_k/\sum u_k^2
+---
+
+# Depth curvature
+
+## Formulation
+
+Notation: $q_{c,k}$ is the size on side $c$ at the $k$-th tick from the best quote ($k = 0 \dots N-1$, empty ticks count as 0), as defined on [depth profile](depth-profile.mdx). Fit $C_k = a + bk + ck^2$ to $C_k = \sum_{j\le k} q_{c,j}$ by least squares on $k = 0 \dots N-1$, $N \ge 3$, and report $\kappa = 2c$. With $z_k = (k - \bar k)^2$ and $u_k = z_k - \bar z$:
+
+$$
+\kappa = \frac{2 \sum_k u_k C_k}{\sum_k u_k^2}
+$$
+
+(the linear term drops out because $u_k$ is symmetric about $\bar k$). Units: size per tick squared.
+
+## Why not average second differences
+
+$C_{k+1} - 2C_k + C_{k-1} = q_{k+1} - q_k$, so the mean of the second differences telescopes to $(q_{N-1} - q_1)/(N-2)$: it sees only two levels. The fit uses all of them.
+
+## Interpretation
+
+Positive: size per tick tends to increase with distance. Negative: it is front-loaded. A single large far level dominates.
+
+## Worked example
+
+The example book has bids 6@95, 12@96, 4@98, 8@99 and asks 6@101, 2@102, 10@103, 30@105 (mid 100). Ask side: $C = 6,8,18,18,48$, $u = (2,-1,-2,-1,2)$, $\kappa = 2 \cdot 46/14 = 6.571429$.
+
+## Demonstration
+
+<FeatureDemo id="spatial/depth-curvature" />
+
+## Related
+
+[Depth convexity](depth-convexity.mdx) (bounded and scale free) · [Depth slope](depth-slope.mdx) · [Polynomial fit](../operators/polynomial-fit.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

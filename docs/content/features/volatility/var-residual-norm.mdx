@@ -1,0 +1,69 @@
+---
+status: proposed
+description: Variance residual divided by the EWMA variance.
+kind: feature
+inputs: features
+operators: difference, ratio
+depends: volatility/shock-ratio-var
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: var_residual_norm
+preview: (RV_t-\sigma_t^2)/\sigma_t^2
+---
+
+# Normalized variance residual
+
+## Summary
+
+A dimensionless [variance residual](var-residual.mdx).
+
+## Provenance
+
+`var_residual_norm` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “var_residual_norm — Normalized Variance Residual”.
+
+## Formulation
+
+$$\frac{RV_t-\sigma_t^2}{\sigma_t^2+\varepsilon} = Q_t - \frac{\sigma_t^2}{\sigma_t^2+\varepsilon} \;=\; Q_t - 1 \quad (\varepsilon=0)$$
+
+It is the [shock ratio](shock-ratio-var.mdx) shifted by one, carrying the same information. Its lower bound is $-1$.
+
+The demonstration takes $RV_t$, a per-return variance and the count $N$; parameter `matched` switches between the draft (0) and the horizon-matched form (1).
+
+## State, timing and missing data
+
+Uses $RV_t$ and $\sigma$ at bar close. The draft's $\sigma_t$ includes the bar's own returns; the baseline that could have been known in advance is $\sigma_{t-1}$, the state before the bar. Null until both exist.
+
+## Edge cases and limitations
+
+Store either this or the ratio. A large $\varepsilon$ breaks the exact identity and shrinks values toward zero.
+
+## Worked example
+
+$RV=112$, $\sigma^2=16$, $N=4$: draft $6 = 7-1$; matched $0.75$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/var-residual-norm" />
+
+## Output
+
+`var_residual_norm`, unit: dimensionless, one value per completed bar, available at its close.
+
+## Validation
+
+Equals ratio minus one at zero guard.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Variance shock ratio](shock-ratio-var.mdx).

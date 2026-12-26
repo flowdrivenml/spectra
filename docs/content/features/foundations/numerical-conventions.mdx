@@ -1,0 +1,42 @@
+---
+status: proposed
+description: Units, exactness, undefined values, guards and floating-point rules shared by all features.
+review: verified
+---
+# Numerical conventions
+
+## Representation
+
+Prices in integer ticks and sizes in integer units where instrument metadata allows; sums and products of them stay exact, with checked overflow. A sum of price times quantity can exceed 64 bits for long histories. Averages, ratios, logarithms and roots are floating point. Contract multipliers and inverse contracts change the notional formula and must be explicit.
+
+## Undefined is a value state
+
+An output is valid, warming up, or undefined with a reason (zero denominator, insufficient data, invalid input). NaN must not be the only carrier of that information, and none of these is zero or the previous value.
+
+## Guards
+
+The original drafts add $\epsilon$ to denominators and inside logarithms. A guard changes the value near zero, has the unit of the quantity it is added to and is therefore not scale free. The proposal is to define the zero case explicitly ([ratio](../operators/ratio.mdx#zero-and-small-denominators)). Where a guard is kept to match a reference, its value is part of feature identity.
+
+## Floating point
+
+| Hazard | Rule |
+| --- | --- |
+| Addition is not associative | order of accumulation is part of the definition |
+| Cancellation in $\sum x^2 - (\sum x)^2/n$ | use [Welford updates](../operators/rolling-moments.mdx#algorithm) |
+| Drift in add-and-subtract windows | exact integers or periodic recomputation |
+| Variance slightly below zero | use a non-negative form; clamp only within a stated tolerance |
+| Decayed states becoming subnormal | flush below a documented bound |
+| Small $1-2^{-d/h}$ | compute with `expm1` |
+
+## Parity
+
+Each output declares bitwise equality or a tolerance, with its justification. See [execution consistency](../../execution/consistency.mdx#numbers).
+
+## Bounds
+
+A declared range is a test, not a clamp. A value outside it signals an error except within rounding tolerance.
+
+## References
+
+- Goldberg, D. (1991). What every computer scientist should know about floating-point arithmetic. *ACM Computing Surveys*, 23(1), 5–48. [doi:10.1145/103162.103163](https://doi.org/10.1145/103162.103163)
+- Higham, N. J. (2002). *Accuracy and Stability of Numerical Algorithms*, 2nd ed. SIAM. [doi:10.1137/1.9780898718027](https://doi.org/10.1137/1.9780898718027)

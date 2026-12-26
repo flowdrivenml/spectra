@@ -1,0 +1,75 @@
+---
+status: proposed
+description: Representation of a liquidity profile as total quantity times a normalised shape, so that neither change is lost.
+kind: feature
+inputs: l2
+operators: sum, normalization, log-transform, distance
+depends: spatial/depth-profile, geometry/wasserstein-distance
+output: vector
+incremental: yes
+time: O(n) per sample
+memory: O(n)
+clock: consumer's sample times
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: absolute and normalised liquidity distributions
+preview: d=M\,p
+---
+
+# Shape and mass decomposition
+
+## Summary
+
+Normalizing a depth profile to unit sum makes books of very different size identical. Keep both parts.
+
+## Formulation
+
+$$
+M=\sum_k d_k,\qquad p_k=d_k/M,\qquad d_k=M p_k
+$$
+
+The pair $(M,p)$ loses nothing when $M>0$. Comparing two profiles gives a mass term and a shape term,
+
+$$
+\delta_M=\ln\frac{M'}{M},\qquad \delta_p=W_1(p,p')
+$$
+
+Halving every level gives $\delta_M=\ln\tfrac12$, $\delta_p=0$. Combining them as $\sqrt{(\delta_M/s_M)^2+(\delta_p/s_p)^2}$ requires two declared scales, so publish the two terms and combine only downstream.
+
+## State and complexity
+
+One previous $(M,p)$: $O(n)$.
+
+## Temporal behaviour and missing data
+
+$M$ depends on covered depth: a different number of levels changes mass with no market change. An empty profile has $M=0$ and no shape.
+
+## Worked example
+
+$(6,2,0)$ to $(3,1,0)$: $M$ goes from 8 to 4, $\delta_M=\ln 0.5\approx-0.693$, $\delta_p=0$.
+
+## Demonstration
+
+<FeatureDemo id="geometry/shape-mass-decomposition" />
+
+## Variants
+
+Unbalanced optimal transport penalizes created and destroyed mass inside one objective, controlled by extra parameters. Cumulative depth curves compared directly also keep size.
+
+## Limitations
+
+A ratio of totals hides offsetting changes on the two sides; decompose each side.
+
+## Validation
+
+Reconstruction $d=Mp$; scale invariance of the shape term.
+
+## References
+
+- Chizat, L., Peyré, G., Schmitzer, B. and Vialard, F.-X. (2018). Scaling algorithms for unbalanced optimal transport problems. *Mathematics of Computation*, 87, 2563–2609. [doi:10.1090/mcom/3303](https://doi.org/10.1090/mcom/3303). The unbalanced variant only.
+
+## Implementation status
+
+Proposed; website demonstration only.

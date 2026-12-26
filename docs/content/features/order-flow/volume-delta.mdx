@@ -1,0 +1,64 @@
+---
+status: proposed
+description: Buy volume minus sell volume over a window, the canonical net signed volume.
+kind: feature
+inputs: trades
+operators: sum
+depends: structural/signed-volume
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each trade
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: net signed volume; delta; net order flow (trade-based)
+preview: \Delta = B - S
+---
+# Volume delta
+
+## Summary
+
+Net taker quantity in a window. This is the canonical page for windowed **signed volume**; the per-trade value is [signed trade volume](../structural/signed-volume.mdx).
+
+## Formulation
+
+$$
+\Delta_W = \sum_{i \in W} s_i v_i = B_W - S_W
+$$
+
+$-V_W \le \Delta_W \le V_W$. The notional analogue is $\sum s_i d_i$, on [signed trade notional](../structural/signed-notional.mdx).
+
+## Algorithm and state
+
+One signed accumulator, reset at the window boundary.
+
+## Temporal behaviour and missing data
+
+A window reducer: final only when the window closes, and available then. Sums restart at every feed segment: flow during an outage is unknown, so a value that spans it would be wrong rather than merely stale.
+
+## Worked example
+
+The example tape is (price in ticks, size, side): (100, 4, +1), (101, 2, +1), (101, 6, −1), (100, 1, unknown), (102, 3, +1), then a feed gap, then (104, 5, −1). Running delta is 4, 6, 0, 0, 3, then after the gap $-5$.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/volume-delta" />
+
+## Output
+
+`volume_delta` (quantity units).
+
+## Limitations
+
+Zero means balanced **taker** quantity, not absence of activity. Magnitude scales with activity; divide by volume for [normalized trade imbalance](normalized-trade-imbalance.mdx). It is not [order flow imbalance](order-flow-imbalance.mdx): no quote or cancellation enters.
+
+## Implementation status
+
+Demonstration on this page. FinThesis bars carry `delta`; Toxicflow aggregates `signed_vol` per bar.
+
+## Related
+
+[Cumulative volume delta](cumulative-volume-delta.mdx), [absolute volume delta](absolute-volume-delta.mdx), [total delta on the footprint](../footprint/total-delta.mdx).

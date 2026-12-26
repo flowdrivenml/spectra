@@ -1,0 +1,69 @@
+---
+status: proposed
+description: Rolling correlation of two markets' interval returns.
+kind: feature
+inputs: quotes, trades, multi-venue
+operators: rolling-moments, correlation
+depends: cross-market/return-difference
+output: scalar
+incremental: delayed
+time: O(1) per interval
+memory: O(W)
+clock: completed intervals
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+preview: \operatorname{corr}(r^A,r^B)
+---
+
+# Cross-market correlation
+
+## Summary
+
+How closely two markets move together at a stated horizon.
+
+## Formulation
+
+$$
+\rho_{AB}=\frac{\sum_k(x_k-\bar x)(y_k-\bar y)}{\sqrt{\sum_k(x_k-\bar x)^2\sum_k(y_k-\bar y)^2}}
+$$
+
+over the last $W$ complete intervals of length $h$. Undefined if either series is constant. The horizon $h$ is part of the identity of the feature.
+
+## Asynchronous alternative
+
+The Hayashi–Yoshida covariance, $\sum_{i,j}\Delta X_i\,\Delta Y_j\,\mathbf 1[\text{intervals }i,j\text{ overlap}]$, needs no grid and avoids the downward bias of forward-filled returns under non-synchronous observation. It is a different estimator: its normalised form is not guaranteed to lie in $[-1,1]$, and it does not correct for receipt delays or microstructure noise.
+
+## Algorithm, state and complexity
+
+Rolling moments ([correlation operator](../operators/correlation.mdx)): $O(1)$ per interval, $O(W)$ memory.
+
+## Temporal behaviour and missing data
+
+Available when the interval closes. Missing intervals are dropped pairwise, never filled with zero.
+
+## Worked example
+
+$x=(1,2,3,4)$, $y=(2,1,4,3)$: $3/5=0.6$.
+
+## Demonstration
+
+<FeatureDemo id="cross-market/cross-correlation" />
+
+## Limitations
+
+Rises with $h$ for asynchronous series; one outlier can dominate a short window.
+
+## Validation
+
+Bounds; symmetry; invariance to positive affine transforms.
+
+## References
+
+- Hayashi, T. and Yoshida, N. (2005). On covariance estimation of non-synchronously observed diffusion processes. *Bernoulli*, 11(2), 359–379. [doi:10.3150/bj/1116340299](https://doi.org/10.3150/bj/1116340299)
+- Epps, T. W. (1979). Comovements in stock prices in the very short run. *Journal of the American Statistical Association*, 74(366a), 291–298. [doi:10.1080/01621459.1979.10482508](https://doi.org/10.1080/01621459.1979.10482508)
+
+## Implementation status
+
+Proposed for Spectra; website demonstration only.

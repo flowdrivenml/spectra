@@ -1,0 +1,88 @@
+---
+status: proposed
+description: Distance in levels from the close to the largest smoothed volume above it.
+nav: Wall distance above
+kind: feature
+inputs: trades, bars
+operators: ewma, spatial-projection
+depends: footprint/representation, footprint/local-window-state
+output: scalar
+incremental: yes
+time: O(k) per bar close
+memory: O(P) retained price levels
+clock: bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: \min\{i-i_c:\tilde v_i=M^+\}
+---
+# Nearest EWMA Liquidity Wall Distance Above Close
+
+## Summary
+
+Distance in levels from the close to the largest smoothed volume above it.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Nearest EWMA Liquidity Wall Distance Above Close”. Drafted formula:
+
+$$
+\min_{i\in\mathcal I_k^+}\lvert i-i_c\rvert\ \text{s.t.}\ i=\arg\max_{j\in\mathcal I_k^+}\tilde v_j
+$$
+
+## Formulation
+
+The per-price smoothed volumes $\tilde B_i$ (ask side, buyer-initiated), $\tilde S_i$ (bid side, seller-initiated), $\tilde v_i=\tilde B_i+\tilde S_i$, $\tilde\delta_i=\tilde B_i-\tilde S_i$, the close level $i_c$ and the window $\mathcal I_k=\{i:\lvert i-i_c\rvert\le k\}$ are defined once on [local window state](local-window-state.mdx).
+
+$$d^+=\min\{\,i-i_c:\; i\in\mathcal I_k^{+},\ \tilde v_i=M^+\,\},\qquad M^+>0$$
+
+## Corrections, alternatives and interpretation
+
+Write $M^\pm=\max_{i\in\mathcal I_k^\pm}\tilde v_i$. If $M^\pm=0$ the side has no wall and the value is undefined. The draft's notation does not say what happens when all volumes are zero; a literal argmax then returns every level and reports distance 1. "Nearest" resolves ties only: it is the distance to the **largest** level, not to the closest level that qualifies as a wall. Distance in price is $d^+$ times the bucket width.
+
+## Parameters
+
+| Symbol | Unit | Domain | Default |
+| --- | --- | --- | --- |
+| $k$ | levels | integer $\ge1$ | none justified |
+| $h$ | bars | $\gt0$ | none justified; see [window state](local-window-state.mdx) |
+
+## State, timing and missing data
+
+Reads the shared state after the closing bar has been folded in, then scans at most $2k+1$ levels (O(k) per bar close). Available at bar close, never intrabar, because both the state update and $i_c$ need the completed bar. It keeps no state of its own. It is undefined until the state has a first bar and after a gap reset; warm-up and reset rules are those of the [window state](local-window-state.mdx).
+
+## Worked example
+
+Shared fixture: close at tick 103, $k=3$, state values as ask/bid for ticks 100 to 106: $2/8$, $1/1$, $3/3$, **$5/3$**, $0/0$, $10/4$, $5/3$. A level at tick 107 lies outside the window. Totals $\tilde v=(10,2,6,8,0,14,8)$, delta $\tilde\delta=(-6,0,0,2,0,6,2)$. Above the close volumes are $(0,14,8)$; the maximum is two levels up: $d^+=2$.
+
+Result: $2$ levels.
+
+## Demonstration
+
+<FeatureDemo id="footprint/local-nearest-ewma-liquidity-wall-distance-above-close" />
+
+## Output
+
+One scalar per bar: integer in $\{1,\dots,k\}$ or undefined.
+
+## Limitations
+
+Jumps when two similar levels exchange rank.
+
+## Validation
+
+- Between 1 and k whenever defined.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation.
+
+## References
+
+- K. A. Kavajecz and E. R. Odders-White. Technical Analysis and Liquidity Provision. The Review of Financial Studies 17(4), 1043–1071, 2004. [doi:10.1093/rfs/hhg057](https://doi.org/10.1093/rfs/hhg057). Reports that support and resistance levels coincide with peaks in limit-order-book depth; it studies resting depth, not executed volume.
+
+## Related
+
+[local strength of nearest wall above close](local-strength-of-nearest-wall-above-close.mdx), [local nearest ewma liquidity wall distance below close](local-nearest-ewma-liquidity-wall-distance-below-close.mdx), [distance from close level to liquidity wall](distance-from-close-level-to-liquidity-wall.mdx).

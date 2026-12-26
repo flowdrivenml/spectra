@@ -1,0 +1,64 @@
+---
+status: proposed
+description: Forced-order reports, position versus order side, and the sampling limits of public streams.
+kind: feature
+inputs: liquidations
+output: event
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each report
+provenance: legacy
+review: verified
+fitted: no
+implementation: demonstration
+aliases: liquidation ticks; forced orders
+preview: o = \text{sell} \Rightarrow \text{long closed}
+---
+# Liquidation observations
+
+## Summary
+
+Reports of forced orders that close positions whose margin has become insufficient.
+
+## Formulation
+
+A report is $(t, p, v, o)$ with order side $o \in \{\text{buy}, \text{sell}\}$. The closed position is on the opposite side:
+
+$$
+\text{liquidated position} =
+\begin{cases}
+\text{long} & o = \text{sell} \\
+\text{short} & o = \text{buy}
+\end{cases}
+$$
+
+Some venues report the **position** side instead of the order side. The mapping is venue metadata and must be explicit.
+
+## Coverage
+
+A liquidation stream need not be complete. Binance's USDⓈ-M [liquidation stream documentation](https://developers.binance.com/docs/derivatives/usds-margined-futures/websocket-market-streams/Liquidation-Order-Streams) states that it pushes a snapshot of only the largest liquidation per symbol within each 1000 ms window (the wording changed from "latest" in 2026). Sums from such a stream are lower bounds, and counts are not liquidation counts.
+
+## Relation to the trade stream
+
+The original Spectra draft wrote liquidation trades as trade ticks with a flag. Public feeds commonly deliver liquidations as a separate stream without the matching trade identifier, so joining them to trades is an inference; adding their size to traded volume would count it twice.
+
+## Temporal behaviour and missing data
+
+Available at receipt. Silence means "none reported", which for a sampled stream is weaker than "none happened". Gaps make totals incomplete.
+
+## Worked example
+
+Signed by closed position (positive for longs), reports $5, 2, -3$ give 7 liquidated long, 3 liquidated short and net $+4$.
+
+## Demonstration
+
+<FeatureDemo id="structural/liquidations" />
+
+## Output
+
+`liq_long_qty`, `liq_short_qty`, `coverage` (complete or sampled).
+
+## Implementation status
+
+Demonstration on this page. The [legacy Python Spectra](../../proposal/existing-foundations.mdx) collects liquidations from several venues. In its shared handler the order side "sell" is filed under a container named for shorts, which reads inversely under the order-side convention above; verify per venue before reusing that labelling.

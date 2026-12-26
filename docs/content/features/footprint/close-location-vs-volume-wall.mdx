@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Signed price difference between the close and the level with the most traded volume.
+nav: Close vs volume wall
+kind: feature
+inputs: trades
+operators: difference
+depends: footprint/representation, footprint/liquidity-wall-level
+output: scalar
+incremental: delayed
+time: O(1) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: CloseVsWall
+preview: C-p_{i^\star},\ i^\star=\arg\max_i V_i
+---
+
+# Close relative to the largest volume level
+
+## Summary
+
+Signed distance from the busiest traded price to the close. The draft's *liquidity wall* is the level of maximum **traded** volume.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Close Location vs Volume Wall*, written there as $\text{close}-p_{wall}$.
+
+## Formulation
+
+Notation: the ladder runs from the bar low (level 1) to the bar high (level $L$), untraded ticks included; $\Delta_i$, $V_i$ as in the [footprint representation](representation.mdx). Let $i^\star=\arg\max_iV_i$ (the [wall level](liquidity-wall-level.mdx)) and
+
+$$
+w=C-p_{i^\star}.
+$$
+
+The unit is price. With one-tick levels $\lvert w\rvert$ equals the unsigned [level distance to the wall](distance-from-close-level-to-liquidity-wall.mdx) times the tick size; this feature keeps the sign.
+
+## Availability and numerical behaviour
+
+Undefined for an empty bar. Ties for the maximum follow the rule of the wall level page: the level nearest the close, then the lower price. The argmax jumps discontinuously when two levels are close. Volumes only increase in a bar, so the running argmax is cheap. Final at bar close.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 105.
+
+Level 102 has the most volume (16); $w=105-102=3$ ticks.
+
+<FeatureDemo id="footprint/close-location-vs-volume-wall" />
+
+## Variants
+
+Divide by the bar range for a value in $[-1,1]$ (proposed).
+
+## Limitations
+
+A traded-volume node does not show resting orders, and two similar modes make the value unstable. The draft's balance and traversal readings are untested.
+
+## Related
+
+[footprint representation](representation.mdx), [close relative to delta center](close-location-vs-delta-center-of-mass.mdx).

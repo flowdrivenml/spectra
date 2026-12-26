@@ -1,0 +1,54 @@
+---
+status: proposed
+description: Displayed size within a declared region of the book.
+nav: Visible liquidity
+kind: feature
+inputs: l2
+depends: spatial/depth-profile
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(L)
+clock: book update
+provenance: established-math
+review: corrected
+fitted: no
+implementation: none
+preview: V(w)=\sum_{|p-m|\le w}D(p)
+---
+
+# Visible liquidity
+
+This is the same quantity as [visible liquidity](../structural/visible-liquidity.mdx) in the structural family, which is canonical for scope and coverage. This page records its use in liquidity dynamics.
+
+## Formulation
+
+$$
+V_{c,t}(w) = \sum_{p \,:\, \lvert p - m_t\rvert \le w} D_{c,t}(p)
+$$
+
+The region is a parameter: best level only ([top-of-book depth](../structural/top-of-book-depth.mdx)), a tick or bps window, or the first $L$ ranks. $V$ here is the [cumulative depth curve](../spatial/cumulative-depth-curve.mdx) at $w$; this page is the liquidity-dynamics entry point, not a second definition. Note that $V(w)$ with a moving mid changes when the window moves, without any order activity.
+
+## Interval value
+
+Use [time weighting](../spatial/time-weighted-depth.mdx).
+
+## Example
+
+Bids 8@99, 4@98, 12@96, mid 100, $w=2$: 12.
+
+Set Side to -1 (bid) and Distance to 2 in the demonstration.
+
+<FeatureDemo id="spatial/cumulative-executable-liquidity" />
+
+## Limitations
+
+Displayed size excludes hidden orders and can vanish on approach.
+
+## Related
+
+[Total displayed depth](../spatial/total-displayed-depth.mdx) · [Net liquidity change](net-liquidity-change.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

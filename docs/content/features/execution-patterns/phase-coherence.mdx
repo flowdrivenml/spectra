@@ -1,0 +1,53 @@
+---
+status: proposed
+description: Mean resultant length of trade times mapped onto a circle of a candidate period.
+nav: Phase coherence
+kind: feature
+inputs: trades
+operators: cosine-transform, rolling-sum
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trades, reported at bar close
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: vector strength; Schuster periodogram; Rayleigh statistic
+preview: R_P=\frac1n\Big\lvert\sum_ie^{2\pi it_i/P}\Big\rvert
+---
+
+# Phase coherence of trade times
+
+## Summary
+
+A direct periodicity measure for the draft's requirement of a "periodicity test on trade timestamps".
+
+## Formulation
+
+$$
+R_P=\frac1n\Big\lvert\sum_{j=1}^ne^{2\pi it_j/P}\Big\rvert\in[0,1],\qquad z=nR_P^2
+$$
+
+Under independent uniform phases, $P(z\ge x)\approx e^{-x}$ for large $n$ (Rayleigh test). This approximation fails for clustered trades, which are not independent; then calibrate on surrogate data. Scanning many periods requires a multiple-testing correction.
+
+## Algorithm
+
+Keep $\sum\cos$, $\sum\sin$ and $n$ per candidate period: $O(1)$ per trade and period. Reduce $t_j$ modulo $P$ in integer time before converting, to keep precision.
+
+## Limitations
+
+A large $R_P$ does not identify the period: trades spaced by any integer multiple $kP$ also fold onto one phase. Conversely, two equal clusters half a cycle apart, which is what a period of $P/2$ produces, cancel to $R_P=0$. Undefined for $n=0$; $R=1$ for one trade, so require a minimum count.
+
+## Worked example
+
+$P=10$, times 0, 10, 20, 5: three unit vectors at angle 0 and one opposite, $R=2/4=0.5$, $z=1$.
+
+## Demonstration
+
+<FeatureDemo id="execution-patterns/phase-coherence" />
+
+## References
+
+- K. V. Mardia, P. E. Jupp. *Directional Statistics.* Wiley, 2000. [doi:10.1002/9780470316979](https://doi.org/10.1002/9780470316979).

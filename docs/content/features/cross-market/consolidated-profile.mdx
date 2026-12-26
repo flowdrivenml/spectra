@@ -1,0 +1,86 @@
+---
+status: proposed
+description: Sum of per-venue depth or traded volume on a common price grid.
+kind: feature
+inputs: l2, trades, multi-venue
+operators: sum, spatial-projection
+depends: spatial/price-grids
+output: field
+incremental: yes
+time: O(changed levels) per update
+memory: O(total levels)
+clock: book updates and trades of any member
+provenance: legacy
+review: verified
+fitted: no
+implementation: legacy
+aliases: cross-exchange synthesis; books merger; trades merger
+preview: Q[j]=\sum_v q^v[j]
+---
+
+# Consolidated cross-venue profile
+
+## Summary
+
+One price-indexed view of several venues: displayed depth, or buy and sell volume.
+
+## Motivation and provenance
+
+This is the central capability of legacy Spectra's `booksmerger` and `tradesmerger`, which summed per-exchange price-level matrices.
+
+## Formulation
+
+For venues $v$ with prices converted to a common currency and quantities to base units, and a bin width $\Delta p$,
+
+$$
+Q_t[j]=\sum_{v\in V_t}\ \sum_{p\in j} q^v_t(p)\quad\text{(state)},\qquad
+V_k[j]=\sum_{v}\sum_{i\in k,\,p_i\in j} q_i\quad\text{(flow)}
+$$
+
+Depth is a state: use each venue's latest book as of $t$. Volume is a flow: sum trades in the sample. $V_t$, the set of venues valid at $t$, is part of the output.
+
+## Algorithm
+
+```text
+on book update of venue v: subtract v's old bin contributions, add the new ones
+on trade: add to the open sample's bins with venue and side
+on staleness or gap of v: subtract v's contributions; remove v from membership
+```
+
+## State and complexity
+
+Per venue its current binned book, plus the totals: $O(\sum_v n_v)$ memory, $O(\text{changed levels})$ per update.
+
+## Temporal behaviour and missing data
+
+A total over three venues and one over four are not comparable. Publish membership, and treat a membership change like a regime change in the series.
+
+## Worked example
+
+Bins $(3,5,2)$ on A and $(1,0,4)$ on B give $(4,5,6)$, total 15.
+
+## Demonstration
+
+<FeatureDemo id="cross-market/consolidated-profile" />
+
+## Behaviour of the legacy implementation
+
+Recorded so that it is not reproduced:
+
+- Columns from USD and USDT books were summed without currency conversion.
+- Buckets are upper edges, `ceil(price / level_size) * level_size`.
+- Bids and asks were pooled into one quantity per level, losing the side.
+- Output was per fixed minute, stamped with the machine clock minus one minute rather than the data's time.
+- The merge assumes at least two snapshots.
+
+## Limitations
+
+A sum of books is not an executable book: no routing, fees or latency, and it can be crossed.
+
+## Validation
+
+Total equals the sum over members; removing a venue removes exactly its contribution.
+
+## Implementation status
+
+Implemented in legacy Spectra (Python) with the behaviour described above. Proposed for Spectra; website demonstration only.

@@ -1,0 +1,59 @@
+---
+status: proposed
+description: Share of the starting displayed size that was never visibly missing: an upper bound on survival of the initial orders.
+nav: Liquidity retention
+kind: feature
+inputs: trades,l2
+operators: ratio
+depends: spatial/spatial-state
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \rho=\min D_u/D_{t_0}
+---
+
+# Liquidity retention
+
+## Formulation
+
+For a fixed price observed over $[t_0, t]$ with $D_{t_0} > 0$:
+
+$$
+\rho_t = \frac{\min_{u \in [t_0, t]} D_u}{D_{t_0}} \in [0, 1]
+$$
+
+The orders present at $t_0$ that are still resting at time $u$ are part of $D_u$, so their surviving size is at most $\min_u D_u$ over the observed states (unobserved lower values only tighten the true minimum). $\rho$ is therefore an **upper bound** on the surviving share of the initial size. It assumes an amended order that gains size counts as new.
+
+## Not identified
+
+Which orders survived, or whether any did: all could have been cancelled and replaced inside one publication interval.
+
+## Variant
+
+End ratio $D_t / D_{t_0}$, which can exceed 1 and recovers after a dip.
+
+## Worked example
+
+10 at the start, then 4, then 9: retention 0.4; the end ratio would be 0.9.
+
+## Demonstration
+
+<FeatureDemo id="liquidity/liquidity-retention" />
+
+## Edge cases
+
+Coverage loss or a gap ends the window.
+
+## Related
+
+[Consumption](liquidity-consumption.mdx) · [Persistence](../spatial/liquidity-persistence.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

@@ -1,0 +1,153 @@
+---
+status: proposed
+description: Online regression coefficients with optional exponential forgetting, and their one-step errors.
+nav: Recursive least squares
+kind: feature
+inputs: features
+operators: recursive-least-squares
+depends: estimation/exponentially-weighted-estimation
+output: vector
+incremental: yes
+time: O(p²) per observation
+memory: O(p²)
+clock: aligned observation of x and y
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: RLS; adaptive OLS
+preview: \hat\beta_t = \hat\beta_{t-1} + K_t (y_t - x_t'\hat\beta_{t-1})
+---
+# Recursive least squares
+
+## Summary
+
+Keeps the least-squares coefficients of $y_t = x_t' \beta + \varepsilon_t$ current without refitting. This page treats RLS as an estimator of a relationship; the reusable primitive is the [RLS operator](../operators/recursive-least-squares.mdx).
+
+## Inputs
+
+Aligned pairs $(x_t, y_t)$, $x_t \in \mathbb{R}^p$. Both must be known when the update is made. A predictive regression, with $y_t$ realized over a future interval, can only update when that interval has ended.
+
+## Formulation
+
+With forgetting factor $\lambda \in (0, 1]$:
+
+$$
+v_t = y_t - x_t' \hat\beta_{t-1}, \qquad K_t = \frac{P_{t-1} x_t}{\lambda + x_t' P_{t-1} x_t}
+$$
+
+$$
+\hat\beta_t = \hat\beta_{t-1} + K_t v_t, \qquad P_t = \frac{1}{\lambda}\left(P_{t-1} - K_t x_t' P_{t-1}\right)
+$$
+
+This is the exact minimizer of
+
+$$
+\sum_{i=1}^{t} \lambda^{t-i} (y_i - x_i'\beta)^2 + \lambda^t (\beta - \beta_0)' P_0^{-1} (\beta - \beta_0)
+$$
+
+so $P_t^{-1} = \lambda^t P_0^{-1} + \sum_i \lambda^{t-i} x_i x_i'$. With $\lambda = 1$ and a diffuse prior it tends to ordinary least squares. A half-life $h$ in observations means $\lambda = 2^{-1/h}$.
+
+### What P is not
+
+With $\lambda = 1$ and errors of variance $\sigma^2$, $\sigma^2 P_t$ is the coefficient covariance (up to the prior). **With $\lambda \lt 1$ it is not.** For constant $\beta$, independent errors and fixed regressors, ignoring the prior,
+
+$$
+\operatorname{Var}(\hat\beta_t) = \sigma^2 P_t M_t P_t, \qquad M_t = \lambda^2 M_{t-1} + x_t x_t'
+$$
+
+This matters when one-step errors are standardized, as in the [forgetting-factor CUSUM](../regimes/adaptive-rls-cusum.mdx).
+
+## Algorithm
+
+```text
+on (x, y):
+    if x or y invalid: skip
+    v    = y - x'beta            # emit with the old beta: causal
+    d    = lambda + x' P x
+    K    = P x / d
+    beta = beta + K v
+    P    = (P - K x' P) / lambda
+    P    = (P + P') / 2
+```
+
+## Initialization and warm-up
+
+Either a prior $(\beta_0, P_0 = \gamma I)$ with large $\gamma$, or a batch fit on $k \ge p$ observations with $P_k = (X' \Lambda X)^{-1}$, which requires full rank. The original draft offers $P_k = \gamma I$ *after* a $k$-observation warm-up: that discards the information in the warm-up unless the coefficients were fitted on it and $\gamma$ is chosen to match. Its rule $k \ge 5p$ is a heuristic.
+
+## Parameters
+
+| Parameter | Symbol | Domain | Effect |
+| --- | --- | --- | --- |
+| Forgetting factor | $\lambda$ | $(0, 1]$ | Smaller adapts faster, with noisier coefficients |
+| Prior coefficients | $\beta_0$ | $\mathbb{R}^p$ | Early estimates |
+| Prior matrix | $P_0$ | positive definite | Larger is a weaker prior |
+
+The effective sample size under forgetting is about $(1+\lambda)/(1-\lambda)$ observations. If that is not well above $p$, the coefficients are mostly noise.
+
+## State
+
+$\hat\beta$, $P$, and the observation count.
+
+## Temporal behaviour
+
+Memory is counted in observations. Quiet periods do not age the data unless $\lambda$ is made a function of elapsed time.
+
+## Missing data and recovery
+
+Skipping an observation leaves the state unchanged. After a feed gap, keep or reset by declared policy; a lagged regressor must never be formed across the gap.
+
+## Numerical behaviour
+
+Under forgetting, $P$ grows by $1/\lambda$ in every direction that receives no excitation. A long run of $x = 0$ inflates it without bound (covariance windup), and the next informative observation then moves the coefficients violently. Bound the trace, regularize, or update only when $x' x$ exceeds a threshold, and report which. Collinear regressors do the same in the collinear direction. Square-root (QR) forms keep $P$ positive definite.
+
+## Complexity
+
+$O(p^2)$ time and memory per observation.
+
+## Worked example
+
+One regressor, $\lambda = 0.5$, $\beta_0 = 0$, $P_0 = 1$, pairs $(x, y) = (1,2), (1,4), (2,6)$.
+
+| $t$ | $v_t$ | $K_t$ | $\hat\beta_t$ | $P_t$ |
+| --- | --- | --- | --- | --- |
+| 1 | 2 | $2/3$ | $4/3$ | $2/3$ |
+| 2 | $8/3$ | $4/7$ | $20/7$ | $4/7$ |
+| 3 | $2/7$ | $16/39$ | $116/39$ | $8/39$ |
+
+Check against the batch form: $(0.25 \cdot 2 + 0.5 \cdot 4 + 12) / (0.125 + 0.25 + 0.5 + 4) = 14.5 / 4.875 = 116/39$.
+
+## Demonstration
+
+<FeatureDemo id="estimation/recursive-least-squares" />
+
+## Output
+
+$\hat\beta_t$, the one-step error $v_t$ (made with $\hat\beta_{t-1}$), and optionally $P_t$. Never report $y_t - x_t'\hat\beta_t$ as a forecast error: it has already seen $y_t$.
+
+## Variants
+
+A Kalman filter with state $\beta_t$, observation map $x_t'$, $Q = 0$ and $R = 1$ is RLS with $\lambda = 1$. Choosing $Q \gt 0$ instead of $\lambda \lt 1$ is another way to let coefficients drift, and does not inflate unexcited directions geometrically. A rolling-window regression forgets abruptly. The [Hasbrouck-style VAR](../impact/index.mdx) is an application.
+
+## Limitations
+
+Coefficients describe association within the discounted sample. They are not evidence of a stable relationship; testing that is [regime detection](../regimes/index.mdx).
+
+## Validation
+
+- Matches the discounted batch solution including the prior term, at every step.
+- $P$ stays symmetric positive definite.
+- Rescaling $y$ rescales $\hat\beta$ and $v$ by the same factor.
+
+## Implementation status
+
+Website demonstration with one regressor.
+
+## References
+
+- R. L. Plackett, "Some theorems in least squares", *Biometrika* 37(1–2), 149–157, 1950. [doi:10.1093/biomet/37.1-2.149](https://doi.org/10.1093/biomet/37.1-2.149)
+- Original Spectra draft, [lC.regime.cusum.bde.rls](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_cusum_bde.md), section 1.3.
+
+## Related
+
+[Exponentially weighted estimation](exponentially-weighted-estimation.mdx), [Kalman filter](kalman-filter.mdx).

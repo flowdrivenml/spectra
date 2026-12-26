@@ -1,0 +1,97 @@
+---
+status: proposed
+description: Least-squares tilt of remembered volume against price offset near the close.
+nav: Volume slope
+kind: feature
+inputs: trades
+operators: regression,polynomial-fit
+depends: footprint/representation, footprint/local-window-state
+output: scalar
+incremental: yes
+time: O(k) per bar close
+memory: O(P) remembered price levels
+clock: bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: LocalVolSlope; volume tilt b_v
+preview: \beta_V=\frac{\sum x\,\tilde V_x}{\sum x^2}
+---
+
+# Local volume slope
+
+## Summary
+
+Least-squares tilt of remembered volume against price offset near the close.
+
+## Provenance
+
+Heading "Local Slope of EWMA Volume vs Level" of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), local-window indicators around the close.
+
+## Inputs and notation
+
+Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume (the draft's $\tilde v^{ask}$, $\tilde v^{bid}$), $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
+
+## Formulation
+
+Original: the ordinary least squares slope of $\tilde V_i=\alpha+\beta i$ over the window. With the full symmetric window, $\sum x=0$, so
+
+$$\beta_V=\frac{\sum x\,\tilde V_x}{\sum x^2},\qquad \sum_{x=-k}^{k}x^2=\frac{k(k+1)(2k+1)}{3}.$$
+
+Units are volume per grid level. Using $i$ or $x=i-i_c$ gives the same slope. It satisfies $\beta_V=C_V M/\sum x^2$: the [volume centre of mass](local-volume-com.mdx) multiplied by window mass $M$. It therefore adds scale to $C_V$ rather than new shape information.
+
+Every price in the window must be included, with zeros. Fitting only occupied prices is a different feature.
+
+## Computation
+
+```text
+at each bar close:
+    update the per-price memory with the closed bar
+    read offsets -k..k around the close, using 0 for absent prices
+    evaluate the formula above
+```
+
+| Parameter | Meaning | Domain |
+| --- | --- | --- |
+| $k$ | window half-width in grid levels | integer, at least 1 unless stated |
+| $h$ | half-life of the per-price memory, in bars | positive; $\lambda=1-2^{-1/h}$ |
+
+No empirical default is proposed; demonstration values are illustrative.
+
+- **State and warm-up:** the per-price memory, plus any state named above. The memory starts at zero, the canonical convention of the [state page](local-window-state.mdx), which also gives the first-bar-seeded variant.
+- **Availability:** after the last trade of bar $t$ and the bar's closing boundary. It must not be joined to any earlier timestamp.
+- **Missing data:** unknown-side trades are not assigned to $B$ or $S$; report their volume. After a feed gap or grid change, reset the memory and warm up again.
+- **Complexity:** O(k) per bar close; memory grows with the number of remembered prices $P$ (lazy decay avoids touching all of them each bar).
+
+## Worked example
+
+Window memory at offsets $x=-2,\dots,2$ around close 100 (tick 1): $\tilde B=(2,3,5,0,12)$, $\tilde S=(6,1,5,0,4)$, so $\tilde V=(8,4,10,0,16)$ and $\tilde\Delta=(-4,2,0,0,8)$. $\sum x\tilde V_x=12$, $\sum x^2=10$, so $\beta_V=1.2$ volume units per level.
+
+## Demonstration
+
+The edited profile is read as the memory state $(\tilde B,\tilde S)$ at a bar close.
+
+<FeatureDemo id="footprint/local-volume-slope" />
+
+## Variants
+
+The linear term of the [volume polynomial fit](local-volume-polyfit.mdx) is the same number.
+
+## Limitations and validation
+
+Scales with activity; compare across time only after normalizing, for example by $M/n$. A positive slope as resistance stacking is a hypothesis. One edge node dominates the fit because it has the largest leverage.
+
+An automated test reproduces the worked example on the demonstration.
+
+## Implementation status
+
+Website demonstration only; no production implementation.
+
+## Related
+
+- [Local volume centre of mass](local-volume-com.mdx): equal to it up to mass.
+- [Polynomial fit of the local volume profile](local-volume-polyfit.mdx): same coefficients on a centred coordinate.
+- [Piecewise slopes below and above the close](local-piecewise-slopes.mdx): separate slopes per side.
+- [Local window state](local-window-state.mdx): the shared memory.
+- [Footprint representation](representation.mdx): grid, sides and notation.

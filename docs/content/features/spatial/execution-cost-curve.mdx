@@ -1,0 +1,57 @@
+---
+status: proposed
+description: Estimated cost of executing a given size by walking the displayed book.
+nav: Execution cost curve
+kind: feature
+inputs: l2
+operators: cumulative-sum,ratio
+depends: spatial/depth-profile
+output: scalar
+incremental: yes
+time: O(N) per book
+memory: O(N)
+clock: book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: sweep cost; virtual price impact
+preview: \mathrm{cost}(Q)=|\mathrm{VWAP}(Q)-m|
+---
+
+# Execution cost curve
+
+## Formulation
+
+Consume the levels of the consumed side from the best price outward, $x_j = \min(D_j, Q - \sum_{i<j} x_i)$, then
+
+$$
+\mathrm{VWAP}(Q) = \frac1Q \sum_j P_j x_j, \qquad
+\mathrm{cost}(Q) = \lvert \mathrm{VWAP}(Q) - m\rvert
+$$
+
+defined only if the covered levels hold at least $Q$. $\mathrm{cost}(Q)$ is non-decreasing in $Q$. [Liquidity cost bars](../sampling/liquidity-cost-bars.mdx) measure from the best quote instead of the mid; the two differ by the half spread.
+
+## Interpretation
+
+A static estimate for an instantaneous sweep with no reaction from anyone. It is not a realized or predicted execution cost and ignores fees.
+
+## Worked example
+
+The example book has bids 6@95, 12@96, 4@98, 8@99 and asks 6@101, 2@102, 10@103, 30@105 (mid 100). Buying $Q = 15$: 6 at 101, 2 at 102, 7 at 103, VWAP $= 1531/15 = 102.0667$, cost 2.0667 ticks.
+
+## Demonstration
+
+<FeatureDemo id="spatial/execution-cost-curve" />
+
+## Edge cases
+
+Insufficient depth gives no value, never an extrapolation. Inverse contracts need the harmonic form in base units.
+
+## Related
+
+[Cumulative executable liquidity](cumulative-executable-liquidity.mdx) · [Kyle's lambda](../impact/kyle-lambda.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

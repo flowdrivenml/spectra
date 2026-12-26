@@ -1,0 +1,85 @@
+---
+status: proposed
+description: Probability that the next observation remains in the current state, estimated from transition counts.
+nav: Regime persistence
+kind: feature
+inputs: features
+operators: ratio, weighted-accumulator
+output: scalar
+incremental: yes
+time: O(1) per observation
+memory: O(K²)
+clock: regime label updates
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: self-transition probability
+preview: \hat p_{ii} = n_{ii} / n_{i\cdot}
+---
+# Regime persistence
+
+## Summary
+
+For a state label $s_t \in \{1..K\}$, how often does state $i$ follow itself?
+
+## Inputs
+
+A causal state label. The label can come from a threshold, a quantile rank or a filtered model probability. A label from smoothing or full-sample clustering makes every statistic here retrospective.
+
+## Formulation
+
+With $n_{ij}$ the number of observed transitions from $i$ to $j$ and $n_{i\cdot} = \sum_j n_{ij}$, the maximum-likelihood estimate under a first-order Markov chain (Anderson and Goodman 1957) is
+
+$$
+\hat p_{ii} = \frac{n_{ii}}{n_{i\cdot}}
+$$
+
+If the chain really is Markov with constant $p_{ii} \lt 1$, the duration of a spell is geometric with mean $1/(1 - p_{ii})$ observations. Hamilton's Markov-switching model estimates the same matrix when the state is latent.
+
+This is not **occupancy**, the fraction of time spent in a state. A state can be entered often and left at once (high occupancy, low persistence) or be rare and sticky. The original volatility catalogue's high and low state fractions are occupancies; see [volatility](../volatility/index.mdx).
+
+## State and algorithm
+
+Keep the previous label and the counts; increment one cell per observation. For a rolling version, remove the transition leaving the window; for a discounted one, decay all counts.
+
+## Warm-up, parameters and missing data
+
+Undefined until state $i$ has been left or repeated at least once. Parameters are the state and, optionally, a window or half-life. Do not count a transition across a gap or a missing label.
+
+## Worked example
+
+Labels $0,0,0,1,1,0,0,2,2,2$, state 0. Transitions out of observations labelled 0: five, of which three stay. $\hat p_{00} = 0.6$, implying a mean spell of 2.5 observations under the Markov model. The occupancy is 0.5.
+
+## Demonstration
+
+<FeatureDemo id="regimes/regime-persistence" />
+
+## Output
+
+$\hat p_{ii}$ with its count $n_{i\cdot}$; optionally the full matrix.
+
+## Limitations
+
+Persistence in observations depends on the sampling clock: the same process sampled twice as often looks stickier. Labels built from rolling windows overlap and are persistent by construction. A threshold label near its threshold flickers.
+
+## Validation
+
+Each row of the estimated matrix sums to 1 when defined; counts total the number of valid transitions.
+
+## Complexity and numerical behaviour
+
+$O(1)$ per observation; integer counts are exact.
+
+## Implementation status
+
+Website demonstration.
+
+## References
+
+- T. W. Anderson and L. A. Goodman, "Statistical Inference about Markov Chains", *Annals of Mathematical Statistics* 28(1), 89–110, 1957. [doi:10.1214/aoms/1177707039](https://doi.org/10.1214/aoms/1177707039)
+- J. D. Hamilton, *Econometrica* 57(2), 357–384, 1989. [doi:10.2307/1912559](https://doi.org/10.2307/1912559)
+
+## Related
+
+[Duration](regime-duration.mdx), [transition intensity](transition-intensity.mdx).

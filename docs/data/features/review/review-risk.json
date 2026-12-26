@@ -1,0 +1,41 @@
+{
+  "reviewed": 95,
+  "findings": [
+    {
+      "page": "features/volatility/jump-clustering",
+      "severity": "error",
+      "finding": "Page said the ratio is near 1 under independent flags and that shuffled windows average near 1. With p estimated from the window the average over orderings is w(k-1)/(k(w-1)), e.g. 0.57 for w=8, k=2.",
+      "action": "Stated the exact value and added a labelled normalized variant; fixed the validation statement."
+    },
+    {
+      "page": "features/volatility/ewma-variance",
+      "severity": "minor",
+      "finding": "Rate form v=S ln2/h with h in ms is in bp²/ms while the output and demonstration use bp²/s. Gap behaviour of the rate form (no decay over unobserved time) was unstated.",
+      "action": "Added both statements."
+    },
+    {
+      "page": "features/volatility/rv-minus-bv",
+      "severity": "minor",
+      "finding": "Unqualified unbiasedness claim; holds only with the small-sample factor under constant variance on a continuous path.",
+      "action": "Qualified."
+    },
+    {
+      "page": "features/volatility/parkinson",
+      "severity": "minor",
+      "finding": "Range estimator pages (Parkinson, Garman-Klass, Rogers-Satchell, Yang-Zhang) listed themselves under Related.",
+      "action": "Removed self links."
+    },
+    {
+      "page": "features/toxicity/volume-decayed-imbalance",
+      "severity": "minor",
+      "finding": "Duplicates the state of order-flow/flow-asymmetry on trade inputs; only linked to the order-flow index.",
+      "action": "Linked as the canonical state: this feature is the magnitude of its bias-corrected variant."
+    },
+    {
+      "page": "features/toxicity/vpin",
+      "severity": "minor",
+      "finding": "Andersen-Bondarenko / Easley table checked against the published abstracts (RePEc, OpenAlex) and the authors' working-paper reply: rows are supported. Rejoinder row omitted that it calls the conclusions incorrect; 2014 row omitted the flash-crash timing finding.",
+      "action": "Completed both rows."
+    }
+  ]
+}

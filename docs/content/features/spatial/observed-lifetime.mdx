@@ -1,0 +1,58 @@
+---
+status: proposed
+description: Duration of an occupancy episode, with censoring made explicit.
+nav: Observed level lifetime
+kind: feature
+inputs: l2
+depends: spatial/cumulative-liquidity-history
+output: event
+incremental: delayed
+time: O(1) per event
+memory: O(P)
+clock: book update
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: level lifetime; occupancy episode duration
+preview: L=t_d-t_b
+---
+
+# Observed level lifetime
+
+## Formulation
+
+For an episode with observed birth $t_b$ and disappearance $t_d$: $L = t_d - t_b$. The true duration lies in an interval set by the publication times of the four books around the two events.
+
+| Case | Record |
+| --- | --- |
+| Birth and disappearance observed | exact observed lifetime $L$ |
+| Occupied at start or after a resync | age unknown: length at least the observed span |
+| Still occupied at sample time | right censored: age so far |
+| Leaves coverage or gap | censored at the last valid book |
+
+Averaging only completed episodes is biased towards short ones; use the [survival estimate](liquidity-persistence.mdx) when episodes are censored.
+
+## Worked example
+
+Price 99: occupied at 0 (age unknown), empty at 100 ms, born at 300, resized at 700, gone at 900, so $L = 600$ ms. A new episode born at 1000 is censored at 1100 when the price leaves coverage.
+
+## Demonstration
+
+<FeatureDemo id="spatial/observed-lifetime" />
+
+## Scope
+
+This is the lifetime of non-zero size at a price, **not** the lifetime of any order. Orders can be replaced many times within one episode.
+
+## Parameters
+
+A size floor $q_{min}$ (occupied means $D > q_{min}$) changes every episode and is part of the output name.
+
+## Related
+
+[Birth](level-birth.mdx) · [Disappearance](level-disappearance.mdx) · [Persistence](liquidity-persistence.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

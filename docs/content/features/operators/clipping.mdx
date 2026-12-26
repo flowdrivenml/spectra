@@ -1,0 +1,48 @@
+---
+status: proposed
+description: Limits a value to a closed interval.
+kind: operator
+inputs: features
+operators: clipping
+depends: 
+output: scalar
+incremental: yes
+time: O(1)
+memory: O(1)
+clock: input update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: clamp; winsorization (with data-derived bounds)
+preview: y = \min(b, \max(a, x))
+---
+# Clipping
+
+## Summary
+
+$$
+y_i = \min\big(b, \max(a, x_i)\big), \qquad a \le b
+$$
+
+$a > b$ is a configuration error. The operator is monotone, idempotent and 1-Lipschitz.
+
+## Use and hazards
+
+Clipping bounds the influence of outliers, and it can make a declared range true by construction. That second use hides errors: a quantity that should lie in $[0,1]$ but arrives at $1.7$ indicates a wrong formula. Record how often values are clipped.
+
+Fixed bounds are parameters. Bounds taken from data quantiles (winsorization) must come from past data only ([quantile](quantile.mdx)).
+
+Clipping does not commute with sums or averages: the sum of clipped contributions differs from the clipped sum.
+
+## Worked example
+
+$a=-2$, $b=2$: $1, 5, -7$ give $1, 2, -2$.
+
+## Demonstration
+
+<FeatureDemo id="operators/clipping" />
+
+## Validation
+
+Test $a \le y \le b$, $y = x$ inside the interval, and applying the operator twice.

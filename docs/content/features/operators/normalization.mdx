@@ -1,0 +1,65 @@
+---
+status: proposed
+description: Rescales a value against a reference window so that values from different periods or instruments become comparable.
+kind: operator
+inputs: features
+operators: rolling-moments
+depends: 
+output: scalar
+incremental: yes
+time: O(1) z-score; O(W) min-max rescan
+memory: O(W)
+clock: input update
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: z-score; standardization; rescaling; adaptive normalization
+preview: z = (x - \mu_W)/\sigma_W
+---
+# Normalization
+
+## Summary
+
+A normalization is a function of the current value and a **reference set**. The reference set, not the formula, decides whether the result is causal.
+
+## Formulation
+
+With $R_i$ the reference values, here the latest $W$ observations including the current one:
+
+| Method | Definition | Range | Undefined when |
+| --- | --- | --- | --- |
+| z-score | $(x_i - \mu_R)/\sigma_R$, with $\sigma_R^2 = \frac1W\sum (x-\mu_R)^2$ | $\lvert z\rvert \le \sqrt{W-1}$ | $\sigma_R = 0$ |
+| Min-max | $(x_i - \min R)/(\max R - \min R)$ | $[0,1]$ | all values equal |
+| Share | $x_i / \sum_{x \in R} \lvert x\rvert$ | $[-1,1]$ | all zero |
+| Robust z | $(x_i - \mathrm{med}\,R)/(1.4826\,\mathrm{MAD}_R)$ | unbounded | $\mathrm{MAD}_R = 0$ |
+
+The z-score bound holds because the current value belongs to its own reference set (Samuelson's inequality). Excluding it from $R$ removes the bound and measures surprise relative to the past, which is a different feature. The constant $1.4826$ makes the median absolute deviation consistent with the standard deviation for normal data only.
+
+## Causality
+
+Statistics computed over the whole dataset leak the future into every row. Spectra should treat such a normalization as a research transform that needs a recorded calibration interval, not as a feature ([temporal semantics](../foundations/temporal-semantics.mdx#availability-time)).
+
+## State and algorithm
+
+Keep the window and the running moments of [rolling moments](rolling-moments.mdx). Min and max need a monotonic queue for amortised $O(1)$ updates. Warm-up: no output before $W$ observations.
+
+## Worked example
+
+$W=4$, values $2,4,4,6$: $\mu = 4$, $\sigma^2 = (4+0+0+4)/4 = 2$, so $z = 2/\sqrt2 = \sqrt2$. Min-max gives $1$ and share gives $6/16$.
+
+## Demonstration
+
+<FeatureDemo id="operators/normalization" />
+
+## Variants
+
+Cross-sectional normalization (across instruments or price levels at one instant), [quantile](quantile.mdx) ranks, and normalization by an [EWMA](ewma.mdx) scale. The research note on additional microstructure directions proposes comparing rolling, robust, percentile, volatility-scaled and spatial-temporal normalizations while also keeping the raw quantities; that remains an open study.
+
+## Related
+
+[Z-score](../statistics/z-score.mdx) is the feature that scores against earlier values only; [robust z-score](../statistics/robust-z-score.mdx) is its median form.
+
+## Limitations
+
+Normalization removes level. A wall of liquidity that is large in contracts may be unremarkable after scaling, and the reverse.

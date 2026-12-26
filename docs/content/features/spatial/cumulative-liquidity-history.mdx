@@ -1,0 +1,104 @@
+---
+status: proposed
+description: Per-price-level state accumulated from every delivered event, kept even after a level empties.
+nav: Cumulative spatial liquidity history
+kind: feature
+inputs: trades,l2
+operators: weighted-accumulator,cumulative-sum
+depends: spatial/price-grids
+output: field
+incremental: yes
+time: O(changed levels) per book
+memory: O(P)
+clock: book update
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: price-level history; historical liquidity memory
+preview: X_t[p]=(D,P,W,E,\ldots)
+---
+
+# Cumulative spatial liquidity history
+
+## Summary
+
+Aggregate depth can stay flat while individual prices churn. This record keeps, for every observed price, what was displayed, added, removed, executed and for how long. It follows the [original Spectra note](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/Cumulative%20Spatial%20Liquidity%20History.md): process every message, decouple processing from sampling, keep depleted levels.
+
+## Three things that are not the same
+
+| Level of description | Observable from L2? |
+| --- | --- |
+| Individual exchange orders | No. Needs order-by-order data |
+| Aggregated size at a price | Yes, at publication times, within coverage |
+| Occupancy episode: a period with non-zero size at a price | Yes, as observed; two episodes can merge inside one publication interval |
+| Estimated transitions: additions, cancellations | Only net, under the [conservation identity](../liquidity/liquidity-provision-withdrawal.mdx) |
+
+## Record per price and side
+
+| Field | Page |
+| --- | --- |
+| Current size | [Current displayed liquidity](current-displayed-liquidity.mdx) |
+| Additions and reductions (lower bounds) | [Additions](cumulative-additions.mdx), [reductions](cumulative-reductions.mdx) |
+| Executed size | [Executed volume by price](executed-volume-by-price.mdx) |
+| Episodes | [Birth](level-birth.mdx), [disappearance](level-disappearance.mdx), [lifetime](observed-lifetime.mdx) |
+| Time shares | [Occupancy](level-occupancy.mdx), [persistence](liquidity-persistence.mdx), [dormancy](level-dormancy.mdx), [reactivation](level-reactivation.mdx) |
+| Dynamics | [Replenishment](../liquidity/liquidity-replenishment.mdx), [turnover](../liquidity/liquidity-turnover.mdx), [variability](liquidity-variability.mdx) |
+| Across prices and horizons | [Historical concentration](historical-liquidity-concentration.mdx), [historical distribution](historical-liquidity-distribution.mdx), [multi-scale memory](multi-scale-liquidity-memory.mdx) |
+
+## Limits of L2 data
+
+- A level leaving coverage is censored: not a cancellation, not a disappearance.
+- A level occupied when observation starts has unknown age.
+- A feed gap censors every open episode.
+- Batched publications hide intermediate changes; an unchanged size does not mean no activity.
+- Feeds with different publication intervals give different churn for the same market.
+
+A complete recording of a feed is not a complete recording of market activity ([original resolution note](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/Depth%20feed%20resolution%20and%20microstructure%20statistics.md)). That note cites Binance Spot diff-depth intervals of 100 ms or 1,000 ms for JSON and 20 ms for SBE as checked on 2026-11-27. The [SBE stream documentation](https://github.com/binance/binance-spot-api-docs/blob/master/sbe-market-data-streams.md) listed 10 ms for that stream when checked on 2026-12-26; verify the product and period that apply to a dataset.
+
+## Same final book, different history
+
+Book A shows 10 at price 99 throughout. Book B shows 10, 30, 10, then a sell of 6 trades and it shows 4, then 10. Both end with 10 at 99. A snapshot cannot tell them apart. The processed history can:
+
+| | Final size | Additions at least | Reductions at least | Executed | Churn $P+W$ |
+| --- | --- | --- | --- | --- | --- |
+| A | 10 | 0 | 0 | 0 | 0 |
+| B | 10 | 26 | 20 | 6 | 46 |
+
+Check for B: $10 + 26 - 20 - 6 = 10$. Had the feed published B only every 200 ms, its row would read like A's apart from the executed 6, and the identity would then report 6 units of additions.
+
+## Demonstration
+
+<FeatureDemo id="spatial/cumulative-liquidity-history" />
+
+## Algorithm and state
+
+```text
+on trade: add qty to pending_executed[side hit, price]
+on book:
+    for each price covered now and before:
+        net = D_new - D_old + pending_executed
+        P += max(net, 0); W += max(-net, 0); E += pending_executed
+        integrate exposure and occupied time for the old state
+        open or close episodes on 0 to positive and positive to 0
+    mark uncovered prices censored; clear pending
+on gap: censor open episodes; drop pending; keep totals, flag them partial
+```
+
+Cost per book is $O(\text{changed levels})$ with exposure integrated lazily per level; memory is $O(P)$ and needs a declared [eviction rule](sparse-representation.mdx).
+
+## Availability
+
+Every quantity uses only events already received. A completed lifetime is known at the disappearance, not at birth.
+
+## Related
+
+[Spatial state](spatial-state.mdx) · [Reprojection](reprojection.mdx) (absolute map for memory, relative projection for comparison)
+
+## References
+
+- M. D. Gould, M. A. Porter, S. Williams, M. McDonald, D. J. Fenn and S. D. Howison, "Limit order books", *Quantitative Finance* 13(11), 2013, 1709–1742. [doi:10.1080/14697688.2013.803148](https://doi.org/10.1080/14697688.2013.803148). Survey of limit order book structure and data; it does not define this record.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

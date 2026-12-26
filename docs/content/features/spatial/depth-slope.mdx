@@ -1,0 +1,60 @@
+---
+status: proposed
+description: How fast cumulative displayed depth grows with distance from the mid.
+nav: Depth slope
+kind: feature
+inputs: l2
+operators: cumulative-sum,regression
+depends: spatial/depth-profile
+output: scalar
+incremental: yes
+time: O(N) per book
+memory: O(N)
+clock: book update
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+aliases: order book slope
+preview: \beta=\sum dC/\sum d^2
+---
+
+# Depth slope
+
+## Formulation
+
+With cumulative depth $C_k = \sum_{j \le k} q_{c,j}$ and distance $d_k$ from the mid, a least-squares line through the origin gives
+
+$$
+\beta_c = \frac{\sum_k d_k C_k}{\sum_k d_k^2} \quad \text{(size units per tick)}
+$$
+
+Notation: $q_{c,k}$ is the size on side $c$ at the $k$-th tick from the best quote ($k = 0 \dots N-1$, empty ticks count as 0), as defined on [depth profile](depth-profile.mdx). $\beta_c \ge 0$. Alternatives that must be named differently: an intercept fit, $C_{N-1}/d_{N-1}$, or the elasticity form of the literature.
+
+## Interpretation
+
+A steep curve means much size becomes available for a small price concession. It is a description of one snapshot, not the realized price impact of an order.
+
+## Worked example
+
+The example book has bids 6@95, 12@96, 4@98, 8@99 and asks 6@101, 2@102, 10@103, 30@105 (mid 100). Ask side: $C = 6, 8, 18, 18, 48$ at $d = 1 \dots 5$, $\sum dC = 388$, $\sum d^2 = 55$, $\beta = 7.054545$.
+
+## Demonstration
+
+<FeatureDemo id="spatial/depth-slope" />
+
+## Edge cases
+
+Comparable across instruments only after expressing size in notional and distance in bps. A thin window gives a noisy slope.
+
+## Related
+
+[Cumulative depth curve](cumulative-depth-curve.mdx) · [Depth curvature](depth-curvature.mdx) · [Kyle's lambda](../impact/kyle-lambda.mdx) (an estimate from realized flow) · [Regression](../operators/regression.mdx)
+
+## References
+
+- R. Næs and J. A. Skjeltorp, "Order book characteristics and the volume–volatility relation: Empirical evidence from a limit order market", *Journal of Financial Markets* 9(4), 2006, 408–432. [doi:10.1016/j.finmar.2006.04.001](https://doi.org/10.1016/j.finmar.2006.04.001). Introduces an order book slope based on the elasticity of quantity with respect to price; the through-origin fit here is a simpler, different estimator.
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

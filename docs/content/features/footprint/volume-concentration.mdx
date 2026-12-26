@@ -1,0 +1,86 @@
+---
+status: proposed
+description: The share of bar volume traded at the busiest price level.
+nav: Volume concentration
+kind: feature
+inputs: trades
+operators: ratio
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: VolumeConcentration; point-of-control share
+preview: \max_i V_i/V
+---
+# Volume Concentration
+
+## Summary
+
+How much of the bar happened at one price.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Volume Concentration”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{VolumeConcentration} = \frac{\max_i v_i}{\sum_i v_i}
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+C_V=\frac{\max_iV_i}{V}\in\Big[\frac1m,\,1\Big],\qquad m=\lvert\mathcal A\rvert
+$$
+
+The minimum is reached when all traded levels have equal volume. It bounds the Herfindahl index $H=\sum_i(V_i/V)^2$ of the same profile: $C_V^2\le H\le C_V$.
+
+**Wording.** The draft speaks of localization of liquidity and walls. A footprint holds executed volume; a resting wall is a property of the order book and is not observed here.
+
+## Algorithm
+
+Divide the running maximum level volume by the running total.
+
+## Missing data and numerical behaviour
+
+Undefined when $V=0$. A one-level bar gives 1. A wider bucket can only raise it, when coarse buckets are unions of fine ones.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+$20/50=0.4$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/volume-concentration" />
+
+## Limitations
+
+Not comparable across bucket widths or bars with very different ranges.
+
+## Validation
+
+Within bounds, scale invariant, monotone under merging of buckets.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Top-3 volume concentration](top-3-volume-concentration.mdx), [largest node](max-per-level-volume-largest-footprint-node.mdx), [delta concentration](delta-concentration.mdx).

@@ -1,0 +1,53 @@
+---
+status: proposed
+description: State keyed by the exact integer tick: lossless and the preferred accumulation coordinate.
+nav: Exact integer tick grid
+kind: method
+inputs: trades,l2
+operators: spatial-projection
+depends: spatial/price-grids
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(P)
+clock: book update
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: none
+preview: k=p/\tau
+---
+
+# Exact integer tick grid
+
+## Formulation
+
+$$
+k = p / \tau \in \mathbb Z
+$$
+
+The division must be exact. A price that is not a multiple of $\tau$ signals a wrong or changed tick size and must be rejected, not rounded.
+
+## Use
+
+Accumulate every other representation here and derive coarser ones by summation: with $\pi_w(k) = \lfloor (k - k_0)/w \rfloor$, the coarse value is $Y[b] = \sum_{\pi_w(k)=b} X[k]$. This holds for additive quantities (executed size, additions, reductions, exposure). It does not hold for spreads, ratios, lifetimes or maxima: aggregate their numerator and denominator, or their records, instead.
+
+## Tick-size changes
+
+A venue can change $\tau$. Record $\tau$ with the state, and either convert keys to a finer common unit or start a new segment. Comparing instruments in tick units compares different price fractions.
+
+## Example
+
+With $\tau = 0.5$, the price 100.5 is tick 201. Sizes 3 at tick 201 and 4 at tick 202 give $\pi_2$ bucket 100 (with $k_0=0$) containing tick 201 only, and bucket 101 containing tick 202.
+
+## Cost
+
+$O(1)$ expected per update in a hash map, $O(\log P)$ in an ordered map; $O(P)$ memory for $P$ distinct ticks.
+
+## Related
+
+[Price grids](price-grids.mdx) · [Sparse representation](sparse-representation.mdx) · [Absolute price grid](absolute-price-grid.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

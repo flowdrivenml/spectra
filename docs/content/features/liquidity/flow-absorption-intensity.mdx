@@ -1,0 +1,79 @@
+---
+status: exploratory
+description: The earlier side-specific absorption score of the original research, with its two corrections.
+nav: Flow-absorption intensity
+kind: feature
+inputs: trades,l2
+operators: time-ewma,ratio,log-transform
+depends: structural/trade-direction,liquidity/liquidity-depletion
+output: event
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: trade and best quote
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: lC.flow.absorption.ewma; absorption intensity; absorption effort
+preview: \mathcal A_s=V_s\,\mathrm{Dom}\,S_s(1+\lambda\log(1+R_s))
+---
+
+# Flow-absorption intensity
+
+## Summary
+
+A non-negative, per-side score at the touch from the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_absorption_ewma.md): large when one side of aggressive flow dominates and the quote it hits does not move. It is a different feature from the [absorption impulse](absorption-impulse.mdx).
+
+## Original formulation
+
+On every trade or best-quote event $k$, with $\gamma_x = 2^{-\Delta t_k/h_x}$ and $s \in \{+1,-1\}$ (buy hits ask):
+
+$$
+\begin{aligned}
+V_{s,k} &= \gamma_V V_{s,k-1} + (1-\gamma_V)\, q_k \mathbf 1[s_k = s] \\
+D_{s,k} &= \gamma_D D_{s,k-1} + (1-\gamma_D)\max(0, -\Delta Q_{s,k}) \\
+\mathrm{Dom}_k &= \frac{\lvert V_{+,k} - V_{-,k}\rvert}{V_{+,k}+V_{-,k}+\varepsilon} \\
+S_{s,k} &= \Big(1 + \frac{\lvert P_{s,k} - P_{s,k-1}\rvert}{\tau}\Big)^{-1} \\
+R_{s,k} &= \frac{V_{s,k}}{D_{s,k}+\varepsilon} \\
+\mathcal A_{s,k} &= V_{s,k}\,\mathrm{Dom}_k\,S_{s,k}\,\big(1+\lambda\log(1+R_{s,k})\big)
+\end{aligned}
+$$
+
+## Problems found
+
+1. **Simultaneous events get zero weight.** With equal timestamps $\gamma = 1$, so $1-\gamma = 0$ and a trade adds nothing to $V$; after a long silence one trade takes almost weight 1. The recursion mixes decayed **mass** with smoothing of an **observation**. Correction, decayed event mass: $V_{s,k} = \gamma V_{s,k-1} + q_k\mathbf 1[s_k=s]$, likewise for $D$. It is in size units, and the memories after all events of a timestamp do not depend on how a fill is split among them. The score emitted **per print** still does (see item 6). Alternatives are an [event-count EWMA](../operators/event-ewma.mdx) and a [time-integrated state](../operators/time-ewma.mdx).
+2. **Stickiness has a one-event memory.** It compares with the previous event, so one event after a quote has moved, the score is fully sticky again.
+3. **Depletion across prices** compares sizes at different prices ([depletion](liquidity-depletion.mdx)).
+4. $R$ is about $V/\varepsilon$ when nothing was seen to deplete.
+5. $\mathrm{Dom}$ does not say **which** side dominates, although $V_s$ does weight it.
+6. Summing $\mathcal A$ on every event, as the price map does, depends on message rate. Summing it per trade still depends on how an order is reported: with $\mathrm{Dom} = S = 1$ and $\lambda = 0$, one print of 10 scores 10, while two prints of 5 at the same instant score 5 and 10 ([spatial absorption](../spatial/spatial-absorption.mdx)).
+7. **A score taken only at trades never sees the quote move in $S$.** A trade leaves the quote unchanged, so the draft's one-event difference is 0 on every trade event and $S = 1$ unless a source delivers trade and quote together.
+
+## Version evaluated here
+
+A labelled change to the proposal, not the draft: scored on trades of side $s$ only; $\mathrm{Dom}$ without $\varepsilon$ and undefined at zero total; no score without a quote; and, because of item 7, $\lvert\Delta P_s\rvert$ in $S$ is the move of the hit quote since the previous scored trade of that side ($S = 1$ for the first). Depletion is left as drafted. The demonstration offers both weightings.
+
+## Parameters and warm-up
+
+Half-lives $h_V$, $h_D$ in seconds (one value in the demonstration), refresh weight $\lambda \ge 0$. The draft's suggested ranges and its warm-up of 3 to 5 half-lives are untested proposals. States clear at a gap.
+
+## Worked example
+
+Quote size 20, then two buys of 5 at the same instant, one second later, $h = 1$ s, $\lambda = 0$. Draft weights: 2.5 and 2.5, the second trade ignored. Decayed mass: 5 and 10.
+
+## Demonstration
+
+<FeatureDemo id="liquidity/flow-absorption-intensity" />
+
+## Limitations
+
+Traded volume with an unmoved quote is consistent with passive absorption, with refresh by many participants and with a quote that was simply large. It does not detect hidden orders.
+
+## Related
+
+[Absorption state](absorption-state.mdx) · [Spatial absorption](../spatial/spatial-absorption.mdx)
+
+## Implementation status
+
+<Status value="exploratory" />. Website demonstration code only; no Spectra engine implementation.

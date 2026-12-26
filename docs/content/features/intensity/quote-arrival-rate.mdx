@@ -1,0 +1,45 @@
+---
+status: proposed
+description: Rate of changes to the best bid or ask.
+nav: Quote rate
+kind: feature
+inputs: quotes
+operators: time-ewma
+depends: intensity/event-arrival-rate
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: top-of-book changes
+provenance: new-extension
+review: verified
+fitted: no
+implementation: none
+preview: \lambda^{\text{quote}}
+---
+
+# Quote arrival rate
+
+## Summary
+
+Arrival rate of top-of-book updates. A quote event is, by the chosen rule, either a change of best price or a change of best price or size.
+
+## Formulation
+
+$$
+e_i=\mathbf 1\big[(P^b_i,P^a_i,Q^b_i,Q^a_i)\ne(P^b_{i-1},P^a_{i-1},Q^b_{i-1},Q^a_{i-1})\big]
+$$
+
+Feed the times with $e_i=1$ to any estimator of this family. Dropping the sizes from the tuple gives the **price-only rate**. Unchanged repeats and heartbeats do not count.
+
+## Feed dependence
+
+A conflated feed publishes at most one update per interval $\delta$, so the observed rate cannot exceed $1/\delta$ and saturates exactly when activity is high. Record the channel and its interval.
+
+## Worked example
+
+Top of book (bid, ask, bid size, ask size) at 0 s: (100, 101, 5, 4); at 0.2 s: (100, 101, 7, 4); at 0.4 s: the same; at 0.6 s: (100, 102, 7, 9). In a 1 s window after the initial state the full rule counts two events and the price-only rule one.
+
+## Missing data
+
+The first book after a snapshot or gap initializes the comparison and is not an event.

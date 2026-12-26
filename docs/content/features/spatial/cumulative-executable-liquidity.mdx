@@ -1,0 +1,51 @@
+---
+status: proposed
+description: Displayed size on one side within a given distance from the mid.
+nav: Cumulative executable liquidity
+kind: feature
+inputs: l2
+operators: cumulative-sum
+depends: spatial/depth-profile
+output: scalar
+incremental: yes
+time: O(N) per book
+memory: O(N)
+clock: book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: \mathcal C(d)=\sum_{|p-m|\le d}D(p)
+---
+
+# Cumulative executable liquidity
+
+## Formulation
+
+For an aggressor, the consumed side $c$ is the ask for a buy and the bid for a sell:
+
+$$
+\mathcal C_c(d) = \sum_{\lvert p - m\rvert \le d} D_c(p)
+$$
+
+See the [cumulative depth curve](cumulative-depth-curve.mdx). "Executable" means displayed at the snapshot; latency, queue competition and cancellations reduce what an order would actually get, and hidden size can increase it.
+
+## Worked example
+
+The example book has bids 6@95, 12@96, 4@98, 8@99 and asks 6@101, 2@102, 10@103, 30@105 (mid 100). A buyer reaching 3 ticks above the mid finds $6 + 2 + 10 = 18$.
+
+## Demonstration
+
+<FeatureDemo id="spatial/cumulative-executable-liquidity" />
+
+## Edge cases
+
+If $d$ exceeds the covered distance the result is a lower bound and must be flagged. In a notional version sum $p\,D(p)$, with the contract multiplier for derivatives.
+
+## Related
+
+[Execution cost curve](execution-cost-curve.mdx) · [Cumulative depth curve](cumulative-depth-curve.mdx) · [Liquidity cost bars](../sampling/liquidity-cost-bars.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

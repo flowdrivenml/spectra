@@ -1,0 +1,54 @@
+---
+status: proposed
+description: Decayed time-averages of displayed size at a price under several half-lives.
+nav: Multi-scale liquidity memory
+kind: feature
+inputs: l2
+operators: time-ewma
+depends: spatial/cumulative-liquidity-history
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(P)
+clock: book update
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: multi-horizon liquidity memory; temporal memory
+preview: \bar D_h=M/Z
+---
+
+# Multi-scale liquidity memory
+
+## Formulation
+
+For half-life $h$, with $D$ constant over a step of length $\Delta$ and $\gamma = 2^{-\Delta/h}$:
+
+$$
+M \leftarrow \gamma M + (1-\gamma)\,D_{prev}, \qquad Z \leftarrow \gamma Z + (1-\gamma), \qquad \bar D_h = M/Z
+$$
+
+which is the exact integral $\bar D_h(t) = \int D_u\,2^{-(t-u)/h}du \big/ \int 2^{-(t-u)/h} du$ over observed time. $Z$ removes the bias from starting at zero. Run several $h$ side by side; differences between short and long memories show recent change.
+
+Unobserved time must not be counted: freeze $M$ and $Z$ during a gap (memory then ages only in observed time) or decay both by the gap length. Either choice leaves $M/Z$ unchanged at the resume instant but not afterwards; declare it.
+
+## Worked example
+
+$h = 1$ s. Size 10 for the first second, 30 for the second: after 1 s the value is 10; after 2 s it is $(10 \cdot 0.25 + 30 \cdot 0.5)/0.75 = 23.333$.
+
+## Demonstration
+
+<FeatureDemo id="spatial/multi-scale-liquidity-memory" />
+
+## Cost
+
+$O(1)$ per level per change with lazy decay; memory $O(P \times \text{number of half-lives})$.
+
+## Related
+
+[Time EWMA](../operators/time-ewma.mdx) · [Time-weighted depth](time-weighted-depth.mdx) · [Cumulative history](cumulative-liquidity-history.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

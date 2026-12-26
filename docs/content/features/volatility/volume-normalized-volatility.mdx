@@ -1,0 +1,65 @@
+---
+status: proposed
+description: Realized variance per unit of traded quantity in the bar.
+nav: Variance per volume
+kind: feature
+inputs: trades
+operators: ratio, rolling-sum
+depends: volatility/realized-variance
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: bar close
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: RV_t/V_t
+---
+
+# Volume-normalized volatility
+
+## Summary
+
+$$
+\frac{RV_t}{V_t}, \qquad V_t = \sum_{i\in B_t} q_i .
+$$
+
+How much squared price movement came with each unit traded. It is in variance per quantity unit, so it depends on the contract's unit and is not comparable across instruments without converting to a common notional.
+
+## Interpretation
+
+High values mean price moved much for little volume. It resembles price-impact measures such as Amihud's illiquidity ratio but uses squared returns and is not that measure. Under volume bars $V_t$ is constant and this is a rescaled RV.
+
+## State, timing and missing data
+
+Two accumulators over the same trades. Null if $V_t = 0$. Quantities must be in one unit; do not mix contracts and base currency. Available at bar close.
+
+## Worked example
+
+$RV=194$ bp², $V=20$ units: $9.7$ bp² per unit.
+
+## Demonstration
+
+<FeatureDemo id="volatility/volume-normalized-volatility" />
+
+## Limitations
+
+Scale depends on units; heavy-tailed for thin bars.
+
+## Validation
+
+Doubling every quantity halves the value; returns are unchanged.
+
+## Output
+
+`variance_per_volume`, bp² per quantity unit.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Kyle's lambda](../impact/kyle-lambda.mdx), [variance per return](var-per-return.mdx).

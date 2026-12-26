@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Straight-line distance between two state vectors.
+kind: feature
+inputs: features
+operators: distance
+depends: geometry/state-vector
+output: scalar
+incremental: no
+clock: consumer's sample times
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: d_2=\lVert x-y\rVert_2
+---
+
+# Euclidean distance
+
+## Summary
+
+Straight-line distance between two state vectors.
+
+## Formulation
+
+$$d_2(x,y)=\sqrt{\sum_{j=1}^d (x_j-y_j)^2}$$
+
+## Properties
+
+A metric: non-negative, zero only for equal vectors, symmetric, satisfies the triangle inequality. Invariant to rotation, not to rescaling of a component. $d_2\le d_1\le\sqrt d\,d_2$ with $d_1$ the [Manhattan distance](manhattan-distance.mdx).
+
+## State and complexity
+
+$O(d)$ per pair, no state. Differences to many stored states cost $O(Wd)$; see [distance matrix](distance-matrix.mdx). Squaring large values can overflow; scale by the largest difference if inputs are unnormalised.
+
+## Temporal behaviour and missing data
+
+Evaluated between two states that are both available; the result is available at the later one. Undefined if either state has a missing component. See the [family conventions](index.mdx).
+
+## Worked example
+
+$x=(1,2,3)$, $y=(4,6,3)$: $\sqrt{9+16+0}=5$.
+
+## Demonstration
+
+<FeatureDemo id="geometry/euclidean-distance" />
+
+## Limitations
+
+One large component dominates. Correlated components are counted repeatedly; [Mahalanobis](mahalanobis-distance.mdx) addresses that.
+
+## Validation
+
+The properties above, checked on random vectors, and agreement with a direct reference implementation.
+
+## References
+
+Elementary; no reference needed.
+
+## Implementation status
+
+Proposed; website demonstration only.

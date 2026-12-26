@@ -1,0 +1,94 @@
+---
+status: proposed
+description: The sum of absolute per-level deltas: how much one-sidedness remains at price-level resolution before levels offset each other.
+nav: Total absolute delta
+kind: feature
+inputs: trades
+operators: absolute-value, sum
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: AbsTotalDelta; sum of absolute level delta
+preview: \sum_i \lvert\Delta_i\rvert
+---
+# Total Absolute Delta
+
+## Summary
+
+Adds the size of each level's imbalance, so buying at one price does not cancel selling at another. It is not the absolute value of total delta.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Total Absolute Delta”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{AbsTotalDelta} = \sum_{i \in \mathcal I} \lvert\delta_i\rvert
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+A=\sum_{i=1}^{L}\lvert\Delta_i\rvert,
+\qquad
+\lvert\text{TotalDelta}\rvert\le A\le V
+$$
+
+Since $B_i+S_i-\lvert B_i-S_i\rvert=2\min(B_i,S_i)$,
+
+$$
+A = V-2\sum_{i=1}^{L}\min(B_i,S_i).
+$$
+
+**Correction to the original description.** The draft calls this the total amount of aggressive trading activity. Every trade in a footprint is aggressive on one side, so that amount is [total volume](total-volume.mdx) $V$. This quantity is volume left unmatched by opposite aggression at the same level. Its values measure one-sidedness, not intensity or conflict; conflict is the removed term $\min(B_i,S_i)$.
+
+The value depends on the grid. Merging two levels can only lower it or leave it unchanged (triangle inequality), so bars with different bucket widths are not comparable.
+
+## Algorithm
+
+Maintain $\Delta_i$ per level and the running sum $A$. A trade of signed size $x$ at level $i$ changes $A$ by $\lvert\Delta_i+x\rvert-\lvert\Delta_i\rvert$.
+
+## Missing data and numerical behaviour
+
+Zero when every level is exactly balanced, even with large volume. It is the denominator of the delta concentration and absolute-delta center features, which are undefined there. Use integer quantity units so that balance is exact.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+$\lvert-6\rvert+4+8+0+2=20$, between $\lvert\text{TotalDelta}\rvert=8$ and $V=50$. The matched volume is $\sum\min=15$, and $50-2\cdot15=20$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/total-absolute-delta" />
+
+## Limitations
+
+Grows with bar volume and depends on bucket width.
+
+## Validation
+
+Check the two bounds and the identity with the sum of level minima; check monotonicity under merging of adjacent levels.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Absolute volume delta](../order-flow/absolute-volume-delta.mdx), which is the different quantity $\lvert B-S\rvert$; [total delta](total-delta.mdx), [delta concentration](delta-concentration.mdx), [footprint representation](representation.mdx).

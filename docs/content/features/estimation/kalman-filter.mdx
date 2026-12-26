@@ -1,0 +1,168 @@
+---
+status: proposed
+description: Causal mean and covariance of a linear Gaussian latent state, updated once per observation.
+nav: Linear Kalman filter
+kind: feature
+inputs: features
+operators: state-space-filter
+depends: estimation/state-space-models
+output: vector
+incremental: yes
+time: O(n³ + m³) per observation
+memory: O(n²)
+clock: observation clock; snapshot at bar close
+provenance: established-math
+review: verified
+fitted: yes
+implementation: demonstration
+aliases: lC.state.kalman.linear
+preview: \hat x_t = \hat x_t^- + K_t (y_t - H \hat x_t^-)
+---
+# Linear Kalman filter
+
+## Summary
+
+Estimates a latent state from noisy observations, weighting each new observation by how uncertain the current estimate is relative to the measurement. It is a state estimator, not a detector.
+
+## Provenance
+
+Kalman (1960). The Spectra usage, sampling the filtered state at bar close, follows the original Spectra draft `lC.state.kalman.linear`.
+
+## Inputs
+
+One observation vector $y_t \in \mathbb{R}^m$ on a single clock (trades, book updates or bars). Depth information must be reduced to a small fixed set of channels before entering the filter. All units must satisfy that $H x_t$ and $y_t$ are commensurable.
+
+## Formulation
+
+$$
+x_t = A x_{t-1} + w_t, \quad y_t = H x_t + v_t, \quad w_t \sim \mathcal{N}(0, Q), \; v_t \sim \mathcal{N}(0, R)
+$$
+
+with $w$, $v$ independent of each other, over time, and of the initial state. Prediction:
+
+$$
+\hat x_t^- = A \hat x_{t-1}, \qquad P_t^- = A P_{t-1} A' + Q
+$$
+
+Correction:
+
+$$
+\nu_t = y_t - H \hat x_t^-, \quad S_t = H P_t^- H' + R, \quad K_t = P_t^- H' S_t^{-1}
+$$
+
+$$
+\hat x_t = \hat x_t^- + K_t \nu_t, \qquad P_t = (I - K_t H) P_t^-
+$$
+
+Under these assumptions $\hat x_t$ is the conditional mean. Without Gaussian noise (but with the same first and second moments) it is still the best linear estimator in mean square.
+
+The scalar case:
+
+$$
+K_t = \frac{h P_t^-}{h^2 P_t^- + R}, \quad \hat x_t = \hat x_t^- + K_t(y_t - h \hat x_t^-), \quad P_t = (1 - K_t h) P_t^-
+$$
+
+### Steady state of the local level
+
+With $a = h = 1$ the prior variance converges to
+
+$$
+\bar P = \frac{Q + \sqrt{Q^2 + 4QR}}{2}, \qquad \bar K = \frac{\bar P}{\bar P + R}
+$$
+
+and the filter becomes an [EWMA](../operators/ewma.mdx) with weight $\bar K$, which depends only on $Q/R$. Muth (1960) showed the corresponding optimality of exponentially weighted forecasts. Before convergence, and after every missing observation, the gain differs from $\bar K$.
+
+## Algorithm
+
+```text
+on observation y:
+    if y is invalid: x = A x; P = A P A' + Q; mark "predicted only"; return
+    xm = A x;  Pm = A P A' + Q
+    nu = y - H xm;  S = H Pm H' + R
+    K  = Pm H' solve(S)              # Cholesky solve, no explicit inverse
+    x  = xm + K nu
+    P  = (I - K H) Pm (I - K H)' + K R K'   # Joseph form
+```
+
+## Initialization and warm-up
+
+$\hat x_0$ and $P_0$ are required. A large $P_0$ lets the first observations dominate. There is no fixed warm-up: the influence of the prior is visible in $P_t$, so emit $P_t$ with the estimate. The original draft's "several state time constants" is a heuristic and is undefined when $\lvert a\rvert = 1$.
+
+## Parameters
+
+| Parameter | Symbol | Domain | Effect |
+| --- | --- | --- | --- |
+| Transition | $A$ | $n \times n$ | Persistence and drift of the state |
+| Process covariance | $Q$ | positive semidefinite | Larger follows observations faster |
+| Observation map | $H$ | $m \times n$ | Which state components are seen |
+| Observation covariance | $R$ | positive semidefinite, $S_t$ positive definite | Larger trusts observations less |
+| Prior | $\hat x_0, P_0$ | $P_0$ positive semidefinite | Early estimates only, if the system is detectable |
+
+No defaults are proposed. $Q$ and $R$ are in squared state and observation units; only their ratio affects the steady-state gain of the local level.
+
+## State
+
+$\hat x_t$, $P_t$, the parameter identity, and the last observation time.
+
+## Temporal behaviour
+
+Updates once per observation; availability is the availability of $y_t$. A bar-close value is a snapshot of the state after the last observation inside the bar; nothing is recomputed. The model is written in observation steps. With irregular times, a continuous-time model makes $A$ and $Q$ functions of the gap (a random-walk level has $Q_t = q\,\Delta t_t$); using constant $Q$ means memory is measured in observations, not seconds.
+
+## Missing data and recovery
+
+A missing channel drops the corresponding rows of $H$ and $R$. A missing observation is a prediction step only, so uncertainty grows. After a feed gap of unknown effect, either predict across the elapsed time (continuous-time form) or reinitialize; record which.
+
+## Numerical behaviour
+
+The draft's covariance update $(I - KH)P^-$ is algebraically correct for the optimal gain but loses symmetry and positive definiteness in floating point. The Joseph form above is symmetric and positive semidefinite for any gain. The draft also adds $\delta I$ to $S_t$ unconditionally when regularizing: this changes the model to $R + \delta I$, so it must be a declared parameter, not a silent guard.
+
+## Complexity
+
+$O(n^3 + m^3 + n^2 m)$ time per observation in general, $O(n^2)$ memory, $O(1)$ for the scalar case.
+
+## Worked example
+
+$a = h = 1$, $Q = 1$, $R = 2$, $\hat x_0 = 10$, $P_0 = 1$, observations $12, 11, 14$. Here $P^- = 2$ and $K = 0.5$ at every step, because $P = 1$ is already the steady state.
+
+| $t$ | $y_t$ | $\hat x_t^-$ | $\nu_t$ | $\hat x_t$ |
+| --- | --- | --- | --- | --- |
+| 1 | 12 | 10 | 2 | 11 |
+| 2 | 11 | 11 | 0 | 11 |
+| 3 | 14 | 11 | 3 | **12.5** |
+
+## Demonstration
+
+<FeatureDemo id="estimation/kalman-filter" />
+
+## Output
+
+Filtered state $\hat x_t$, innovation $\nu_t$, and variances $\operatorname{diag}(P_t)$, as in the original draft. The innovation variance $S_t$ should be emitted too: $\nu_t / \sqrt{S_t}$ is the dimensionless surprise that downstream [change detectors](../regimes/index.mdx) need.
+
+## Variants
+
+[Smoother](kalman-smoother.mdx) (retrospective); steady-state gain (the EWMA above); extended and unscented filters for nonlinear models; a coefficient state gives [time-varying regression](recursive-least-squares.mdx).
+
+## Limitations
+
+Gains and variances do not depend on the data, so a large surprise does not by itself raise uncertainty. A structural break is absorbed at the speed set by $Q/R$. Outliers have unbounded influence.
+
+## Validation
+
+- Scalar filter matches the matrix filter with $n = m = 1$.
+- $P_t$ symmetric positive semidefinite; $P_t \preceq P_t^-$.
+- Standardized innovations have mean 0 and variance 1 and are uncorrelated on data simulated from the model.
+- Prefix invariance and checkpoint restart.
+
+## Implementation status
+
+Website demonstration of the scalar local level only.
+
+## References
+
+- R. E. Kalman, "A New Approach to Linear Filtering and Prediction Problems", *Journal of Basic Engineering* 82(1), 35–45, 1960. [doi:10.1115/1.3662552](https://doi.org/10.1115/1.3662552)
+- J. F. Muth, "Optimal Properties of Exponentially Weighted Forecasts", *Journal of the American Statistical Association* 55(290), 299–306, 1960. [doi:10.1080/01621459.1960.10482064](https://doi.org/10.1080/01621459.1960.10482064)
+- Original Spectra draft, [lC.state.kalman.linear](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_kalman_linear.md).
+
+## Related
+
+[State-space models](state-space-models.mdx), [state-space filter operator](../operators/state-space-filter.mdx).

@@ -1,0 +1,80 @@
+---
+status: proposed
+description: Exponential smoothing whose memory is measured in elapsed time, for irregularly spaced observations.
+nav: Time EWMA
+kind: operator
+inputs: features
+operators: ewma
+depends: 
+output: scalar
+incremental: yes
+time: O(1)
+memory: O(1): state, last time, last value
+clock: each observation
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: time-synchronized EWMA; continuous-time EWMA; half-life EWMA
+preview: \alpha_i = 1 - 2^{-\Delta t_i/h}
+---
+# Time-decayed EWMA
+
+## Summary
+
+With $\Delta t_i = t_i - t_{i-1} \ge 0$ and half-life $h$ in time units,
+
+$$
+\alpha_i = 1 - 2^{-\Delta t_i/h}
+$$
+
+## What value held over the gap
+
+The recursion smooths an assumed continuous signal between observations, and three assumptions are common (Zumbach and Müller 2001 give all three):
+
+| Assumption over $(t_{i-1}, t_i]$ | Update |
+| --- | --- |
+| Current value $x_i$ (original Spectra drafts) | $m_i = m_{i-1} + \alpha_i (x_i - m_{i-1})$ |
+| Previous value $x_{i-1}$ (piecewise-constant state) | $m_i = m_{i-1} + \alpha_i (x_{i-1} - m_{i-1})$ |
+| Linear between the two | a weighted mix of both |
+
+For a market **state** such as a spread, the previous value is what was actually in force during the interval, and the current value then enters only after it has persisted. The first form lets a value observed at $t_i$ stand in for the whole preceding interval. Both are causal at $t_i$; they are different features.
+
+## Simultaneous events
+
+When $\Delta t_i = 0$, $\alpha_i = 0$. Under the current-value form the second event at a timestamp is **discarded**. Under the previous-value form it replaces the held value, so the last one at that timestamp governs the next interval. Neither counts both.
+
+If the inputs are event **quantities** (trade sizes, cancelled volume) rather than observations of a state, smoothing is the wrong operator: accumulate decayed mass with the [weighted accumulator](weighted-accumulator.mdx), where simultaneous events both add. If each event should count equally, use [event EWMA](event-ewma.mdx).
+
+The draft guard $\Delta t = \max(\Delta t, \epsilon_t)$ does not fix this: it assigns a negligible weight that depends on $\epsilon_t$.
+
+## State and algorithm
+
+Store $m$, the last time and, for the previous-value form, the last input. To read the value at a query time $t \ge t_i$ under the previous-value form, decay $m$ towards $x_i$ without mutating the state. A gap clears all three. Negative $\Delta t$ is an ordering error, not a zero.
+
+## Warm-up
+
+Measured in elapsed time: after $k h$ the initial state retains weight $2^{-k}$, whatever the number of events.
+
+## Worked example
+
+$h = 1000$ ms; observations at $0, 1000, 1000, 2000$ ms with values $100, 104, 108, 100$.
+
+| Time | Current-value form | Previous-value form |
+| --- | --- | --- |
+| 0 | 100 | 100 |
+| 1000 | 102 | 100 |
+| 1000 | 102 | 100 |
+| 2000 | 101 | 104 |
+
+## Demonstration
+
+<FeatureDemo id="operators/time-ewma" />
+
+## Validation
+
+Splitting a constant stretch into more observations must not change the previous-value form. Test equal timestamps, very long gaps and prefix invariance.
+
+## References
+
+- Zumbach, G. and Müller, U. A. (2001). Operators on inhomogeneous time series. *International Journal of Theoretical and Applied Finance*, 4(1), 147–177. [doi:10.1142/S0219024901000900](https://doi.org/10.1142/S0219024901000900)

@@ -1,0 +1,35 @@
+---
+status: exploratory
+description: Distances, transport, motion and recurrence of market state vectors and liquidity profiles.
+nav: Market state geometry
+---
+
+# Market state geometry
+
+Represent the market at a sample time as a point $X_t\in\mathbb R^d$, or as a price-indexed profile. Geometry asks how far apart two such points are, how the point moves, and whether it returns. The family comes from the [original Spectra draft on market clocks and state-space analysis](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/spectra-market-clocks-and-state-space-analysis.md). It is a proposal: no distance or recurrence measure here is known to be useful for any market question.
+
+## Shared conventions
+
+- A state is read at one instant from one event prefix; its availability time is that of its latest component. See [state vector](state-vector.mdx).
+- Any normalization is estimated from earlier data. When two states are compared, both use the **same** frozen scales.
+- A missing component makes the comparison undefined unless a named variant states otherwise. It is never zero-filled silently.
+- A distance says nothing about direction or cause.
+
+## Choosing a distance
+
+| Object compared | Candidates | Respects bin order | Sees total mass |
+| --- | --- | --- | --- |
+| Standardized vector | [Euclidean](euclidean-distance.mdx), [Manhattan](manhattan-distance.mdx), [Mahalanobis](mahalanobis-distance.mdx) | no bins | yes |
+| Direction only | [cosine](cosine-similarity.mdx) | no | no |
+| Distribution over bins | [Hellinger](hellinger-distance.mdx), [Jensen–Shannon](jensen-shannon-distance.mdx) | no | no |
+| Distribution over ordered prices | [Wasserstein](wasserstein-distance.mdx) | yes | no |
+| Short trajectories | [dynamic time warping](dynamic-time-warping.mdx) | time order | yes |
+| Depth profile with its size | [shape and mass](shape-mass-decomposition.mdx) | yes | yes |
+
+## Levels of maturity
+
+State vectors, distances and motion are straightforward to compute. [Recurrence quantification](recurrence-matrix.mdx) is **experimental**: quadratic cost and sensitive to thresholds. [Persistent homology](persistent-homology.mdx), persistence entropy and topological distances are **longer-term research directions**, not implementation commitments.
+
+## Pages
+
+<FamilyIndex family="geometry" />

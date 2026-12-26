@@ -1,0 +1,39 @@
+---
+status: exploratory
+description: Measurements of how fast different kinds of market activity progress relative to each other.
+nav: Market clock dynamics
+---
+
+# Market clock dynamics
+
+A [market clock](../sampling/market-clocks.mdx) indexes time by activity. The sampling section uses clocks to decide **where bars end**. This family treats the progression of a clock as a **measured quantity**: how fast it runs, whether that speed changes, and whether two clocks run together. The idea comes from the [original Spectra draft on market clocks and state-space analysis](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/spectra-market-clocks-and-state-space-analysis.md). It is an experimental family: no predictive value is claimed for any measurement here.
+
+## Shared definitions
+
+For a clock with non-negative increment $f$, the [cumulative clock](activity-clock.mdx) is $C(t)=\sum_{t_i \le t} f(e_i)$ and its progression over a trailing window is $\Delta C(t;h)=C(t)-C(t-h)$. The window is half open, $(t-h,t]$.
+
+## Conventions
+
+- **Event clock.** A value may change on every event, including a timer. Timers matter: without them a clock that stops is never observed to have stopped.
+- **Availability.** The value at $t$ uses events received up to and including the current one. Events with equal timestamps are processed in feed order, so two values can exist for one timestamp; an aligned consumer takes the last one processed before its boundary.
+- **Warm-up.** A window of length $h$ is valid once $h$ has passed since the start of the feed segment. A baseline of $K$ earlier windows needs $(K+1)h$.
+- **Gaps.** A feed gap ends the segment. Progression is never differenced across it, because missing events would read as a slow market.
+- **Normalization.** Clocks have different units. Divide by a baseline estimated from **earlier** data before comparing them.
+
+## How the measurements relate
+
+| From | Operation | Gives |
+| --- | --- | --- |
+| $\Delta C$ | divide by $h$ | [velocity](clock-velocity.mdx) |
+| velocity | difference over $h$ | [acceleration](clock-acceleration.mdx) |
+| velocity | divide by own baseline | [relative velocity](relative-clock-velocity.mdx) $\rho$ |
+| two $\Delta C$ | divide | [clock ratio](clock-ratio.mdx) |
+| two $\rho$ | difference of logarithms | [activity divergence](activity-divergence.mdx) |
+| $\rho$ | thresholds with hysteresis | [regime](clock-regime.mdx) |
+| several $\rho$ | stack | [multi-clock state](multi-clock-state.mdx) |
+
+For $K$ clocks there are $K(K-1)/2$ pairwise ratios but only $K$ rates: every ratio follows from the rates, so storing all pairs adds no information.
+
+## Pages
+
+<FamilyIndex family="clocks" />

@@ -1,0 +1,62 @@
+---
+status: exploratory
+description: Average length of the vertical recurrence lines of at least a minimum length.
+kind: feature
+inputs: features
+operators: distance
+depends: geometry/laminarity
+output: scalar
+incremental: yes
+time: O(N) per sample
+memory: O(N^2) bits
+clock: consumer's sample times
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+preview: \sum vP_v(v)/\sum P_v(v)
+---
+
+# Trapping time
+
+## Summary
+
+Average length of the vertical recurrence lines of at least a minimum length.
+
+## Formulation
+
+$$\mathrm{TT}=\frac{\sum_{v\ge v_{\min}} v\,P_v(v)}{\sum_{v\ge v_{\min}} P_v(v)}\ge v_{\min}$$
+
+Unit: samples. Multiply by the sample spacing only if it is constant. Undefined without a qualifying line.
+
+## Algorithm, state and complexity
+
+Uses the same vertical run histogram as [laminarity](laminarity.mdx); no extra state.
+
+## Temporal behaviour and missing data
+
+Evaluated on the window ending at $t$ of the [recurrence matrix](recurrence-matrix.mdx), which sets $\varepsilon$, $w$ and the treatment of invalid states. Excluded and invalid cells count as zeros, so they terminate lines.
+
+## Worked example
+
+Reference series: lines of length 3, 2, 2 give $\mathrm{TT}=7/3\approx2.33$.
+
+## Demonstration
+
+<FeatureDemo id="geometry/trapping-time" />
+
+## Limitations
+
+Lines cut by the window start or by the present are shorter than the episodes they belong to.
+
+## Validation
+
+The stated range on random input, undefined on the stated degenerate cases, and equality with an independent implementation using the same line conventions.
+
+## References
+
+- Marwan, N., Wessel, N., Meyerfeldt, U., Schirdewan, A. and Kurths, J. (2002). Recurrence-plot-based measures of complexity and their application to heart-rate-variability data. *Physical Review E*, 66, 026702. [doi:10.1103/PhysRevE.66.026702](https://doi.org/10.1103/PhysRevE.66.026702)
+
+## Implementation status
+
+Experimental proposal; website demonstration only.

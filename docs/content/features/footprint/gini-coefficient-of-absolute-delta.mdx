@@ -1,0 +1,90 @@
+---
+status: proposed
+description: Inequality of per-price imbalance magnitude within a bar.
+nav: Absolute-delta Gini
+kind: feature
+inputs: trades, bars
+operators: absolute-value, quantile, normalization
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(L log L) per bar close
+memory: O(L) per open bar
+clock: bar close
+provenance: adaptation
+review: corrected
+fitted: no
+implementation: demonstration
+preview: G(\lvert\delta\rvert)
+---
+# Gini Coefficient of Absolute Delta
+
+## Summary
+
+Large when the imbalance magnitude sits at few prices, zero when every level has the same magnitude.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section G, heading “Gini Coefficient of Absolute Delta”. Drafted formula:
+
+$$
+\text{AbsDeltaGini}=\frac{\sum_{i=1}^L(2i-L-1)\lvert\delta\rvert_{(i)}}{L\sum_i\lvert\delta_i\rvert}
+$$
+
+## Formulation
+
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+
+$$
+G(x)=\frac{\sum_{i=1}^{L}(2i-L-1)\,x_{(i)}}{L\sum_i x_i},\qquad x_{(1)}\le\dots\le x_{(L)}
+$$
+
+This equals $\sum_{i,j}\lvert x_i-x_j\rvert\,/\,(2L\sum_i x_i)$. Here $x_i=\lvert\delta_i\rvert$.
+
+## Corrections, alternatives and interpretation
+
+Undefined when $\sum\lvert\delta_i\rvert=0$. The bound is $(L-1)/L$, not 1. Absolute values are taken before sorting; sorting signed deltas and then taking magnitudes gives a wrong result. The draft calls it complementary to entropy: both are functions of the same shares, so they are strongly dependent though neither determines the other.
+
+## State, timing and missing data
+
+A reducer over one completed bar: accumulate $B_i,S_i$ per price while the bar is open, evaluate at the close (O(L log L) per bar close). The value is available at the close and no state crosses bars. A bar with unknown-side or missing trades follows the [representation](representation.mdx) policy; a bar cut by a feed gap is not published.
+
+## Worked example
+
+The demonstration bar has five price levels (ticks 100 to 104), written as buy/sell: $2/6$, $5/5$, $14/6$, $0/0$, $2/0$. So $v=(8,10,20,0,2)$, $\delta=(-4,0,8,0,2)$, $\sum v=40$ and $\sum\lvert\delta\rvert=14$. $\lvert\delta\rvert$ sorted is $(0,0,2,4,8)$:
+
+$$
+G=\frac{2\cdot0+2\cdot 4+4\cdot8}{5\cdot14}=\frac{40}{70}=0.5714.
+$$
+
+Result: $G\approx0.5714$.
+
+## Demonstration
+
+<FeatureDemo id="footprint/gini-coefficient-of-absolute-delta" />
+
+## Output
+
+One scalar per bar: dimensionless, in $[0,(L-1)/L]$, undefined for a fully balanced bar.
+
+## Limitations
+
+A bar with one small imbalance and nothing else scores the maximum; publish $\sum\lvert\delta_i\rvert$ beside it.
+
+## Validation
+
+- Flipping the sign of any delta leaves it unchanged.
+- One nonzero delta among $L$ levels gives $(L-1)/L$.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) stores signed net volume per price bucket, which is enough to derive this input, but it does not compute the feature.
+
+## References
+
+- C. Damgaard and J. Weiner. Describing Inequality in Plant Size or Fecundity. Ecology 81(4), 1139–1142, 2000. [doi:10.1890/0012-9658(2000)081%5B1139:DIIPSO%5D2.0.CO;2](https://doi.org/10.1890/0012-9658%282000%29081%5B1139%3ADIIPSO%5D2.0.CO%3B2). Cited for the sorted-value form of the Gini coefficient (ecology; says nothing about market data).
+
+## Related
+
+[gini coefficient of per level volume](gini-coefficient-of-per-level-volume.mdx), [herfindahl index of absolute delta shares](herfindahl-index-of-absolute-delta-shares.mdx), [delta concentration](delta-concentration.mdx).

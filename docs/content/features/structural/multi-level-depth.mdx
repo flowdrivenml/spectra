@@ -1,0 +1,60 @@
+---
+status: proposed
+description: Sum of displayed quantity over the best L levels of each side.
+kind: feature
+inputs: l2
+output: series
+incremental: yes
+time: O(L) per update
+memory: O(L)
+clock: each book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: depth at L levels; rank depth
+preview: D_L = \sum_{\ell \le L} (q^b_\ell + q^a_\ell)
+---
+# Multi-level depth
+
+## Summary
+
+Displayed size summed over the best $L$ price levels.
+
+## Formulation
+
+$$
+D^{b}_{n,L} = \sum_{\ell=1}^{L} q^b_{n,\ell}, \qquad D^{a}_{n,L} = \sum_{\ell=1}^{L} q^a_{n,\ell}, \qquad D_{n,L} = D^b_{n,L} + D^a_{n,L}
+$$
+
+Level $\ell$ means the $\ell$-th **occupied** price, so the price distance covered varies with gaps in the book. A sum over a fixed price distance is [cumulative depth](cumulative-depth.mdx); the two are not interchangeable.
+
+## Parameters
+
+| Symbol | Meaning | Domain |
+| --- | --- | --- |
+| $L$ | Levels per side | integer from 1 up to the published depth |
+
+## Temporal behaviour and missing data
+
+A book is used only if both sides exist, it is not locked or crossed, and it follows a synchronized reconstruction. If a side has fewer than $L$ levels the value is **undefined**: a partial ladder is not padded with zeros.
+
+## Worked example
+
+The example uses three books. Book 1 is bids 100×8, 99×5, 98×7 and asks 101×2, 102×6, 103×9 (price×size in ticks). Book 2 raises the best bid size to 11. Book 3 moves both sides up one tick: bids 101×4, 100×11, 99×5 and asks 102×6, 103×9, 104×3. With $L = 2$ the sums are $13+8 = 21$, $16+8 = 24$ and $15+15 = 30$.
+
+## Demonstration
+
+<FeatureDemo id="structural/multi-level-depth" />
+
+## Output
+
+`bid_depth`, `ask_depth`, `depth` (quantity units), `levels`.
+
+## Limitations
+
+Venues publish a limited number of levels. A level can enter the sum only because another one disappeared.
+
+## Implementation status
+
+Demonstration on this page. The FinThesis [ladder reader](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) rejects incomplete ladders.

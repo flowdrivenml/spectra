@@ -1,0 +1,81 @@
+---
+status: proposed
+description: Ratio of the arrival rates of two event streams.
+nav: Relative ratio
+kind: feature
+inputs: trades, liquidations, l2
+operators: ratio, log-transform, time-ewma
+depends: intensity/event-arrival-rate, intensity/decayed-count-intensity
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: events of either stream
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: lC.diag.intensity.relative_ratio
+preview: R=\lambda^{(1)}/\lambda^{(2)}
+---
+
+# Relative intensity ratio
+
+## Summary
+
+How much faster stream $E_1$ is arriving than stream $E_2$: withdrawals against provisions, buys against sells, liquidations against ordinary trades.
+
+## Provenance
+
+[original Spectra draft `lC_flow_intensity_relative_ration.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_intensity_relative_ration.md) (the file name spells "ration").
+
+## Formulation
+
+The original uses two [reciprocal-gap rates](event-arrival-rate.mdx) and a guard:
+
+$$
+R=\frac{\lambda^{(1)}}{\max(\epsilon,\lambda^{(2)})},\qquad\tilde R=\log R
+$$
+
+Two problems, and the proposed corrections:
+
+1. When $\lambda^{(2)}=0$ the guard returns $\lambda^{(1)}/\epsilon$, an arbitrary large number. Report unavailable. $\log R$ is also undefined when $\lambda^{(1)}=0$.
+2. Each rate is updated only by its own events, so $R$ compares values of different ages: a stream that stopped keeps its last high rate.
+
+The **synchronized alternative** evaluates both [decayed counts](decayed-count-intensity.mdx) at the same time $t$:
+
+$$
+R(t)=\frac{C_1(t)}{C_2(t)}
+$$
+
+The constants and the common warm-up factor cancel. The bounded form $(C_1-C_2)/(C_1+C_2)$ is defined whenever either stream has fired.
+
+## Inputs
+
+Two genuinely event-driven streams. Depth snapshots must first be turned into events by an explicit rule; sampled streams give the sampling rate.
+
+## Parameters
+
+$h>0$ seconds (shared by both), linear or log output, and in the original form $\varepsilon_t,\epsilon$.
+
+## Worked example
+
+Synchronized form, $h=1$ s: buy at 0, sell at 1, buy at 2 s. At 1 s: $C_1=0.5$, $C_2=1$, $R=0.5$. At 2 s: $C_1=1.25$, $C_2=0.5$, $R=2.5$. At 0 s $R$ is unavailable.
+
+## Demonstration
+
+The demonstration uses the synchronized alternative.
+
+<FeatureDemo id="intensity/relative-intensity-ratio" />
+
+## Limitations
+
+Two quiet streams give a volatile ratio; publish $C_1+C_2$. It compares speed, not size.
+
+## Validation
+
+Swapping the streams inverts $R$ and negates $\log R$; identical streams give $R=1$.
+
+## Implementation status
+
+Website demonstration only.

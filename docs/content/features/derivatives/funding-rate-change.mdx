@@ -1,0 +1,60 @@
+---
+status: proposed
+description: Difference between successive funding publications of one contract.
+kind: feature
+inputs: funding
+operators: differencing
+depends: structural/funding-rate
+output: scalar
+incremental: yes
+time: O(1) per publication
+memory: O(1)
+clock: funding publications
+provenance: established-indicator
+review: verified
+fitted: no
+implementation: demonstration
+preview: r_i-r_{i-1}
+---
+
+# Funding rate change
+
+## Summary
+
+How the published funding rate is moving.
+
+## Formulation
+
+$$
+\Delta r_i=r_i-r_{i-1}
+$$
+
+between two publications of the **same kind** (both predicted or both settled), same contract and same interval basis. If the venue changes the interval, convert both or start a new series. Predicted rates within one interval converge towards settlement, so their changes are not comparable with changes between settlements.
+
+## Algorithm, state and complexity
+
+Previous value: $O(1)$.
+
+## Temporal behaviour and missing data
+
+Emitted when a new publication is received; identical repeated messages are not new publications. After a gap the first value has no predecessor.
+
+## Worked example
+
+$0.0100\%, 0.0150\%, 0.0120\%$: the latest change is $-0.0030\%$.
+
+## Demonstration
+
+<FeatureDemo id="derivatives/funding-rate-change" />
+
+## Limitations
+
+Many venues cap funding, which truncates changes.
+
+## Validation
+
+Changes telescope to last minus first.
+
+## Implementation status
+
+Proposed for Spectra; website demonstration only.

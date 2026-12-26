@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Natural log of the EWMA volatility at bar close.
+kind: feature
+inputs: features
+operators: log-transform
+depends: volatility/ewma-volatility
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: log_sigma
+preview: \ln(\sigma_t+\varepsilon)
+---
+
+# Log EWMA volatility
+
+## Summary
+
+A compressed scale for [EWMA volatility](ewma-volatility.mdx): equal ratios of volatility become equal differences. The draft calls it robust to heavy tails and preferred for regime modeling; the logarithm compresses large values, but neither claim is tested here.
+
+## Provenance
+
+`log_sigma` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “log_sigma — Log EWMA Volatility”.
+
+## Formulation
+
+$$\ell_t = \ln(\sigma_t + \varepsilon)$$
+
+It depends on the unit of $\sigma$: switching from decimals to bp adds $\ln 10^4 = 9.21$. With $\varepsilon > 0$ the floor $\ln\varepsilon$ is reached for a zero estimate, and $\varepsilon$ must be far below typical $\sigma$ in the same unit.
+
+## State, timing and missing data
+
+A pointwise transform of the state at bar close: no warm-up beyond the EWMA's, null when $\sigma_t$ is null, a gap affects it only through $\sigma_t$.
+
+## Edge cases and limitations
+
+$\sigma_t = 0$ with $\varepsilon = 0$ is undefined. Its [rank](vol-quantile-rank.mdx) equals the rank of $\sigma_t$, so the log adds nothing to the quantile layer.
+
+## Worked example
+
+$\sigma_t = 4$ bp gives $\ln 4 = 1.3863$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/log-sigma" />
+
+## Output
+
+`log_sigma`, unit: log of bp, one value per completed bar, available at its close.
+
+## Validation
+
+Exponentiating and subtracting the guard returns $\sigma_t$.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Change in log volatility](d-log-sigma.mdx), [log realized volatility](log-realized-vol.mdx).

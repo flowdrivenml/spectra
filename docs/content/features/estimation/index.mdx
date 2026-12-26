@@ -1,0 +1,42 @@
+---
+status: proposed
+description: Recursive estimators of latent levels and coefficients, and the line between causal filtering and retrospective smoothing.
+nav: Overview
+review: verified
+---
+# State estimation
+
+An estimator in this family keeps a small state, updates it once per observation and reports an estimate of something that is not observed directly: a latent level, or the coefficients of a relationship. Detecting that such a quantity has changed is the job of [regime detection](../regimes/index.mdx). Conditional-variance models are under [volatility](../volatility/index.mdx).
+
+## How the methods relate
+
+| Method | Estimates | Assumption about change | Special case of |
+| --- | --- | --- | --- |
+| [State-space models](state-space-models.mdx) | A latent vector | Stated transition equation | The general framework |
+| [Kalman filter](kalman-filter.mdx) | State mean and covariance | Linear transition with noise covariance $Q$ | Linear Gaussian state space |
+| [Kalman smoother](kalman-smoother.mdx) | The same, using later data | As the filter | Retrospective only |
+| [Recursive least squares](recursive-least-squares.mdx) | Regression coefficients | Constant, or discounted by $\lambda$ | Kalman filter with a coefficient state |
+| [Exponentially weighted estimation](exponentially-weighted-estimation.mdx) | Mean, variance, regression | Old data discounted by $\lambda$ | RLS with a constant regressor, for the mean |
+
+## Filtering, smoothing and prediction
+
+Write $\mathcal{F}_t$ for everything observed up to and including observation $t$.
+
+| Estimate | Conditions on | Available |
+| --- | --- | --- |
+| Predicted $E[x_t \mid \mathcal{F}_{t-1}]$ | The past | Before $y_t$ |
+| Filtered $E[x_t \mid \mathcal{F}_t]$ | Past and present | When $y_t$ arrives |
+| Fixed-lag $E[x_t \mid \mathcal{F}_{t+L}]$ | $L$ later observations | $L$ observations late |
+| Smoothed $E[x_t \mid \mathcal{F}_T]$ | The whole sample | After $T$ |
+
+A feature used for a decision must be predicted or filtered. A smoothed series plotted against price looks far better than anything that could have been known at the time.
+
+Parameters are part of the information set too. A filter whose $Q$, $R$ or transition matrix were fitted on the whole sample is not causal, even though its recursion is. Fitting and calibration belong to research tooling (FinThesis); Spectra consumes frozen parameters and records where they came from.
+
+## Pages
+
+<FamilyIndex family="estimation" />
+
+## Sources
+
+The original Spectra drafts for this family are the [linear Kalman operator](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_kalman_linear.md) and the recursive-least-squares part of the [CUSUM operator](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_cusum_bde.md).

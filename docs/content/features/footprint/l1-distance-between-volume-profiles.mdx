@@ -1,0 +1,84 @@
+---
+status: proposed
+description: Total absolute change in per-price volume between consecutive bars.
+nav: Profile L1
+kind: feature
+inputs: trades, bars
+operators: lag, differencing, absolute-value, distance
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(L) per bar close
+memory: O(L) for the previous bar
+clock: bar close
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+preview: \sum_i\lvert v_i^{(t)}-v_i^{(t-1)}\rvert
+---
+# L1 Distance Between Volume Profiles
+
+## Summary
+
+Sum over prices of how much traded volume changed from the previous bar, in volume units.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section H, heading “L1 Distance Between Volume Profiles”. Drafted formula:
+
+$$
+\sum_i\lvert v_i^{(t)}-v_i^{(t-1)}\rvert
+$$
+
+## Formulation
+
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+
+$$
+L_1=\sum_{i\in\mathcal I}\left\lvert v_i^{(t)}-v_i^{(t-1)}\right\rvert,\qquad \lvert V_t-V_{t-1}\rvert\le L_1\le V_t+V_{t-1},\quad V_t=\sum_i v_i^{(t)}
+$$
+
+### Price alignment
+
+Levels are matched by **absolute price bucket** on the same grid; $\mathcal I$ is the union of both bars' levels and a price absent from a bar has volume zero. Matching by position within each bar, or by offset from each bar's close, compares different prices: it measures a change of shape, mixed with coordinate movement. A close-relative version is a legitimate separate feature and must be named as such ([price grids](../spatial/price-grids.mdx)).
+
+## Corrections, alternatives and interpretation
+
+The upper bound is reached when the bars traded at disjoint prices. The draft suggests normalizing by total volume without saying which: dividing by $V_t$ is [profile churn](profile-churn-score.mdx); dividing by $V_t+V_{t-1}$ gives a symmetric score in $[0,1]$.
+
+## State, timing and missing data
+
+Keeps the previous bar's per-price vector; evaluated at the close of bar $t$ (O(L) per bar close) and available then. The first bar, and the first bar after a feed gap or session reset, has no predecessor and yields no value.
+
+## Worked example
+
+Four absolute price levels, previous bar first. Buys $B^{(t-1)}=(2,4,6,0)$, sells $S^{(t-1)}=(4,4,2,0)$; buys $B^{(t)}=(1,3,9,5)$, sells $S^{(t)}=(3,3,3,1)$. Hence $v^{(t-1)}=(6,8,8,0)$, $v^{(t)}=(4,6,12,6)$, $\delta^{(t-1)}=(-2,0,4,0)$ and $\delta^{(t)}=(-2,0,6,4)$. $L_1=2+2+4+6=14$.
+
+Result: $14$ volume units.
+
+## Demonstration
+
+<FeatureDemo id="footprint/l1-distance-between-volume-profiles" />
+
+## Output
+
+One scalar per bar: volume units, $\ge0$.
+
+## Limitations
+
+Mixes a change in activity with a change in location; a one-tick shift of an identical profile can give the maximum.
+
+## Validation
+
+- Identical bars give 0; swapping the bars gives the same value.
+- Bounds $\lvert V_t-V_{t-1}\rvert\le L_1\le V_t+V_{t-1}$.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) keeps only signed net volume per bucket, which is not enough for this feature.
+
+## Related
+
+[l2 distance between volume profiles](l2-distance-between-volume-profiles.mdx), [profile churn score](profile-churn-score.mdx), [distance operator](../operators/distance.mdx).

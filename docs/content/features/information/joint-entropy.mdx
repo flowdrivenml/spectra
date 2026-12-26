@@ -1,0 +1,58 @@
+---
+status: proposed
+description: Entropy of two or more symbol variables taken together.
+kind: method
+inputs: features
+operators: entropy-estimator, histogram
+depends: information/symbolization
+output: scalar
+incremental: yes
+time: O(1) per pair
+memory: O(Kx Ky)
+clock: aligned pairs
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: H(X,Y) = -\sum_{x,y} p(x,y)\log_2 p(x,y)
+---
+
+# Joint entropy
+
+## Summary
+
+The entropy of two or more symbol variables taken together.
+
+## Formulation
+
+$$
+H(X,Y) = -\sum_{x,y} p(x,y)\log_2 p(x,y)
+$$
+
+Bounds: $\max(H(X), H(Y)) \le H(X,Y) \le H(X) + H(Y)$. The upper bound holds with equality only when $X$ and $Y$ are independent. It equals the [entropy](shannon-entropy.mdx) of the composed symbol $(X,Y)$ on an alphabet of size $K_X K_Y$.
+
+## Inputs and alignment
+
+Pairs observed at the **same** decision time. When the two streams have different clocks, first sample both on one clock using the latest value of each that was available then. Pairing by timestamp with a later-arriving value leaks information.
+
+## Estimation, state and complexity
+
+Plug-in over a joint count table: $\hat p(x,y) = c_{xy}/n$. $O(1)$ per pair, $O(K_X K_Y)$ memory (or only observed cells). There are more cells than in either marginal, so downward bias is larger; see [plug-in entropy](plug-in-entropy.mdx).
+
+## Missing data
+
+A pair with either value missing is dropped from **all** of $H(X)$, $H(Y)$ and $H(X,Y)$. Estimating marginals on more data than the joint breaks the bounds and can make [mutual information](mutual-information.mdx) negative.
+
+## Worked example
+
+Pairs $(0,0), (0,0), (1,0), (1,1)$: joint probabilities $1/2, 1/4, 1/4$, so $H(X,Y) = 1.5$ bits.
+
+<FeatureDemo id="information/joint-entropy" />
+
+## References
+
+- T. M. Cover and J. A. Thomas, *Elements of Information Theory*, 2nd edition, Wiley. [DOI](https://doi.org/10.1002/047174882X). Chapter 2.
+
+## Related
+
+[Conditional entropy](conditional-entropy.mdx), [mutual information](mutual-information.mdx).

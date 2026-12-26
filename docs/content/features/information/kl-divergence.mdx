@@ -1,0 +1,64 @@
+---
+status: proposed
+description: Expected extra code length from describing one distribution with a code built for another.
+kind: feature
+inputs: features
+operators: histogram, distance, log-transform
+depends: information/symbolization
+output: scalar
+incremental: yes
+time: O(K)
+memory: O(K)
+clock: window close
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: relative entropy; KL; information gain
+preview: D_{KL}(P \Vert Q) = \sum_a p\log_2(p/q)
+---
+
+# Kullback–Leibler divergence
+
+## Summary
+
+The expected extra code length, in bits, from describing data that follow $P$ with a code built for $Q$. It measures how far a current distribution is from a reference, in one direction.
+
+## Formulation
+
+$$
+D_{\mathrm{KL}}(P \Vert Q) = \sum_a p(a)\log_2\frac{p(a)}{q(a)}
+$$
+
+Terms with $p(a) = 0$ are zero. If $p(a) \gt 0$ and $q(a) = 0$ for any $a$, the divergence is $+\infty$. It is non-negative, zero only when $P = Q$, not symmetric and not a metric.
+
+## Market use
+
+$P$: recent size, sign or depth distribution. $Q$: a reference from an **earlier** window. The two windows must not overlap if the value is to be read as change, and both must use the same bins.
+
+## Zero cells
+
+With finite samples an empty reference cell is common. The options are: report infinity or undefined; or smooth both with a pseudo-count $\kappa$, $\hat p(a) = (c_a + \kappa)/(n + K\kappa)$. Smoothing is part of the definition of the feature: the value can depend heavily on $\kappa$ exactly when cells are empty. Replacing zeros by a tiny $\epsilon$ makes the result a function of $\epsilon$.
+
+## Inputs, state, complexity
+
+Two count vectors of length $K$. $O(K)$ per evaluation; each window is maintained by the [histogram operator](../operators/histogram.mdx). Available when the newer window closes.
+
+## Worked example
+
+Counts $P = (3,1)$, $Q = (1,1)$: $p = (0.75, 0.25)$, $q = (0.5, 0.5)$, $D = 0.75\log_2 1.5 + 0.25\log_2 0.5 = 0.1887$ bits. The reverse direction gives $0.2075$.
+
+<FeatureDemo id="information/kl-divergence" />
+
+## Variants
+
+Symmetrized sum $D(P\Vert Q) + D(Q\Vert P)$; [Jensen–Shannon](js-divergence.mdx), which is always finite.
+
+## References
+
+- S. Kullback and R. A. Leibler, "On information and sufficiency", *Annals of Mathematical Statistics* 22(1), 79–86, 1951. [DOI](https://doi.org/10.1214/aoms/1177729694). Introduces the information measure; their symmetrized form is called the divergence there.
+- T. M. Cover and J. A. Thomas, *Elements of Information Theory*, 2nd edition, Wiley. [DOI](https://doi.org/10.1002/047174882X). Chapter 2, non-negativity.
+
+## Related
+
+[Distribution distances](../statistics/distributional-divergence.mdx), [statistical surprise](../statistics/statistical-surprise.mdx).

@@ -1,0 +1,86 @@
+---
+status: proposed
+description: Latent-state models with a transition equation and an observation equation, the common frame for recursive estimators.
+nav: State-space models
+kind: method
+inputs: features
+operators: state-space-filter
+output: vector
+incremental: yes
+time: depends on the model
+memory: depends on the model
+clock: observation clock
+provenance: established-math
+review: verified
+fitted: yes
+implementation: none
+preview: x_t = f(x_{t-1}) + w_t,\; y_t = h(x_t) + v_t
+---
+# State-space models
+
+## Summary
+
+A state-space model separates what evolves (an unobserved state $x_t$) from what is measured ($y_t$). A filter turns the two equations into a recursion on the distribution of $x_t$.
+
+## Formulation
+
+$$
+x_t \sim p(x_t \mid x_{t-1}), \qquad y_t \sim p(y_t \mid x_t)
+$$
+
+with $y_t$ conditionally independent of the rest given $x_t$. Filtering alternates a prediction and a Bayes correction:
+
+$$
+p(x_t \mid y_{1:t-1}) = \int p(x_t \mid x_{t-1})\, p(x_{t-1} \mid y_{1:t-1})\, dx_{t-1}
+$$
+
+$$
+p(x_t \mid y_{1:t}) = \frac{p(y_t \mid x_t)\, p(x_t \mid y_{1:t-1})}{p(y_t \mid y_{1:t-1})}
+$$
+
+## Variants
+
+| Model | State and equations | Recursion |
+| --- | --- | --- |
+| Linear Gaussian | Continuous, linear, Gaussian noise | [Kalman filter](kalman-filter.mdx), exact |
+| Finite-state hidden Markov, Markov switching | Discrete | Forward recursion, exact; see [regime persistence](../regimes/regime-persistence.mdx) |
+| Smooth nonlinear | Continuous | Extended or unscented Kalman filter, approximate |
+| General | Any | Particle filter, Monte Carlo approximation |
+
+Only the linear Gaussian case has a full Spectra specification. The others are listed so that an implementation does not assume Gaussian linearity in its interfaces; they are not proposals to build.
+
+## Choosing the state
+
+Examples of latent quantities: an efficient price behind a bouncing trade price (observation noise from the spread), a slowly varying order-flow mean, or time-varying regression coefficients as in [recursive least squares](recursive-least-squares.mdx). A state is only identifiable if the observations can distinguish it. A level and a constant measurement bias observed through their sum, for example, cannot be separated by any amount of data.
+
+## Fitting
+
+For a linear Gaussian model the innovations $\nu_t$ and their covariances $S_t$ give the Gaussian log-likelihood (the prediction-error decomposition), with $m$ observed components:
+
+$$
+\log L = -\tfrac12 \sum_t \left( m \log 2\pi + \log \det S_t + \nu_t' S_t^{-1} \nu_t \right)
+$$
+
+Fitting on a period and then filtering the same period is look-ahead. Freeze parameters from an earlier period.
+
+## Output
+
+The filtered distribution, or its mean and variance, with the availability time of the observation that produced it and the identity of the parameter set.
+
+## Limitations
+
+A filter is optimal for its model, not for the market. Reported variances describe uncertainty within the model and do not include the chance that the model is wrong. Trade prices on a tick grid with irregular arrival times violate the usual Gaussian, evenly spaced assumptions.
+
+## Implementation status
+
+Documentation only.
+
+## References
+
+- R. E. Kalman, "A New Approach to Linear Filtering and Prediction Problems", *Journal of Basic Engineering* 82(1), 35–45, 1960. [doi:10.1115/1.3662552](https://doi.org/10.1115/1.3662552)
+- J. Durbin and S. J. Koopman, *Time Series Analysis by State Space Methods*, 2nd edition, Oxford University Press, 2012. [doi:10.1093/acprof:oso/9780199641178.001.0001](https://doi.org/10.1093/acprof:oso/9780199641178.001.0001)
+- J. D. Hamilton, "A New Approach to the Economic Analysis of Nonstationary Time Series and the Business Cycle", *Econometrica* 57(2), 357–384, 1989. [doi:10.2307/1912559](https://doi.org/10.2307/1912559)
+
+## Related
+
+[State-space filter operator](../operators/state-space-filter.mdx).

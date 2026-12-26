@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Chow and sup-F statistics for a change in regression coefficients within a completed sample.
+nav: Structural break diagnostics
+kind: method
+inputs: features
+operators: regression
+output: series
+incremental: delayed
+time: O(T p²) over all splits with recursive updates
+memory: O(T)
+clock: end of sample
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Chow test; Quandt likelihood ratio; sup-F test
+preview: F_\tau = \frac{(S_c - S_1 - S_2)/p}{(S_1+S_2)/(T-2p)}
+---
+# Structural break diagnostics
+
+## Summary
+
+Compare one regression over the whole sample with separate regressions before and after a split.
+
+## Formulation
+
+With residual sums of squares $S_c$ (pooled), $S_1$ (observations $1..\tau$) and $S_2$ (the rest), and $p$ coefficients:
+
+$$
+F_\tau = \frac{(S_c - S_1 - S_2)/p}{(S_1 + S_2)/(T - 2p)}
+$$
+
+For a split **chosen in advance**, normal errors of equal variance and fixed regressors, $F_\tau \sim F(p, T-2p)$ (Chow 1960). Both segments need at least $p$ observations of full rank.
+
+If the split is unknown, take $\sup_\tau F_\tau$ over a trimmed range $\tau \in [\pi_0 T, (1-\pi_0)T]$ (Quandt 1960). **It does not follow an F distribution**; use the critical values of Andrews (1993) for $p F_\tau$ in its large-sample form, or the average and exponential functionals of Andrews and Ploberger (1994). The trimming fraction is a parameter.
+
+## Algorithm
+
+Forward recursive least squares gives $S_1(\tau)$ for all $\tau$; a backward pass gives $S_2(\tau)$.
+
+## Parameters and edge cases
+
+Split or trimming range. Undefined when $S_1 + S_2 = 0$ or a segment is rank deficient.
+
+## Availability
+
+Every $F_\tau$ uses data after $\tau$; all values are available at $T$.
+
+## Missing data
+
+Drop incomplete rows and report positions in the original index.
+
+## Worked example
+
+Mean only ($p = 1$), $y = 1, 2, 1, 2, 5, 6, 5, 6$, split after 4. $S_c = 34$, $S_1 = S_2 = 1$:
+
+$$
+F_4 = \frac{(34 - 2)/1}{2/6} = 96
+$$
+
+## Demonstration
+
+<FeatureDemo id="regimes/structural-break-diagnostics" />
+
+## Output
+
+$F_\tau$ per split, the supremum and its location.
+
+## Variants
+
+[Recursive-residual CUSUM](recursive-residual-cusum.mdx) and [of squares](cusum-of-squares.mdx) need no split. Bai and Perron (1998) treat several breaks.
+
+## Limitations
+
+Unequal variances and serial correlation distort the distribution; robust covariance forms exist but are not specified here. A significant break is not an explanation of it.
+
+## Validation
+
+$F_\tau \ge 0$; invariant to rescaling $y$; agreement with a direct two-regression computation.
+
+## Implementation status
+
+Website demonstration for a change in mean, without critical values.
+
+## References
+
+- G. C. Chow, "Tests of Equality Between Sets of Coefficients in Two Linear Regressions", *Econometrica* 28(3), 591–605, 1960. [doi:10.2307/1910133](https://doi.org/10.2307/1910133)
+- R. E. Quandt, "Tests of the Hypothesis That a Linear Regression System Obeys Two Separate Regimes", *Journal of the American Statistical Association* 55(290), 324–330, 1960. [doi:10.1080/01621459.1960.10482067](https://doi.org/10.1080/01621459.1960.10482067)
+- D. W. K. Andrews, "Tests for Parameter Instability and Structural Change With Unknown Change Point", *Econometrica* 61(4), 821–856, 1993. [doi:10.2307/2951764](https://doi.org/10.2307/2951764)
+- D. W. K. Andrews and W. Ploberger, "Optimal Tests when a Nuisance Parameter is Present Only Under the Alternative", *Econometrica* 62(6), 1383–1414, 1994. [doi:10.2307/2951753](https://doi.org/10.2307/2951753)
+- J. Bai and P. Perron, *Econometrica* 66(1), 47–78, 1998. [doi:10.2307/2998540](https://doi.org/10.2307/2998540)

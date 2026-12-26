@@ -1,0 +1,22 @@
+---
+status: proposed
+nav: Development overview
+description: How a new feature is specified, implemented, registered, validated and benchmarked.
+---
+# Development and validation
+
+A feature is added as a definition first and as code second. These pages describe the proposed path. None of the Rust interfaces on them exists yet.
+
+| Step | Page |
+| --- | --- |
+| Specify the mathematics and input contract | [Specification template](../specification-template.mdx) |
+| Build from existing primitives | [Custom features](custom-features.mdx) |
+| Implement and register | [Feature registry](registry.mdx) |
+| Verify | [Feature validation](validation.mdx) |
+| Measure and optimize | [Benchmarking features](benchmarking.mdx) |
+
+Two questions stay separate throughout. **Is the calculation correct?** is answered by Spectra's validation. **Is the feature useful?** (predictive performance, parameter choice, generalization) is a research question for FinThesis, and nothing on these pages claims an answer to it.
+
+## Pages in this family
+
+<FamilyIndex family="development" />

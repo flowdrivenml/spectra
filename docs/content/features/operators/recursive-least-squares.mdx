@@ -1,0 +1,61 @@
+---
+status: proposed
+description: Least-squares coefficients updated per observation with exponential forgetting.
+nav: RLS
+kind: operator
+inputs: features
+operators: regression
+depends: 
+output: vector
+incremental: yes
+time: O(p²) per observation
+memory: O(p²)
+clock: each completed observation pair
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: RLS; online regression
+preview: \beta_t = \beta_{t-1} + K_t e_t
+---
+# Recursive least squares
+
+## Formulation
+
+With forgetting factor $0 < \lambda \le 1$, regressor vector $x_t$, response $y_t$ and matrix $P_t$:
+
+$$
+K_t = \frac{P_{t-1} x_t}{\lambda + x_t^\top P_{t-1} x_t}, \quad e_t = y_t - x_t^\top \beta_{t-1}, \quad \beta_t = \beta_{t-1} + K_t e_t, \quad P_t = \frac{P_{t-1} - K_t x_t^\top P_{t-1}}{\lambda}
+$$
+
+Starting from $\beta_0 = 0$ and $P_0 = p_0 I$, this is the exact minimiser of
+
+$$
+\sum_{s=1}^{t} \lambda^{t-s} (y_s - x_s^\top\beta)^2 + \frac{\lambda^t}{p_0} \lVert \beta \rVert^2
+$$
+
+so $p_0$ is a ridge prior that fades. The $\lambda$ here counts observations; time-based forgetting uses $\lambda_t = 2^{-\Delta t/h}$.
+
+## Initialization and warm-up
+
+The prior dominates early values. A warm-up in observations, or a condition on $P_t$, decides validity.
+
+## Numerical behaviour
+
+With $\lambda < 1$ and uninformative regressors (long stretches of $x_t = 0$), $P_t$ grows without bound, known as covariance wind-up; the next informative point then moves $\beta$ violently. Guards: skip updates without excitation, or bound the trace of $P$, and record which. Keep $P$ symmetric, or use a square-root form.
+
+## Worked example
+
+One coefficient, no intercept, $\lambda = 0.5$, $p_0 = 1$, pairs $(1,2),(2,3),(3,5)$: after the first pair $K = 2/3$, $\beta = 4/3$, $P = 2/3$. The final value is $148/91 \approx 1.6264$, equal to $\frac{0.25\cdot 2 + 0.5\cdot 6 + 15}{0.25\cdot1 + 0.5\cdot4 + 9 + 0.125}$.
+
+## Demonstration
+
+<FeatureDemo id="operators/recursive-least-squares" />
+
+## Validation
+
+Match the weighted batch solution above at every step. With $\lambda=1$ and large $p_0$, approach [ordinary least squares](regression.mdx).
+
+## References
+
+- Plackett, R. L. (1950). Some theorems in least squares. *Biometrika*, 37(1–2), 149–157. [doi:10.1093/biomet/37.1-2.149](https://doi.org/10.1093/biomet/37.1-2.149). Updating least-squares estimates as observations are added; the forgetting factor is a later extension.

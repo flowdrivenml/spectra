@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Share of the last w bars in the low volatility state.
+kind: feature
+inputs: features
+operators: rolling-sum
+depends: volatility/vol-quantile-state
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(w)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: low_vol_fraction
+preview: \frac1w\sum\mathbf{1}[s_{t-i}=0]
+---
+
+# Low-volatility fraction
+
+## Summary
+
+Persistence of compressed volatility, relative to the rank window.
+
+## Provenance
+
+`low_vol_fraction` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “low_vol_fraction (window w)”.
+
+## Formulation
+
+$$L_t=\mathbf{1}[s_t=0], \qquad \ell_t = \frac1w\sum_{i=0}^{w-1}L_{t-i}\in[0,1].$$
+
+It is identically zero if the rank window is too short for state 0 to exist.
+
+## State, timing and missing data
+
+A ring of the last $w$ low-state indicators with a running count. Needs $w$ defined states, so about twice the rank window of bars before the first value when both windows are $w$. A gap restarts both.
+
+## Edge cases and limitations
+
+The rank and fraction windows are separate parameters; the draft writes one $w$ only for the fraction and leaves the rank window implicit. Because states are relative to a moving window, a sustained high level stops counting as high.
+
+## Worked example
+
+The same series: states 2, 2, 0, 2 give 0.25.
+
+## Demonstration
+
+<FeatureDemo id="volatility/low-vol-fraction" />
+
+## Output
+
+`low_vol_fraction`, unit: share, one value per completed bar, available at its close.
+
+## Validation
+
+Low, neutral and high fractions sum to 1.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[High-volatility fraction](high-vol-fraction.mdx).

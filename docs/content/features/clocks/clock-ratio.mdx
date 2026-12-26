@@ -1,0 +1,74 @@
+---
+status: proposed
+description: Progression of one activity clock per unit progression of another.
+kind: feature
+inputs: trades, quotes
+operators: rolling-sum, ratio
+depends: clocks/activity-clock
+output: scalar
+incremental: yes
+time: O(1) amortised per event
+memory: O(events in h)
+clock: events and timers
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: relative clock progression
+preview: R_{a,b}=\Delta C_a/\Delta C_b
+---
+
+# Clock ratio
+
+## Summary
+
+The ratio of two progressions over the same window, for example volume per trade or trades per book update.
+
+## Formulation
+
+$$
+R_{a,b}(t)=\frac{\Delta C_a(t;h)}{\Delta C_b(t;h)},\qquad \Delta C_b>0
+$$
+
+Unit: units of $a$ per unit of $b$. Undefined when $\Delta C_b=0$; zero when only $a$ stands still.
+
+**Correction to a common form.** The ratio is often written $\Delta C_a/(\Delta C_b+\epsilon)$ to avoid division by zero. The $\epsilon$ carries the unit of $b$, so the same market gives different values when volume is measured in contracts instead of coins, and at $\Delta C_b=0$ it returns the arbitrary number $\Delta C_a/\epsilon$. Report the value as undefined, or define a pseudo-count $\kappa$ with a stated unit as a separate, named variant.
+
+## State and complexity
+
+Two rolling sums: $O(1)$ amortised time, $O(n_h)$ memory. The sums are shared with [velocity](clock-velocity.mdx).
+
+## Temporal behaviour and missing data
+
+Both clocks use the same window and the same event order. If they come from different feeds, both feeds must be valid and ordered by one receipt clock. A gap on either invalidates the window.
+
+## Special cases
+
+| $a$, $b$ | The ratio is |
+| --- | --- |
+| volume, trades | mean trade size in the window |
+| notional, volume | window [VWAP](../structural-data.mdx) times the multiplier |
+| trades, book updates | [trade-to-quote ratio](trade-to-quote-ratio.mdx) |
+| volume, all events | [volume-to-event ratio](volume-to-event-ratio.mdx) |
+
+The first two are not new features; they are familiar quantities written as clock ratios.
+
+## Worked example
+
+Volume over trades, $h=1$ s. At $t=1$ s the window holds 6 units in 2 trades, $R=3$. At $t=2.3$ s it holds no trade and $R$ is undefined.
+
+## Demonstration
+
+<FeatureDemo id="clocks/clock-ratio" />
+
+## Limitations
+
+A ratio of small counts is very noisy. The average of $R$ over several windows differs from the ratio of the summed progressions.
+
+## Validation
+
+$R_{a,a}=1$ when defined; $R_{a,b}R_{b,c}=R_{a,c}$ on the same window when all are defined.
+
+## Implementation status
+
+Proposed; website demonstration only.

@@ -1,0 +1,77 @@
+{
+  "reviewed": 99,
+  "findings": [
+    {
+      "page": "features/structural/inferred-trade-direction",
+      "severity": "error",
+      "finding": "The example claimed a post-gap trade classified +1 against a 103/104 book, but the demonstration stream omitted that book and emitted 0. The NYSE data was also dated 1991 (publication year).",
+      "action": "Added the book event to the demo, updated values and text; removed the data year."
+    },
+    {
+      "page": "features/intensity/index",
+      "severity": "error",
+      "finding": "Claimed the decayed-count and reciprocal-gap estimators agree on evenly spaced arrivals; the decayed count tends to (ln2/h)/(1-2^(-D/h)), not 1/D.",
+      "action": "Stated both limits."
+    },
+    {
+      "page": "features/order-flow/generalized-order-flow-imbalance",
+      "severity": "error",
+      "finding": "Claimed a nonlinear size transform makes two half-size changes differ from one full change; same-price contributions telescope.",
+      "action": "Replaced with the level dependence of the contribution."
+    },
+    {
+      "page": "features/execution-patterns/phase-coherence",
+      "severity": "error",
+      "finding": "The harmonics limitation was garbled.",
+      "action": "Rewritten: multiples kP fold onto one phase, half-cycle clusters cancel."
+    },
+    {
+      "page": "features/execution-patterns/twap-regularity",
+      "severity": "minor",
+      "finding": "The demo scored R=1 after a single gap (zero variance).",
+      "action": "Demo starts at the second gap; test added."
+    },
+    {
+      "page": "features/order-flow/flow-exhaustion",
+      "severity": "minor",
+      "finding": "The demo reset the episode peak when the state was exactly zero, giving an undefined drop instead of 1.",
+      "action": "Peak resets only on a strict sign change; test added."
+    },
+    {
+      "page": "features/order-flow/volume-delta",
+      "severity": "minor",
+      "finding": "Footprint total delta linked the family index.",
+      "action": "Linked footprint/total-delta."
+    },
+    {
+      "page": "features/order-flow/trade-imbalance",
+      "severity": "minor",
+      "finding": "Five pages outside or inside scope linked the count imbalance while meaning the volume (or ratio) form, including a depends entry in cross-market/flow-difference.",
+      "action": "Retargeted to order-flow/normalized-trade-imbalance."
+    },
+    {
+      "page": "features/structural/visible-liquidity",
+      "severity": "minor",
+      "finding": "With a top-L scope it duplicates multi-level depth without saying so.",
+      "action": "Named multi-level depth canonical."
+    },
+    {
+      "page": "features/structural/liquidity-increase",
+      "severity": "minor",
+      "finding": "Coverage rule was garbled and the batching monotonicity claim needs a fixed price set (also on liquidity-reduction).",
+      "action": "Reworded."
+    },
+    {
+      "page": "features/intensity/event-volume-intensity",
+      "severity": "minor",
+      "finding": "Windowed draft forms routed here (and to liquidity-refresh-rate) by the inventory were not on the pages.",
+      "action": "Added both."
+    },
+    {
+      "page": "features/intensity/marked-hawkes",
+      "severity": "minor",
+      "finding": "Hawkes 1971 (verified: Biometrika 58(1), 83-90) does not define the marked process.",
+      "action": "Said so; added page range on the three Hawkes pages. Mardia-Jupp DOI and authors verified, unchanged."
+    }
+  ]
+}

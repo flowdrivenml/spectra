@@ -1,0 +1,56 @@
+---
+status: proposed
+description: A robust spread measure: the median distance from the median.
+kind: feature
+inputs: features
+operators: quantile
+output: scalar
+incremental: yes
+time: O(W) per evaluation by selection
+memory: O(W)
+clock: one observation
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: MAD
+preview: \mathrm{median}\lvert x - \mathrm{median}(x)\rvert
+---
+
+# Median absolute deviation
+
+## Summary
+
+A robust measure of spread: the median distance from the median.
+
+## Formulation
+
+$$
+\mathrm{MAD} = \mathrm{median}_i\,\big\lvert x_i - \mathrm{median}_j\, x_j\big\rvert
+$$
+
+$1.4826 \cdot \mathrm{MAD}$ estimates the standard deviation consistently for normal data; the constant is not valid for other distributions. Unit of $x$. It is zero whenever more than half the values are identical, which is common for tick-level price changes.
+
+"Mean absolute deviation" shares the abbreviation and is a different statistic.
+
+## Algorithm, state, complexity
+
+Exact rolling computation keeps the window ordered. Recomputing is $O(W)$ by selection per evaluation; with an order-statistic tree the median is maintained in $O(\log W)$, and the MAD can be found by a binary search over the two sorted halves in $O(\log^2 W)$. A histogram on a fixed grid gives a bounded-error approximation; see the [quantile operator](../operators/quantile.mdx).
+
+## Worked example
+
+$1,2,3,4,100$: median 3; absolute deviations $2,1,0,1,97$; their median is 1.
+
+<FeatureDemo id="statistics/median-absolute-deviation" />
+
+## Limitations
+
+Ignores the size of tail events by design. Less efficient than the standard deviation for normal data.
+
+## References
+
+- P. J. Rousseeuw and C. Croux, "Alternatives to the median absolute deviation", *Journal of the American Statistical Association* 88(424), 1273–1283, 1993. [DOI](https://doi.org/10.1080/01621459.1993.10476408). States the normal consistency constant and discusses efficiency and alternatives.
+
+## Related
+
+[Robust z-score](robust-z-score.mdx), [rolling quantiles](rolling-quantiles.mdx).

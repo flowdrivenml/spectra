@@ -1,0 +1,54 @@
+---
+status: proposed
+description: Bucket widths that grow geometrically with distance from a reference.
+nav: Geometric grid
+kind: method
+inputs: trades,l2
+operators: spatial-projection
+depends: spatial/price-grids
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: none
+aliases: exponential grid; logarithmic buckets
+preview: j=\lfloor\log_g(1+(g-1)d/h)\rfloor
+---
+
+# Geometric grid
+
+## Formulation
+
+For distance $d \ge 0$ from the reference (ticks or bps), first width $h > 0$ and growth $g > 1$, bucket $j \ge 0$ covers
+
+$$
+\Big[\, h\,\frac{g^j - 1}{g - 1},\; h\,\frac{g^{j+1} - 1}{g - 1} \Big),
+\qquad
+j(d) = \Big\lfloor \log_g\!\Big(1 + \frac{(g-1)\,d}{h}\Big) \Big\rfloor
+$$
+
+Its width is $h g^j$. The side of the reference is kept as a separate coordinate. $g \to 1$ recovers the uniform grid $\lfloor d/h \rfloor$.
+
+## Numerical rule
+
+The logarithm can round a boundary value into the wrong bucket. Precompute integer edges once and binary search them.
+
+## Comparing buckets
+
+Wider buckets hold more size mechanically. Compare densities $Y[j]/(h g^j)$ when the shape, not the total, is of interest.
+
+## Example
+
+$h=1$, $g=2$: edges 0, 1, 3, 7, 15. Distances 0, 2, 6 and 7 fall in buckets 0, 1, 2 and 3.
+
+## Related
+
+[Mid-relative bps grid](mid-relative-bps-grid.mdx) · [Adaptive grid](adaptive-grid.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

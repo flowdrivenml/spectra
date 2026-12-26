@@ -1,0 +1,109 @@
+---
+status: proposed
+description: The Brown, Durbin and Evans test of constant regression coefficients over a completed sample.
+nav: Recursive-residual CUSUM
+kind: method
+inputs: features
+operators: cumulative-sum, regression, recursive-least-squares
+depends: estimation/recursive-least-squares
+output: series
+incremental: delayed
+time: O(T p²) per sample
+memory: O(T + p²)
+clock: end of sample
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: Brown-Durbin-Evans CUSUM; BDE test
+preview: W_r = \hat\sigma^{-1}\sum_{j=k+1}^{r} w_j
+---
+# Recursive-residual CUSUM (Brown–Durbin–Evans)
+
+## Summary
+
+Fit the regression on a growing sample, predict each next observation, standardize the error and accumulate. A systematic drift of the sum suggests that coefficients changed. It is a **retrospective** test on a sample of known length $T$.
+
+## Formulation
+
+$y_t = x_t'\beta + \varepsilon_t$ with $p$ regressors (the paper writes $k$), independent $\varepsilon_t \sim \mathcal{N}(0, \sigma^2)$ and non-random regressors. With $b_{r-1}$ the ordinary least-squares estimate from the first $r-1$ observations:
+
+$$
+w_r = \frac{y_r - x_r' b_{r-1}}{\sqrt{1 + x_r' (X_{r-1}'X_{r-1})^{-1} x_r}}, \qquad r = p+1, \ldots, T
+$$
+
+Under stability the $w_r$ are independent $\mathcal{N}(0, \sigma^2)$, and $\sum_r w_r^2$ equals the full-sample residual sum of squares. The statistic is
+
+$$
+W_r = \frac{1}{\hat\sigma} \sum_{j=p+1}^{r} w_j, \qquad \hat\sigma^2 = \frac{\mathrm{RSS}_T}{T - p}
+$$
+
+Stability is rejected if $W_r$ leaves the band
+
+$$
+\pm\, a \left( \sqrt{T-p} + \frac{2(r-p)}{\sqrt{T-p}} \right)
+$$
+
+with $a = 1.143$, $0.948$, $0.850$ for significance 1%, 5%, 10%. The lines are a convenient approximation to a curved boundary of the limiting Brownian motion, and the levels are approximate. The three constants solve $1 - \Phi(3a) + e^{-4a^2}\,\Phi(a) = \alpha/2$, the approximate probability that the limiting path crosses either line.
+
+**$\hat\sigma$ uses the whole sample.** No value of $W_r$ is available before $T$, even though the residuals are. A break also inflates $\hat\sigma$ and so shrinks the statistic.
+
+## Algorithm
+
+[Recursive least squares](../estimation/recursive-least-squares.mdx) with $\lambda = 1$, started from the exact fit on the first $p$ (full-rank) observations, gives $w_r = v_r / \sqrt{1 + x_r' P_{r-1} x_r}$. A second pass, or a running sum of $w^2$, supplies $\hat\sigma$; then scale and compare.
+
+## Parameters, state and warm-up
+
+Only the significance constant $a$, and the choice of sample. State during the pass is RLS plus the stored residuals. The first value is at $r = p+1$ and requires $T \gt p$ with $\mathrm{RSS}_T \gt 0$.
+
+## Missing data
+
+Rows with missing values are removed, which changes $T$. Do not mix feed segments without saying so.
+
+## Worked example
+
+Constant regressor only ($p = 1$), $y = 1, 3, 2, 6, 8$. Then $w_r = (y_r - \bar y_{r-1})\sqrt{(r-1)/r}$:
+
+| $r$ | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- |
+| $w_r$ | $\sqrt2$ | 0 | $\sqrt{12}$ | $\sqrt{20}$ |
+
+$\sum w_r^2 = 34 = \mathrm{RSS}_5$, so $\hat\sigma = \sqrt{8.5} = 2.9155$ and $W_5 = 3.2072$. The 5% bound at $r = 5$ is $3 \times 0.948 \times 2 = 5.688$: **not rejected**, partly because the shift itself enlarged $\hat\sigma$.
+
+## Demonstration
+
+<FeatureDemo id="regimes/recursive-residual-cusum" />
+
+## Output
+
+$W_r$, both boundaries and the first crossing, all with availability $T$.
+
+## Variants
+
+[CUSUM of squares](cusum-of-squares.mdx) for variance changes; an OLS-residual CUSUM with a Brownian-bridge limit (Ploberger and Krämer 1992); extension to lagged dependent variables (Krämer, Ploberger and Alt 1988); using the standard deviation of the recursive residuals about their mean as $\hat\sigma$, which improves power. For live use after a known-stable period, use [monitoring](monitoring-cusum.mdx) instead: rerunning this test after every observation has no controlled error rate.
+
+## Limitations
+
+Power is low for breaks late in the sample, and can vanish when the shift in coefficients is orthogonal to the mean regressor vector. Market regressions have dependent and heteroskedastic errors, which invalidate the stated levels.
+
+## The original Spectra draft
+
+The draft calls its operator "Adaptive Brown–Durbin–Evans CUSUM". It borrows the standardized recursive residual, but uses a forgetting factor, omits $\hat\sigma$ and replaces the growing boundary with a constant. Those changes define a different statistic without this test's guarantees; see [forgetting-factor residual CUSUM](adaptive-rls-cusum.mdx).
+
+## Validation
+
+$\sum w_r^2$ equals $\mathrm{RSS}_T$; $W_r$ is invariant to rescaling $y$; agreement with an independent implementation.
+
+## Complexity and numerical behaviour
+
+$O(Tp^2)$. Initialize from an exact fit, not a large-$\gamma$ prior, which leaves a small bias in early residuals.
+
+## Implementation status
+
+Website demonstration with a constant regressor.
+
+## References
+
+- R. L. Brown, J. Durbin and J. M. Evans, "Techniques for Testing the Constancy of Regression Relationships over Time", *Journal of the Royal Statistical Society, Series B* 37(2), 149–163, 1975. [doi:10.1111/j.2517-6161.1975.tb01532.x](https://doi.org/10.1111/j.2517-6161.1975.tb01532.x)
+- W. Krämer, W. Ploberger and R. Alt, "Testing for Structural Change in Dynamic Models", *Econometrica* 56(6), 1355–1369, 1988. [doi:10.2307/1913102](https://doi.org/10.2307/1913102)
+- W. Ploberger and W. Krämer, "The Cusum Test with OLS Residuals", *Econometrica* 60(2), 271–285, 1992. [doi:10.2307/2951597](https://doi.org/10.2307/2951597)

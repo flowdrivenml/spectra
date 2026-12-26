@@ -1,0 +1,64 @@
+---
+status: proposed
+description: Overlap-weighted mean price of a footprint bar.
+nav: Overlap COM
+kind: feature
+inputs: trades
+operators: weighted-accumulator, ratio
+depends: footprint/representation, footprint/absorption-per-level
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Absorption Center of Mass; AbsorptionCOM
+preview: \bar p_a=\sum_i p_i a_i / \sum_i a_i
+---
+
+# Overlap center of mass
+
+## Summary
+
+The price around which the bar's two-sided volume is centred.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Absorption Center of Mass*, written there as $\sum_i p_i a_i/\sum_i a_i$.
+
+## Formulation
+
+Notation: $B_i$ and $S_i$ are buyer- and seller-initiated volume at level $i$ of the ladder from the bar low to the bar high, untraded ticks included as zeros; $V_i=B_i+S_i$, $\Delta_i=B_i-S_i$ (see the [footprint representation](representation.mdx)).
+
+With $p_i$ the price of level $i$ and $a_i=\min(B_i,S_i)$,
+
+$$
+\bar p_a=\frac{\sum_i p_i\,a_i}{\sum_i a_i}\in[p_1,\,p_L].
+$$
+
+The unit is price. It need not be a traded price.
+
+## Availability and numerical behaviour
+
+Undefined when $\sum_i a_i=0$. Accumulate $\sum_i (p_i-p_{\mathrm{ref}})a_i$ around a fixed reference to keep rounding error small, or use integer ticks exactly. Available at bar close.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+$\sum p_i a_i = 2262$, so $\bar p_a = 2262/22\approx102.818$ ticks. The close minus this value is about $-0.818$ ticks.
+
+<FeatureDemo id="footprint/absorption-center-of-mass" />
+
+## Variants
+
+The close-relative offset $C-\bar p_a$ is comparable across price levels; divide by tick size or bar range for comparison across instruments.
+
+## Limitations
+
+Two overlap clusters far apart give a centre where nothing traded. The draft's note that it is often stable across bars has not been measured. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
+
+## Related
+
+[footprint representation](representation.mdx), [overlap concentration](absorption-concentration.mdx), [volume center of mass](volume-center-of-mass.mdx).

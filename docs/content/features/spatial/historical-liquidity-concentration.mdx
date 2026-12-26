@@ -1,0 +1,47 @@
+---
+status: exploratory
+description: How unevenly accumulated displayed exposure is spread over prices.
+nav: Historical liquidity concentration
+kind: feature
+inputs: l2
+operators: weighted-accumulator,normalization
+depends: spatial/time-weighted-depth
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(P)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: none
+preview: H=\sum_p s_p^2
+---
+
+# Historical liquidity concentration
+
+## Formulation
+
+Let exposure $X(p) = \int D_u(p)\,o_u(p)\,du$ (size times time) over a window, on a declared price set $\mathcal P$, and $s_p = X(p)/\sum_{\mathcal P} X$:
+
+$$
+H = \sum_{p \in \mathcal P} s_p^2
+$$
+
+This is [depth concentration](depth-concentration.mdx) applied to time-integrated instead of instantaneous size.
+
+## Coverage bias
+
+Prices near where the market spent time are covered longer and accumulate more. Using average size $X(p)/T_{obs}(p)$ removes that, and then weights a price seen for a second like one seen for an hour. State which is used and report observed time.
+
+## Example
+
+Exposures 600, 300 and 100 size-seconds at three prices: $H = 0.36 + 0.09 + 0.01 = 0.46$.
+
+## Related
+
+[Historical liquidity distribution](historical-liquidity-distribution.mdx) · [Multi-scale memory](multi-scale-liquidity-memory.mdx)
+
+## Implementation status
+
+<Status value="exploratory" />. Not implemented in Spectra.

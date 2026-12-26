@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Delta-to-volume ratios of the close window and of the two bar ends.
+nav: Close vs extreme imbalance
+kind: feature
+inputs: trades
+operators: sum, ratio
+depends: footprint/representation
+output: vector
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: ImbalanceNearClose; ImbalanceAtExtremes
+preview: \sum_{N_k}\Delta_i/\sum_{N_k}V_i
+---
+
+# Imbalance near the close and at the extremes
+
+## Summary
+
+Two imbalance ratios of the same bar: one around the close, one over both ends.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Imbalance Near Close vs Near Extremes*, written there as $\sum_{I_k}\delta_i/\sum_{I_k}v_i,\ \sum_{I_{ext}}\delta_i/\sum_{I_{ext}}v_i$.
+
+## Formulation
+
+Notation: the ladder runs from the bar low (level 1) to the bar high (level $L$), untraded ticks included; $\Delta_i$, $V_i$ as in the [footprint representation](representation.mdx). With close level $i_c$, window $N_k=\{i:\lvert i-i_c\rvert\le k\}$ and ends $E_m=\{i:i\le m\ \text{or}\ i>L-m\}$,
+
+$$
+I_{near}=\frac{\sum_{N_k}\Delta_i}{\sum_{N_k}V_i},\qquad I_{ext}=\frac{\sum_{E_m}\Delta_i}{\sum_{E_m}V_i},\qquad I\in[-1,1].
+$$
+
+The draft writes $\mathcal I_{ext}$ without its own depth; $m$ is separate from $k$ here. $I_{ext}$ pools both ends: it is the volume-weighted mean of the [high](extreme-pressure-at-high.mdx) and [low](extreme-pressure-at-low.mdx) ratios when the ends do not overlap.
+
+## Availability and numerical behaviour
+
+$N_k$ contains the close level, which has classified volume when the closing trade's direction is known, so $I_{near}$ is then defined; otherwise it is undefined if the window holds no classified volume. The two sets can share levels in short bars, which makes the two values correlated by construction. Final at bar close.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+$k=1$: $\Delta=0+8+6=14$, $V=38$, $I_{near}\approx0.3684$. $m=2$: $\Delta=-4+0+0+6=2$, $V=38$, $I_{ext}\approx0.0526$.
+
+<FeatureDemo id="footprint/imbalance-near-close-vs-near-extremes" />
+
+## Variants
+
+The difference $I_{near}-I_{ext}\in[-2,2]$ (derived). Buying at the high and selling at the low cancel in $I_{ext}$; report the ends separately to keep them.
+
+## Limitations
+
+The draft states that near-close dominance often governs next-bar behaviour. No such result is established here.
+
+## Related
+
+[footprint representation](representation.mdx), [pressure near and far](pressure-near-close-vs-far-from-close.mdx).

@@ -1,0 +1,48 @@
+---
+status: proposed
+description: Number of events in a trailing interval divided by its length.
+nav: Windowed rate
+kind: feature
+inputs: trades, quotes, liquidations
+operators: rolling-sum
+output: scalar
+incremental: yes
+time: amortized O(1) per event
+memory: O(events in window)
+clock: events and timer reads
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: \lambda_t^E=\frac{N^E_t-N^E_{t-\tau}}{\tau}
+---
+
+# Windowed arrival rate
+
+## Summary
+
+The definition in the feature index of the original Spectra drafts, $\lambda^E_t=(N^E_t-N^E_{t-\tau})/\tau$, where $N^E_t$ counts events of type $E$ up to and including $t$. The window is therefore $(t-\tau,t]$: an event exactly $\tau$ old has left.
+
+## Algorithm
+
+Keep a queue of timestamps. Append on an event; before reading at $t$, pop every time $\le t-\tau$. A bucketed ring gives bounded memory at the cost of a quantized window edge, which must then be declared.
+
+## Warm-up and missing data
+
+Undefined until $\tau$ of continuous observation has elapsed since the stream started or recovered; dividing a partial count by $\tau$ understates the rate. A window that touches a feed gap is invalid.
+
+## Parameters and output
+
+$\tau>0$ seconds. Output in events per second, always a multiple of $1/\tau$, zero after $\tau$ of silence.
+
+## Worked example
+
+$\tau=2$ s, trades at 0, 0.5, 1.5 and 2 s: at 2 s the window $(0,2]$ holds three events, rate $1.5$. At 2.5 s the window $(0.5,2.5]$ holds two, rate $1$.
+
+## Demonstration
+
+<FeatureDemo id="intensity/windowed-arrival-rate" />
+
+## Variants and limitations
+
+A **count window** (the last $n$ events over their span, $(n-1)/(t_i-t_{i-n+1})$) adapts its duration to activity and is undefined when the span is zero. Fixed windows respond with a lag and jump when a burst leaves. See [decayed-count intensity](decayed-count-intensity.mdx) for constant memory.

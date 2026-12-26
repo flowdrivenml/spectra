@@ -1,0 +1,107 @@
+---
+status: proposed
+nav: Mathematical review
+description: The main mathematical findings from the audit of the original feature drafts and prototypes, and the questions still open.
+---
+# Mathematical review and open questions
+
+The drafts were checked before being written up. Original definitions are preserved on their pages; corrections and alternatives are labelled there. This page summarises the findings that affect more than one feature and links to the page that carries each argument in full. A correction fixes a calculation or its stated properties. It says nothing about whether a feature is useful.
+
+## Liquidity provision and withdrawal
+
+Aggregated depth and trades identify only the net $N = A - C = \Delta D + E$ at a price. The drafted and prototyped difference of $D - T$ has the wrong sign on current executions and is kept as a labelled historical variant. Splitting $N$ into positive and negative parts gives lower bounds on additions and cancellations, and only if executions are correctly attributed, nothing hidden executes, the price coordinate is fixed, both books cover the price and no gap intervenes. Finer publication can raise the bounds, never lower them. See [provision and withdrawal](../liquidity/liquidity-provision-withdrawal.mdx) and decision [D010](../../decisions/index.mdx#d010-liquidity-provision-and-withdrawal).
+
+## Duplicate footprint constructions
+
+With level volume $V = B + S$ and delta $\Delta = B - S$,
+
+$$
+V - \lvert\Delta\rvert = 2\min(B, S)
+$$
+
+so several drafted features are rescalings of one another. The volume–delta mismatch score is an exact rescaling of the [absorption ratio](../footprint/absorption-ratio.mdx). The alternation score rescales the [sign flip count](../footprint/delta-sign-flip-count.mdx). For a fixed window the [wall dominance ratio](../footprint/local-wall-dominance-ratio.mdx) is a constant multiple of [volume concentration](../footprint/local-volume-concentration.mdx). The [net imbalance ratio](../footprint/net-imbalance-ratio.mdx) equals bar-level [normalised trade imbalance](../order-flow/normalized-trade-imbalance.mdx). Old names remain as searchable aliases on the canonical pages.
+
+## Lempel–Ziv lookahead
+
+The drafted match length reads symbols after $t$ and stamps the result at $t$. The statistic is sound; its time was wrong. The value belongs to the moment the match is resolved, and pending matches are discarded at a gap. A backward match needs no delay but is a different statistic without the cited convergence results. See [match-length estimate](../information/lz-match-length.mdx).
+
+## Flow exhaustion
+
+The drafted formula differences signed pressure. It misses contracting sell pressure, reports strengthening sell pressure as exhaustion and exceeds its declared bound of 1 on reversal. The correction separates contraction of magnitude, bounded in $[0,1]$, from reversal size. See [flow exhaustion](../order-flow/flow-exhaustion.mdx).
+
+## Simultaneous events
+
+With $\alpha = 1 - 2^{-\Delta t/h}$, a second event at the same timestamp has weight zero. Four different operations had been written with one formula:
+
+| Operation | Suitable for | Equal timestamps |
+| --- | --- | --- |
+| [Decayed event mass](../operators/weighted-accumulator.mdx) | quantities such as size or cancelled volume | both add |
+| [Smoothing of an observed state](../operators/time-ewma.mdx) | spread, depth | the value in force matters, not the count |
+| Time-integrated state | averages over elapsed time | a state lasting no time has no weight |
+| [Event-count decay](../operators/event-ewma.mdx) | each observation equal | both count |
+
+A minimum-gap clamp does not fix the problem: the weight then depends on the clamp. See also [flow-absorption intensity](../liquidity/flow-absorption-intensity.mdx) and [EWMA variance](../volatility/ewma-variance.mdx).
+
+## Volatility horizons
+
+Realized variance covers a bar, trade-level EWMA and GARCH variance covers one return, and a rate covers one second. The drafted shock ratio divides a bar total by a per-return variance, so under its own assumptions it is near the number of trades, not near 1; the drafted residual subtracts the two. Conversions need stated assumptions. The drafted Realized GARCH equations never use the realized measure and are ordinary GARCH. See [horizons and comparability](../volatility/horizons-and-comparability.mdx), [variance shock ratio](../volatility/shock-ratio-var.mdx), [variance residual](../volatility/var-residual.mdx) and [realized GARCH](../volatility/realized-garch.mdx).
+
+## Moving price grids
+
+A difference of two relative grids mixes market change with coordinate change. Moving already bucketed mass when the reference moves can leave it stranded in its old bucket however far price travels. Accumulate at absolute ticks and project when reading. See [reprojection](../spatial/reprojection.mdx). The same applies to [transport](../geometry/profile-transport.mdx) and [migration](../geometry/liquidity-migration.mdx) measures.
+
+## Unknown trade direction
+
+A sign is $+1$, $-1$ or unknown, with its source recorded. A consumer declares whether it excludes, infers or invalidates, and reports coverage. Unknown is never silently a buy or a sell, and an [inferred sign](../structural/inferred-trade-direction.mdx) is a different input from a reported one. Public feeds used for liquidations and open interest also do not support splits some drafts assumed. See [aggressor direction](../structural/trade-direction.mdx) and [open-interest change](../structural/open-interest-change.mdx).
+
+## Delayed observations
+
+Each of these is stamped when it can first be known, not at the event it describes.
+
+| Quantity | Known at |
+| --- | --- |
+| [Absorption impulse](../liquidity/absorption-impulse.mdx) | the first book after the trade |
+| [Immediate](../impact/immediate-impact.mdx), [delayed](../impact/delayed-impact.mdx) and [permanent impact](../impact/permanent-impact.mdx), [markouts](../toxicity/adverse-selection-markout.mdx) | the response observation or horizon maturity |
+| [Depth recovery](../liquidity/depth-recovery.mdx), [spread recovery](../liquidity/spread-recovery.mdx), [resilience](../liquidity/liquidity-resilience.mdx) | recovery, or the horizon; otherwise censored |
+| [Match length](../information/lz-match-length.mdx) | resolution of the match |
+| [Kalman smoother](../estimation/kalman-smoother.mdx) | after the later observations it uses; not a live feature |
+| [Time bar](../sampling/time-bars.mdx) values | a later event or timer; the state sampled excludes that later event |
+
+Parameters, bins or normalisation statistics fitted on later data make a value unavailable at its stamp even when its recursion is causal ([temporal semantics](../foundations/temporal-semantics.mdx)).
+
+## Redundancy
+
+Three relations are kept apart.
+
+- **Algebraic identity or deterministic function.** One value can be computed from others with no further data: the footprint cases above; [continuous variation](../volatility/cont-var.mdx), where the drafted clip is redundant; [continuous](../volatility/cont-ratio.mdx) and [jump ratios](../volatility/jump-ratio.mdx) as complements; [jump to continuous](../volatility/jump-to-cont.mdx) and [jump against bipower](../volatility/jump-vs-bv.mdx). One canonical computation is shared, names are kept.
+- **Same computation from two documents.** The [arrival rate](../intensity/event-arrival-rate.mdx), [Hawkes-style state](../intensity/exponential-hawkes.mdx) and [directional intensity](../intensity/directional-intensity-imbalance.mdx) entries appear in more than one draft and have one page each.
+- **Empirical correlation.** Features that merely tend to move together are not removed. Whether one adds information to another is a question for data.
+
+## Other recurring errors
+
+| Pattern | Examples |
+| --- | --- |
+| A ratio called bounded or a centre that is not, because weights have mixed signs | [delta centre of mass](../footprint/delta-center-of-mass-signed.mdx), [local delta centre](../footprint/local-delta-com.mdx) |
+| A threshold taken from the same window it is applied to, fixing the answer by construction | [thin-air fraction](../footprint/thin-air-fraction.mdx), [node count](../footprint/node-count-above-percentile-threshold.mdx), [empty levels](../footprint/local-empty-level-count.mdx) |
+| Name or prose promising a condition the formula lacks | [high-volume, low-delta score](../footprint/high-volume-but-low-delta-score.mdx), [nearest ask-dominant wall](../footprint/local-distance-to-nearest-ask-dominant-wall-above-close.mdx) |
+| Fixed $\varepsilon$ that is not scale free and explodes near zero | [universal response](../impact/universal-response.mdx), [EWMA runs score](../statistics/ewma-runs-z.mdx) |
+| Moments accumulated over different samples, giving an unbounded correlation | [signed-flow autocorrelation](../order-flow/signed-flow-autocorrelation.mdx) |
+| Ranks and extreme flags on zero-inflated or short windows | [jump quantile rank](../volatility/jump-quantile-rank.mdx), [bottom-decile flag](../volatility/vol-bottom-decile-flag.mdx) |
+| A borrowed name for a different estimator | [trade-decayed imbalance](../toxicity/trade-decayed-imbalance.mdx) is not VPIN; [VAR-controlled lambda](../impact/hasbrouck-lambda.mdx) is not Hasbrouck's VAR measure |
+
+The complete record, one entry per original definition with its disposition and destination, is kept in the repository's inventory files under [`docs/data/features/inventory`](https://github.com/flowdrivenml/spectra/tree/main/docs/data/features/inventory). The [catalogue](../foundations/catalogue.mdx) lists the pages.
+
+## Open questions
+
+| Question | What is missing to decide it |
+| --- | --- |
+| Is the historical $D - T$ difference worth computing alongside the conservation estimate? | An owner decision ([D010](../../decisions/index.mdx#d010-liquidity-provision-and-withdrawal)) and a stated use |
+| At what unit is an [absorption score](../spatial/spatial-absorption.mdx) accumulated: per print, per side and timestamp, or time-integrated? | A choice of meaning; each removes a different dependence on message splitting |
+| How should the [absorption impulse](../sampling/absorption-impulse.mdx) depth gate and growing-quote behaviour be repaired? | A definition of which book depth counts as resistance, then evaluation |
+| How large is the error of net-change bounds on real feeds? | Recordings with order-level ground truth, or two publication rates of one book |
+| Which guard should replace fixed $\varepsilon$ and zero-inflated ranks? | A per-instrument scale rule and a declared treatment of ties and zeros |
+| What are the states and thresholds of [jump quantile states](../volatility/jump-quantile-state.mdx) when most bars have no jump? | A decision on conditioning on non-zero jumps |
+| Which refresh event does the [refresh rate](../intensity/liquidity-refresh-rate.mdx) count? | The draft defers it upstream; the page proposes a rule |
+| Can the [consolidation and breakout idea](../geometry/state-recurrence.mdx) be defined? | The draft gives an application hypothesis but no detector |
+
+New ideas that go beyond the drafts are on [research extensions](research-extensions.mdx).

@@ -1,0 +1,89 @@
+---
+status: proposed
+description: The non-excess population kurtosis of level volumes across the footprint ladder.
+nav: Volume kurtosis
+kind: feature
+inputs: trades
+operators: rolling-moments
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+aliases: VolumeKurtosis
+preview: \tfrac1L\sum_i(V_i-\bar V)^4/\sigma_V^4
+---
+# Volume Kurtosis Across Levels
+
+## Summary
+
+How much of the variation in level volume is due to rare extreme levels.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Volume Kurtosis Across Levels”. The statistic itself is standard; applying it across footprint levels is the draft's choice. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{VolumeKurtosis} = \frac{\mathbb E[(v_i-\mu_v)^4]}{\sigma_v^4}
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+\kappa^{V}=\frac{\frac1L\sum_i(V_i-\bar V)^4}{\sigma_V^{4}},\qquad \sigma_V>0,
+\qquad 1+(\gamma_1^V)^2\le\kappa^V\le\frac{L^2-3L+3}{L-1}
+$$
+
+The upper bound is attained when exactly one level differs from all the others, so the largest possible value grows roughly linearly with the height of the bar. Values from bars with different $L$ are not on a common scale.
+
+## Algorithm
+
+Fourth and second central moments at the close, standardizing before raising to the fourth power.
+
+## Missing data and numerical behaviour
+
+Undefined for a flat profile. Equals 1 for any two-level bar with unequal volumes.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+Two deviations of size 10 give $m_4=20000/5=4000$ and $m_2^2=1600$, so $\kappa^V=2.5$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/volume-kurtosis-across-levels" />
+
+## Variants
+
+Excess kurtosis subtracts 3 and must be named as such.
+
+## Limitations
+
+The draft says it is rarely predictive on its own; no experiment is reported either way.
+
+## Validation
+
+Check the bounds and permutation invariance.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Volume skewness](volume-skewness-across-levels.mdx), [delta kurtosis](delta-kurtosis-across-levels.mdx).

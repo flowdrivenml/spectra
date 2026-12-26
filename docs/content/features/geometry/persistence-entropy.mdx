@@ -1,0 +1,68 @@
+---
+status: exploratory
+description: Shannon entropy of the bar lengths in a persistence diagram.
+kind: feature
+inputs: features
+operators: entropy-estimator
+depends: geometry/persistent-homology
+output: scalar
+incremental: no
+time: O(n) after the diagram
+memory: O(n)
+clock: consumer's sample times
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: -\sum (\ell_i/L)\ln(\ell_i/L)
+---
+
+# Persistence entropy
+
+**Longer-term research direction.** Preserved from the original draft. It is not an implementation commitment.
+
+## Summary
+
+One number describing how evenly total persistence is spread over the features.
+
+## Formulation
+
+For finite bars with lengths $\ell_i=\delta_i-b_i>0$ and $L=\sum_i\ell_i$,
+
+$$
+E=-\sum_i \frac{\ell_i}{L}\ln\frac{\ell_i}{L},\qquad 0\le E\le\ln n
+$$
+
+Zero for a single bar, $\ln n$ for $n$ equal bars, undefined with none. It is scale-free: doubling all values leaves it unchanged, so record $L$ as well. Infinite bars need an explicit truncation rule; here they are excluded.
+
+## Algorithm, state and complexity
+
+$O(n)$ after [the diagram](persistent-homology.mdx) is known.
+
+## Temporal behaviour and missing data
+
+Per completed window.
+
+## Worked example
+
+Two bars of length 2 give $E=\ln 2$.
+
+## Demonstration
+
+<FeatureDemo id="geometry/persistence-entropy" />
+
+## Limitations
+
+Many tiny noise bars raise it; a length filter changes the quantity and must be declared.
+
+## Validation
+
+Bounds above; invariance to shifting and rescaling the series.
+
+## References
+
+- Atienza, N., González-Díaz, R. and Soriano-Trigueros, M. (2020). On the stability of persistent entropy and new summary functions for topological data analysis. *Pattern Recognition*, 107, 107509. [doi:10.1016/j.patcog.2020.107509](https://doi.org/10.1016/j.patcog.2020.107509)
+
+## Implementation status
+
+Experimental proposal; website demonstration only.

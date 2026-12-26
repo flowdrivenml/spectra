@@ -1,0 +1,88 @@
+---
+status: proposed
+description: First difference of the two-sided volume fraction of a footprint bar.
+nav: Change in absorption ratio
+kind: feature
+inputs: trades, bars
+operators: lag, differencing, ratio
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(L) per bar close
+memory: O(L) for the previous bar
+clock: bar close
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+preview: R_t-R_{t-1}
+---
+# Change in Absorption Ratio
+
+## Summary
+
+Whether a larger or smaller fraction of volume was two-sided at the same price than in the previous bar.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section H, heading “Change in Absorption Ratio”. Drafted formula:
+
+$$
+\text{AbsorptionRatio}^{(t)}-\text{AbsorptionRatio}^{(t-1)}
+$$
+
+## Formulation
+
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+
+$$
+\Delta R_t=R_t-R_{t-1},\qquad R_t=\frac{\sum_i\min(B_i^{(t)},S_i^{(t)})}{\sum_i v_i^{(t)}}\in[0,\tfrac12]
+$$
+
+$R_t$ is the [absorption ratio](absorption-ratio.mdx). Because $2\min(B,S)=v-\lvert\delta\rvert$,
+
+$$
+R_t=\frac12\left(1-\frac{\sum_i\lvert\delta_i^{(t)}\rvert}{\sum_i v_i^{(t)}}\right),
+$$
+
+so $\Delta R_t\in[-\tfrac12,\tfrac12]$ is exactly minus half the change in $\sum\lvert\delta\rvert/\sum v$.
+
+## Corrections, alternatives and interpretation
+
+"Absorption" here is same-price two-sided execution. It does not observe whether price failed to move or liquidity was replenished, so the draft's "rising absorption often precedes consolidation" is a hypothesis. Undefined if either bar has no volume. Needs buy and sell volume per price.
+
+## State, timing and missing data
+
+Keeps the previous bar's scalar; evaluated at the close of bar $t$ (O(L) per bar close) and available then. The first bar, and the first bar after a feed gap or session reset, has no predecessor and yields no value.
+
+## Worked example
+
+Four absolute price levels, previous bar first. Buys $B^{(t-1)}=(2,4,6,0)$, sells $S^{(t-1)}=(4,4,2,0)$; buys $B^{(t)}=(1,3,9,5)$, sells $S^{(t)}=(3,3,3,1)$. Hence $v^{(t-1)}=(6,8,8,0)$, $v^{(t)}=(4,6,12,6)$, $\delta^{(t-1)}=(-2,0,4,0)$ and $\delta^{(t)}=(-2,0,6,4)$. $R_{t-1}=8/22=0.3636$, $R_t=8/28=0.2857$: $\Delta R_t=-0.0779$.
+
+Result: $\approx-0.0779$.
+
+## Demonstration
+
+<FeatureDemo id="footprint/change-in-absorption-ratio" />
+
+## Output
+
+One scalar per bar: dimensionless, in $[-0.5,0.5]$.
+
+## Limitations
+
+Depends on bucket width: wider buckets put more buys and sells together and raise $R$.
+
+## Validation
+
+- Matches the absolute-delta identity on any pair.
+- Swapping buys and sells in a bar changes nothing.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) keeps only signed net volume per bucket, which is not enough for this feature.
+
+## Related
+
+[absorption ratio](absorption-ratio.mdx), [absorption per level](absorption-per-level.mdx), [total absorption](total-absorption.mdx).

@@ -1,0 +1,77 @@
+---
+status: proposed
+description: Non-negative excess of realized variance over bipower variation.
+kind: feature
+inputs: trades, quotes, bars
+operators: difference, clipping
+depends: volatility/realized-variance, volatility/bipower-variation
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: bar close
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: J; volatility_jump_var; jump proxy
+preview: J_t=\max(RV_t-c\,BV_t,0)
+---
+
+# Jump variation
+
+## Summary
+
+$$
+J_t = \max(RV_t - c\,BV_t,\; 0).
+$$
+
+With $c = 1$ this is the truncated estimator of the jump part of quadratic variation used by Andersen, Bollerslev and Diebold (2007). The [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_volatility_ewma.md) adds a free coefficient $c$ with a suggested range of 1 to 2; $c \ne 1$ is its heuristic, not part of the published estimator.
+
+## Interpretation
+
+$J_t > 0$ does **not** establish that a jump occurred. Sampling noise makes $RV - BV$ positive or negative on continuous paths, and truncation keeps only the positive half, so $J_t$ has a positive bias. A formal test compares the difference with its sampling variability (Barndorff-Nielsen and Shephard 2006; Huang and Tauchen 2005). That test is a proposed extension here.
+
+## Edge cases
+
+- Fewer than two returns: undefined, because BV is.
+- Frequent zero returns: BV collapses and $J_t$ approaches $RV_t$, see [bipower variation](bipower-variation.mdx#zero-returns).
+
+## State and timing
+
+No state of its own. Available at bar close.
+
+## Worked example
+
+Returns $2, -2, 10, -2$, $c=1$: $J = 112 - 69.12 = 42.88$ bp².
+
+## Demonstration
+
+<FeatureDemo id="volatility/jump-variation" />
+
+## Limitations
+
+A bar-level proxy: it does not say which return jumped. Short bars give very noisy values.
+
+## Validation
+
+$0 \le J_t \le RV_t$ for $c \ge 0$; non-increasing in $c$.
+
+## Output
+
+`jump_variation` (bp²), at bar close.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Ole E. Barndorff-Nielsen, Neil Shephard. Power and bipower variation with stochastic volatility and jumps. *Journal of Financial Econometrics* 2(1), 2004. [doi:10.1093/jjfinec/nbh001](https://doi.org/10.1093/jjfinec/nbh001)
+- Ole E. Barndorff-Nielsen, Neil Shephard. Econometrics of testing for jumps in financial economics using bipower variation. *Journal of Financial Econometrics* 4(1), 2006. [doi:10.1093/jjfinec/nbi022](https://doi.org/10.1093/jjfinec/nbi022)
+- Xin Huang, George Tauchen. The relative contribution of jumps to total price variance. *Journal of Financial Econometrics* 3(4), 2005. [doi:10.1093/jjfinec/nbi025](https://doi.org/10.1093/jjfinec/nbi025)
+- Torben G. Andersen, Tim Bollerslev, Francis X. Diebold. Roughing it up: including jump components in the measurement, modeling, and forecasting of return volatility. *Review of Economics and Statistics* 89(4), 2007. [doi:10.1162/rest.89.4.701](https://doi.org/10.1162/rest.89.4.701)
+
+## Related
+
+[Jump share](jump-ratio.mdx), [continuous variance](cont-var.mdx), [log jump variation](log-jump-var.mdx).

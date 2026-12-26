@@ -1,0 +1,55 @@
+---
+status: proposed
+description: Spread as an integer number of ticks.
+kind: feature
+inputs: quotes, l2
+depends: structural/absolute-spread
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: tick spread
+preview: S/\delta
+---
+# Spread in ticks
+
+## Summary
+
+The spread counted in minimum price increments.
+
+## Formulation
+
+$$
+S^{ticks}_n = \frac{P^a_n - P^b_n}{\delta} \in \{1, 2, \dots\}
+$$
+
+It is an integer for a usable book and therefore exact. $S^{ticks} = 1$ is the tightest state a continuous book can show; an instrument that sits there most of the time is called large-tick, and its queue sizes carry more of the information than its spread does.
+
+## Temporal behaviour and missing data
+
+Books are ordered by the depth feed. A book is **usable** only when both sides exist and $P^b_n < P^a_n$; a locked or crossed book, a missing side or an unsynchronized reconstruction yields no value. The value changes on book events, is available when the event has been applied, and is held until the next one. A gap clears it until a new synchronized book arrives.
+
+## Worked example
+
+All books in the example are one tick wide.
+
+## Demonstration
+
+<FeatureDemo id="structural/spread-ticks" />
+
+## Output
+
+`spread_ticks` (integer).
+
+## Limitations
+
+The tick size is instrument metadata that venues change; divide by the value in force at the event time.
+
+## Implementation status
+
+Demonstration on this page. No Spectra implementation.

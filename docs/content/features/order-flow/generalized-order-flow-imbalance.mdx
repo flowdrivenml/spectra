@@ -1,0 +1,84 @@
+---
+status: proposed
+description: Variants of order flow imbalance that change which levels count and how sizes are transformed.
+kind: feature
+inputs: l2
+operators: differencing, weighted-accumulator, log-transform
+depends: order-flow/multi-level-order-flow-imbalance
+output: series
+incremental: yes
+time: O(M) per update
+memory: O(M)
+clock: each book update
+provenance: new-extension
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: GOFI; weighted OFI
+preview: \sum_m \omega_m e_{n,m}(\phi)
+---
+# Generalized order flow imbalance
+
+## Summary
+
+A family name, not one formula. This page separates a published construction from a proposed Spectra parametrisation.
+
+## Published variant
+
+Su, Sun, Li and Yuan (2021, preprint) name **GOFI** a construction for snapshot data in which the best price can move by several ticks between two observations: instead of crediting only the new best queue, it counts the displayed quantities across the price range the best quote travelled. They also study a log-quantity version. The precise sums are in the paper; Spectra has not reimplemented or verified its results, and the work is not known to us to be peer reviewed.
+
+## Proposed parametrised form
+
+$$
+\mathrm{OFI}^{g}_k = \sum_{n \in k} \sum_{m=1}^{M} \omega_m\, e_{n,m}(\phi)
+$$
+
+where $e_{n,m}(\phi)$ is the [multi-level contribution](multi-level-order-flow-imbalance.mdx) with every size $q$ replaced by $\phi(q)$, for $\phi$ nondecreasing with $\phi(0)=0$, and $\omega_m \ge 0$ are declared weights.
+
+| Choice | Recovers |
+| --- | --- |
+| $M = 1$, $\phi(q) = q$, $\omega_1 = 1$ | [order flow imbalance](order-flow-imbalance.mdx) |
+| $\omega_m = \mathbf 1[m = j]$ | component $j$ of MLOFI |
+| $\omega_m = \lambda^{m-1}$ | rank-decayed OFI |
+| $\phi(q) = \log(1+q)$ | a compressed-size variant |
+
+With a nonlinear $\phi$ the contribution of a size change depends on the queue size it starts from: at an unchanged price, adding 10 units to a queue of 0 and to a queue of 1000 contribute differently under $\log(1+q)$. Successive changes at one price still telescope to $\phi(q_{end}) - \phi(q_{start})$, but the value is no longer a net quantity and cannot be added across levels or venues as one.
+
+## Parameters
+
+| Symbol | Meaning | Domain |
+| --- | --- | --- |
+| $M$ | Ranks included | integer from 1 |
+| $\lambda$ | Rank decay in the demonstration | 0 to 1 |
+
+## Gaps and recovery
+
+As for [multi-level OFI](multi-level-order-flow-imbalance.mdx).
+
+## Worked example
+
+The example books are: book 1 bids 100×8, 99×5, asks 101×2, 102×6; book 2 the best bid size becomes 11; book 3 moves up to bids 101×4, 100×11 and asks 102×6, 103×9; a gap; book 4 bids 103×5, 102×4, asks 104×7, 105×2; book 5 the best bid size drops to 3. With $M = 2$ and $\lambda = 0.5$ the running value is $3$, then $3 + 6 + 0.5 \cdot 17 = 17.5$, and after the gap $-2$.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/generalized-order-flow-imbalance" />
+
+## Complexity
+
+$O(M)$ per update.
+
+## Output
+
+`gofi` with the recorded $M$, $\omega$ and $\phi$.
+
+## Limitations
+
+Every added parameter is something that can be overfitted. Choose weights on past data only.
+
+## Implementation status
+
+Demonstration of the rank-decayed special case only.
+
+## References
+
+- Y. Su, Z. Sun, J. Li and X. Yuan, "The Price Impact of Generalized Order Flow Imbalance", 2021. [arXiv:2112.02947](https://arxiv.org/abs/2112.02947)

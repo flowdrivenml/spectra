@@ -1,0 +1,68 @@
+---
+status: proposed
+description: Nelson's model of the log variance with separate sign and size effects.
+kind: method
+inputs: trades, bars
+operators: state-space-filter, lag
+depends: volatility/log-return
+output: series
+incremental: yes
+time: O(1) per return
+memory: O(1)
+clock: each return of the declared series
+provenance: established-math
+review: verified
+fitted: yes
+implementation: demonstration
+preview: \ln h_{t+1}=\omega+\beta\ln h_t+\alpha(\lvert z_t\rvert-\mathbb{E}\lvert z\rvert)+\gamma z_t
+---
+
+# EGARCH
+
+## Summary
+
+Nelson (1991) models $\ln h$, so variance is positive for any coefficients, and responds separately to the size and sign of the standardized shock.
+
+## Formulation (first order)
+
+$$
+\ln h_{t+1} = \omega + \beta\ln h_t + \alpha\big(\lvert z_t\rvert - \mathbb{E}\lvert z\rvert\big) + \gamma z_t, \qquad z_t = r_t/\sqrt{h_t}.
+$$
+
+Stationarity of $\ln h$ requires $\lvert\beta\rvert<1$. Symbol roles vary between texts and software; here $\alpha$ is magnitude and $\gamma$ is sign. Nelson uses a generalized error distribution; for Gaussian $z$, $\mathbb{E}\lvert z\rvert = \sqrt{2/\pi}$. A negative $\gamma$ raises variance more after falls.
+
+## State, initialization and numerics
+
+One number, $\ln h$. $h_1$ must be positive. The exponential can overflow after an extreme $z$ when $h$ is tiny; bound $z$ or $\ln h$ and record that the bound was applied. Multi-step forecasts of $h$ need the distribution of $z$, not only of $\ln h$.
+
+## Worked example
+
+$\omega=0.2$, $\beta=0.9$, $\alpha=0.1$, $\gamma=-0.05$, $h_1=10$, $r=3$: $z=0.9487$, so $\ln h_2 = 0.2 + 2.0723 + 0.0151 - 0.0474 = 2.2400$ and $h_2 = 9.393$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/egarch" />
+
+## Limitations
+
+A new addition: the original drafts do not include it. $\omega$ depends on the return unit because it acts on a logarithm. The demonstration uses Gaussian centring.
+
+## Validation
+
+Compare the recursion with a direct batch evaluation; check the fixed point under constant squared returns; check prefix invariance for frozen parameters.
+
+## Output
+
+`conditional_variance` for the next return (bp²), available as soon as the latest return is processed.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Daniel B. Nelson. Conditional heteroskedasticity in asset returns: a new approach. *Econometrica* 59(2), 1991. [doi:10.2307/2938260](https://doi.org/10.2307/2938260)
+
+## Related
+
+[Parameter estimation](parameter-estimation.mdx), [EWMA variance](ewma-variance.mdx).

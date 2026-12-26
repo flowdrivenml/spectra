@@ -1,0 +1,128 @@
+---
+status: proposed
+description: Sequential monitoring of recursive residuals after a stable history, with a boundary that controls the chance of ever alarming falsely.
+nav: Monitoring CUSUM
+kind: feature
+inputs: features
+operators: cumulative-sum, recursive-least-squares
+depends: estimation/recursive-least-squares, regimes/recursive-residual-cusum
+output: event
+incremental: yes
+time: O(p²) per observation
+memory: O(p²)
+clock: observation, after the history period
+provenance: established-math
+review: corrected
+fitted: yes
+implementation: demonstration
+aliases: Chu-Stinchcombe-White CUSUM; CSW monitoring; sequential monitoring CUSUM
+preview: \lvert S_n\rvert \ge \sqrt{n\,(a^2 + \log(n/m))}
+---
+# Sequential monitoring CUSUM (Chu–Stinchcombe–White)
+
+## Summary
+
+Start from a history of $m$ observations over which the relationship is assumed stable. Then test every new observation, indefinitely, while keeping the probability of *ever* raising a false alarm at a chosen level. Repeating a fixed-sample test cannot do this: repeated often enough it rejects a true null with probability approaching one.
+
+## Formulation
+
+$w_i$ are the standardized recursive residuals of the [BDE test](recursive-residual-cusum.mdx), with $p$ regressors, and $\hat\sigma_m$ is the residual standard deviation from the history only. For $n \gt m$:
+
+$$
+S_n = \frac{1}{\hat\sigma_m} \sum_{i=p+1}^{n} w_i, \qquad \text{alarm if } \lvert S_n \rvert \ge \sqrt{m}\; g(n/m), \quad g(t) = \sqrt{t\,(a^2 + \log t)}
+$$
+
+so the boundary is $\sqrt{n\,(a^2 + \log(n/m))}$. As $m \to \infty$, $m^{-1/2} S_{\lfloor mt \rfloor}$ behaves as a Brownian motion $B(t)$, and for this $g$ (Robbins and Siegmund 1970)
+
+$$
+P\{\lvert B(t)\rvert \ge g(t) \text{ for some } t \ge 1\} = 2\,[1 - \Phi(a) + a\,\varphi(a)]
+$$
+
+$a^2 = 7.78$ gives about 5% and $a^2 = 6.25$ about 10%.
+
+**What was checked.** Chu, Stinchcombe and White introduced this kind of monitoring with recursive-residual and recursive-estimate statistics. The statistic above agrees with the description of their CUSUM monitor in Groen, Kapetanios and Price (2009), and the boundary is the time transformation of the one Zeileis et al. (2005, equation 4) quote for their estimates monitor. The article's own tables were not consulted.
+
+### Variant: accumulate only new observations
+
+Summing from $m+1$ instead of $p+1$ starts the statistic at zero. The limit is then a Brownian motion started at time 0 in $s = t - 1$, and the same boundary $\sqrt{n(a^2 + \log(n/m))}$ has crossing probability exactly $e^{-a^2/2}$ for the limit process, because $(1+s)^{-1/2} \exp\left(B(s)^2 / (2(1+s))\right)$ is a positive martingale starting at 1. Then $a^2 = 2\log 20 = 5.99$ gives 5%. This variant is a Spectra choice and must be labelled as such.
+
+### A different statistic with the same name
+
+López de Prado (section 17.3) presents a "Chu–Stinchcombe–White CUSUM test on levels", following Homm and Breitung (2012). It has no regression:
+
+$$
+S_{n,t} = \frac{y_t - y_n}{\hat\sigma_t \sqrt{t-n}}, \qquad \hat\sigma_t^2 = \frac{1}{t-1}\sum_{i=2}^{t} (\Delta y_i)^2, \qquad c_\alpha[n,t] = \sqrt{b_\alpha + \log(t-n)}
+$$
+
+with one-sided rejection for $S_{n,t} \gt c_\alpha[n,t]$, a simulated $b_{0.05} = 4.6$, and reference times $n$ that may be searched over. The formulas and the constant are given here as López de Prado states them (the open-source finmlkit library uses the same 4.6); they were not checked against Homm and Breitung's paper, so do not rely on the boundary's level without simulating it. It targets explosive departures from a random walk. It is not interchangeable with the regression monitor, and searching over $n$ changes the error rate.
+
+## Algorithm
+
+```text
+history: fit RLS (lambda = 1) on observations 1..m; sigma from its residuals;
+         S = sum of recursive residuals p+1..m, divided by sigma
+monitoring, n = m+1, m+2, ...:
+    w = v / sqrt(1 + x' P x); S += w / sigma; update RLS
+    if |S| >= sqrt(n (a2 + log(n/m))): emit alarm; stop
+```
+
+After an alarm the monitor is finished. Restarting needs a new, declared history period, and the error guarantee applies to each monitor separately.
+
+## Parameters
+
+| Parameter | Symbol | Domain | Effect |
+| --- | --- | --- | --- |
+| History length | $m$ | $\gt p$ | Larger: better $\hat\sigma_m$ and better asymptotics |
+| Boundary constant | $a^2$ | $\gt 0$ | Larger: fewer false alarms, slower detection |
+
+## Temporal behaviour and availability
+
+Causal: each value uses data up to $n$ only. The boundary grows with $n$, so a change long after the history needs a larger or longer drift to be found. The history period must end before monitoring starts and must be chosen without looking at the monitored data.
+
+## Missing data
+
+Skip the observation and do not advance $n$. A change across a feed gap is indistinguishable from a structural break, so restart after long gaps.
+
+## Worked example
+
+Constant regressor, $m = 3$, $y = 1, 3, 2, 6, 8$, $a^2 = 7.78$. The history has mean 2 and $\hat\sigma_m = 1$. The recursive residuals are $\sqrt2, 0, \sqrt{12}, \sqrt{20}$.
+
+| $n$ | $S_n$ | Boundary |
+| --- | --- | --- |
+| 4 | 4.878 | 5.681 |
+| 5 | **9.350** | 6.438 |
+
+The alarm is at $n = 5$. A history of three observations is far too short for the asymptotic level; the numbers only show the arithmetic.
+
+## Demonstration
+
+<FeatureDemo id="regimes/monitoring-cusum" />
+
+## Output
+
+$S_n$, the boundary and at most one alarm.
+
+## Limitations
+
+The level is asymptotic and assumes weakly dependent errors with constant variance. Intraday seasonality and volatility clustering violate this. Most of the false-alarm probability of this boundary is spent early in monitoring (Zeileis et al. 2005 show this for the estimates version).
+
+## Validation
+
+With Gaussian noise and long histories, simulated false-alarm frequency over a long horizon approaches but does not exceed the nominal level; invariance to rescaling $y$; prefix invariance.
+
+## Complexity and numerical behaviour
+
+$O(p^2)$ per observation. The stopping index is discrete, so report the margin to the boundary.
+
+## Implementation status
+
+Website demonstration with a constant regressor.
+
+## References
+
+- C.-S. J. Chu, M. Stinchcombe and H. White, "Monitoring Structural Change", *Econometrica* 64(5), 1045–1065, 1996. [doi:10.2307/2171955](https://doi.org/10.2307/2171955)
+- H. Robbins and D. Siegmund, "Boundary Crossing Probabilities for the Wiener Process and Sample Sums", *Annals of Mathematical Statistics* 41(5), 1410–1429, 1970. [doi:10.1214/aoms/1177696787](https://doi.org/10.1214/aoms/1177696787)
+- A. Zeileis, F. Leisch, C. Kleiber and K. Hornik, "Monitoring structural change in dynamic econometric models", *Journal of Applied Econometrics* 20(1), 99–121, 2005. [doi:10.1002/jae.776](https://doi.org/10.1002/jae.776)
+- J. J. J. Groen, G. Kapetanios and S. Price, "Multivariate methods for monitoring structural change", Bank of England Working Paper 369, 2009. [PDF](https://www.bankofengland.co.uk/-/media/boe/files/working-paper/2009/multivariate-methods-for-monitoring-structural-change.pdf)
+- U. Homm and J. Breitung, "Testing for Speculative Bubbles in Stock Markets: A Comparison of Alternative Methods", *Journal of Financial Econometrics* 10(1), 198–231, 2012. [doi:10.1093/jjfinec/nbr009](https://doi.org/10.1093/jjfinec/nbr009)
+- M. López de Prado, *Advances in Financial Machine Learning*, Wiley, 2018, chapter 17. ISBN 978-1-119-48208-6.

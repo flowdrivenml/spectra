@@ -1,0 +1,47 @@
+---
+status: proposed
+description: An observed change of a covered price from occupied to empty.
+nav: Level disappearance
+kind: feature
+inputs: trades,l2
+depends: spatial/cumulative-liquidity-history
+output: event
+incremental: yes
+time: O(1) per event
+memory: O(P)
+clock: book update
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: none
+aliases: level death
+preview: D_{n-1}>0,\,D_n=0
+---
+
+# Level disappearance
+
+## Formulation
+
+$$
+\text{disappearance at } t_n \iff o_{n-1} = o_n = 1,\; D_{n-1}(p) > 0,\; D_n(p) = 0
+$$
+
+Classify it with the interval's trades: executed share $\min(E_n, D_{n-1})/D_{n-1}$. A value of 1 means executions were at least the size that was showing; it does not prove none was cancelled, since orders may have been added and cancelled in between.
+
+## What is not a disappearance
+
+Leaving the published window, a gap, a resync, or a reference move in a relative grid ([reprojection](reprojection.mdx)).
+
+## Example
+
+Price 99 shows 5, then 0 while the lowest listed bid is 98: a disappearance. If the next book lists bids only down to 100, price 99 is censored instead.
+
+<FeatureDemo id="spatial/observed-lifetime" />
+
+## Related
+
+[Birth](level-birth.mdx) · [Observed lifetime](observed-lifetime.mdx) · [Depletion](../liquidity/liquidity-depletion.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

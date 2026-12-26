@@ -1,0 +1,63 @@
+---
+status: proposed
+description: Average price of the best L displayed levels of one side, weighted by size.
+kind: feature
+inputs: l2
+depends: structural/multi-level-depth
+output: series
+incremental: yes
+time: O(L) per update
+memory: O(L)
+clock: each book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: side VWAP of book
+preview: \bar P_L = \sum P_\ell q_\ell / \sum q_\ell
+---
+# Depth-weighted price
+
+## Summary
+
+The size-weighted average price of displayed orders on one side.
+
+## Formulation
+
+$$
+\bar P^b_{n,L} = \frac{\sum_{\ell \le L} P^b_{n,\ell}\, q^b_{n,\ell}}{\sum_{\ell \le L} q^b_{n,\ell}}, \qquad \bar P^a_{n,L} \text{ likewise}
+$$
+
+$P^b_{n,L} \le \bar P^b_{n,L} \le P^b_{n,1}$. The distance $m_n - \bar P^b_{n,L}$ describes how far from the mid the displayed bid size sits.
+
+It is not the price of executing a given quantity. That walks the book only until the quantity is filled, so it weights the last level partially; see [liquidity cost bars](../sampling/liquidity-cost-bars.mdx).
+
+## Parameters
+
+| Symbol | Meaning | Domain |
+| --- | --- | --- |
+| $L$ | Levels per side | integer from 1 |
+
+## Temporal behaviour and missing data
+
+A book is used only if both sides exist, it is not locked or crossed, and it follows a synchronized reconstruction. If a side has fewer than $L$ levels the value is **undefined**: a partial ladder is not padded with zeros.
+
+## Worked example
+
+Book 1, bids, $L = 2$: $(100 \cdot 8 + 99 \cdot 5)/13 = 1295/13 \approx 99.615$. Book 2: $1595/16 \approx 99.69$. Book 3: $(101 \cdot 4 + 100 \cdot 11)/15 = 1504/15 \approx 100.27$.
+
+## Demonstration
+
+<FeatureDemo id="structural/depth-weighted-price" />
+
+## Output
+
+`dw_bid`, `dw_ask` (price units).
+
+## Limitations
+
+A large far level dominates the average. Depends on published depth.
+
+## Implementation status
+
+Demonstration on this page.

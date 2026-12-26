@@ -1,0 +1,78 @@
+---
+status: proposed
+description: How market observations are mapped to a fixed alphabet of symbols.
+kind: method
+inputs: trades, l2, features
+operators: histogram
+output: series
+incremental: yes
+time: O(1) per observation
+memory: O(1)
+clock: input events
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: symbolizer; alphabet construction; enum_map; vector_topk
+preview: \phi : x \mapsto a \in \mathcal{A},\ \lvert\mathcal{A}\rvert = K
+---
+
+# Symbolization and alphabets
+
+## Summary
+
+A symbolizer $\phi$ maps each observation to one of $K$ symbols from a fixed alphabet $\mathcal A$. All discrete entropy, complexity and dependence features take its output as input.
+
+## Provenance
+
+Discretization is elementary. The catalogue of symbolizers and the structural-product choices below come from the [original Spectra draft: Shannon entropy](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_entropy_shannon_ewma.md) and the [original Spectra draft: plug-in entropy](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_entropy_plugin.md) draft.
+
+## Formulation
+
+| Symbolizer | Map | Alphabet size |
+| --- | --- | --- |
+| Category map | trade side to buy or sell; state flag to code | number of categories |
+| Numeric bins | $\phi(x) = \#\{j : e_j \le x\}$ for edges $e_1 \lt \dots \lt e_{K-1}$ | $K$ |
+| Dead band | $0$ if $x \lt -d$, $2$ if $x \gt d$, else $1$ | 3 |
+| Composition | tuple $(\phi_1(x), \dots, \phi_m(x))$ | $\prod_i K_i$ |
+| Top-k pattern | set of the $k$ largest depth levels among the $N$ nearest | $\binom{N}{k}$ if unordered |
+
+Words of length $w$ built from these have $K^w$ possible values.
+
+## Parameters
+
+| Parameter | Symbol | Domain | Effect |
+| --- | --- | --- | --- |
+| Alphabet | $\mathcal A$, $K$ | fixed, $K \ge 2$ | sets the maximum entropy $\log_2 K$ |
+| Edges or band | $e_j$, $d$ | input units | changes every downstream value |
+| Search depth and size | $N$, $k$ | $1 \le k \le N$ | top-k pattern only |
+
+## Rules
+
+1. The alphabet is declared before the stream starts and does not grow. A new category is an error or a declared "other" symbol.
+2. Edges estimated from data (for example size quantiles) must come from observations **before** the value being symbolized. Full-sample quantiles leak the future. Version the edges with the feature.
+3. An unknown trade side is skipped or given its own symbol; the choice changes $K$ and must be recorded. Inferred and exchange-reported sides should not be mixed without saying so (see [trade direction](../structural/trade-direction.mdx)).
+4. Top-k patterns need a deterministic tie rule (here: the level nearer the mid wins), otherwise replays disagree.
+5. A gap breaks words: no word may contain symbols from both sides of it.
+
+## Suggested symbolizations
+
+The draft proposes trade direction; four signed size regimes; three trade-size classes; return sign; liquidation side or liquidation-versus-normal; spread regime; depth regime; withdrawal or provision dominance; open-interest regime and change sign; funding regime; and the pair (trade sign, withdrawal dominance) with six symbols. The draft ranks trade direction, withdrawal-versus-provision and liquidation-versus-normal first. That ranking is a research hypothesis, not a measured result. Continuous fields (raw spread, depth, funding, open interest) must be discretized first.
+
+## Temporal behaviour and complexity
+
+A category or bin map emits with the event it maps, in $O(1)$ or $O(\log K)$ time. A top-k pattern needs $O(N \log k)$ per book update.
+
+## Worked example
+
+Values $-3, 0, 2, 5$ with dead band $d = 1$ give symbols $0, 1, 2, 2$. Their frequencies are $1/4, 1/4, 1/2$, so the entropy is $1.5$ bits.
+
+<FeatureDemo id="information/symbolization" />
+
+## Limitations
+
+Entropy of the symbols is not entropy of the underlying quantity. Two symbolizers on the same data can rank two periods in opposite order. Raising $K$ or $w$ without more data mostly raises estimation error.
+
+## Related
+
+[Shannon entropy](shannon-entropy.mdx), [EWMA symbol entropy](ewma-symbol-entropy.mdx), [histogram operator](../operators/histogram.mdx).

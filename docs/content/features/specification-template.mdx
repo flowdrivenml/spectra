@@ -1,43 +1,136 @@
 ---
 status: proposed
-description: The sections every substantial feature specification should contain.
+description: The sections and metadata that every feature specification should contain.
 ---
 # Specification template
 
-Each substantial feature gets one page. Omit a section only when it does not apply.
+Each substantial feature gets one page under `features/<family>/`. Omit a section only when it does not apply. A simple transform may merge headings, but its page must still be enough to reproduce the calculation.
+
+## Sections
 
 | # | Section | Answers |
 | --- | --- | --- |
 | 1 | Summary | What is it, in two sentences |
-| 2 | Motivation | Why compute it |
-| 3 | Financial interpretation | What it may indicate, and what it does not |
-| 4 | Input requirements | Streams, fields, units, ordering |
-| 5 | Definitions and notation | Symbols before use |
-| 6 | Mathematical formulation | The exact definition |
-| 7 | Computational algorithm | Exact state updates |
+| 2 | Motivation and interpretation | Which market phenomenon it addresses, what it may indicate, and what it does not |
+| 3 | Provenance | Established method, adaptation, original draft, prototype or new extension |
+| 4 | Inputs | Streams, fields, units, ordering, continuity |
+| 5 | Notation | Symbols before use |
+| 6 | Formulation | The exact definition, with derivations where they help |
+| 7 | Algorithm | Exact incremental updates; offline evaluation where it differs |
 | 8 | Initialization and warm-up | First valid output |
-| 9 | Parameters and domains | Types, ranges, units |
-| 10 | State variables | What persists, memory bound |
-| 11 | Sampling behaviour | Snapshot or reducer |
-| 12 | Causality and availability | When each value could be known |
-| 13 | Missing data and recovery | Gaps, resets, invalid states |
-| 14 | Numerical considerations | Precision, tolerances, overflow |
-| 15 | Computational complexity | Time per event, memory |
-| 16 | Worked example | Small enough to check by hand |
-| 17 | Interactive visualization | Where it helps understanding |
-| 18 | Output schema | Columns, types, units, validity |
-| 19 | Limitations and failure modes | When it misleads |
-| 20 | Validation methodology | How correctness is shown |
-| 21 | References | Primary sources, verified |
-| 22 | Implementation status | Where it exists, if anywhere |
+| 9 | Parameters | Name, symbol, type, unit, domain, effect; a default only if justified |
+| 10 | State | What persists, and its memory bound |
+| 11 | Temporal behaviour | Update clock, memory clock, aggregation interval, emission clock, availability |
+| 12 | Missing data and recovery | Invalid or stale input, zero denominators, gaps, resets |
+| 13 | Numerical behaviour | Precision, overflow, instability, tolerances |
+| 14 | Complexity | Time per event and memory, in terms of windows, levels, states |
+| 15 | Worked example | Small enough to check by hand, with intermediate values |
+| 16 | Demonstration | Where seeing the state change helps |
+| 17 | Output | Column names, types, units, ranges, availability, validity |
+| 18 | Variants | Established alternatives and proposed changes, named differently |
+| 19 | Limitations | When it is unstable, ambiguous or misleading |
+| 20 | Validation | Fixtures and [shared checks](development/validation.mdx) that apply |
+| 21 | Implementation status | Documentation, demonstration, reference or production code |
+| 22 | References | Primary sources, verified, with what each supports |
+| 23 | Related | Linked features, operators and sampling rules |
+
+## Metadata
+
+The block at the top of a page is the only source for the [catalogue](foundations/catalogue.mdx): one `key: value` per line.
+
+| Key | Values |
+| --- | --- |
+| `status` | Proposal maturity, usually `proposed` or `exploratory` |
+| `description` | One sentence |
+| `nav` | Short label, optional |
+| `kind` | `feature`, `operator` or `method` |
+| `inputs` | Comma list of `trades`, `quotes`, `l2`, `bars`, `liquidations`, `funding`, `open-interest`, `options`, `multi-venue`, `features` |
+| `operators` | Comma list of operator page names |
+| `depends` | Comma list of `family/page` identifiers |
+| `output` | `scalar`, `vector`, `field`, `series` or `event` |
+| `incremental` | `yes`, `delayed` or `no` |
+| `time`, `memory` | Declared complexity, such as `O(1) per event` |
+| `clock` | Update clock, short |
+| `provenance` | `established-math`, `established-indicator`, `adaptation`, `spectra-research`, `legacy`, `finthesis`, `toxicflow`, `new-extension` |
+| `review` | `unreviewed` until an independent reviewer changes it |
+| `fitted` | `yes` if parameters must be fitted, else `no` |
+| `implementation` | `none`, `demonstration`, `finthesis`, `toxicflow`, `legacy` |
+| `aliases` | Semicolon list of original or alternative names, optional |
+| `preview` | One short formula in TeX |
+
+## Skeleton
+
+```md
+---
+status: exploratory
+description: One sentence saying what the feature measures.
+kind: feature
+inputs: trades
+operators: ewma, ratio
+depends:
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each signed trade
+provenance: new-extension
+review: unreviewed
+fitted: no
+implementation: none
+preview: y_t = f(x_{\le t})
+---
+# Feature name
+
+## Summary
+
+## Motivation and interpretation
+
+## Provenance
+
+## Inputs
+
+## Notation
+
+## Formulation
+
+## Algorithm
+
+## Initialization and warm-up
+
+## Parameters
+
+## State
+
+## Temporal behaviour
+
+## Missing data and recovery
+
+## Numerical behaviour
+
+## Complexity
+
+## Worked example
+
+## Output
+
+## Variants
+
+## Limitations
+
+## Validation
+
+## Implementation status
+
+## References
+
+## Related
+```
 
 ## Rules
 
 - Define every symbol before using it, and use the [shared notation](index.mdx#notation).
-- Separate the established definition from proposed extensions, and name variants differently.
+- Keep an original definition as written; label corrections and alternatives.
 - Never cite a source you have not checked.
 - Report no empirical result without the data and code that produced it.
 
-## Using it
-
-The copyable file is `docs/templates/feature-specification.mdx` in the repository. The examples to imitate are [OFI](order-flow/order-flow-imbalance.mdx), [VPIN](toxicity/vpin.mdx) and [tick imbalance bars](sampling/tick-imbalance-bars.mdx).
+The examples to imitate are [OFI](order-flow/order-flow-imbalance.mdx), [VPIN](toxicity/vpin.mdx) and [tick imbalance bars](sampling/tick-imbalance-bars.mdx).

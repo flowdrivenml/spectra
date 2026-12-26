@@ -1,0 +1,51 @@
+---
+status: proposed
+description: Compresses scale with a logarithm, with a stated domain and base.
+nav: Log transform
+kind: operator
+inputs: features
+operators: log-transform
+depends: 
+output: scalar
+incremental: yes
+time: O(1)
+memory: O(1)
+clock: input update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: log scaling; signed log
+preview: y = \ln(1 + x)
+---
+# Logarithmic transform
+
+## Formulation
+
+| Variant | Definition | Domain |
+| --- | --- | --- |
+| Plain | $\ln x$ | $x > 0$ |
+| Shifted | $\ln(1+x)$ | $x > -1$ |
+| Signed | $\operatorname{sign}(x)\ln(1+\lvert x\rvert)$ | all reals, odd and monotone |
+
+Outside the domain the output is undefined. Adding a constant to force positivity changes the feature.
+
+## Units
+
+$\ln x$ of a dimensional quantity depends on the unit: changing the unit adds a constant. $\ln(1+x)$ depends on the unit **non-additively**, so state the unit or divide by a reference scale first, $\ln(1 + x/x_0)$. Differences $\ln x_i - \ln x_{i-1}$ are unit free; that is the log return.
+
+## Order matters
+
+$\ln \sum x \ne \sum \ln x$, and the mean of logs is the log of the geometric mean, which is at most the log of the arithmetic mean.
+
+## Worked example
+
+Signed variant on $0, -3, 1$: $0$, $-\ln 4$, $\ln 2 \approx 0.6931$.
+
+## Demonstration
+
+<FeatureDemo id="operators/log-transform" />
+
+## Numerical behaviour and validation
+
+Use `log1p` near zero, where computing $1+x$ first loses digits. Test monotonicity, oddness of the signed variant and the domain boundary.

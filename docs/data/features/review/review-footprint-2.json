@@ -1,0 +1,53 @@
+{
+  "reviewed": 94,
+  "findings": [
+    {
+      "page": "footprint/local-window-state",
+      "severity": "error",
+      "finding": "Two initialization conventions: the state page and summary demos used a zero start, the stream demos seeded the map with the first bar, which gives first-bar prices full weight and later prices weight lambda, so ratios between prices differ and lazy decay from an absent entry disagrees.",
+      "action": "Zero start is canonical; first-bar seed documented as a labelled variant and exposed as a demo parameter. Stream demos, their expected values, 39 geometry pages and tests updated."
+    },
+    {
+      "page": "footprint/local-nearest-wall-persistence",
+      "severity": "minor",
+      "finding": "Under the canonical start the worked example changes from 1 to 0; churn, imbalance and flag examples also change.",
+      "action": "Recomputed all stream examples."
+    },
+    {
+      "page": "footprint/entropy-of-delta-signs-across-levels",
+      "severity": "error",
+      "finding": "Stated range [0, log 3] for the drafted formula is not attainable; with p+ + p- <= 1 the supremum is 2/e.",
+      "action": "Corrected bound and test."
+    },
+    {
+      "page": "footprint/node-count-above-percentile-threshold",
+      "severity": "error",
+      "finding": "Claimed every bar with at most ten distinct levels has N_0.9 = 1; with ten it is 2.",
+      "action": "Corrected to at most nine; added the zero-threshold case."
+    },
+    {
+      "page": "footprint/change-in-wall-location",
+      "severity": "error",
+      "finding": "Used a lowest-price tie rule while identifying the wall with the liquidity-wall-level page, whose rule is nearest the close, then lower price.",
+      "action": "Adopted the canonical rule; demo takes the two close indices to break ties."
+    },
+    {
+      "page": "footprint/local-ewma-downtick-count",
+      "severity": "error",
+      "finding": "Interpretation text was copied from the uptick page (described upticks and quoted buy-side activity).",
+      "action": "Rewritten for downticks with the drafted sell-side wording."
+    },
+    {
+      "page": "footprint/gini-coefficient-of-per-level-volume",
+      "severity": "minor",
+      "finding": "The eleven per-bar distributional demos used the listed rows rather than the contiguous ladder the pages define, so edited profiles with gaps or repeated prices disagreed with the formula.",
+      "action": "Demos now evaluate on the ladder; test added."
+    },
+    {
+      "page": "footprint/local-resistance-up-bar",
+      "severity": "minor",
+      "finding": "Flag, curvature and DCT pages listed references under Variants.",
+      "action": "Moved to References."
+    }
+  ]
+}

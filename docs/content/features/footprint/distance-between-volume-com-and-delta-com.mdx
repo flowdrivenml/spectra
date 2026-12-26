@@ -1,0 +1,100 @@
+---
+status: proposed
+description: The absolute price distance between the volume-weighted and signed-delta-weighted centers of a footprint.
+nav: Volume-to-delta center distance
+kind: feature
+inputs: trades
+operators: weighted-accumulator, distance
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: COMDistance
+preview: \lvert\mu_V-\mu_\Delta\rvert
+---
+# Distance Between Volume COM and Delta COM
+
+## Summary
+
+A gap between where volume traded and where the signed delta moment falls.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Distance Between Volume COM and Delta COM”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{COMDistance} = \lvert\text{VolumeCOM}-\text{DeltaCOM}\rvert
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+D=\lvert\mu_V-\mu_\Delta\rvert,
+\qquad
+\mu_V=\frac{\sum_i p_iV_i}{V},
+\qquad
+\mu_\Delta=\frac{\sum_i p_i\Delta_i}{\sum_i\Delta_i}
+$$
+
+in price units.
+
+**Correction.** It inherits the defect of the [signed delta center](delta-center-of-mass-signed.mdx): when buying and selling nearly offset, $D$ can exceed the height of the bar by any factor, for reasons that have nothing to do with absorption or rejection. The draft's definition is preserved, and the bounded variant below is recommended for research use.
+
+## Algorithm
+
+Keep the four running sums for the two centers against one origin; subtract at the close.
+
+## Missing data and numerical behaviour
+
+Undefined when volume or total delta is zero.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+$\mu_V=101.6$ and $\mu_\Delta=103.5$, so $D=1.9$. The bounded variant gives $\lvert101.6-101.4\rvert=0.2$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/distance-between-volume-com-and-delta-com" />
+
+## Variants
+
+**Bounded variant** $D'=\lvert\mu_V-\mu_{\lvert\Delta\rvert}\rvert\le p_{high}-p_{low}$. Writing $M=\sum_i\min(B_i,S_i)$ and $\mu_M$ for the center weighted by those minima, the identity $V_i=\lvert\Delta_i\rvert+2\min(B_i,S_i)$ gives, for $A,M>0$,
+
+$$
+\mu_V-\mu_{\lvert\Delta\rvert}=\frac{2M}{V}\,\big(\mu_M-\mu_{\lvert\Delta\rvert}\big),
+$$
+
+so $D'$ is the displacement between two-sided and one-sided volume, scaled by the two-sided share.
+
+## Limitations
+
+Reading a large distance as absorption or rejection is a hypothesis to test, not a property of the formula.
+
+## Validation
+
+Verify the identity on fixtures and that the bounded variant never exceeds the ladder height.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Volume center](volume-center-of-mass.mdx), [absolute-delta center](absolute-delta-center-of-mass.mdx).

@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Average displayed size over an interval, weighted by how long each state lasted.
+nav: Time-weighted visible liquidity
+kind: feature
+inputs: l2
+operators: weighted-accumulator
+depends: spatial/depth-profile
+output: field
+incremental: yes
+time: O(changed levels) per book
+memory: O(N)
+clock: book update
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: time-weighted depth; TWAD
+preview: \bar D=\sum D_n\Delta t_n/\sum\Delta t_n
+---
+
+# Time-weighted visible liquidity
+
+## Formulation
+
+For a piecewise-constant state that holds from each book until the next,
+
+$$
+\bar D[b] = \frac{\int_I D_t[b]\,o_t[b]\,dt}{\int_I o_t[b]\,dt}
+= \frac{\sum_n D_n[b]\,(t_{n+1} - t_n)}{\sum_n (t_{n+1} - t_n)}
+$$
+
+over the observed time of interval $I$, including the state in force at its start and clipping the last one at its end. The [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid.md) writes $\frac{1}{\Delta T}\int D_t[b]\,dt$; that equals this only when the bucket is observed for the whole interval. The FinThesis prototype returns quantity times nanoseconds per bucket and leaves the division to the caller ([source](https://github.com/flowdrivenml/finthesis/blob/e8e191bb/engine/src/research/spectra/src/spatial.rs)).
+
+## Algorithm
+
+```text
+on book at t:
+    integral += D * (t - t_prev)     # previous state, not the new one
+    observed += (t - t_prev)
+    D, t_prev = sizes of new book, t
+at boundary T: add D * (T - t_prev) without changing D
+```
+
+## Worked example
+
+Bid size 10 from 0 ms, 30 from 100 ms, 10 from 200 ms, sampled at 1000 ms: $(10\cdot100 + 30\cdot100 + 10\cdot800)/1000 = 12$. Averaging the three published values would give 16.7.
+
+## Demonstration
+
+<FeatureDemo id="spatial/time-weighted-depth" />
+
+## Availability and gaps
+
+Available at the boundary. A gap stops the integral; time without a valid state counts in neither numerator nor denominator, and the covered fraction is reported. Updates sharing a timestamp contribute zero duration except the last.
+
+## Limitations
+
+States hidden inside the feed's publication interval are absent.
+
+## Related
+
+[Spatial state](spatial-state.mdx) · [Time EWMA](../operators/time-ewma.mdx) · [Historical liquidity distribution](historical-liquidity-distribution.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

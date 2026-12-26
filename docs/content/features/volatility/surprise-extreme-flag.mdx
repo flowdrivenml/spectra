@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Indicator that the volatility surprise rank exceeds 0.9.
+kind: feature
+inputs: features
+operators: quantile
+depends: volatility/surprise-quantile-rank
+output: event
+incremental: yes
+time: O(1) after the rank
+memory: O(w) shared with the rank
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: surprise_extreme_flag
+preview: \mathbf{1}[q^{(S)}_t>0.9]
+---
+
+# Extreme surprise flag
+
+## Summary
+
+A relative shock event. It is one-sided: unusually low surprise is not flagged.
+
+## Provenance
+
+`surprise_extreme_flag` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “surprise_extreme_flag”.
+
+## Formulation
+
+$$\mathbf{1}[q^{(S)}_t>0.9]$$
+
+with the [surprise rank](surprise-quantile-rank.mdx). The flag says the surprise is high for this window, not that it is positive: in a window of negative surprises the least negative one fires.
+
+## State, timing and missing data
+
+A stateless comparison on the current rank; its warm-up, window memory and gap reset are those of the rank. Null rank gives a null flag, not 0.
+
+## Edge cases and limitations
+
+The draft suggests using it as a structural reset trigger. If it resets the estimator that produced it, the feedback must be specified and the flag applied only to later events.
+
+## Worked example
+
+Surprises 0.1, 0, −0.1, 0.05, 0.5 with $w=5$: $q=1$, flag 1.
+
+## Demonstration
+
+<FeatureDemo id="volatility/surprise-extreme-flag" />
+
+## Output
+
+`surprise_extreme_flag`, unit: flag (0 or 1), one value per completed bar, available at its close.
+
+## Validation
+
+Same events as the top-decile flag of the variance shock ratio.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Surprise rank](surprise-quantile-rank.mdx).

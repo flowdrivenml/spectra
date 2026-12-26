@@ -1,0 +1,90 @@
+---
+status: proposed
+description: Low-degree fit of delta magnitude against price offset near the close.
+nav: Abs-delta polyfit
+kind: feature
+inputs: trades
+operators: absolute-value,polynomial-fit
+depends: footprint/representation, footprint/local-window-state
+output: scalar
+incremental: yes
+time: O(k) per bar close
+memory: O(P) remembered price levels
+clock: bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+preview: \lvert\tilde\Delta_x\rvert=a+bx+cx^2+e_x
+---
+
+# Polynomial fit of the absolute-delta profile
+
+## Summary
+
+Low-degree fit of delta magnitude against price offset near the close.
+
+## Provenance
+
+Heading "Low-Order Polynomial Fit (|Delta| Profile)" of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), local-window indicators around the close.
+
+## Inputs and notation
+
+Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume (the draft's $\tilde v^{ask}$, $\tilde v^{bid}$), $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
+
+## Formulation
+
+Fit $y_x=a+bx+cx^2+e_x$ by least squares over $x=-k..k$, with $y=\lvert\tilde\Delta_x\rvert$. With $P_2(x)=x^2-k(k+1)/3$:
+
+$$b=\frac{\sum x\,y_x}{\sum x^2},\qquad c=\frac{\sum P_2(x)\,y_x}{\sum P_2(x)^2},\qquad a=\bar y-c\,\frac{k(k+1)}{3}.$$
+
+For $d=1$, $b$ is unchanged and $a=\bar y$. For $d=2$, $b$ is the slope of the parabola at the close. Degree $d$ needs $k\ge1$. Unlike the volume and signed-delta fits, these coefficients are not listed elsewhere in the draft. The absolute value is taken before fitting and the operation is not linear in the buy and sell profiles.
+
+## Computation
+
+```text
+at each bar close:
+    update the per-price memory with the closed bar
+    read offsets -k..k around the close, using 0 for absent prices
+    evaluate the formula above
+```
+
+| Parameter | Meaning | Domain |
+| --- | --- | --- |
+| $k$ | window half-width in grid levels | integer, at least 1 unless stated |
+| $h$ | half-life of the per-price memory, in bars | positive; $\lambda=1-2^{-1/h}$ |
+| $d$ | polynomial degree | $1$ or $2$ |
+
+No empirical default is proposed; demonstration values are illustrative.
+
+- **State and warm-up:** the per-price memory, plus any state named above. The memory starts at zero, the canonical convention of the [state page](local-window-state.mdx), which also gives the first-bar-seeded variant.
+- **Availability:** after the last trade of bar $t$ and the bar's closing boundary. It must not be joined to any earlier timestamp.
+- **Missing data:** unknown-side trades are not assigned to $B$ or $S$; report their volume. After a feed gap or grid change, reset the memory and warm up again.
+- **Complexity:** O(k) per bar close; memory grows with the number of remembered prices $P$ (lazy decay avoids touching all of them each bar).
+
+## Worked example
+
+Window memory at offsets $x=-2,\dots,2$ around close 100 (tick 1): $\tilde B=(2,3,5,0,12)$, $\tilde S=(6,1,5,0,4)$, so $\tilde V=(8,4,10,0,16)$ and $\tilde\Delta=(-4,2,0,0,8)$. Magnitudes $(4,2,0,0,8)$ give $a\approx-0.343$, $b=0.6$, $c\approx1.571$: the fitted value at the close is negative although the data are non-negative.
+
+## Demonstration
+
+The edited profile is read as the memory state $(\tilde B,\tilde S)$ at a bar close.
+
+<FeatureDemo id="footprint/local-abs-delta-polyfit" />
+
+## Limitations and validation
+
+Sign information is discarded. The negative fitted values in the example show why coefficients should not be read as predicted magnitudes.
+
+An automated test reproduces the worked example on the demonstration.
+
+## Implementation status
+
+Website demonstration only; no production implementation.
+
+## Related
+
+- [Polynomial fit of the signed-delta profile](local-delta-polyfit.mdx): signed version.
+- [Cosine-transform coefficients of the absolute-delta profile](local-abs-delta-dct.mdx): cosine basis.
+- [Local window state](local-window-state.mdx): the shared memory.
+- [Footprint representation](representation.mdx): grid, sides and notation.

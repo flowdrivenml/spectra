@@ -1,0 +1,63 @@
+---
+status: proposed
+description: Change of net signed flow rate between consecutive intervals.
+kind: feature
+inputs: trades
+operators: differencing
+depends: order-flow/volume-delta
+output: series
+incremental: delayed
+time: O(1) per event
+memory: O(1)
+clock: interval close
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: a_k = (r_k - r_{k-1})/\tau
+---
+# Flow acceleration
+
+## Summary
+
+Whether net flow per second is rising or falling.
+
+## Formulation
+
+For consecutive completed intervals of length $\tau$ with volume delta $\Delta_k$, the rate is $r_k = \Delta_k / \tau$ and
+
+$$
+a_k = \frac{r_k - r_{k-1}}{\tau} = \frac{\Delta_k - \Delta_{k-1}}{\tau^2}
+$$
+
+in quantity per second squared. For unequal lengths divide by the distance between interval midpoints, $(\tau_k + \tau_{k-1})/2$. With event or volume bars, state the clock: per-bar differences without duration are not accelerations.
+
+A smoother alternative is the difference between a fast and a slow [time-decayed](../operators/time-ewma.mdx) rate. It is a band-pass filter, not a derivative, and needs its own name.
+
+## Temporal behaviour and missing data
+
+Available at the close of interval $k$. A live interval without trades has $\Delta = 0$; a gapped interval has no rate, and no difference is taken across it.
+
+## Numerical behaviour
+
+Differencing amplifies noise: for independent equal-variance rates the variance of $r_k - r_{k-1}$ is twice that of $r_k$.
+
+## Worked example
+
+Net flows $10, 30, 20$ in 10-second intervals: rates $1, 3, 2$; accelerations $0.2$ then $-0.1$.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/flow-acceleration" />
+
+## Output
+
+`flow_rate`, `flow_acceleration`.
+
+## Limitations
+
+Very sensitive to the choice of $\tau$.
+
+## Implementation status
+
+Demonstration on this page.

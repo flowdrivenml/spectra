@@ -1,0 +1,60 @@
+---
+status: proposed
+nav: Aggressor VPIN
+description: VPIN with buy and sell volume taken from the exchange aggressor flag, including the Toxicflow conventions.
+kind: feature
+inputs: trades
+operators: rolling-sum, absolute-value
+depends: toxicity/vpin, structural/trade-direction
+output: series
+incremental: yes
+time: amortized O(1) per trade
+memory: O(n)
+clock: completed volume bucket
+provenance: toxicflow
+review: verified
+fitted: no
+implementation: toxicflow
+preview: s_i \in \{-1,+1\}\ \text{from the venue}
+---
+# Aggressor-classified VPIN
+
+## Summary
+
+[VPIN](vpin.mdx) where each trade's side is the venue's aggressor flag. It is a variant of the published measure, which [estimates sides in bulk](bulk-volume-vpin.mdx).
+
+## Formulation
+
+$$
+\text{VPIN}_\tau = \frac{1}{nV} \sum_{j=\tau-n+1}^{\tau} \lvert V^B_j - V^S_j \rvert
+$$
+
+with [buckets](equal-volume-buckets.mdx) filled by $s_i v_i$, $s_i$ as [reported](../structural/trade-direction.mdx). No price model or tick rule is involved. Trades reported as aggregates carry one flag for several fills.
+
+## Toxicflow forms
+
+At commit `19b5ce2` the same splitting and averaging are used with three sources of $V$ <Status value="implemented" where="Toxicflow" />:
+
+| Form | $V$ | Note |
+| --- | --- | --- |
+| [`volume_buckets`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/metrics.rs) | Session volume divided by the bucket count | Uses the future |
+| [Market-making simulation](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/strategy.rs) | Calibration-window volume divided by the bucket count | Frozen after calibration |
+| `LiveVpin` | Constant at construction | Online, keeps the open bucket between calls |
+
+`vpin` averages the buckets available while the window is filling; the strict form here gives no value until $n$ are complete. Which one is used must be recorded. Its robustness study reports that the mean level rises as buckets get smaller and that the two bucket-volume forms give quite different levels.
+
+## Missing data
+
+Unknown sign: not placed in a bucket (proposed). Gap: drop the open bucket, and under the strict form also restart the window.
+
+## Worked example
+
+$V = 10$, $n = 2$: buy 6, sell 7, buy 2, buy 9 give imbalances 0.2 and 0.4, so the first value, 0.3, appears at the fourth trade.
+
+## Demonstration
+
+<FeatureDemo id="toxicity/aggressor-vpin" />
+
+## Related
+
+[VPIN](vpin.mdx) · [Directional proxies](directional-toxicity.mdx)

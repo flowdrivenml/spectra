@@ -1,0 +1,88 @@
+---
+status: proposed
+description: Traded volume in levels strictly above and strictly below the bar's volume-weighted average price.
+nav: Volume above and below VWAP
+kind: feature
+inputs: trades
+operators: sum, weighted-accumulator
+depends: footprint/representation
+output: vector
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: VolAboveVWAP; VolBelowVWAP
+preview: \big(\sum_{p_i>\text{VWAP}}V_i,\;\sum_{p_i<\text{VWAP}}V_i\big)
+---
+# Volume Above vs Below VWAP
+
+## Summary
+
+How much volume traded on each side of the bar's average price.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Volume Above vs Below VWAP”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{VolAboveVWAP}=\sum_{p_i>p_{VWAP}}v_i,\quad\text{VolBelowVWAP}=\sum_{p_i<p_{VWAP}}v_i
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+V^{\uparrow}_{vw}=\sum_{p_i>\bar p}V_i,\qquad V^{\downarrow}_{vw}=\sum_{p_i<\bar p}V_i,\qquad \bar p=\text{bar VWAP}
+$$
+
+Levels with $p_i=\bar p$ count for neither. The distance-weighted sums on the two sides are equal by the definition of a weighted mean, $\sum_{p_i>\bar p}V_i(p_i-\bar p)=\sum_{p_i<\bar p}V_i(\bar p-p_i)$, when $\bar p$ is computed from the same representative prices. The plain volumes need not be equal: their difference reflects a skewed profile.
+
+## Algorithm
+
+Keep per-level volumes and the price-volume sum; compare each level with the VWAP at the close.
+
+## Missing data and numerical behaviour
+
+Use one VWAP definition and record it: from exact trade prices, or from bucket prices ([volume center](volume-center-of-mass.mdx)). Near the boundary level the two can assign a whole node to different sides when buckets are coarse. Compare exactly, for example $p_iV>\sum_jp_jV_j$ in integers.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+$\bar p=101.6$ (one-tick buckets, so bucket and trade VWAP agree). Above: $10+0+10=20$; below: $10+20=30$. The demonstration headline is the upper sum.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/volume-above-vs-below-vwap" />
+
+## Variants
+
+The bar's VWAP may be supplied by the sampling layer; a session VWAP is a different reference with its own availability rules.
+
+## Limitations
+
+The draft mentions value area. This split is not the market-profile value area, which is a band containing a chosen share of volume.
+
+## Validation
+
+Check the balance identity for distance-weighted volume and reconciliation including the at-VWAP level.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Volume center](volume-center-of-mass.mdx), [volume above and below close](volume-above-vs-below-close.mdx).

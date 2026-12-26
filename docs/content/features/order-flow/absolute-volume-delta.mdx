@@ -1,0 +1,66 @@
+---
+status: proposed
+description: Magnitude of the net signed volume of a window, without its direction.
+kind: feature
+inputs: trades
+operators: sum, absolute-value
+depends: order-flow/volume-delta
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each trade
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: absolute delta; unsigned imbalance
+preview: \lvert B - S \rvert
+---
+# Absolute volume delta
+
+## Summary
+
+How far a window was from balance, ignoring which side.
+
+## Formulation
+
+$$
+\lvert \Delta_W \rvert = \lvert B_W - S_W \rvert
+$$
+
+With $V' = B + S$ the classified volume,
+
+$$
+\lvert B - S \rvert = V' - 2 \min(B, S)
+$$
+
+so magnitude, classified volume and two-sided volume $\min(B,S)$ are algebraically dependent: any two give the third. The footprint catalogue uses the same identity level by level.
+
+Two sums over several windows must not be confused:
+
+$$
+\Big\lvert \sum_k \Delta_k \Big\rvert \le \sum_k \lvert \Delta_k \rvert
+$$
+
+The left side is the absolute delta of the merged window; the right side grows with every alternation and depends on the window length.
+
+## Temporal behaviour and missing data
+
+Take the absolute value **after** the window closes. Sums restart at every feed segment: flow during an outage is unknown, so a value that spans it would be wrong rather than merely stale.
+
+## Worked example
+
+The example tape is (price in ticks, size, side): (100, 4, +1), (101, 2, +1), (101, 6, −1), (100, 1, unknown), (102, 3, +1), then a feed gap, then (104, 5, −1). Values are 4, 6, 0, 0, 3, then 5.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/absolute-volume-delta" />
+
+## Output
+
+`abs_volume_delta` (quantity units).
+
+## Implementation status
+
+Demonstration on this page. It is the statistic thresholded by [volume imbalance bars](../sampling/volume-imbalance-bars.mdx).

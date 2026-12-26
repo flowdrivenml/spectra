@@ -1,0 +1,60 @@
+---
+status: proposed
+description: A symmetric, finite comparison of two distributions through their mixture.
+kind: feature
+inputs: features
+operators: histogram, distance, entropy-estimator
+depends: information/kl-divergence
+output: scalar
+incremental: yes
+time: O(K)
+memory: O(K)
+clock: window close
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: JSD
+preview: \mathrm{JSD} = H(M) - \tfrac12(H(P)+H(Q))
+---
+
+# Jensen–Shannon divergence
+
+## Summary
+
+A symmetric, always finite comparison of two distributions: the average KL divergence of each from their mixture.
+
+## Formulation
+
+$$
+M = \tfrac12(P+Q), \qquad \mathrm{JSD}(P,Q) = \tfrac12 D_{\mathrm{KL}}(P\Vert M) + \tfrac12 D_{\mathrm{KL}}(Q\Vert M) = H(M) - \tfrac12\left(H(P)+H(Q)\right)
+$$
+
+In bits, $0 \le \mathrm{JSD} \le 1$: zero for identical distributions, one for disjoint supports. $\sqrt{\mathrm{JSD}}$ is a metric.
+
+## Inputs and computation
+
+Two count vectors on the same alphabet; $O(K)$ per evaluation. No pseudo-count is needed for finiteness. Each window must be non-empty.
+
+## Finite samples
+
+Two samples from the same distribution give a positive value that grows with $K$ and shrinks with sample size. Compare with a null built from shuffled or earlier window pairs before calling a value large.
+
+## Worked example
+
+Counts $(1,0)$ and $(0,1)$: $M = (0.5, 0.5)$, $H(M) = 1$, $H(P) = H(Q) = 0$, so JSD $= 1$ bit.
+
+<FeatureDemo id="information/js-divergence" />
+
+## Limitations
+
+Ignores the order of the categories: moving depth by one level or by twenty levels out of the current support gives the same value. For ordered bins see the cumulative distance on [distribution distances](../statistics/distributional-divergence.mdx).
+
+## References
+
+- J. Lin, "Divergence measures based on the Shannon entropy", *IEEE Transactions on Information Theory* 37(1), 145–151, 1991. [DOI](https://doi.org/10.1109/18.61115). Defines the divergence and its bounds.
+- D. M. Endres and J. E. Schindelin, "A new metric for probability distributions", *IEEE Transactions on Information Theory* 49(7), 1858–1860, 2003. [DOI](https://doi.org/10.1109/TIT.2003.813506). Shows that its square root is a metric.
+
+## Related
+
+[KL divergence](kl-divergence.mdx), [distance operator](../operators/distance.mdx).

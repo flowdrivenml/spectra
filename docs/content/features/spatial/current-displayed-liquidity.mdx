@@ -1,0 +1,44 @@
+---
+status: proposed
+description: The latest published size at a price, with its validity and age.
+nav: Current displayed liquidity
+kind: feature
+inputs: trades,l2
+depends: spatial/cumulative-liquidity-history
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(P)
+clock: book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: none
+preview: D_t(p)
+---
+
+# Current displayed liquidity
+
+## Formulation
+
+$$
+D_t(p) = D_{n}(p), \qquad n = \max\{n : t_n \le t\}
+$$
+
+With it report the coverage flag $o_t(p)$ and the age $t - t_n$ of the book. Outside coverage there is no value; inside coverage an unlisted price is 0 ([coverage rules](spatial-state.mdx)).
+
+## Behaviour
+
+This is the only field of the [history record](cumulative-liquidity-history.mdx) that forgets: it is overwritten by each book. A staleness limit turns an old value into no value. A gap or resync invalidates it until a new snapshot.
+
+## Example
+
+After books showing 30 then 4 at price 99, the current value is 4; a later book whose lowest listed bid is 100 makes price 99 unknown, not 0.
+
+## Related
+
+[Depth profile](depth-profile.mdx) · [Visible liquidity](../liquidity/visible-liquidity.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

@@ -1,0 +1,94 @@
+---
+status: proposed
+description: Price distance between the volume-weighted 10th and 90th percentiles of a bar.
+nav: Volume span 10–90
+kind: feature
+inputs: trades, bars
+operators: cumulative-sum, quantile, difference
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(L log L) per bar close
+memory: O(L) per open bar
+clock: bar close
+provenance: adaptation
+review: corrected
+fitted: no
+implementation: demonstration
+preview: p_{0.9}-p_{0.1}
+---
+# Quantile Span of Volume Profile (10–90%)
+
+## Summary
+
+Price width between the points with 10% and 90% of the bar's volume at or below them.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section G, heading “Quantile Span of Volume Profile (10–90%)”. Drafted formula:
+
+$$
+F_v(p_{10})=0.10,\;F_v(p_{90})=0.90,\qquad p_{90}-p_{10}
+$$
+
+## Formulation
+
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+
+Order levels by price. With mass $m_i\ge0$ and $F(p)=\sum_{p_i\le p}m_i/\sum_i m_i$, define the quantile as the first level price reaching the share:
+
+$$
+p_q=\min\{p_i:\;F(p_i)\ge q\},\qquad 0<q<1.
+$$
+
+Here $m_i=v_i$ and $\mathrm{Span}=p_{q_{hi}}-p_{q_{lo}}$ with $q_{lo}=0.1$, $q_{hi}=0.9$, in price units (ticks in the demonstration).
+
+## Corrections, alternatives and interpretation
+
+The draft asks for $F(p_{10})=0.10$ exactly. On discrete levels no such price usually exists, so the inverse-CDF rule above is made explicit; it returns a traded level. Interpolating inside price buckets is a different, continuous convention (Hyndman and Fan catalogue several sample-quantile rules) and gives different numbers. The interval holds at least 80% of volume, but it is not the narrowest interval that does (that would be a highest-density region, unlike the "value area" of market-profile practice).
+
+## Parameters
+
+| Symbol | Unit | Domain | Default |
+| --- | --- | --- | --- |
+| $q_{lo}, q_{hi}$ | fraction | $0<q_{lo}<q_{hi}<1$ | 0.1, 0.9 (drafted) |
+
+## State, timing and missing data
+
+A reducer over one completed bar: accumulate $B_i,S_i$ per price while the bar is open, evaluate at the close (O(L log L) per bar close). The value is available at the close and no state crosses bars. A bar with unknown-side or missing trades follows the [representation](representation.mdx) policy; a bar cut by a feed gap is not published.
+
+## Worked example
+
+The demonstration bar has five price levels (ticks 100 to 104), written as buy/sell: $2/6$, $5/5$, $14/6$, $0/0$, $2/0$. So $v=(8,10,20,0,2)$, $\delta=(-4,0,8,0,2)$, $\sum v=40$ and $\sum\lvert\delta\rvert=14$. Cumulative shares by price are $(0.2,0.45,0.95,0.95,1)$. $p_{0.1}=100$, $p_{0.9}=102$, so the span is $2$ ticks.
+
+Result: $2$ ticks.
+
+## Demonstration
+
+<FeatureDemo id="footprint/quantile-span-of-volume-profile-10-90" />
+
+## Output
+
+One scalar per bar: price difference, $\ge0$, undefined for a bar without volume.
+
+## Limitations
+
+Jumps by whole levels when a cumulative share crosses the threshold. Not comparable across instruments unless expressed in basis points or volatility units.
+
+## Validation
+
+- Non-negative and at most the bar's high minus low.
+- Shifting every price by a constant leaves it unchanged.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) keeps only signed net volume per bucket, which is not enough for this feature.
+
+## References
+
+- R. J. Hyndman and Y. Fan. Sample Quantiles in Statistical Packages. The American Statistician 50(4), 361–365, 1996. [doi:10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566). Catalogue of sample-quantile conventions.
+
+## Related
+
+[quantile span of absolute delta profile](quantile-span-of-absolute-delta-profile.mdx), [interquartile width of activity 25 75](interquartile-width-of-activity-25-75.mdx), [quantile operator](../operators/quantile.mdx).

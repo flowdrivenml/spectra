@@ -1,0 +1,70 @@
+---
+status: proposed
+description: A vector of relative clock velocities describing the current mix of market activity.
+kind: feature
+inputs: trades, l2
+operators: rolling-sum, ratio, log-transform
+depends: clocks/relative-clock-velocity
+output: vector
+incremental: yes
+time: O(K) per event
+memory: O(events in (K+1)h)
+clock: events and timers
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: m_t=(\ln\rho_1,\dots,\ln\rho_K)
+---
+
+# Multi-clock state representation
+
+## Summary
+
+One number per clock, on a common dimensionless scale.
+
+## Formulation
+
+$$
+m_t=\bigl(\ln\rho_1(t),\dots,\ln\rho_K(t)\bigr)
+$$
+
+with [relative velocities](relative-clock-velocity.mdx) $\rho_k$. The origin is business as usual. The norm $\lVert m_t\rVert_2$ says how unusual overall activity is; differences of components are the pairwise [divergences](activity-divergence.mdx), so no pair needs separate storage. The mean of the components is a common speed, and the residuals around it describe the mix.
+
+A component is **missing**, not zero, when its $\rho$ is zero or undefined. The norm is then undefined unless a variant states otherwise.
+
+## Parameters
+
+The list of clocks, and $h$ and $K$ per clock. Clocks that advance on the same events are strongly dependent; including both volume and notional mostly counts one thing twice.
+
+## State and complexity
+
+One rolling sum per clock: $O(K)$ per event.
+
+## Temporal behaviour and missing data
+
+The vector is read at one instant, all components from the same event prefix. It can be sampled by any [sampling rule](../sampling/multi-clock.mdx).
+
+## Worked example
+
+Clocks trades, book updates and volume with $\rho=(2/3,\ 5/2,\ 2/9)$ give $m=(-0.405,\ 0.916,\ -1.504)$ and $\lVert m\rVert\approx 1.81$.
+
+## Demonstration
+
+<FeatureDemo id="clocks/multi-clock-state" />
+
+## Output
+
+Vector of $K$ values with a validity mask. It can enter the [market state vector](../geometry/state-vector.mdx) and any [distance](../geometry/index.mdx).
+
+## Limitations
+
+Equal weighting of components is a choice. A Mahalanobis metric accounts for their dependence at the price of an estimated covariance.
+
+## Validation
+
+Rescaling any clock's units leaves $m_t$ unchanged.
+
+## Implementation status
+
+Proposed; website demonstration only.

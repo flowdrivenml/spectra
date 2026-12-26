@@ -1,0 +1,91 @@
+---
+status: proposed
+description: Smoothed ratio of per-level absolute delta memory to total volume memory near the close.
+nav: Imbalance magnitude
+kind: feature
+inputs: trades
+operators: ratio,ewma
+depends: footprint/representation, footprint/local-window-state
+output: scalar
+incremental: yes
+time: O(k) per bar close
+memory: O(P) remembered price levels
+clock: bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: LocalImbalanceMag; ImbalanceMagEWMA
+preview: \mathrm{EWMA}\Big(\frac{\sum\lvert\tilde\Delta_i\rvert}{\sum\tilde V_i+\varepsilon}\Big)
+---
+
+# EWMA of local imbalance magnitude
+
+## Summary
+
+Smoothed ratio of per-level absolute delta memory to total volume memory near the close.
+
+## Provenance
+
+Heading "EWMA of Local Imbalance Magnitude" of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), local-window indicators around the close.
+
+## Inputs and notation
+
+Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume (the draft's $\tilde v^{ask}$, $\tilde v^{bid}$), $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
+
+## Formulation
+
+$$m_t=\frac{\sum_{\mathcal I_k}\lvert\tilde\Delta_i^{(t)}\rvert}{\sum_{\mathcal I_k}\tilde V_i^{(t)}+\varepsilon},\qquad \bar m_t=\bar m_{t-1}+\lambda_s(m_t-\bar m_{t-1})$$
+
+Since $\tilde B,\tilde S\ge0$ and share one decay, $\lvert\tilde\Delta_i\rvert\le\tilde V_i$, hence $0\le m_t\lt1$ for $\varepsilon\gt0$. It is not $\lvert\sum\tilde\Delta\rvert/\sum\tilde V$: buying at one price and selling at another both count.
+
+This smooths a ratio of smoothed quantities: two layers of memory. A quiet bar scales numerator and denominator by $1-\lambda$, so $m_t$ moves only through $\varepsilon$, falling as the window ages.
+
+## Computation
+
+```text
+at each bar close:
+    update the per-price memory with the closed bar
+    read offsets -k..k around the close, using 0 for absent prices
+    evaluate the formula above
+```
+
+| Parameter | Meaning | Domain |
+| --- | --- | --- |
+| $k$ | window half-width in grid levels | integer, at least 1 unless stated |
+| $h$ | half-life of the per-price memory, in bars | positive; $\lambda=1-2^{-1/h}$ |
+| $\varepsilon$ | denominator guard in volume units | positive |
+| $\lambda_s$ | outer smoothing weight (unspecified in the draft) | $(0,1]$ |
+
+No empirical default is proposed; demonstration values are illustrative.
+
+- **State and warm-up:** the per-price memory, plus any state named above. The memory starts at zero, the canonical convention of the [state page](local-window-state.mdx), which also gives the first-bar-seeded variant.
+- **Availability:** after the last trade of bar $t$ and the bar's closing boundary. It must not be joined to any earlier timestamp.
+- **Missing data:** unknown-side trades are not assigned to $B$ or $S$; report their volume. After a feed gap or grid change, reset the memory and warm up again.
+- **Complexity:** O(k) per bar close; memory grows with the number of remembered prices $P$ (lazy decay avoids touching all of them each bar).
+
+## Worked example
+
+Demonstration with $k=2$, $h=1$ (so $\lambda=1/2$). The memory starts at zero. Bar 1 (opens 99, closes 100) sells 4 at 99 and buys 8 at 102 and 2 at 100, so over prices 98 to 102 it becomes $\tilde B=(0,0,1,0,4)$, $\tilde S=(0,2,0,0,0)$. Bar 2 buys 6 at 101 and sells 2 at 99 and 2 at 100 (opens 101, closes 100), giving $\tilde B=(0,0,0.5,3,2)$, $\tilde S=(0,2,1,0,0)$. With $\varepsilon=1$, $m_1=7/8$ and $m_2=7.5/9.5=15/19$. The demonstration sets $\lambda_s=\lambda=1/2$ and starts the outer average at $\bar m_1=m_1$ (a choice, since the draft gives none), so the result is $(7/8+15/19)/2\approx0.832$.
+
+## Demonstration
+
+Trades fill the current bar; each timer event closes it and emits a value.
+
+<FeatureDemo id="footprint/local-imbalance-magnitude" />
+
+## Limitations and validation
+
+With little volume, single-sided prints push the ratio towards 1 and $\varepsilon$ sets the level. It carries no direction.
+
+An automated test reproduces the worked example on the demonstration.
+
+## Implementation status
+
+Website demonstration only; no production implementation.
+
+## Related
+
+- [EWMA of local sign stability](local-sign-stability.mdx): direction stability.
+- [Local window state](local-window-state.mdx): the shared memory.
+- [Footprint representation](representation.mdx): grid, sides and notation.

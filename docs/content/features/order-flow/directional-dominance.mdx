@@ -1,0 +1,74 @@
+---
+status: proposed
+description: A three-state label derived from flow asymmetry with separate entry and exit thresholds.
+kind: feature
+inputs: features
+operators: clipping
+depends: order-flow/flow-asymmetry
+output: event
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each input update
+provenance: adaptation
+review: corrected
+fitted: no
+implementation: demonstration
+preview: D_t \in \{-1,0,1\}
+---
+# Directional dominance
+
+## Summary
+
+A discrete state — buy-dominant, balanced or sell-dominant — read from a bounded imbalance such as [flow asymmetry](flow-asymmetry.mdx).
+
+## Provenance
+
+Adapted from the optional classification in the [original asymmetry draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_assymetry_flow_synced.md), which used $\mathrm{AI} > \theta_{high}$, $\mathrm{AI} < -\theta_{high}$ and $\lvert \mathrm{AI} \rvert < \theta_{flat}$. When $\theta_{flat} < \theta_{high}$, those three rules leave values between the two thresholds without any label.
+
+## Formulation
+
+With $0 \le \theta_{off} \le \theta_{on} \le 1$ and state $D_t \in \{-1, 0, 1\}$:
+
+$$
+D_t =
+\begin{cases}
+1 & x_t > \theta_{on} \\
+-1 & x_t < -\theta_{on} \\
+0 & D_{t-1} x_t < \theta_{off} \text{ and } D_{t-1} \ne 0 \\
+D_{t-1} & \text{otherwise}
+\end{cases}
+$$
+
+Cases apply in order. The hysteresis band stops the label flickering around one threshold.
+
+## Parameters
+
+| Symbol | Meaning | Domain |
+| --- | --- | --- |
+| $\theta_{on}$ | Entry threshold | 0 to 1 |
+| $\theta_{off}$ | Exit threshold, at most $\theta_{on}$ | 0 to 1 |
+
+## Initialization and recovery
+
+$D_0 = 0$. A gap or an invalid input resets the state to unknown, which is distinct from balanced.
+
+## Worked example
+
+Readings $0.2, 0.7, 0.45, 0.25, -0.8$ with $\theta_{on} = 0.6$ and $\theta_{off} = 0.3$ give states $0, 1, 1, 0, -1$: at 0.45 the buy state persists, at 0.25 it ends.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/directional-dominance" />
+
+## Output
+
+`dominance` in $\{-1,0,1\}$, `state_age`.
+
+## Limitations
+
+A thresholded transform of its input; it adds no information and discards magnitude. Thresholds are illustrative, not recommended.
+
+## Implementation status
+
+Demonstration on this page.

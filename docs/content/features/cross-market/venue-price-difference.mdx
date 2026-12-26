@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Signed difference between two venues' mid-prices.
+kind: feature
+inputs: quotes, multi-venue
+operators: difference
+depends: structural/mid-price
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: quote updates of either venue, timers
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: m^A-m^B
+---
+
+# Cross-venue price difference
+
+## Summary
+
+Signed difference between two venues' mid-prices.
+
+## Formulation
+
+$$\Delta m_t=m^A_t-m^B_t$$
+
+In price units of the common quote currency. Antisymmetric in the venues. For several venues, report each against one declared reference rather than all pairs.
+
+## Algorithm, state and complexity
+
+Keep the latest valid two-sided quote and receipt time per venue. On each update or timer, check both ages and evaluate: $O(1)$ per event for two venues.
+
+## Temporal behaviour and missing data
+
+As-of alignment on one receipt clock under the [comparability contract](index.mdx). Undefined when a venue has no quote, a crossed or one-sided quote, a stale quote, or after its gap until a new quote arrives.
+
+## Worked example
+
+Mids 1001 (A) and 1002 (B) give $-1$. After A moves to 1005 the value is $+3$. When both quotes are older than 1 s it is undefined.
+
+## Demonstration
+
+<FeatureDemo id="cross-market/venue-price-difference" />
+
+## Variants
+
+Last-trade prices can replace mids for trade-only data; they are then dated by each venue's last trade, usually with much larger and unequal ages.
+
+## Limitations
+
+Not executable: it ignores spreads, fees, transfer and depth. Depends on price level; use [basis points](venue-mid-divergence.mdx) to compare instruments.
+
+## Validation
+
+Undefined whenever a leg is older than the limit; prefix invariance; swapping the venue labels has the stated effect.
+
+## Implementation status
+
+Proposed for Spectra; website demonstration only.

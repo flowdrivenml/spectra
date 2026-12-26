@@ -1,0 +1,104 @@
+---
+status: proposed
+description: Recursive mean, variance and regression under geometric discounting, with explicit weight normalization.
+nav: Exponentially weighted estimation
+kind: feature
+inputs: features
+operators: ewma, weighted-accumulator
+output: vector
+incremental: yes
+time: O(1) per observation
+memory: O(1)
+clock: observation
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: discounted least squares; exponential forgetting
+preview: m_t = m_{t-1} + (x_t - m_{t-1})/W_t,\; W_t = \lambda W_{t-1} + 1
+---
+# Exponentially weighted recursive estimation
+
+## Summary
+
+Estimate by minimizing a squared error in which an observation $k$ steps old has weight $\lambda^k$. The mean, the variance and regression coefficients all have constant-time recursions.
+
+## Formulation
+
+For the mean, $m_t = \arg\min_m \sum_{i \le t} \lambda^{t-i} (x_i - m)^2$:
+
+$$
+W_t = \lambda W_{t-1} + 1, \qquad d_t = x_t - m_{t-1}, \qquad m_t = m_{t-1} + \frac{d_t}{W_t}
+$$
+
+$$
+C_t = \lambda C_{t-1} + d_t (x_t - m_t), \qquad \widehat{\operatorname{Var}}_t = C_t / W_t
+$$
+
+with $W_0 = C_0 = 0$. As $t$ grows $W_t \to 1/(1-\lambda)$ and the mean update becomes the ordinary [EWMA](../operators/ewma.mdx) with weight $1-\lambda$. The explicit $W_t$ removes the start-up bias of an EWMA initialized at zero or at the first value.
+
+The variance above is the weighted population variance. For independent observations it underestimates by the factor $1 - 1/n_{\text{eff}}$, where
+
+$$
+n_{\text{eff}} = \frac{W_t^2}{\sum_i \lambda^{2(t-i)}} \;\to\; \frac{1+\lambda}{1-\lambda}
+$$
+
+For a regression the same discounting gives [recursive least squares](recursive-least-squares.mdx); with a single constant regressor and a diffuse prior, RLS reproduces $m_t$ and $P_t = 1/W_t$.
+
+## Decay per observation or per unit time
+
+$\lambda = 2^{-1/h}$ gives a half-life of $h$ observations. Replacing $\lambda$ by $2^{-\Delta t_t / \tau}$ gives a half-life of $\tau$ time units, the [time-weighted form](../operators/time-ewma.mdx). Observations sharing a timestamp then get decay factor 1 between them and are all counted, because $W_t$ still adds 1 for each. The formula $\alpha = 1 - 2^{-\Delta t/\tau}$ applied to a fixed-weight EWMA would instead give the second of two simultaneous observations no weight.
+
+## Initialization and warm-up
+
+Defined from the first observation. Report $W_t$ or $n_{\text{eff}}$ so a consumer can require a minimum.
+
+## Parameters
+
+| Parameter | Symbol | Domain | Effect |
+| --- | --- | --- | --- |
+| Half-life | $h$ | $\gt 0$ observations | Longer memory, less noise, slower response |
+
+## Missing data and numerical behaviour
+
+A missing value changes nothing under per-observation decay. Under time decay, the next valid observation applies the whole elapsed decay. The centred recursion for $C_t$ avoids subtracting two large raw moments and keeps $C_t \ge 0$.
+
+## Worked example
+
+$h = 1$, so $\lambda = 0.5$; observations $4, 8, 6$.
+
+| $t$ | $W_t$ | $m_t$ |
+| --- | --- | --- |
+| 1 | 1 | 4 |
+| 2 | 1.5 | $4 + 4/1.5 = 20/3$ |
+| 3 | 1.75 | $20/3 - (2/3)/1.75 = 44/7$ |
+
+Directly: $(0.25 \cdot 4 + 0.5 \cdot 8 + 6) / 1.75 = 44/7$.
+
+## Demonstration
+
+<FeatureDemo id="estimation/exponentially-weighted-estimation" />
+
+## Output
+
+Mean, variance, $W_t$ and $n_{\text{eff}}$, available with the triggering observation.
+
+## Limitations
+
+The weights encode a belief about how fast the quantity changes; no half-life is justified without evidence. A break is absorbed gradually, never removed.
+
+## Validation
+
+Agreement with the direct weighted sums at every step; $n_{\text{eff}} \le t$; a constant input gives that constant and zero variance.
+
+## Implementation status
+
+Website demonstration only.
+
+## References
+
+- J. F. Muth, "Optimal Properties of Exponentially Weighted Forecasts", *Journal of the American Statistical Association* 55(290), 299–306, 1960. [doi:10.1080/01621459.1960.10482064](https://doi.org/10.1080/01621459.1960.10482064), for when an exponentially weighted forecast is optimal. The recursions are elementary.
+
+## Related
+
+[Kalman steady state](kalman-filter.mdx#steady-state-of-the-local-level), [event EWMA](../operators/event-ewma.mdx).

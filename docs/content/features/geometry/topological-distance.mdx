@@ -1,0 +1,72 @@
+---
+status: exploratory
+description: Bottleneck distance between two persistence diagrams.
+kind: feature
+inputs: features
+operators: distance
+depends: geometry/persistent-homology
+output: scalar
+incremental: no
+time: polynomial in bar count
+memory: O(n^2)
+clock: consumer's sample times
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: d_B(A,B)
+---
+
+# Topological distance
+
+**Longer-term research direction.** Preserved from the original draft. It is not an implementation commitment.
+
+## Summary
+
+Compares the topological summaries of two windows.
+
+## Formulation
+
+Match points of two diagrams $A,B$ one to one, allowing any point to be matched to the diagonal $\{b=\delta\}$. With the sup norm,
+
+$$
+d_B(A,B)=\inf_{\eta}\ \sup_{p}\ \lVert p-\eta(p)\rVert_\infty
+$$
+
+Matching $(b,\delta)$ to the diagonal costs $(\delta-b)/2$. Wasserstein distances between diagrams sum costs instead of taking the worst one; they are a separate variant.
+
+## Algorithm
+
+Binary search over candidate costs, testing for a perfect bipartite matching at each.
+
+## State and complexity
+
+Polynomial in the number of points; small diagrams only in the demonstration.
+
+## Temporal behaviour and missing data
+
+Between two completed windows.
+
+## Worked example
+
+$x=(1,4,2,5)$ has the bar $(2,4)$ and $y=(1,4,3,5)$ has $(3,4)$. Matching them costs 1; sending both to the diagonal costs $\max(1,0.5)=1$. So $d_B=1$.
+
+## Demonstration
+
+<FeatureDemo id="geometry/topological-distance" />
+
+## Limitations
+
+Depends only on the diagrams: windows with very different timing can be at distance zero.
+
+## Validation
+
+Zero for equal diagrams, symmetry, and the stability bound against perturbed series.
+
+## References
+
+- Cohen-Steiner, D., Edelsbrunner, H. and Harer, J. (2007). Stability of persistence diagrams. *Discrete and Computational Geometry*, 37, 103–120. [doi:10.1007/s00454-006-1276-5](https://doi.org/10.1007/s00454-006-1276-5)
+
+## Implementation status
+
+Experimental proposal; website demonstration only.

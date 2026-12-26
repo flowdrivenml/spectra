@@ -1,0 +1,84 @@
+---
+status: proposed
+description: Least mass times distance needed to turn one normalised price profile into another.
+kind: feature
+inputs: l2
+operators: distance, spatial-projection, cumulative-sum
+depends: spatial/depth-profile
+output: scalar
+incremental: no
+time: O(n) per pair
+memory: O(n)
+clock: consumer's sample times
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: earth mover's distance
+preview: \Delta\sum_k\lvert P_k-Q_k\rvert
+---
+
+# Wasserstein distance
+
+## Summary
+
+Treat two depth profiles as distributions over price. The Wasserstein-1 distance is the average distance that mass must travel to turn one into the other. Unlike bin-by-bin distances, it knows that a neighbouring bin is closer than a far one.
+
+## Formulation
+
+For probability vectors $p,q$ on bins spaced $\Delta$ apart, with cumulative sums $P_k,Q_k$,
+
+$$
+W_1(p,q)=\Delta\sum_{k=1}^{n-1}\lvert P_k-Q_k\rvert
+$$
+
+Unit: price coordinate units. A metric on distributions over the same coordinates; $0\le W_1\le (n-1)\Delta$. For uneven spacing, replace $\Delta$ by the gap after each bin. The general order-$p$ distance in one dimension integrates the difference of quantile functions.
+
+Normalization is part of the definition: total mass is discarded, so also record it, as in [shape and mass](shape-mass-decomposition.mdx).
+
+## Algorithm
+
+```text
+c = 0; w = 0
+for k in ordered bins except the last:
+    c += p[k] - q[k]
+    w += abs(c) * gap[k]
+```
+
+## State and complexity
+
+$O(n)$ per pair for sorted bins, no state. Sparse profiles cost $O(m\log m)$ for unsorted occupied levels.
+
+## Temporal behaviour and missing data
+
+Both profiles must use the same coordinate system. Comparing mid-relative profiles measures a change of shape around the mid; comparing absolute profiles also measures price movement. Levels outside covered depth are unknown, not empty.
+
+## Worked example
+
+Masses $(6,2,2)$ and $(2,2,6)$ normalise to $(0.6,0.2,0.2)$ and $(0.2,0.2,0.6)$. Cumulative differences are $0.4, 0.4$, so $W_1=0.8$ bins.
+
+## Demonstration
+
+<FeatureDemo id="geometry/wasserstein-distance" />
+
+## Variants
+
+[Profile transport](profile-transport.mdx) keeps the signed cumulative differences. Unbalanced optimal transport compares unequal masses directly at the cost of further parameters.
+
+## Limitations
+
+A transport cost is a property of two snapshots. It does not show that any order moved.
+
+## Validation
+
+Agrees with a linear-programming transport solver on small cases; triangle inequality.
+
+## References
+
+- Vallender, S. S. (1974). Calculation of the Wasserstein distance between probability distributions on the line. *Theory of Probability and Its Applications*, 18(4), 784–786. [doi:10.1137/1118101](https://doi.org/10.1137/1118101). The one-dimensional cumulative formula.
+- Rubner, Y., Tomasi, C. and Guibas, L. J. (2000). The earth mover's distance as a metric for image retrieval. *International Journal of Computer Vision*, 40, 99–121. [doi:10.1023/A:1026543900054](https://doi.org/10.1023/A:1026543900054)
+- Villani, C. (2009). *Optimal Transport: Old and New*. Springer. [doi:10.1007/978-3-540-71050-9](https://doi.org/10.1007/978-3-540-71050-9)
+
+## Implementation status
+
+Proposed; website demonstration only.

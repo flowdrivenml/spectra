@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Average number of consecutive levels sharing a delta sign.
+nav: Mean run length
+kind: feature
+inputs: trades
+operators: ratio
+depends: footprint/representation, footprint/delta-sign-flip-count
+output: scalar
+incremental: yes
+time: O(L) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Mean Run Length of Same-Sign Delta; MeanRunLength
+preview: \bar r=L/(F+1)
+---
+
+# Mean same-sign run length
+
+## Summary
+
+The average height of same-sign stretches in the delta profile.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Mean Run Length of Same-Sign Delta*, written there as $\frac1{|R|}\sum_{R_j}|R_j|$.
+
+## Formulation
+
+Notation: levels $i=1,\dots,L$ are the consecutive ticks (buckets) from bar low to bar high, untraded ones included with zero volume; $\Delta_i=B_i-S_i$ and $V_i=B_i+S_i$ (see the [footprint representation](representation.mdx)). Split $1,\dots,L$ into maximal blocks $R_j$ of equal $\operatorname{sgn}\Delta_i$, zero counting as a sign. The blocks partition the ladder, hence
+
+$$
+\bar r=\frac{1}{\lvert R\rvert}\sum_j\lvert R_j\rvert=\frac{L}{F+1}\in[1,L],
+$$
+
+where $F$ is the [flip count](delta-sign-flip-count.mdx).
+
+## Availability and numerical behaviour
+
+Defined for every $L\ge1$. Final at bar close.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+Runs of signs $-,0,++,-,0,+$ number six over seven levels: $\bar r=7/6$.
+
+<FeatureDemo id="footprint/mean-run-length" />
+
+## Variants
+
+**Directional runs only** (proposed): average only the runs with nonzero sign; here $(1+2+1+1)/4=1.25$. Undefined if every level is balanced.
+
+## Limitations
+
+It is a function of the flip count and the bar height, so it adds no separate information beyond them. The draft calls it often more stable than the maximum run; that has not been measured.
+
+## Related
+
+[footprint representation](representation.mdx), [run concentration](run-concentration.mdx).

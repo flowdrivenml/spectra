@@ -1,0 +1,70 @@
+---
+status: proposed
+description: Conditional variance as a linear function of recent squared returns.
+kind: method
+inputs: trades, bars
+operators: state-space-filter, lag
+depends: volatility/log-return
+output: series
+incremental: yes
+time: O(1) per return
+memory: O(q)
+clock: each return of the declared series
+provenance: established-math
+review: verified
+fitted: yes
+implementation: demonstration
+preview: h_{t}=\omega+\sum_{i=1}^{q}\alpha_i r_{t-i}^2
+---
+
+# ARCH
+
+## Summary
+
+Engle's (1982) autoregressive conditional heteroskedasticity model. With $r_t = \sqrt{h_t}\,z_t$ and $z_t$ i.i.d. with mean 0 and variance 1:
+
+$$
+h_t = \omega + \sum_{i=1}^{q}\alpha_i r_{t-i}^2, \qquad \omega>0,\ \alpha_i\ge 0 .
+$$
+
+A finite unconditional variance $\omega/(1-\sum\alpha_i)$ requires $\sum \alpha_i < 1$.
+
+## Evaluation and estimation
+
+Evaluation with known coefficients is a finite window of $q$ squared returns: $h_t$ is known at $t-1$. Choosing $\omega$, $\alpha_i$ and $q$ is [estimation](parameter-estimation.mdx), done on past data and frozen.
+
+## State, warm-up and missing data
+
+A ring of $q$ squared returns, $O(q)$ memory. Undefined (or started from a declared initial variance) until $q$ returns exist. A gap empties the ring. A mean term, if fitted, is subtracted from returns first.
+
+## Worked example
+
+ARCH(1) with $\omega=8$, $\alpha=0.5$, returns $3$ then $-4$ bp: $h_2 = 8 + 4.5 = 12.5$, $h_3 = 8 + 8 = 16$ bp². The initial $h_1$ does not enter ARCH(1).
+
+## Demonstration
+
+<FeatureDemo id="volatility/arch" />
+
+## Limitations
+
+Needs many lags to reproduce persistent volatility, which motivates [GARCH](garch.mdx). Not part of the original drafts.
+
+## Validation
+
+Compare the recursion with a direct batch evaluation; check the fixed point under constant squared returns; check prefix invariance for frozen parameters.
+
+## Output
+
+`conditional_variance` for the next return (bp²), available as soon as the latest return is processed.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Robert F. Engle. Autoregressive conditional heteroscedasticity with estimates of the variance of United Kingdom inflation. *Econometrica* 50(4), 1982. [doi:10.2307/1912773](https://doi.org/10.2307/1912773)
+
+## Related
+
+[Parameter estimation](parameter-estimation.mdx), [EWMA variance](ewma-variance.mdx).

@@ -1,0 +1,65 @@
+---
+status: proposed
+description: Price difference between two expiries of the same underlying, raw and as an annualised forward roll.
+kind: feature
+inputs: quotes
+operators: difference, ratio
+depends: derivatives/futures-basis
+output: scalar
+incremental: yes
+time: O(1) per update
+memory: O(1)
+clock: quote updates of either leg
+provenance: established-indicator
+review: verified
+fitted: no
+implementation: demonstration
+aliases: term spread
+preview: F(T_2)-F(T_1)
+---
+
+# Calendar spread
+
+## Summary
+
+The slope of the futures curve between two dates.
+
+## Formulation
+
+$$
+CS_t=F_t(T_2)-F_t(T_1),\qquad c_t=\frac{F_t(T_2)/F_t(T_1)-1}{(T_2-T_1)/365},\quad T_2>T_1
+$$
+
+A positive $CS$ is an upward sloping segment. Where the venue trades the spread as an instrument, its own quotes are a distinct input from the difference of two outright mids.
+
+## Inputs
+
+Two futures of one underlying, settlement type and currency.
+
+## Algorithm, state and complexity
+
+$O(1)$ per update.
+
+## Temporal behaviour and missing data
+
+Both legs as of the same receipt time with freshness limits. Far contracts update less often. Expiry or roll of a leg starts a new series.
+
+## Worked example
+
+Near 100 at 30 days, far 101 at 91 days: $CS=1$, $c=0.01\times365/61\approx5.98\%$.
+
+## Demonstration
+
+<FeatureDemo id="derivatives/calendar-spread" />
+
+## Limitations
+
+Legs with different liquidity give noisy mids; the difference of two mids is not an executable spread.
+
+## Validation
+
+$c=0$ for equal prices.
+
+## Implementation status
+
+Proposed for Spectra; website demonstration only.

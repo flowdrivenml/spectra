@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Natural log of the bar's bipower variation.
+kind: feature
+inputs: features
+operators: log-transform
+depends: volatility/bipower-variation
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: log_bipower_var
+preview: \ln(BV_t+\varepsilon)
+---
+
+# Log bipower variation
+
+## Summary
+
+The jump-robust variance of the bar on a log scale. Note that it logs a **variance**, while the two volatility logs above it in the draft log standard deviations: the scales differ by a factor of 2.
+
+## Provenance
+
+`log_bipower_var` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “log_bipower_var — Log Bipower Variation”.
+
+## Formulation
+
+$$\ln(BV_t+\varepsilon), \qquad BV_t = \tfrac{\pi}{2}\sum\lvert r_i\rvert\lvert r_{i-1}\rvert .$$
+
+See [bipower variation](bipower-variation.mdx) for boundary and small-sample conventions. The same guard $\varepsilon$ is applied to a variance here and to a volatility elsewhere, where it means something else.
+
+## State, timing and missing data
+
+Bar-close transform. Null when the bar has fewer than two returns.
+
+## Edge cases and limitations
+
+$BV_t = 0$ occurs on tick data with many unchanged prices even though the price moved; the log then sits at the guard floor.
+
+## Worked example
+
+Returns $2,-2,10,-2$: $BV = 69.115$ and $\ln BV = 4.2358$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/log-bipower-var" />
+
+## Output
+
+`log_bipower_var`, unit: log of bp², one value per completed bar, available at its close.
+
+## Validation
+
+Monotone in BV; differences across bars equal log ratios of BV.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Log jump variation](log-jump-var.mdx).

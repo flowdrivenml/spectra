@@ -1,0 +1,58 @@
+---
+status: proposed
+description: Displayed quantity at the best bid and ask together.
+kind: feature
+inputs: quotes, l2
+output: series
+incremental: yes
+time: O(1) per update
+memory: O(1)
+clock: each book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: touch depth
+preview: q^b + q^a
+---
+# Top-of-book depth
+
+## Summary
+
+The displayed size at the touch, both sides added.
+
+## Formulation
+
+$$
+D^{top}_n = q^b_n + q^a_n
+$$
+
+It is the denominator of best-level imbalance and the depth term in the Cont–Kukanov–Stoikov impact relation, where the slope of price change on [order flow imbalance](../order-flow/order-flow-imbalance.mdx) falls as average touch depth rises. Averaging it over an interval must be time-weighted: each state counts for as long as it lasted.
+
+## Temporal behaviour and missing data
+
+Updated per book. Unusable books and gaps give no value, and time-weighted averages exclude that duration from both numerator and denominator.
+
+## Worked example
+
+The example uses three books. Book 1 is bids 100×8, 99×5, 98×7 and asks 101×2, 102×6, 103×9 (price×size in ticks). Book 2 raises the best bid size to 11. Book 3 moves both sides up one tick: bids 101×4, 100×11, 99×5 and asks 102×6, 103×9, 104×3. Touch depth is $8+2 = 10$, $11+2 = 13$, $4+6 = 10$.
+
+## Demonstration
+
+<FeatureDemo id="structural/top-of-book-depth" />
+
+## Output
+
+`top_depth` (quantity units), `valid`.
+
+## Limitations
+
+Includes orders that may be cancelled before any execution, and excludes hidden size.
+
+## Implementation status
+
+Demonstration on this page. Toxicflow records touch depth per bar.
+
+## Related
+
+[Multi-level depth](multi-level-depth.mdx), [depth imbalance](depth-imbalance.mdx).

@@ -1,0 +1,87 @@
+---
+status: proposed
+description: Movement, in price levels, of the largest-volume price between consecutive bars.
+nav: Wall migration
+kind: feature
+inputs: trades, bars
+operators: lag, differencing
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(L) per bar close
+memory: O(L) for the previous bar
+clock: bar close
+provenance: adaptation
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: Dominant node migration
+preview: i^\star_t-i^\star_{t-1}
+---
+# Change in Wall Location
+
+## Summary
+
+How many levels the price with the most traded volume moved since the previous bar.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section H, heading “Change in Wall Location”. Drafted formula:
+
+$$
+i_\star^{(t)}-i_\star^{(t-1)}
+$$
+
+## Formulation
+
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+
+$$
+\Delta i^\star_t=i^\star_t-i^\star_{t-1},\qquad i^\star_t\in\arg\max_i v_i^{(t)}
+$$
+
+$i$ is an index on the fixed absolute price grid, so the difference times the bucket width is a price change. $i^\star$ is the [liquidity wall level](liquidity-wall-level.mdx) (the point of control in market-profile language).
+
+### Price alignment
+
+Levels are matched by **absolute price bucket** on the same grid; $\mathcal I$ is the union of both bars' levels and a price absent from a bar has volume zero. Matching by position within each bar, or by offset from each bar's close, compares different prices: it measures a change of shape, mixed with coordinate movement. A close-relative version is a legitimate separate feature and must be named as such ([price grids](../spatial/price-grids.mdx)).
+
+## Corrections, alternatives and interpretation
+
+The draft does not define ties. The rule is that of the [liquidity wall level](liquidity-wall-level.mdx): the tied level nearest that bar's close, then the lower price. The index must be absolute: an index counted from each bar's own low would report the movement of the low. Despite the name, the wall is executed volume, not displayed liquidity.
+
+## State, timing and missing data
+
+Keeps the previous bar's per-price vector; evaluated at the close of bar $t$ (O(L) per bar close) and available then. The first bar, and the first bar after a feed gap or session reset, has no predecessor and yields no value.
+
+## Worked example
+
+Four absolute price levels, previous bar first. Buys $B^{(t-1)}=(2,4,6,0)$, sells $S^{(t-1)}=(4,4,2,0)$; buys $B^{(t)}=(1,3,9,5)$, sells $S^{(t)}=(3,3,3,1)$. Hence $v^{(t-1)}=(6,8,8,0)$, $v^{(t)}=(4,6,12,6)$, $\delta^{(t-1)}=(-2,0,4,0)$ and $\delta^{(t)}=(-2,0,6,4)$. The previous maximum 8 is tied between indices 1 and 2; with the previous close at index 1, index 1 is taken. The current maximum is at index 2: $\Delta i^\star=+1$. A previous close at index 2 would select the other tied level and give 0.
+
+Result: $+1$ level.
+
+## Demonstration
+
+<FeatureDemo id="footprint/change-in-wall-location" />
+
+## Output
+
+One scalar per bar: signed integer levels, undefined if either bar has no volume.
+
+## Limitations
+
+The argmax is discontinuous: a few units can move it across the whole bar.
+
+## Validation
+
+- Shifting both bars by the same number of levels changes nothing.
+- Tie behaviour is deterministic and tested.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) keeps only signed net volume per bucket, which is not enough for this feature.
+
+## Related
+
+[liquidity wall level](liquidity-wall-level.mdx), [change in wall strength](change-in-wall-strength.mdx), [max per level volume largest footprint node](max-per-level-volume-largest-footprint-node.mdx).

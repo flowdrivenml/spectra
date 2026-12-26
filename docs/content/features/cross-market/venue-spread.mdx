@@ -1,0 +1,63 @@
+---
+status: proposed
+description: The larger of the two cross-venue price gaps between the best quotes of two venues.
+kind: feature
+inputs: quotes, multi-venue
+operators: difference
+depends: structural/mid-price
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: quote updates of either venue, timers
+provenance: new-extension
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: cross-venue gap; crossed-market gap
+preview: \max(b^A-a^B,\ b^B-a^A)
+---
+
+# Cross-venue spread
+
+## Summary
+
+The larger of the two cross-venue price gaps: sell at one venue's best bid, buy at the other's best ask. It is not the consolidated spread (see below).
+
+## Formulation
+
+$$g_t=\max\left(b^A_t-a^B_t,\ b^B_t-a^A_t\right)$$
+
+$g_t>0$ means one venue's bid is above the other's ask (a locked or crossed consolidated market when $g_t\ge0$). The consolidated quoted spread is a different quantity, $\min(a^A,a^B)-\max(b^A,b^B)$, which equals $-g_t$ only when the best bid and best ask come from different venues.
+
+## Algorithm, state and complexity
+
+Keep the latest valid two-sided quote and receipt time per venue. On each update or timer, check both ages and evaluate: $O(1)$ per event for two venues.
+
+## Temporal behaviour and missing data
+
+As-of alignment on one receipt clock under the [comparability contract](index.mdx). Undefined when a venue has no quote, a crossed or one-sided quote, a stale quote, or after its gap until a new quote arrives.
+
+## Worked example
+
+A 1000/1002 and B 1001/1003 give $g=\max(-3,-1)=-1$. After A moves to 1004/1006, $g=\max(1,-5)=1$.
+
+## Demonstration
+
+<FeatureDemo id="cross-market/venue-spread" />
+
+## Variants
+
+The consolidated spread $\min_v a^v-\max_v b^v$ for any number of venues can be negative. Fee-adjusted gaps subtract declared taker fees of both legs.
+
+## Limitations
+
+A positive gap is not realizable profit: top size, fees, latency and inventory on both venues all matter, and part of the gap can be stale data.
+
+## Validation
+
+Undefined whenever a leg is older than the limit; prefix invariance; swapping the venue labels has the stated effect.
+
+## Implementation status
+
+Proposed for Spectra; website demonstration only.

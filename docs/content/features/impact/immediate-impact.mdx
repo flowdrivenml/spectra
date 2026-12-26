@@ -1,0 +1,62 @@
+---
+status: proposed
+nav: Immediate impact
+description: Signed mid-price change from just before aggressive trading to the first book update after it.
+kind: feature
+inputs: trades, quotes, l2
+operators: differencing
+depends: structural/trade-direction, structural/mid-price
+output: event
+incremental: delayed
+time: O(1) per event
+memory: O(1)
+clock: book update following trades
+provenance: established-indicator
+review: verified
+fitted: no
+implementation: demonstration
+preview: I = \text{sign}(\textstyle\sum s_i v_i)\,(m^{+} - m^{-})
+---
+# Immediate price impact
+
+## Summary
+
+How far the mid moved, in the trade's direction, when the book next updated.
+
+## Formulation
+
+Let $G$ be the trades processed between two consecutive book updates, $m^-$ the mid before the first of them and $m^+$ the mid at the next update:
+
+$$
+I_G = \text{sign}\Big(\sum_{i \in G} s_i v_i\Big) (m^+ - m^-)
+$$
+
+Grouping is necessary: trade and book feeds are not one-to-one, and several prints often share one update. $I_G$ divided by $\lvert\sum s_i v_i\rvert$ gives a per-unit form.
+
+## Availability
+
+$I_G$ is known only at the update that defines $m^+$, never at trade time. With merged feeds, the processing order of equal timestamps decides which update is "next"; it must be fixed by sequence numbers, not timestamps.
+
+## Alternative: mechanical impact from the book
+
+Walking the order of size $v$ through the visible book **before** it executes gives the mid change that the visible depth implies. It is available at once but ignores hidden liquidity and replenishment; it is a different feature, a liquidity cost ([cost bars](../sampling/liquidity-cost-bars.mdx)). The effective half-spread $s_i (p_i - m_i^-)$ is also immediate and causal, and measures cost paid, not mid movement.
+
+## Missing data
+
+No book before the trades, or a gap before the next update: no value. A net signed quantity of zero: no value.
+
+## Worked example
+
+Mid 101; buys of 5 and 3; next book mid 102: $I = +1$. Then a sell of 4; next mid 101: $I = -1 \times (101 - 102) = 1$.
+
+## Demonstration
+
+<FeatureDemo id="impact/immediate-impact" />
+
+## Limitations
+
+The update may also contain cancellations and new orders unrelated to the trade. Venue feed batching changes $G$.
+
+## Related
+
+[Delayed impact](delayed-impact.mdx) · [Temporary impact](temporary-impact.mdx) · [Depth-normalized impact](depth-normalized-impact.mdx)

@@ -1,0 +1,64 @@
+---
+status: proposed
+description: Volume overlap summed over the levels within k of the close level.
+nav: Overlap near close
+kind: feature
+inputs: trades
+operators: sum
+depends: footprint/representation, footprint/absorption-per-level
+output: scalar
+incremental: delayed
+time: O(k) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Absorption Near Close; AbsorptionNearClose
+preview: \sum_{\lvert i-i_c\rvert\le k} a_i
+---
+
+# Two-sided volume near the close
+
+## Summary
+
+Matched volume in a window of price levels centred on the closing level.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Absorption Near Close*, written there as $\sum_{|i-i_c|\le k} a_i$.
+
+## Formulation
+
+Notation: $B_i$ and $S_i$ are buyer- and seller-initiated volume at level $i$ of the ladder from the bar low to the bar high, untraded ticks included as zeros; $V_i=B_i+S_i$, $\Delta_i=B_i-S_i$ (see the [footprint representation](representation.mdx)).
+
+Let $i_c$ be the close level of the representation and $k\ge0$ a half-width:
+
+$$
+A_{\mathrm{near}}(k)=\sum_{i:\,\lvert i-i_c\rvert\le k}\min(B_i,S_i).
+$$
+
+The window has up to $2k+1$ levels and is cut off at the bar low and high. It is nondecreasing in $k$ and reaches the total overlap when $k\ge L-1$.
+
+## Availability and numerical behaviour
+
+The window depends on the close, so the value is final only at bar close; a running version would jump as the last price moves. An empty window sum is 0. $k$ counts levels, so its price width changes with the grid.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+With the close level at 102 and $k=1$: $5+4+3=12$.
+
+<FeatureDemo id="footprint/absorption-near-close" />
+
+## Variants
+
+Divide by $\sum V_i$ over the same window for a ratio in $[0,0.5]$. The draft's local-window section defines an EWMA version over several bars.
+
+## Limitations
+
+The draft says high values often signal short-term resistance. The quantity is symmetric in side and direction, and the claim is untested. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
+
+## Related
+
+[footprint representation](representation.mdx), [total two-sided volume](total-absorption.mdx), [volume near close](volume-near-close-vs-far-from-close.mdx).

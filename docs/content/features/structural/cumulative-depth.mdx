@@ -1,0 +1,61 @@
+---
+status: proposed
+description: Displayed quantity within a price distance of the mid, the depth curve of one side.
+kind: feature
+inputs: l2
+depends: structural/mid-price
+output: series
+incremental: yes
+time: O(L) per update
+memory: O(L)
+clock: each book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: depth curve; depth within x
+preview: C(x) = \sum_{\lvert p - m \rvert \le x} q(p)
+---
+# Cumulative depth
+
+## Summary
+
+All displayed size within distance $x$ of the mid-price, as a function of $x$.
+
+## Formulation
+
+$$
+C^b_n(x) = \sum_{p \,:\, 0 < m_n - p \le x} q^b_n(p), \qquad C^a_n(x) = \sum_{p \,:\, 0 < p - m_n \le x} q^a_n(p)
+$$
+
+Both are nondecreasing step functions of $x$. The distance may be measured in ticks or in basis points of $m_n$; the unit is part of the definition. Price-bucketed representations are on [depth profile](../spatial/depth-profile.mdx).
+
+## Parameters
+
+| Symbol | Meaning | Domain |
+| --- | --- | --- |
+| $x$ | Distance from mid | positive, in ticks or basis points |
+
+## Temporal behaviour and missing data
+
+The value is defined only if the published ladder **reaches** distance $x$; otherwise unobserved levels could exist inside the band and the sum is only a lower bound. Return it as undefined, or emit it with a `truncated` flag. Venues that publish the full book within a price range state that range instead.
+
+## Worked example
+
+Book 1 has mid $100.5$. Bids at distances $0.5, 1.5, 2.5$ hold 8, 5, 7, so $C^b(1.5) = 13$. Book 2 gives 16. Book 3, mid $101.5$, gives $4 + 11 = 15$.
+
+## Demonstration
+
+<FeatureDemo id="structural/cumulative-depth" />
+
+## Output
+
+`cum_depth_bid`, `cum_depth_ask`, `distance`, `truncated`.
+
+## Limitations
+
+The band moves with the mid, so a change in $C(x)$ mixes changes in the book with a change of coordinates. Compare fixed price sets when measuring [increases](liquidity-increase.mdx) and [reductions](liquidity-reduction.mdx).
+
+## Implementation status
+
+Demonstration on this page.

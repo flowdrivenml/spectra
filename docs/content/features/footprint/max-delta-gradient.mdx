@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Largest absolute change in delta between neighbouring price levels.
+nav: Delta cliff
+kind: feature
+inputs: trades
+operators: differencing, absolute-value
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(L) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Delta Cliff; MaxDeltaCliff
+preview: \max_i\lvert \Delta_{i+1}-\Delta_i\rvert
+---
+
+# Largest adjacent delta step
+
+## Summary
+
+The sharpest level-to-level jump in the delta profile.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Max Delta Gradient Between Adjacent Levels (“Delta Cliff”)*, written there as $\max_i|\delta_{i+1}-\delta_i|$.
+
+## Formulation
+
+Notation: levels $i=1,\dots,L$ are the consecutive ticks (buckets) from bar low to bar high, untraded ones included with zero volume; $\Delta_i=B_i-S_i$ and $V_i=B_i+S_i$ (see the [footprint representation](representation.mdx)).
+
+$$
+G=\max_{1\le i<L}\lvert \Delta_{i+1}-\Delta_i\rvert .
+$$
+
+The unit is quantity. The result does not say where the step is; report the index of the first maximum if needed.
+
+## Availability and numerical behaviour
+
+Undefined for $L<2$. A traded level next to an untraded tick contributes its full value. Final at bar close; one pass over the ladder.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+Adjacent differences of $\Delta$ are $4,8,-2,-12,6,6$: the maximum absolute step is $12$, between 103 and 104.
+
+<FeatureDemo id="footprint/max-delta-gradient" />
+
+## Variants
+
+Divide by the mean level volume of the bar for a scale-free step (proposed).
+
+## Limitations
+
+A single extreme level dominates, and the value scales with activity and bucket width. The draft links it to stop runs and exhaustion zones; no evidence supports that reading.
+
+## Related
+
+[footprint representation](representation.mdx), [roughness](local-smoothness-of-delta-profile.mdx), [the other adjacent step](max-volume-gradient.mdx).

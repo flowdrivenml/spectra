@@ -1,0 +1,67 @@
+---
+status: exploratory
+description: Share of bar volume traded at levels whose absolute delta is below a tolerance.
+nav: Low-delta share
+kind: feature
+inputs: trades
+operators: sum, ratio
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: High-Volume but Low-Delta Score; HVLD; Absorption Proxy
+preview: \sum_i V_i\,1[\lvert\Delta_i\rvert<\varepsilon]/\sum_i V_i
+---
+
+# Low-delta volume share
+
+## Summary
+
+The share of volume at levels with little net aggression. Despite the draft's name, the formula applies **no volume condition**: a level with one tiny trade qualifies.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *High-Volume but Low-Delta Score (Absorption Proxy)*, written there as $\sum_i v_i 1(|\delta_i|<\varepsilon_\delta)/\sum_i v_i$.
+
+## Formulation
+
+Notation: $B_i$ and $S_i$ are buyer- and seller-initiated volume at level $i$ of the ladder from the bar low to the bar high, untraded ticks included as zeros; $V_i=B_i+S_i$, $\Delta_i=B_i-S_i$ (see the [footprint representation](representation.mdx)).
+
+For a tolerance $\varepsilon\ge0$ in quantity units,
+
+$$
+H=\frac{\sum_i V_i\,\mathbf 1[\lvert\Delta_i\rvert<\varepsilon]}{\sum_i V_i}\in[0,1].
+$$
+
+With the strict inequality, $\varepsilon=0$ always gives 0, even for perfectly balanced levels.
+
+## Availability and numerical behaviour
+
+A trade changes one level: subtract its old contribution and add the new one. $H$ is not monotone within a bar. Undefined without volume. The draft asks that $\varepsilon$ scale with typical per-level delta; if estimated, use completed bars only. Available at bar close.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+With $\varepsilon=5$ the levels 100, 101 and 105 qualify ($\lvert\Delta\rvert = 4,0,0$), so $H=(8+10+12)/74 = 30/74\approx0.4054$.
+
+<FeatureDemo id="footprint/high-volume-but-low-delta-score" />
+
+## Variants
+
+Proposed corrections, neither in the draft:
+
+- **Relative tolerance:** replace the condition by $\lvert\Delta_i\rvert\le\theta V_i$ with $\theta\in[0,1]$, which is scale-free.
+- **High-volume condition:** additionally require $V_i\ge Q$, with $Q$ a quantile of level volumes, so the score matches its name.
+
+## Limitations
+
+The draft calls it a strong proxy for hidden absorption. Nothing here observes hidden orders, and no test of that claim exists. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
+
+## Related
+
+[footprint representation](representation.mdx), [overlap ratio](absorption-ratio.mdx), [mean level imbalance](mean-level-imbalance.mdx).

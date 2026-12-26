@@ -1,0 +1,61 @@
+---
+status: proposed
+description: Decays state by traded quantity, so memory is measured in volume instead of time.
+nav: Volume decay
+kind: operator
+inputs: features
+operators: weighted-accumulator
+depends: 
+output: scalar
+incremental: yes
+time: O(1)
+memory: O(1) per state
+clock: each trade
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: volume half-life; volume-clock decay
+preview: \lambda_i = 2^{-v_i/h_V}
+---
+# Volume-synchronized decay
+
+## Summary
+
+For trade quantity $v_i \ge 0$ and volume half-life $h_V > 0$:
+
+$$
+\lambda_i = 2^{-v_i/h_V}, \qquad M_i = \lambda_i M_{i-1} + c_i
+$$
+
+where $c_i$ is the contribution, for example signed volume $s_i v_i$. The decayed total $V_i = \lambda_i V_{i-1} + v_i$ gives a normalized imbalance $M_i/V_i \in [-1,1]$.
+
+## Splitting a trade changes the result
+
+Decay is applied before the whole contribution is added, so one trade of size $2$ and two trades of size $1$ give different states. A split-invariant form integrates the decay inside the trade:
+
+$$
+M_i = \lambda_i M_{i-1} + s_i \int_0^{v_i} 2^{-u/h_V}\,du = \lambda_i M_{i-1} + s_i \frac{h_V}{\ln 2}\,(1-\lambda_i)
+$$
+
+This alternative suits exchanges that report one aggressive order as many fills. Integrate $V_i$ the same way (the same expression without $s_i$) so that one-sided flow still gives $M_i/V_i = \pm 1$.
+
+## Clock
+
+Only trades advance the clock. Book events and elapsed time leave the state unchanged, so a value can be arbitrarily old in physical time; publish its age with it. A gap clears the state.
+
+## Worked example
+
+$h_V=2$: buy $2$, sell $2$, buy $4$. $M = 2$; $0.5 \cdot 2 - 2 = -1$; $0.25 \cdot (-1) + 4 = 3.75$. $V = 2, 3, 4.75$.
+
+## Demonstration
+
+<FeatureDemo id="operators/volume-decay" />
+
+## Numerical behaviour and validation
+
+A trade much larger than $h_V$ drives $\lambda_i$ to zero, leaving only that trade: check this is intended. Test $\lvert M_i\rvert \le V_i$ and, for the integrated variant, invariance to splitting a trade.
+
+## Related
+
+Volume buckets are the hard-window counterpart ([VPIN](../toxicity/vpin.mdx), [volume bars](../sampling/volume-bars.mdx)).

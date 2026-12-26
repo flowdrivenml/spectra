@@ -1,0 +1,72 @@
+---
+status: proposed
+description: Signed mass crossing each price boundary in the optimal one-dimensional transport between two profiles.
+kind: feature
+inputs: l2
+operators: cumulative-sum, difference, spatial-projection
+depends: geometry/wasserstein-distance, spatial/depth-profile
+output: field
+incremental: no
+time: O(n) per sample
+memory: O(n)
+clock: consumer's sample times
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+preview: F_k=P_k-Q_k
+---
+
+# Profile transport
+
+## Summary
+
+A field showing where, and in which direction, normalised mass must move to turn the earlier profile into the later one.
+
+## Formulation
+
+With cumulative sums $P_k$ of the earlier and $Q_k$ of the later profile,
+
+$$
+F_k=P_k-Q_k,\quad k=1..n-1
+$$
+
+$F_k$ is the net mass crossing the boundary after bin $k$, positive towards higher prices. Two identities tie it to other quantities:
+
+$$
+\Delta\sum_k\lvert F_k\rvert=W_1,\qquad \Delta\sum_k F_k=\sum_j x_j q_j-\sum_j x_j p_j
+$$
+
+The first is the [Wasserstein distance](wasserstein-distance.mdx); the second is the change of the centroid. Hence the net displacement never exceeds $W_1$ in size, and the difference between them measures movement in both directions.
+
+## State and complexity
+
+One previous profile: $O(n)$ per sample.
+
+## Temporal behaviour and missing data
+
+The same coordinates and coverage for both profiles. A moving mid-relative grid turns price movement into apparent transport in the opposite direction.
+
+## Worked example
+
+$(0.6,0.2,0.2)$ to $(0.2,0.2,0.6)$: flux $(0.4,0.4)$, centroid shift $+0.8$ bins.
+
+## Demonstration
+
+<FeatureDemo id="geometry/profile-transport" />
+
+## Output
+
+Field of $n-1$ boundary fluxes, plus net shift and $W_1$.
+
+## Limitations
+
+The plan is the cheapest coupling of two snapshots, not a record of orders. Cancel-and-replace, new orders and executions all look alike.
+
+## Validation
+
+The two identities above on random profiles.
+
+## Implementation status
+
+Proposed; website demonstration only.

@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Sum of squared volume shares across price levels (Herfindahl concentration).
+nav: Volume HHI
+kind: feature
+inputs: trades, bars
+operators: normalization
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(L) per bar close
+memory: O(L) per open bar
+clock: bar close
+provenance: adaptation
+review: corrected
+fitted: no
+implementation: demonstration
+preview: \mathrm{HHI}=\sum_i s_i^2
+---
+# Herfindahl Index of Volume Shares
+
+## Summary
+
+The probability that two volume units drawn independently from the bar traded at the same price level.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section G, heading “Herfindahl Index of Volume Shares”. Drafted formula:
+
+$$
+\text{VolumeHHI}=\sum_i\left(s_i^{(v)}\right)^2
+$$
+
+## Formulation
+
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+
+$$
+\mathrm{HHI}_v=\sum_i s_i^2=\frac{\sum_i v_i^2}{(\sum_i v_i)^2}\in\left[\frac1L,\,1\right]
+$$
+
+$1/\mathrm{HHI}_v$ is an effective number of levels (Hill's order-2 number), and $-\log\mathrm{HHI}_v$ is the order-2 Rényi entropy, never larger than the [Shannon entropy](entropy-of-volume-across-levels.mdx).
+
+## Corrections, alternatives and interpretation
+
+**Exact dependence.** With $\bar v=\sum v_i/L$ and population variance $\sigma^2=\tfrac1L\sum(v_i-\bar v)^2$,
+
+$$
+\mathrm{HHI}_v=\frac1L\left(1+\frac{\sigma^2}{\bar v^2}\right).
+$$
+
+So it is the squared coefficient of variation of [volume dispersion](volume-dispersion-variance.mdx), shifted and divided by $L$. Keeping all three of HHI, mean and variance stores redundant information when $L$ is fixed.
+
+## State, timing and missing data
+
+A reducer over one completed bar: accumulate $B_i,S_i$ per price while the bar is open, evaluate at the close (O(L) per bar close). The value is available at the close and no state crosses bars. A bar with unknown-side or missing trades follows the [representation](representation.mdx) policy; a bar cut by a feed gap is not published.
+
+## Worked example
+
+The demonstration bar has five price levels (ticks 100 to 104), written as buy/sell: $2/6$, $5/5$, $14/6$, $0/0$, $2/0$. So $v=(8,10,20,0,2)$, $\delta=(-4,0,8,0,2)$, $\sum v=40$ and $\sum\lvert\delta\rvert=14$. $\mathrm{HHI}=0.04+0.0625+0.25+0+0.0025=0.355$, about $2.82$ effective levels.
+
+Result: $0.355$.
+
+## Demonstration
+
+<FeatureDemo id="footprint/herfindahl-index-of-volume-shares" />
+
+## Output
+
+One scalar per bar: dimensionless, in $[1/L,1]$.
+
+## Limitations
+
+Dominated by the largest shares and blind to their positions.
+
+## Validation
+
+- Equals the variance identity above on any bar.
+- One traded level gives 1.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) keeps only signed net volume per bucket, which is not enough for this feature.
+
+## References
+
+- M. O. Hill. Diversity and Evenness: A Unifying Notation and Its Consequences. Ecology 54(2), 427–432, 1973. [doi:10.2307/1934352](https://doi.org/10.2307/1934352). Effective numbers linking entropy and the sum of squared shares.
+
+## Related
+
+[volume concentration](volume-concentration.mdx), [entropy of volume across levels](entropy-of-volume-across-levels.mdx), [herfindahl index of absolute delta shares](herfindahl-index-of-absolute-delta-shares.mdx).

@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Mean squared difference of volume between neighbouring price levels.
+nav: Volume roughness
+kind: feature
+inputs: trades
+operators: differencing, rolling-moments
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(L) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Local Smoothness of Volume Profile; VolumeRoughness
+preview: \rho=\frac{1}{L-1}\sum_{i<L}(V_{i+1}-V_i)^2
+---
+
+# Volume roughness
+
+## Summary
+
+The draft calls this smoothness, but larger values mean a **rougher** volume profile. It covers the whole bar despite the word local.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Local Smoothness of Volume Profile*, written there as $\frac1{L-1}\sum(v_{i+1}-v_i)^2$.
+
+## Formulation
+
+Notation: levels $i=1,\dots,L$ are the consecutive ticks (buckets) from bar low to bar high, untraded ones included with zero volume; $\Delta_i=B_i-S_i$ and $V_i=B_i+S_i$ (see the [footprint representation](representation.mdx)).
+
+$$
+\rho=\frac{1}{L-1}\sum_{i=1}^{L-1}(V_{i+1}-V_i)^2\ \ge 0 .
+$$
+
+The unit is quantity squared; $\rho=0$ exactly when the profile is flat.
+
+## Availability and numerical behaviour
+
+Undefined for $L<2$. One trade changes at most two squared steps. Sums of squares of large integer quantities need wide integers or scaled floating point. Final at bar close.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+Squared steps $4,36,16,16,16,16$ sum to 104 over six steps: $\rho=104/6\approx17.33$.
+
+<FeatureDemo id="footprint/local-smoothness-of-volume-profile" />
+
+## Variants
+
+Because $V_i\ge0$, $\sum_{i<L}(V_{i+1}-V_i)^2\le 2\sum_iV_i^2$, so dividing by $\sum_iV_i^2$ gives a scale-free value in $[0,2]$. (proposed normalization).
+
+## Limitations
+
+Scales with the square of activity, so bars of different volume are not comparable without normalization, and depends on bucket width. The draft says jagged profiles often precede fast price movement; this is unverified. It measures traded volume, not the continuity of resting liquidity.
+
+## Related
+
+[footprint representation](representation.mdx), [the companion roughness](local-smoothness-of-delta-profile.mdx), [largest adjacent step](max-volume-gradient.mdx).

@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Outstanding derivative contracts as published, with units and availability rules.
+kind: feature
+inputs: open-interest
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each publication
+provenance: legacy
+review: verified
+fitted: no
+implementation: demonstration
+aliases: OI; open interest level
+preview: OI_k \ge 0
+---
+# Open interest
+
+## Summary
+
+The number of derivative contracts outstanding, as published by the venue.
+
+## Formulation
+
+$$
+OI_k \ge 0 \quad \text{at publication } k
+$$
+
+Every open contract has one long and one short holder, so open interest has **no sign** and cannot show who is positioned which way. Units differ: contracts, base units or quote value. For a linear contract with multiplier $M$ and mark price $p$, quote notional is $OI \cdot M \cdot p$; it changes with price even when no position changes. For an inverse contract with face value $F$ it is $OI \cdot F$.
+
+## Temporal behaviour
+
+Publications are periodic or polled. Two times matter: the time the value refers to and the time it was received. It is available at receipt, is held until the next publication, and must not be backfilled onto earlier events. Age since publication is part of the output.
+
+## Missing data and recovery
+
+A missed publication leaves a stale value; after a declared staleness limit it becomes invalid. A gap does not reset the level, but the value from before the gap is stale.
+
+## Worked example
+
+Publications 1000, 1200, 1100 contracts with $M = 0.01$ and mark price 50 000: the latest quote notional is $1100 \cdot 0.01 \cdot 50\,000 = 550\,000$.
+
+## Demonstration
+
+<FeatureDemo id="structural/open-interest" />
+
+## Output
+
+`open_interest`, `unit`, `as_of`, `received_at`, `age`.
+
+## Limitations
+
+Venue definitions and update frequencies differ, and values are sometimes revised. Do not sum across venues before converting units.
+
+## Implementation status
+
+Demonstration on this page. The legacy Python Spectra collects open interest per venue.
+
+## Related
+
+[Open interest change](open-interest-change.mdx), [funding rate](funding-rate.mdx).

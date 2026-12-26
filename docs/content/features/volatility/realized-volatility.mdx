@@ -1,0 +1,64 @@
+---
+status: proposed
+description: Square root of realized variance, in return units.
+kind: feature
+inputs: trades, quotes, bars
+operators: rolling-sum
+depends: volatility/realized-variance
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: bar close
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: \sqrt{RV_t}
+---
+
+# Realized volatility
+
+## Summary
+
+$$
+\sqrt{RV_t} = \Big(\sum_{i\in B_t} r_i^2\Big)^{1/2}.
+$$
+
+It has the unit of a return and is easier to read than [realized variance](realized-variance.mdx). It is not a standard deviation per return: that would be $\sqrt{RV_t/N_t}$, see [variance per return](var-per-return.mdx).
+
+## State, timing and missing data
+
+No state beyond $RV_t$. Available at bar close; null when $RV_t$ is null. Volatilities do not add across bars: add variances, then take the root. The square root of an unbiased variance estimate underestimates volatility on average (Jensen's inequality).
+
+## Worked example
+
+Returns $3, -4, 12, -5$ bp: $\sqrt{194} = 13.93$ bp.
+
+## Demonstration
+
+<FeatureDemo id="volatility/realized-volatility" />
+
+## Limitations
+
+Depends on bar length, sampling of prices and microstructure noise exactly as RV does. Annualizing it requires the assumptions listed under [horizons and comparability](horizons-and-comparability.mdx).
+
+## Validation
+
+Square equals RV; value is non-negative.
+
+## Output
+
+`realized_volatility` (bp), at bar close.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Torben G. Andersen, Tim Bollerslev, Francis X. Diebold, Paul Labys. Modeling and forecasting realized volatility. *Econometrica* 71(2), 2003. [doi:10.1111/1468-0262.00418](https://doi.org/10.1111/1468-0262.00418)
+
+## Related
+
+[Log realized volatility](log-realized-vol.mdx), [volatility per root count](vol-per-sqrt-n.mdx).

@@ -1,0 +1,78 @@
+---
+status: exploratory
+description: All pairwise distances among the states of a window.
+kind: feature
+inputs: features
+operators: distance
+depends: geometry/state-vector
+output: field
+incremental: yes
+time: O(Nd) per sample
+memory: O(N^2)
+clock: consumer's sample times
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: D_{ij}=d(X_i,X_j)
+---
+
+# Distance matrix
+
+## Summary
+
+The starting object of recurrence analysis.
+
+## Formulation
+
+$$
+D_{ij}=d(X_i,X_j),\qquad i,j=1..N
+$$
+
+With a metric $d$, $D$ is symmetric, non-negative and zero on the diagonal. $d$ is any [distance](index.mdx) of the family; states are normalised with one set of frozen scales.
+
+## Algorithm
+
+A rolling window adds one row and column and drops one:
+
+```text
+on new state x:
+    evict the oldest state if the window is full
+    for each stored state s: D[new, s] = D[s, new] = d(x, s)
+```
+
+## State and complexity
+
+Batch: $O(N^2 d)$ time and $O(N^2)$ memory. Incremental: $O(Nd)$ per sample with a ring buffer, keeping $O(N^2)$ entries. For $N=10^4$ that is $10^8$ values, so window size is a real limit.
+
+## Temporal behaviour and missing data
+
+The matrix at time $t$ holds only states up to $t$. Invalid states are marked and excluded, not given distance zero or infinity silently.
+
+## Worked example
+
+Scalar states $1,2,4$: distances $1,3,2$, mean 2.
+
+## Demonstration
+
+<FeatureDemo id="geometry/distance-matrix" />
+
+## Output
+
+Symmetric matrix, usually an intermediate node shared by all recurrence measures.
+
+## Limitations
+
+Frozen normalization eventually goes stale; refreshing it requires recomputing the matrix.
+
+## Validation
+
+Incremental contents equal a batch computation on the same window.
+
+## References
+
+- Eckmann, J.-P., Kamphorst, S. O. and Ruelle, D. (1987). Recurrence plots of dynamical systems. *Europhysics Letters*, 4(9), 973–977. [doi:10.1209/0295-5075/4/9/004](https://doi.org/10.1209/0295-5075/4/9/004)
+
+## Implementation status
+
+Experimental proposal; website demonstration only.

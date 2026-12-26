@@ -1,0 +1,37 @@
+---
+status: proposed
+description: How features relate to bars: snapshots, reducers, post-bar estimators and features that define boundaries.
+review: verified
+---
+# Sampling relationships
+
+## Four relationships
+
+| Relationship | Updates on | At a boundary | State after |
+| --- | --- | --- | --- |
+| Continuous snapshot | source events | read current state | persists |
+| Bar-local reducer | events inside the bar | finalize | reset |
+| Post-bar estimator | completed bars | update once, then read | persists |
+| Boundary-defining quantity | source events | decides the boundary | per the sampling rule |
+
+The first two correspond to the original dataflow draft's continuous transforms and bar-window reducers. Completed bars form a new ordered stream to which operators apply again.
+
+## Which events belong to a bar
+
+Membership is defined by the sampling rule, using sequence positions, and follows the [sampling conventions](../sampling/conventions.mdx): the event that satisfies a condition belongs to the closing bar and is not split; a closure revealed by a later event excludes that event. So "after processing event $n$, emit" is right for activity bars and wrong for time bars, where the emission happens on seeing the first event after the interval and must use the state **before** it.
+
+A feature read at bar close uses state at the last included event, but becomes available at the triggering event.
+
+## Features that move boundaries
+
+Imbalance, run and absorption bars compute a running quantity and close on it. The same quantity may also be published as a feature; it is one node with two consumers. See [absorption impulse](../sampling/absorption-impulse.mdx) and the [sampling overview](../sampling/index.mdx).
+
+The original calculation-flow draft computes boundaries in a first pass and features in a second. That works when the boundary rule needs only source data or states computed in the first pass. A rule depending on a feature brings that feature into the first pass. Two passes are a historical optimization; event-by-event execution must give the same rows ([consistency](../../execution/consistency.mdx)).
+
+## One state, many clocks
+
+A continuous state may be read by several bar rules at once without recomputation. Bar-local reducers need one accumulator per bar rule. See [multi-clock sampling](../sampling/multi-clock.mdx).
+
+## Aligning different clocks
+
+To place a slower series (buckets, funding) on bar rows, take the latest value available at the row's availability position and record its age. Interpolating towards the next value reads the future.

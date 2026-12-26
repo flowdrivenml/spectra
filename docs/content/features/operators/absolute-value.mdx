@@ -1,0 +1,50 @@
+---
+status: proposed
+description: Removes the sign of its input, element by element.
+kind: operator
+inputs: features
+operators: absolute-value
+depends: 
+output: scalar
+incremental: yes
+time: O(1)
+memory: O(1)
+clock: input update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: magnitude
+preview: y = \lvert x \rvert
+---
+# Absolute value
+
+## Summary
+
+$$
+y_i = \lvert x_i \rvert
+$$
+
+Stateless. It discards direction, and it does **not** commute with averaging: smoothing magnitudes and taking the magnitude of a smoothed value are different features.
+
+## Order matters
+
+For any non-negative weights $w_j$,
+
+$$
+\Big\lvert \sum_j w_j x_j \Big\rvert \;\le\; \sum_j w_j \lvert x_j \rvert
+$$
+
+with equality only when all inputs that carry weight share one sign. The left side of an [EWMA](ewma.mdx) measures net direction, the right side gross activity, and their quotient is a bounded one-sidedness measure.
+
+## Worked example
+
+$3, -4, 0, -2$ give $3, 4, 0, 2$. For the pair $4, -4$ with equal weights the absolute mean is $0$ and the mean absolute value is $4$.
+
+## Demonstration
+
+<FeatureDemo id="operators/absolute-value" />
+
+## Numerical behaviour and validation
+
+Exact in floating point. For a signed integer type the most negative value has no positive counterpart and must be checked. Test $y \ge 0$ and $\lvert -x \rvert = \lvert x \rvert$.

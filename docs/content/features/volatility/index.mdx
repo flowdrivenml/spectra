@@ -1,0 +1,40 @@
+---
+status: proposed
+nav: Overview
+description: Variance estimators, conditional volatility models, jump decomposition, shocks and quantile regimes.
+---
+# Volatility
+
+This family measures how much price moves: realized estimators from returns and bars, recursive conditional models, a jump decomposition, shocks against expectation and rank-based states. Most definitions come from the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md) and four model drafts ([EWMA](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_volatility_ewma.md), [GARCH](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_volatility_garch11.md), [GJR-GARCH](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_volatility_gjr_garch11.md), [Realized GARCH](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_volatility_realized_garch.md)). Range estimators, ARCH, GARCH(p,q), EGARCH and a few normalizations are additions.
+
+## Shared notation
+
+| Symbol | Meaning |
+| --- | --- |
+| $r_i$ | [Log return](log-return.mdx) |
+| $RV_t$, $N_t$ | [Realized variance](realized-variance.mdx) and return count of bar $t$ |
+| $BV_t$, $J_t$ | [Bipower](bipower-variation.mdx) and [jump variation](jump-variation.mdx) |
+| $\sigma_t$ | [EWMA volatility](ewma-volatility.mdx) at the close of bar $t$, per return |
+| $R_t$, $S_t$ | [Jump share](jump-ratio.mdx) and [log volatility surprise](vol-surprise-log.mdx) |
+| $\varepsilon$ | The draft's `cfg.eps` guard; no value is specified |
+
+## Shared conventions
+
+- **Availability.** A bar value exists when the bar closes. Rolling and rank features use completed bars only.
+- **Missing values.** An undefined input gives an undefined output. Demonstrations use $\varepsilon = 0$ and return null for a zero denominator; a positive guard turns the same case into a large number chosen by the guard.
+- **Gaps.** No return crosses a feed gap, and rolling windows restart.
+- **Units.** Demonstrations use basis points. State horizon and unit with every variance, see [horizons and comparability](horizons-and-comparability.mdx).
+
+## Findings from reviewing the drafts
+
+- Shock features compare a bar total with a per-return variance, so their expected value is about the return count: [variance shock ratio](shock-ratio-var.mdx).
+- The time-weighted EWMA gives simultaneous trades no weight: [EWMA variance](ewma-variance.mdx).
+- The drafted Realized GARCH never uses the realized measure in its variance recursion: [Realized GARCH](realized-garch.mdx).
+- Zero-inflated jump shares make jump-free bars rank as extreme: [jump rank](jump-quantile-rank.mdx). The bottom-decile flag cannot fire for short windows: [flag](vol-bottom-decile-flag.mdx).
+- Several columns are algebraic copies: [continuous share](cont-ratio.mdx), [jump-to-continuous](jump-to-cont.mdx), [normalized residual](var-residual-norm.mdx), [volatility per root count](vol-per-sqrt-n.mdx).
+
+The draft suggests a priority order among quantile features. No study supports it, so it is not adopted.
+
+## Pages
+
+<FamilyIndex family="volatility" />

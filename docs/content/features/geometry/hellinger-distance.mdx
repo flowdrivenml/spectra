@@ -1,0 +1,68 @@
+---
+status: proposed
+description: Euclidean distance between the square roots of two probability vectors, scaled to lie between 0 and 1.
+kind: feature
+inputs: features
+operators: distance
+depends: geometry/state-vector
+output: scalar
+incremental: no
+time: O(n) per pair
+memory: O(n)
+clock: consumer's sample times
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: \tfrac1{\sqrt2}\lVert\sqrt p-\sqrt q\rVert_2
+---
+
+# Hellinger distance
+
+## Summary
+
+A bounded distance between two distributions that stays finite when bins are empty.
+
+## Formulation
+
+$$
+H(p,q)=\frac1{\sqrt2}\sqrt{\sum_k\left(\sqrt{p_k}-\sqrt{q_k}\right)^2}=\sqrt{1-\sum_k\sqrt{p_kq_k}}
+$$
+
+A metric in $[0,1]$: 0 for equal distributions, 1 for disjoint supports.
+
+## Inputs and estimation
+
+$p,q$ are probability vectors over the same bins. From counts or volumes they are plug-in estimates and are noisy in sparse bins; two samples from one distribution have a positive expected distance.
+
+## State and complexity
+
+$O(n)$ per pair. Prefer the first form numerically: the second can take the square root of a tiny negative number.
+
+## Temporal behaviour and missing data
+
+Undefined if either profile has no mass.
+
+## Worked example
+
+$p=(1,0)$ and $q=(0,1)$ have disjoint support: $H=\frac1{\sqrt2}\sqrt{1+1}=1$.
+
+## Demonstration
+
+<FeatureDemo id="geometry/hellinger-distance" />
+
+## Limitations
+
+Ignores bin order and total mass. Once supports are disjoint, moving them further apart changes nothing; use [Wasserstein](wasserstein-distance.mdx) for that.
+
+## Validation
+
+Both formula forms agree; triangle inequality on random distributions.
+
+## References
+
+- Hellinger, E. (1909). Neue Begründung der Theorie quadratischer Formen von unendlichvielen Veränderlichen. *Journal für die reine und angewandte Mathematik*, 136, 210–271. [doi:10.1515/crll.1909.136.210](https://doi.org/10.1515/crll.1909.136.210). The historical origin of the construction, not of this notation.
+
+## Implementation status
+
+Proposed; website demonstration only.

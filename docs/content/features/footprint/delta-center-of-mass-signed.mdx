@@ -1,0 +1,98 @@
+---
+status: proposed
+description: The delta-weighted mean price of a footprint, which is unbounded when buy and sell levels nearly cancel.
+nav: Signed delta center
+kind: feature
+inputs: trades
+operators: weighted-accumulator, ratio
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: DeltaCOM; signed delta center of mass
+preview: \sum_i p_i\Delta_i/\sum_i\Delta_i
+---
+# Delta Center of Mass (Signed)
+
+## Summary
+
+A first moment of signed delta. It behaves like a price location only when all level deltas have the same sign.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Delta Center of Mass (Signed)”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{DeltaCOM} = \frac{\sum_i p_i\delta_i}{\sum_i\delta_i}
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+\mu_\Delta=\frac{\sum_i p_i\,\Delta_i}{\sum_i\Delta_i},\qquad \sum_i\Delta_i\ne0
+$$
+
+**Correction.** The draft calls this the price where directional pressure is centered and warns only that it is undefined near zero total delta. The problem is larger. With mixed signs the weights are not a distribution, and $\mu_\Delta$ can lie far outside the bar: deltas $+10$ at price 1 and $-9$ at price 2 give $\mu_\Delta=(10-18)/1=-8$. As total delta approaches zero the value is unbounded.
+
+It does not indicate direction either: flipping every aggressor side leaves $\mu_\Delta$ unchanged.
+
+In terms of positive and negative parts, $\mu_\Delta=(P\mu_+-N\mu_-)/(P-N)$, where $P,N$ are the total positive and negative delta and $\mu_\pm$ their own centers.
+
+## Algorithm
+
+Accumulate $\sum_i(p_i-p_0)\Delta_i$ and $\sum_i\Delta_i$ against a fixed origin $p_0$, then add $p_0$ back. Offsets avoid large products.
+
+## Missing data and numerical behaviour
+
+Undefined when total delta is zero. No fallback value is substituted: a fallback would invent a location.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+Relative to price 100: $\sum(p_i-100)\Delta_i=4+16+0+8=28$ and $\sum\Delta_i=8$, so $\mu_\Delta=103.5$. The bounded alternative below is $(12-4+0+0+4)/20=0.6$ ticks above the close at 102.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/delta-center-of-mass-signed" />
+
+## Variants
+
+**Bounded signed moment (alternative proposed here).**
+
+$$
+M_\Delta=\frac{\sum_i (p_i-p_c)\,\Delta_i}{\sum_i\lvert\Delta_i\rvert}
+$$
+
+has price units, satisfies $\lvert M_\Delta\rvert\le\max_i\lvert p_i-p_c\rvert$, changes sign under a side swap and is positive for buying above or selling below the close $p_c$. **Split-center alternative:** report $\mu_+$ and $\mu_-$ separately; each lies inside the ladder.
+
+## Limitations
+
+Guards on a minimum absolute total delta do not restore a location meaning when signs are mixed.
+
+## Validation
+
+Verify the outside-the-ladder counterexample, translation equivariance for nonzero total delta, and boundedness of the alternative.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Absolute-delta center](absolute-delta-center-of-mass.mdx), [distance between centers](distance-between-volume-com-and-delta-com.mdx).

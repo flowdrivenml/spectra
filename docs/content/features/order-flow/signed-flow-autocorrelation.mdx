@@ -1,0 +1,101 @@
+---
+status: proposed
+description: Exponentially weighted lag-k correlation of trade signs or signed volume, with a correction to the original recursion.
+kind: feature
+inputs: trades
+operators: correlation, lag, ewma
+depends: structural/signed-volume, structural/trade-direction
+output: series
+incremental: yes
+time: O(1) per trade
+memory: O(k)
+clock: each trade
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+aliases: serial correlation; order-sign autocorrelation
+preview: \hat\rho(k) = \mathrm{corr}_w(x_t, x_{t-k})
+---
+# Signed flow autocorrelation
+
+## Summary
+
+The correlation between signed flow now and $k$ trades ago.
+
+## Provenance
+
+Original Spectra draft [`lC.diag.flow.serial_corr.ewma`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_serial_corr_ewma.md).
+
+## Notation
+
+$x_t = s_t$ (sign mode) or $x_t = s_t v_t$ (volume mode); lag $k \ge 1$ in trades; half-life $h$ in trades; $\alpha = 1 - 2^{-1/h}$.
+
+## Original formulation
+
+$$
+\hat\rho^{orig}_t = \frac{c_t - \mu_t^2}{\max(\epsilon, m2_t - \mu_t^2)}
+$$
+
+where $\mu$ and $m2$ are EWMAs of $x_t$ and $x_t^2$ updated on **every** trade, and $c$ is an EWMA of $x_t x_{t-k}$ updated only once a lagged value exists, all from zero.
+
+**This is not a correlation.** The cross moment and the other moments carry different total weight and different means, so nothing bounds the ratio. For an unbroken stream of buys, $\mu_t = 1 - (1-\alpha)^t$ while $c_t = 1 - (1-\alpha)^{t-k}$, and the ratio tends to $2 - (1-\alpha)^{-k}$. With $k = 3h$ that is $-6$: a perfectly persistent stream reports a large **negative** autocorrelation.
+
+## Corrected formulation
+
+Update all five moments on the same pairs $(x_t, x_{t-k})$, $t > k$, and divide by the accumulated weight $W_t$:
+
+$$
+\hat\rho_t(k) = \frac{\overline{xy} - \bar x\, \bar y}{\sqrt{(\overline{x^2} - \bar x^2)(\overline{y^2} - \bar y^2)}}, \qquad \bar z = \frac{\sum_{j} (1-\alpha)^{t-j} z_j}{\sum_j (1-\alpha)^{t-j}}
+$$
+
+with $y_j = x_{j-k}$. This is a weighted Pearson correlation, so it lies in $[-1,1]$ by Cauchy–Schwarz.
+
+## Algorithm and state
+
+A ring buffer of the last $k$ values (the general estimator is [autocorrelation](../statistics/autocorrelation.mdx)), five weighted sums and their weight: $O(k)$ memory, $O(1)$ per trade. Each sum updates as $S \leftarrow (1-\alpha) S + z$ and $W \leftarrow (1-\alpha) W + 1$.
+
+## Initialization, warm-up and recovery
+
+No value before two pairs. The draft also asks for at least a multiple of $h$ observations. A gap clears the buffer and sums: a lag that spans an outage is not $k$ trades.
+
+## Parameters
+
+| Symbol | Meaning | Domain |
+| --- | --- | --- |
+| $k$ | Lag in trades | integer from 1 |
+| $h$ | Half-life in trades | positive |
+
+## Numerical behaviour
+
+A constant stream has zero variance and **no** correlation: the value is undefined, not 0 or 1. In volume mode a few large trades dominate both variances; with heavy-tailed size the estimate is unstable.
+
+## Worked example
+
+Signs $1, -1, 1, -1, 1, -1$ with $k = 1$: every pair is $(1,-1)$ or $(-1,1)$, so $\hat\rho = -1$ for any half-life. The demonstration also shows the original recursion for comparison.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/signed-flow-autocorrelation" />
+
+## Output
+
+`rho_k`, `pairs`, `valid`.
+
+## Limitations
+
+Long memory of trade signs is well documented: Bouchaud and co-authors, and Lillo and Farmer, find slowly decaying, approximately power-law autocorrelation in equity markets, and Tóth and co-authors attribute most of it to order splitting. A single lag and a short half-life cannot measure that decay, and a high value alone does not identify splitting.
+
+## Validation
+
+Compare with a direct weighted computation; bounds on random input; the constant-stream case.
+
+## Implementation status
+
+Demonstration on this page.
+
+## References
+
+- F. Lillo and J. D. Farmer, "The long memory of the efficient market", *Studies in Nonlinear Dynamics and Econometrics* 8(3), 2004. [doi:10.2202/1558-3708.1226](https://doi.org/10.2202/1558-3708.1226)
+- J.-P. Bouchaud, Y. Gefen, M. Potters and M. Wyart, "Fluctuations and response in financial markets: the subtle nature of 'random' price changes", *Quantitative Finance* 4(2), 2004, 176–190. [doi:10.1080/14697680400000022](https://doi.org/10.1080/14697680400000022)
+- B. Tóth, I. Palit, F. Lillo and J. D. Farmer, "Why is equity order flow so persistent?", *Journal of Economic Dynamics and Control* 51, 2015, 218–239. [doi:10.1016/j.jedc.2014.10.007](https://doi.org/10.1016/j.jedc.2014.10.007)

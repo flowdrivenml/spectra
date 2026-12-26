@@ -1,0 +1,88 @@
+---
+status: proposed
+description: Reported taker side of a trade, its provenance field and the policy for unknown direction.
+nav: Aggressor direction
+kind: feature
+inputs: trades
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each trade
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: aggressor side; taker side; trade sign
+preview: s_i \in \{-1, 0, +1\}
+---
+# Aggressor direction
+
+## Summary
+
+The sign of a trade from the point of view of the order that took liquidity: $+1$ for a buyer, $-1$ for a seller, $0$ when unknown. This page defines the sign convention and the unknown-direction policy used across the catalogue.
+
+## Formulation
+
+$$
+s_i =
+\begin{cases}
++1 & \text{the venue reports the buyer as taker} \\
+-1 & \text{the venue reports the seller as taker} \\
+0 & \text{no report}
+\end{cases}
+$$
+
+Venues encode this differently. A field meaning "the buyer was the maker" is true for a **seller**-initiated trade, so $s_i = -1$ when it is true. Toxicflow's [`Trade::signed_qty`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/metrics.rs) applies exactly that inversion.
+
+## Source and reliability
+
+Every trade carries a second field next to the sign:
+
+| `direction_source` | Meaning |
+| --- | --- |
+| `reported` | Taken from the venue's taker or maker flag |
+| `inferred:<method>` | Produced by [an inference rule](inferred-trade-direction.mdx) |
+| `unknown` | Neither available |
+
+A reported flag is reliable about which order arrived second in the matching engine. It says nothing about who was informed, and it may be absent for auction, block or self-match records.
+
+## Unknown-direction policy
+
+A feature that uses $s_i$ declares one of three policies and reports the affected quantity:
+
+| Policy | Effect | Required output |
+| --- | --- | --- |
+| Exclude | Unknown trades leave signed sums; classified volume is $B + S$ | unclassified volume $U$ |
+| Infer | A named rule fills the sign | the method and the inferred volume |
+| Invalidate | Any unknown trade makes the window invalid | the validity flag |
+
+With volume $V = B + S + U$, a ratio over $B + S$ and a ratio over $V$ are different features. The default proposed here is **exclude**, with coverage $(B+S)/V$ emitted beside every ratio. Unknown is never silently mapped to a buy or a sell.
+
+## Temporal behaviour and missing data
+
+A reported sign is available with the trade. An inferred sign may need quotes and is available only when its inputs are.
+
+## Worked example
+
+Signs $+1, +1, -1, 0, +1$ on sizes 4, 2, 6, 1, 3 give $B = 9$, $S = 6$, $U = 1$, $V = 16$ and coverage $15/16$.
+
+## Demonstration
+
+<FeatureDemo id="structural/trade-direction" />
+
+## Output
+
+`side` in $\{-1,0,1\}$, `direction_source`.
+
+## Limitations
+
+Venue flags describe one match, not the intention behind a parent order.
+
+## Implementation status
+
+Demonstration on this page. FinThesis bar code accepts only buy or sell; Toxicflow reads the Binance buyer-maker flag.
+
+## Related
+
+[Signed trade volume](signed-volume.mdx), [inferred trade direction](inferred-trade-direction.mdx), [volume delta](../order-flow/volume-delta.mdx).

@@ -1,16 +1,11 @@
-import { readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { operators } from "../lib/sampling/registry";
 
-const flat = (items: unknown[]): string[] =>
-  items.flatMap((item) =>
-    typeof item === "string"
-      ? [item]
-      : flat((item as { pages: unknown[] }).pages),
-  );
-const routes = flat(JSON.parse(readFileSync("navigation.json", "utf8"))).map(
-  (slug) => slug + "/",
-);
+// Every content file is a page; the build already fails on unlisted ones.
+const routes = readdirSync("content", { recursive: true, encoding: "utf8" })
+  .filter((file) => file.endsWith(".mdx"))
+  .map((file) => file.replace(/\.mdx$/, "").replace(/(^|\/)index$/, "") + "/");
 
 function failures(page: Page) {
   const found: string[] = [];
@@ -38,6 +33,7 @@ for (const route of ["./", ...routes])
   });
 
 test("no horizontal page overflow on a phone", async ({ page }) => {
+  test.setTimeout(routes.length * 1000);
   await page.setViewportSize({ width: 390, height: 844 });
   for (const route of ["./", ...routes]) {
     await page.goto(route);

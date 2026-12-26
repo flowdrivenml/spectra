@@ -1,0 +1,69 @@
+---
+status: proposed
+description: Net change, summed increases, summed decreases and turnover of open interest over a sample.
+kind: feature
+inputs: open-interest
+operators: differencing, rolling-sum, absolute-value
+depends: structural/open-interest-change
+output: vector
+incremental: yes
+time: O(1) per publication
+memory: O(1)
+clock: open interest publications
+provenance: legacy
+review: corrected
+fitted: no
+implementation: legacy
+aliases: oi_increases; oi_decreases; oi_turnover
+preview: \Theta=\sum_i\lvert\delta_i\rvert
+---
+
+# Open interest change decomposition
+
+## Summary
+
+A net change of zero can hide large opening and closing. The single-step difference is specified under [open interest change](../structural/open-interest-change.mdx).
+
+## Formulation
+
+With successive publications $o_0,\dots,o_n$ and $\delta_i=o_i-o_{i-1}$,
+
+$$
+\Delta OI=\sum_i\delta_i=o_n-o_0,\quad U=\sum_i\max(\delta_i,0),\quad Dn=\sum_i\max(-\delta_i,0),\quad \Theta=U+Dn
+$$
+
+so $\Delta OI=U-Dn$ and $\Theta\ge\lvert\Delta OI\rvert$.
+
+$U$ and $Dn$ are **lower bounds** on positions opened and closed: opening and closing between two publications cancel. They depend on publication frequency.
+
+## Algorithm, state and complexity
+
+Previous value and three sums per venue: $O(1)$.
+
+## Temporal behaviour and missing data
+
+Difference within one venue first, then aggregate. Do not difference a total whose membership changed. A gap breaks the chain.
+
+## Worked example
+
+$100,104,101,106$: net $+6$, increases 9, decreases 3, turnover 12.
+
+## Demonstration
+
+<FeatureDemo id="derivatives/open-interest-flow" />
+
+## Behaviour of the legacy implementation
+
+It produced `oi_increases`, `oi_decreases`, `oi_turnover`, their standard deviations and `oi_change` per price level of the reference price. Its `oi_volatility` is one standard deviation over every (second, price level) cell of the minute, zeros included, so it depends on feed frequency and on how many levels the price visited. The per-level `_std` outputs also include the zeros of seconds without a publication.
+
+## Limitations
+
+Says nothing about which side initiated.
+
+## Validation
+
+The two identities above on any series.
+
+## Implementation status
+
+Implemented in legacy Spectra (Python). Proposed for Spectra; website demonstration only.

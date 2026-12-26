@@ -1,0 +1,51 @@
+---
+status: proposed
+description: The time-weighted distribution of displayed size at each price or distance.
+nav: Historical liquidity distribution
+kind: feature
+inputs: l2
+operators: histogram,quantile
+depends: spatial/time-weighted-depth
+output: field
+incremental: yes
+time: O(changed levels) per book
+memory: O(P x bins)
+clock: book update
+provenance: adaptation
+review: verified
+fitted: no
+implementation: none
+preview: F_x(z)=T_{D\le z}/T_{obs}
+---
+
+# Historical liquidity distribution
+
+## Formulation
+
+For a coordinate $x$ (price, or distance from mid at the time of observation) the empirical time-weighted distribution function is
+
+$$
+F_x(z) = \frac{\int \mathbf 1[D_u(x) \le z]\,o_u(x)\,du}{\int o_u(x)\,du}
+$$
+
+Its quantiles answer "how much is usually displayed here", and $F_x(D_t(x))$ ranks the current size. Store a histogram with fixed edges, adding elapsed time to the bin of the state that was in force.
+
+## Coordinates
+
+Distance coordinates are assigned when the state is observed, using the mid then. Do not reassign old time when the mid moves ([reprojection](reprojection.mdx)).
+
+## Causality
+
+The rank of the current value uses past observation only; bin edges estimated from the whole sample would leak the future.
+
+## Example
+
+Size 10 for 300 ms and 30 for 100 ms: $F(10) = 0.75$, median 10, while a count of the two updates would put the median between them.
+
+## Related
+
+[Histogram](../operators/histogram.mdx) · [Quantile](../operators/quantile.mdx) · [Time-weighted depth](time-weighted-depth.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

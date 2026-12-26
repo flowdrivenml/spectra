@@ -1,0 +1,71 @@
+---
+status: proposed
+description: Drift-independent range variance estimator.
+kind: feature
+inputs: bars
+operators: log-transform, rolling-moments
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(n) for an n-bar mean
+clock: completed bar
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+preview: u(u-c)+d(d-c)
+---
+
+# Rogers–Satchell estimator
+
+## Summary
+
+Drift-independent range variance estimator. A new addition to the Spectra catalogue; not in the original drafts.
+
+## Formulation
+
+The input is one bar of prices with $u=\ln(H/O)$, $d=\ln(L/O)$, $c=\ln(C/O)$. An $n$-bar estimate is the mean of the single-bar values. Results are variance **per bar**.
+
+$$
+\hat\sigma^2_{RS} = u(u-c) + d(d-c) = \ln\tfrac{H}{C}\ln\tfrac{H}{O} + \ln\tfrac{L}{C}\ln\tfrac{L}{O}
+$$
+
+## Assumptions and applicability
+
+Rogers and Satchell (1991) give an estimator that remains unbiased with a nonzero constant drift, still assuming continuous observation and no jumps. Each term is non-negative. A bar that moves in a straight line from open to close has value zero: it is all drift.
+
+## State, warm-up and missing data
+
+High and low are running extremes of the open bar, reset at each close. An n-bar mean is null until n valid bars exist. A bar with a feed gap may have missed its extreme and is invalid. Reject bars violating $L \le \min(O,C) \le \max(O,C) \le H$.
+
+## Worked example
+
+For $100, 103, 99, 102$: $97.56 \cdot 295.59 + (-298.53)(-100.50) = 58\,841$ bp².
+
+## Demonstration
+
+<FeatureDemo id="volatility/rogers-satchell" />
+
+## Limitations
+
+Discrete sampling biases it low. A monotone bar reads as zero variance even though the price moved.
+
+## Validation
+
+Zero for a flat bar with $O=H=L=C$; unchanged if all prices are multiplied by a constant.
+
+## Output
+
+`rogers_satchell_variance` (squared log units), at bar close.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- L. C. G. Rogers, S. E. Satchell. Estimating variance from high, low and closing prices. *Annals of Applied Probability* 1(4), 1991. [doi:10.1214/aoap/1177005835](https://doi.org/10.1214/aoap/1177005835)
+
+## Related
+
+[Parkinson](parkinson.mdx), [Garman–Klass](garman-klass.mdx), [Yang–Zhang](yang-zhang.mdx), [realized variance](realized-variance.mdx).

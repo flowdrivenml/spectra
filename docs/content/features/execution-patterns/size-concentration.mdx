@@ -1,0 +1,46 @@
+---
+status: proposed
+description: Herfindahl index of the volume shares of individual trades.
+kind: feature
+inputs: trades
+operators: rolling-sum, ratio
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(1)
+clock: trades, reported at bar close
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Herfindahl index of trade sizes
+preview: HHI=\sum_i(v_i/V)^2
+---
+
+# Trade-size concentration
+
+## Formulation
+
+With $V=\sum_iv_i>0$ over $n$ trades:
+
+$$
+HHI=\frac{\sum_iv_i^2}{V^2}\in\Big[\frac1n,1\Big],\qquad n_{eff}=1/HHI
+$$
+
+$1/n$ means equal sizes, 1 means one trade. It is scale-free in the quantity unit.
+
+## State
+
+Running $V$ and $\sum v^2$: $O(1)$. Use a wide type for squares; for sliding windows subtract evicted terms and refresh periodically against floating-point drift.
+
+## Limitations
+
+Depends on how the venue splits fills. Compare bars with similar $n$, or use $(HHI-1/n)/(1-1/n)$ for $n>1$.
+
+## Worked example
+
+Sizes 1, 1, 2: $(1+1+4)/16=0.375$, $n_{eff}=2.67$.
+
+## Demonstration
+
+<FeatureDemo id="execution-patterns/size-concentration" />

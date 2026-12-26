@@ -1,0 +1,77 @@
+---
+status: proposed
+description: Mean, variance, skewness and kurtosis of trade size over a window.
+kind: feature
+inputs: trades
+operators: rolling-moments
+depends: structural/trade-quantity
+output: vector
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each trade
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: size mean; size variance; size skewness
+preview: M_r = \tfrac1N \sum (x_j - \mu)^r
+---
+# Trade-size moments
+
+## Summary
+
+Low-order summaries of the [size distribution](order-size-distribution.mdx).
+
+## Provenance
+
+The mean, variance and skewness come from the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_order_size_distribution_profile.md); kurtosis is added.
+
+## Formulation
+
+For $N$ values $x_j$ in size or notional space:
+
+$$
+\mu = \frac1N \sum x_j, \quad M_r = \frac1N \sum (x_j - \mu)^r, \quad \sigma^2 = M_2, \quad \mathrm{Skew} = \frac{M_3}{M_2^{3/2}}, \quad \mathrm{Kurt} = \frac{M_4}{M_2^2}
+$$
+
+These are the **population** forms used by the draft. Sample-corrected versions differ at small $N$ and must be named. Kurtosis here is not excess kurtosis.
+
+## Algorithm and state
+
+Update count, mean and central sums incrementally (Welford's recursion, extended to higher orders by Pébay), $O(1)$ memory for a growing window. Do not compute central moments as differences of raw power sums: cancellation destroys precision. Trailing windows need either the stored values or mergeable per-block summaries; see [rolling moments](../operators/rolling-moments.mdx).
+
+## Initialization and missing data
+
+Undefined for $N = 0$. Skewness and kurtosis are **undefined** when $\sigma = 0$; the draft allowed emitting 0, which would claim a symmetric distribution where no shape exists.
+
+## Parameters
+
+| Symbol | Meaning | Domain |
+| --- | --- | --- |
+| $N$ | Window in trades | integer from 1 |
+
+## Worked example
+
+Sizes $2, 2, 2, 10$: $\mu = 4$, $\sigma^2 = 12$, skewness $1.155$, kurtosis $2.333$.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/trade-size-moments" />
+
+## Output
+
+`mean`, `variance`, `skewness`, `kurtosis`, `count`.
+
+## Limitations
+
+Trade volume is heavy-tailed. On US stock data from 1994–95, Gopikrishnan and co-authors estimate a power-law tail exponent of about 1.5 for individual trade sizes, inside the Lévy-stable range where the theoretical variance is infinite. Where that holds, sample variance and higher moments keep growing with sample size and are not stable estimates. Prefer [quantiles](trade-size-quantiles.mdx).
+
+## Implementation status
+
+Demonstration on this page.
+
+## References
+
+- P. Pébay, "Formulas for robust, one-pass parallel computation of covariances and arbitrary-order statistical moments", Sandia report SAND2008-6212, 2008. [doi:10.2172/1028931](https://doi.org/10.2172/1028931)
+- P. Gopikrishnan, V. Plerou, X. Gabaix and H. E. Stanley, "Statistical properties of share volume traded in financial markets", *Physical Review E* 62, 2000, R4493. [doi:10.1103/PhysRevE.62.R4493](https://doi.org/10.1103/PhysRevE.62.R4493)

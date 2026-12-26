@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Indicator that the jump share exceeds a threshold.
+kind: feature
+inputs: features
+operators: clipping
+depends: volatility/jump-ratio
+output: event
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: jump_flag
+preview: \mathbf{1}[R_t>\theta]
+---
+
+# Jump flag
+
+## Summary
+
+A binary mark for jump-dominated bars. It is a heuristic threshold on a share, not a statistical jump test.
+
+## Provenance
+
+`jump_flag` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “jump_flag — Jump Regime Flag”.
+
+## Formulation
+
+$$F_t = \mathbf{1}[R_t > \theta] \in \{0,1\}$$
+
+with $R_t$ the [jump share](jump-ratio.mdx) and $\theta\in[0,1]$ (the draft gives 0.3 as an example). The comparison is strict. Equivalently $RV_t/BV_t > c/(1-\theta)$ for $\theta<1$.
+
+## State, timing and missing data
+
+Computed at bar close from the bar's $RV_t$ and $BV_t$. Null when the bar has fewer than two returns; a bar containing a gap is flagged incomplete. An undefined share gives an undefined flag, not 0.
+
+## Edge cases and limitations
+
+Short bars and bars with many unchanged prices flag often regardless of true jumps. $\theta$ should be chosen on past data for a stated bar rule.
+
+## Worked example
+
+Returns $2,-2,10,-2$: $R = 0.383 > 0.3$, flag 1.
+
+## Demonstration
+
+<FeatureDemo id="volatility/jump-flag" />
+
+## Output
+
+`jump_flag`, unit: flag (0 or 1), one value per completed bar, available at its close.
+
+## Validation
+
+Non-increasing in $\theta$.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Jump clustering](jump-clustering.mdx).

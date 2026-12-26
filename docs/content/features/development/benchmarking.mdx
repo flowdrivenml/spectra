@@ -1,0 +1,45 @@
+---
+status: proposed
+nav: Benchmarking features
+description: How feature definitions connect to benchmarking and autotuning, and what must stay fixed while code is optimized.
+---
+# Benchmarking features
+
+Every substantial feature should be benchmarkable through the [benchmarking framework](../../benchmarking/index.mdx). Nothing has been measured; this page states what would be.
+
+## Two different optimizations
+
+| | Implementation optimization | Mathematical parameter search |
+| --- | --- | --- |
+| Question | What is the fastest way to compute this definition? | Which definition and parameters are useful? |
+| Changes values | No, within the declared equivalence class | Yes |
+| Objective | Time, memory, throughput | Statistical or predictive criteria on held-out data |
+| Owner | Spectra | FinThesis |
+
+Half-life, window length and grid size appear in both. In a performance study they are **workload dimensions** that are fixed per comparison; in research they are **choices**. A performance optimizer must never change them to make a candidate faster.
+
+## Dimensions
+
+| Dimension | Example comparison |
+| --- | --- |
+| Algorithm | Sorting against selection for a window quantile |
+| State representation | Tree map against dense array for price levels |
+| Rolling or recursive | Add and subtract over a ring buffer against recomputation |
+| Scalar or vectorized | One half-life at a time against many in one register |
+| Exact or approximate | Exact window quantile against a sketch |
+| Data layout | Array of structures against structure of arrays |
+| Memory allocation | Per event, per batch or preallocated |
+| Parameter combinations | Cost of a sweep with and without shared state |
+| Spatial grid size, window length, batch size | Scaling behaviour against the declared complexity |
+| CPU or GPU | Including transfer and setup time |
+| Shared intermediates | One signed-volume pass feeding several consumers against separate passes |
+
+Candidates must first satisfy [correctness](../../benchmarking/correctness.mdx). Rolling add and subtract, reordered reductions and vectorization change floating-point results, so their tolerance is declared before they are ranked.
+
+## Approximate estimators
+
+A sketch, a truncated kernel or a sampled entropy is a **different mathematical object**. It needs its own identifier, a stated error measure and bound (deterministic or probabilistic), the conditions under which the bound holds, and validation against the exact reference. It never replaces the exact estimator as a result of performance search.
+
+## Sharing
+
+The [catalogue's dependency view](../foundations/catalogue.mdx) shows which definitions name the same operators and upstream features. A shared name is only a candidate: reuse is valid when input, parameters, clock, warm-up and gap policy are identical, as required by the [registry](registry.mdx#registration-and-dependencies).

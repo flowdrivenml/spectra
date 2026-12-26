@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Size-weighted average of the best quotes, its identity with queue imbalance and its difference from the micro-price.
+kind: feature
+inputs: quotes, l2
+depends: structural/mid-price, structural/depth-imbalance
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: weighted mid; imbalance-weighted mid; microprice (informal)
+preview: w = m + \tfrac{S}{2} I
+---
+# Weighted mid-price
+
+## Summary
+
+A mid-price tilted towards the side with less displayed size.
+
+## Formulation
+
+$$
+w_n = \frac{P^a_n q^b_n + P^b_n q^a_n}{q^b_n + q^a_n}
+$$
+
+With the best-level imbalance $I_n = (q^b_n - q^a_n)/(q^b_n + q^a_n)$, expanding $w_n - m_n$ gives
+
+$$
+w_n = m_n + \frac{S_n}{2}\, I_n
+$$
+
+so $P^b_n \le w_n \le P^a_n$, and the displacement in spread units is $(w_n - m_n)/S_n = I_n/2$. That quotient is therefore an exact rescaling of [top-of-book depth imbalance](depth-imbalance.mdx) and adds no information to it.
+
+The expression is often called the microprice. It is not the [micro-price of Stoikov](micro-price.mdx), which is an estimated conditional expectation. Toxicflow's [`micro_disp`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/metrics.rs) is $I_n/2$ under this weighted-mid meaning.
+
+## Temporal behaviour and missing data
+
+Updates on each usable book. Undefined when $q^b_n + q^a_n = 0$, for locked or crossed books and after a gap.
+
+## Worked example
+
+Bid 100 with size 8 and ask 101 with size 2: $w = (101 \cdot 8 + 100 \cdot 2)/10 = 100.8$. Check: $100.5 + 0.5 \cdot 0.6 = 100.8$.
+
+## Demonstration
+
+<FeatureDemo id="structural/weighted-mid-price" />
+
+## Output
+
+`weighted_mid` (price units), `valid`.
+
+## Limitations
+
+It jumps when the best price changes and reacts to orders that are cancelled immediately. It is a heuristic of where the next price may be, with no calibration.
+
+## Implementation status
+
+Demonstration on this page. Toxicflow computes the displacement form per bar.
+
+## Related
+
+[Mid-price](mid-price.mdx), [micro-price](micro-price.mdx), [depth imbalance](depth-imbalance.mdx).

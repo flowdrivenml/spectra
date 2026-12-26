@@ -1,0 +1,88 @@
+---
+status: proposed
+description: The number of grid levels between the closing price's bucket and the highest-volume level.
+nav: Close-to-wall distance
+kind: feature
+inputs: trades
+operators: absolute-value, difference
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: CloseToWallDist; close to point-of-control distance
+preview: \lvert i^{\star}-i_c\rvert
+---
+# Distance from Close Level to Liquidity Wall
+
+## Summary
+
+How far from the busiest price the bar ended.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Distance from Close Level to Liquidity Wall”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{CloseToWallDist} = \lvert i^\star-i_c\rvert
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+d_c=\lvert i^\star-i_c\rvert\in\{0,1,\dots,L-1\}
+$$
+
+$i_c$ is the bucket of the bar's last trade price and $i^\star$ the [highest-volume level](liquidity-wall-level.mdx). Multiply by the bucket width $w$ for a price distance. The signed form $i^\star-i_c$ (positive when the node is above the close) keeps the direction that the absolute value removes.
+
+## Algorithm
+
+At the close, locate both indices on the same grid and take the absolute difference.
+
+## Missing data and numerical behaviour
+
+The tie rule for $i^\star$ prefers the node nearest the close, so ties can only shorten the distance. The close trade lies inside the ladder whenever its side is known; if it has unknown direction and its bucket is outside the classified ladder, the value is undefined here.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+The node is at position 2 and the close, price $102$, at position 3, so $d_c=1$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/distance-from-close-level-to-liquidity-wall" />
+
+## Variants
+
+Dividing by $L-1$ gives a unit-free variant, undefined for a one-level bar.
+
+## Limitations
+
+The draft reads small values as acceptance and large values as rejection or traversal. These are hypotheses; the value itself is a distance.
+
+## Validation
+
+Zero when the close bucket is the busiest; invariant under price translation and mirroring.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Highest-volume level](liquidity-wall-level.mdx), [volume above and below close](volume-above-vs-below-close.mdx).

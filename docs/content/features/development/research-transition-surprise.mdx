@@ -1,0 +1,69 @@
+---
+status: exploratory
+description: Surprisal of each change in a discretised book state under transition frequencies learned from the past.
+nav: Transition surprise
+kind: feature
+inputs: l2
+operators: histogram, log-transform, lag
+depends: information/symbolization
+output: event
+incremental: yes
+time: O(K) per transition
+memory: O(K^2)
+clock: state changes
+provenance: new-extension
+review: unreviewed
+fitted: yes
+implementation: none
+preview: I=-\log_2\hat p(s_t\mid s_{t-1})
+---
+# Book state transition surprise
+
+**New research proposal.** It is not part of the original Spectra drafts, nothing is implemented and no empirical result is claimed. Index: [research extensions](research-extensions.mdx).
+
+## Hypothesis
+
+Unusual transitions between book states precede larger price changes than usual ones, beyond what the spread alone indicates.
+
+## Required observations
+
+L2 updates, and bin edges for spread and imbalance fixed from earlier data.
+
+## Formulation
+
+Let $s$ be the pair (spread bin, top-of-book imbalance bin), with $K$ states in total. Only changes of state are transitions. With counts $n_{ab}$ accumulated from **earlier** transitions, decayed by $2^{-1/h}$ per transition, and a pseudo-count $\alpha > 0$,
+
+$$
+\hat p(b \mid a) = \frac{n_{ab} + \alpha}{\sum_{b' \ne a} n_{ab'} + \alpha (K-1)}, \qquad I_t = -\log_2 \hat p(s_t \mid s_{t-1}) \ge 0
+$$
+
+Score the transition first, then add it to the counts.
+
+## Computational state
+
+A $K \times K$ count table with lazy decay, and the previous state.
+
+## Relationship to existing features
+
+[Conditional entropy](../information/conditional-entropy.mdx) is the average of this surprisal under the same model. [Surprisal bars](../sampling/surprisal-bars.mdx) accumulate surprisal to sample. [Statistical surprise](../statistics/statistical-surprise.mdx) scores a scalar against its own distribution.
+
+## Potential redundancy
+
+With a tight, rarely moving spread the state is mostly the imbalance bin, and the surprisal mostly re-encodes large imbalance changes.
+
+## Literature
+
+- W. Huang, C.-A. Lehalle and M. Rosenbaum, "Simulating and analyzing order book data: the queue-reactive model", *Journal of the American Statistical Association* 110(509), 2015, 107–122. [doi:10.1080/01621459.2014.982278](https://doi.org/10.1080/01621459.2014.982278). Order arrivals that depend on the current book state, the basis for treating the book as a state process.
+- R. Cont and A. de Larrard, "Price dynamics in a Markovian limit order market", *SIAM Journal on Financial Mathematics* 4(1), 2013, 1–25. [doi:10.1137/110856605](https://doi.org/10.1137/110856605). A Markov queueing model of best quotes.
+
+## Limitations
+
+A first-order chain ignores time spent in a state. Bins and decay are fitted choices. The publication interval changes which transitions are visible.
+
+## Falsifiable expectations
+
+After controlling for spread, imbalance and volatility at the same time, mid moves over a fixed later horizon should be larger in the top surprisal decile than at matched times. Failure on later data rejects it.
+
+## Implementation status
+
+<Status value="exploratory" />. No demonstration and no implementation.

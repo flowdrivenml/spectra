@@ -1,0 +1,65 @@
+---
+status: proposed
+description: Adds the contributions inside a sliding window.
+kind: operator
+inputs: features
+operators: lag
+depends: 
+output: scalar
+incremental: yes
+time: amortised O(1)
+memory: O(W)
+clock: entry and, for time windows, expiry
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: moving sum; windowed sum
+preview: S_i = \sum_{j=i-W+1}^{i} x_j
+---
+# Rolling sum
+
+## Formulation
+
+Count window:
+
+$$
+S_i = \sum_{j=i-W+1}^{i} x_j = S_{i-1} + x_i - x_{i-W}
+$$
+
+Time window of length $\tau$, evaluated at time $t$:
+
+$$
+S(t) = \sum_{j:\; t-\tau < t_j \le t,\; j \text{ processed}} x_j
+$$
+
+Both interval ends are part of the definition. A volume or notional window must also say whether the oldest contribution is split.
+
+## Algorithm
+
+Append the new contribution, add it, then pop and subtract expired ones. A time window changes when nothing arrives: the value is evaluated against the query time, so expiry must be applied at emission, not only on input.
+
+## Warm-up
+
+Undefined until the window is full (count) or until $\tau$ has elapsed since the segment start (time). Emitting a partial window is an alternative that must be labelled, because its magnitude is not comparable.
+
+## Worked example
+
+$W=3$ on $4, 1, 2, 5$: undefined, undefined, $7$, $8 = 7 + 5 - 4$.
+
+## Demonstration
+
+<FeatureDemo id="operators/rolling-sum" />
+
+## Numerical behaviour
+
+The add-and-subtract update is exact for integers. In floating point the error does not leave with the value that caused it: after a very large contribution expires, the small values remaining can be badly wrong. Use integers, periodic recomputation, or a structure that never subtracts (Tangwongsan, Hirzel and Schneider 2017). Approximate sketches trade accuracy for sublinear memory (Datar and others 2002).
+
+## Validation
+
+Compare against a batch recomputation at every step; test equal timestamps at both window ends.
+
+## References
+
+- Datar, M., Gionis, A., Indyk, P. and Motwani, R. (2002). Maintaining stream statistics over sliding windows. *SIAM Journal on Computing*, 31(6), 1794–1813. [doi:10.1137/S0097539701398363](https://doi.org/10.1137/S0097539701398363)
+- Tangwongsan, K., Hirzel, M. and Schneider, S. (2017). Low-latency sliding-window aggregation in worst-case constant time. *DEBS '17*, 66–77. [doi:10.1145/3093742.3093925](https://doi.org/10.1145/3093742.3093925)

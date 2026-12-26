@@ -1,0 +1,80 @@
+---
+status: proposed
+description: Quantity or notional flowing through an event stream per unit time.
+nav: Volume intensity
+kind: feature
+inputs: trades, liquidations, l2, open-interest
+operators: time-ewma
+depends: intensity/inter-arrival-time
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: events of one declared stream
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: lC.intensity.event_volume.ewma
+preview: \lambda^{vol}_i=\phi_i\lambda^{vol}_{i-1}+(1-\phi_i)\,q_i/\Delta t_i
+---
+
+# Event volume intensity
+
+## Summary
+
+Like the [arrival rate](event-arrival-rate.mdx), with each event weighted by a magnitude $q_i\ge0$. Output is magnitude per second.
+
+## Provenance
+
+[original Spectra draft `lC_intensity_event_volume_ewma.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_intensity_event_volume_ewma.md).
+
+## Inputs
+
+Event times and a magnitude with one declared unit: base quantity, quote notional, contracts, or the absolute change in open interest. Signed magnitudes must be split or made absolute upstream.
+
+## Formulation
+
+$$
+\lambda^{vol}_i=\phi_i\,\lambda^{vol}_{i-1}+(1-\phi_i)\,\frac{q_i}{\Delta t_i},\qquad\phi_i=2^{-\Delta t_i/h}
+$$
+
+**Correction.** As for counts, the clamp $\max(\Delta t_i,\varepsilon)$ is unnecessary: the increment is at most $q_i\ln2/h$ and equals it at $\Delta t_i=0$. With a clamp and a small $\varepsilon$ the result is the same to first order but the old state also decays during time that did not pass.
+
+A **decayed-volume** alternative, $\hat v(t)=\frac{\ln2}{h}\sum_{t_i\le t}q_i2^{-(t-t_i)/h}$, falls during silence and needs no gap.
+
+The feature index of the original drafts instead defines a windowed form, $(V_t-V_{t-\tau})/\tau$ with $V_t$ the cumulative magnitude. It follows the conventions of the [windowed arrival rate](windowed-arrival-rate.mdx) and is a different estimator from the recursion above.
+
+## Modes from the draft
+
+- **Scalar**: one field per event.
+- **Reduced**: a depth vector reduced over a declared set of buckets first.
+- **Bucketwise**: one state per bucket, $O(K)$ memory. Buckets defined relative to the mid change meaning when the mid moves; see [price grids](../spatial/price-grids.mdx).
+
+## Initialization, warm-up, recovery
+
+The first event supplies no gap, so its quantity does not enter. Validity after about $5h$, as the draft recommends. Held between events. Restart after a feed gap.
+
+## Parameters
+
+$h>0$ seconds; magnitude unit; mode.
+
+## Worked example
+
+$h=1$ s; (time, quantity) = (0, 2), (1, 4), (2, 2), (2, 1). Values: none, $2$, $2$, then $2+1\cdot\ln2=2.693$.
+
+## Demonstration
+
+<FeatureDemo id="intensity/event-volume-intensity" />
+
+## Limitations and validation
+
+One large event dominates for several half-lives. With all $q_i=1$ the output must equal the arrival rate; scaling all quantities by $c$ scales the output by $c$.
+
+## Implementation status
+
+Website demonstration only.
+
+## Related
+
+[Arrival rate](event-arrival-rate.mdx), [marked Hawkes](marked-hawkes.mdx).

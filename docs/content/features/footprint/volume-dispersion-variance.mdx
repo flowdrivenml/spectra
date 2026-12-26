@@ -1,0 +1,100 @@
+---
+status: proposed
+description: The population variance of level volumes, measuring inequality between price levels and not spread in price.
+nav: Level volume variance
+kind: feature
+inputs: trades
+operators: rolling-moments
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: adaptation
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: VolumeVar
+preview: \tfrac1L\sum_i(V_i-\bar V)^2
+---
+# Volume Dispersion (Variance)
+
+## Summary
+
+How unequal the traded volumes of the levels are.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Volume Dispersion (Variance)”. The statistic itself is standard; applying it across footprint levels is the draft's choice. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{VolumeVar} = \tfrac1L\sum_i(v_i-\mu_v)^2
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+\sigma_V^2=\frac1L\sum_{i=1}^{L}(V_i-\bar V)^2,\qquad \bar V=V/L
+$$
+
+in squared quantity units. With the coefficient of variation $c=\sigma_V/\bar V$, the Herfindahl index of the level shares is $H=(1+c^2)/L$.
+
+**Clarification.** The draft says it captures spread effects. If that means spread across price, it does not: the value is unchanged by any reordering of levels, so it cannot see where volume is in price. Spread of volume in price is the separate quantity under Variants.
+
+## Algorithm
+
+Welford's recurrence or two passes over the level volumes at the close.
+
+## Missing data and numerical behaviour
+
+Zero for one level or a flat profile; undefined for an empty footprint. It scales with the square of quantity units.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+$\bar V=10$; deviations $(0,10,0,-10,0)$ give $200/5=40$. The price-weighted variance below is $1.84$ ticks squared.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/volume-dispersion-variance" />
+
+## Variants
+
+**Price dispersion of volume (alternative proposed here)**
+
+$$
+\sigma_p^2=\frac{\sum_iV_i\,(p_i-\mu_V)^2}{V}
+$$
+
+in squared price units, the variance of the traded price under the volume profile.
+
+## Limitations
+
+Dominated by activity level; use the coefficient of variation for scale-free comparison.
+
+## Validation
+
+Invariant to level permutation; the price-weighted variant is invariant to price translation.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## References
+
+- B. P. Welford. Note on a Method for Calculating Corrected Sums of Squares and Products. *Technometrics* 4(3), 419–420, 1962. [doi:10.1080/00401706.1962.10490022](https://doi.org/10.1080/00401706.1962.10490022). Source of the one-pass recurrence.
+
+## Related
+
+[Volume skewness](volume-skewness-across-levels.mdx), [delta dispersion](delta-dispersion-standard-deviation.mdx).

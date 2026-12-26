@@ -1,0 +1,68 @@
+---
+status: proposed
+description: Estimators of the new uncertainty per symbol once the past of a process is known.
+kind: feature
+inputs: features
+operators: entropy-estimator, histogram
+depends: information/conditional-entropy
+output: scalar
+incremental: yes
+time: O(1) per symbol
+memory: O(K^(m+1))
+clock: one symbol
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: block entropy rate; conditional block entropy
+preview: \hat h_m = \hat H_{m+1} - \hat H_m
+---
+
+# Entropy rate estimators
+
+## Summary
+
+The entropy rate is the new uncertainty per symbol of a process once its whole past is known. Unlike symbol entropy, it sees order.
+
+## Formulation
+
+For a stationary process,
+
+$$
+h = \lim_{m \to \infty} \frac{H(S_1,\dots,S_m)}{m} = \lim_{m \to \infty} H(S_{m+1} \mid S_1,\dots,S_m)
+$$
+
+Both limits exist and are equal; $0 \le h \le H(S_1) \le \log_2 K$. Truncating at finite $m$ gives two estimators:
+
+$$
+\hat h^{\mathrm{block}}_m = \frac{\hat H_m}{m}, \qquad \hat h^{\mathrm{cond}}_m = \hat H_{m+1} - \hat H_m
+$$
+
+The population versions both approach $h$ from above; the difference form is never larger than the block average of the same order. A third family uses [match lengths](lz-match-length.mdx) and needs no fixed $m$.
+
+## Estimation problem
+
+Larger $m$ removes truncation error and adds finite-sample bias: once most contexts have been seen once, $\hat h^{\mathrm{cond}}$ falls to zero for any source. No $m$ is right in general; report $m$ with the value.
+
+## Algorithm
+
+Count $(m+1)$-blocks over the window; obtain the $m$-block counts by summing over the last symbol, so both entropies use the same positions and the difference cannot be negative.
+
+## Temporal behaviour and complexity
+
+Available at the last symbol of each block. $O(1)$ per symbol with incremental $\sum c \log c$; memory up to $K^{m+1}$ cells. A gap removes blocks that span it.
+
+## Worked example
+
+`0101010`, $m = 1$: six blocks of two, with contexts `0` and `1` three times each. Each context has a single successor, so joint and context entropies are both 1 bit and the estimate is 0, although symbol entropy is close to 1 bit.
+
+<FeatureDemo id="information/entropy-rate" />
+
+## References
+
+- T. M. Cover and J. A. Thomas, *Elements of Information Theory*, 2nd edition, Wiley. [DOI](https://doi.org/10.1002/047174882X). Chapter 4: existence and equality of the two limits.
+- Y. Gao, I. Kontoyiannis and E. Bienenstock, "Estimating the entropy of binary time series: methodology, some theory and a simulation study", *Entropy* 10(2), 71–99, 2008. [DOI](https://doi.org/10.3390/entropy-e10020071). Compares block, context-tree and Lempel–Ziv estimators on binary series.
+
+## Related
+
+[Conditional entropy](conditional-entropy.mdx), [EWMA word entropy](ewma-symbol-entropy.mdx), [LZ complexity](lempel-ziv-complexity.mdx).

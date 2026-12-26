@@ -1,0 +1,53 @@
+---
+status: proposed
+description: Average co-deviation of two aligned series over a window.
+kind: feature
+inputs: features
+operators: rolling-moments
+output: scalar
+incremental: yes
+time: O(1)
+memory: O(W)
+clock: aligned pairs
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: \frac{1}{W-d}\sum (x_i-\bar x)(y_i-\bar y)
+---
+
+# Rolling covariance
+
+## Summary
+
+Average co-deviation of two aligned series over the window.
+
+## Formulation
+
+$$
+\mathrm{cov}_t = \frac{1}{W-d}\sum_{i\in\mathcal W_t}(x_i-\bar x)(y_i-\bar y)
+$$
+
+Symmetric; unit is the product of the two units; $\lvert \mathrm{cov}\rvert \le s_x s_y$ when the same divisor is used.
+
+## Alignment
+
+$(x_i, y_i)$ must refer to the same decision times. For asynchronous trade prices, previous-value sampling on a fine grid biases covariance toward zero (the Epps effect); that estimator problem is separate from this page and belongs to [cross-market features](../cross-market/index.mdx).
+
+## Algorithm
+
+Keep $\sum(x-\bar x)(y - \bar y)$ with mean updates, adding the new pair and removing the evicted one. $O(1)$ time, $O(W)$ memory. A pair with either side missing is excluded from means and products alike.
+
+## Worked example
+
+Pairs $(1,2), (2,3), (3,7)$: means 2 and 4; products $2, 0, 3$ sum to 5; with $d = 1$ the covariance is $2.5$.
+
+<FeatureDemo id="statistics/rolling-covariance" />
+
+## References
+
+- B. P. Welford, "Note on a method for calculating corrected sums of squares and products", *Technometrics* 4(3), 419–420, 1962. [DOI](https://doi.org/10.1080/00401706.1962.10490022). Corrected sums of products in one pass.
+
+## Related
+
+[Rolling correlation](rolling-correlation.mdx), [rolling moments operator](../operators/rolling-moments.mdx).

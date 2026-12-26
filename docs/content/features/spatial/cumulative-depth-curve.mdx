@@ -1,0 +1,51 @@
+---
+status: proposed
+description: Displayed size available within each distance from the mid.
+nav: Cumulative depth curve
+kind: method
+inputs: l2
+operators: cumulative-sum,spatial-projection
+depends: spatial/price-grids
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: none
+preview: \mathcal C(d)=\sum_{|p-m|\le d}D(p)
+---
+
+# Cumulative depth curve
+
+The canonical definition of the sum, with its coverage and truncation rules, is [cumulative depth](../structural/cumulative-depth.mdx). This page treats the same quantity as a spatial representation and adds its inverse.
+
+## Formulation
+
+$$
+\mathcal C_c(d) = \sum_{p \,:\, \lvert p - m\rvert \le d} D_c(p)
+$$
+
+A right-continuous, non-decreasing step function of $d$. It is defined only up to the covered distance; beyond the published window it is a lower bound, not a value.
+
+## Inverse
+
+The distance needed to reach size $Q$ is $\mathcal C_c^{-1}(Q) = \min\{d : \mathcal C_c(d) \ge Q\}$, undefined if the visible book holds less than $Q$.
+
+## Algorithm
+
+Sort levels by distance once per book and take a prefix sum: $O(L)$ for an already ordered book, then $O(\log L)$ per query.
+
+## Example
+
+Asks 6@101, 2@102, 10@103, 30@105, mid 100: $\mathcal C(1)=6$, $\mathcal C(2)=8$, $\mathcal C(3)=18$, $\mathcal C(4)=18$, $\mathcal C(5)=48$.
+
+## Related
+
+[Cumulative executable liquidity](cumulative-executable-liquidity.mdx) · [Execution cost curve](execution-cost-curve.mdx) · [Depth slope](depth-slope.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

@@ -1,0 +1,75 @@
+---
+status: proposed
+description: Accumulated lead of one clock over another, measured in expected intervals.
+kind: feature
+inputs: trades, l2
+operators: cumulative-sum, ratio
+depends: clocks/activity-clock
+output: scalar
+incremental: delayed
+time: O(1) per interval
+memory: O(1)
+clock: completed intervals
+provenance: new-extension
+review: verified
+fitted: yes
+implementation: demonstration
+preview: G_n=\sum_k (x_k/\mu_a-y_k/\mu_b)
+---
+
+# Clock desynchronization
+
+## Summary
+
+Two clocks that start together drift apart when one repeatedly advances more than usual and the other does not. This measures the drift.
+
+## Formulation
+
+With increments $x_k$, $y_k$ per interval and baselines $\mu_a,\mu_b>0$ estimated from earlier data and held fixed for the episode,
+
+$$
+G_n=\sum_{k\le n}\left(\frac{x_k}{\mu_a}-\frac{y_k}{\mu_b}\right)
+$$
+
+$x_k/\mu_a$ is progress expressed in expected intervals. $G_n=1.5$ means clock $a$ is one and a half typical intervals ahead. The episode maximum $\max_{n}\lvert G_n\rvert$ summarizes the worst separation.
+
+This is **not** the complement of [synchronization](clock-synchronization.mdx): $y=2x$ is perfectly correlated and, with equal baselines, drifts without bound.
+
+## Parameters
+
+| Parameter | Unit | Note |
+| --- | --- | --- |
+| $\mu_a$, $\mu_b$ | clock units per interval | estimated causally; changing them starts a new episode |
+| episode reset | rule | session, gap, or fixed number of intervals |
+
+## State and complexity
+
+One accumulator: $O(1)$.
+
+## Temporal behaviour and missing data
+
+Updates on completed intervals. A gap ends the episode.
+
+## Worked example
+
+$x=(2,4,6,8)$, $y=(10,30,20,40)$, $\mu_a=4$, $\mu_b=25$. The totals are $20/4=5$ and $100/25=4$ expected intervals, so $G_4=1$.
+
+## Demonstration
+
+<FeatureDemo id="clocks/clock-desynchronization" />
+
+## Variants
+
+A [CUSUM](../sampling/cusum-bars.mdx) on the same per-interval differences with a drift allowance turns this into a change detector.
+
+## Limitations
+
+A random walk drifts even when nothing changed: $\lvert G_n\rvert$ typically grows with $\sqrt n$. Thresholds need calibration, and a wrong baseline produces a steady linear drift.
+
+## Validation
+
+$G=0$ when both series equal their baselines; swapping the clocks changes the sign.
+
+## Implementation status
+
+Proposed; website demonstration only.

@@ -1,0 +1,68 @@
+---
+status: exploratory
+nav: Depth-normalized impact
+description: Price change per unit of signed flow expressed relative to the depth available.
+kind: feature
+inputs: trades, l2
+operators: ratio, regression
+depends: structural/top-of-book-depth, structural/signed-volume
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(W)
+clock: completed bar
+provenance: adaptation
+review: verified
+fitted: yes
+implementation: demonstration
+preview: \Delta m_k = \beta_z\, x_k / D_k + \varepsilon_k
+---
+# Depth-normalized impact
+
+## Summary
+
+The same flow moves price more when the book is thin. This regresses price change on flow measured in units of depth.
+
+## Formulation
+
+$D_k$ is the average [best-level depth](../structural/top-of-book-depth.mdx) $(q^b + q^a)/2$ over bar $k$, and $z_k = x_k / D_k$:
+
+$$
+\hat\beta_z = \frac{\sum z_k \Delta m_k}{\sum z_k^2}
+$$
+
+$\beta_z$ has price units; $z$ is dimensionless.
+
+Cont, Kukanov and Stoikov (2014) relate the slope of price changes on order flow imbalance to average depth, $\beta_k = c / D_k^{\lambda}$, with constants fitted per stock. Fixing the exponent at one gives the form above. Fitting $c$ and the exponent is an **alternative formulation** that needs many windows.
+
+## Availability and causality
+
+$D_k$ averaged over bar $k$ is known at its close. Using the depth at the start of the bar avoids depth that reacted to the flow, and is a different variant.
+
+## Missing data
+
+Zero or unknown depth: drop the observation. Level-1 sizes can be small against hidden or deeper liquidity.
+
+## Parameters
+
+Depth definition (levels, both sides or the consumed side), averaging, window, intercept.
+
+## Worked example
+
+Triples $(x, D, \Delta m) = (10, 5, 2), (-10, 20, -0.5)$: $z = 2, -0.5$; $\hat\beta_z = (4 + 0.25)/(4 + 0.25) = 1$.
+
+## Demonstration
+
+<FeatureDemo id="impact/depth-normalized-impact" />
+
+## Limitations
+
+Depth changes in response to expected flow. A constant $\beta_z$ across regimes is a hypothesis to test, not an assumption to rely on.
+
+## References
+
+- R. Cont, A. Kukanov and S. Stoikov, "The Price Impact of Order Book Events", *Journal of Financial Econometrics* 12(1), 47-88, 2014. [doi:10.1093/jjfinec/nbt003](https://doi.org/10.1093/jjfinec/nbt003)
+
+## Related
+
+[Order flow response](order-flow-response.mdx) · [Liquidity-adjusted response](liquidity-adjusted-response.mdx)

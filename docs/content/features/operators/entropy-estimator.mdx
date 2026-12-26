@@ -1,0 +1,66 @@
+---
+status: proposed
+description: Plug-in Shannon entropy of a symbol distribution, with its bias correction.
+nav: Entropy
+kind: operator
+inputs: features
+operators: histogram
+depends: 
+output: scalar
+incremental: yes
+time: O(1) per symbol with a running sum
+memory: O(K) counts, plus O(W) when windowed
+clock: each symbol
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: Shannon entropy; plug-in entropy
+preview: \hat H = -\sum_k \hat p_k \log_2 \hat p_k
+---
+# Entropy estimator
+
+## Formulation
+
+For counts $n_k$ over $K$ symbols with $n = \sum n_k$ and $\hat p_k = n_k/n$:
+
+$$
+\hat H = -\sum_{k:\,n_k>0} \hat p_k \log_2 \hat p_k \quad \text{bits}, \qquad 0 \le \hat H \le \log_2 K
+$$
+
+The base sets the unit. Normalizing by $\log_2 K$ needs the alphabet size $K$ fixed in advance, not the number of symbols observed.
+
+## Bias
+
+The plug-in estimator underestimates the entropy of an independent source on average. The Miller–Madow correction adds, in bits,
+
+$$
+\frac{\hat m - 1}{2n \ln 2}
+$$
+
+with $\hat m$ the number of observed symbols. It is a first-order correction and can exceed $\log_2 K$. Paninski (2003) analyses these estimators and shows that bias does not vanish usefully when $K$ is comparable to $n$. Dependence between symbols is not addressed: for words, see block entropy in the information family.
+
+## Algorithm
+
+With $T = \sum n_k \log_2 n_k$, $\hat H = \log_2 n - T/n$; updating one count changes one term of $T$. Decayed counts give an exponentially weighted entropy, for which the bias correction above has no direct meaning.
+
+## Worked example
+
+$+1, +1, -1, +1$: $\hat p = (0.75, 0.25)$, $\hat H \approx 0.8113$ bits; corrected $0.8113 + 1/(8\ln 2) \approx 0.9916$.
+
+## Demonstration
+
+<FeatureDemo id="operators/entropy-estimator" />
+
+## Validation
+
+Zero for a single repeated symbol, $\log_2 K$ for equal counts, invariant to relabelling.
+
+## Related
+
+[Shannon entropy](../information/shannon-entropy.mdx) defines the functional; [plug-in entropy](../information/plug-in-entropy.mdx) is the canonical page for this estimator as a feature.
+
+## References
+
+- Shannon, C. E. (1948). A mathematical theory of communication. *Bell System Technical Journal*, 27(3), 379–423. [doi:10.1002/j.1538-7305.1948.tb01338.x](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x)
+- Paninski, L. (2003). Estimation of entropy and mutual information. *Neural Computation*, 15(6), 1191–1253. [doi:10.1162/089976603321780272](https://doi.org/10.1162/089976603321780272)

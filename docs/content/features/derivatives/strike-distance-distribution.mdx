@@ -1,0 +1,63 @@
+---
+status: proposed
+description: Option open interest binned by the strike's distance from the current underlying price.
+kind: feature
+inputs: options, open-interest, trades
+operators: spatial-projection, histogram
+depends: derivatives/options-oi-by-strike
+output: field
+incremental: yes
+time: O(contracts) per sample
+memory: O(contracts)
+clock: sample times
+provenance: legacy
+review: corrected
+fitted: no
+implementation: legacy
+aliases: oi_option_puts; oi_option_calls
+preview: m=(K-S)/S
+---
+
+# Strike-distance distribution
+
+## Summary
+
+Re-expresses the strike distribution relative to where the underlying is now.
+
+## Formulation
+
+$$
+m_i=\frac{K_i-S_t}{S_t},\qquad G[j]=\sum_{m_i\in j}\kappa_in_i
+$$
+
+and the share within $\pm x$: $\sum_{\lvert m_i\rvert\le x}\kappa_in_i/\sum_i\kappa_in_i$. Log-moneyness $\ln(K/F)$ against the forward of the same expiry is the usual alternative.
+
+**Correction.** Legacy `getpcd` computed $100(K-S)/\big((K+S)/2\big)$, a difference relative to the midpoint of strike and price. For $K=110$, $S=100$ it gives $9.52\%$, not $10\%$, and equal positive and negative bin edges correspond to unequal price distances. Preserve it only as a named variant.
+
+## Algorithm, state and complexity
+
+Recompute on each sample since $S_t$ moves all distances: $O(\text{contracts})$.
+
+## Temporal behaviour and missing data
+
+$S_t$ is the as-of underlying price, not the price at the chain's publication unless stated. Changes of $G$ mix price movement with position changes: to separate them, hold $S$ fixed.
+
+## Worked example
+
+Strikes 90, 98, 103, 120 with 1, 2, 3, 4 and $S=100$: within $\pm5\%$ lie 98 and 103, share $5/10=0.5$.
+
+## Demonstration
+
+<FeatureDemo id="derivatives/strike-distance-distribution" />
+
+## Limitations
+
+Ignores expiry unless grouped by it; a one-day and a one-year strike at equal distance are very different.
+
+## Validation
+
+Bins partition all contracts.
+
+## Implementation status
+
+A midpoint-relative version is implemented in legacy Spectra (Python). Proposed for Spectra; website demonstration only.

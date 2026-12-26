@@ -1,0 +1,102 @@
+---
+status: proposed
+description: What level conservation allows one to say about additions and cancellations, and why the drafted difference is wrong.
+nav: Liquidity provision and withdrawal
+kind: feature
+inputs: trades,l2
+operators: differencing,clipping,rolling-sum
+output: field
+incremental: yes
+time: O(changed levels) per book
+memory: O(P)
+clock: book update
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: liquidity add/pull; net provision; D-T difference; level conservation
+preview: A-C=\Delta D+E
+---
+
+# Liquidity provision and withdrawal
+
+## Summary
+
+From aggregated depth and trades only the **net** of additions and cancellations at a price is identified. This page is the canonical definition used by every provision and withdrawal feature.
+
+## Formulation
+
+For one absolute price and side between two books, with additions $A_n$, cancellations $C_n$ and executed size $E_n$:
+
+$$
+D_n = D_{n-1} + A_n - C_n - E_n
+\quad\Longrightarrow\quad
+N_n \equiv A_n - C_n = \Delta D_n + E_n
+$$
+
+$$
+P_n = \max(N_n, 0) \le A_n, \qquad W_n = \max(-N_n, 0) \le C_n, \qquad P_n - W_n = N_n
+$$
+
+Over an interval, $P = \sum_n P_n$ and $W = \sum_n W_n$, so $P - W = \sum N_n$. Finer observation can only raise $P$ and $W$ (they are sums of positive parts), never lower them.
+
+Depth alone gives the structural [increases](../structural/liquidity-increase.mdx) and [reductions](../structural/liquidity-reduction.mdx); this page is what trades add to them.
+
+## Required assumptions
+
+| Assumption | If violated |
+| --- | --- |
+| Every execution at the price between the two books is attributed to this interval | a spurious $W$ in one interval and $P$ in the next |
+| Only displayed size executes | hidden fills add to $E$ without lowering $D$: $N$ is overstated by the hidden quantity |
+| Same absolute price in both books | on a moving or relative grid, price drift appears as $P$ and $W$ ([reprojection](../spatial/reprojection.mdx)) |
+| The price is covered in both books | entering or leaving coverage appears as $P$ or $W$; exclude the transition |
+| No gap or resync between | a whole missed interval is booked as one change |
+| Every print at the price removed displayed size from this book | block, auction or other off-book prints overstate $N$ like hidden fills |
+| Iceberg refreshes count as additions | they are part of $A$ and cannot be separated |
+
+The bounds $P_n \le A_n$ and $W_n \le C_n$ hold only under these assumptions. With hidden executions $H_n \ge 0$ counted in $E_n$, the estimate is $A_n - C_n + H_n$: $W_n$ is still a lower bound on cancellations, but $P_n$ can exceed the displayed additions. Misattributed trades break both bounds. Exchange batching does not break the identity; it only hides offsetting activity.
+
+## The drafted and prototyped difference
+
+The [original Spectra grid draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lB_spatial_grid.md) and the FinThesis prototype ([`LiquidityState::advance`](https://github.com/flowdrivenml/finthesis/blob/e8e191bb/engine/src/research/spectra/src/spatial.rs)) difference $D - T$. The draft does not define $T$; the prototype takes it as the volume traded in the interval ending at each snapshot, which gives
+
+$$
+\Delta(D_n - T_n) = \Delta D_n - (T_n - T_{n-1}) \;\ne\; \Delta D_n + T_n = N_n
+$$
+
+The sign of the current executions is reversed and the previous interval's executions enter. (Reading the draft's $T$ as a running total instead gives $\Delta D_n - E_n$, which also has the wrong sign.) The two agree only when $2T_n = T_{n-1}$. The prototype's own test fixture shows it: a bucket goes from 10 to 8 displayed with 3 executed in the interval. Conservation gives $N = -2 + 3 = +1$ (at least 1 added); the prototype, with 2 executed in the previous interval, reports 3 withdrawn.
+
+The difference is preserved here as a labelled historical variant (output 3 of the demonstration). It has no conservation interpretation. Decision [D010](../../decisions/index.mdx#d010-liquidity-provision-and-withdrawal) records the open choice.
+
+## Algorithm
+
+```text
+on trade: pending[side hit, price] += qty
+on book:
+    for each price covered in this and the previous book:
+        N = D - D_prev + pending; P += max(N,0); W += max(-N,0)
+    pending = 0
+on gap: forget D_prev and pending
+```
+
+$O(\text{changed levels})$ per book, $O(P)$ state.
+
+## Worked example
+
+Price 99 shows 10, 10; then a sell of 5 executes and it shows 10, then 4. Identity: $N = 0, +5, -6$. Drafted difference: $0, -5, -1$.
+
+## Demonstration
+
+<FeatureDemo id="liquidity/liquidity-provision-withdrawal" />
+
+## Availability
+
+A transition is known when its second book arrives and the trades before it have been received. If the trade feed lags the depth feed, wait for a declared watermark and record the delay.
+
+## Related
+
+[Provision](liquidity-provision.mdx) · [Withdrawal](liquidity-withdrawal.mdx) · [Net change](net-liquidity-change.mdx) · [By price](../spatial/spatial-liquidity-provision.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

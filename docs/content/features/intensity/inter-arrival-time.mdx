@@ -1,0 +1,49 @@
+---
+status: proposed
+description: Time between successive events, and the age of the last one.
+nav: Inter-arrival time
+kind: feature
+inputs: trades, quotes, liquidations
+operators: differencing
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: events
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: duration; gap
+preview: \Delta t_i=t_i-t_{i-1}
+---
+
+# Inter-arrival time
+
+## Summary
+
+$\Delta t_i=t_i-t_{i-1}\ge0$, available at $t_i$. Between events the related quantity is the **age** $a(t)=t-t_i$, a lower bound on the gap that is still open.
+
+## Notation and edge cases
+
+The first event has no gap. A gap of zero is a tie, not an error. A negative gap means the stream is out of order and must be rejected or re-sequenced upstream. A difference that spans a feed interruption is not a duration and is discarded.
+
+## Summaries
+
+The mean of the $n-1$ observed gaps is $(t_n-t_1)/(n-1)$. Excluding the open gap biases samples taken in fixed windows towards short durations.
+
+## Worked example
+
+Times 0, 0.5, 0.5, 2 s give gaps 0.5, 0, 1.5 s with mean $2/3$ s.
+
+## Demonstration
+
+<FeatureDemo id="intensity/inter-arrival-time" />
+
+## Complexity and validation
+
+$O(1)$. The sum of gaps between the first and last event equals their time difference.
+
+## Related
+
+[Burstiness](burstiness.mdx), [local variation](local-variation.mdx), [regularity of execution](../execution-patterns/twap-regularity.mdx).

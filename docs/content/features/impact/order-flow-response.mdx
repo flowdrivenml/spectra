@@ -1,0 +1,57 @@
+---
+status: proposed
+nav: Order flow response
+description: Slope of mid-price changes on order flow imbalance over the same intervals.
+kind: feature
+inputs: quotes, bars
+operators: regression, rolling-sum
+depends: order-flow/order-flow-imbalance, structural/mid-price
+output: series
+incremental: yes
+time: O(1) per quote and per bar
+memory: O(W)
+clock: completed bar
+provenance: established-math
+review: verified
+fitted: yes
+implementation: demonstration
+aliases: OFI impact slope
+preview: \Delta m_k = \alpha + \beta\,\text{OFI}_k + \varepsilon_k
+---
+# Order flow response
+
+## Summary
+
+The [Kyle-type slope](kyle-lambda.mdx) with [order flow imbalance](../order-flow/order-flow-imbalance.mdx) in place of signed trade volume. The estimator is identical; the regressor, and so the meaning, differ: OFI includes limit order additions and cancellations at the best quotes.
+
+## Formulation
+
+$$
+\Delta m_k = \alpha + \beta\, \text{OFI}_k + \varepsilon_k, \qquad \hat\beta = S_{xy}/S_{xx}
+$$
+
+Cont, Kukanov and Stoikov (2014) report an approximately linear relation at short intervals.
+
+## Contemporaneous, not predictive
+
+Both sides come from the same quote updates, and a quote change that moves the mid also produces OFI. Regressing $\Delta m_{k+h}$ on $\text{OFI}_k$ for $h \ge 1$ is a different, forward-timed question whose target is a label. Toxicflow's [robustness study](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/experiments/e5/README.md) reports a much larger response at lag 0 than at later lags on its recorded sessions; those results are marked there as archived and not reproducible from the repository.
+
+## Gaps and parameters
+
+As for the [rolling estimator](rolling-kyle-lambda.mdx): window, bar rule, intercept, variance guard, restart at segments. The OFI rules for the first quote after a gap apply first.
+
+## Worked example
+
+$(\text{OFI}, \Delta m) = (10, 2), (-10, -1), (0, 0.5)$: $S_{xy} = 30$, $S_{xx} = 200$, $\hat\beta = 0.15$.
+
+## Demonstration
+
+<FeatureDemo id="impact/order-flow-response" />
+
+## Limitations
+
+The slope varies with depth ([depth-normalized](depth-normalized-impact.mdx)) and with the bar rule.
+
+## References
+
+- R. Cont, A. Kukanov and S. Stoikov, "The Price Impact of Order Book Events", *Journal of Financial Econometrics* 12(1), 47-88, 2014. [doi:10.1093/jjfinec/nbt003](https://doi.org/10.1093/jjfinec/nbt003)

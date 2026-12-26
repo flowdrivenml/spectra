@@ -1,0 +1,54 @@
+---
+status: proposed
+description: Coordinates measured from a reference price, comparable across time only with the reference recorded.
+nav: Relative price grid
+kind: method
+inputs: trades,l2
+operators: spatial-projection
+depends: spatial/price-grids
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: none
+preview: b_t=\lfloor (p-r_t)/w\rfloor
+---
+
+# Relative price grid
+
+## Formulation
+
+$$
+b_t(p) = \Big\lfloor \frac{p - r_t}{w} \Big\rfloor
+$$
+
+where $r_t$ is a reference known at time $t$: mid, micro-price ([micro-price](../structural/micro-price.mdx)), last trade, bar close or VWAP.
+
+## Two different constructions
+
+| Construction | Definition | Meaning |
+| --- | --- | --- |
+| Project at emission | $Y[b] = \sum_{\pi_{r}(p)=b} X[p]$ with one $r$ taken at emission | where accumulated activity lies relative to the current price |
+| Accumulate at event time | add each event at $b_{t_i}(p_i)$, using its own reference | how activity was distributed around the price prevailing then |
+
+Both are valid and they are different features. What is not valid is moving accumulated mass between relative buckets as the reference changes; see [reprojection](reprojection.mdx).
+
+## Availability
+
+A projection that uses the bar close or bar VWAP as reference is available only at bar close. Using it for events inside the bar is lookahead.
+
+## Example
+
+Executed 10 at price 101. With reference 100 and $w=4$ it is in bucket 0; once the reference is 103 the same exact record projects to bucket $-1$.
+
+## Related
+
+[Mid-relative bps grid](mid-relative-bps-grid.mdx) · [Close-relative grid](close-relative-grid.mdx) · [Reprojection](reprojection.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

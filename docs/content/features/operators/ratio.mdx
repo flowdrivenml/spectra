@@ -1,0 +1,64 @@
+---
+status: proposed
+description: Divides one aligned input by another and states what happens when the denominator vanishes.
+kind: operator
+inputs: features
+operators: difference, sum
+depends: 
+output: scalar
+incremental: yes
+time: O(1)
+memory: two latest values
+clock: either input update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: quotient; share; imbalance ratio
+preview: y = a / b
+---
+# Ratio
+
+## Summary
+
+$$
+y_i = \begin{cases} a_i / b_i & b_i \ne 0 \\ \text{undefined} & b_i = 0 \end{cases}
+$$
+
+## Zero and small denominators
+
+Three policies exist and they define different features:
+
+| Policy | Definition | Effect |
+| --- | --- | --- |
+| Undefined | as above | Proposed default; consumers see validity |
+| Additive guard | $a/(b+\epsilon)$ | Always defined, but the value depends on $\epsilon$ and on the unit of $b$ |
+| Floor | $a/\max(b, b_{\min})$ | Bounded for small $b$; $b_{\min}$ needs a unit and a justification |
+
+The original drafts often write $b+\epsilon$. With $\epsilon > 0$ and $a = b = 0$ this returns $0$, which reads as "balanced" although nothing was observed.
+
+## Bounded imbalance
+
+For $a, b \ge 0$ with $a + b > 0$,
+
+$$
+\frac{a-b}{a+b} \in [-1, 1], \qquad \frac{a-b}{a+b} = 2\,\frac{a}{a+b} - 1
+$$
+
+so the imbalance and the buy share are affine transforms of each other and carry the same information. The log ratio $\ln a - \ln b$ is a third monotone form of it, defined only for $a, b > 0$.
+
+## Order matters
+
+A ratio of averages $\bar a / \bar b$ is not the average of ratios $\overline{a/b}$. The first weights each observation by $b$; the second gives an observation with a tiny denominator the same weight as any other.
+
+## Worked example
+
+$(6,3) \to 2$; $(1,0) \to$ undefined; $(3,12) \to 0.25$.
+
+## Demonstration
+
+<FeatureDemo id="operators/ratio" />
+
+## Validation
+
+Test the zero denominator, scale invariance $y(ca, cb) = y(a,b)$ for $c > 0$ (which the additive guard fails), and the bounds of any derived imbalance.

@@ -1,0 +1,71 @@
+---
+status: proposed
+description: Horizon-matched, past-baseline version of the drafted variance shock ratio.
+kind: feature
+inputs: features
+operators: ratio, lag
+depends: volatility/realized-variance, volatility/ewma-variance
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: bar close
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: matched variance shock ratio
+preview: RV_t/(N_t\sigma^2_{open})
+---
+
+# Realized to expected variance
+
+## Summary
+
+The correction of the drafted [variance shock ratio](shock-ratio-var.mdx): both sides cover the same returns, and the baseline is known before the bar starts.
+
+## Formulation
+
+$$
+\rho_t = \frac{RV_t}{N_t\,\sigma^2_{open,t}},
+$$
+
+where $\sigma^2_{open,t}$ is the per-return [EWMA](ewma-variance.mdx) or [GARCH](garch-11.mdx) variance in force at the first return of bar $t$. For GARCH, the sum of multi-step forecasts is the exact expectation; $N_t h$ is its flat approximation.
+
+For a bar defined by clock time, replace the expectation with $\nu_{open}T_t$ from a rate estimator. That ratio answers a different question: it includes unexpected activity, while $\rho_t$ removes it.
+
+## State and timing
+
+Latch the baseline at the previous bar close. $N_t$ is known only at the close, so $\rho_t$ is a description of the finished bar, not a forecast. Null if $N_t=0$ or the baseline is zero or unwarmed. After a gap, wait for a fresh baseline.
+
+## Worked example
+
+$RV=112$, $N=4$, $\sigma^2_{open}=16$: $\rho = 112/64 = 1.75$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/realized-to-expected-variance" />
+
+## Limitations
+
+Assumes uncorrelated returns with constant variance within the bar. Simultaneous fills must be treated the same way in numerator and baseline, so use a baseline that counts them.
+
+## Validation
+
+With i.i.d. returns and the true variance as baseline, the average approaches 1.
+
+## Output
+
+`realized_expected_ratio`, dimensionless, at bar close.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Andrew J. Patton. Volatility forecast comparison using imperfect volatility proxies. *Journal of Econometrics* 160(1), 2011. [doi:10.1016/j.jeconom.2010.03.034](https://doi.org/10.1016/j.jeconom.2010.03.034)
+
+## Related
+
+[Horizons and comparability](horizons-and-comparability.mdx), [log volatility surprise](vol-surprise-log.mdx).

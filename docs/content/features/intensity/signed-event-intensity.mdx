@@ -1,0 +1,51 @@
+---
+status: proposed
+description: Difference of positive and negative event rates in physical time.
+nav: Signed intensity
+kind: feature
+inputs: trades, liquidations
+operators: event-ewma, difference
+depends: intensity/decayed-count-intensity, structural/trade-direction
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: signed events, readable at any time
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \Lambda(t)=\hat\lambda^+(t)-\hat\lambda^-(t)
+---
+
+# Signed event intensity
+
+## Summary
+
+The net rate of positive over negative events, in events per second. It keeps activity level, which a [normalized imbalance](directional-intensity-imbalance.mdx) removes.
+
+## Formulation
+
+With signs $s_i\in\{-1,0,1\}$ and $\beta=\ln2/h$:
+
+$$
+\Lambda(t)=\beta\sum_{t_i\le t}s_i\,2^{-(t-t_i)/h}=\hat\lambda^+(t)-\hat\lambda^-(t),\qquad \lvert\Lambda\rvert\le\hat\lambda^++\hat\lambda^-
+$$
+
+An unknown sign contributes nothing to either side. Weighting by quantity gives a decayed signed volume rate, related to [signed volume](../structural/signed-volume.mdx).
+
+## State and complexity
+
+The two decayed counts and their time: $O(1)$.
+
+## Worked example
+
+$h=1$ s; signs $+,+,-$ at 0, 1, 2 s. Positive count: $1, 1.5, 0.75$; negative: $0,0,1$. Output: $\ln2$, $1.5\ln2$, $-0.25\ln2$.
+
+## Demonstration
+
+<FeatureDemo id="intensity/signed-event-intensity" />
+
+## Warm-up, gaps, limitations
+
+Warm up and restart as for the [decayed count](decayed-count-intensity.mdx). Near zero can mean a quiet market or two large opposing flows; publish both sides. The sign is only as good as the [trade direction](../structural/trade-direction.mdx) source.

@@ -1,0 +1,55 @@
+---
+status: proposed
+description: Difference between best ask and best bid, invalid rather than clipped when not positive.
+kind: feature
+inputs: quotes, l2
+depends: structural/best-bid, structural/best-ask
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: quoted spread
+preview: S = P^a - P^b
+---
+# Absolute spread
+
+## Summary
+
+The distance between the best quotes in price units.
+
+## Formulation
+
+$$
+S_n = P^a_n - P^b_n > 0
+$$
+
+The other spread forms are deterministic transforms of this one: [relative](relative-spread.mdx), [basis points](spread-bps.mdx) and [ticks](spread-ticks.mdx). A locked ($S=0$) or crossed ($S<0$) book is invalid data for a continuous order book and is reported as such, **not** clipped to zero. The [original structural draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/l0_structural_base.md) proposed clipping; that hides a reconstruction fault.
+
+## Temporal behaviour and missing data
+
+Books are ordered by the depth feed. A book is **usable** only when both sides exist and $P^b_n < P^a_n$; a locked or crossed book, a missing side or an unsynchronized reconstruction yields no value. The value changes on book events, is available when the event has been applied, and is held until the next one. A gap clears it until a new synchronized book arrives.
+
+## Worked example
+
+Best quotes 100/101, 100/101, 101/102, 103/104 all have spread 1.
+
+## Demonstration
+
+<FeatureDemo id="structural/absolute-spread" />
+
+## Output
+
+`spread` (price units), `valid`.
+
+## Limitations
+
+Not comparable across instruments with different price levels.
+
+## Implementation status
+
+Demonstration on this page. No Spectra implementation.

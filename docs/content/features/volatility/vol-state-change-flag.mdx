@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Indicator that the volatility state differs from the previous bar.
+kind: feature
+inputs: features
+operators: lag
+depends: volatility/vol-quantile-state
+output: event
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: vol_state_change_flag
+preview: \mathbf{1}[s_t\ne s_{t-1}]
+---
+
+# Volatility state change
+
+## Summary
+
+Marks transitions of the [volatility state](vol-quantile-state.mdx). That transitions coincide with structural breaks is untested.
+
+## Provenance
+
+`vol_state_change_flag` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “vol_state_change_flag”.
+
+## Formulation
+
+$$\mathbf{1}[s_t\ne s_{t-1}]$$
+
+Direction and size of the move are lost; $s_t-s_{t-1}\in\{-2,\dots,2\}$ keeps them (proposed).
+
+## State, timing and missing data
+
+State: the previous state $s_{t-1}$. Null on the first defined state and after a gap, so a reset is never reported as a transition. Available at the bar close that reveals the new state.
+
+## Edge cases and limitations
+
+A change can come from the current value moving or from an old value leaving the window, with volatility itself unchanged.
+
+## Worked example
+
+Values 1, 2, 3, 4, 0.5 with $w=4$: states 2 then 0, flag 1.
+
+## Demonstration
+
+<FeatureDemo id="volatility/vol-state-change-flag" />
+
+## Output
+
+`vol_state_change_flag`, unit: flag (0 or 1), one value per completed bar, available at its close.
+
+## Validation
+
+Sum of flags counts state runs minus one within a gap-free segment.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Duration](vol-quantile-duration.mdx).

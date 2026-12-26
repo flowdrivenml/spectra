@@ -1,0 +1,84 @@
+---
+status: exploratory
+description: Two-sided smoothed volume at up to k levels below the close.
+nav: Absorption below
+kind: feature
+inputs: trades, bars
+operators: ewma, spatial-projection, sum
+depends: footprint/representation, footprint/local-window-state
+output: scalar
+incremental: yes
+time: O(k) per bar close
+memory: O(P) retained price levels
+clock: bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: \sum_{\mathcal I_k^-}\tilde a_i
+---
+# Absorption Below Close
+
+## Summary
+
+Two-sided smoothed volume at up to k levels below the close.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Absorption Below Close”. Drafted formula:
+
+$$
+\sum_{i\in\mathcal I_k^-}\tilde a_i
+$$
+
+## Formulation
+
+The per-price smoothed volumes $\tilde B_i$ (ask side, buyer-initiated), $\tilde S_i$ (bid side, seller-initiated), $\tilde v_i=\tilde B_i+\tilde S_i$, $\tilde\delta_i=\tilde B_i-\tilde S_i$, the close level $i_c$ and the window $\mathcal I_k=\{i:\lvert i-i_c\rvert\le k\}$ are defined once on [local window state](local-window-state.mdx).
+
+$$A^-=\sum_{i\in\mathcal I_k^{-}}\tilde a_i$$
+
+## Corrections, alternatives and interpretation
+
+The per-level quantity is $\tilde a_i=\min(\tilde S_i,\tilde B_i)=\tfrac12(\tilde v_i-\lvert\tilde\delta_i\rvert)$. It is the two-sided part of **smoothed** volume. Smoothing the per-bar [absorption](absorption-per-level.mdx) $a_i=\min(S_i,B_i)$ is a different feature: $\mathrm{EWMA}(a_i)\le\tilde a_i$, because $\min$ is concave. One bar of $10/0$ and one of $0/10$ give $\tilde a\gt0$ although no bar traded two-sided. The draft suggests combining it with downside pressure to detect "selling into support". That combination needs an explicit definition of pressure and a subsequent observation window; neither is part of this feature.
+
+## Parameters
+
+| Symbol | Unit | Domain | Default |
+| --- | --- | --- | --- |
+| $k$ | levels | integer $\ge1$ | none justified |
+| $h$ | bars | $\gt0$ | none justified; see [window state](local-window-state.mdx) |
+
+## State, timing and missing data
+
+Reads the shared state after the closing bar has been folded in, then scans at most $2k+1$ levels (O(k) per bar close). Available at bar close, never intrabar, because both the state update and $i_c$ need the completed bar. It keeps no state of its own. It is undefined until the state has a first bar and after a gap reset; warm-up and reset rules are those of the [window state](local-window-state.mdx).
+
+## Worked example
+
+Shared fixture: close at tick 103, $k=3$, state values as ask/bid for ticks 100 to 106: $2/8$, $1/1$, $3/3$, **$5/3$**, $0/0$, $10/4$, $5/3$. A level at tick 107 lies outside the window. Totals $\tilde v=(10,2,6,8,0,14,8)$, delta $\tilde\delta=(-6,0,0,2,0,6,2)$. $A^-=2+1+3=6$.
+
+Result: $6$.
+
+## Demonstration
+
+<FeatureDemo id="footprint/local-absorption-below-close" />
+
+## Output
+
+One scalar per bar: volume units, $\ge0$.
+
+## Limitations
+
+Includes no information on whether these levels held: that needs the later price path.
+
+## Validation
+
+- Mirroring prices maps it onto absorption above.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation.
+
+## Related
+
+[local absorption above close](local-absorption-above-close.mdx), [local absorption asymmetry above below](local-absorption-asymmetry-above-below.mdx), [local ewma bid volume below close](local-ewma-bid-volume-below-close.mdx).

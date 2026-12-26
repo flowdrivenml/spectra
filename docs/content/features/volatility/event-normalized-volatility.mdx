@@ -1,0 +1,65 @@
+---
+status: proposed
+description: Realized variance per event of a declared type, such as book updates or aggressive orders.
+nav: Variance per event
+kind: feature
+inputs: trades, l2
+operators: ratio, rolling-sum
+depends: volatility/realized-variance
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: bar close
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: RV_t/E_t
+---
+
+# Event-normalized volatility
+
+## Summary
+
+$$
+\frac{RV_t}{E_t},
+$$
+
+where $E_t$ counts events of **one declared type** in the bar: committed book updates, mid changes, or aggressive orders. With $E_t$ equal to the return count it is [variance per return](var-per-return.mdx) and is not a separate feature.
+
+## Interpretation and pitfalls
+
+Counts of book updates depend on the feed's batching and depth resolution, so values from two venues or two feed products are not comparable. Price series and event count should be recorded with the column.
+
+## State, timing and missing data
+
+One return accumulator and one counter. Null if $E_t = 0$. A gap in either stream invalidates the bar, including a book-feed gap when trades are intact.
+
+## Worked example
+
+$RV=194$ bp² with 50 book updates: $3.88$ bp² per update.
+
+## Demonstration
+
+<FeatureDemo id="volatility/event-normalized-volatility" />
+
+## Limitations
+
+A feed change alters the level without any market change.
+
+## Validation
+
+Times the event count equals RV.
+
+## Output
+
+`variance_per_event`, bp² per event, with the event type in the metadata.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Volatility per root count](vol-per-sqrt-n.mdx).

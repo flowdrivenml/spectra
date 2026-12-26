@@ -1,0 +1,81 @@
+---
+status: proposed
+description: Arrival rate of explicitly defined refill events.
+nav: Refresh rate
+kind: feature
+inputs: l2, trades
+operators: time-ewma
+depends: intensity/event-arrival-rate, liquidity/liquidity-provision-withdrawal
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: refill events
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: lC.intensity.refresh_rate.ewma; Event Refresh / Replacement Rate
+preview: \lambda^R_i=\phi_i\lambda^R_{i-1}+(1-\phi_i)/\Delta t_i
+---
+
+# Liquidity refresh rate
+
+## Summary
+
+How often consumed or withdrawn state is rebuilt.
+
+## Provenance
+
+[original Spectra draft `lC_intensity_referesh_rate_ewma.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_intensity_referesh_rate_ewma.md) (the file name spells "referesh").
+
+## Formulation
+
+With $t^R_i$ the times of refresh events, the original is the [reciprocal-gap recursion](event-arrival-rate.mdx) applied to them:
+
+$$
+\lambda^R_i=\phi_i\lambda^R_{i-1}+(1-\phi_i)\frac1{t^R_i-t^R_{i-1}},\qquad\phi_i=2^{-(t^R_i-t^R_{i-1})/h_R}
+$$
+
+The clamp and correction described on that page apply.
+
+The feature index of the original drafts instead defines the rate as a window count, $(N_t-N_{t-\tau})/\tau$, over refresh events: the [windowed arrival rate](windowed-arrival-rate.mdx) applied to them.
+
+## Defining a refresh event
+
+The draft requires the event to be defined upstream and gives examples (replenishment, level refill, position rebuild). The number means nothing until the rule is fixed. A **proposed rule** for the best level, with price unchanged:
+
+1. Depletion at $t_0$: size falls to at most $(1-\delta)Q$ from its previous value $Q$.
+2. Refresh: size at that price returns to at least $\rho Q$ by $t_0+\tau$.
+3. One refresh per depletion; the episode is dropped after $\tau$.
+
+The event is known only at step 2, so it must be timestamped there, never at $t_0$. Aggregated depth cannot show whether the same participant or order replaced the size; see [hidden activity](../execution-patterns/hidden-activity.mdx).
+
+## Algorithm and state
+
+Keep the previous best price and size, one open depletion, and the rate state. $O(1)$ per book update at one level, $O(L)$ for $L$ tracked levels.
+
+## Parameters
+
+| Parameter | Domain | Effect |
+| --- | --- | --- |
+| $h_R$ | $>0$ s | Memory |
+| $\delta$ | $(0,1]$ | Depth of depletion required |
+| $\rho$ | $>0$ | Size that counts as restored |
+| $\tau$ | $>0$ s | Refill deadline |
+
+## Worked example
+
+$\delta=0.5$, $\rho=0.8$, $\tau=1$ s. Best bid size 10 at 0 s, 3 at 0.5 s (depleted), 9 at 1 s (refresh, since $9\ge8$). The demonstration feeds refresh events to a [decayed count](decayed-count-intensity.mdx) with $h=1$ s, a variant that is defined from the first event: $\ln2$ at 1 s and $\ln2/2$ at 2 s.
+
+## Demonstration
+
+<FeatureDemo id="intensity/liquidity-refresh-rate" />
+
+## Missing data and limitations
+
+A feed gap cancels open depletions. Conflated feeds hide depletions that refill inside one interval, so the rate is a lower bound under the stated rule.
+
+## Implementation status
+
+Website demonstration of the proposed rule and decayed-count variant.

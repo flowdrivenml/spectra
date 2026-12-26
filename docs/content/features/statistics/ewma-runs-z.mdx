@@ -1,0 +1,125 @@
+---
+status: exploratory
+description: A runs statistic with exponentially weighted counts, updated on every trade.
+nav: EWMA runs score
+kind: feature
+inputs: trades, l2, open-interest, liquidations
+operators: event-ewma, weighted-accumulator
+depends: statistics/runs-test, structural/trade-direction
+output: scalar
+incremental: yes
+time: O(1)
+memory: O(1)
+clock: one signed trade
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+aliases: lC.diag.runs.wald_wolfowitz.ewma; Runs Z-Score; EWMA Runs Proxy
+preview: Z_t = (R_t - E_t)/\sqrt{V_t/(2-\alpha)}
+---
+
+# Exponentially weighted runs score
+
+## Summary
+
+The [runs statistic](runs-test.mdx) with exponentially weighted counts, updated per trade without a window. It is a standardized score for clustering or alternation, **not** a test with classical significance levels.
+
+## Provenance
+
+The [original Spectra draft: runs statistic](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_runs_wald_wolfowitz_ewma.md) (lC.diag.runs.wald_wolfowitz.ewma). The test is Wald and Wolfowitz's; the weighting is the draft's. The variance calibration below is a correction added in review.
+
+## Inputs
+
+A binary stream $s_t \in \{-1,+1\}$: trade or liquidation side; or, as the draft also allows, the sign of net liquidity provision minus withdrawal, or of open-interest change. Zeros and unknown sides are skipped.
+
+## Formulation
+
+With $\alpha = 1 - 2^{-1/h}$, $\lambda = 1-\alpha$ and $u_t = \mathbf 1[s_t \ne s_{t-1}]$ ($u_1 = 0$):
+
+$$
+n_{1,t} = \lambda n_{1,t-1} + \mathbf 1[s_t = 1], \qquad n_{2,t} = \lambda n_{2,t-1} + \mathbf 1[s_t = -1], \qquad r_t = \lambda r_{t-1} + u_t
+$$
+
+$$
+R_t = 1 + r_t, \quad n_t = n_{1,t}+n_{2,t}, \quad E_t = \frac{2 n_{1,t} n_{2,t}}{n_t} + 1, \quad V_t = \frac{2n_{1,t}n_{2,t}\,(2n_{1,t}n_{2,t} - n_t)}{n_t^2 (n_t - 1)}
+$$
+
+The increments are 1, not $\alpha$: these are decayed **masses** with $n_t = (1-\lambda^t)/\alpha \to 1/\alpha \approx 1.44h$.
+
+**Draft score:** $Z^{\mathrm{draft}}_t = (R_t - E_t)/\sqrt{\max(\epsilon, V_t)}$.
+
+**Calibrated score (correction):**
+
+$$
+Z_t = \frac{R_t - E_t}{\sqrt{V_t / (2-\alpha)}}
+$$
+
+## Why the draft variance is wrong for this statistic
+
+Take independent signs with probability $p$ of a buy and $q = 1-p$. Linearizing $r_t - 2n_{1,t}n_{2,t}/n_t$ about $p$, the leading term is $-2\sum_k \lambda^k e_{t-k}e_{t-k-1}$ with $e = \mathbf 1[s=1] - p$, whose terms are uncorrelated. Its variance is
+
+$$
+\frac{4p^2q^2}{1-\lambda^2} = \frac{4p^2q^2}{\alpha(2-\alpha)}
+$$
+
+(a further term proportional to $(1-2p)^2 pq$ stays bounded as $h$ grows). The classical formula evaluated at mass $1/\alpha$ gives about $4p^2q^2/\alpha$, larger by the factor $2-\alpha$. So for long half-lives the draft score has standard deviation near $1/\sqrt2 = 0.71$, not 1, and a threshold of $1.96$ flags far less than 5% of independent data. Weighted sums behave like a sample of size $(2-\alpha)/\alpha$, not $1/\alpha$. The simulation test with $h = 50$ confirms both spreads. The calibration still assumes independent signs, moderate $p$ and many effective observations; a small bias of order $\sqrt{\alpha}$ remains.
+
+## Invalid states
+
+$V_t \le 0$ whenever $2n_1n_2 \le n$, which happens for weighted masses. The draft's $\max(\epsilon, V_t)$ then divides by $\sqrt\epsilon$ and emits an enormous score. Emit no value instead. Also require $n_t \gt 1$ and $\min(n_{1,t}, n_{2,t}) \ge n_{\min}$.
+
+Because $\min(n_1,n_2) \le n_t/2 \lt 1/(2\alpha)$, a setting with $n_{\min} \ge 1/(2\alpha)$ never produces output. At $h = 50$ the limit is 36, while the draft's ranges ($n_{\min}$ 20–2000, $h$ 50–50000) allow such combinations.
+
+## Algorithm
+
+```text
+on sign s (gap: clear all state):
+    n1 *= lambda; n2 *= lambda; r *= lambda
+    add 1 to n1 or n2
+    if previous exists and s != previous: r += 1
+    previous = s
+    emit if n > 1, min(n1,n2) >= n_min and V > 0
+```
+
+$O(1)$ time and memory.
+
+## Parameters
+
+| Parameter | Symbol | Domain | Draft research range |
+| --- | --- | --- | --- |
+| Half-life | $h$ | $\gt 0$ trades | 50–50000 |
+| Minimum side mass | $n_{\min}$ | $0 \le n_{\min} \lt 1/(2\alpha)$ | 20–2000 |
+| Variance calibration | — | classical or $/(2-\alpha)$ | not in the draft |
+
+The draft's $\epsilon$ is replaced by the invalid rule.
+
+## Temporal behaviour and recovery
+
+Event clock and memory clock are signed trades; the value is available at the trade, and a bar snapshots the latest one. After a gap all masses and the previous sign are cleared, so warm-up repeats. Holding masses and clearing only the previous sign is a variant.
+
+## Worked example
+
+Signs $+,+,+,-,-,-$ with $h = 4$ ($\lambda = 0.8409$) and $n_{\min} = 0$. The first three have $n_2 = 0$: no value. At the fourth, $n_1 = 2.1426$, $n_2 = 1$, $R = 2$, $E = 2.3636$, $V = 0.2314$, $V/(2-\alpha) = 0.1257$, $Z = -1.026$. Then $-1.768$ and $-2.166$. Small masses like these are far outside where the approximation is meaningful; the example checks arithmetic.
+
+<FeatureDemo id="statistics/ewma-runs-z" />
+
+## Output
+
+`z` (dimensionless), `runs_proxy`, `n_buy`, `n_sell`, `valid`, and which variance was used.
+
+## Limitations
+
+Trade signs are persistent, so the score is usually far below zero; thresholds should come from the past distribution of the score itself rather than from the normal table. Order splitting is one explanation of clustering, not an observation the score can make. A "too many runs" reading is consistent with alternation but does not identify market making.
+
+## Implementation status
+
+Demonstration only.
+
+## References
+
+- A. Wald and J. Wolfowitz, "On a test whether two samples are from the same population", *Annals of Mathematical Statistics* 11(2), 147–162, 1940. [DOI](https://doi.org/10.1214/aoms/1177731909). Unweighted statistic and moments. Says nothing about exponential weighting; the variance factor above is derived here.
+
+## Related
+
+[Sign persistence](sign-persistence.mdx), [order-flow features](../order-flow/index.mdx), [event-synchronized EWMA](../operators/event-ewma.mdx).

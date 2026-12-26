@@ -1,0 +1,71 @@
+---
+status: proposed
+description: Range-and-close variance estimator for a driftless price.
+kind: feature
+inputs: bars
+operators: log-transform, rolling-moments
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(n) for an n-bar mean
+clock: completed bar
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+preview: \tfrac12(\ln H/L)^2-(2\ln2-1)(\ln C/O)^2
+---
+
+# Garman–Klass estimator
+
+## Summary
+
+Range-and-close variance estimator for a driftless price. A new addition to the Spectra catalogue; not in the original drafts.
+
+## Formulation
+
+The input is one bar of prices with $u=\ln(H/O)$, $d=\ln(L/O)$, $c=\ln(C/O)$. An $n$-bar estimate is the mean of the single-bar values. Results are variance **per bar**.
+
+$$
+\hat\sigma^2_{GK} = \tfrac12(\ln H/L)^2 - (2\ln 2 - 1)(\ln C/O)^2
+$$
+
+## Assumptions and applicability
+
+Garman and Klass (1980) combine range and open-to-close movement for driftless Brownian motion, with more efficiency than the range alone. This is the commonly used simplified form of their estimator. It assumes zero drift and continuous observation. Each valid bar gives a non-negative value, because $\lvert\ln C/O\rvert \le \ln H/L$ and $2\ln 2 - 1$ is below one half.
+
+## State, warm-up and missing data
+
+High and low are running extremes of the open bar, reset at each close. An n-bar mean is null until n valid bars exist. A bar with a feed gap may have missed its extreme and is invalid. Reject bars violating $L \le \min(O,C) \le \max(O,C) \le H$.
+
+## Worked example
+
+For $100, 103, 99, 102$: $0.5 \cdot 396.09^2 - 0.3863 \cdot 198.03^2 = 63\,296$ bp².
+
+## Demonstration
+
+<FeatureDemo id="volatility/garman-klass" />
+
+## Limitations
+
+Biased by drift and by discrete sampling of the extremes.
+
+## Validation
+
+Zero for a flat bar with $O=H=L=C$; unchanged if all prices are multiplied by a constant.
+
+## Output
+
+`garman_klass_variance` (squared log units), at bar close.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Mark B. Garman, Michael J. Klass. On the estimation of security price volatilities from historical data. *Journal of Business* 53(1), 1980. [doi:10.1086/296072](https://doi.org/10.1086/296072)
+
+## Related
+
+[Parkinson](parkinson.mdx), [Rogers–Satchell](rogers-satchell.mdx), [Yang–Zhang](yang-zhang.mdx), [realized variance](realized-variance.mdx).

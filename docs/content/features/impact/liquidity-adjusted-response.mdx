@@ -1,0 +1,58 @@
+---
+status: exploratory
+nav: Liquidity-adjusted response
+description: Proposed dimensionless response of the mid in half-spreads to flow in units of depth.
+kind: feature
+inputs: trades, quotes, l2
+operators: ratio, normalization, regression
+depends: impact/depth-normalized-impact
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(W)
+clock: completed bar
+provenance: new-extension
+review: verified
+fitted: yes
+implementation: demonstration
+preview: \kappa = \sum z_k a_k / \sum z_k^2
+---
+# Liquidity-adjusted price response
+
+## Summary
+
+A new proposal, not from the original drafts: express both sides of the impact regression in units of current liquidity, so that instruments and periods are closer to comparable.
+
+## Formulation
+
+With half the average spread $\bar S_k / 2$, average best-level depth $D_k$, signed volume $x_k$ and mid change $\Delta m_k$:
+
+$$
+a_k = \frac{2 \Delta m_k}{\bar S_k}, \qquad z_k = \frac{x_k}{D_k}, \qquad \hat\kappa = \frac{\sum z_k a_k}{\sum z_k^2}
+$$
+
+$\kappa$ is dimensionless: half-spreads of movement per depth-unit of net flow. Against [depth-normalized impact](depth-normalized-impact.mdx), it equals a rescaling **only when the spread is constant**.
+
+## Hypothesis and falsification
+
+Hypothesis: $\kappa$ is more stable across volatility and activity regimes than the unadjusted slope. It is refuted if its out-of-sample dispersion across regimes is not lower. No evidence either way is claimed.
+
+## Missing data and parameters
+
+Drop observations with non-positive spread or depth. Parameters: window, spread and depth averaging (time-weighted is preferable to event-weighted), intercept.
+
+## Worked example
+
+$(x, D, S, \Delta m) = (10, 5, 2, 2), (-10, 20, 1, -0.25)$: $a = 2, -0.5$; $z = 2, -0.5$; $\kappa = 1$.
+
+## Demonstration
+
+<FeatureDemo id="impact/liquidity-adjusted-response" />
+
+## Limitations
+
+On tick-constrained instruments the spread barely varies and the adjustment adds little. Ratios inflate when depth or spread is tiny.
+
+## Related
+
+[Amihud](amihud-illiquidity.mdx) · [Price-grid conventions](../spatial/price-grids.mdx)

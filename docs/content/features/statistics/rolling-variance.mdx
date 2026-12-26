@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Mean squared deviation of the last W values from their mean.
+kind: feature
+inputs: features
+operators: rolling-moments
+output: scalar
+incremental: yes
+time: O(1)
+memory: O(W)
+clock: one observation
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: rolling standard deviation
+preview: s^2 = \frac{1}{W-d}\sum (x_i-\bar x)^2
+---
+
+# Rolling variance
+
+## Summary
+
+The mean squared deviation of the last $W$ values from their mean.
+
+## Formulation
+
+$$
+s_t^2 = \frac{1}{W-d}\sum_{i \in \mathcal W_t} (x_i - \bar x_t)^2, \qquad d \in \{0,1\}
+$$
+
+$d = 1$ is unbiased for independent, identically distributed data; $d = 0$ is the variance of the window itself. Non-negative; unit of $x$ squared; standard deviation is its square root. This is deviation around the window mean, not [realized variance](../volatility/realized-variance.mdx), which sums squared returns without centring.
+
+## Algorithm
+
+Welford-style replacement update, for a full window with evicted value $y$:
+
+```text
+old_mean = mean
+mean += (x - y) / W
+S += (x - y) * (x - mean + y - old_mean)
+variance = max(S, 0) / (W - d)
+```
+
+Avoid $\sum x^2 - (\sum x)^2 / W$, which cancels catastrophically when the mean is large compared with the spread (prices). Recompute $S$ periodically, or keep exact integer sums.
+
+## State, complexity, temporal behaviour
+
+Ring buffer, mean, $S$. $O(1)$ time, $O(W)$ memory. Available at each observation once the window is full and $W \gt d$.
+
+## Worked example
+
+Window $2,4,9$: mean 5, $S = 9 + 1 + 16 = 26$, $s^2 = 13$ with $d=1$.
+
+<FeatureDemo id="statistics/rolling-variance" />
+
+## Limitations
+
+Sensitive to single outliers. A constant window gives zero, which makes downstream ratios undefined.
+
+## References
+
+- B. P. Welford, "Note on a method for calculating corrected sums of squares and products", *Technometrics* 4(3), 419–420, 1962. [DOI](https://doi.org/10.1080/00401706.1962.10490022). The one-pass update of the sum of squared deviations; the sliding-window replacement form follows by removing the evicted value.
+
+## Related
+
+[Rolling moments operator](../operators/rolling-moments.mdx), [z-score](z-score.mdx).

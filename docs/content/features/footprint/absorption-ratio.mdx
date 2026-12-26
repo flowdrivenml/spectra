@@ -1,0 +1,63 @@
+---
+status: proposed
+description: Share of bar volume that is matched between the two aggressor sides at the same level.
+nav: Overlap ratio
+kind: feature
+inputs: trades
+operators: sum, ratio
+depends: footprint/representation, footprint/total-absorption
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Absorption Ratio; volume overlap ratio; Volume–Delta Mismatch Score; VolDeltaMismatch
+preview: R=\frac{\sum_i \min(B_i,S_i)}{\sum_i V_i}
+---
+
+# Volume overlap ratio
+
+## Summary
+
+The fraction of bar volume counted as two-sided. It is also the canonical page of the draft's volume–delta mismatch score, which is exactly twice this ratio.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Absorption Ratio*, written there as $\sum_i a_i/\sum_i v_i$.
+
+## Formulation
+
+Notation: $B_i$ and $S_i$ are buyer- and seller-initiated volume at level $i$ of the ladder from the bar low to the bar high, untraded ticks included as zeros; $V_i=B_i+S_i$, $\Delta_i=B_i-S_i$ (see the [footprint representation](representation.mdx)).
+
+$$
+R=\frac{\sum_i a_i}{\sum_i V_i}\in[0,\tfrac12],\qquad
+M=\frac{\sum_i\big(V_i-\lvert\Delta_i\rvert\big)}{\sum_i V_i}=2R\in[0,1].
+$$
+
+The bound holds for every nonnegative profile. $R=\tfrac12$ exactly when every level is balanced; $R=0$ when every level is one-sided.
+
+## Availability and numerical behaviour
+
+Maintain both sums; divide on request. Undefined when the bar has no classified volume. Scaling all volumes by a constant leaves $R$ unchanged. Available at bar close.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+$R=22/74\approx0.2973$ and $M=44/74\approx0.5946$.
+
+<FeatureDemo id="footprint/absorption-ratio" />
+
+## Variants
+
+**Volume–delta mismatch score** (draft heading, same information): $M = 1-\sum_i\lvert\Delta_i\rvert/\sum_i V_i$. The draft describes it as smoother than the absorption ratio; it is not, since it is the same series multiplied by two.
+
+## Limitations
+
+The draft's statement that high ratios imply resistance to price movement is untested. A bar oscillating between two ticks can have a high ratio with no resting liquidity of note. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
+
+## Related
+
+[footprint representation](representation.mdx), [total two-sided volume](total-absorption.mdx), [net imbalance ratio](net-imbalance-ratio.mdx).

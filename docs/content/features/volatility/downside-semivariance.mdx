@@ -1,0 +1,69 @@
+---
+status: proposed
+description: The part of realized variance produced by negative returns.
+kind: feature
+inputs: trades, quotes, bars
+operators: rolling-sum
+depends: volatility/log-return
+output: scalar
+incremental: yes
+time: O(1) per return
+memory: O(1)
+clock: accumulates per return; published at bar close
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: realized semivariance, negative
+preview: RS^-_t=\sum r_i^2\,\mathbf{1}[r_i<0]
+---
+
+# Downside semivariance
+
+## Summary
+
+$$
+RS^-_t = \sum_{i\in B_t} r_i^2\,\mathbf{1}[r_i<0], \qquad RS^-_t + RS^+_t = RV_t .
+$$
+
+Introduced as realized semivariance by Barndorff-Nielsen, Kinnebrock and Shephard (2010). Zero returns contribute to neither side.
+
+## Motivation and interpretation
+
+Splitting variance by sign shows whether the bar's movement was mainly downward steps. It is not the net price change: a bar can rise while most squared movement is negative. It is a new addition to the Spectra catalogue; the original draft has no signed variance.
+
+## State, timing and missing data
+
+One accumulator per bar, under the same conventions as [realized variance](realized-variance.mdx).
+
+## Worked example
+
+Returns $3, -4, 12, -5$: $RS^- = 16 + 25 = 41$ bp², against $RV = 194$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/downside-semivariance" />
+
+## Limitations
+
+Bid-ask bounce feeds both sides roughly equally and dilutes the asymmetry at tick frequency.
+
+## Validation
+
+$0 \le RS^- \le RV$, and the two semivariances sum to RV exactly.
+
+## Output
+
+`semivariance_down` (bp²), at bar close.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Ole E. Barndorff-Nielsen, Silja Kinnebrock, Neil Shephard. Measuring downside risk: realised semivariance. In *Volatility and Time Series Econometrics*, Oxford University Press, 2010. [doi:10.1093/acprof:oso/9780199549498.003.0007](https://doi.org/10.1093/acprof:oso/9780199549498.003.0007)
+
+## Related
+
+[Upside semivariance](upside-semivariance.mdx), [GJR-GARCH](gjr-garch.mdx).

@@ -1,0 +1,96 @@
+---
+status: proposed
+description: Exponentially weighted dominance of one nonnegative flow over another, with memory measured in flow units.
+kind: feature
+inputs: trades
+operators: event-ewma, volume-decay, ratio
+depends: structural/signed-volume
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each classified trade
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: asymmetry index; flow-synchronized asymmetry
+preview: \mathrm{AI}_t = (1-\alpha_t)\mathrm{AI}_{t-1} + \alpha_t i_t
+---
+# Flow asymmetry
+
+## Summary
+
+A recursive measure of which of two opposing flows dominates. Memory is measured in **quantity traded**, not in time or events.
+
+## Provenance
+
+Original Spectra draft [`lC.flow.asymmetry.flow_synced`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_assymetry_flow_synced.md).
+
+## Inputs and notation
+
+Updates $t$ with $A_t \ge 0$ and $B_t \ge 0$ in the same unit, $\Delta F_t = A_t + B_t$, flow half-life $\tau_F > 0$ in that unit. For trades, $A_t = v_t$ for a buy and $B_t = v_t$ for a sell.
+
+## Formulation
+
+$$
+i_t = \frac{A_t - B_t}{A_t + B_t}, \qquad \alpha_t = 1 - 2^{-\Delta F_t / \tau_F}, \qquad \mathrm{AI}_t = (1 - \alpha_t)\, \mathrm{AI}_{t-1} + \alpha_t\, i_t
+$$
+
+defined for $\Delta F_t > 0$; an update with $\Delta F_t = 0$ is skipped. With $\mathrm{AI}_0 = 0$, $\mathrm{AI}_t \in (-1, 1)$.
+
+**Correction to the original.** The draft divides by $A + B + \varepsilon$. The guard is unnecessary once zero-flow updates are skipped, biases small updates towards zero, and breaks the property below.
+
+**Split invariance.** Cutting an update into pieces with the same $i$ leaves the result unchanged, because the retention factors multiply: $2^{-F_1/\tau_F}\, 2^{-F_2/\tau_F} = 2^{-(F_1+F_2)/\tau_F}$. A 10-lot buy and two 5-lot buys give the same state.
+
+## Initialization and warm-up
+
+After cumulative flow $F$ the weight still on the zero seed is $2^{-F/\tau_F}$; at $F = 5\tau_F$, as the draft suggests, about 3 percent. A bias-corrected variant divides by $1 - 2^{-F/\tau_F}$.
+
+## Parameters
+
+| Symbol | Meaning | Domain |
+| --- | --- | --- |
+| $\tau_F$ | Flow half-life | positive quantity |
+
+## Variants
+
+| Inputs $A, B$ | Status |
+| --- | --- |
+| Buy and sell taker volume | demonstrated here |
+| Long and short liquidation quantity | allowed, subject to [sampled coverage](../structural/liquidations.mdx) |
+| Bid and ask additions or withdrawals | allowed; inherits the estimation problems of [provision and withdrawal](../liquidity/liquidity-provision-withdrawal.mdx) |
+| New longs and new shorts from open interest | **rejected**: [open interest change](../structural/open-interest-change.mdx) cannot be split |
+| One state per price bucket | a spatial variant; coordinates must be fixed |
+
+## Temporal behaviour
+
+Updates on each classified event; a bar close takes a snapshot and does not reset. Sums restart at every feed segment: flow during an outage is unknown, so a value that spans it would be wrong rather than merely stale.
+
+## Worked example
+
+The example tape is (price in ticks, size, side): (100, 4, +1), (101, 2, +1), (101, 6, −1), (100, 1, unknown), (102, 3, +1), then a feed gap, then (104, 5, −1). With $\tau_F = 6$: after the first buy $1 - 2^{-4/6} = 0.370$; then $0.5$; the 6-lot sell has $\alpha = 0.5$ and gives $-0.25$; the unknown trade is skipped; the 3-lot buy gives $0.116$. After the gap, $-0.439$.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/flow-asymmetry" />
+
+## Output
+
+`asymmetry` in $(-1,1)$, `instantaneous`, `alpha`, `seed_weight`, `valid`.
+
+## Limitations
+
+The draft links extreme values to toxic flow and adverse selection. That is a hypothesis with no measurement behind it in Spectra.
+
+## Validation
+
+Bounds, split invariance, symmetry $A \leftrightarrow B \Rightarrow \mathrm{AI} \to -\mathrm{AI}$.
+
+## Implementation status
+
+Demonstration on this page.
+
+## References
+
+The flow-clocked recursion is an original Spectra construction built on the [EWMA operator](../operators/ewma.mdx).

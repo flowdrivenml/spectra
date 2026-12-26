@@ -1,0 +1,88 @@
+---
+status: proposed
+description: The share of ladder levels at which seller-initiated volume exceeded buyer-initiated volume.
+nav: Bid-dominant fraction
+kind: feature
+inputs: trades
+operators: ratio, sum
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: BidDominantFrac
+preview: n^{-}/L
+---
+# Fraction of Bid-Dominant Levels
+
+## Summary
+
+Bid-dominant count normalized by ladder height.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Fraction of Bid-Dominant Levels”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{BidDominantFrac} = \tfrac1L\sum_i \mathbf 1(\delta_i<0)
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+f^{-}=\frac{n^{-}}{L}=1-f^{+}-f^{0},\qquad f^{0}=\frac{n^{0}}{L}
+$$
+
+**Redundancy.** The draft notes that the two fractions are often anticorrelated. When no level is balanced or empty, $f^{-}=1-f^{+}$ exactly: the pair then carries one number. Otherwise the two differ by information about $f^0$, so both are kept.
+
+## Algorithm
+
+Divide the running bid-dominant count by the current ladder height.
+
+## Missing data and numerical behaviour
+
+Undefined for an empty footprint. A widening range with untraded gaps lowers both fractions together.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+$f^-=1/5=0.2$, and $f^0=0.2$ for the one empty level, so $0.6+0.2+0.2=1$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/fraction-of-bid-dominant-levels" />
+
+## Variants
+
+**Traded-level variant** $n^-/\lvert\mathcal A\rvert$.
+
+## Limitations
+
+Depends on grid width; compare only across identical grids.
+
+## Validation
+
+Check the three-way sum and the side-swap symmetry with the ask fraction.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Ask-dominant fraction](fraction-of-ask-dominant-levels.mdx), [bid-dominant count](count-of-bid-dominant-levels.mdx).

@@ -1,0 +1,60 @@
+---
+status: proposed
+description: Relative mid-price difference between two venues in basis points.
+kind: feature
+inputs: quotes, multi-venue
+operators: ratio
+depends: structural/mid-price
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: quote updates of either venue, timers
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: cross-exchange price divergence
+preview: 10^4(m^A/m^B-1)
+---
+
+# Cross-venue mid-price divergence
+
+## Summary
+
+Relative mid-price difference between two venues in basis points.
+
+## Formulation
+
+$$\delta_t=10^4\left(\frac{m^A_t}{m^B_t}-1\right)$$
+
+Signed. The [divergence bar](../sampling/cross-venue-divergence-bars.mdx) uses $\lvert\delta_t\rvert$. It is the [price difference](venue-price-difference.mdx) divided by $m^B$, so the two carry the same information at one instant. Exchanging the venues does not exactly flip the sign: $\delta_{BA}=-\delta_{AB}/(1+10^{-4}\delta_{AB})$. The log form $10^4\ln(m^A/m^B)$ is exactly antisymmetric.
+
+## Algorithm, state and complexity
+
+Keep the latest valid two-sided quote and receipt time per venue. On each update or timer, check both ages and evaluate: $O(1)$ per event for two venues.
+
+## Temporal behaviour and missing data
+
+As-of alignment on one receipt clock under the [comparability contract](index.mdx). Undefined when a venue has no quote, a crossed or one-sided quote, a stale quote, or after its gap until a new quote arrives.
+
+## Worked example
+
+Mids 1001 and 1002 give $\delta\approx-9.98$ bps; 1005 and 1002 give $\approx+29.94$ bps.
+
+## Demonstration
+
+<FeatureDemo id="cross-market/venue-mid-divergence" />
+
+
+## Limitations
+
+A persistent level difference from quote currency, funding or access is not a dislocation. Subtracting a slowly estimated basis is a separate, fitted variant.
+
+## Validation
+
+Undefined whenever a leg is older than the limit; prefix invariance; swapping the venue labels has the stated effect.
+
+## Implementation status
+
+Proposed for Spectra; website demonstration only.

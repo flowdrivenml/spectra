@@ -1,0 +1,55 @@
+---
+status: proposed
+description: Cumulative bid against ask imbalance as a function of window width.
+nav: Depth imbalance profile
+kind: feature
+inputs: l2
+operators: cumulative-sum,difference,ratio
+depends: spatial/depth-profile
+output: vector
+incremental: yes
+time: O(N) per book
+memory: O(N)
+clock: book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: multi-level order book imbalance
+preview: I_n=(B_n-A_n)/(B_n+A_n)
+---
+
+# Depth imbalance profile
+
+## Formulation
+
+Notation: $q_{c,k}$ is the size on side $c$ at the $k$-th tick from the best quote ($k = 0 \dots N-1$, empty ticks count as 0), as defined on [depth profile](depth-profile.mdx).
+
+$$
+B_n = \sum_{k<n} q_{bid,k}, \quad A_n = \sum_{k<n} q_{ask,k}, \qquad
+I_n = \frac{B_n - A_n}{B_n + A_n} \in [-1, 1], \quad n = 1, \dots, N
+$$
+
+The vector $(I_1, \dots, I_N)$ is the profile. $I_n$ is undefined when $B_n + A_n = 0$, which cannot happen with both best quotes present. A per-tick version $(q_{bid,k} - q_{ask,k})/(q_{bid,k} + q_{ask,k})$ is undefined on ticks empty on both sides.
+
+The single value over the best $L$ occupied levels is [depth imbalance](../structural/depth-imbalance.mdx). The profile here runs over tick widths, so the two differ on a gapped book.
+
+## Interpretation
+
+Positive values mean more displayed bid than ask size within $n$ ticks. $I_1$ is the familiar queue imbalance. Displayed imbalance can be produced by orders that are cancelled before execution.
+
+## Worked example
+
+The example book has bids 6@95, 12@96, 4@98, 8@99 and asks 6@101, 2@102, 10@103, 30@105 (mid 100). $I_1 = (8-6)/14 = 0.142857$; $I_5 = (30-48)/78 = -0.230769$. The sign changes with depth.
+
+## Demonstration
+
+<FeatureDemo id="spatial/depth-imbalance-profile" />
+
+## Related
+
+[Depth profile](depth-profile.mdx) · [Order flow imbalance](../order-flow/order-flow-imbalance.mdx) (a flow, not this state) · [Micro-price](../structural/micro-price.mdx) · [Normalization](../operators/normalization.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

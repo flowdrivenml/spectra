@@ -1,0 +1,58 @@
+---
+status: proposed
+description: Sum of per-level volume overlap across a footprint bar.
+nav: Total overlap
+kind: feature
+inputs: trades
+operators: sum
+depends: footprint/representation, footprint/absorption-per-level
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: Total Absorption; total volume overlap
+preview: A=\sum_i \min(B_i,S_i)
+---
+
+# Total two-sided volume
+
+## Summary
+
+The traded quantity that is matched, level by level, between buyer- and seller-initiated volume.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Total Absorption*, written there as $\sum_i a_i$.
+
+## Formulation
+
+Notation: $B_i$ and $S_i$ are buyer- and seller-initiated volume at level $i$ of the ladder from the bar low to the bar high, untraded ticks included as zeros; $V_i=B_i+S_i$, $\Delta_i=B_i-S_i$ (see the [footprint representation](representation.mdx)).
+
+$$
+A=\sum_i a_i=\sum_i\min(B_i,S_i)=\tfrac12\Big(\sum_i V_i-\sum_i\lvert\Delta_i\rvert\Big).
+$$
+
+$0\le A\le \tfrac12\sum_i V_i$. The level-wise sum differs from $\min(\sum_i B_i,\sum_i S_i)$, which is never smaller and ignores where the two sides traded.
+
+## Availability and numerical behaviour
+
+Each trade changes one $a_i$; keep $A$ by adding the change. Available at bar close. A bar with classified volume but no two-sided level gives 0; a bar without classified volume has no footprint and is undefined.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+$2+5+4+3+1+6+1=22$, and $(74-30)/2=22$ confirms the identity.
+
+<FeatureDemo id="footprint/total-absorption" />
+
+## Limitations
+
+$A$ scales with activity, so it mostly tracks volume unless divided by it ([overlap ratio](absorption-ratio.mdx)). The draft's association with range-bound or defended regimes is not established. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
+
+## Related
+
+[footprint representation](representation.mdx), [overlap per level](absorption-per-level.mdx), [total volume](total-volume.mdx).

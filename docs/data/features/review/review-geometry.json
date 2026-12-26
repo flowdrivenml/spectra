@@ -1,0 +1,89 @@
+{
+  "reviewed": 72,
+  "findings": [
+    {
+      "page": "derivatives/liquidation-profile",
+      "severity": "error",
+      "finding": "Formula is per liquidated side, but the demonstration pooled the two sides and the worked example gave no sides.",
+      "action": "Demo shows long and short per bin; example states the sides."
+    },
+    {
+      "page": "derivatives/open-interest-flow",
+      "severity": "error",
+      "finding": "Legacy oi_volatility was described as a std of per-second changes; the code takes one std over all (second, price level) cells.",
+      "action": "Description fixed against synthesis.py."
+    },
+    {
+      "page": "cross-market/venue-spread",
+      "severity": "error",
+      "finding": "Description, summary and alias called the executable gap a consolidated spread, contradicting the page's own formulation.",
+      "action": "Reworded; alias replaced."
+    },
+    {
+      "page": "derivatives/aggregate-funding-rate",
+      "severity": "minor",
+      "finding": "MEXC wording overstated the documentation: riseFallRate is described only as 'Change rate' (fundingRate as 'Funding rate').",
+      "action": "Quoted the official wording with access date."
+    },
+    {
+      "page": "clocks/clock-ratio",
+      "severity": "minor",
+      "finding": "Cited an unpublished 'research brief' as the source formula.",
+      "action": "Reworded as a common form."
+    },
+    {
+      "page": "geometry/cosine-similarity",
+      "severity": "minor",
+      "finding": "arccos(c)/pi is a metric on directions, not on vectors.",
+      "action": "Qualified."
+    },
+    {
+      "page": "geometry/liquidity-migration",
+      "severity": "minor",
+      "finding": "Did not say the definition is proposed (the draft only names migration); relation to spatial migration limited to pure relocation.",
+      "action": "Stated; added the identity for unchanged total size."
+    },
+    {
+      "page": "cross-market/venue-price-difference",
+      "severity": "minor",
+      "finding": "Two-venue demos dropped only venue A on a gap without a venue.",
+      "action": "Both legs dropped; test added."
+    },
+    {
+      "page": "cross-market/lead-lag",
+      "severity": "minor",
+      "finding": "Epps effect attributed to binning alone; tie between equal positive and negative lags unspecified.",
+      "action": "Softened; tie rule stated."
+    },
+    {
+      "page": "clocks/relative-clock-velocity",
+      "severity": "minor",
+      "finding": "rho=1 for evenly spaced events needs h to be a multiple of the spacing.",
+      "action": "Condition added."
+    },
+    {
+      "page": "clocks/clock-regime",
+      "severity": "minor",
+      "finding": "Behaviour with undefined rho not stated.",
+      "action": "Stated."
+    },
+    {
+      "page": "derivatives/options-oi-by-expiry",
+      "severity": "minor",
+      "finding": "Bucket formula and share disagreed on tau=0.",
+      "action": "Stated."
+    },
+    {
+      "page": "geometry/dynamic-time-warping",
+      "severity": "minor",
+      "finding": "Pseudocode did not initialise out-of-band cells to infinity.",
+      "action": "Fixed."
+    },
+    {
+      "page": "spatial/liquidity-migration",
+      "severity": "minor",
+      "finding": "(Not owned, not edited.) Calls matched removed/added depth 'the original draft's transport view'; the draft only names migration and the definition is a proposal. The back link and the identity with the geometry page are correct.",
+      "action": "Suggest rewording to 'the matched removed and added depth view'."
+    }
+  ]
+}

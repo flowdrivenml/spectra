@@ -1,0 +1,90 @@
+---
+status: proposed
+description: L1 change of the volume profile relative to current volume, with its true range and a shape-only alternative.
+nav: Profile churn
+kind: feature
+inputs: trades, bars
+operators: lag, differencing, ratio, distance
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(L) per bar close
+memory: O(L) for the previous bar
+clock: bar close
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+preview: \lVert v^{(t)}-v^{(t-1)}\rVert_1/V_t
+---
+# Profile Churn Score
+
+## Summary
+
+Per-price volume change from the previous bar, expressed as a multiple of the current bar's volume.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section H, heading “Profile Churn Score”. Drafted formula:
+
+$$
+\frac{\sum_i\lvert v_i^{(t)}-v_i^{(t-1)}\rvert}{\sum_i v_i^{(t)}}
+$$
+
+## Formulation
+
+Per level $i$ of the bar's [footprint](representation.mdx): buyer-initiated volume $B_i$ (the draft's $v_i^{ask}$), seller-initiated volume $S_i$ ($v_i^{bid}$), $v_i=B_i+S_i$, $\delta_i=B_i-S_i$, and the $L$ ladder levels from the lowest to the highest traded price, empty interior buckets included.
+
+$$
+\mathrm{Churn}_t=\frac{L_1}{V_t},\qquad \left\lvert1-\frac{V_{t-1}}{V_t}\right\rvert\le\mathrm{Churn}_t\le1+\frac{V_{t-1}}{V_t}
+$$
+
+$L_1$ is the [profile L1 distance](l1-distance-between-volume-profiles.mdx).
+
+### Price alignment
+
+Levels are matched by **absolute price bucket** on the same grid; $\mathcal I$ is the union of both bars' levels and a price absent from a bar has volume zero. Matching by position within each bar, or by offset from each bar's close, compares different prices: it measures a change of shape, mixed with coordinate movement. A close-relative version is a legitimate separate feature and must be named as such ([price grids](../spatial/price-grids.mdx)).
+
+## Corrections, alternatives and interpretation
+
+The draft describes it as how fast the footprint **shape** changes. It is not a shape measure: if the current bar is the previous one doubled, the shape is identical but churn is $0.5$. It is also unbounded when a quiet bar follows a busy one. A shape-only alternative is the total variation distance between shares,
+
+$$
+\mathrm{Churn}^{\text{shape}}_t=\tfrac12\sum_i\left\lvert\frac{v_i^{(t)}}{V_t}-\frac{v_i^{(t-1)}}{V_{t-1}}\right\rvert\in[0,1].
+$$
+
+## State, timing and missing data
+
+Keeps the previous bar's per-price vector; evaluated at the close of bar $t$ (O(L) per bar close) and available then. The first bar, and the first bar after a feed gap or session reset, has no predecessor and yields no value.
+
+## Worked example
+
+Four absolute price levels, previous bar first. Buys $B^{(t-1)}=(2,4,6,0)$, sells $S^{(t-1)}=(4,4,2,0)$; buys $B^{(t)}=(1,3,9,5)$, sells $S^{(t)}=(3,3,3,1)$. Hence $v^{(t-1)}=(6,8,8,0)$, $v^{(t)}=(4,6,12,6)$, $\delta^{(t-1)}=(-2,0,4,0)$ and $\delta^{(t)}=(-2,0,6,4)$. $\mathrm{Churn}=14/28=0.5$. The shape alternative is $\tfrac12(0.130+0.149+0.065+0.214)=0.279$.
+
+Result: $0.5$.
+
+## Demonstration
+
+<FeatureDemo id="footprint/profile-churn-score" />
+
+## Output
+
+One scalar per bar: dimensionless, $\ge0$, undefined when $V_t=0$.
+
+## Limitations
+
+Asymmetric between the bars.
+
+## Validation
+
+- Identical bars give 0.
+- Disjoint bars of equal volume give 2.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation. The FinThesis research prototype [`Footprint`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/spatial.rs) keeps only signed net volume per bucket, which is not enough for this feature.
+
+## Related
+
+[l1 distance between volume profiles](l1-distance-between-volume-profiles.mdx), [l2 distance between volume profiles](l2-distance-between-volume-profiles.mdx), [cosine similarity of volume profiles](cosine-similarity-of-volume-profiles.mdx).

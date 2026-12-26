@@ -1,0 +1,51 @@
+---
+status: proposed
+description: Variance over mean of event counts in equal time bins, a clustering diagnostic.
+nav: Count dispersion
+kind: feature
+inputs: trades, quotes, liquidations
+operators: rolling-moments, ratio
+output: scalar
+incremental: yes
+time: O(1) per closed bin
+memory: O(B) bins
+clock: completed time bins
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: index of dispersion; event clustering diagnostic
+preview: F=\operatorname{Var}(N)/E[N]
+---
+
+# Count dispersion (Fano factor)
+
+## Summary
+
+For a Poisson process the variance of a count equals its mean. $F>1$ indicates clustering or a changing rate, $F<1$ regularity.
+
+## Formulation
+
+Counts $N_1,\dots,N_B$ in adjacent bins of length $\delta$:
+
+$$
+F=\frac{\frac1{B-1}\sum_b(N_b-\bar N)^2}{\bar N}\ge0
+$$
+
+Unavailable when $B<2$ or $\bar N=0$. Empty bins count as zero only if the feed was healthy; otherwise drop them. Only closed bins enter.
+
+## Parameters
+
+$\delta>0$ and $B\ge2$. $F$ depends on $\delta$; report it with the value, or a curve over several $\delta$.
+
+## Worked example
+
+Counts 1, 3, 0, 4: mean 2, sample variance $10/3$, $F=5/3$.
+
+## Demonstration
+
+<FeatureDemo id="intensity/count-dispersion" />
+
+## Limitations
+
+It cannot separate self-excitation from a time-varying external rate. See [Hawkes](exponential-hawkes.mdx) and [intensity residuals](intensity-residuals.mdx).

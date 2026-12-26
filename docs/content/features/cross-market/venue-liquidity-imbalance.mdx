@@ -1,0 +1,61 @@
+---
+status: proposed
+description: Normalised difference of the displayed depth of two venues.
+kind: feature
+inputs: l2, multi-venue
+operators: sum, ratio
+depends: structural/mid-price
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: quote updates of either venue, timers
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: (D^A-D^B)/(D^A+D^B)
+---
+
+# Cross-venue liquidity imbalance
+
+## Summary
+
+Normalised difference of the displayed depth of two venues.
+
+## Formulation
+
+With $D_v$ the total displayed quantity on both sides of the top $L$ levels of venue $v$,
+
+$$I_t=\frac{D^A_t-D^B_t}{D^A_t+D^B_t}\in[-1,1]$$
+
+Undefined when both are zero. It says where liquidity is displayed, not which way price is pressured. The bid-versus-ask imbalance of a [consolidated book](consolidated-profile.mdx) is a different feature.
+
+## Algorithm, state and complexity
+
+Keep the latest valid two-sided quote and receipt time per venue. On each update or timer, check both ages and evaluate: $O(1)$ per event for two venues.
+
+## Temporal behaviour and missing data
+
+As-of alignment on one receipt clock under the [comparability contract](index.mdx). Undefined when a venue has no quote, a crossed or one-sided quote, a stale quote, or after its gap until a new quote arrives.
+
+## Worked example
+
+Depths 12 and 4 give $0.5$; after A's sizes fall to a total of 6 the value is $0.2$.
+
+## Demonstration
+
+<FeatureDemo id="cross-market/venue-liquidity-imbalance" />
+
+
+## Limitations
+
+$L$ levels span different price ranges on venues with different tick sizes. Restricting both to a common distance from mid, say $x$ basis points, is better defined. Hidden and unreported liquidity is absent.
+
+## Validation
+
+Undefined whenever a leg is older than the limit; prefix invariance; swapping the venue labels has the stated effect.
+
+## Implementation status
+
+Proposed for Spectra; website demonstration only.

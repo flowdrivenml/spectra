@@ -1,0 +1,54 @@
+---
+status: proposed
+description: Low-degree least-squares fit over a profile or window, summarizing level, tilt and curvature.
+kind: operator
+inputs: features
+operators: regression
+depends: 
+output: vector
+incremental: yes
+time: O(n) per evaluation; O(1) updates from running power sums
+memory: O(n)
+clock: emission
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: polynomial regression; curvature; profile tilt
+preview: y_j = c_0 + c_1 x_j + c_2 x_j^2
+---
+# Polynomial fit
+
+## Formulation
+
+Choose coefficients minimising $\sum_j (y_j - \sum_{m=0}^{d} c_m x_j^m)^2$ with $d \in \{1,2\}$. With positions centred and equally spaced, $x_j = j - (n-1)/2$, the odd power sums vanish:
+
+$$
+c_1 = \frac{\sum x_j y_j}{\sum x_j^2}, \qquad c_2 = \frac{n \sum x_j^2 y_j - \sum x_j^2 \sum y_j}{n\sum x_j^4 - (\sum x_j^2)^2}, \qquad c_0 = \frac{\sum y_j - c_2 \sum x_j^2}{n}
+$$
+
+(for $d=1$, $c_2 = 0$). The fit is $c_0 + c_1 x + c_2 x^2$; the second derivative is $2c_2$.
+
+## Coordinates are part of the definition
+
+The unit of $x$ (level index, ticks, basis points) sets the unit of each coefficient. Unobserved positions are omitted, not set to zero, and then the closed form above no longer applies.
+
+## Domain
+
+At least $d+1$ distinct positions. With exactly $d+1$ the fit interpolates and has no residual to judge it by.
+
+## Worked example
+
+$y = 1, 2, 5$ at $x = -1,0,1$: $c_1 = 2$, $c_2 = 1$, $c_0 = 2$.
+
+## Demonstration
+
+<FeatureDemo id="operators/polynomial-fit" />
+
+## Variants
+
+Gaussian and other function fits used by footprint geometry features are nonlinear and can fail to converge; they need their own policy. The original footprint draft uses such fits to describe profile shape.
+
+## Validation
+
+Exact polynomials of degree at most $d$ are recovered. Reversing the profile negates $c_1$ and keeps $c_2$.

@@ -1,0 +1,65 @@
+---
+status: proposed
+description: Difference of the log returns of two markets over the same interval.
+kind: feature
+inputs: quotes, trades, multi-venue
+operators: log-transform, differencing
+depends: structural/mid-price
+output: scalar
+incremental: yes
+time: O(1) per boundary
+memory: O(1)
+clock: common sample boundaries
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+aliases: relative return
+preview: r^A_k-r^B_k
+---
+
+# Cross-market return difference
+
+## Summary
+
+How much more one market moved than the other over the last interval. Being a return, it is unaffected by a constant price-level basis.
+
+## Formulation
+
+$$
+\Delta r_k=\ln\frac{P^A_k}{P^A_{k-1}}-\ln\frac{P^B_k}{P^B_{k-1}}
+$$
+
+$P^v_k$ is the as-of price of venue $v$ at boundary $k$. It equals the change over the interval of $\ln(P^A/P^B)$.
+
+## Inputs
+
+Positive prices of one declared type (mid or last trade) from both markets; common boundaries.
+
+## Algorithm, state and complexity
+
+Two previous prices: $O(1)$.
+
+## Temporal behaviour and missing data
+
+Available at boundary $k$. If either price is stale or missing at either end, the value is undefined; a stale price gives a spurious zero return for that leg.
+
+## Worked example
+
+A moves 100 to 101 while B stays at 50: $\Delta r=\ln 1.01\approx 0.995\%$.
+
+## Demonstration
+
+<FeatureDemo id="cross-market/return-difference" />
+
+## Limitations
+
+At short intervals asynchronous updates dominate. For instruments with different volatility a hedge ratio may be needed, which is fitted and causal or it is not a feature.
+
+## Validation
+
+Antisymmetric; unchanged by rescaling either price series.
+
+## Implementation status
+
+Proposed for Spectra; website demonstration only.

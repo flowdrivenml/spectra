@@ -6,16 +6,33 @@ export type Section = {
   body: string;
 };
 
+// Lowercased once per entry: the index grows with every page.
+const lowered = new WeakMap<
+  Section,
+  Record<"label" | "text" | "context", string>
+>();
+function lower(entry: Section) {
+  let found = lowered.get(entry);
+  if (!found)
+    lowered.set(
+      entry,
+      (found = {
+        label: (entry.heading || entry.title).toLowerCase(),
+        text: entry.body.toLowerCase(),
+        context: entry.title.toLowerCase(),
+      }),
+    );
+  return found;
+}
+
 export function rank(index: Section[], input: string) {
   const query = input.toLowerCase().trim().replace(/\s+/g, " ");
   if (!query) return [];
   const terms = query.split(" ");
   const hits = [];
   for (const entry of index) {
-    const label = (entry.heading || entry.title).toLowerCase();
-    const text = entry.body.toLowerCase();
+    const { label, text, context } = lower(entry);
     const complete = terms.every((t) => label.includes(t));
-    const context = entry.title.toLowerCase();
     if (
       !complete &&
       !terms.every((t) => text.includes(t) || context.includes(t))

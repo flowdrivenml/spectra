@@ -1,0 +1,66 @@
+---
+status: proposed
+description: Herfindahl index of open interest shares across venues or contracts.
+kind: feature
+inputs: open-interest, multi-venue
+operators: sum, normalization
+depends: derivatives/aggregate-open-interest
+output: scalar
+incremental: yes
+time: O(1) per publication
+memory: O(n)
+clock: open interest publications
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: H=\sum_i s_i^2
+---
+
+# Open interest concentration
+
+## Summary
+
+Is outstanding interest spread out or concentrated?
+
+## Formulation
+
+With shares $s_i=o_i/\sum_j o_j$ of $n$ venues, expiries or strikes,
+
+$$
+H=\sum_i s_i^2\in\left[\tfrac1n,1\right],\qquad n_{\text{eff}}=1/H
+$$
+
+Undefined for a zero total. The dimension over which shares are taken is part of the definition: venue concentration and strike concentration are different features.
+
+## Inputs
+
+Open interest in one common unit.
+
+## Algorithm, state and complexity
+
+Latest value per member; $H$ updates in $O(1)$ by keeping $\sum o_i$ and $\sum o_i^2$.
+
+## Temporal behaviour and missing data
+
+Membership changes move $H$ by themselves; publish $n$.
+
+## Worked example
+
+Values 60, 30, 10: $H=0.36+0.09+0.01=0.46$, $n_{\text{eff}}\approx2.17$.
+
+## Demonstration
+
+<FeatureDemo id="derivatives/open-interest-concentration" />
+
+## Limitations
+
+It is concentration across **the listed buckets**, not across holders, which is not observable from these feeds.
+
+## Validation
+
+Scale invariance; bounds.
+
+## Implementation status
+
+Proposed for Spectra; website demonstration only.

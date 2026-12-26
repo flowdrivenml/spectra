@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Signed delta divided by volume over the top k levels of a bar.
+nav: Pressure at high
+kind: feature
+inputs: trades
+operators: sum, ratio
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(k) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Extreme Pressure at High; ExtremePressureHigh
+preview: P_H=\sum_{i>L-k}\Delta_i\Big/\sum_{i>L-k}V_i
+---
+
+# Delta ratio at the high
+
+## Summary
+
+The imbalance of aggressive volume in the top $k$ price levels of the bar.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Extreme Pressure at High*, written there as $\sum_{I_{top}}\delta_i/\sum_{I_{top}}v_i$.
+
+## Formulation
+
+Notation: the ladder runs from the bar low (level 1) to the bar high (level $L$), untraded ticks included; $\Delta_i$, $V_i$ as in the [footprint representation](representation.mdx). For $k\ge1$,
+
+$$
+P_H=\frac{\sum_{i>L-k}\Delta_i}{\sum_{i>L-k}V_i}\in[-1,1].
+$$
+
+If $k\ge L$ this is the bar's net imbalance ratio.
+
+## Availability and numerical behaviour
+
+The extreme level of a ladder built from the bar's own classified trades has positive volume, so the ratio is defined for a non-empty bar. Provisional values change whenever a new extreme prints; final at bar close. Thin extremes give values near $\pm1$ from very few lots.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+Levels 105 and 106: $\Delta=0+6=6$, $V=20$, so $P_H=0.3$.
+
+<FeatureDemo id="footprint/extreme-pressure-at-high" />
+
+## Variants
+
+Report the volume in the denominator alongside, or require a minimum volume (proposed).
+
+## Limitations
+
+The highest print of a bar tends to be a buy at the ask, so a positive value can arise mechanically. The draft's breakout, rejection and reversal readings are untested.
+
+## Related
+
+[footprint representation](representation.mdx), [the other end](extreme-pressure-at-low.mdx), [rejection signature](rejection-signature.mdx), [net imbalance ratio](net-imbalance-ratio.mdx).

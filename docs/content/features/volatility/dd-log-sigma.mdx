@@ -1,0 +1,65 @@
+---
+status: proposed
+description: Second difference of log EWMA volatility.
+kind: feature
+inputs: features
+operators: differencing, lag
+depends: volatility/d-log-sigma
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: dd_log_sigma
+preview: D_t-D_{t-1}
+---
+
+# Volatility acceleration
+
+## Summary
+
+Whether volatility momentum is increasing. The draft calls it a second derivative; it is a second difference per bar and equals a derivative only up to the square of a constant time step.
+
+## Provenance
+
+`dd_log_sigma` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “dd_log_sigma — Volatility Acceleration”.
+
+## Formulation
+
+$$D_t - D_{t-1} = \ln\sigma_t - 2\ln\sigma_{t-1} + \ln\sigma_{t-2} \quad(\varepsilon=0)$$
+
+## State, timing and missing data
+
+State is the previous bar's value (two values). The difference is undefined for the first bar after start, after a gap, or after a null input; it never bridges a missing bar silently. Available at bar close.
+
+## Edge cases and limitations
+
+Differencing twice amplifies noise; needs three consecutive valid bars.
+
+## Worked example
+
+$\sigma$ = 4, 5, 8: $\ln 1.6 - \ln 1.25 = 0.247$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/dd-log-sigma" />
+
+## Output
+
+`dd_log_sigma`, unit: dimensionless, one value per completed bar, available at its close.
+
+## Validation
+
+Zero for geometric growth of volatility.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Change in log volatility](d-log-sigma.mdx).

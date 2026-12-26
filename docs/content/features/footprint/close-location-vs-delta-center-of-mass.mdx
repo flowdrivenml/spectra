@@ -1,0 +1,62 @@
+---
+status: exploratory
+description: Close price minus the delta-weighted mean price of the bar.
+nav: Close vs delta COM
+kind: feature
+inputs: trades
+operators: difference, ratio
+depends: footprint/representation, footprint/delta-center-of-mass-signed
+output: scalar
+incremental: delayed
+time: O(1) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: CloseVsDeltaCOM
+preview: C-\sum_i p_i\Delta_i/\sum_i\Delta_i
+---
+
+# Close relative to delta center of mass
+
+## Summary
+
+Where the close lies relative to the price around which net delta is weighted.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Close Location vs Delta Center of Mass*, written there as $\text{close}-\text{DeltaCOM}$.
+
+## Formulation
+
+Notation: the ladder runs from the bar low (level 1) to the bar high (level $L$), untraded ticks included; $\Delta_i$, $V_i$ as in the [footprint representation](representation.mdx). With $D=\sum_i\Delta_i$ and the signed [delta center of mass](delta-center-of-mass-signed.mdx),
+
+$$
+y=C-\frac{\sum_ip_i\Delta_i}{D}.
+$$
+
+The unit is price.
+
+## Availability and numerical behaviour
+
+Undefined when $D=0$. Because the weights $\Delta_i$ have mixed signs, the center is **not** confined to the bar range: when $D$ is small relative to $\sum\lvert\Delta_i\rvert$ it can lie arbitrarily far away. A guard on $\lvert D\rvert/\sum\lvert\Delta_i\rvert$ is needed in practice. Final at bar close.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+$\sum p_i\Delta_i = 1046$ and $D=10$ give a center of $104.6$, so $y=102-104.6=-2.6$ ticks.
+
+<FeatureDemo id="footprint/close-location-vs-delta-center-of-mass" />
+
+## Variants
+
+**Against absolute-delta center** (proposed): $C-\sum_ip_i\lvert\Delta_i\rvert/\sum_i\lvert\Delta_i\rvert$, always within the bar range; here $102-103.133=-1.133$ ticks. See the [absolute-delta center of mass](absolute-delta-center-of-mass.mdx).
+
+## Limitations
+
+The sign flips with the sign of $D$ in ways unrelated to where trading occurred. The draft's rejection and acceptance readings are untested.
+
+## Related
+
+[footprint representation](representation.mdx), [close relative to the volume wall](close-location-vs-volume-wall.mdx).

@@ -1,0 +1,72 @@
+---
+status: proposed
+description: Relative difference between a perpetual contract's price and the spot price of its underlying.
+kind: feature
+inputs: quotes, multi-venue
+operators: ratio
+depends: structural/mid-price
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: quote updates of either leg
+provenance: established-indicator
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: perpetual premium
+preview: 10^4(m^{perp}/m^{spot}-1)
+---
+
+# Spot–perpetual basis
+
+## Summary
+
+Positive when the perpetual trades above spot.
+
+## Formulation
+
+$$
+\beta_t=10^4\left(\frac{m^{\text{perp}}_t}{m^{\text{spot}}_t}-1\right)\ \text{bps}
+$$
+
+This is the [mid-price divergence](../cross-market/venue-mid-divergence.mdx) formula with a fixed assignment of legs; its meaning comes from the contract relationship. Venues also publish a premium against their own **index** and **mark** prices, which use other constituents and smoothing: record which reference was used.
+
+A perpetual has no expiry, so there is no maturity to annualize over. Funding payments are the mechanism that ties it to spot; see [aggregate funding rate](aggregate-funding-rate.mdx).
+
+## Inputs
+
+Quotes of both instruments in the same quote currency. For a USDT-margined perpetual against a USD spot pair, convert or name the mismatch.
+
+## Algorithm, state and complexity
+
+Latest quote per leg: $O(1)$.
+
+## Temporal behaviour and missing data
+
+As-of join on receipt time with a freshness limit on each leg, under the [comparability contract](../cross-market/index.mdx).
+
+## Worked example
+
+Spot mid 1001, perpetual mid 1002: $\beta\approx 9.99$ bps. Spot 1005 against 1002: $\approx-29.85$ bps.
+
+## Demonstration
+
+<FeatureDemo id="derivatives/spot-perpetual-basis" />
+
+## Limitations
+
+Mixes funding expectations, borrow and margin costs, venue access and quote currency. A level is not by itself a signal.
+
+## Validation
+
+Zero for equal mids; sign flips with the premium.
+
+## References
+
+- He, S., Manela, A., Ross, O. and von Wachter, V. (2022, revised). Fundamentals of perpetual futures. [arXiv:2212.06888](https://arxiv.org/abs/2212.06888). Preprint.
+- Ackerer, D., Hugonnier, J. and Jermann, U. (2023, revised). Perpetual futures pricing. [arXiv:2310.11771](https://arxiv.org/abs/2310.11771); NBER Working Paper 32936; published in *Mathematical Finance*, 36(3), 481–499, [doi:10.1111/mafi.70018](https://doi.org/10.1111/mafi.70018).
+
+## Implementation status
+
+Proposed for Spectra; website demonstration only.

@@ -1,0 +1,51 @@
+---
+status: proposed
+description: Exponential smoothing that forgets once per clock event, regardless of elapsed time.
+nav: Event EWMA
+kind: operator
+inputs: features
+operators: ewma
+depends: 
+output: scalar
+incremental: yes
+time: O(1)
+memory: O(1)
+clock: declared event set
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: event-synchronized EWMA; tick EWMA
+preview: \alpha = 1 - 2^{-1/h}
+---
+# Event-decayed EWMA
+
+## Summary
+
+$$
+m_i = m_{i-1} + \alpha\,(x_i - m_{i-1}), \qquad \alpha = 1-2^{-1/h}
+$$
+
+applied at every event of the declared **clock set**. Half-life $h$ is a count of those events.
+
+## The clock set is part of the definition
+
+An event-synchronized EWMA of signed trade volume may decay on trades only, or on every event of the merged stream with contribution $0$ for non-trades. The two differ: in the second, a burst of book updates erases trade memory. When several features share a clock, state which events advance it ([temporal semantics](../foundations/temporal-semantics.mdx#event-clock)).
+
+With equal timestamps each event counts, in processing order, so the order must be deterministic.
+
+## Initialization, warm-up and order
+
+As on the canonical [EWMA](ewma.mdx#initialization) page.
+
+## Worked example
+
+$h=1$; trade $+4$, timer, trade $-2$. Clock on all events: $4, 2, 0$. Clock on trades only: $4$, unchanged $4$, then $1$.
+
+## Demonstration
+
+<FeatureDemo id="operators/event-ewma" />
+
+## Validation
+
+Under a trades-only clock, inserting non-trade events must not change any output. Changing timestamps without changing order must not change any output.

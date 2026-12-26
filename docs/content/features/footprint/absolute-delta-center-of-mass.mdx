@@ -1,0 +1,86 @@
+---
+status: proposed
+description: The mean price weighted by absolute level delta, always inside the bar's traded range.
+nav: Absolute-delta center
+kind: feature
+inputs: trades
+operators: absolute-value, weighted-accumulator, ratio
+depends: footprint/representation
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: AbsDeltaCOM
+preview: \sum_i p_i\lvert\Delta_i\rvert/\sum_i\lvert\Delta_i\rvert
+---
+# Absolute-Delta Center of Mass
+
+## Summary
+
+Where on the price ladder the one-sided volume sits, whichever side it came from.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Absolute-Delta Center of Mass”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\text{AbsDeltaCOM} = \frac{\sum_i p_i\lvert\delta_i\rvert}{\sum_i\lvert\delta_i\rvert}
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+\mu_{\lvert\Delta\rvert}=\frac{\sum_i p_i\lvert\Delta_i\rvert}{A}\in[p_{low},p_{high}],\qquad A>0
+$$
+
+Report $\mu_{\lvert\Delta\rvert}-p_{close}$ when values from different bars are compared, since the level itself follows price.
+
+**Correction.** The draft says it locates aggressive conflict. A level with heavy buying and equally heavy selling has $\lvert\Delta_i\rvert=0$ and no weight here, although it is where the two sides met most. This is the location of one-sidedness; conflict is located by weighting with $\min(B_i,S_i)$, the absorption-proxy family.
+
+## Algorithm
+
+Maintain $A$ and the offset-weighted sum, adjusting both by the change in $\lvert\Delta_i\rvert$ after each trade.
+
+## Missing data and numerical behaviour
+
+Undefined when all levels are balanced. A single unbalanced level makes it that level's price.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+$\sum(p_i-100)\lvert\Delta_i\rvert=0+4+16+0+8=28$ and $A=20$, giving $100+1.4=101.4$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/absolute-delta-center-of-mass" />
+
+## Limitations
+
+Depends on grid width both through representative prices and through offsetting inside a bucket.
+
+## Validation
+
+Lies within the ladder, is invariant under a side swap and shifts exactly with a price translation.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Signed delta center](delta-center-of-mass-signed.mdx), [volume center](volume-center-of-mass.mdx).

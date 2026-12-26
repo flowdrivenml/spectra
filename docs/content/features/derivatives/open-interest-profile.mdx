@@ -1,0 +1,69 @@
+---
+status: proposed
+description: Changes of open interest assigned to the price prevailing when each change was published.
+kind: feature
+inputs: open-interest, trades
+operators: spatial-projection, sum
+depends: spatial/price-grids, structural/open-interest-change
+output: field
+incremental: yes
+time: O(1) per publication
+memory: O(occupied bins)
+clock: open interest publications
+provenance: legacy
+review: verified
+fitted: no
+implementation: legacy
+aliases: OI delta grid
+preview: O[b]=\sum_{p_i\in b}\delta_i
+---
+
+# Open interest change by price
+
+## Summary
+
+A price-indexed record of when positions were added or removed. It recovers legacy Spectra's per-level open interest history and the approximate "OI delta grid" of the original feature index.
+
+## Formulation
+
+With publication $i$ carrying change $\delta_i$ and reference price $p_i$,
+
+$$
+O[b]=\sum_{i:\,p_i\in b}\delta_i
+$$
+
+with bins $b$ of width $\Delta p$ (upper edge labels). $\sum_b O[b]=\Delta OI$.
+
+**This is not an entry-price distribution.** Open interest does not disclose the price of any position; a change published at one moment accumulated over the whole publication interval, at many prices.
+
+## Algorithm, state and complexity
+
+One map from bin to sum: $O(1)$ per publication, $O(\text{occupied bins})$.
+
+## Temporal behaviour and missing data
+
+$p_i$ is the latest price received before the publication. A gap leaves an unassigned change that must not be booked to the recovery price.
+
+## Worked example
+
+Prices 100.2, 101, 119, 121 with changes $+5,-2,+3,-4$ and bins of 20: bin 120 gets $+6$, bin 140 gets $-4$, total $+2$.
+
+## Demonstration
+
+<FeatureDemo id="derivatives/open-interest-profile" />
+
+## Behaviour of the legacy implementation
+
+`oiFundingflow` wrote the change into the level of the current price, assigning rather than adding within one second, so several publications in a second kept only the last.
+
+## Limitations
+
+Coarse publication intervals smear the profile. Rates of change per bin are not comparable across venues with different intervals.
+
+## Validation
+
+Bin sums reconcile with the net change.
+
+## Implementation status
+
+Implemented in legacy Spectra (Python) as `perp_orderedOIChanges` and per-level `oi_total`. Proposed for Spectra; website demonstration only.

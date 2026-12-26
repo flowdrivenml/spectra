@@ -1,0 +1,91 @@
+---
+status: exploratory
+description: Smoothed buyer-initiated volume at up to k levels above the close, hypothesised as resistance.
+nav: Resistance mass
+kind: feature
+inputs: trades, bars
+operators: ewma, spatial-projection, sum
+depends: footprint/representation, footprint/local-window-state
+output: scalar
+incremental: yes
+time: O(k) per bar close
+memory: O(P) retained price levels
+clock: bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Resistance Mass
+preview: \sum_{\mathcal I_k^+}\tilde v_i^{ask}
+---
+# EWMA Ask Volume Above Close (Resistance Mass)
+
+## Summary
+
+Smoothed buyer-initiated volume at up to k levels above the close, hypothesised as resistance.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “EWMA Ask Volume Above Close (Resistance Mass)”. Drafted formula:
+
+$$
+\text{ResistMass}=\sum_{i\in\mathcal I_k^{+}}\tilde v_i^{ask}
+$$
+
+## Formulation
+
+The per-price smoothed volumes $\tilde B_i$ (ask side, buyer-initiated), $\tilde S_i$ (bid side, seller-initiated), $\tilde v_i=\tilde B_i+\tilde S_i$, $\tilde\delta_i=\tilde B_i-\tilde S_i$, the close level $i_c$ and the window $\mathcal I_k=\{i:\lvert i-i_c\rvert\le k\}$ are defined once on [local window state](local-window-state.mdx).
+
+$$R_t=\sum_{i\in\mathcal I_k^{+}}\tilde B_{i,t},\qquad\mathcal I_k^{+}=\{i:1\le i-i_c\le k\}$$
+
+## Corrections, alternatives and interpretation
+
+The draft calls it "persistent sell-side liquidity opposing upward price movement". It is neither sell-side nor liquidity: it counts aggressive **buys** that already executed at those prices. Buyer-initiated volume executed above the current price is a record of purchases at prices that are now higher. The idea that such areas later oppose price is a support/resistance **hypothesis**, not a property of the data. Published evidence on support and resistance concerns other observables: resting depth (Kavajecz and Odders-White) and stop-loss and take-profit orders in currencies (Osler). Neither validates this footprint construction.
+
+## Parameters
+
+| Symbol | Unit | Domain | Default |
+| --- | --- | --- | --- |
+| $k$ | levels | integer $\ge1$ | none justified |
+| $h$ | bars | $\gt0$ | none justified; see [window state](local-window-state.mdx) |
+
+## State, timing and missing data
+
+Reads the shared state after the closing bar has been folded in, then scans at most $2k+1$ levels (O(k) per bar close). Available at bar close, never intrabar, because both the state update and $i_c$ need the completed bar. It keeps no state of its own. It is undefined until the state has a first bar and after a gap reset; warm-up and reset rules are those of the [window state](local-window-state.mdx).
+
+## Worked example
+
+Shared fixture: close at tick 103, $k=3$, state values as ask/bid for ticks 100 to 106: $2/8$, $1/1$, $3/3$, **$5/3$**, $0/0$, $10/4$, $5/3$. A level at tick 107 lies outside the window. Totals $\tilde v=(10,2,6,8,0,14,8)$, delta $\tilde\delta=(-6,0,0,2,0,6,2)$. Above the close: $R=0+10+5=15$.
+
+Result: $15$.
+
+## Demonstration
+
+<FeatureDemo id="footprint/local-ewma-ask-volume-above-close" />
+
+## Output
+
+One scalar per bar: volume units, $\ge0$.
+
+## Limitations
+
+At a new high there is no history above the close and R is zero, which says nothing about resistance beyond the data.
+
+## Validation
+
+- Uses only levels strictly above the close.
+- Appending future bars never changes a published value.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation.
+
+## References
+
+- K. A. Kavajecz and E. R. Odders-White. Technical Analysis and Liquidity Provision. The Review of Financial Studies 17(4), 1043–1071, 2004. [doi:10.1093/rfs/hhg057](https://doi.org/10.1093/rfs/hhg057). Reports that support and resistance levels coincide with peaks in limit-order-book depth; it studies resting depth, not executed volume.
+- C. L. Osler. Currency Orders and Exchange Rate Dynamics: An Explanation for the Predictive Success of Technical Analysis. The Journal of Finance 58(5), 1791–1819, 2003. [doi:10.1111/1540-6261.00588](https://doi.org/10.1111/1540-6261.00588). Clustering of stop-loss and take-profit orders in currencies; not footprint volume.
+
+## Related
+
+[local ewma bid volume below close](local-ewma-bid-volume-below-close.mdx), [local resistance support mass ratio](local-resistance-support-mass-ratio.mdx), [local resistance minus support mass](local-resistance-minus-support-mass.mdx).

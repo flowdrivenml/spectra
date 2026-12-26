@@ -1,0 +1,53 @@
+{
+  "reviewed": 97,
+  "findings": [
+    {
+      "page": "features/regimes/adaptive-rls-cusum",
+      "severity": "error",
+      "finding": "Claimed that under stability the unreset error sum wanders like a random walk. For a constant regressor with forgetting the raw errors telescope to (beta_t - beta_0)/(1-lambda), a stationary process with variance sigma^2/(1-lambda^2) (confirmed by simulation).",
+      "action": "Correction 4 rewritten with the identity; statement limited to the constant regressor."
+    },
+    {
+      "page": "features/regimes/monitoring-cusum",
+      "severity": "open",
+      "finding": "Homm-Breitung levels monitor and b_0.05 = 4.6 could not be checked against the 2012 paper. The constant also appears in the finmlkit source; the formulas are as recalled for Lopez de Prado.",
+      "action": "Stated on the page that the primary paper was not checked."
+    },
+    {
+      "page": "features/foundations/temporal-semantics",
+      "severity": "minor",
+      "finding": "Worked example omitted the buy of 4 at 150 ms, without which the second bucket (imbalance 0.6) cannot occur.",
+      "action": "Added."
+    },
+    {
+      "page": "features/information/lempel-ziv-complexity",
+      "severity": "minor",
+      "finding": "Demo accepted more distinct symbols than the declared alphabet K.",
+      "action": "Demo now returns undefined."
+    },
+    {
+      "page": "features/operators/volume-decay",
+      "severity": "minor",
+      "finding": "Split-invariant variant did not say how the normalizing total is formed; with the unintegrated total one-sided flow does not give +-1.",
+      "action": "Added."
+    },
+    {
+      "page": "features/statistics/statistical-surprise",
+      "severity": "minor",
+      "finding": "Imprecise log-loss versus entropy statement.",
+      "action": "Restated against conditional entropy."
+    },
+    {
+      "page": "features/operators/state-space-filter",
+      "severity": "minor",
+      "finding": "Operator pages (state-space filter, correlation, entropy, normalization) did not link the family pages that define the same computation as a feature.",
+      "action": "Cross-links added."
+    },
+    {
+      "page": "features/regimes/recursive-residual-cusum",
+      "severity": "minor",
+      "finding": "Constants 1.143/0.948/0.850 checked: they reproduce 1.0%, 5.0%, 10.0% in the two-sided crossing approximation.",
+      "action": "Defining equation added to the page."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+---
+status: proposed
+description: Joint model of returns and a realized measure; the drafted version lacks the feedback that defines it.
+kind: method
+inputs: trades, bars
+operators: state-space-filter, lag
+depends: volatility/log-return, volatility/realized-variance
+output: series
+incremental: yes
+time: O(1) per return
+memory: O(1)
+clock: each return of the declared series
+provenance: established-math
+review: verified
+fitted: yes
+implementation: demonstration
+aliases: lC.state.volatility.realized_garch.trades
+preview: \ln h_t=\omega+\beta\ln h_{t-1}+\gamma\ln x_{t-1}
+---
+
+# Realized GARCH
+
+## Summary
+
+Hansen, Huang and Shek (2012) drive the conditional variance with a realized measure $x_t$ and tie $x_t$ back to the variance through a measurement equation.
+
+## Published log-linear form, order (1,1)
+
+$$
+r_t = \sqrt{h_t}\,z_t, \qquad \ln h_t = \omega + \beta \ln h_{t-1} + \gamma \ln x_{t-1},
+$$
+
+$$
+\ln x_t = \xi + \varphi \ln h_t + \tau(z_t) + u_t, \qquad \tau(z) = \tau_1 z + \tau_2 (z^2-1).
+$$
+
+The persistence is $\beta + \varphi\gamma$. $\tau$ is the leverage function; $u_t$ is measurement noise.
+
+## The original draft
+
+The [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_state_volatility_realized_garch.md) uses
+
+$$
+h_t = \omega + \alpha r_{t-1}^2 + \beta h_{t-1}, \qquad RV_t = \xi + \phi h_t + u_t,
+$$
+
+with an optional log version of the second equation. It is preserved here and needs correction:
+
+1. **No feedback.** $RV$ never enters the variance recursion, so $h_t$ is exactly [GARCH(1,1)](garch-11.mdx). The measurement equation only produces a residual. The claim that realized variance anchors and corrects the state does not follow from these formulas. It could only matter through joint likelihood estimation of the coefficients, which the draft does not specify.
+2. **Two clocks.** $h_t$ updates per trade, $RV_t$ is a bar total. In the linear form $\phi$ must absorb the number of trades in the bar, which varies. Both equations need one period index: one bar return and one bar measure.
+3. **Ranges.** A suggested $\xi$ of $-1$ to $1$ is not meaningful in squared-return units, where the measure is many orders smaller.
+
+## Evaluation
+
+```text
+on completed period with return r and measure x > 0:
+    u = ln x - xi - phi*ln h - tau(r / sqrt h)    # diagnostic
+    ln h = omega + beta*ln h + gamma*ln x          # forecast for next period
+```
+
+$x_t = 0$ has no logarithm: skip the update or floor it, and record which. Estimation is by joint maximum likelihood on past periods.
+
+## Worked example
+
+$\omega=0.2$, $\beta=0.6$, $\gamma=0.3$, $\xi=0$, $\varphi=1$, $h=10$, a period with $x=16$: $u = \ln 16 - \ln 10 = 0.470$, and the next $h = \exp(0.2 + 0.6\ln10 + 0.3\ln16) = 11.17$. The demonstration sets $\tau=0$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/realized-garch" />
+
+## Limitations
+
+The realized measure inherits all noise problems of [realized variance](realized-variance.mdx).
+
+## Validation
+
+Compare the recursion with a direct batch evaluation; check the fixed point under constant squared returns; check prefix invariance for frozen parameters.
+
+## Output
+
+`conditional_variance` for the next period, `measurement_residual` for the completed one; both at period close.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Peter Reinhard Hansen, Zhuo Huang, Howard Howan Shek. Realized GARCH: a joint model for returns and realized measures of volatility. *Journal of Applied Econometrics* 27(6), 2012. [doi:10.1002/jae.1234](https://doi.org/10.1002/jae.1234)
+
+## Related
+
+[Parameter estimation](parameter-estimation.mdx), [EWMA variance](ewma-variance.mdx).

@@ -1,0 +1,107 @@
+---
+status: proposed
+description: Locating the time at which a series changed, retrospectively by a CUSUM estimate or online through a run-length distribution.
+nav: Change-point detection
+kind: method
+inputs: features
+operators: cumulative-sum
+depends: regimes/page-cusum
+output: series
+incremental: delayed
+time: O(T) offline; O(run lengths) per observation online
+memory: O(T)
+clock: end of sample, or observation
+provenance: established-math
+review: verified
+fitted: yes
+implementation: demonstration
+aliases: changepoint estimation
+preview: \hat\tau = \arg\max_{k \lt T} \lvert\sum_{i\le k}(x_i - \bar x)\rvert
+---
+# Change-point detection
+
+## Summary
+
+A detector says *that* something changed; change-point estimation says *when*. The two have different availability times.
+
+## Retrospective: one change in mean
+
+$$
+S_k = \sum_{i=1}^{k} (x_i - \bar x), \qquad \hat\tau = \arg\max_{1 \le k \lt T} \lvert S_k \rvert
+$$
+
+$\hat\tau$ is the last observation of the first segment; take the earliest $k$ on ties. $S_T = 0$ identically. The maximum, divided by $\sigma\sqrt{T}$, converges under independence and no change to the supremum of the absolute Brownian bridge. The estimator always returns a location, whether or not there is a change, so it needs that test or a [break diagnostic](structural-break-diagnostics.mdx) beside it. Several changes need segmentation methods such as Bai and Perron's (1998).
+
+## Online: run-length distribution
+
+Adams and MacKay keep a distribution over the run length $r_t$, the number of observations since the last change. With hazard $H(r)$ and predictive density $\pi_t(r)$ of $x_t$ given a run of length $r$:
+
+$$
+P(r_t = r+1, x_{1:t}) = P(r_{t-1} = r, x_{1:t-1})\, \pi_t(r)\, (1 - H(r+1))
+$$
+
+$$
+P(r_t = 0, x_{1:t}) = \sum_r P(r_{t-1} = r, x_{1:t-1})\, \pi_t(r)\, H(r+1)
+$$
+
+Normalizing gives a causal posterior. The result depends on the hazard and the within-segment model; neither is learned for free. The number of run lengths grows with $t$, so implementations truncate, which must be reported.
+
+## Sequential
+
+[Page's scheme](page-cusum.mdx) and its relatives stop at the first alarm and estimate the onset from the last zero of the sum.
+
+## Parameters and warm-up
+
+The retrospective estimator has none and needs $T \ge 2$. The online method needs a hazard, a prior for segment parameters and a truncation rule.
+
+## Algorithm
+
+Offline: one pass for $\bar x$, one for $S_k$ and its maximum.
+
+## Availability
+
+$\hat\tau$ is known at $T$. Labelling data by $\hat\tau$ and then training a causal model on the label leaks the future into the training set.
+
+## Missing data
+
+Omit missing values and report indices in the original positions. A feed gap is a known discontinuity; segment there first.
+
+## Worked example
+
+$x = 1, 2, 1, 2, 5, 6, 5, 6$, $\bar x = 3.5$:
+
+$$
+S = -2.5, -4, -6.5, -8, -6.5, -4, -2.5, 0
+$$
+
+The largest magnitude is 8 at $k = 4$, so $\hat\tau = 4$.
+
+## Demonstration
+
+<FeatureDemo id="regimes/change-point-detection" />
+
+## Output
+
+$\hat\tau$ with the statistic offline; a run-length distribution online.
+
+## Limitations
+
+Trends and autocorrelation produce confident change points. A change in variance alone is not found by the mean statistic.
+
+## Validation
+
+Shift and positive-scale invariance of $\hat\tau$; reversing the series reflects the estimate when the maximum is unique.
+
+## Complexity
+
+$O(T)$ offline. Online $O(R)$ per observation with truncation at $R$.
+
+## Implementation status
+
+Website demonstration of the retrospective estimator. The run-length recursion is documented only.
+
+## References
+
+- E. S. Page, "A test for a change in a parameter occurring at an unknown point", *Biometrika* 42(3–4), 523–527, 1955. [doi:10.1093/biomet/42.3-4.523](https://doi.org/10.1093/biomet/42.3-4.523)
+- R. P. Adams and D. J. C. MacKay, "Bayesian Online Changepoint Detection", 2007. [arXiv:0710.3742](https://arxiv.org/abs/0710.3742)
+- J. Bai and P. Perron, "Estimating and Testing Linear Models with Multiple Structural Changes", *Econometrica* 66(1), 47–78, 1998. [doi:10.2307/2998540](https://doi.org/10.2307/2998540)

@@ -1,0 +1,73 @@
+---
+status: proposed
+description: Progression of an activity clock per unit of physical time over a trailing window.
+kind: feature
+inputs: trades, quotes
+operators: rolling-sum
+depends: clocks/activity-clock
+output: scalar
+incremental: yes
+time: O(1) amortised per event
+memory: O(events in h)
+clock: events and timers
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: v_f(t;h)=\Delta C_f(t;h)/h
+---
+
+# Clock velocity
+
+## Summary
+
+Velocity says how fast a clock is running now.
+
+## Formulation
+
+$$
+v_f(t;h)=\frac{C_f(t)-C_f(t-h)}{h}
+$$
+
+Unit: clock units per second. $v_f\ge 0$. It is the average rate over the window, not an instantaneous intensity.
+
+For the trade clock this is exactly the fixed-window **trade arrival rate**; for the event clock, the event arrival rate. Those are not new features: see [event intensity](../intensity/index.mdx) for the rate estimators, including decayed and kernel forms. This page is the general form over any clock.
+
+## Algorithm
+
+```text
+on event e at time t:
+    push (t, f(e)); total += f(e)
+    while oldest.t <= t - h: total -= oldest.f; pop
+    velocity = total / h   if t - segment_start >= h else undefined
+```
+
+$O(1)$ amortised time; memory grows with the number of events in one window, $O(n_h)$.
+
+## Temporal behaviour and missing data
+
+The estimate changes when events arrive **and** when old ones leave the window, so it needs timer events to fall during silence. After a gap it is undefined for one full window.
+
+## Worked example
+
+Book clock, $h=1$ s. At $t=3$ s the window $(2,3]$ holds 5 book updates, so $v=5$ updates per second.
+
+## Demonstration
+
+<FeatureDemo id="clocks/clock-velocity" />
+
+## Variants
+
+Exponentially decayed velocity (a [time EWMA](../operators/time-ewma.mdx) of increments) reacts smoothly and needs $O(1)$ memory, but is a different quantity with a different effective window.
+
+## Limitations
+
+A short window is noisy, a long one late. A burst leaves the window exactly $h$ later and produces a drop that is an artefact of the window.
+
+## Validation
+
+Equals the count in $(t-h,t]$ divided by $h$ at every event; zero after $h$ of silence; unaffected by appending later events.
+
+## Implementation status
+
+Proposed; website demonstration only.

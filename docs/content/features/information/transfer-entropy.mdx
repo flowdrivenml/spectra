@@ -1,0 +1,65 @@
+---
+status: proposed
+description: How much the past of one series reduces uncertainty about the next value of another.
+kind: feature
+inputs: multi-venue, features
+operators: entropy-estimator, histogram, lag
+depends: information/conditional-entropy
+output: scalar
+incremental: yes
+time: O(1) update; O(cells) evaluation
+memory: O(cells)
+clock: common sampling clock
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: T_{X\to Y} = H(Y_t \mid Y_{t-1}) - H(Y_t \mid Y_{t-1}, X_{t-1})
+---
+
+# Transfer entropy
+
+## Summary
+
+How much the past of $X$ reduces uncertainty about the next value of $Y$ beyond what the past of $Y$ already tells.
+
+## Formulation
+
+With history lengths $k$ for $Y$ and $l$ for $X$,
+
+$$
+T_{X\to Y} = \sum p(y_{t}, y_{t-1}^{(k)}, x_{t-1}^{(l)}) \log_2 \frac{p(y_t \mid y_{t-1}^{(k)}, x_{t-1}^{(l)})}{p(y_t \mid y_{t-1}^{(k)})} = H(Y_t \mid Y_{t-1}^{(k)}) - H(Y_t \mid Y_{t-1}^{(k)}, X_{t-1}^{(l)})
+$$
+
+It is non-negative and asymmetric. The demonstration uses $k = l = 1$.
+
+## Inputs and alignment
+
+Two symbol series on **one** clock. "Past" must mean available earlier: with two venues, use local receipt times, because exchange timestamps from different venues are not comparable without a clock model. Values binned into the same interval are simultaneous, not lead and lag.
+
+## Estimation
+
+Plug-in over counts of triples, $K_Y^{k+1} K_X^{l}$ cells, with all marginals taken from the same triples. The estimate is biased upward; independent series give positive values. Use a shifted-series null, and report net transfer $T_{X\to Y} - T_{Y\to X}$ only alongside both terms.
+
+## State, complexity, availability
+
+The count table and the last $\max(k,l)$ symbols; $O(1)$ per step to update, $O(\text{cells})$ to evaluate. Available when $y_t$ is observed. A gap removes triples spanning it.
+
+## Worked example
+
+Pairs $(x,y)$ = $(0,0), (0,0), (1,0), (1,1), (0,1), (0,0)$, where $y_t = x_{t-1}$. Knowing the previous $x$ determines $y_t$, so the second term is 0 and $T = H(Y_t \mid Y_{t-1}) = 0.9510$ bits.
+
+<FeatureDemo id="information/transfer-entropy" />
+
+## Limitations
+
+Not causation: a third series driving both at different delays produces transfer. Wrong sampling intervals hide or reverse the apparent direction.
+
+## References
+
+- T. Schreiber, "Measuring information transfer", *Physical Review Letters* 85(2), 461–464, 2000. [DOI](https://doi.org/10.1103/PhysRevLett.85.461). Defines transfer entropy.
+- T. M. Cover and J. A. Thomas, *Elements of Information Theory*, 2nd edition, Wiley. [DOI](https://doi.org/10.1002/047174882X). Conditional mutual information, to which it is equal.
+
+## Related
+
+[Mutual information](mutual-information.mdx), [conditional entropy](conditional-entropy.mdx).

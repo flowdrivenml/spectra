@@ -1,0 +1,118 @@
+---
+status: proposed
+description: Exponentially weighted estimate built from reciprocal inter-arrival times, updated once per event.
+nav: Arrival rate
+kind: feature
+inputs: trades, quotes, liquidations, funding, open-interest
+operators: time-ewma
+depends: intensity/inter-arrival-time
+output: scalar
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: accepted events of one declared stream
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: finthesis
+aliases: lC.intensity.event_arrival.ewma; Event Arrival Intensity
+preview: \lambda_i=\phi_i\lambda_{i-1}+(1-\phi_i)/\Delta t_i
+---
+
+# Event arrival rate
+
+## Summary
+
+Each event of a declared type contributes the rate $1/\Delta t_i$ implied by its own gap, averaged with an exponential memory in physical time.
+
+## Motivation and interpretation
+
+It tracks how fast a stream is currently firing: trade prints, liquidations, on-change open interest. It measures frequency only, with no size or direction. A scheduled or polled stream has a constant gap, so the output is just the polling rate.
+
+## Provenance
+
+[original Spectra draft `lC_flow_event_arrival_ewma.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_flow_event_arrival_ewma.md). A FinThesis prototype exists: [`intensity.rs`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engine/src/research/spectra/src/intensity.rs).
+
+## Inputs and notation
+
+Non-decreasing event times $t_i$ of one stream, in seconds here. $\Delta t_i=t_i-t_{i-1}$, $h$ is the half-life, $\phi_i=2^{-\Delta t_i/h}$.
+
+## Formulation
+
+The original recursion, preserved:
+
+$$
+\lambda_i=\phi_i\,\lambda_{i-1}+(1-\phi_i)\,\frac{1}{\Delta t_i},\qquad \lambda_0=0
+$$
+
+Unrolled, $\lambda_i$ is the exponentially time-weighted average of the step function that equals $1/\Delta t_j$ on $(t_{j-1},t_j]$. That function integrates to exactly one over each gap, so each event is spread uniformly over the gap before it.
+
+**Correction.** The draft says the gap must be clamped to $\varepsilon_t>0$ to stop $1/\Delta t$ from blowing up. The product that enters the state is bounded:
+
+$$
+0\le\frac{1-2^{-\Delta t/h}}{\Delta t}\le\frac{\ln 2}{h},\qquad \lim_{\Delta t\to0}=\frac{\ln2}{h}
+$$
+
+So the exact value at a tie is $\lambda_i=\lambda_{i-1}+\ln2/h$: no clamp and no division by zero. Evaluate $1-\phi_i$ with `expm1`.
+
+The **clamped variant** replaces $\Delta t_i$ by $\max(\Delta t_i,\varepsilon_t)$ in both factors, as the draft and the FinThesis prototype do. A tie then also decays the old state as if $\varepsilon_t$ had passed. The two agree when $\varepsilon_t\ll h$.
+
+## Algorithm
+
+Keep the last time and $\lambda$. On the first event store the time only. On each later event compute $\Delta t$, reject a negative one, apply the recursion (limit form if $\Delta t=0$), store.
+
+## Initialization, warm-up and recovery
+
+The first event gives no gap. The draft gates validity at $t_i-t_1\ge kh$ with default $k=5$, when the weight of the zero seed is $2^{-5}\approx3\%$. Between events the state is held, so a reader at time $t$ sees the value from $t_i$ whatever $t-t_i$ is; publish the age with it. After a feed gap, restart and warm up again.
+
+## Parameters
+
+| Parameter | Domain | Effect |
+| --- | --- | --- |
+| $h$ | $>0$, seconds | Memory |
+| $k$ | $\ge0$ | Warm-up length in half-lives |
+| $\varepsilon_t$ | $>0$, clamped variant only | Gap floor |
+
+## State and complexity
+
+Last time, first time and $\lambda$: $O(1)$ memory and time.
+
+## Temporal behaviour
+
+Updates and memory follow the event stream and physical time. A bar reads the latest value available at its boundary.
+
+## Numerical behaviour
+
+Use integer timestamps and convert the difference. $\lambda$ is non-negative. Many ties raise it by $\ln2/h$ each, so it stays finite.
+
+## Worked example
+
+$h=1$ s, events at 0, 1, 2 and 2 s. The first gives nothing. Then $\phi=\tfrac12$: $\lambda=0.5$, then $0.75$. The tie adds $\ln2$: $\lambda=1.4431$. The demonstration shows the value before warm-up, flagged `warm: no`.
+
+## Demonstration
+
+<FeatureDemo id="intensity/event-arrival-rate" />
+
+## Output
+
+$\lambda_i$ in events per second, the gap, the age at reading time and a warm flag.
+
+## Variants
+
+[Decayed-count intensity](decayed-count-intensity.mdx) falls during silence. [Windowed rate](windowed-arrival-rate.mdx) has finite memory. [Trade](trade-arrival-rate.mdx), [quote](quote-arrival-rate.mdx) and [book update](order-book-update-rate.mdx) rates fix the event definition.
+
+## Limitations
+
+Coarse timestamps turn distinct gaps into ties. The estimate is noisy when $h$ spans only a few events. A held value overstates activity during silence.
+
+## Validation
+
+Evenly spaced events converge to $1/\Delta$; an arbitrarily small gap changes the state by about $\ln2/h$; appending events leaves earlier outputs unchanged.
+
+## Implementation status
+
+Website demonstration; FinThesis prototype (clamped variant, five half-life gate). Not implemented in Spectra.
+
+## Related
+
+[Operators: time EWMA](../operators/time-ewma.mdx), [relative intensity ratio](relative-intensity-ratio.mdx).

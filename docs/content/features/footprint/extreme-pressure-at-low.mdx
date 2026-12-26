@@ -1,0 +1,62 @@
+---
+status: proposed
+description: Signed delta divided by volume over the bottom k levels of a bar.
+nav: Pressure at low
+kind: feature
+inputs: trades
+operators: sum, ratio
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(k) at close
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Extreme Pressure at Low; ExtremePressureLow
+preview: P_L=\sum_{i\le k}\Delta_i\Big/\sum_{i\le k}V_i
+---
+
+# Delta ratio at the low
+
+## Summary
+
+The imbalance of aggressive volume in the bottom $k$ price levels of the bar.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Extreme Pressure at Low*, written there as $\sum_{I_{bot}}\delta_i/\sum_{I_{bot}}v_i$.
+
+## Formulation
+
+Notation: the ladder runs from the bar low (level 1) to the bar high (level $L$), untraded ticks included; $\Delta_i$, $V_i$ as in the [footprint representation](representation.mdx). For $k\ge1$,
+
+$$
+P_L=\frac{\sum_{i\le k}\Delta_i}{\sum_{i\le k}V_i}\in[-1,1].
+$$
+
+If $k\ge L$ this is the bar's net imbalance ratio.
+
+## Availability and numerical behaviour
+
+The extreme level of a ladder built from the bar's own classified trades has positive volume, so the ratio is defined for a non-empty bar. Provisional values change whenever a new extreme prints; final at bar close. Thin extremes give values near $\pm1$ from very few lots.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+Levels 100 and 101: $\Delta=-4+0=-4$, $V=18$, so $P_L=-4/18\approx-0.2222$.
+
+<FeatureDemo id="footprint/extreme-pressure-at-low" />
+
+## Variants
+
+Report the volume in the denominator alongside, or require a minimum volume (proposed).
+
+## Limitations
+
+The lowest print of a bar tends to be a sell at the bid, so a negative value can arise mechanically. The draft's breakout, rejection and reversal readings are untested.
+
+## Related
+
+[footprint representation](representation.mdx), [the other end](extreme-pressure-at-high.mdx), [rejection signature](rejection-signature.mdx), [net imbalance ratio](net-imbalance-ratio.mdx).

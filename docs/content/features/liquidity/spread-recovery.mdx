@@ -1,0 +1,54 @@
+---
+status: proposed
+description: Time from a spread widening until the spread is normal again.
+nav: Spread recovery
+kind: feature
+inputs: l2
+depends: liquidity/spread-state
+output: event
+incremental: delayed
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+preview: \tau=\inf\{t>t_0:S_t\le L\}-t_0
+---
+
+# Spread recovery
+
+## Formulation
+
+With spread $S$ in ticks and thresholds $L < H$: an episode opens at the first book with $S \ge H$ after $S \le L$ has been seen, at $t_0$, and ends at the first later book with $S \le L$:
+
+$$
+\tau = \min\{t > t_0 : S_t \le L\} - t_0
+$$
+
+These are the transitions of [spread recovery bars](../sampling/spread-recovery-bars.mdx), which use the episode as a sampling boundary; this feature reports its duration.
+
+## Availability and censoring
+
+$\tau$ is known at recovery. An open episode gives a lower bound $t - t_0$; a gap censors it and disarms until a normal spread is seen again.
+
+## Worked example
+
+Spreads 1, 5, 3, 1 ticks at 0, 100, 400, 900 ms with $H = 4$, $L = 1$: $\tau = 800$ ms. The value 3 changes nothing.
+
+## Demonstration
+
+<FeatureDemo id="liquidity/spread-recovery" />
+
+## Limitations
+
+$t_0$ is the observation of the widening, not its occurrence. With $L = 1$ an instrument that usually quotes several ticks never recovers.
+
+## Related
+
+[Resilience](liquidity-resilience.mdx) · [Spread state](spread-state.mdx) · [Depth recovery](depth-recovery.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

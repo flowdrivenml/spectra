@@ -1,0 +1,61 @@
+---
+status: proposed
+description: Pearson correlation and autocorrelation over a window or with decay.
+kind: operator
+inputs: features
+operators: regression
+depends: 
+output: scalar
+incremental: yes
+time: O(1) per pair
+memory: O(W)
+clock: each completed pair
+provenance: established-math
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: Pearson correlation; autocorrelation
+preview: r = S_{xy}/\sqrt{S_{xx}S_{yy}}
+---
+# Correlation
+
+## Formulation
+
+$$
+r = \frac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}} \in [-1, 1]
+$$
+
+with co-moments as in [regression](regression.mdx). Undefined when either variance is zero.
+
+## Autocorrelation
+
+Lag $k$ autocorrelation pairs $x_t$ with $x_{t-k}$. Two estimators are in use: Pearson correlation of the lagged pairs (means and variances of each side separately, always in $[-1,1]$), and $\hat\gamma_k/\hat\gamma_0$ with a common mean and variance. The original index writes $\rho(k) = \mathrm{Cov}(s_t, s_{t-k})/\mathrm{Var}(s_t)$, the second form, which assumes stationarity; on a short window it differs from the first.
+
+## Variants
+
+Rank correlation (Spearman) is Pearson on ranks. Exponentially weighted correlation uses the same [weighted accumulators](weighted-accumulator.mdx) for the weight and all the sums, which keeps the matrix positive semidefinite and the value within bounds; mixing different decays does not.
+
+## Asynchronous inputs
+
+Correlating two instruments sampled by last value biases the estimate towards zero at short intervals (Epps 1979). Alignment is part of the feature definition.
+
+## Worked example
+
+$(1,2),(2,3),(3,5)$: $S_{xy}=3$, $S_{xx}=2$, $S_{yy} = 14/3$, $r = 3/\sqrt{28/3} \approx 0.9820$.
+
+## Demonstration
+
+<FeatureDemo id="operators/correlation" />
+
+## Numerical behaviour and validation
+
+Rounding can produce $\lvert r\rvert$ slightly above $1$; clamp only within a tolerance. Test invariance to affine transforms with positive slope and sign flip with negative slope. A high correlation between two features is an empirical statement, not an algebraic identity ([composition](../foundations/composition.mdx#redundancy)).
+
+## Related
+
+Features built on this operator: [rolling correlation](../statistics/rolling-correlation.mdx) and [autocorrelation](../statistics/autocorrelation.mdx), whose page fixes the common-denominator estimator.
+
+## References
+
+- Epps, T. W. (1979). Comovements in stock prices in the very short run. *Journal of the American Statistical Association*, 74(366), 291–298. [doi:10.1080/01621459.1979.10482508](https://doi.org/10.1080/01621459.1979.10482508)
+- Rodgers, J. L. and Nicewander, W. A. (1988). Thirteen ways to look at the correlation coefficient. *The American Statistician*, 42(1), 59–66. [doi:10.1080/00031305.1988.10475524](https://doi.org/10.1080/00031305.1988.10475524)

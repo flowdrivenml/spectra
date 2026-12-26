@@ -1,0 +1,48 @@
+---
+status: proposed
+description: Correlation between trade counts a fixed number of time bins apart.
+nav: Count autocorrelation
+kind: feature
+inputs: trades
+operators: correlation, lag
+output: scalar
+incremental: yes
+time: O(1) per closed bin with running sums
+memory: O(n) window
+clock: completed time bins
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: \rho_k=\frac{\sum(x_t-\bar x)(x_{t+k}-\bar x)}{\sum(x_t-\bar x)^2}
+---
+
+# Autocorrelation of binned trade counts
+
+## Summary
+
+The second reading of the draft's "autocorrelation or periodicity test on trade timestamps": a recurring cycle of length $k\delta$ shows as a peak at lag $k$.
+
+## Formulation
+
+The general estimator is on [autocorrelation](../statistics/autocorrelation.mdx); this page fixes its input to binned trade counts.
+
+For counts $x_1,\dots,x_n$ in bins of width $\delta$ and $0\le k<n$:
+
+$$
+\rho_k=\frac{\sum_{t=1}^{n-k}(x_t-\bar x)(x_{t+k}-\bar x)}{\sum_{t=1}^n(x_t-\bar x)^2}\in[-1,1]
+$$
+
+This standard estimator divides by the full sum, so it shrinks by roughly $(n-k)/n$. Undefined for constant counts.
+
+## Parameters and missing data
+
+$\delta$, $k$, window $n$. Bins touching a feed gap are removed, and pairs must not be formed across it. Bursts and intraday rate changes create positive correlation without periodicity.
+
+## Worked example
+
+Counts 3, 0, 3, 0, $k=2$: deviations $\pm1.5$, numerator 4.5, denominator 9, $\rho_2=0.5$.
+
+## Demonstration
+
+<FeatureDemo id="execution-patterns/count-autocorrelation" />

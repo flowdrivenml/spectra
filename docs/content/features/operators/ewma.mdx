@@ -1,0 +1,83 @@
+---
+status: proposed
+description: The canonical recursion behind every exponentially weighted smoother, with its initialization and ordering rules.
+nav: EWMA
+kind: operator
+inputs: features
+operators: ewma
+depends: 
+output: scalar
+incremental: yes
+time: O(1)
+memory: O(1)
+clock: chosen by the variant
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: exponential moving average; EMA; exponential smoothing; EWM
+preview: m_i = (1-\alpha_i)m_{i-1} + \alpha_i x_i
+---
+# Exponentially weighted moving average
+
+## Summary
+
+$$
+m_i = (1-\alpha_i)\,m_{i-1} + \alpha_i\, x_i, \qquad \alpha_i \in [0,1]
+$$
+
+What distinguishes the variants is where $\alpha_i$ comes from. They are different operators and are documented separately:
+
+| Variant | $\alpha_i$ | Page |
+| --- | --- | --- |
+| Per observation or event | $1 - 2^{-1/h}$ | [Event EWMA](event-ewma.mdx) |
+| Per unit of time | $1 - 2^{-\Delta t_i/h}$ | [Time EWMA](time-ewma.mdx) |
+| Per unit of traded volume | $1 - 2^{-v_i/h_V}$ | [Volume decay](volume-decay.mdx) |
+| Decayed sums instead of a mean | decay without $\alpha$ | [Weighted accumulator](weighted-accumulator.mdx) |
+
+## Half-life
+
+With constant $\alpha$, the weight on an observation $j$ steps old is $\alpha(1-\alpha)^j$. It halves every $h$ steps exactly when $(1-\alpha)^h = \tfrac12$, giving $\alpha = 1-2^{-1/h}$. A span $N$ with $\alpha = 2/(N+1)$ and a time constant $\tau$ with $\alpha = 1-e^{-1/\tau}$ are other parameterizations; $\tau = h/\ln 2$.
+
+## Initialization
+
+| Rule | Start | Effect |
+| --- | --- | --- |
+| First value | $m_1 = x_1$ | Proposed default; the first value carries weight $(1-\alpha)^{n-1}$ |
+| Corrected zero start | $m_0 = 0$, output $m_n/(1-(1-\alpha)^n)$ | Exact weighted mean of the observations seen |
+| Calibrated | $m_0$ from earlier data | Needs the calibration interval recorded |
+| Uncorrected zero start | $m_0 = 0$ | Biased towards zero during warm-up |
+
+Initialization changes outputs, so it belongs to the feature identity. Warm-up affects validity, not updating: after $k h$ observations the initial state retains weight $2^{-k}$.
+
+## Order matters
+
+On a fixed index with constant $\alpha$ and matching initial conditions, EWMA is linear and time invariant, so it commutes with other such filters (for example differencing). It does not commute with:
+
+- nonlinear maps: $\lvert \mathrm{EWMA}(x)\rvert \le \mathrm{EWMA}(\lvert x\rvert)$, and likewise squares, logs, clipping and ratios;
+- sampling: the EWMA of sampled values is not the sampled EWMA;
+- anything index dependent once $\alpha_i$ varies.
+
+## Worked example
+
+$h=1$ ($\alpha = 0.5$), values $8, 4, 6$: first-value start gives $8, 6, 6$. Corrected zero start gives $8$, $16/3$, $40/7$.
+
+## Demonstration
+
+<FeatureDemo id="operators/ewma" />
+
+## Numerical behaviour
+
+The form $m + \alpha(x - m)$ is stable and returns $x$ exactly when $\alpha = 1$. For small exponents compute $\alpha$ as `-expm1(-ln2 * d / h)`. Long silences make decayed states subnormal; flush to zero below a documented bound.
+
+## Exponentially weighted variance
+
+$m$ and $q$ smoothed from $x$ and $x^2$ give $q - m^2$, which can round slightly below zero. The equivalent recursion $\sigma_i^2 = (1-\alpha)\big(\sigma_{i-1}^2 + \alpha (x_i - m_{i-1})^2\big)$ is non-negative by construction.
+
+## Validation
+
+Output lies between the minimum and maximum of the initial value and the inputs. A constant input is reproduced. Prefix invariance and checkpoint restoration must hold bit for bit.
+
+## References
+
+- Roberts, S. W. (1959). Control chart tests based on geometric moving averages. *Technometrics*, 1(3), 239–250. [doi:10.1080/00401706.1959.10489860](https://doi.org/10.1080/00401706.1959.10489860). Early use of the geometric weighting for process monitoring.

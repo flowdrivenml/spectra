@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Low, neutral or high volatility state from the rank.
+kind: feature
+inputs: features
+operators: quantile
+depends: volatility/vol-quantile-rank
+output: event
+incremental: yes
+time: O(1) after the rank
+memory: O(w) shared with the rank
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: vol_quantile_state
+preview: s_t\in\{0,1,2\}
+---
+
+# Volatility quantile state
+
+## Summary
+
+A three-level discretization of the [volatility rank](vol-quantile-rank.mdx), with no model fitting. The canonical page for the state mapping.
+
+## Provenance
+
+`vol_quantile_state` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “vol_quantile_state”.
+
+## Formulation
+
+$$s_t = \begin{cases}0 & q_t<q_{lo}\\ 1 & q_{lo}\le q_t\le q_{hi}\\ 2 & q_t>q_{hi}\end{cases}$$
+
+with $0\le q_{lo}\le q_{hi}\le 1$; the draft's 0.33 and 0.66 are examples. Since $q_t\ge 1/w$, **state 0 is unreachable if $w \le 1/q_{lo}$**: with $w=3$ and $q_{lo}=0.33$ there is no low state. The codes are ordered categories, not quantities.
+
+## State, timing and missing data
+
+Inherits the rank's window and warm-up; no further state. A gap or null rank gives a null state.
+
+## Edge cases and limitations
+
+Flickers when the rank sits near a threshold; hysteresis (separate entry and exit thresholds) is a proposed variant. The draft's stable-across-refits holds trivially since nothing is fitted.
+
+## Worked example
+
+Values 2, 3, 4, 1 with $w=4$: $q=0.25$, state 0.
+
+## Demonstration
+
+<FeatureDemo id="volatility/vol-quantile-state" />
+
+## Output
+
+`vol_quantile_state`, unit: state code (0, 1 or 2), one value per completed bar, available at its close.
+
+## Validation
+
+Raising $q_{lo}$ cannot turn a state 0 into another state.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[State change](vol-state-change-flag.mdx), [duration](vol-quantile-duration.mdx).

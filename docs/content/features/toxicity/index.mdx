@@ -7,12 +7,18 @@ description: VPIN, volume synchronization and alternative measures of one-sided 
 
 Flow is called *toxic* when liquidity providers trading against it tend to lose. That is a statement about outcomes. The measures here observe **imbalance**, which is related but not the same thing, and whether a measure anticipates adverse selection is an empirical question for research environments.
 
-| Measure | Synchronization | State | Status |
-| --- | --- | --- | --- |
-| [VPIN](vpin.mdx) | Equal-volume buckets | Bucket and rolling window | Proposed |
-| Decayed imbalance ratio | Per trade, half-life in trades | Three EWMAs | Exploratory |
-| Volume-decayed imbalance | Decay by traded volume | Three states | Exploratory |
-| Markout-based measures | Horizon after each trade | Pending horizons | Exploratory; results arrive late by construction |
+<FamilyIndex family="toxicity" />
+
+## What synchronizes each measure
+
+| Kind | Synchronization | Order of absolute value and averaging |
+| --- | --- | --- |
+| [VPIN](vpin.mdx) | Equal-volume buckets | Absolute value per bucket, then average |
+| [Trade-decayed imbalance](trade-decayed-imbalance.mdx) | Trades | Average, then absolute value |
+| [Volume-decayed imbalance](volume-decayed-imbalance.mdx) | Traded volume | Average, then absolute value |
+| [Markouts](adverse-selection-markout.mdx) | Horizon after each trade | Measures outcomes; results arrive late by construction |
+
+A change of synchronization or of aggregation order gives a different measure with its own name. Not every decayed imbalance is VPIN.
 
 ## The decayed variant in early drafts
 
@@ -22,4 +28,8 @@ $$
 \frac{\lvert V^+_t - V^-_t \rvert}{V_t}
 $$
 
-where $V^+$, $V^-$ and $V$ are EWMAs of buy, sell and total volume with a half-life **counted in trades**. It costs $O(1)$ and needs no buckets, but it is synchronized to trades, not to volume, and it takes the absolute value after averaging signed flow instead of before. It should carry a different name. Making the decay proportional to traded volume would restore volume synchronization.
+where $V^+$, $V^-$ and $V$ are EWMAs of buy, sell and total volume with a half-life **counted in trades**. It costs $O(1)$ and needs no buckets, but it is synchronized to trades, not to volume. It is specified as [trade-decayed imbalance](trade-decayed-imbalance.mdx).
+
+## Related
+
+[Market impact](../impact/index.mdx) measures the price moves that make flow toxic or not.

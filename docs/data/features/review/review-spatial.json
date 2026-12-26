@@ -1,0 +1,71 @@
+{
+  "reviewed": 75,
+  "findings": [
+    {
+      "page": "features/liquidity/flow-absorption-intensity",
+      "severity": "error",
+      "finding": "The evaluated version scored only trade events, where the one-event quote difference is zero, so stickiness was identically 1 (page and demonstration).",
+      "action": "Stickiness now compares with the quote at the previous scored trade of that side, labelled as a change; demonstration and test updated."
+    },
+    {
+      "page": "features/spatial/spatial-absorption",
+      "severity": "open",
+      "finding": "Accumulating the score on trades still depends on how an order is split into prints (two prints of 5 add 15, one of 10 adds 10); the correction presented it as removing event-rate dependence.",
+      "action": "Stated on the pages and in the inventory; choice of aggregation left open."
+    },
+    {
+      "page": "features/liquidity/liquidity-provision-withdrawal",
+      "severity": "error",
+      "finding": "Lower-bound claim for provision was unconditional on dependent pages, but hidden or off-book executions inflate A-C above displayed additions.",
+      "action": "Conditions stated on the canonical, provision, additions and by-price pages; off-book print assumption added."
+    },
+    {
+      "page": "features/liquidity/liquidity-provision-withdrawal",
+      "severity": "minor",
+      "finding": "The draft does not define T in D-T; the interval reading was attributed to draft and prototype alike.",
+      "action": "Interval reading attributed to the prototype; running-total reading also shown to have the wrong sign."
+    },
+    {
+      "page": "features/liquidity/liquidity-depletion",
+      "severity": "error",
+      "finding": "Claimed depletion differs from withdrawal whenever anything executed; both are 0 when additions exceed executions.",
+      "action": "Replaced with the inequality depletion >= withdrawal."
+    },
+    {
+      "page": "features/spatial/liquidity-migration",
+      "severity": "minor",
+      "finding": "Worked example violated the page's own common-coverage rule; a different geometry statistic has the same name.",
+      "action": "Example states complete books; relation between the two statistics added and linked."
+    },
+    {
+      "page": "features/liquidity/absorption-persistence",
+      "severity": "minor",
+      "finding": "O(1) memory claimed for a sliding-window formula.",
+      "action": "Complexity and warm-up stated for both forms."
+    },
+    {
+      "page": "features/liquidity/absorption-exhaustion",
+      "severity": "minor",
+      "finding": "Demonstration ignored the peak threshold the page requires.",
+      "action": "Demonstration applies it."
+    },
+    {
+      "page": "features/spatial/time-weighted-depth",
+      "severity": "minor",
+      "finding": "Time-weighted depth, history and provision demonstrations discarded totals at a gap, unlike the pages.",
+      "action": "Totals are kept; replenishment gap clears the deficit only; test added."
+    },
+    {
+      "page": "features/liquidity/visible-liquidity",
+      "severity": "minor",
+      "finding": "Embedded demonstration did not reproduce the example; O(1) memory for a window sum.",
+      "action": "Uses the cumulative-liquidity demonstration with stated settings; memory O(L)."
+    },
+    {
+      "page": "features/spatial/cumulative-liquidity-history",
+      "severity": "minor",
+      "finding": "The 20 ms Binance SBE diff-depth interval from the dated note differs from the current official documentation (10 ms).",
+      "action": "Both values stated with their check dates."
+    }
+  ]
+}

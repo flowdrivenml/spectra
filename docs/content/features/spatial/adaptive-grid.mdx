@@ -1,0 +1,54 @@
+---
+status: exploratory
+description: A bucket width chosen from past data, held fixed for a declared interval.
+nav: Adaptive grid
+kind: method
+inputs: trades,l2
+operators: spatial-projection
+depends: spatial/price-grids
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: new-extension
+review: verified
+fitted: no
+implementation: none
+preview: w_n=\max(1,\mathrm{round}(\kappa\hat\sigma_{n-1}))
+---
+
+# Adaptive grid
+
+## Formulation
+
+Choose a width from information available before the interval starts, for example
+
+$$
+w_n = \max\big(1, \operatorname{round}(\kappa\, \hat\sigma_{n-1})\big) \text{ ticks},
+$$
+
+where $\hat\sigma_{n-1}$ is a volatility estimate from completed intervals (see [EWMA variance](../volatility/ewma-variance.mdx)) and $\kappa$ a chosen constant. Equal-mass edges from past [quantiles](../operators/quantile.mdx) of activity by distance are another choice.
+
+## Rules
+
+- $w_n$ and the edges are constant within interval $n$ and are part of the output.
+- States with different edges are not additive. Keep exact ticks underneath and reproject.
+- Before the first estimate exists, emit nothing or use a declared fixed width.
+- Using the current interval's own range or volume to set its edges is lookahead.
+
+## Example
+
+$\kappa = 0.5$ and $\hat\sigma_{n-1} = 7$ ticks give $w_n = 4$ (rounding 3.5 away from zero; fix the tie rule in code).
+
+## Limitation
+
+A change in the feature can then come from the market or from the width. No rule here is claimed to be better than a fixed grid.
+
+## Related
+
+[Price grids](price-grids.mdx) · [Geometric grid](geometric-grid.mdx) · [Sparse representation](sparse-representation.mdx)
+
+## Implementation status
+
+<Status value="exploratory" />. Not implemented in Spectra.

@@ -1,0 +1,53 @@
+---
+status: proposed
+description: Highest displayed buy price, with the conditions under which the quote is usable.
+kind: feature
+inputs: quotes, l2
+output: series
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: each book update
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+preview: P^b_n
+---
+# Best bid price
+
+## Summary
+
+The highest price at which displayed buy interest rests.
+
+## Formulation
+
+$$
+P^b_n = \max \{ p : q^b_n(p) > 0 \}
+$$
+
+This page fixes the quote notation used elsewhere: $P^b_n, q^b_n, P^a_n, q^a_n$ after book update $n$. It is a direct observation when the venue publishes a best-quote stream, and a deterministic reconstruction when derived from depth differences. Record which, because the two streams can disagree for a short time.
+
+## Temporal behaviour and missing data
+
+Books are ordered by the depth feed. A book is **usable** only when both sides exist and $P^b_n < P^a_n$; a locked or crossed book, a missing side or an unsynchronized reconstruction yields no value. The value changes on book events, is available when the event has been applied, and is held until the next one. A gap clears it until a new synchronized book arrives.
+
+## Worked example
+
+Best bids of five successive books are 100, 100, 101, then after a gap 103, 103.
+
+## Demonstration
+
+<FeatureDemo id="structural/best-bid" />
+
+## Output
+
+`best_bid` (ticks or price units), `valid`.
+
+## Limitations
+
+Reconstructed books are only as good as the sequence checks behind them. Changes between two publications are invisible.
+
+## Implementation status
+
+Demonstration on this page. No Spectra implementation.

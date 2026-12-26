@@ -1,0 +1,59 @@
+---
+status: proposed
+description: Projects a window or profile onto cosine components.
+nav: Cosine transform
+kind: operator
+inputs: features
+operators: convolution
+depends: 
+output: vector
+incremental: yes
+time: O(n) per coefficient; O(n log n) for all
+memory: O(n)
+clock: emission
+provenance: established-math
+review: verified
+fitted: no
+implementation: demonstration
+aliases: DCT; Fourier transform; spectral coefficients
+preview: X_k = \sum_{n=0}^{N-1} x_n \cos\left(\tfrac{\pi}{N}(n+\tfrac12)k\right)
+---
+# Cosine and Fourier transforms
+
+## Formulation
+
+DCT-II, unnormalised (Ahmed, Natarajan and Rao 1974):
+
+$$
+X_k = \sum_{n=0}^{N-1} x_n \cos\!\Big[\frac{\pi}{N}\Big(n+\tfrac12\Big)k\Big], \qquad 0 \le k < N
+$$
+
+Orthonormal variants multiply by $\sqrt{1/N}$ for $k=0$ and $\sqrt{2/N}$ otherwise. The scaling is part of the definition.
+
+## Reading the coefficients
+
+$X_0$ is the total. $X_1$ contrasts the two ends; higher $k$ describe finer alternation. Coefficients computed over windows of different length are not comparable without normalization.
+
+## Fourier transform
+
+The discrete Fourier transform $X_k = \sum_n x_n e^{-2\pi i kn/N}$ assumes periodic continuation and returns complex values; magnitude discards phase. Spectral analysis of event timing on irregular timestamps is a different estimator, treated with periodic execution patterns.
+
+## Causality
+
+Every coefficient uses the whole block, so the block must be complete and past. A transform of a trailing window is causal; transforming a full series and slicing it is not.
+
+## Worked example
+
+$x = 1,2,3,4$, $k=1$: $X_1 = \cos\frac{\pi}{8} + 2\cos\frac{3\pi}{8} + 3\cos\frac{5\pi}{8} + 4\cos\frac{7\pi}{8} \approx -3.1543$.
+
+## Demonstration
+
+<FeatureDemo id="operators/cosine-transform" />
+
+## Validation
+
+$X_0 = \sum x_n$; a constant input has $X_k = 0$ for $k>0$; the orthonormal form preserves the sum of squares.
+
+## References
+
+- Ahmed, N., Natarajan, T. and Rao, K. R. (1974). Discrete cosine transform. *IEEE Transactions on Computers*, C-23(1), 90–93. [doi:10.1109/T-C.1974.223784](https://doi.org/10.1109/T-C.1974.223784)

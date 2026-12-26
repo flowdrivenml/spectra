@@ -1,0 +1,51 @@
+---
+status: proposed
+description: Running lower bound on liquidity cancelled at a price.
+nav: Cumulative observed reductions
+kind: feature
+inputs: trades,l2
+operators: cumulative-sum
+depends: spatial/cumulative-liquidity-history
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(P)
+clock: book update
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: none
+preview: W=\sum\max(-N_n,0)
+---
+
+# Cumulative observed reductions
+
+## Formulation
+
+With the net $N_n = \Delta D_n + E_n$ of [spatial state](spatial-state.mdx):
+
+$$
+W_t(p) = \sum_{n \le t} \max(-N_n(p),\, 0)
+$$
+
+Because $N_n = A_n - C_n$ with $A_n, C_n \ge 0$, each term is a lower bound on $C_n$, so $W_t \le \sum_n C_n$, provided trades are [attributed](../liquidity/liquidity-provision-withdrawal.mdx#required-assumptions) to the right price and interval. Non-decreasing and non-negative.
+
+## What it excludes
+
+Cancellations offset by additions within the same publication interval. Executions are not reductions here: they are counted in the executed field. Finer feeds can only raise the sum. For visible drops including executions, use [depletion](../liquidity/liquidity-depletion.mdx).
+
+## Example
+
+Book B of the [history example](cumulative-liquidity-history.mdx) has $N = +20, -20, 0, +6, 0$, giving $W = 20$.
+
+## Recovery
+
+A gap drops the transition that spans it; the total is then partial and flagged. A decayed version uses [time EWMA](../operators/time-ewma.mdx) mass and is a different feature.
+
+## Related
+
+[Provision and withdrawal](../liquidity/liquidity-provision-withdrawal.mdx) · [Provision by price](spatial-liquidity-provision.mdx) · [Withdrawal by price](spatial-liquidity-withdrawal.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.

@@ -1,0 +1,32 @@
+---
+status: proposed
+nav: Overview
+description: Estimators of how price responds to trading and order flow, with their timing and identification limits.
+---
+# Market impact
+
+Impact measures relate a price change to the trading or order-book activity around it. They differ in the price variable, the flow variable, the estimator and, above all, in **when the value can be known**. None of them identifies a causal effect by itself.
+
+<FamilyIndex family="impact" />
+
+## Theory and estimation
+
+Kyle's (1985) $\lambda$ is a property of an equilibrium in a specified model. A regression slope computed from market data is an estimator *inspired by* it. It inherits none of the model's assumptions automatically, so every page here states the regression it actually computes.
+
+## Three timing classes
+
+| Class | Price window | Known | Examples |
+| --- | --- | --- | --- |
+| Contemporaneous | Same interval as the flow | At the end of the interval | [Kyle slopes](kyle-lambda.mdx), [order flow response](order-flow-response.mdx) |
+| Next update | Up to the first book change after the trade | At that update | [Immediate impact](immediate-impact.mdx) |
+| Forward horizon | A later time or trade count | Only after the horizon | [Markouts](delayed-impact.mdx), [response function](response-function.mdx) |
+
+A forward-horizon value computed for a trade at time $t$ is a **label or research diagnostic** at $t$. It may enter a causal computation only from the time it matured.
+
+## Association is not causation
+
+A contemporaneous slope mixes the effect of orders on price, the reaction of order submitters to price, and both reacting to the same news. Predictive use needs a separate, forward-timed test. Whether any measure here predicts anything useful is an open empirical question.
+
+## Related
+
+[Order flow imbalance](../order-flow/order-flow-imbalance.mdx) supplies a common regressor, [toxicity](../toxicity/index.mdx) asks who loses on the same price moves, and [recursive least squares](../operators/recursive-least-squares.mdx) and [regression](../operators/regression.mdx) are the shared operators.

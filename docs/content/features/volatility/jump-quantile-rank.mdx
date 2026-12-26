@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Rank of the current jump share among the last w.
+kind: feature
+inputs: features
+operators: quantile
+depends: volatility/jump-ratio
+output: scalar
+incremental: yes
+time: O(w) per bar, or O(log w)
+memory: O(w)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: jump_quantile_rank
+preview: \mathrm{rank}_w(R_t)
+---
+
+# Jump rank
+
+## Summary
+
+Relative extremeness of the jump share.
+
+## Provenance
+
+`jump_quantile_rank` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “jump_quantile_rank — Rolling Rank of Jump Ratio (window w)”.
+
+## Formulation
+
+$$q^{(J)}_t = \frac1w\sum_{i=0}^{w-1}\mathbf{1}[R_{t-i}\le R_t].$$
+
+**Zero inflation breaks the drafted convention.** $R_t$ is exactly 0 in many bars. A bar without any jump then has a rank equal to the share of zeros in the window; if the whole window is zero it gets $q = 1$, the most extreme value. Mid-rank or past-only ranking (codes 1 and 2) repairs this; ranking only bars with $R_t>0$ is another proposed option.
+
+## State, timing and missing data
+
+A window of the last $w$ values of jump share, updated at each bar close. Naive evaluation is $O(w)$; an order-statistics structure gives $O(\log w)$. The rank is null until the window is full, and a gap or null input restarts it.
+
+## Edge cases and limitations
+
+High rank does not mean a jump happened.
+
+## Worked example
+
+Five zero shares, $w=5$: draft $q=1$; mid-rank $0.5$; past-only needs a sixth value and then gives $0$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/jump-quantile-rank" />
+
+## Output
+
+`jump_quantile_rank`, unit: rank in [1/w, 1], one value per completed bar, available at its close.
+
+## Validation
+
+A zero share must never rank above a positive one.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Extreme jump flag](jump-extreme-flag.mdx), [jump state](jump-quantile-state.mdx).

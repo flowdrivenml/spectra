@@ -1,0 +1,75 @@
+---
+status: proposed
+description: Bar realized variance divided by the EWMA variance.
+kind: feature
+inputs: features
+operators: ratio
+depends: volatility/realized-variance, volatility/ewma-variance
+output: scalar
+incremental: yes
+time: O(1) per bar
+memory: O(1)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: shock_ratio_var
+preview: RV_t/(\sigma_t^2+\varepsilon)
+---
+
+# Variance shock ratio
+
+## Summary
+
+Intended to show how large the bar's variance is relative to expectation, with 1 meaning expected.
+
+## Provenance
+
+`shock_ratio_var` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “shock_ratio_var — Realized vs EWMA Variance Shock”.
+
+## Formulation
+
+**Draft (preserved):**
+
+$$Q_t = \frac{RV_t}{\sigma_t^2+\varepsilon}$$
+
+**The reading of 1 as expected is wrong under the draft's own definitions.** $RV_t$ is a sum of $N_t$ squared returns and $\sigma_t^2$ estimates one squared return, so $Q_t$ is near $N_t$ in an ordinary bar. It mostly counts trades. The corrected form is [realized to expected variance](realized-to-expected-variance.mdx):
+
+$$\frac{RV_t}{N_t\,\sigma_{t-1}^2}$$
+
+Including the bar in $\sigma_t^2$ also bounds the draft ratio: if $\sigma_t^2$ holds weight at least $w_{min}>0$ on each of the bar's squared returns, then $Q_t \le 1/w_{min}$: a large return raises its own denominator.
+
+The demonstration takes $RV_t$, a per-return variance and the count $N$; parameter `matched` switches between the draft (0) and the horizon-matched form (1).
+
+## State, timing and missing data
+
+Uses $RV_t$ and $\sigma$ at bar close. The draft's $\sigma_t$ includes the bar's own returns; the baseline that could have been known in advance is $\sigma_{t-1}$, the state before the bar. Null until both exist.
+
+## Edge cases and limitations
+
+A variance near zero after a quiet period makes the ratio very large. With the time-weighted EWMA, simultaneous fills enter $RV_t$ but not $\sigma_t^2$, raising the ratio further.
+
+## Worked example
+
+$RV=112$, $\sigma^2=16$, $N=4$: draft $7$, horizon-matched $112/64 = 1.75$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/shock-ratio-var" />
+
+## Output
+
+`shock_ratio_var`, unit: dimensionless, one value per completed bar, available at its close.
+
+## Validation
+
+Under i.i.d. returns and a past-only baseline, the matched ratio averages about 1 and the draft ratio about $N$.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Volatility shock ratio](shock-ratio-vol.mdx), [horizons](horizons-and-comparability.mdx).

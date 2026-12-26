@@ -1,0 +1,77 @@
+---
+status: proposed
+description: The separate clocks of a feature: update, memory, aggregation, emission, availability and reset.
+review: corrected
+---
+# Temporal semantics
+
+## Six separate questions
+
+| Concept | Question | Examples |
+| --- | --- | --- |
+| Event clock | Which observations update the state? | trades, quotes, committed book updates, liquidations, funding and open-interest publications, completed bars, completed volume buckets, timers |
+| Memory clock | In what unit does the past fade or expire? | physical time, events, trades, volume, notional, bars, buckets |
+| Aggregation interval | Which observations enter one calculation? | since reset, last $W$ trades, the current bar |
+| Emission clock | When is the value published? | every update, bar close, a timer, a query |
+| Availability time | When could the value first have been known? | the processing of the last event it depends on, plus publication delay |
+| Reset policy | What survives a boundary? | bar, session, gap, invalidation |
+
+Each feature page states them independently. There is no single temporal model: VPIN updates on completed volume buckets and may be read at dollar-bar closes; a Kyle regression may accumulate signed volume on every trade and add a regression point only when a bar closes; one EWMA may be read on several bar clocks at once.
+
+```mermaid Trades update, buckets remember, another clock emits
+flowchart LR
+  E[Trade events] -->|event clock| B[Open volume bucket]
+  B -->|memory clock: volume| C[Completed bucket statistic]
+  C -->|held state| R[Read]
+  K[Emission clock: bar close or timer] --> R
+  R --> Y[Row with availability time and age]
+```
+
+## Event clock
+
+The event clock is the set of events for which $F$ changes state. An event outside the set must leave outputs unchanged, except that time-based expiry or decay is evaluated at read time.
+
+## Memory clock
+
+The same event clock can carry different memory: trades with decay per trade ([event EWMA](../operators/event-ewma.mdx)), per millisecond ([time EWMA](../operators/time-ewma.mdx)) or per unit traded ([volume decay](../operators/volume-decay.mdx)).
+
+## Availability time
+
+A value is available when the last event it depends on has been processed. It may be later than the time it describes:
+
+- a time bar is known only when something after its end arrives (a later event or a timer);
+- a response over the next interval is known at the end of that interval;
+- a refill or follow-through measure needs the subsequent book update or trade;
+- a published statistic such as open interest is known at receipt, not at its reference time.
+
+Downstream use is keyed on availability time. Parameters or normalization statistics fitted on later data make a value unavailable at its stamp even if the recursion is causal.
+
+## Equal timestamps
+
+Processing order is the definition of order. Streams are merged by a deterministic rule recorded with the data, and each event has a sequence position. An output aligned to a boundary at sequence $n$ observes events up to $n$ and no other, even if event $n+1$ has the same timestamp. A timestamp join ("latest value with time at most $t$") breaks this: it can include an event processed after the boundary (Lamport 1978 treats the general problem of ordering events without a shared clock).
+
+## Emission
+
+Reading does not change state. A read between updates of a time-decayed quantity decays a copy to the query time. Publish the age of the newest contributing event when it can be large.
+
+## Reset policy
+
+| Trigger | Question to answer |
+| --- | --- |
+| Bar boundary | reducer resets; continuous state is only read |
+| Session or calendar boundary | carry, reset or segment |
+| Feed gap | which states may not cross it; a missing interval is not an interval of zero activity |
+| Invalidation | which descendants of the invalid node are affected |
+
+## Demonstration
+
+Trades update an open bucket of volume $V$; the completed bucket imbalance is the state; timer events emit it. The crossing trade is kept whole, unlike bucket constructions that split it.
+
+<FeatureDemo id="foundations/temporal-semantics" />
+
+With $V = 5$: buy $3$ at 0 ms and sell $2$ at 100 ms complete a bucket with imbalance $0.2$, emitted by the timer at 100 ms. A buy of $4$ at 150 ms and a sell of $1$ at 200 ms complete a second bucket with imbalance $0.6$, but the timer at 200 ms was processed first, so it still emits $0.2$; the timer at 300 ms emits $0.6$.
+
+## References
+
+- Akidau, T. and others (2015). The dataflow model. *Proceedings of the VLDB Endowment*, 8(12), 1792–1803. [doi:10.14778/2824032.2824076](https://doi.org/10.14778/2824032.2824076). Separates event time from the time results are produced; its windowing and trigger model is for distributed processing, not this design.
+- Lamport, L. (1978). Time, clocks, and the ordering of events in a distributed system. *Communications of the ACM*, 21(7), 558–565. [doi:10.1145/359545.359563](https://doi.org/10.1145/359545.359563)

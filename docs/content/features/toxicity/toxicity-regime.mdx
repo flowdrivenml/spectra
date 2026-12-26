@@ -1,0 +1,60 @@
+---
+status: exploratory
+nav: Regime changes
+description: Causal percentile of a toxicity series with separate entry and exit thresholds.
+kind: method
+inputs: features
+operators: quantile
+depends: toxicity/vpin
+output: event
+incremental: yes
+time: O(H) per value, or O(log H) with an order statistic tree
+memory: O(H)
+clock: completed volume bucket
+provenance: adaptation
+review: verified
+fitted: yes
+implementation: demonstration
+preview: u_\tau = \#\{x_j \le x_\tau\}/H
+---
+# Toxicity regime changes
+
+## Summary
+
+Turns a toxicity series into a two-state signal with events at the transitions.
+
+## Formulation
+
+For the value $x_\tau$ and the $H$ values **before** it:
+
+$$
+u_\tau = \frac{\#\{ j \in [\tau-H, \tau) : x_j \le x_\tau \}}{H}
+$$
+
+The state becomes high when $u_\tau \ge \theta_{on}$ and low when $u_\tau \lt \theta_{off}$, with $\theta_{off} \le \theta_{on}$; in between it is unchanged. It starts low. A change of state is the event.
+
+Easley et al. (2012) also read VPIN through its cumulative distribution. A distribution estimated from the whole sample is lookahead and must not be used for a causal signal.
+
+## Parameters and warm-up
+
+$H$, $\theta_{on}$, $\theta_{off}$. No value until $H$ earlier values exist. A static threshold is the alternative; Toxicflow's [robustness study](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/experiments/e5/README.md) found that a percentile threshold calibrated on one bucket construction did not transfer to another. Thresholds belong to one exact definition of the input.
+
+## Gaps
+
+Reset the state; decide whether history survives.
+
+## Worked example
+
+$H = 4$, entry 0.8, exit 0.5, series $0.2, 0.3, 0.25, 0.35, 0.5, 0.3, 0.28$. The fifth value has $u = 1$: high. The sixth has $u = 0.5$, not below 0.5: stays high. The seventh has $u = 0.25$: low.
+
+## Demonstration
+
+<FeatureDemo id="toxicity/toxicity-regime" />
+
+## Limitations
+
+A trailing percentile is relative: a persistently toxic period becomes the new normal. Autocorrelated inputs make the effective history much shorter than $H$.
+
+## Related
+
+[Quantile](../operators/quantile.mdx) · [VPIN](vpin.mdx)

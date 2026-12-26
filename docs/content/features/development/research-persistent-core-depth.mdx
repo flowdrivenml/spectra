@@ -1,0 +1,66 @@
+---
+status: exploratory
+description: The smallest size seen at a price over a look-back window, an upper bound on what rested there throughout.
+nav: Core depth
+kind: feature
+inputs: l2
+operators: lag, ratio
+depends: spatial/observed-lifetime
+output: field
+incremental: yes
+time: amortised O(1) per update
+memory: O(P × updates in the window)
+clock: book updates and expiry
+provenance: new-extension
+review: unreviewed
+fitted: no
+implementation: none
+preview: C_t(p,\tau)=\min_{u\in[t-\tau,t]}D_u(p)
+---
+# Persistent core depth
+
+**New research proposal.** It is not part of the original Spectra drafts, nothing is implemented and no empirical result is claimed. Index: [research extensions](research-extensions.mdx).
+
+## Hypothesis
+
+Depth that has stayed for a while behaves differently from depth that recently appeared: it is more often consumed by trades and less often withdrawn without trading.
+
+## Required observations
+
+L2 updates with coverage for the whole look-back window.
+
+## Formulation
+
+$$
+C_t(p,\tau) = \min_{u \in [t-\tau,\,t]} D_u(p), \qquad \chi_t = \frac{C_t(p,\tau)}{D_t(p)} \in [0, 1] \quad (D_t(p) > 0)
+$$
+
+The minimum includes the value in force at $t - \tau$. Orders resting throughout the window are part of $D_u$ at every instant, so their total is at most $C_t$. It is an **upper** bound: the same total could be maintained by constant cancel-and-replace. A finer feed can only lower it. It is undefined if the price left coverage or a gap fell inside the window.
+
+## Computational state
+
+One monotonic queue per price: each update is pushed and removed at most once.
+
+## Relationship to existing features
+
+[Observed lifetime](../spatial/observed-lifetime.mdx) and [level occupancy](../spatial/level-occupancy.mdx) ask whether a level was non-empty; this asks how much size survived. [Time-weighted depth](../spatial/time-weighted-depth.mdx) averages and can be large when the minimum is zero.
+
+## Potential redundancy
+
+$C$ is nonincreasing in $\tau$, so values at several windows are ordered and strongly dependent. For a level that only grew during the window $C_t = D_{t-\tau}$.
+
+## Literature
+
+- J. Hasbrouck and G. Saar, "Technology and liquidity provision: the blurring of traditional definitions", *Journal of Financial Markets* 12(2), 2009, 143–172. [doi:10.1016/j.finmar.2008.06.002](https://doi.org/10.1016/j.finmar.2008.06.002). Documents very short-lived limit orders on an order-level equity feed, the reason displayed size may not be resting size. It does not study this minimum.
+
+## Limitations
+
+Says nothing about order age or queue position. Publication batching hides dips. Cost grows with the number of tracked prices.
+
+## Falsifiable expectations
+
+For matched total depth at the touch, the share of subsequent reductions not explained by trades should be lower when $\chi$ is high. Reject if there is no difference or if it vanishes after matching on level lifetime.
+
+## Implementation status
+
+<Status value="exploratory" />. No demonstration and no implementation.

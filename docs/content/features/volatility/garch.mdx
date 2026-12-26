@@ -1,0 +1,66 @@
+---
+status: proposed
+description: ARCH extended with lagged conditional variances.
+kind: method
+inputs: trades, bars
+operators: state-space-filter, lag
+depends: volatility/log-return
+output: series
+incremental: yes
+time: O(1) per return
+memory: O(p+q)
+clock: each return of the declared series
+provenance: established-math
+review: verified
+fitted: yes
+implementation: demonstration
+preview: h_t=\omega+\sum_i\alpha_i r_{t-i}^2+\sum_j\beta_j h_{t-j}
+---
+
+# GARCH(p,q)
+
+## Summary
+
+Bollerslev (1986) adds $p$ lags of the variance to the $q$ lags of squared returns:
+
+$$
+h_t = \omega + \sum_{i=1}^{q}\alpha_i r_{t-i}^2 + \sum_{j=1}^{p}\beta_j h_{t-j}, \qquad \omega>0,\ \alpha_i,\beta_j\ge0 .
+$$
+
+Covariance stationarity requires $\sum\alpha_i + \sum\beta_j < 1$. The non-negativity conditions are sufficient for a positive $h_t$, not necessary for every order. The common special case has its own page, [GARCH(1,1)](garch-11.mdx).
+
+## State, warm-up and missing data
+
+Ring buffers of $q$ squared returns and $p$ variances. Both need pre-sample values; a usual choice is the training-sample variance, which must come from past data. After a gap, restart from that value: squared returns on the two sides of a gap are not adjacent.
+
+## Worked example
+
+GARCH(2,1) with $\omega=1$, $\alpha=(0.1, 0.05)$, $\beta=0.8$, $h_1=10$, pre-sample squared return 10, returns $3, -4$: $h_2 = 1+0.9+0.5+8 = 10.4$; $h_3 = 1+1.6+0.45+8.32 = 11.37$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/garch" />
+
+## Limitations
+
+Symmetric in the sign of returns. Higher orders are often weakly identified. The per-return clock ignores elapsed time between returns.
+
+## Validation
+
+Compare the recursion with a direct batch evaluation; check the fixed point under constant squared returns; check prefix invariance for frozen parameters.
+
+## Output
+
+`conditional_variance` for the next return (bp²), available as soon as the latest return is processed.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## References
+
+- Tim Bollerslev. Generalized autoregressive conditional heteroskedasticity. *Journal of Econometrics* 31(3), 1986. [doi:10.1016/0304-4076(86)90063-1](https://doi.org/10.1016/0304-4076%2886%2990063-1)
+
+## Related
+
+[Parameter estimation](parameter-estimation.mdx), [EWMA variance](ewma-variance.mdx).

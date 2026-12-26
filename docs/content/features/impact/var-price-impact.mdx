@@ -1,0 +1,69 @@
+---
+status: exploratory
+nav: VAR price impact
+description: Hasbrouck's 1991 information content of a trade, the cumulative quote revision implied by a vector autoregression.
+kind: method
+inputs: trades, quotes
+operators: regression, lag
+depends: structural/trade-direction, structural/mid-price
+output: series
+incremental: delayed
+time: fit O(N p^2 + p^3); response O(m p)
+memory: O(p^2) with fixed lag order p
+clock: trade
+provenance: established-math
+review: verified
+fitted: yes
+implementation: demonstration
+aliases: Hasbrouck information content; trade-quote VAR
+preview: \alpha_m(v_{2,t}) = \sum_{s=0}^{m} E[r_{t+s} \mid v_{2,t}]
+---
+# VAR price impact (Hasbrouck 1991)
+
+## Summary
+
+The lasting quote revision expected after an unanticipated trade, computed from a bivariate vector autoregression of quote revisions and trades in trade time.
+
+## Formulation
+
+With $r_t$ the mid-price revision following trade $t$ and $x_t$ the trade variable (sign, or signed size):
+
+$$
+r_t = \sum_{i=1}^{p} a_i r_{t-i} + \sum_{i=0}^{p} b_i x_{t-i} + v_{1,t}, \qquad
+x_t = \sum_{i=1}^{p} c_i r_{t-i} + \sum_{i=1}^{p} d_i x_{t-i} + v_{2,t}
+$$
+
+$b_0$ is contemporaneous only in the quote equation: the trade is assumed to come first within the pair. $v_{2,t}$ is the trade innovation. The information content is the cumulative response $\alpha_m(v_{2,t}) = \sum_{s=0}^{m} E[r_{t+s} \mid v_{2,t}]$, computed by iterating both equations from a zero past; its limit as $m$ grows is the permanent impact implied by the model.
+
+## Algorithm and availability
+
+1. Fit both equations on a past window that does not cross gaps.
+2. Freeze coefficients; iterate the recursion for $m$ steps from the shock.
+
+The result is a property of the fitted model, available when the fit is. Applying it to the data used for fitting is in-sample analysis. Returns $r_t$ for trade $t$ are known only at the following quote update.
+
+## Parameters and identification
+
+Lag order $p$ (Hasbrouck truncates at five), response horizon $m$, the trade variable and the fitting window. The result depends on the ordering assumption and on stationarity. It is not a causal effect of an arbitrary order.
+
+## Worked example
+
+One lag with $a = 0.2$, $b_0 = 0.5$, $b_1 = 0.1$, $c = -0.1$, $d = 0.4$ and a unit innovation: $(x, r)$ is $(1, 0.5)$, then $(0.35, 0.375)$, then $(0.1025, 0.16125)$, so $\alpha_2 = 1.03625$.
+
+## Demonstration
+
+The demonstration takes the coefficients as given; it does not fit them.
+
+<FeatureDemo id="impact/var-price-impact" />
+
+## Limitations
+
+Linear, sensitive to classification errors and to how simultaneous events are ordered. A recursive fit would be an approximation and should be labelled as one. The [Hasbrouck-style lambda](hasbrouck-lambda.mdx) is not this measure.
+
+## References
+
+- J. Hasbrouck, "Measuring the Information Content of Stock Trades", *Journal of Finance* 46(1), 1991. [doi:10.1111/j.1540-6261.1991.tb03749.x](https://doi.org/10.1111/j.1540-6261.1991.tb03749.x)
+
+## Related
+
+[Permanent impact](permanent-impact.mdx) · [Response function](response-function.mdx)

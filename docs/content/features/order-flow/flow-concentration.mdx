@@ -1,0 +1,70 @@
+---
+status: proposed
+description: Herfindahl index of how traded volume is spread over the time slices of a window.
+kind: feature
+inputs: trades
+operators: sum, ratio
+depends: structural/trade-quantity
+output: series
+incremental: delayed
+time: O(1) per event
+memory: O(1)
+clock: slice close
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+aliases: temporal concentration of volume
+preview: H = \sum (V_k/V)^2
+---
+# Flow concentration
+
+## Summary
+
+Whether a window's volume arrived evenly or in a few bursts.
+
+## Formulation
+
+Cut the window into $n$ slices of equal duration with volume $V_k \ge 0$ and total $V = \sum V_k > 0$:
+
+$$
+H = \sum_{k=1}^{n} \left(\frac{V_k}{V}\right)^2 \in \left[\tfrac1n, 1\right], \qquad n_{eff} = \frac1H
+$$
+
+$H = 1/n$ for perfectly even arrival and $1$ when one slice holds everything. Empty slices count in $n$.
+
+The same index over individual **trade sizes** is [trade-size concentration](../execution-patterns/size-concentration.mdx); over **price levels** it is [volume concentration](../footprint/volume-concentration.mdx). Applying it to $\lvert \Delta_k \rvert$ instead of $V_k$ measures concentration of net flow and must be named separately.
+
+## Parameters
+
+| Symbol | Meaning | Domain |
+| --- | --- | --- |
+| $n$ | Slices per window | integer from 2 |
+
+## Algorithm and state
+
+Accumulate the open slice; at its close add $V_k$ to $V$ and $V_k^2$ to a second sum. $H = \sum V_k^2 / V^2$. $O(1)$ memory per window.
+
+## Temporal behaviour and missing data
+
+Final when the window closes. Undefined for $V = 0$. A slice without a live feed is unknown, not empty, so the window is incomplete.
+
+## Worked example
+
+Slice volumes $1, 1, 2, 4$: $H = (1 + 1 + 4 + 16)/64 = 0.344$, $n_{eff} = 2.91$, largest share $0.5$.
+
+## Demonstration
+
+<FeatureDemo id="order-flow/flow-concentration" />
+
+## Output
+
+`concentration`, `effective_slices`, `slices`.
+
+## Limitations
+
+The value depends on the slice length, and the lower bound on $n$. Intraday activity patterns alone produce concentration over long windows.
+
+## Implementation status
+
+Demonstration on this page.

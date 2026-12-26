@@ -1,0 +1,78 @@
+---
+status: proposed
+description: Normalized difference of exponentially weighted positive and negative event indicators.
+nav: Directional imbalance
+kind: feature
+inputs: trades, l2, liquidations, open-interest, features
+operators: event-ewma, normalization
+depends: structural/trade-direction
+output: scalar
+incremental: yes
+time: O(1) per update
+memory: O(1)
+clock: updates of a declared clock
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: lC.diag.intensity.signed_event_imbalance.ewma; Signed Event Imbalance Intensity
+preview: I_t=\frac{\lambda^+_t-\lambda^-_t}{\lambda^+_t+\lambda^-_t}
+---
+
+# Directional intensity imbalance
+
+## Summary
+
+Which side of a signed process has dominated recently, on a scale from $-1$ to $1$.
+
+## Provenance
+
+[original Spectra draft `lC_intensity_signed_event_imbalance_ewma.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/lC_intensity_signed_event_imbalance_ewma.md).
+
+## Inputs
+
+For each update $t$ of a declared clock, indicators $\mathbf 1^+_t,\mathbf 1^-_t\in\{0,1\}$ with $\mathbf 1^+_t\mathbf 1^-_t=0$. The sign must be defined upstream: aggressor side, provision against withdrawal, open interest build against unwind.
+
+## Formulation
+
+With $\alpha=1-2^{-1/h}$ and $h$ in updates:
+
+$$
+\lambda^\pm_t=(1-\alpha)\lambda^\pm_{t-1}+\alpha\,\mathbf 1^\pm_t,\qquad I_t=\frac{\lambda^+_t-\lambda^-_t}{\lambda^+_t+\lambda^-_t}\in[-1,1]
+$$
+
+The $\lambda^\pm$ lie in $[0,1]$: they are weighted frequencies per update, not rates per second.
+
+**Correction.** The draft divides by $\max(\epsilon,\lambda^++\lambda^-)$. After a long run of empty updates both states fall below $\epsilon$ and the ratio is pulled to zero, which looks like balance. Report it as unavailable when there is no signed event yet, and publish the total $\lambda^++\lambda^-$ so a reader can reject stale values. Empty updates scale both states equally and leave the exact ratio unchanged.
+
+If every update carries a sign, $I_t$ equals the weight-normalized EWMA of the signs. It is then the same quantity as an event-weighted [normalized trade imbalance](../order-flow/normalized-trade-imbalance.mdx) by count.
+
+If several events can fall in one update (a bar or snapshot clock), an indicator loses information; feed counts $n^\pm_t$ instead. That **count variant** is a different feature configuration.
+
+## Initialization and warm-up
+
+$\lambda^\pm_0=0$. The zero seed cancels in the ratio, but one event gives $\pm1$; the draft gates at $N\ge h$ updates.
+
+## Parameters
+
+$h>0$ updates (draft research range 10 to 5000); the clock; $\epsilon$ only in the draft form.
+
+## Worked example
+
+$h=1$, updates $+,+,-,0$. $\lambda^+$: 0.5, 0.75, 0.375, 0.1875. $\lambda^-$: 0, 0, 0.5, 0.25. $I$: $1,\ 1,\ -1/7,\ -1/7$.
+
+## Demonstration
+
+<FeatureDemo id="intensity/directional-intensity-imbalance" />
+
+## Limitations
+
+The result depends on the clock, because empty updates between two events change their relative weight. Mis-signed events invert it.
+
+## Implementation status
+
+Website demonstration only.
+
+## Related
+
+[Signed event intensity](signed-event-intensity.mdx), [relative intensity ratio](relative-intensity-ratio.mdx), [directional persistence](../execution-patterns/directional-persistence.mdx).

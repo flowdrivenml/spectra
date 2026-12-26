@@ -1,0 +1,64 @@
+---
+status: proposed
+description: Range of horizon-normalised funding rates across venues.
+kind: feature
+inputs: funding, multi-venue
+operators: difference
+depends: derivatives/aggregate-funding-rate
+output: scalar
+incremental: yes
+time: O(venues) per update
+memory: O(venues)
+clock: funding publications
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \max_v r^{(8)}_v-\min_v r^{(8)}_v
+---
+
+# Funding divergence
+
+## Summary
+
+How much venues disagree about funding.
+
+## Formulation
+
+$$
+\Phi_t=\max_{v\in V_t} r^{(8)}_v-\min_{v\in V_t} r^{(8)}_v,\qquad r^{(8)}_v=8r_v/T_v
+$$
+
+Zero with identical rates; undefined with fewer than two venues. Publish which venues attain the extremes.
+
+## Variants
+
+A weighted standard deviation around the [aggregate rate](aggregate-funding-rate.mdx), or a single pair difference $r^{(8)}_A-r^{(8)}_B$. These are different features.
+
+## Algorithm, state and complexity
+
+Latest rate per venue: $O(\lvert V\rvert)$ per update.
+
+## Temporal behaviour and missing data
+
+As of receipt with per-venue freshness. Settlement times differ, so just after one venue settles its rate is new while others are hours old.
+
+## Worked example
+
+Eight-hour equivalents $0.010\%$, $0.016\%$, $0.010\%$: $\Phi=0.006\%$.
+
+## Demonstration
+
+<FeatureDemo id="derivatives/funding-divergence" />
+
+## Limitations
+
+Not an arbitrage measure: price basis, fees and margin are ignored.
+
+## Validation
+
+Non-negative; adding a venue never lowers it.
+
+## Implementation status
+
+Proposed for Spectra; website demonstration only.

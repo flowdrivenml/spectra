@@ -1,0 +1,69 @@
+---
+status: exploratory
+description: Signed area enclosed by the path of cumulative flow and price, measuring which of the two tends to move first.
+nav: Signed area
+kind: feature
+inputs: trades, l2
+operators: lag, cumulative-sum, rolling-sum, normalization
+depends: structural/signed-volume, structural/mid-price
+output: scalar
+incremental: yes
+time: O(1) per step
+memory: O(W)
+clock: bars or trades
+provenance: new-extension
+review: unreviewed
+fitted: no
+implementation: none
+preview: A=\tfrac12\sum_k(X_{k-1}y_k-Y_{k-1}x_k)
+---
+# Flow-price signed area
+
+**New research proposal.** It is not part of the original Spectra drafts, nothing is implemented and no empirical result is claimed. Index: [research extensions](research-extensions.mdx).
+
+## Hypothesis
+
+Whether signed flow leads price or price leads flow changes with market conditions, and the orientation of the joint path measures it without choosing a single lag.
+
+## Required observations
+
+Signed volume and mid changes on common steps.
+
+## Formulation
+
+Over a window of $W$ steps with signed volume $q_k$ and mid change $\Delta m_k$, set $x_k = q_k/\sum_j\lvert q_j\rvert$, $y_k = \Delta m_k/\sum_j\lvert\Delta m_j\rvert$, $X_k = \sum_{j\le k}x_j$, $Y_k = \sum_{j \le k}y_j$ with $X_0 = Y_0 = 0$, and
+
+$$
+A = \frac12\sum_{k=1}^{W}\big(X_{k-1}y_k - Y_{k-1}x_k\big) \in \Big[-\tfrac12, \tfrac12\Big]
+$$
+
+This is the Lévy area of the piecewise-linear path. $A > 0$ when flow moves first and price follows: a unit step in flow and then in price gives $A = \tfrac12$. The bound holds because $\lvert X_{k-1}\rvert \le \sum_{j<k}\lvert x_j\rvert$, likewise for $Y$, and both absolute sums are 1. If $\Delta m_k = c\,q_k$ for all $k$, the path is a line and $A = 0$. Undefined when either absolute sum is zero.
+
+## Computational state
+
+Keep the unnormalised area, the sums of $q$ and $\Delta m$, their absolute sums and the window. Appending a step and removing the oldest are both $O(1)$, because the area depends only on increments.
+
+## Relationship to existing features
+
+[Kyle lambda](../impact/kyle-lambda.mdx) measures contemporaneous slope; [response functions](../impact/response-function.mdx) measure the price after a trade at chosen lags. The area ignores proportional co-movement entirely.
+
+## Potential redundancy
+
+$A$ is half the sum over all ordered pairs $j<k$ of $x_jy_k - y_jx_k$: an equally weighted antisymmetric combination of cross-products at every lag. A model that already has the lagged cross-correlations contains it.
+
+## Literature
+
+- I. Chevyrev and A. Kormilitzin, "A primer on the signature method in machine learning", [arXiv:1603.03788](https://arxiv.org/abs/1603.03788). Iterated integrals of paths, whose second-order antisymmetric part is this area.
+- L. G. Gyurkó, T. Lyons, M. Kontkowski and J. Field, "Extracting information from the signature of a financial data stream", [arXiv:1307.7244](https://arxiv.org/abs/1307.7244). Uses signature features on financial streams including order flow; it does not validate this statistic.
+
+## Limitations
+
+Sensitive to how trades and quotes are ordered and to the step size: simultaneous changes contribute nothing. The sign describes temporal order in a window, not causation.
+
+## Falsifiable expectations
+
+Shuffling the pairs $(q_k, \Delta m_k)$ jointly within a window gives a null distribution. If the observed fraction of windows outside it is no larger than the test level on later data, there is no detectable lead at that step size.
+
+## Implementation status
+
+<Status value="exploratory" />. No demonstration and no implementation.

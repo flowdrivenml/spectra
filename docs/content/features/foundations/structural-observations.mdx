@@ -1,0 +1,45 @@
+---
+status: proposed
+description: The source streams, the observations derived from them, and what each cannot tell.
+review: verified
+---
+# Structural observations
+
+## Source streams
+
+| Stream | Typical content | Does not show |
+| --- | --- | --- |
+| Trades | price, size, aggressor side if reported, time | the passive orders' identities, queue position |
+| Quotes | best bid and ask with sizes | depth behind the best |
+| Level-2 book | price-level aggregates, as snapshots or deltas | individual orders; why a level changed |
+| Liquidations | forced executions, as published by a venue | completeness, which is venue specific |
+| Open interest | outstanding contracts at publication times | who opened or closed |
+| Funding | rate publications and payments | anything between publications |
+| Options | quotes, trades, instrument terms | implied quantities without a model |
+| Multiple venues | the above per venue | a common clock |
+| Completed bars | summaries produced by a sampling rule | the path inside the bar |
+
+Source streams carry market observations and no feature-specific logic.
+
+## Derived structural observations
+
+A derived observation is a deterministic function of sources that several features consume. It is computed once.
+
+| Observation | Canonical page |
+| --- | --- |
+| Trade direction | [trade direction](../structural/trade-direction.mdx) |
+| Signed volume | [signed volume](../structural/signed-volume.mdx) |
+| Mid-price | [mid-price](../structural/mid-price.mdx) |
+| Micro-price | [micro-price](../structural/micro-price.mdx) |
+| Best-level depth | [top-of-book depth](../structural/top-of-book-depth.mdx) |
+| Depth by price | [depth profile](../spatial/depth-profile.mdx) |
+| Withdrawal and provision | [liquidity provision and withdrawal](../liquidity/liquidity-provision-withdrawal.mdx) |
+| Absorption impulse | [absorption impulse](../liquidity/absorption-impulse.mdx) |
+
+## Validity
+
+Each observation carries validity. A book is invalid before a snapshot, after a sequence break and when crossed beyond what the venue's semantics allow. A stale quote is a value with an age, and the consumer declares its limit. Missing is never zero.
+
+## Input views
+
+The original input-bundle note proposes preparing three ordered views of the same history (trades, depth, merged) so that a trade-only calculation does not scan depth records. That is a storage choice and must not change results. It requires every record in a narrow view to keep its **position in the merged order**: otherwise a bar boundary defined on merged events cannot be located in the trade view, and equal timestamps across streams cannot be ordered.

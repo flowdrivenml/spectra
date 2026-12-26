@@ -1,0 +1,70 @@
+---
+status: proposed
+description: How long the state has stayed within a tolerance of where its current episode began.
+kind: feature
+inputs: features
+operators: distance
+depends: geometry/state-vector
+output: scalar
+incremental: yes
+time: O(d) per sample
+memory: O(d)
+clock: consumer's sample times
+provenance: new-extension
+review: verified
+fitted: no
+implementation: demonstration
+preview: \pi_t=t-a_t
+---
+
+# Market state persistence
+
+## Summary
+
+A duration: how many samples since the state last moved away from its anchor by more than $\varepsilon$.
+
+## Formulation
+
+The anchor $a_t$ is a sample index. It moves to $t$ when $d(X_t,X_{a_{t^-}})>\varepsilon$, and
+
+$$
+\pi_t=t-a_t
+$$
+
+in samples, or $\tau_t-\tau_{a_t}$ in time. Anchoring prevents a slow drift of small steps from counting as persistence, which comparing consecutive states would do.
+
+## Parameters
+
+$\varepsilon$ in the units of $d$, and the distance itself. Both are configuration.
+
+## State and complexity
+
+The anchor state: $O(d)$.
+
+## Temporal behaviour and missing data
+
+A gap or invalid state ends the episode. The value is causal; the episode's **final** length is known only when it ends.
+
+## Worked example
+
+Values $0, 0.2, 0.4, 1.2, 1.1, 1.5$ with $\varepsilon=0.5$: the fourth value leaves the anchor 0 and becomes the new anchor; the last value is two samples later.
+
+## Demonstration
+
+<FeatureDemo id="geometry/state-persistence" />
+
+## Variants
+
+Autocorrelation of a component is persistence in another sense; see [regime persistence](../regimes/index.mdx) for discrete states and the [recurrence matrix](recurrence-matrix.mdx) for returns.
+
+## Limitations
+
+Depends on sampling: more samples in a period lengthen counts.
+
+## Validation
+
+Zero whenever the anchor moves; never decreases by anything except a reset.
+
+## Implementation status
+
+Proposed; website demonstration of one component.

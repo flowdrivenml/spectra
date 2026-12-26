@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Rank of the current log volatility surprise among the last w.
+kind: feature
+inputs: features
+operators: quantile
+depends: volatility/vol-surprise-log
+output: scalar
+incremental: yes
+time: O(w) per bar, or O(log w)
+memory: O(w)
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: surprise_quantile_rank
+preview: \mathrm{rank}_w(S_t)
+---
+
+# Surprise rank
+
+## Summary
+
+How unusual the realized-to-EWMA gap is compared with recent bars.
+
+## Provenance
+
+`surprise_quantile_rank` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “surprise_quantile_rank — Rolling Rank of Volatility Surprise (window w)”.
+
+## Formulation
+
+$$q^{(S)}_t = \frac1w\sum_{i=0}^{w-1}\mathbf{1}[S_{t-i}\le S_t]$$
+
+with [log volatility surprise](vol-surprise-log.mdx) $S_t$, under the [rank convention](vol-quantile-rank.mdx). Since $S_t=\tfrac12\ln Q_t$, this is also the rank of the variance shock ratio: the two ratios and the surprise give one rank, not three.
+
+## State, timing and missing data
+
+A window of the last $w$ values of log volatility surprise, updated at each bar close. Naive evaluation is $O(w)$; an order-statistics structure gives $O(\log w)$. The rank is null until the window is full, and a gap or null input restarts it.
+
+## Edge cases and limitations
+
+With the drafted unmatched horizon, $S_t$ rises with trade count, so a high rank may only mean a busy bar. Claims that spikes precede structural transitions are untested.
+
+## Worked example
+
+Surprises 0.1, −0.3, 0.2, 0.0 with $w=4$: two are at or below 0.0, $q = 0.5$.
+
+## Demonstration
+
+<FeatureDemo id="volatility/surprise-quantile-rank" />
+
+## Output
+
+`surprise_quantile_rank`, unit: rank in [1/w, 1], one value per completed bar, available at its close.
+
+## Validation
+
+Same output when computed from the shock ratio.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Extreme surprise flag](surprise-extreme-flag.mdx).

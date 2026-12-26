@@ -1,0 +1,60 @@
+---
+status: proposed
+description: Several event types that excite themselves and one another.
+nav: Multivariate Hawkes
+kind: feature
+inputs: trades, liquidations, l2
+operators: event-ewma
+depends: intensity/exponential-hawkes, structural/trade-direction
+output: vector
+incremental: yes
+time: O(D) per event and D intensities
+memory: O(D^2) with pair-specific decay, O(D) with common decay
+clock: events of any component
+provenance: established-math
+review: corrected
+fitted: yes
+implementation: demonstration
+preview: \lambda_m=\mu_m+\sum_n\alpha_{mn}Z_{mn}
+---
+
+# Multivariate Hawkes intensities
+
+## Summary
+
+For $D$ event types (for example buy and sell trades):
+
+$$
+\lambda_m(t)=\mu_m+\sum_{n=1}^D\alpha_{mn}\sum_{t^{(n)}_i<t}e^{-\beta_{mn}(t-t^{(n)}_i)}
+$$
+
+$\alpha_{mn}\ge0$ is the effect of type $n$ on type $m$.
+
+## Stability
+
+Let $G_{mn}=\alpha_{mn}/\beta_{mn}$. Stationarity requires spectral radius $\rho(G)<1$; then the mean rates are $(I-G)^{-1}\mu$. For a symmetric two-type model with same-side $\alpha_s$ and cross-side $\alpha_c$, $\rho=(\alpha_s+\alpha_c)/\beta$.
+
+## Algorithm
+
+With common decay per source, keep one state $Z_n$ per type: decay all $D$ on each event, add one to the source, evaluate $\mu+AZ$ in $O(D^2)$ only when all outputs are read. Pair-specific $\beta_{mn}$ needs $D^2$ states. Equal-time events are processed in input order, so the second sees the first in its left limit; declare this, or evaluate all left limits before absorbing a timestamp group.
+
+## Worked example
+
+$\mu=0.5$, $\alpha_s=0.4$, $\alpha_c=0.2$, $h=1$ s. Buy at 0 s: $\lambda_{buy}=0.9$, $\lambda_{sell}=0.7$. Sell at 1 s: states $Z_{buy}=0.5$, $Z_{sell}=1$, giving $\lambda_{buy}=0.9$, $\lambda_{sell}=1.0$.
+
+## Demonstration
+
+<FeatureDemo id="intensity/multivariate-hawkes" />
+
+## Limitations
+
+Parameter count grows as $D^2$ and cross-excitation is hard to identify when types arrive together. A fitted $\alpha_{mn}$ is conditional dependence within the model, not causation. Known parameters are an input; see [fitting](index.mdx#evaluating-against-fitting).
+
+## Validation
+
+With $\alpha_c=0$ each component equals a univariate Hawkes process on its own events.
+
+## References
+
+- A. G. Hawkes. *Spectra of some self-exciting and mutually exciting point processes.* Biometrika 58(1), 1971, 83–90. [doi:10.1093/biomet/58.1.83](https://doi.org/10.1093/biomet/58.1.83).
+- E. Bacry, I. Mastromatteo, J.-F. Muzy. *Hawkes processes in finance.* 2015. [doi:10.1142/S2382626615500057](https://doi.org/10.1142/S2382626615500057).

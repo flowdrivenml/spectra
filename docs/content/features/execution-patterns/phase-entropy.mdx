@@ -1,0 +1,46 @@
+---
+status: proposed
+description: Normalized entropy of activity across the phases of a period.
+kind: feature
+inputs: trades
+operators: entropy-estimator
+depends: execution-patterns/periodic-phase-profile
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(K)
+clock: trades, reported at bar close
+provenance: adaptation
+review: verified
+fitted: no
+implementation: demonstration
+preview: H_B=-\sum_\theta p_B(\theta)\log p_B(\theta)
+---
+
+# Phase entropy
+
+## Provenance
+
+[original Spectra draft `twap periodic execution detection.md`](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/twap%20periodic%20execution%20detection.md).
+
+## Formulation
+
+From the [phase profile](periodic-phase-profile.mdx), $p_B(b)=V_B[b]/\sum_jV_B[j]$ (volume) or the same with counts:
+
+$$
+H_B=-\sum_bp_B(b)\log p_B(b),\qquad\tilde H_B=\frac{H_B}{\log K}\in[0,1]
+$$
+
+with $0\log0=0$. Normalization is a proposed addition so different $K$ compare. Undefined for an empty bar.
+
+## Interpretation
+
+Low entropy means concentration in a few phases. One large trade does that too, and so does a bar shorter than $P$; compare count and volume versions and require several periods.
+
+## Worked example
+
+Volumes (2, 2, 0, 0): $H=\ln2$, $\tilde H=\ln2/\ln4=0.5$.
+
+## Demonstration
+
+<FeatureDemo id="execution-patterns/phase-entropy" />

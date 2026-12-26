@@ -1,0 +1,91 @@
+---
+status: proposed
+description: The share of bar volume held by the three busiest price levels, adjacent or not.
+nav: Top-3 volume concentration
+kind: feature
+inputs: trades
+operators: quantile, ratio
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(L) at close
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Top3VolumeConcentration
+preview: (V_{(1)}+V_{(2)}+V_{(3)})/V
+---
+# Top-3 Volume Concentration
+
+## Summary
+
+The weight of the three largest nodes in the bar.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Top-3 Volume Concentration”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\frac{v_{(1)}+v_{(2)}+v_{(3)}}{\sum_i v_i}
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+C_V^{(3)}=\frac{\sum_{k=1}^{\min(3,L)}V_{(k)}}{V},\qquad
+\max\!\Big(C_V,\min\big(1,\tfrac{3}{m}\big)\Big)\le C_V^{(3)}\le1
+$$
+
+where $V_{(k)}$ is the $k$-th largest level volume and $m$ the number of traded levels.
+
+**Clarification.** The draft's description mentions clustering across a small band of prices. The definition selects by size only; three distant nodes score the same as three neighbours.
+
+## Algorithm
+
+One pass over the levels keeping the three largest volumes.
+
+## Missing data and numerical behaviour
+
+Exactly 1 for bars with at most three traded levels. Undefined when $V=0$.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+$(20+10+10)/50=0.8$; which of the tied levels is chosen does not matter.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/top-3-volume-concentration" />
+
+## Variants
+
+**Band variant** (not in the draft): the largest share held by three adjacent levels measures clustering. A general top-$k$ parameter is also possible.
+
+## Limitations
+
+The draft's remarks about stability and surviving feature selection are not backed by reported results.
+
+## Validation
+
+At least the single-level concentration and at most one.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Volume concentration](volume-concentration.mdx), [top-3 delta concentration](top-3-delta-concentration.mdx).

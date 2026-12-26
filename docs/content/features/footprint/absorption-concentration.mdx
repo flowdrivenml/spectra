@@ -1,0 +1,64 @@
+---
+status: proposed
+description: Share of total two-sided volume held by the single most contested level.
+nav: Overlap concentration
+kind: feature
+inputs: trades
+operators: ratio, sum
+depends: footprint/representation, footprint/absorption-per-level
+output: scalar
+incremental: yes
+time: O(1) per trade
+memory: O(L)
+clock: updates per trade; final at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Absorption Concentration
+preview: \max_i a_i / \sum_i a_i
+---
+
+# Overlap concentration
+
+## Summary
+
+How much of the bar's matched volume sits at one level.
+
+Original Spectra draft: [footprint definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading *Absorption Concentration*, written there as $\max_i a_i/\sum_i a_i$.
+
+## Formulation
+
+Notation: $B_i$ and $S_i$ are buyer- and seller-initiated volume at level $i$ of the ladder from the bar low to the bar high, untraded ticks included as zeros; $V_i=B_i+S_i$, $\Delta_i=B_i-S_i$ (see the [footprint representation](representation.mdx)).
+
+With $a_i=\min(B_i,S_i)$,
+
+$$
+K_a=\frac{\max_i a_i}{\sum_i a_i}\in\Big[\frac1{n_+},\,1\Big],
+$$
+
+where $n_+$ is the number of levels with $a_i>0$.
+
+## Availability and numerical behaviour
+
+Undefined when no level is two-sided. Since every $a_i$ is nondecreasing within a bar, a running maximum and sum suffice. Available at bar close.
+
+## Worked example
+
+Ticks 100 to 106 carry $B = (2,5,12,9,1,6,7)$ and $S = (6,5,4,3,7,6,1)$, so $V = (8,10,16,12,8,12,8)$, $\Delta = (-4,0,8,6,-6,0,6)$ and $a=\min(B,S) = (2,5,4,3,1,6,1)$. The close is at 102.
+
+$6/22\approx0.2727$, from level 105.
+
+<FeatureDemo id="footprint/absorption-concentration" />
+
+## Variants
+
+The Herfindahl sum $\sum_i (a_i/\sum_j a_j)^2$ uses all levels instead of the maximum. The local-window version of the draft (EWMA volumes near the close) is a separate feature.
+
+## Limitations
+
+The value depends on the number of levels: a narrow bar is concentrated by construction. Calling a high value a defence node or shelf is an unverified reading. Volume overlap is computed from executions only. It does not observe resting orders, refills or cancellations, so it cannot establish that any order defended a price. See [what overlap can and cannot show](absorption-per-level.mdx).
+
+## Related
+
+[footprint representation](representation.mdx), [overlap center of mass](absorption-center-of-mass.mdx), [volume concentration](volume-concentration.mdx).

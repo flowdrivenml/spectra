@@ -1,0 +1,97 @@
+---
+status: proposed
+description: Quadratic coefficient of the least-squares parabola through the local volume profile.
+nav: Volume curvature
+kind: feature
+inputs: trades
+operators: polynomial-fit,convolution
+depends: footprint/representation, footprint/local-window-state
+output: scalar
+incremental: yes
+time: O(k) per bar close
+memory: O(P) remembered price levels
+clock: bar close
+provenance: spectra-research
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: LocalVolCurvature; bowl/peak c_v
+preview: c=\frac{\sum P_2(x)\,\tilde V_x}{\sum P_2(x)^2}
+---
+
+# Local volume curvature
+
+## Summary
+
+Quadratic coefficient of the least-squares parabola through the local volume profile.
+
+## Provenance
+
+Heading "Local Curvature of EWMA Volume Profile" of the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), local-window indicators around the close.
+
+## Inputs and notation
+
+Classified trades (price, size, aggressor side) and bar boundaries, on one fixed absolute [price grid](representation.mdx). At the close of bar $t$, $\tilde B_i$ and $\tilde S_i$ are per-price bar-clock EWMAs of buyer- and seller-initiated volume (the draft's $\tilde v^{ask}$, $\tilde v^{bid}$), $\tilde V_i=\tilde B_i+\tilde S_i$ and $\tilde\Delta_i=\tilde B_i-\tilde S_i$. With $i_c$ the close index, $x=i-i_c$ and $\mathcal I_k=\lbrace i:\lvert x\rvert\le k\rbrace$, $n=2k+1$. A window price with no recorded volume enters as zero. These are executed volumes, not resting book depth. The memory, its recursion, initialization and reset rules are defined once on [local window state](local-window-state.mdx).
+
+## Formulation
+
+Original: coefficient $c$ of $\tilde V_i=a+bi+ci^2$. On the symmetric window the fit has a closed form using the orthogonal polynomial
+
+$$P_2(x)=x^2-\frac{k(k+1)}{3},\qquad c=\frac{\sum_x P_2(x)\,\tilde V_x}{\sum_x P_2(x)^2}.$$
+
+Requires $k\ge1$. For $k=1$ it is $c=(\tilde V_{-1}-2\tilde V_0+\tilde V_1)/2$. Positive $c$ means edge-heavy (bowl); negative means centre-heavy (peak). The value does not depend on where the coordinate origin is, so fitting on $i$ or on $x$ agrees. Units are volume per level squared. This is a local polynomial least-squares filter of the kind tabulated by Savitzky and Golay (1964); the paper supports the fitting method, not any market interpretation.
+
+## Computation
+
+```text
+at each bar close:
+    update the per-price memory with the closed bar
+    read offsets -k..k around the close, using 0 for absent prices
+    evaluate the formula above
+```
+
+| Parameter | Meaning | Domain |
+| --- | --- | --- |
+| $k$ | window half-width in grid levels | integer, at least 1 unless stated |
+| $h$ | half-life of the per-price memory, in bars | positive; $\lambda=1-2^{-1/h}$ |
+
+No empirical default is proposed; demonstration values are illustrative.
+
+- **State and warm-up:** the per-price memory, plus any state named above. The memory starts at zero, the canonical convention of the [state page](local-window-state.mdx), which also gives the first-bar-seeded variant.
+- **Availability:** after the last trade of bar $t$ and the bar's closing boundary. It must not be joined to any earlier timestamp.
+- **Missing data:** unknown-side trades are not assigned to $B$ or $S$; report their volume. After a feed gap or grid change, reset the memory and warm up again.
+- **Complexity:** O(k) per bar close; memory grows with the number of remembered prices $P$ (lazy decay avoids touching all of them each bar).
+
+## Worked example
+
+Window memory at offsets $x=-2,\dots,2$ around close 100 (tick 1): $\tilde B=(2,3,5,0,12)$, $\tilde S=(6,1,5,0,4)$, so $\tilde V=(8,4,10,0,16)$ and $\tilde\Delta=(-4,2,0,0,8)$. For $k=2$, $P_2=(2,-1,-2,-1,2)$, $\sum P_2\tilde V=16-4-20+0+32=24$, $\sum P_2^2=14$, so $c=12/7\approx1.714$.
+
+## Demonstration
+
+The edited profile is read as the memory state $(\tilde B,\tilde S)$ at a bar close.
+
+<FeatureDemo id="footprint/local-volume-curvature" />
+
+## Variants
+
+Identical to the quadratic term of the [volume polynomial fit](local-volume-polyfit.mdx).
+## Limitations and validation
+
+One isolated node produces curvature whose sign depends only on its position. The draft expects redundancy with concentration and dispersion; that is an empirical question, not an algebraic identity.
+
+An automated test reproduces the worked example on the demonstration.
+
+## Implementation status
+
+Website demonstration only; no production implementation.
+
+## References
+
+A. Savitzky and M. J. E. Golay, "Smoothing and differentiation of data by simplified least squares procedures", Analytical Chemistry 36(8), 1627-1639, 1964, [doi:10.1021/ac60214a047](https://doi.org/10.1021/ac60214a047).
+
+## Related
+
+- [Polynomial fit of the local volume profile](local-volume-polyfit.mdx): all three coefficients.
+- [Local volume concentration](local-volume-concentration.mdx): another measure of peakedness.
+- [Local window state](local-window-state.mdx): the shared memory.
+- [Footprint representation](representation.mdx): grid, sides and notation.

@@ -1,0 +1,92 @@
+---
+status: proposed
+description: Distance from the close to the nearest level whose two-sided smoothed volume reaches a window percentile.
+nav: Shelf distance
+kind: feature
+inputs: trades, bars
+operators: ewma, quantile, spatial-projection
+depends: footprint/representation, footprint/local-window-state
+output: scalar
+incremental: yes
+time: O(k log k) per bar close
+memory: O(P) retained price levels
+clock: bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+preview: \min\{\lvert i-i_c\rvert:\tilde a_i\ge\tau_a\}
+---
+# Distance to Nearest High-Absorption Level
+
+## Summary
+
+Distance from the close to the nearest level whose two-sided smoothed volume reaches a window percentile.
+
+## Provenance and original definition
+
+From the original Spectra draft [footprints.md](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), section I, heading “Distance to Nearest High-Absorption Level”. Drafted formula:
+
+$$
+\min_{i\in\mathcal I_k^a}\lvert i-i_c\rvert,\ \ \mathcal I_k^a=\{i\in\mathcal I_k:\tilde a_i>\tau_a\}
+$$
+
+## Formulation
+
+The per-price smoothed volumes $\tilde B_i$ (ask side, buyer-initiated), $\tilde S_i$ (bid side, seller-initiated), $\tilde v_i=\tilde B_i+\tilde S_i$, $\tilde\delta_i=\tilde B_i-\tilde S_i$, the close level $i_c$ and the window $\mathcal I_k=\{i:\lvert i-i_c\rvert\le k\}$ are defined once on [local window state](local-window-state.mdx).
+
+$$d_a=\min\{\,\lvert i-i_c\rvert:\ i\in\mathcal I_k,\ \tilde a_i\ge\tau_a,\ \tilde a_i\gt0\,\},\qquad\tau_a=Q_q\bigl(\{\tilde a_j\}_{j\in\mathcal I_k}\bigr)$$
+
+with $Q_q$ the nearest-rank quantile. This is the corrected form.
+
+## Corrections, alternatives and interpretation
+
+The draft uses the strict test $\tilde a_i \gt \tau_a$ and suggests the window's 90th percentile. Under nearest rank, a window of fewer than ten levels has $Q_{0.9}$ equal to its maximum, so the strict set is **always empty** for $k\le4$. The test $\ge\tau_a$ together with $\tilde a_i \gt 0$ fixes that. An interpolated percentile avoids emptiness in some cases but not under ties. A threshold taken from past bars is another option and needs a warm-up. Distance 0, the close level itself, is allowed.
+
+## Parameters
+
+| Symbol | Unit | Domain | Default |
+| --- | --- | --- | --- |
+| $k$ | levels | integer $\ge1$ | none justified |
+| $h$ | bars | $\gt0$ | none justified; see [window state](local-window-state.mdx) |
+| $q$ | fraction | $0\lt q\lt1$ | 0.9 (drafted suggestion) |
+
+## State, timing and missing data
+
+Reads the shared state after the closing bar has been folded in, then scans at most $2k+1$ levels (O(k log k) per bar close). Available at bar close, never intrabar, because both the state update and $i_c$ need the completed bar. It keeps no state of its own. It is undefined until the state has a first bar and after a gap reset; warm-up and reset rules are those of the [window state](local-window-state.mdx).
+
+## Worked example
+
+Shared fixture: close at tick 103, $k=3$, state values as ask/bid for ticks 100 to 106: $2/8$, $1/1$, $3/3$, **$5/3$**, $0/0$, $10/4$, $5/3$. A level at tick 107 lies outside the window. Totals $\tilde v=(10,2,6,8,0,14,8)$, delta $\tilde\delta=(-6,0,0,2,0,6,2)$. $\tilde a=(2,1,3,3,0,4,3)$, $Q_{0.9}$ is the 7th of seven sorted values, 4. Only tick 105 reaches it: $d_a=2$. The drafted strict rule finds nothing.
+
+Result: $2$ levels.
+
+## Demonstration
+
+<FeatureDemo id="footprint/local-distance-to-nearest-high-absorption-level" />
+
+## Output
+
+One scalar per bar: integer in $\{0,\dots,k\}$, undefined if the window has no two-sided volume.
+
+## Limitations
+
+The threshold is relative: some level always qualifies when any two-sided volume exists, however small.
+
+## Validation
+
+- Defined whenever the local absorption is positive.
+- Raising q never shortens the distance.
+- Appending later trades leaves every published value unchanged.
+
+## Implementation status
+
+Specification and website demonstration only; Spectra has no engine implementation.
+
+## References
+
+- R. J. Hyndman and Y. Fan. Sample Quantiles in Statistical Packages. The American Statistician 50(4), 361–365, 1996. [doi:10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566). Catalogue of sample-quantile conventions.
+
+## Related
+
+[local strength of nearest absorption shelf](local-strength-of-nearest-absorption-shelf.mdx), [local absorption concentration](local-absorption-concentration.mdx), [node count above percentile threshold](node-count-above-percentile-threshold.mdx).

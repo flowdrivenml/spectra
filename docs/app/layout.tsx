@@ -12,6 +12,7 @@ import "./bench-architecture.css";
 import "./bench-measurement.css";
 import "./bench-optimization.css";
 import "./bench-systems.css";
+import "./features.css";
 
 export const metadata = {
   title: { default: "Spectra", template: "%s · Spectra" },

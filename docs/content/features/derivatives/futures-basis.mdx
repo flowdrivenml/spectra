@@ -1,0 +1,71 @@
+---
+status: proposed
+description: Premium of a dated future over spot, raw and annualised by time to expiry.
+kind: feature
+inputs: quotes, multi-venue
+operators: ratio
+depends: structural/mid-price
+output: scalar
+incremental: yes
+time: O(1) per update
+memory: O(1)
+clock: quote updates of either leg
+provenance: established-indicator
+review: verified
+fitted: no
+implementation: demonstration
+aliases: annualised basis
+preview: (F/S-1)/\tau
+---
+
+# Futures basis
+
+## Summary
+
+The carry implied by the futures price.
+
+## Formulation
+
+$$
+B_t=F_t-S_t,\qquad b_t=\frac{F_t/S_t-1}{\tau_t}
+$$
+
+with $\tau_t>0$ the time to expiry in years, here days divided by 365. $b_t$ is a simple annualised rate; the continuously compounded form $\ln(F_t/S_t)/\tau_t$ is a different number and must be named.
+
+Under frictionless cost-of-carry, $F=Se^{(r-q)\tau}$ for financing rate $r$ and yield $q$. The observed basis also contains margin, access and credit effects, and on inverse contracts convexity of the payoff.
+
+## Inputs
+
+Future and spot quotes, expiry timestamp, day count.
+
+## Algorithm, state and complexity
+
+$O(1)$ per update.
+
+## Temporal behaviour and missing data
+
+As-of join. Near expiry $\tau\to0$ magnifies quote noise without bound: declare a minimum $\tau$ below which $b_t$ is undefined. A change of contract (roll) is a new series.
+
+## Worked example
+
+$F=10100$, $S=10000$, 30 days: $B=100$ and $b=0.01\times365/30\approx12.17\%$ a year.
+
+## Demonstration
+
+<FeatureDemo id="derivatives/futures-basis" />
+
+## Limitations
+
+Annualizing a short-dated premium extrapolates it; it is not an achievable return.
+
+## Validation
+
+$b=0$ when $F=S$; invariant to the currency unit.
+
+## References
+
+- Working, H. (1949). The theory of price of storage. *American Economic Review*, 39(6), 1254–1262.
+
+## Implementation status
+
+Proposed for Spectra; website demonstration only.

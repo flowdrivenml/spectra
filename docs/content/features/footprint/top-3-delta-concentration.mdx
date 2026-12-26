@@ -1,0 +1,93 @@
+---
+status: proposed
+description: The share of total absolute level delta held by the three most imbalanced price levels, adjacent or not.
+nav: Top-3 delta concentration
+kind: feature
+inputs: trades
+operators: absolute-value, quantile, ratio
+depends: footprint/representation
+output: scalar
+incremental: delayed
+time: O(L log L) at close
+memory: O(L)
+clock: trade updates, published at bar close
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: Top3DeltaConcentration
+preview: (\lvert\Delta\rvert_{(1)}+\lvert\Delta\rvert_{(2)}+\lvert\Delta\rvert_{(3)})/A
+---
+# Top-3 Delta Concentration
+
+## Summary
+
+How much of the per-level imbalance is carried by its three largest levels.
+
+## Provenance
+
+Original Spectra draft, [footprint feature definitions](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/footprints.md), heading “Top-3 Delta Concentration”. The original formula, in its notation $v_i^{bid}, v_i^{ask}, \delta_i, v_i$:
+
+$$
+\frac{\lvert\delta\rvert_{(1)}+\lvert\delta\rvert_{(2)}+\lvert\delta\rvert_{(3)}}{\sum_i\lvert\delta_i\rvert}
+$$
+
+## Formulation
+
+Inputs are the per-level aggressive buy volume $B_i$ (original $v_i^{ask}$) and sell volume $S_i$ (original $v_i^{bid}$) of the [footprint representation](representation.mdx), with $V_i=B_i+S_i$ and $\Delta_i=B_i-S_i$ (original $\delta_i$).
+
+$$
+C_\Delta^{(3)}=\frac{\sum_{k=1}^{\min(3,L)}\lvert\Delta\rvert_{(k)}}{A},\qquad
+C_\Delta\le C_\Delta^{(3)}\le 1,
+\qquad
+\min\!\Big(1,\frac3m\Big)\le C_\Delta^{(3)}
+$$
+
+$\lvert\Delta\rvert_{(k)}$ is the $k$-th largest absolute delta and $m$ the number of unbalanced levels.
+
+**Clarification.** The draft says this captures multi-level clustering. The three largest levels are chosen by size and may be far apart, so the value measures concentration in few levels, not spatial clustering.
+
+## Algorithm
+
+Keep the three largest absolute values during one scan at the close; a full sort is unnecessary.
+
+## Missing data and numerical behaviour
+
+Exactly 1 when three or fewer levels are unbalanced, which is common in short bars. With fewer than three levels, sum those that exist. Undefined when $A=0$. Ties do not affect the value.
+
+## Worked example
+
+Shared fixture, one-tick buckets, close $102$:
+
+| Price | 100 | 101 | 102 | 103 | 104 |
+| --- | --- | --- | --- | --- | --- |
+| $B_i$ | 2 | 12 | 9 | 0 | 6 |
+| $S_i$ | 8 | 8 | 1 | 0 | 4 |
+
+$(8+6+4)/20=0.9$.
+
+## Demonstration
+
+Edit the level volumes to see the value change.
+
+<FeatureDemo id="footprint/top-3-delta-concentration" />
+
+## Variants
+
+**Contiguous variant**: maximize the sum over three adjacent ladder levels. That one does measure spatial clustering and is a different feature. A general top-$k$ form takes $k$ as a parameter.
+
+## Limitations
+
+The draft's statement that it is more stable than the maximum alone is untested.
+
+## Validation
+
+Never below delta concentration and equal to one for three or fewer unbalanced levels.
+
+## Implementation status
+
+Specification and website demonstration only; not implemented in Spectra. Timing, resets and gap handling follow the [representation](representation.mdx#temporal-behaviour): the value is final when the bar closes.
+
+## Related
+
+[Delta concentration](delta-concentration.mdx), [top-3 volume concentration](top-3-volume-concentration.mdx).

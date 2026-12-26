@@ -1,0 +1,73 @@
+---
+status: proposed
+description: Why accumulated state must not be moved between relative buckets, and how differences across moving grids mislead.
+nav: Reprojection and grid alignment
+kind: method
+inputs: trades,l2
+operators: spatial-projection
+depends: spatial/price-grids
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(1)
+clock: book update
+provenance: new-extension
+review: corrected
+fitted: no
+implementation: demonstration
+aliases: grid alignment; coordinate distortion
+preview: \Delta Y=\text{market}+\text{coordinate}
+---
+
+# Reprojection and grid alignment
+
+## Summary
+
+Accumulating in absolute coordinates and projecting once is exact. Repeatedly reallocating an already bucketed relative state when the mid changes is not: the exact prices inside a bucket are gone.
+
+## Formulation
+
+Exact projection at time $t$:
+
+$$
+Y_t[b] = \sum_{p \,:\, \lfloor (p - m_t)/w \rfloor = b} X_t[p]
+$$
+
+Reallocation keeps only $Y$ and, on a mid change from $m$ to $m'$, moves the whole of bucket $b$ to the bucket of its centre:
+
+$$
+b' = \Big\lfloor \frac{m + (b + \tfrac12) w - m'}{w} \Big\rfloor
+$$
+
+If the mid moves in steps smaller than $w/2$, then $b' = b$ every time and the mass **never moves**, however far the price travels. Other rules (splitting mass proportionally) conserve totals but smear it wider at every step.
+
+## Differences across moving grids
+
+For a relative state, $Y_t[b] - Y_{t-1}[b]$ mixes two effects:
+
+$$
+Y_t[b] - Y_{t-1}[b] = \underbrace{\big(\Pi_{m_t} X_t - \Pi_{m_t} X_{t-1}\big)[b]}_{\text{market change}}
++ \underbrace{\big(\Pi_{m_t} X_{t-1} - \Pi_{m_{t-1}} X_{t-1}\big)[b]}_{\text{coordinate change}}
+$$
+
+with $\Pi_r$ the projection relative to $r$. Only the first term can contain market change (additions, cancellations and executions; levels entering or leaving coverage also appear there and must be excluded). Liquidity provision and withdrawal must therefore be computed per absolute price and projected afterwards.
+
+## Worked example
+
+10 units trade at 101 while the mid is 100, with $w=4$. The mid then steps to 101, 102, 103, 104. Exact projection shows the 10 in bucket 0 until the mid passes 101, then in bucket $-1$: values 0, 10, 10, 0, 0, 0. Reallocation reports 0, 10, 10, 10, 10, 10.
+
+## Demonstration
+
+<FeatureDemo id="spatial/reprojection" />
+
+## Cost
+
+Exact projection costs $O(P)$ at each emission. Reallocation costs $O(B)$ per mid change and is wrong. If projection is too slow, keep a tick array and sum ranges with prefix sums.
+
+## Related
+
+[Price grids](price-grids.mdx) · [Relative price grid](relative-price-grid.mdx) · [Liquidity provision and withdrawal](../liquidity/liquidity-provision-withdrawal.mdx) · [Liquidity migration](liquidity-migration.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Website demonstration code only; no Spectra engine implementation.

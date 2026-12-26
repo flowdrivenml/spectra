@@ -1,0 +1,67 @@
+---
+status: proposed
+description: Indicator that the volatility rank is below 0.1.
+kind: feature
+inputs: features
+operators: quantile
+depends: volatility/vol-quantile-rank
+output: event
+incremental: yes
+time: O(1) after the rank
+memory: O(w) shared with the rank
+clock: completed bar
+provenance: spectra-research
+review: verified
+fitted: no
+implementation: demonstration
+aliases: vol_bottom_decile_flag
+preview: \mathbf{1}[q_t<0.1]
+---
+
+# Volatility bottom-decile flag
+
+## Summary
+
+Marks compressed volatility. That compression anticipates expansion is a hypothesis.
+
+## Provenance
+
+`vol_bottom_decile_flag` in the [original Spectra draft](https://github.com/flowdrivenml/finthesis/blob/e8e191bbcfffab3726f6df478be170bd51e1e2dc/engineering/draft/spectra/features/volatility.md), heading “vol_bottom_decile_flag”.
+
+## Formulation
+
+$$\mathbf{1}[q_t<0.1]$$
+
+Since $q_t\ge1/w$, **this flag can never fire for $w\le 10$**. It is not the mirror image of the top flag: the current value is counted at the top but the comparison is strict at the bottom. A mid-rank convention makes the two symmetric.
+
+## State, timing and missing data
+
+A stateless comparison on the current rank; its warm-up, window memory and gap reset are those of the rank. Null rank gives a null flag, not 0.
+
+## Edge cases and limitations
+
+Silently always 0 for short windows; validate $w > 10$ or change the convention.
+
+## Worked example
+
+Values 10 down to 1, $w=10$: the current value is the minimum, yet $q=0.1$ and the flag is 0.
+
+## Demonstration
+
+<FeatureDemo id="volatility/vol-bottom-decile-flag" />
+
+## Output
+
+`vol_bottom_decile_flag`, unit: flag (0 or 1), one value per completed bar, available at its close.
+
+## Validation
+
+With $w=20$ it fires for the minimum.
+
+## Implementation status
+
+Documentation and a website demonstration only. Spectra has no engine implementation, and none was found in the FinThesis code, so nothing here is measured or validated on market data.
+
+## Related
+
+[Top-decile flag](vol-top-decile-flag.mdx).

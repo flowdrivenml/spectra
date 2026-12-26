@@ -1,0 +1,49 @@
+---
+status: proposed
+description: Size executed against each price level, the trade side of the level history.
+nav: Executed volume by price
+kind: feature
+inputs: trades
+operators: cumulative-sum
+depends: spatial/cumulative-liquidity-history
+output: field
+incremental: yes
+time: O(1) per event
+memory: O(P)
+clock: trade
+provenance: established-math
+review: verified
+fitted: no
+implementation: none
+aliases: volume at price
+preview: E_c(p)=\sum q_i
+---
+
+# Executed volume by price
+
+## Formulation
+
+$$
+E_{c,t}(p) = \sum_{i \le t \,:\, p_i = p,\; s_i = s(c)} q_i, \qquad s(\text{bid}) = -1,\; s(\text{ask}) = +1
+$$
+
+A sell aggressor executes against bids. $E_{bid} + E_{ask}$ at a price is the unsigned volume of a [footprint](../footprint/representation.mdx) on the tick grid and $E_{ask} - E_{bid}$ its delta. This page adds only the level-history use: executions as a term of the conservation identity.
+
+## Attribution problems
+
+- Unknown aggressor side: keep a third total; do not guess silently (see [trade direction](../structural/trade-direction.mdx)).
+- Hidden size executes at a price without ever being displayed.
+- Trade and depth feeds are separate; a trade can be attributed to the neighbouring interval.
+- Aggregated trade prints and liquidation or block prints may not correspond to book executions.
+
+## Example
+
+Sells of 6 and 2 and a buy of 5, all at 99: $E_{bid} = 8$, $E_{ask} = 5$ (the two sides occurred at different times; a price is never bid and ask at once).
+
+## Related
+
+[Cumulative history](cumulative-liquidity-history.mdx) · [Liquidity consumption](../liquidity/liquidity-consumption.mdx) · [Signed volume](../structural/signed-volume.mdx)
+
+## Implementation status
+
+<Status value="proposed" />. Not implemented in Spectra.
