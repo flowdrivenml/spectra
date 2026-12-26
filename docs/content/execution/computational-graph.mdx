@@ -10,6 +10,8 @@ A request such as "VPIN, bar OFI, Kyle's lambda and spread on dollar bars" descr
 
 <DependencyExplorer />
 
+VPIN takes two nodes. The raw series advances when a volume bucket completes; the `VPIN` feature reads it at bar close and adds the value's age and validity. Changing the output clock invalidates the second, not the first. See [VPIN alignment](../features/toxicity/vpin.mdx#alignment-with-another-clock).
+
 ## Nodes
 
 | Node | State | Example |

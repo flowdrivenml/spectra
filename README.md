@@ -1,0 +1,114 @@
+<p align="center">
+  <img src="docs/content/assets/brand/emblem.webp" width="420" alt="Spectra emblem: a serpent coiled around a candlestick inside a triangle, beneath a watching eye">
+</p>
+
+<h1 align="center">Spectra</h1>
+
+<p align="center">
+  <em>Vide quod latet</em> · See what the tape hides
+</p>
+
+<p align="center">
+  <strong>A high-performance Rust engine for market microstructure computation, feature engineering and market visualization.</strong><br>
+  Proposed architecture: the engine is not implemented yet.
+</p>
+
+<p align="center">
+  <a href="https://flowdrivenml.github.io/spectra/"><strong>Documentation website</strong></a> ·
+  <a href="https://flowdrivenml.github.io/spectra/proposal/executive-summary/">Proposal</a> ·
+  <a href="https://flowdrivenml.github.io/spectra/features/sampling/laboratory/">Sampling laboratory</a> ·
+  <a href="https://flowdrivenml.github.io/spectra/collaboration/start-here/">Start here to collaborate</a>
+</p>
+
+## Status
+
+| Part                               | State                                                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Design proposal and specifications | Published on the [documentation website](https://flowdrivenml.github.io/spectra/), open for discussion |
+| Rust engine                        | **Not implemented**                                                                                    |
+| Sampling demonstrations            | Reference code in [`docs/`](docs/) for the website only, not the engine                                |
+| Earlier Python toolkit             | Kept as legacy in [`legacy/python-v1/`](legacy/python-v1/)                                             |
+
+No performance figure is claimed: nothing has been benchmarked. No license has been adopted for the repository yet; [Apache-2.0 is proposed](https://flowdrivenml.github.io/spectra/collaboration/licensing-and-independence/).
+
+## Proposed architecture
+
+```mermaid
+flowchart LR
+    A[Recordings and feeds] --> B[Preparation]
+    B --> C[Market state]
+    B --> D[Sampling]
+    C --> E[Features]
+    D --> E
+    E --> F[Research environments]
+    E --> G[Visualization]
+```
+
+Acquisition, statistical selection, models and trading stay outside the engine. See the [proposed architecture](https://flowdrivenml.github.io/spectra/proposal/architecture/).
+
+## Existing engineering foundations
+
+Spectra would not start from nothing, and most of it does not exist yet. Nothing has been moved into this repository.
+
+| Source                                                                         | What it offers                                               | Proposed relationship   |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------ | ----------------------- |
+| [FinThesis](https://github.com/flowdrivenml/finthesis)                         | Rust normalization, merge, order book and Parquet processing | Extract and adapt       |
+| [Toxicflow](https://github.com/FaiyazEnayet/toxicflow), an independent project | Indicators, causal replay, gap handling, verification method | Reference and benchmark |
+| [Legacy Spectra](legacy/python-v1/)                                            | Python feature experience and architecture lessons           | Redesign                |
+
+Details: [component matrix](https://flowdrivenml.github.io/spectra/foundations/component-matrix/).
+
+## Sampling methodologies
+
+A sampling rule decides when a row is emitted. The catalogue specifies 24 constructions:
+
+| Family         | Constructions                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Standard       | [time](https://flowdrivenml.github.io/spectra/features/sampling/time-bars/), [tick](https://flowdrivenml.github.io/spectra/features/sampling/tick-bars/), [volume](https://flowdrivenml.github.io/spectra/features/sampling/volume-bars/), [dollar](https://flowdrivenml.github.io/spectra/features/sampling/dollar-bars/)                                                                                                                                                                                |
+| Imbalance      | [tick](https://flowdrivenml.github.io/spectra/features/sampling/tick-imbalance-bars/), [volume](https://flowdrivenml.github.io/spectra/features/sampling/volume-imbalance-bars/), [dollar](https://flowdrivenml.github.io/spectra/features/sampling/dollar-imbalance-bars/)                                                                                                                                                                                                                               |
+| Run            | [tick](https://flowdrivenml.github.io/spectra/features/sampling/tick-run-bars/), [volume](https://flowdrivenml.github.io/spectra/features/sampling/volume-run-bars/), [dollar](https://flowdrivenml.github.io/spectra/features/sampling/dollar-run-bars/)                                                                                                                                                                                                                                                 |
+| Price movement | [range](https://flowdrivenml.github.io/spectra/features/sampling/range-bars/), [directional change](https://flowdrivenml.github.io/spectra/features/sampling/directional-change-bars/), [CUSUM](https://flowdrivenml.github.io/spectra/features/sampling/cusum-bars/)                                                                                                                                                                                                                                     |
+| Absorption     | [absorption imbalance](https://flowdrivenml.github.io/spectra/features/sampling/absorption-imbalance-bars/), [absorption run](https://flowdrivenml.github.io/spectra/features/sampling/absorption-run-bars/)                                                                                                                                                                                                                                                                                              |
+| Generalized    | [event count](https://flowdrivenml.github.io/spectra/features/sampling/event-count-bars/), [order flow imbalance](https://flowdrivenml.github.io/spectra/features/sampling/order-flow-imbalance-bars/), [price variation](https://flowdrivenml.github.io/spectra/features/sampling/price-variation-bars/), [liquidity turnover](https://flowdrivenml.github.io/spectra/features/sampling/liquidity-turnover-bars/), [surprisal](https://flowdrivenml.github.io/spectra/features/sampling/surprisal-bars/) |
+| Experimental   | [two-sided volume](https://flowdrivenml.github.io/spectra/features/sampling/two-sided-volume-bars/), [spread recovery](https://flowdrivenml.github.io/spectra/features/sampling/spread-recovery-bars/), [liquidity cost](https://flowdrivenml.github.io/spectra/features/sampling/liquidity-cost-bars/), [cross-venue divergence](https://flowdrivenml.github.io/spectra/features/sampling/cross-venue-divergence-bars/)                                                                                  |
+
+Absorption bars build on the [absorption impulse](https://flowdrivenml.github.io/spectra/features/sampling/absorption-impulse/). Start with the [overview](https://flowdrivenml.github.io/spectra/features/sampling/), or [define your own rule](https://flowdrivenml.github.io/spectra/features/sampling/custom-rules/).
+
+## Feature engineering
+
+Features are specified before they are coded: inputs, state, parameters, availability time and validity. Planned families are [structural data](https://flowdrivenml.github.io/spectra/features/structural-data/), [spatial representations](https://flowdrivenml.github.io/spectra/features/spatial/), [order flow](https://flowdrivenml.github.io/spectra/features/order-flow/), [liquidity and market impact](https://flowdrivenml.github.io/spectra/features/liquidity-and-impact/), [toxicity](https://flowdrivenml.github.io/spectra/features/toxicity/) and [statistical operators](https://flowdrivenml.github.io/spectra/features/statistical-operators/).
+
+## Execution engine
+
+A proposed [computation graph](https://flowdrivenml.github.io/spectra/execution/computational-graph/) calculates shared upstream work once, for historical and incrementally supplied events, within a memory budget. Scheduler and hardware backend are [undecided](https://flowdrivenml.github.io/spectra/execution/). The first experiment is a [benchmark on Toxicflow's parameter grid](https://flowdrivenml.github.io/spectra/execution/benchmarking/).
+
+## Visualization engine
+
+A later, exploratory component for [replay and market views](https://flowdrivenml.github.io/spectra/visualization/) over events, book state, boundaries and features.
+
+## Development roadmap
+
+Proposed order, without dates. Each step depends on the [open decisions](https://flowdrivenml.github.io/spectra/decisions/).
+
+1. Review specifications and record decisions.
+2. Run the first benchmark: shared intermediates with exact output parity.
+3. Fix the canonical event, state and validity contracts.
+4. Implement sampling and a first set of features, with reference tests.
+5. Build the execution engine: graph, scheduling, memory limits, incremental parity.
+6. Add replay and visualization.
+
+## Collaboration
+
+Contributions to mathematics, data engineering, Rust performance, verification and visualization are welcome, as is disagreement with the proposal.
+
+- [Start here](https://flowdrivenml.github.io/spectra/collaboration/start-here/): the immediate proposal on one page.
+- [Open questions](https://flowdrivenml.github.io/spectra/decisions/): the decision register.
+- [Collaboration and governance](https://flowdrivenml.github.io/spectra/collaboration/): a proposal, not an agreement.
+
+## Legacy Python implementation
+
+[`legacy/python-v1/`](legacy/python-v1/) holds the original market data aggregation toolkit: exchange adapters, price-level aggregation and cross-exchange synthesis. Its [README](legacy/python-v1/README.md) includes a postmortem of its fixed one-minute bars. It is separate from the proposed engine.
+
+## Working on the documentation
+
+The website is in [`docs/`](docs/); see the [contributor guide](docs/README.md).

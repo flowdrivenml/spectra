@@ -66,7 +66,7 @@ const overview: GraphSpec = {
       kind: "sampling",
       label: "Sampling",
       summary:
-        "Decides when features are emitted: time, activity or imbalance.",
+        "Decides when rows are emitted: time, activity or imbalance. A feature with its own clock, such as VPIN on volume buckets, is read at these boundaries together with its age.",
       outputs: "Sample boundaries",
       href: "/features/sampling/",
     },
@@ -381,12 +381,14 @@ const computation: GraphSpec = {
     buckets: {
       kind: "sampling",
       label: "Volume buckets",
-      summary: "Equal-volume boundaries over the trade stream.",
+      summary:
+        "Raw equal-volume buckets built from the trades. VPIN's own clock, independent of the output clock.",
     },
     bars: {
       kind: "sampling",
       label: "Bar boundaries",
-      summary: "The sampling clock of the output table.",
+      summary:
+        "The sampling clock of the output table. Changing it leaves volume buckets and the raw VPIN series valid.",
     },
     ofi: {
       kind: "operator",
@@ -399,9 +401,17 @@ const computation: GraphSpec = {
       summary: "Change of the mid-price over each bar.",
     },
     vpin: {
+      kind: "operator",
+      label: "Raw VPIN series",
+      summary:
+        "Rolling mean of bucket imbalance, computed each time a volume bucket completes.",
+      href: "/features/toxicity/vpin/",
+    },
+    vpinBar: {
       kind: "feature",
       label: "VPIN",
-      summary: "Rolling mean of bucket imbalance.",
+      summary:
+        "The latest raw value completed by each bar boundary, with its observation age and validity. Only this node depends on the output clock.",
       href: "/features/toxicity/vpin/",
     },
     ofiBar: {
@@ -427,6 +437,8 @@ const computation: GraphSpec = {
     ["trades", "signed"],
     ["signed", "buckets"],
     ["buckets", "vpin"],
+    ["vpin", "vpinBar"],
+    ["bars", "vpinBar"],
     ["trades", "bars"],
     ["depth", "book"],
     ["book", "quotes"],

@@ -1,20 +1,39 @@
 ---
 status: proposed
 nav: Benchmarking
-description: A first benchmark based on Toxicflow's E5 parameter grid, with verified repeated work and a measurement plan.
+description: A first benchmark using Toxicflow's E5 parameter grid on a new recording, with exact parity and counted repeated work.
 note: Benchmark proposal · nothing has been measured
 ---
 # Benchmarking strategies
 
-A first benchmark should be small, already defined by someone else and easy to check. Toxicflow's E5 robustness run is such a candidate. **No measurements have been made for this page.**
+A first benchmark should be small, already defined by someone else and easy to check. The parameter grid of Toxicflow's E5 robustness run is such a candidate. **No measurements have been made for this page.**
 
-## The workload
+## Status of the original data
 
-[`examples/e5_robustness.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/examples/e5_robustness.rs) and [`src/robustness.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/robustness.rs), read at commit `19b5ce2`. For each of 4 training and 6 test sessions, it evaluates 15 preregistered configurations of bucket count, VPIN window, bar length, lambda window and VPIN gate.
+E5 ran on recorded BTCUSDT sessions that are not in the repository. Toxicflow's [archive register](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/experiments/evidence/archive.json) and [README](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/README.md) class `e5-robustness`, with the campaign it reuses, as **archived, not reproducible from the repository**. The [grid](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/experiments/e5/grid.json), [runner](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/examples/e5_robustness.rs) and [results packet](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/experiments/e5/results.json) are committed; the inputs are not.
+
+The benchmark therefore needs either the original recordings, obtained explicitly from the maintainer, or a new recording. **A new recording makes a new engineering experiment.** It is not a reproduction of the archived findings, and its numbers are not compared with them. The frozen study stays as it is.
+
+## Proposed procedure
+
+1. Keep the 15 configurations of the E5 grid unchanged.
+2. Record a suitable new real market session set, or obtain the original recordings.
+3. Record immutable dataset identities: a SHA-256 of every input file, with venue, symbol and time range.
+4. Run the reference implementation, Toxicflow at commit `19b5ce2`, unmodified. Run it twice and confirm identical output.
+5. Run the optimized implementation on the identical input files.
+6. Require **exact** parity with the reference in the agreed environment (hardware architecture, operating system, toolchain, dependency lock, build flags). Any difference is a failure to be explained, not a tolerance to be widened.
+7. Measure run time and memory.
+8. Publish the method, the dataset identities and the results.
+
+The runner accepts only a grid file whose configurations equal the grid compiled into the library, and only sessions named in that file. A new recording thus needs a copy of the grid file, outside the frozen study, with the same configurations and the new session names. The split into 4 training and 6 test sessions can be kept: the VPIN gate is then calibrated on the new training sessions.
 
 ## Repeated work
 
-Calls per session inside the grid loop, against distinct inputs to each call:
+Read from the [runner](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/examples/e5_robustness.rs) and [`robustness.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/robustness.rs) at commit `19b5ce2`.
+
+### Main grid
+
+Calls per session inside the grid loop, against distinct inputs:
 
 | Computation | Depends on | Calls | Distinct |
 | --- | --- | ---: | ---: |
@@ -24,13 +43,27 @@ Calls per session inside the grid loop, against distinct inputs to each call:
 | `kyle_lambda_robust` | bar length, lambda window | 15 | 5 |
 | `run_mm` | bucket count, window, gate | 15 | 11 |
 
-`run_mm` does not read bar length or lambda window, so four configurations repeat the default simulation. The bar diagnostics before the grid also build OFI events once per bar length, although they do not depend on it, and rebuild flow bars the grid builds again.
+`run_mm` does not read bar length or lambda window, so four configurations repeat the default simulation. It builds its own buckets from a frozen calibration volume, so it cannot share the whole-session buckets above.
 
-These are **counts of calls**, derived from the source. They are not a speedup estimate: the calls differ in cost, and reading and hashing files may dominate these short sessions.
+### Calibration and diagnostics
+
+These run in addition to the grid and are not part of the 15 configurations:
+
+| Calculation | When | What it does |
+| --- | --- | --- |
+| Gate calibration | Each training session, once | Default buckets and VPIN, pooled for the 90th percentile |
+| Bar diagnostics | Each session, for 3 bar lengths | Flow bars, lambda, OFI, lead-lag, ablation |
+| Timestamp and bar shift controls | Each session, for 3 bar lengths | Lambda on deliberately misaligned data |
+| Calibrated-gate simulation | Each test session, once | One extra `run_mm` on the default configuration |
+| Walk-forward check | Each test session, once | A separate dataset and model |
+
+The diagnostics call `ofi_events` once per bar length although it does not depend on it, and build unshifted flow bars that the grid builds again.
+
+These are **counts of calls** derived from the source. Fewer distinct computations is an analytical opportunity, not a measured runtime improvement: the calls differ in cost, and reading and hashing files may dominate short sessions.
 
 ## Comparisons
 
-1. The existing implementation, unmodified.
+1. The reference implementation, unmodified.
 2. Sequential execution with shared intermediates.
 3. Parallel execution with shared intermediates.
 4. Alternative scheduling strategies.
@@ -48,14 +81,15 @@ These are **counts of calls**, derived from the source. They are not a speedup e
 | Data traversals | Passes over each dataset |
 | Intermediate reuse | Hits and distinct computations |
 | Scaling | With workers and with parameter count |
-| Numerical parity | Against the existing results file |
+| Numerical parity | Against the reference output on the same input hashes |
 
 ## Rules
 
 - The frozen study, its grid and its published results are **not modified**. Benchmark work happens in a separate copy.
-- The reference is the existing output on identical input hashes. Differences are explained, not tolerated silently.
+- The reference output is produced by running the reference on the benchmark's own input. The archived `results.json` is not a parity target.
+- Shared computation must preserve the order of floating-point operations, or parity fails.
 - State hardware, toolchain, build flags and dataset identity with every number.
 - A larger, synthetic or concatenated workload may be needed to measure scaling. It is labelled as such and not mixed with research results.
 - Publish results that show no improvement.
 
-See [D015](../decisions/index.mdx#d015-initial-benchmark-selection).
+General floating-point tolerances are a [separate question](consistency.mdx). See [D015](../decisions/index.mdx#d015-initial-benchmark-selection).

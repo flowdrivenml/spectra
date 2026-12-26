@@ -57,7 +57,53 @@ export const targets = {
 
 export type Target = keyof typeof targets;
 
-export type Component = {
+export const priorities = [
+  "First experiment",
+  "Foundation",
+  "Core engine",
+  "Later",
+  "Not in Spectra",
+] as const;
+
+export const complexities = ["Low", "Moderate", "High"] as const;
+
+/** Decisions of the register that components depend on. */
+export const decisions = {
+  D001: "Canonical market event representation",
+  D002: "Sampling and feature computation separation",
+  D003: "Intermediate dataset persistence",
+  D004: "Computational graph representation",
+  D005: "CPU scheduling architecture",
+  D007: "Numerical parity requirements",
+  D008: "Visualization engine boundaries",
+  D009: "Cross-instrument synchronization",
+  D010: "Liquidity provision and withdrawal",
+  D011: "Continuous and sampled feature states",
+  D012: "Cache invalidation",
+  D013: "Feature specification standard",
+  D014: "Historical and incremental consistency",
+  D015: "Initial benchmark selection",
+} as const;
+
+export type Decision = keyof typeof decisions;
+
+/** Site-relative route of a decision in the register. */
+export const decisionHref = (id: Decision) =>
+  `/decisions/#${id.toLowerCase()}-${decisions[id].toLowerCase().replaceAll(" ", "-")}`;
+
+/** Proposed planning attributes. Qualitative on purpose: no estimates. */
+export type Plan = {
+  priority: (typeof priorities)[number];
+  complexity: (typeof complexities)[number];
+  /** Why that complexity class was assigned. */
+  why: string;
+  verification: string;
+  decisions: Decision[];
+  /** Pages of this site, as routes without slashes at the ends. */
+  docs: string[];
+};
+
+export type Component = Plan & {
   name: string;
   origin: Origin;
   category:
@@ -84,7 +130,299 @@ export type Component = {
   question: string;
 };
 
-const c = (component: Component) => component;
+const plans: Record<string, Plan> = {
+  "Trade and depth normalization pipeline": {
+    priority: "Foundation",
+    complexity: "High",
+    why: "The record core has to be separated from job, registry and publication code.",
+    verification: "Same canonical output as FinThesis on shared fixtures.",
+    decisions: ["D001"],
+    docs: [
+      "foundations/finthesis-normalization",
+      "foundations/finthesis-crates",
+    ],
+  },
+  "Exchange format decoders": {
+    priority: "Foundation",
+    complexity: "Moderate",
+    why: "The code is self-contained apart from shared error and configuration types.",
+    verification:
+      "Existing decoder tests plus malformed-input cases per format.",
+    decisions: ["D001"],
+    docs: ["foundations/finthesis-normalization"],
+  },
+  "Value normalization": {
+    priority: "Foundation",
+    complexity: "Low",
+    why: "A leaf module that depends only on validation and canonical types.",
+    verification:
+      "Known-answer cases for decimals, units, sides and timestamps, including rejections.",
+    decisions: ["D001"],
+    docs: ["foundations/finthesis-normalization"],
+  },
+  "Canonical market types": {
+    priority: "Foundation",
+    complexity: "High",
+    why: "Every later stage depends on the representation, so a change spreads everywhere.",
+    verification: "Lossless round trip from both source representations.",
+    decisions: ["D001"],
+    docs: [
+      "foundations/finthesis-conversion-and-state",
+      "proposal/architecture",
+    ],
+  },
+  "K-way merge core": {
+    priority: "Foundation",
+    complexity: "Low",
+    why: "Already a separate crate with one dependency.",
+    verification:
+      "Existing tests, plus determinism under ties and file splits.",
+    decisions: ["D009"],
+    docs: ["foundations/finthesis-merge"],
+  },
+  "Merge execution and publication": {
+    priority: "Later",
+    complexity: "High",
+    why: "Execution is tied to prepared FinThesis jobs and publication.",
+    verification:
+      "Identical merged order against FinThesis on the same inputs.",
+    decisions: ["D003", "D009"],
+    docs: ["foundations/finthesis-merge"],
+  },
+  "Sequence and book segment tracking": {
+    priority: "Foundation",
+    complexity: "Moderate",
+    why: "The logic exists, but validity must become visible to features.",
+    verification:
+      "Gap, overlap and resnapshot fixtures; differential test against a second book.",
+    decisions: ["D001", "D014"],
+    docs: [
+      "foundations/finthesis-integrity",
+      "foundations/toxicflow-state-and-causality",
+    ],
+  },
+  "L2 book stores": {
+    priority: "Foundation",
+    complexity: "Moderate",
+    why: "Storage is separate, but a store must be chosen by measurement and packaged.",
+    verification: "Differential tests between stores on identical updates.",
+    decisions: ["D001"],
+    docs: ["foundations/finthesis-crates", "features/structural-data"],
+  },
+  "Exact numerical decoders": {
+    priority: "Foundation",
+    complexity: "Low",
+    why: "Small functions that need little beyond packaging.",
+    verification:
+      "Round-trip and overflow cases; scale carried with every value.",
+    decisions: ["D001", "D007"],
+    docs: ["foundations/finthesis-crates"],
+  },
+  "Integrity policy and validation": {
+    priority: "Foundation",
+    complexity: "High",
+    why: "Job-level accounting has to become validity of event intervals.",
+    verification: "Injected faults must mark exactly the affected intervals.",
+    decisions: ["D001", "D014"],
+    docs: ["foundations/finthesis-integrity"],
+  },
+  "Historical quote conversion": {
+    priority: "Later",
+    complexity: "High",
+    why: "It combines ordering, reference availability and freshness rules.",
+    verification: "As-of fixtures showing that no later reference is used.",
+    decisions: ["D009"],
+    docs: ["foundations/finthesis-conversion-and-state"],
+  },
+  "Recording cleaning": {
+    priority: "Not in Spectra",
+    complexity: "Low",
+    why: "No integration: it stays in FinThesis.",
+    verification: "None in Spectra; its output is validated like any input.",
+    decisions: [],
+    docs: ["foundations/finthesis"],
+  },
+  "Acquisition, catalogue and research tooling": {
+    priority: "Not in Spectra",
+    complexity: "Low",
+    why: "No integration: only a calling interface is needed.",
+    verification: "None in Spectra.",
+    decisions: [],
+    docs: ["proposal/vision-and-scope"],
+  },
+  "Threshold and imbalance bars": {
+    priority: "Core engine",
+    complexity: "High",
+    why: "A new clock interface must cover adaptive thresholds, partial events and gaps.",
+    verification:
+      "Hand-checked boundaries, prefix invariance and batch against incremental parity.",
+    decisions: ["D002", "D013", "D014"],
+    docs: ["features/sampling", "features/sampling/imbalance-bars"],
+  },
+  "Footprint, ladder and cross-market values": {
+    priority: "Later",
+    complexity: "Moderate",
+    why: "The values are simple, but dynamic price grids and sparse output are a new design.",
+    verification:
+      "Existing tests kept as fixtures; conservation of traded volume.",
+    decisions: ["D011", "D013"],
+    docs: ["features/spatial"],
+  },
+  "Liquidity transitions": {
+    priority: "Later",
+    complexity: "High",
+    why: "The definition itself is unsettled.",
+    verification: "A reviewed definition first, then hand-checked cases.",
+    decisions: ["D010"],
+    docs: ["features/liquidity-and-impact", "features/structural-data"],
+  },
+  "Arrival intensity": {
+    priority: "Core engine",
+    complexity: "Low",
+    why: "One recursive state with a known closed form.",
+    verification:
+      "Comparison with a direct computation; reset and warm-up cases.",
+    decisions: ["D011", "D014"],
+    docs: ["features/statistical-operators"],
+  },
+  "VPIN and volume buckets": {
+    priority: "First experiment",
+    complexity: "Moderate",
+    why: "Splitting and rounding rules must match the reference bit for bit.",
+    verification:
+      "Exact parity with the pinned reference on identical input; prefix invariance for causal forms.",
+    decisions: ["D007", "D013", "D015"],
+    docs: ["features/toxicity/vpin", "execution/benchmarking"],
+  },
+  "Order flow imbalance and touch features": {
+    priority: "Core engine",
+    complexity: "Low",
+    why: "Each update needs one previous quote; the care is in gap rules.",
+    verification:
+      "Hand-computed tables and outage fixtures; parity under the same segment convention.",
+    decisions: ["D007", "D013"],
+    docs: ["features/order-flow/order-flow-imbalance"],
+  },
+  "Kyle's lambda from rolling sufficient statistics": {
+    priority: "First experiment",
+    complexity: "Moderate",
+    why: "Add-and-subtract sums depend on operation order and need guards.",
+    verification:
+      "Exact parity with the pinned reference; comparison with a direct per-window fit.",
+    decisions: ["D007", "D015"],
+    docs: ["features/liquidity-and-impact", "execution/benchmarking"],
+  },
+  "Book synchronization state machine": {
+    priority: "Foundation",
+    complexity: "High",
+    why: "Recovery semantics must be reconciled with the FinThesis segment tracking.",
+    verification:
+      "Differential tests against an independent book under injected faults.",
+    decisions: ["D001", "D014"],
+    docs: ["foundations/toxicflow-state-and-causality"],
+  },
+  "Typed replay with validity and lineage": {
+    priority: "Later",
+    complexity: "Moderate",
+    why: "The idea is clear, but full lineage is costly at high volume.",
+    verification:
+      "Replay digests identical across runs; no lineage to a later event.",
+    decisions: ["D014"],
+    docs: ["foundations/toxicflow-state-and-causality"],
+  },
+  "Oracle book and fault injection": {
+    priority: "Foundation",
+    complexity: "Moderate",
+    why: "New code is needed and must not share the logic it checks.",
+    verification:
+      "Seeded and reproducible faults; disagreements reported with the event position.",
+    decisions: ["D014"],
+    docs: ["foundations/toxicflow-verification", "execution/consistency"],
+  },
+  "Evidence manifests": {
+    priority: "First experiment",
+    complexity: "Low",
+    why: "Hashes and parameters recorded next to each result.",
+    verification:
+      "Rehash every input and output and compare with the manifest.",
+    decisions: ["D003", "D012", "D015"],
+    docs: ["foundations/toxicflow-verification", "execution/benchmarking"],
+  },
+  "Parameter grid workload (e5)": {
+    priority: "First experiment",
+    complexity: "Low",
+    why: "The grid and runner exist; the work is obtaining a new recording and recording its identity.",
+    verification:
+      "Two reference runs agree, then exact parity of the optimized run on identical input.",
+    decisions: ["D007", "D015"],
+    docs: ["execution/benchmarking", "foundations/toxicflow-verification"],
+  },
+  "Research protocols, models and findings": {
+    priority: "Not in Spectra",
+    complexity: "Low",
+    why: "No integration: it stays in Toxicflow.",
+    verification: "None in Spectra.",
+    decisions: [],
+    docs: ["foundations/toxicflow-verification"],
+  },
+  "Parse, state, synthesis layering": {
+    priority: "Core engine",
+    complexity: "High",
+    why: "Only the idea carries over; the dependency model is new.",
+    verification: "The sequential plan is the reference for every other plan.",
+    decisions: ["D004"],
+    docs: ["foundations/legacy", "execution/computational-graph"],
+  },
+  "Price-level and cross-exchange aggregation features": {
+    priority: "Later",
+    complexity: "High",
+    why: "Each feature needs a definition and cross-exchange alignment before code.",
+    verification:
+      "A specification with hand-checked examples for each feature.",
+    decisions: ["D009", "D013"],
+    docs: ["foundations/legacy", "features/spatial"],
+  },
+  "Generalized market clocks and continuous states": {
+    priority: "Core engine",
+    complexity: "High",
+    why: "There is no implementation, and several formulas still need review.",
+    verification:
+      "Per clock: hand-checked example, prefix invariance and batch-size invariance.",
+    decisions: ["D002", "D011", "D013"],
+    docs: ["features/sampling", "features/sampling/custom-rules"],
+  },
+  "Planner, scheduler and shared intermediates": {
+    priority: "First experiment",
+    complexity: "High",
+    why: "Deduplication, scheduling and memory limits interact; the first experiment needs only sharing.",
+    verification: "Identical results from every plan and worker count.",
+    decisions: ["D004", "D005", "D012"],
+    docs: ["execution/computational-graph", "execution/parameter-sweeps"],
+  },
+  "Python bindings and interchange": {
+    priority: "Later",
+    complexity: "Moderate",
+    why: "File interchange is simple; a stable public API is not.",
+    verification:
+      "The same results from Python as from Rust; schema compatibility tests.",
+    decisions: ["D001"],
+    docs: ["proposal/architecture"],
+  },
+  "Replay and market views": {
+    priority: "Later",
+    complexity: "High",
+    why: "Everything is new and depends on replayable state.",
+    verification:
+      "Displayed values equal engine output at every replay position.",
+    decisions: ["D008"],
+    docs: ["visualization", "visualization/replay"],
+  },
+};
+
+const c = (component: Omit<Component, keyof Plan>): Component => ({
+  ...component,
+  ...plans[component.name],
+});
 
 export const components: Component[] = [
   c({
@@ -502,7 +840,7 @@ export const components: Component[] = [
     target: "storage",
     files: ["src/evidence.rs", "experiments/evidence"],
     changes: "Compare with FinThesis publication manifests.",
-    depends: "Recorded sessions in the repository.",
+    depends: "Recorded inputs, which most archived experiments lack.",
     limits: "Per experiment, not per intermediate.",
     question: "What identifies a reusable intermediate?",
   }),
@@ -521,10 +859,11 @@ export const components: Component[] = [
       "examples/e5_robustness.rs",
       "experiments/e5/grid.json",
     ],
-    changes: "None to the study. A benchmark would reproduce its outputs.",
-    depends: "Recorded sessions.",
+    changes:
+      "None to the study. A benchmark runs a copy of the grid on a new recording.",
+    depends: "Recorded sessions; the original ones are not in the repository.",
     limits: "Small grid; not representative of large sweeps.",
-    question: "What parity tolerance counts as equal?",
+    question: "Which environment is the agreed parity reference?",
   }),
   c({
     name: "Research protocols, models and findings",
@@ -656,3 +995,10 @@ export function sourceUrl(origin: Origin, path: string) {
   const kind = /\.[a-z]+$/.test(path) ? "blob" : "tree";
   return `https://github.com/${repo}/${kind}/${commit}/${path}`;
 }
+
+/** Components that feed the engine, and those that stay where they are. */
+export const counts = {
+  total: components.length,
+  contributing: components.filter((c) => c.target).length,
+  external: components.filter((c) => !c.target).length,
+};

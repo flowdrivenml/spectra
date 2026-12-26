@@ -45,6 +45,11 @@ Order flow imbalance compares each quote with the previous one. After a feed out
 
 <GapTimeline />
 
-This was raised in [issue 120](https://github.com/FaiyazEnayet/toxicflow/issues/120); the maintainer confirmed it and fixed it in version 1.4.0 with a regression test. The fix marks a new acquisition segment on recovery, contributes zero for its first quote, resets the bar contribution, and restarts Kyle's lambda windows at the boundary.
+This was raised in [issue 120](https://github.com/FaiyazEnayet/toxicflow/issues/120), and the maintainer confirmed it. The [changelog](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/CHANGELOG.md) records two separate steps:
+
+- **Version 1.4.0** fixed the reported case with a regression test: `ofi_bars` zeroes the contribution of the first quote after one or more empty bars. The break was inferred from the bar grid, and per-quote `ofi_events` did not change. Kyle's lambda windows already restarted at bars next to an empty bar.
+- **Version 1.5.0**, after a later audit, added a segment identifier to each quote, carried from recorder and replay. A change of segment zeroes the contribution even without an empty bar, and recovery boundary bars are treated as unobserved.
+
+The checkbox above shows the segment rule of 1.5.0.
 
 **Why computable is not valid.** A formula only needs numbers. Research validity needs the numbers to stand in the relation the formula assumes, here two consecutive observations of one book. Spectra's generalization would be to let every operator declare that assumption and have the engine enforce it.

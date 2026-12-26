@@ -14,7 +14,7 @@ Proposed use for everything on this page: **Reference**. No code is copied, and 
 | Volume buckets | Equal volume; a straddling trade is split proportionally | Trades; partial bucket | A size set from the session total uses the future; a preset size does not | Yes with a preset size (`LiveVpin`) | Boundary-split, known-answer and prefix tests |
 | VPIN | Mean absolute buy–sell imbalance over recent buckets | Window of buckets | Inherits the bucket rule; early values use a partial window | Yes, rolling sum | Known-answer tests |
 | Order flow imbalance | Cont, Kukanov and Stoikov touch changes | Previous quote and segment | Causal | Yes, one quote of state | Sequence and gap tests |
-| Kyle's lambda | Rolling OLS of mid change on signed volume, with R² | Running sums per segment | Causal | Yes; sums are added and removed | Compared with a direct implementation |
+| Kyle's lambda | Rolling OLS with intercept of mid change on signed volume, with R² | Running sums per segment | Causal | Yes; sums are added and removed | Compared with a direct implementation |
 | Signed volume | Aggressor side from the maker flag | None | Causal | Yes | Through the above |
 | Spread, book imbalance | Touch values per bar | Last quote | Causal | Yes | Bar tests |
 | Microprice displacement, touch depth | Size-weighted price against mid | Running mean per bar | Stated prefix invariant | Yes | Bar tests |

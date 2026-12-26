@@ -9,8 +9,55 @@ import { StatusBadge } from "@/components/proposal/status";
 import { Emblem } from "@/components/proposal/emblem";
 
 const description =
-  "A design proposal for a modular Rust engine for market microstructure computation, feature engineering and visualization.";
-export const metadata = sharing("Spectra", description);
+  "A high-performance Rust engine for market microstructure computation, feature engineering and market visualization.";
+export const metadata = sharing("Spectra", "Proposed: " + description);
+
+/** The layers of the overview graph, with what each would start from. */
+const layers = [
+  {
+    name: "Preparation",
+    href: "/proposal/existing-foundations/",
+    does: "Parse, normalize, validate and optionally merge recordings into ordered events.",
+    problem: "Each source has its own format, ordering and gaps.",
+    start: "FinThesis Rust code, to extract and adapt",
+  },
+  {
+    name: "Market state",
+    href: "/features/structural-data/",
+    does: "Rebuild the order book and track where it is valid.",
+    problem: "A value computed across a feed outage looks normal and is wrong.",
+    start: "FinThesis book stores; Toxicflow recovery as reference",
+  },
+  {
+    name: "Sampling",
+    href: "/features/sampling/",
+    does: "Decide when rows are emitted, using activity, imbalance, price or custom clocks.",
+    problem: "Fixed time intervals hold very different amounts of activity.",
+    start: "24 specified constructions; a fixed-threshold FinThesis prototype",
+  },
+  {
+    name: "Features",
+    href: "/features/",
+    does: "Stateful operators with declared inputs, parameters, availability and validity.",
+    problem: "Batch and incremental code drift apart or use future data.",
+    start: "Toxicflow estimators as reference; new specifications",
+  },
+  {
+    name: "Execution",
+    href: "/execution/",
+    does: "Plan shared intermediates, schedule work and bound memory.",
+    problem:
+      "Parameter sweeps decode and recompute the same series repeatedly.",
+    start: "Design drafts; a first benchmark is proposed",
+  },
+  {
+    name: "Visualization",
+    href: "/visualization/",
+    does: "Replay and inspect events, book state, boundaries and features.",
+    problem: "Tables do not show why a book or a boundary is wrong.",
+    start: "Concepts only",
+  },
+];
 
 export default function Home() {
   return (
@@ -28,24 +75,22 @@ export default function Home() {
                 A computation engine for market microstructure
               </span>
             </h1>
-            <p className="lead">
-              A proposed modular Rust engine that turns trade and order book
-              data into reproducible features, and later into something you can
-              look at.
-            </p>
+            <p className="lead">{description}</p>
             <p className="page-status">
               <StatusBadge value="proposed" />
-              <strong>Design proposal · Open for discussion</strong>
-              <span>The Rust engine is not implemented yet.</span>
+              <span>
+                A proposed architecture, open for discussion. The engine is not
+                implemented yet.
+              </span>
             </p>
             <div className="actions">
               <Link href="/proposal/executive-summary/">Read the proposal</Link>
               <Link href="/proposal/architecture/">
                 Explore the architecture
               </Link>
-              <Link href="/features/">Features</Link>
-              <Link href="/execution/">Execution engine</Link>
-              <Link href="/decisions/">Open questions</Link>
+              <Link href="/features/sampling/laboratory/">
+                Explore sampling
+              </Link>
             </div>
           </div>
           <div className="hero-art">
@@ -64,57 +109,59 @@ export default function Home() {
         <h2>Architecture at a glance</h2>
         <Graph spec={graphs.overview} />
 
-        <div className="columns">
-          <section>
-            <h3>Problems it addresses</h3>
-            <ul>
-              <li>Repeated passes over large trade and depth histories</li>
-              <li>Recomputation across parameter variations</li>
-              <li>Sampling fixed to clock time</li>
-              <li>Accidental use of future information</li>
-              <li>Batch and incremental code that disagree</li>
-            </ul>
-          </section>
-          <section>
-            <h3>Intended responsibilities</h3>
-            <ul>
-              <li>Data preparation and market state</li>
-              <li>Sampling and feature computation</li>
-              <li>Reuse, scheduling and memory limits</li>
-              <li>A future visualization engine</li>
-              <li>Not acquisition, statistics, models or trading</li>
-            </ul>
-          </section>
-          <section>
-            <h3>Around it</h3>
-            <ul>
-              <li>
-                <a href="https://github.com/flowdrivenml/finthesis">
-                  FinThesis
-                </a>{" "}
-                stays the research environment and would consume Spectra
-              </li>
-              <li>
-                <a href="https://github.com/FaiyazEnayet/toxicflow">
-                  Toxicflow
-                </a>{" "}
-                is an independent project and a reference
-              </li>
-              <li>Your own data and tools work without either</li>
-            </ul>
-          </section>
-        </div>
+        <ol className="layers" aria-label="Proposed layers">
+          {layers.map((layer) => (
+            <li key={layer.name}>
+              <h3>
+                <Link href={layer.href}>{layer.name}</Link>
+              </h3>
+              <p>{layer.does}</p>
+              <dl>
+                <div>
+                  <dt>Problem</dt>
+                  <dd>{layer.problem}</dd>
+                </div>
+                <div>
+                  <dt>Starting point</dt>
+                  <dd>{layer.start}</dd>
+                </div>
+              </dl>
+            </li>
+          ))}
+        </ol>
 
-        <h2>Where it stands</h2>
-        <p>
-          The <a href={repository}>repository</a> contains an earlier Python
-          implementation, kept as legacy, and this proposal. Architecture,
-          definitions and priorities are open. If you work on market
-          microstructure, Rust performance or scientific computing, the{" "}
-          <Link href="/decisions/">decision register</Link> and the{" "}
-          <Link href="/collaboration/">collaboration page</Link> are the places
-          to start.
-        </p>
+        <h2>Boundaries</h2>
+        <dl className="boundary">
+          <div>
+            <dt>Outside Spectra</dt>
+            <dd>
+              Acquisition, statistical selection, models, decisions and trading.
+              Spectra computes features; it does not judge them.
+            </dd>
+          </div>
+          <div>
+            <dt>Related projects</dt>
+            <dd>
+              <a href="https://github.com/flowdrivenml/finthesis">FinThesis</a>{" "}
+              stays the research environment and would consume Spectra.{" "}
+              <a href="https://github.com/FaiyazEnayet/toxicflow">Toxicflow</a>{" "}
+              is an independent project and a reference. Your own data and tools
+              need neither.
+            </dd>
+          </div>
+          <div>
+            <dt>In the repository today</dt>
+            <dd>
+              This proposal and an earlier Python implementation, kept as
+              legacy, in <a href={repository}>flowdrivenml/spectra</a>. To take
+              part, read the{" "}
+              <Link href="/collaboration/start-here/">
+                collaboration proposal
+              </Link>{" "}
+              or the <Link href="/decisions/">open questions</Link>.
+            </dd>
+          </div>
+        </dl>
       </main>
     </HomeLayout>
   );

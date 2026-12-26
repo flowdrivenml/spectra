@@ -31,7 +31,7 @@ The original Spectra made one-minute bars its main representation. Its [own post
 It is easy to use information from the future without noticing:
 
 - A volume bucket sized as *session volume divided by 50* depends on trades that have not happened yet. Toxicflow computes this form for whole-session analysis and a separate, calibration-frozen form inside its market-making simulation. See [VPIN](../features/toxicity/vpin.mdx).
-- A change computed across a feed outage books the whole missing interval to one event. Toxicflow [found and fixed such a case in OFI](https://github.com/FaiyazEnayet/toxicflow/issues/120).
+- A change computed across a feed outage books the whole missing interval to one event. Toxicflow [fixed such a case in OFI](https://github.com/FaiyazEnayet/toxicflow/issues/120) after it was reported.
 - A time bar is complete only after something later proves that the interval ended.
 
 ## Historical and incremental drift

@@ -7,7 +7,7 @@ The design proposal published at <https://flowdrivenml.github.io/spectra/>. Next
 Needs Node 22 or newer. Run from `docs/`. The dev server is interactive, so it is not piped.
 
 ```sh
-npm ci | cpout
+npm ci
 npm run dev
 ```
 
@@ -16,10 +16,10 @@ Open <http://localhost:3000/spectra/>.
 ## Build and verify
 
 ```sh
-npm run verify | cpout
+npm run verify
 ```
 
-This runs the type check, the production build, the link and anchor check and the browser tests. The first time, install the test browser with `npx playwright install chromium | cpout`. To preview the exported site, run `npm run build | cpout` and then `npm run serve`.
+This runs the type check, the production build, the link and anchor check and the browser tests. The first time, install the test browser with `npx playwright install chromium`. To preview the exported site, run `npm run build` and then `npm run serve`.
 
 ## Layout
 
@@ -72,6 +72,10 @@ For a feature specification copy `templates/feature-specification.mdx`.
 - A new demonstration: put pure logic in `lib/`, the component in `components/interactive/`, register it in `components/mdx.tsx`, and add a test. Label invented data as illustrative and invented time as simulated.
 
 Other components: `<Callout type="info" title="…">`, `<Status value="proposed" />`, `<StatusLegend />`, `<LogoGallery />`.
+
+## Add a sampling rule
+
+Operators live in `lib/sampling/operators/`, are listed in `lib/sampling/registry.ts` and each needs a hand-checked example. The steps and a complete worked extension are on the [custom rules page](content/features/sampling/custom-rules.mdx). `npx playwright test -c playwright.unit.config.ts` runs the logic tests without a build.
 
 ## Record a decision
 

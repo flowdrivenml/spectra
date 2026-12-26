@@ -27,6 +27,8 @@ Results are only trustworthy if the way they were computed does not change them.
 - Declare per output whether it must be **bitwise equal** or within a tolerance, and justify the tolerance.
 - Treat NaN, infinity and "not available" explicitly. Invalid is not zero.
 
+A specific experiment may demand more than the general rule. The [first benchmark](benchmarking.mdx) requires exact parity with one reference in one agreed environment, and needs no tolerance. Which tolerances apply across platforms, reductions or GPUs is the separate, open question below.
+
 ## Order and state
 
 - Equal timestamps need a deterministic tie-break, recorded with the data.

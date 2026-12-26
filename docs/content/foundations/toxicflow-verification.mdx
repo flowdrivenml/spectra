@@ -17,7 +17,7 @@ description: Toxicflow's verification methods, its parameter grid as a benchmark
 | Prefix invariance | [`predict.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/predict.rs) and metrics tests |
 | Live against offline parity | [`online.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/online.rs) |
 | Benchmarks on a captured session | [`p9_bench.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/examples/p9_bench.rs) |
-| Evidence manifests | [`evidence.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/evidence.rs) |
+| Evidence manifests and archive register | [`evidence.rs`](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215bef8d79ea62030a88e53d2729179f1c/src/evidence.rs) |
 
 Proposed Spectra standards: known-answer fixtures, prefix invariance, gap-recovery cases, differential tests and batch against incremental parity for every operator. Toxicflow can serve as an independent reference for the indicators both implement.
 
@@ -34,6 +34,8 @@ The [robustness grid](https://github.com/FaiyazEnayet/toxicflow/blob/19b5ce215be
 | Flow bars | 15 | 3 |
 | Kyle's lambda | 15 | 5 |
 | Market-making simulation | 15 | 11 |
+
+The sessions of the published run are [archived and not reproducible from the repository](../execution/benchmarking.mdx#status-of-the-original-data): their raw input is not committed. The grid, runner and results packet are.
 
 This is a count of repetition, **not a performance measurement**. How much time sharing would save depends on where time is actually spent, which has not been measured. The study itself would not change. See the [benchmark proposal](../execution/benchmarking.mdx).
 
