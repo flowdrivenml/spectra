@@ -2216,10 +2216,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "lz4_flex"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fd299669dda1653203f6964918007a601ac97198f71d3db01c6037f32f0c15db"
+dependencies = [
+ "twox-hash",
+]
+
+[[package]]
 name = "lzma-rust2"
 version = "0.21.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fde178a3caf126c440fa15628147772d8ee590a39477d711353fbe2e58a73a5b"
+dependencies = [
+ "sha2 0.11.1",
+]
+
+[[package]]
+name = "lzma-rust2"
+version = "0.27.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "20067898f0c218545f6e00c366a15d9e266ef4214de13dd68923f4d57a62ce9f"
 dependencies = [
  "sha2 0.11.1",
 ]
@@ -2981,7 +2999,7 @@ dependencies = [
  "flate2",
  "half",
  "hashbrown 0.17.1",
- "lz4_flex",
+ "lz4_flex 0.14.2",
  "num-bigint",
  "num-integer",
  "num-traits",
@@ -3342,9 +3360,9 @@ dependencies = [
 
 [[package]]
 name = "quick-xml"
-version = "0.42.0"
+version = "0.43.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "41b1177fdf999d2321d3fb46ff47159d9c1fb9ad66a4879f8c50a0b504615e9b"
+checksum = "d2163a4eb88ec81db00536d33b0a98bc395555c95c6df9da1e5e12b9733b40d7"
 dependencies = [
  "memchr",
 ]
@@ -4029,13 +4047,13 @@ dependencies = [
  "eframe",
  "flate2",
  "libc",
- "lz4_flex",
- "lzma-rust2",
+ "lz4_flex 1.0.0",
+ "lzma-rust2 0.27.0",
  "num-bigint",
  "num-integer",
  "num-traits",
  "parquet",
- "quick-xml 0.42.0",
+ "quick-xml 0.43.0",
  "ratatui",
  "rust_decimal",
  "rustix 1.1.5",
@@ -5590,7 +5608,7 @@ dependencies = [
  "getrandom 0.4.3",
  "hmac",
  "indexmap",
- "lzma-rust2",
+ "lzma-rust2 0.21.0",
  "memchr",
  "nix 0.31.3",
  "pbkdf2",
