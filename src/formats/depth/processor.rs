@@ -59,6 +59,16 @@ impl DepthProcessor {
         if normalizations.is_empty() {
             return invalid("depth processor requires normalization rules");
         }
+        // Emitted levels carry the context and are validated only after the book
+        // has changed, so an unusable context is refused here.
+        if context.instrument_id <= 0
+            || context.symbol.trim().is_empty()
+            || context.stream_id.trim().is_empty()
+        {
+            return invalid(
+                "depth context requires a positive instrument_id, symbol and stream_id",
+            );
+        }
 
         let specs = normalizations
             .iter()
@@ -505,6 +515,16 @@ impl DepthProcessor {
             return Err(error);
         }
 
+        // Every fallible step precedes the book change.
+        let sequence_end = match (source_sequence, source_count) {
+            (Some(start), Some(count)) if count > 0 => Some(
+                start
+                    .checked_add(count - 1)
+                    .ok_or_else(|| invalid_error("relative sequence range overflow"))?,
+            ),
+            _ => source_sequence,
+        };
+
         // ---------------------------------------------------------
         // Apply relative update
         // ---------------------------------------------------------
@@ -543,15 +563,6 @@ impl DepthProcessor {
         for event in &events {
             validate_l2_level_update(event)?;
         }
-
-        let sequence_end = match (source_sequence, source_count) {
-            (Some(start), Some(count)) if count > 0 => Some(
-                start
-                    .checked_add(count - 1)
-                    .ok_or_else(|| invalid_error("relative sequence range overflow"))?,
-            ),
-            _ => source_sequence,
-        };
 
         Ok(DepthProcessingOutcome {
             boundary: DepthEventBoundary::Changes,

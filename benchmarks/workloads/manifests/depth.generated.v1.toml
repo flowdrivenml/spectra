@@ -1,0 +1,11 @@
+[workload]
+id = "depth.generated.v1"
+suite = "normalize.depth"
+kind = "generated"
+description = "snapshot and absolute updates"
+generator_version = 1
+seed = 42
+
+[workload.parameters]
+messages = 1000
+levels = 10

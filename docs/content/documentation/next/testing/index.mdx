@@ -1,0 +1,59 @@
+---
+nav: Testing and benchmarking
+status: implemented
+description: Reusable suites, the trial runner and Python studies for correctness testing and benchmarking.
+source: benchmarks/support, benchmarks/runner, benchmarks/python/src, benchmarks/studies, benchmarks/examples
+proposal: benchmarking/index
+---
+
+# Testing and benchmarking
+
+A computation is described once as a suite: input generator, implementations (the first is the reference), comparison and invariants. Tests, Criterion benchmarks, isolated trials and Python studies all use that description. The guide with every command and template is `benchmarks/README.md`.
+
+<Diagram name="benchmarkTrial" />
+
+## Implemented
+
+| Part | Provides |
+| --- | --- |
+| `spectra-bench-support` | suites, `spectra_suite!`, `spectra_test!`, `spectra_bench!`, `spectra_compare!`, comparisons, measurement |
+| `spectra-bench` | Spectra's suites, Criterion target, property tests, the JSON trial runner |
+| `spectra_bench` (Python) | grid, random and optional Optuna studies, storage, resume, statistics, baselines, exports |
+
+The workspace crates are not default members and Python is not needed to build or use Spectra.
+
+## Correctness before speed
+
+A trial runs the implementation and the reference on the same input, applies the comparison and the invariants, and measures only if both hold. An incorrect, failed or timed-out trial is stored with its reason, never ranked and never chosen by the optimizer.
+
+## Trial protocol
+
+`spectra-bench run --request -` reads a versioned JSON request and writes one record: status, verification policy and first mismatch, input digest, parameters, samples, CPU time, peak memory, allocation counts when built with `count-allocations`, build identity and machine description. A metric that cannot be read is marked unavailable, never zero. Records hold no user name, host name or absolute path.
+
+## Statistics
+
+One observation is one process. The speedup is the ratio of medians; its interval is a percentile bootstrap of the median of speedups paired by repetition. An improvement or regression needs at least five pairs, an interval excluding 1 and a change of at least the configured threshold; otherwise the result is below the threshold or inconclusive. Results with different inputs, parameters, machine or build settings are refused as a comparison.
+
+## Commands
+
+```sh
+cargo test -p spectra-bench -p spectra-bench-support
+cargo bench -p spectra-bench -- --test
+cargo run --release -p spectra-bench -- list
+uv run --project benchmarks/python spectra-study run benchmarks/studies/merge-strategies.toml
+```
+
+## Not implemented
+
+The [benchmarking proposal](../../../benchmarking/index.mdx) remains the wider plan. There are no hardware counters, per-event latency percentiles, GPU or distributed measurements, continuous performance tracking or performance gates, and nothing downloads market data.
+
+## Limitations
+
+- Generated workloads show behaviour under controlled conditions, not on a market.
+- Criterion reports the time of a batch, not per-event latency.
+- Peak memory covers the whole process, including input generation.
+- The runner does not pin processors or control frequency; close other programs.
+
+## Extending
+
+Add a suite under `benchmarks/runner/src/suites/` and register it in `suites::all`; the guide gives the exact steps.

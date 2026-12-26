@@ -1,0 +1,12 @@
+[workload]
+id = "merge.collisions.v1"
+suite = "merge.head_selection"
+kind = "adversarial"
+description = "almost every time is shared"
+generator_version = 1
+seed = 7
+
+[workload.parameters]
+streams = 8
+events_per_stream = 1000
+collision_rate = 0.95

@@ -1,0 +1,10 @@
+[workload]
+id = "trade.generated.v1"
+suite = "normalize.trade"
+kind = "generated"
+description = "spot trade CSV"
+generator_version = 1
+seed = 42
+
+[workload.parameters]
+rows = 10000

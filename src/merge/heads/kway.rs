@@ -1,5 +1,4 @@
-use super::MergeKey;
-use std::{cmp::Reverse, collections::BinaryHeap};
+use super::{BinaryHeapSelector, HeadSelector, MergeKey};
 
 /// One complete event is an opaque payload; depth events are never split.
 #[derive(Debug)]
@@ -48,27 +47,22 @@ pub enum MergeError {
     EventCountOverflow,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-struct HeapEntry {
-    key: MergeKey,
-    stream_index: usize,
-}
-
 enum Slot<E> {
     Awaiting,
     Ready(E),
     Exhausted,
 }
 
-/// One pending event per source, O(sources) memory and O(log sources) selection.
+/// One pending event per source, O(sources) memory; selection cost is the
+/// selector's, O(log sources) for the default binary heap.
 ///
 /// Source indices assign stable unique stream ranks. Every active source must
 /// supply a head before selection is safe. After Ready, advance only that source
 /// and call `push` or `finish_source`. A temporarily empty source stays awaiting.
 /// No arrival-order, watermark, lateness or asynchronous policy is supplied here.
-pub struct HeadQueue<E> {
+pub struct HeadQueue<E, S: HeadSelector = BinaryHeapSelector> {
     pending: Vec<Slot<E>>,
-    heap: BinaryHeap<Reverse<HeapEntry>>,
+    selector: S,
     awaiting: usize,
     previous_key: Option<MergeKey>,
     events_emitted: u64,
@@ -81,6 +75,23 @@ impl<E> HeadQueue<E> {
     /// depth coordinator checks global order on selection instead. The flag
     /// preserves this distinction without changing acceptance or error timing.
     pub fn new(source_count: usize, validate_source_order: bool) -> Result<Self, MergeError> {
+        Self::build(source_count, validate_source_order)
+    }
+    /// Historical available-head strategy. The caller owns global order validation.
+    pub fn available_heads(source_count: usize) -> Result<Self, MergeError> {
+        let mut queue = Self::new(source_count, false)?;
+        queue.validate_global_order = false;
+        Ok(queue)
+    }
+}
+
+impl<E, S: HeadSelector> HeadQueue<E, S> {
+    /// A queue using selector `S`, with global order validation and no
+    /// per-source check.
+    pub fn with_selector(source_count: usize) -> Result<Self, MergeError> {
+        Self::build(source_count, false)
+    }
+    fn build(source_count: usize, validate_source_order: bool) -> Result<Self, MergeError> {
         if source_count == 0 {
             return Err(MergeError::EmptySources);
         }
@@ -89,7 +100,7 @@ impl<E> HeadQueue<E> {
         }
         Ok(Self {
             pending: (0..source_count).map(|_| Slot::Awaiting).collect(),
-            heap: BinaryHeap::with_capacity(source_count),
+            selector: S::with_sources(source_count),
             awaiting: source_count,
             previous_key: None,
             events_emitted: 0,
@@ -97,13 +108,6 @@ impl<E> HeadQueue<E> {
             validate_global_order: true,
         })
     }
-    /// Historical available-head strategy. The caller owns global order validation.
-    pub fn available_heads(source_count: usize) -> Result<Self, MergeError> {
-        let mut queue = Self::new(source_count, false)?;
-        queue.validate_global_order = false;
-        Ok(queue)
-    }
-
     pub fn push(&mut self, source_index: usize, key: MergeKey, event: E) -> Result<(), MergeError> {
         let slot = self
             .pending
@@ -129,10 +133,7 @@ impl<E> HeadQueue<E> {
         }
         *slot = Slot::Ready(event);
         self.awaiting -= 1;
-        self.heap.push(Reverse(HeapEntry {
-            key,
-            stream_index: source_index,
-        }));
+        self.selector.insert(key, source_index);
         Ok(())
     }
     pub fn finish_source(&mut self, source_index: usize) -> Result<(), MergeError> {
@@ -151,19 +152,18 @@ impl<E> HeadQueue<E> {
         if self.awaiting != 0 {
             return Ok(MergePoll::Pending);
         }
-        let Some(&Reverse(entry)) = self.heap.peek() else {
+        let Some((key, index)) = self.selector.peek() else {
             return Ok(MergePoll::Exhausted);
         };
-        let index = entry.stream_index;
         if !matches!(self.pending.get(index), Some(Slot::Ready(_))) {
             return Err(MergeError::MissingHead(index));
         }
         if let Some(previous) = self.previous_key.filter(|_| self.validate_global_order)
-            && entry.key < previous
+            && key < previous
         {
             return Err(MergeError::GlobalRegression {
                 previous,
-                current: entry.key,
+                current: key,
             });
         }
         let events_emitted = self
@@ -176,13 +176,13 @@ impl<E> HeadQueue<E> {
         let Slot::Ready(event) = std::mem::replace(&mut self.pending[index], Slot::Awaiting) else {
             unreachable!("pending head was validated before selection");
         };
-        self.heap.pop();
+        self.selector.pop();
         self.awaiting += 1;
-        self.previous_key = Some(entry.key);
+        self.previous_key = Some(key);
         self.events_emitted = events_emitted;
         Ok(MergePoll::Ready(SelectedHead {
             source_index: index,
-            key: entry.key,
+            key,
             event,
         }))
     }
@@ -194,10 +194,22 @@ impl<E> HeadQueue<E> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::cmp::Reverse;
+
+    fn heads(queue: &HeadQueue<impl Sized>) -> Vec<(MergeKey, usize)> {
+        let mut heads: Vec<_> = queue
+            .selector
+            .heap
+            .iter()
+            .map(|&Reverse(entry)| entry)
+            .collect();
+        heads.sort();
+        heads
+    }
 
     #[derive(Debug, PartialEq, Eq)]
     struct QueueState {
-        heap: Vec<Reverse<HeapEntry>>,
+        heap: Vec<(MergeKey, usize)>,
         slots: Vec<(&'static str, Option<&'static str>)>,
         awaiting: usize,
         previous_key: Option<MergeKey>,
@@ -206,7 +218,7 @@ mod tests {
 
     fn state(queue: &HeadQueue<&'static str>) -> QueueState {
         QueueState {
-            heap: queue.heap.as_slice().to_vec(),
+            heap: heads(queue),
             slots: queue
                 .pending
                 .iter()
@@ -232,7 +244,7 @@ mod tests {
                 .count()
         );
         assert_eq!(
-            queue.heap.len(),
+            queue.selector.heap.len(),
             queue
                 .pending
                 .iter()
@@ -240,11 +252,7 @@ mod tests {
                 .count()
         );
         for (index, slot) in queue.pending.iter().enumerate() {
-            let heads = queue
-                .heap
-                .iter()
-                .filter(|entry| entry.0.stream_index == index)
-                .count();
+            let heads = heads(queue).iter().filter(|entry| entry.1 == index).count();
             assert_eq!(heads, usize::from(matches!(slot, Slot::Ready(_))));
         }
     }

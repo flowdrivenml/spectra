@@ -1,0 +1,17 @@
+# The reference behaviour; every value here is also the default.
+[canonical]
+profile = "decimal"
+
+[normalization]
+implementation = "standard"
+
+[merge]
+implementation = "binary_heap"
+ordering = "chronological"
+
+[conversion]
+implementation = "exact_rational"
+reference_source = "last_trade"
+target_quote = "USDT"
+max_hops = 2
+max_staleness_ns = 60000000000

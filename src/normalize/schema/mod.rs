@@ -12,3 +12,6 @@ pub use quantity::{NormalizedQuantity, normalize_quantity};
 
 mod config;
 pub use config::{NormalizationConfig, QuantityEncoding, TargetSchema, TimestampEncoding};
+
+mod fixed;
+pub use fixed::parse_fixed;

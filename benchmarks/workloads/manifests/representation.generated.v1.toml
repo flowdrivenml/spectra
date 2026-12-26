@@ -1,0 +1,10 @@
+[workload]
+id = "representation.generated.v1"
+suite = "representation.encode_trade"
+kind = "generated"
+description = "on-grid spot trades"
+generator_version = 1
+seed = 42
+
+[workload.parameters]
+rows = 10000

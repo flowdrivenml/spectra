@@ -64,6 +64,9 @@ With the files of the [walkthrough](../getting-started.mdx), `run` normalizes th
 | `normalize::worker::TradeSink`, `DepthSink` | receive normalized output |
 | `merge::MergeEventSource` | feed the k-way merge |
 | `io::source::with_source_reader` | read a source through its container |
+| `merge::heads::MergeSource`, `HeadSelector` | in-memory sources and head selection |
+| `domain::canonical::CanonicalProfile` | representation of prices and quantities |
+| `registry::Registry` | describe and select [components](../components/registry.mdx) |
 
 These are internal seams, not a plugin system.
 

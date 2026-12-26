@@ -39,6 +39,12 @@ Profile roots must be absolute paths. All options are listed in the [command ref
 
 A failed job writes a `failure.json` report and publishes nothing. Error codes are `invalid_job`, `missing_source`, `corrupt_source`, `decompression_failure`, `scratch_budget_exceeded`, `processing_failure` and `output_failure`.
 
+## Using normalization without a job
+
+`TradeProcessor::decode_record` turns one source record into a `DecodedTrade`, and `normalize::kernels::encode_trade` and `encode_depth` encode it into a [canonical profile](../components/architecture.mdx). Neither needs a task, filesystem or writer. `normalize::schema::parse_fixed` reads a plain decimal into a scaled integer without rounding.
+
+A depth message is applied whole or rejected without changing the book, including when the processor is constructed with an invalid identity or a sequence end overflows.
+
 ## Concurrency and memory
 
 `resources.workers` bounds worker threads. Memory is a **planned reservation**, not measured resident memory: per task it allows for decoder buffers (record limit times 64 plus 33 MiB), book state for depth, workbook buffers for XLSX, the Parquet writer and finalization. A job is refused when the reservation cannot fit, even if the files are tiny; lower `normalization_limits` or raise `memory_budget_bytes`. Limits such as `depth_levels` are also enforced during processing.

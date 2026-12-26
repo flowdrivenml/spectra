@@ -58,6 +58,10 @@ Workers must satisfy: files $= 2w + 2$ (or $3w + 2$ with a separate reference) w
 
 `--validate` plans without writing; `--materialize` writes staging; `--publish` validates staging against the source and publishes; `--run` (materialize and publish) does both. Publishing with a different job or worker count than materializing is refused.
 
+## Reuse outside the job
+
+`convert::values` exports `ConversionGraph`, `evaluate_conversion_path` and `apply_conversion(price, quote, conversion)`, the same kernel the trade and depth stages call. Paths are found once and bound per stream; reference state is updated after the current event is valued. [Composition](components/composition.mdx) shows this without files.
+
 ## Limitations
 
 - The currencies in the job are trusted. Normalized and merged data do not carry them, so a wrong binding converts wrongly.

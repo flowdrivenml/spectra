@@ -1,0 +1,74 @@
+# Reusable processing components, and the testing and benchmarking framework.
+
+[[components]]
+id = "components.kernels"
+name = "In-memory normalization and pipeline"
+description = "Profile encoding of normalized events, composition, causal valuation and capability kernels."
+criticality = "R0"
+implementation = "implemented"
+paths = ["src/normalize/kernels/**", "src/normalize/schema/fixed.rs", "src/pipeline/**", "src/compute/**"]
+tests = ["tests/components/**"]
+documentation = ["docs/content/documentation/next/components/architecture.mdx", "docs/content/documentation/next/components/composition.mdx"]
+dependencies = ["core.canonical", "merging.ordering"]
+provenance = { method = "ai-generated" }
+
+[[components]]
+id = "components.registry"
+name = "Component registry and spectra-components"
+description = "Descriptors, TOML selection, validation and run-time composition."
+criticality = "R1"
+implementation = "implemented"
+paths = ["src/registry/**", "src/bin/spectra-components.rs", "examples/components/**"]
+tests = ["tests/components/registry.rs"]
+documentation = ["docs/content/documentation/next/components/registry.mdx"]
+dependencies = ["components.kernels"]
+external = ["clap", "serde", "toml"]
+provenance = { method = "ai-generated" }
+
+[[components]]
+id = "components.examples"
+name = "Composition examples"
+description = "Runnable examples of standalone and composed components."
+criticality = "R2"
+implementation = "implemented"
+paths = ["examples/composition/**"]
+documentation = ["docs/content/documentation/next/components/composition.mdx"]
+dependencies = ["components.kernels", "components.registry"]
+provenance = { method = "ai-generated" }
+
+[[components]]
+id = "benchmarking.support"
+name = "Benchmark framework"
+description = "Suites, macros, result comparison and measurement."
+criticality = "R0"
+implementation = "implemented"
+paths = ["benchmarks/support/**"]
+tests = ["benchmarks/runner/tests/framework.rs"]
+documentation = ["docs/content/documentation/next/testing/index.mdx"]
+external = ["criterion", "serde", "sha2", "toml"]
+provenance = { method = "ai-generated" }
+
+[[components]]
+id = "benchmarking.runner"
+name = "Spectra suites and trial runner"
+description = "Component suites, workloads, the trial protocol, Criterion targets and templates."
+criticality = "R1"
+implementation = "implemented"
+paths = ["benchmarks/runner/**", "benchmarks/workloads/**", "benchmarks/examples/**", "benchmarks/README.md"]
+documentation = ["docs/content/documentation/next/testing/index.mdx", "docs/content/documentation/next/testing/measurements.mdx"]
+dependencies = ["benchmarking.support", "components.kernels", "components.registry"]
+external = ["clap", "serde_json"]
+provenance = { method = "ai-generated" }
+
+[[components]]
+id = "benchmarking.studies"
+name = "Python study framework"
+description = "Studies, subprocess isolation, storage, statistics and reports."
+criticality = "R0"
+implementation = "implemented"
+paths = ["benchmarks/python/**", "benchmarks/studies/**"]
+tests = ["benchmarks/python/tests/**"]
+documentation = ["docs/content/documentation/next/testing/index.mdx"]
+dependencies = ["benchmarking.runner"]
+external = ["polars", "optuna"]
+provenance = { method = "ai-generated" }

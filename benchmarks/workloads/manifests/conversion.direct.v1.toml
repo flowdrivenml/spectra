@@ -1,0 +1,10 @@
+[workload]
+id = "conversion.direct.v1"
+suite = "conversion.apply"
+kind = "fixture"
+description = "one direct rate"
+generator_version = 1
+seed = 42
+
+[workload.parameters]
+path = "direct"

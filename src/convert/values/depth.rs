@@ -18,11 +18,8 @@ pub fn convert_depth_level(
     quantity_quote: Option<ConversionDecimal>,
     conversion: &EvaluatedConversion,
 ) -> Result<ConvertedDepthLevel> {
-    let price_target = price.checked_mul_ratio(&conversion.numerator, &conversion.denominator)?;
-
-    let quantity_quote_target = quantity_quote
-        .map(|quantity| quantity.checked_mul_ratio(&conversion.numerator, &conversion.denominator))
-        .transpose()?;
+    let (price_target, quantity_quote_target) =
+        super::kernel::apply_conversion(price, quantity_quote, conversion)?;
 
     Ok(ConvertedDepthLevel {
         price_target,

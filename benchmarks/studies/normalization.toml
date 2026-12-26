@@ -1,0 +1,11 @@
+# Canonical profiles on identical normalized trades.
+[study]
+name = "representation"
+suite = "representation.encode_trade"
+repetitions = 7
+
+[parameters]
+rows = { low = 1000, high = 100000, count = 3, log = true }
+
+[comparison]
+baseline = "decimal"

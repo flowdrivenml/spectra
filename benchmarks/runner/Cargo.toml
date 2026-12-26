@@ -1,0 +1,28 @@
+[package]
+name = "spectra-bench"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+# A separate measurement build: counting allocations changes timings.
+count-allocations = []
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+csv = "1"
+rust_decimal = "1.43"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+spectra = { path = "../.." }
+spectra-bench-support = { path = "../support" }
+
+[dev-dependencies]
+criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
+proptest = "1"
+spectra-bench-support = { path = "../support", features = ["criterion"] }
+
+[[bench]]
+name = "components"
+harness = false

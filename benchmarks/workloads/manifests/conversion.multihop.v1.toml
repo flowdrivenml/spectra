@@ -1,0 +1,10 @@
+[workload]
+id = "conversion.multihop.v1"
+suite = "conversion.apply"
+kind = "fixture"
+description = "two inverse hops"
+generator_version = 1
+seed = 42
+
+[workload.parameters]
+path = "multi_hop"

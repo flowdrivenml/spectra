@@ -33,7 +33,7 @@ Spectra computes market microstructure quantities from recorded trades and order
 | Sampling and feature demonstrations | Reference code in [`docs/`](docs/) for the website, not the engine |
 | Terminal and visualization | Prototypes on invented data |
 
-Nothing has been released, benchmarked or independently verified, so no performance figure is claimed. No licence has been adopted for the repository yet; see the [open decisions](https://flowdrivenml.github.io/spectra/decisions/).
+Nothing has been released or independently verified. Individual components have one [recorded benchmark run](https://flowdrivenml.github.io/spectra/documentation/next/testing/measurements/) on a single machine; it is not a performance guarantee. No licence has been adopted for the repository yet; see the [open decisions](https://flowdrivenml.github.io/spectra/decisions/).
 
 ## What the crate does
 
@@ -43,6 +43,8 @@ Nothing has been released, benchmarked or independently verified, so no performa
 | Merging | Places several streams on one deterministic chronological or causal timeline | [Merging](https://flowdrivenml.github.io/spectra/documentation/next/merging/) |
 | Conversion | Values events in a common quote currency using only strictly earlier reference trades | [Conversion](https://flowdrivenml.github.io/spectra/documentation/next/conversion/) |
 | Integrity | Validates records and sequences, records violations, publishes manifests and checksums | [Integrity](https://flowdrivenml.github.io/spectra/documentation/next/normalization/integrity/) |
+
+Normalization, merging and conversion are also usable as [components](https://flowdrivenml.github.io/spectra/documentation/next/components/architecture/) in memory, selected by type or from TOML, and tested and benchmarked with the [framework in `benchmarks/`](benchmarks/README.md).
 
 ```sh
 cargo build

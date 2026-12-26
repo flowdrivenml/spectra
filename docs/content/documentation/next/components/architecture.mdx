@@ -1,0 +1,88 @@
+---
+nav: Canonical architecture
+status: implemented
+description: Semantic contracts, the two canonical profiles, stream context and the capability traits that processing code asks for.
+source: src/domain/canonical, src/normalize/kernels, src/compute, src/pipeline
+---
+
+# Canonical architecture
+
+A canonical value has one meaning and possibly several physical layouts. The meaning is fixed by a contract; the layout is chosen by a profile. This page covers the in-memory records. Stored Parquet schemas are unchanged and are described under [canonical data](../reference/canonical-data.mdx).
+
+<Diagram name="canonicalPipeline" />
+
+## Semantic contracts
+
+| Contract | Meaning |
+| --- | --- |
+| `TradeRecord<P, Q, M>` | One trade: stream, event and system time, aggressor side, price, quantity in the stream's native unit, profile metadata |
+| `Level<P, Q, M>` | One book level change. An absent quantity is unavailable; zero deletes the level |
+| `DepthMessage<P, Q, M>` | One complete source message with its operation, boundary, sequence and coverage. It is applied whole or not at all and may hold no changes |
+
+Times are signed 64-bit Unix nanoseconds. Records carry a 4-byte `StreamKey`; exchange, symbol, currencies and the instrument specification are looked up in a `ContextTable`.
+
+## Profiles
+
+| Profile | Price | Quantity | Requires | Trade record | Level |
+| --- | --- | --- | --- | --- | --- |
+| `decimal` (reference) | `Decimal` | `Decimal` | nothing | 64 bytes | 40 bytes |
+| `compact_integer` | `Ticks` | `Lots` | a lot size for every stream | 48 bytes | 32 bytes |
+
+With tick size $\tau > 0$ and lot size $\lambda > 0$, a price $p$ and native quantity $q$ are encoded as
+
+$$
+n_p = p / \tau, \qquad n_q = q / \lambda
+$$
+
+and accepted only if both are integers that fit a signed 64-bit integer. Nothing is rounded: a value off the grid is `NotOnTick` or `NotOnLot`, one too large is `Overflow`. Decoding multiplies back, so `decode(encode(v)) = v` for every accepted value.
+
+Encoding is not free. The decimal profile copies the value; the compact profile divides. See [the recorded measurements](../testing/measurements.mdx).
+
+## Scales
+
+A tick count means nothing without the instrument and specification revision it was counted in. `ContextTable::register` gives each distinct pair a `ScaleId`. Records store bare `Ticks` and `Lots`, whose scale is that of their stream. `ticks.at(scale)` gives `PriceTicks`, which compares equal or ordered only against the same scale. Scale identifiers are unique within one table only.
+
+Streams of one instrument and revision must declare the same numeric context. A revision may carry an `effective` time range; encoding outside it is refused.
+
+`BaseQuantity<T>`, `QuoteQuantity<T>`, `ContractQuantity<T>`, `Notional<T>`, `ConversionRate<T>` and `DurationNs` are transparent wrappers that keep units apart in application code.
+
+## Capabilities
+
+A computation names the views it needs instead of a concrete record.
+
+| Trait | Used by |
+| --- | --- |
+| `EventTime` | merging |
+| `QuantityView`, `AggressorSide` | `compute::signed_volume` |
+| `PriceView`, `SequenceView`, `VisitLevels` | application code over trades and depth messages |
+
+An application-defined record can implement them and be processed by the same kernels.
+
+## Usage
+
+```rust file=src/normalize/kernels/mod.rs
+        price: P::encode_price(trade.price, context)?,
+        quantity: P::encode_quantity(quantity, context)?,
+```
+
+`normalize::kernels::encode_trade` and `encode_depth` encode a decoded event with a `ContextTable` and no job, file or configuration loader.
+
+## Limitations and edge cases
+
+- The stored `Trade` and `L2LevelUpdate` types are unchanged; `TradeRecord` is the representation-independent form used in memory.
+- Derived quantity denominations are not stored in records; recompute them with `normalize::schema::normalize_quantity`.
+- Best bid and offer, snapshots as a separate record and fixed-width decimal profiles are not defined.
+- Trade identifiers are still allocated while decoding a source record.
+
+## Extending or replacing
+
+A new profile implements `CanonicalProfile`: two associated types, a support check and four exact conversions. To make it selectable from TOML, add it to the profile table and dispatch in `src/registry/config.rs` and register its descriptor.
+
+## Verification and benchmarking
+
+```sh
+cargo test --test components
+cargo bench -p spectra-bench -- representation.encode_trade
+```
+
+The tests cover round trips at boundaries, every rejection, scale separation, effective ranges and record sizes. They do not prove the absence of overflow for every decimal input.

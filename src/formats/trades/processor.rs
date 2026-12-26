@@ -1,13 +1,15 @@
 use csv::ByteRecord;
+use rust_decimal::Decimal;
 
 use crate::{
     domain::{
-        canonical::{EventEnvelope, Exchange, Trade},
+        canonical::{EventEnvelope, Exchange, Trade, TradeSide},
         instrument::InstrumentSpec,
     },
     error::{Result, SpectraError},
     normalize::schema::{
-        NormalizationConfig, TargetSchema, normalize_quantity, parse_decimal, parse_timestamp_ns,
+        NormalizationConfig, NormalizedQuantity, TargetSchema, normalize_quantity, parse_decimal,
+        parse_timestamp_ns,
     },
     validation::{IntegrityCategory, validate_trade},
 };
@@ -40,6 +42,19 @@ struct ResolvedTradeSpec {
     trade_id: Option<ResolvedField>,
     sequence: Option<ResolvedField>,
     is_rpi: Option<ResolvedField>,
+}
+
+/// The normalized fields of one trade, without stream identity.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DecodedTrade {
+    pub event_timestamp_ns: i64,
+    pub system_timestamp_ns: Option<i64>,
+    pub price: Decimal,
+    pub quantity: NormalizedQuantity,
+    pub side: TradeSide,
+    pub trade_id: Option<String>,
+    pub sequence: Option<u64>,
+    pub is_rpi: Option<bool>,
 }
 
 pub struct TradeProcessor {
@@ -105,6 +120,50 @@ impl TradeProcessor {
         record: &ByteRecord,
         trace: &mut crate::validation::IntegrityObservationTrace,
     ) -> Result<Trade> {
+        let decoded = self.decode_record_observed(record, trace)?;
+        let trade = Trade {
+            envelope: EventEnvelope {
+                event_timestamp_ns: decoded.event_timestamp_ns,
+                system_timestamp_ns: decoded.system_timestamp_ns,
+                exchange: self.context.exchange,
+                instrument_id: self.context.instrument_id,
+                symbol: self.context.symbol.clone(),
+                stream_id: self.context.stream_id.clone(),
+            },
+
+            trade_id: decoded.trade_id,
+            sequence: decoded.sequence,
+            side: decoded.side,
+            price: decoded.price,
+
+            quantity_base: decoded.quantity.base,
+            quantity_quote: decoded.quantity.quote,
+            quantity_contracts: decoded.quantity.contracts,
+
+            is_rpi: decoded.is_rpi,
+
+            trade_iv: None,
+            mark_iv: None,
+            index_price: None,
+            mark_price: None,
+        };
+
+        validate_trade(&trade)?;
+
+        Ok(trade)
+    }
+
+    /// Decode and normalize one record without building an event envelope, so
+    /// no symbol or stream string is allocated. Stream identity is the caller's.
+    pub fn decode_record(&self, record: &ByteRecord) -> Result<DecodedTrade> {
+        self.decode_record_observed(record, &mut Default::default())
+    }
+
+    fn decode_record_observed(
+        &self,
+        record: &ByteRecord,
+        trace: &mut crate::validation::IntegrityObservationTrace,
+    ) -> Result<DecodedTrade> {
         let timestamp_raw = required(record, self.resolved.timestamp, "timestamp")?;
         let price_raw = required(record, self.resolved.price, "price")?;
         let quantity_raw = required(record, self.resolved.quantity, "quantity")?;
@@ -146,46 +205,28 @@ impl TradeProcessor {
             _ => None,
         };
 
-        let trade = Trade {
-            envelope: EventEnvelope {
-                event_timestamp_ns,
-                system_timestamp_ns: self
-                    .resolved
-                    .system_timestamp
-                    .map(|field| {
-                        parse_timestamp_ns(
-                            required(record, field, "system_timestamp")?,
-                            self.normalization.timestamp_encoding,
-                        )
-                        .map_err(timestamp_error)
-                    })
-                    .transpose()?,
-                exchange: self.context.exchange,
-                instrument_id: self.context.instrument_id,
-                symbol: self.context.symbol.clone(),
-                stream_id: self.context.stream_id.clone(),
-            },
+        let system_timestamp_ns = self
+            .resolved
+            .system_timestamp
+            .map(|field| {
+                parse_timestamp_ns(
+                    required(record, field, "system_timestamp")?,
+                    self.normalization.timestamp_encoding,
+                )
+                .map_err(timestamp_error)
+            })
+            .transpose()?;
 
+        Ok(DecodedTrade {
+            event_timestamp_ns,
+            system_timestamp_ns,
+            price,
+            quantity,
+            side,
             trade_id,
             sequence,
-            side,
-            price,
-
-            quantity_base: quantity.base,
-            quantity_quote: quantity.quote,
-            quantity_contracts: quantity.contracts,
-
             is_rpi,
-
-            trade_iv: None,
-            mark_iv: None,
-            index_price: None,
-            mark_price: None,
-        };
-
-        validate_trade(&trade)?;
-
-        Ok(trade)
+        })
     }
 }
 

@@ -78,31 +78,38 @@ impl<'a> TradeConversionKernel<'a> {
     ) -> Result<Vec<TradeConversionRow>> {
         let mut rows = Vec::with_capacity(batch.num_rows());
 
+        if batch.num_rows() == 0 {
+            return Ok(rows);
+        }
+        let columns = TradeColumns::bind(batch)?;
         for row in 0..batch.num_rows() {
-            rows.push(self.convert_event(batch, row, state, metrics)?);
+            rows.push(self.convert_event_impl(&columns, row, state, metrics, true)?);
         }
 
         Ok(rows)
     }
     fn convert_event_impl(
         &self,
-        batch: &RecordBatch,
+        columns: &TradeColumns<'_>,
         row: usize,
         state: &mut ReferenceState,
         metrics: &mut PhysicalConversionMetrics,
         update_reference: bool,
     ) -> Result<TradeConversionRow> {
-        if row >= batch.num_rows() {
+        if row >= columns.rows {
             return invalid("trade conversion row index out of bounds");
         }
 
-        let timestamps = column::<Int64Array>(batch, "event_timestamp_ns")?;
-        let ranks = column::<UInt32Array>(batch, "stream_rank")?;
-        let dataset_ids = column::<UInt64Array>(batch, "dataset_id")?;
-        let tasks = column::<UInt64Array>(batch, "task_id")?;
-        let ordinals = column::<UInt64Array>(batch, "event_ordinal")?;
-        let prices = column::<Decimal256Array>(batch, "price")?;
-        let quantities = column::<Decimal256Array>(batch, "quantity_quote")?;
+        let TradeColumns {
+            timestamps,
+            ranks,
+            dataset_ids,
+            tasks,
+            ordinals,
+            prices,
+            quantities,
+            ..
+        } = *columns;
 
         let rank = ranks.value(row);
         let dataset_id = dataset_ids.value(row);
@@ -266,7 +273,7 @@ impl<'a> TradeConversionKernel<'a> {
         state: &mut ReferenceState,
         metrics: &mut PhysicalConversionMetrics,
     ) -> Result<TradeConversionRow> {
-        self.convert_event_impl(batch, row, state, metrics, true)
+        self.convert_event_impl(&TradeColumns::bind(batch)?, row, state, metrics, true)
     }
     pub fn evaluate_combined_event(
         &self,
@@ -277,7 +284,7 @@ impl<'a> TradeConversionKernel<'a> {
     ) -> Result<TradeConversionRow> {
         let adapted = self.adapt_combined_trade_batch(batch)?;
 
-        self.convert_event_impl(&adapted, row, state, metrics, false)
+        self.convert_event_impl(&TradeColumns::bind(&adapted)?, row, state, metrics, false)
     }
     pub fn adapt_combined_trade_batch(&self, batch: &RecordBatch) -> Result<RecordBatch> {
         use arrow_array::StructArray;
@@ -330,7 +337,35 @@ impl<'a> TradeConversionKernel<'a> {
         state: &mut ReferenceState,
         metrics: &mut PhysicalConversionMetrics,
     ) -> Result<TradeConversionRow> {
-        self.convert_event_impl(adapted, row, state, metrics, false)
+        self.convert_event_impl(&TradeColumns::bind(adapted)?, row, state, metrics, false)
+    }
+}
+
+/// The typed columns conversion reads, resolved once per batch.
+#[derive(Clone, Copy)]
+struct TradeColumns<'a> {
+    rows: usize,
+    timestamps: &'a Int64Array,
+    ranks: &'a UInt32Array,
+    dataset_ids: &'a UInt64Array,
+    tasks: &'a UInt64Array,
+    ordinals: &'a UInt64Array,
+    prices: &'a Decimal256Array,
+    quantities: &'a Decimal256Array,
+}
+
+impl<'a> TradeColumns<'a> {
+    fn bind(batch: &'a RecordBatch) -> Result<Self> {
+        Ok(Self {
+            rows: batch.num_rows(),
+            timestamps: column(batch, "event_timestamp_ns")?,
+            ranks: column(batch, "stream_rank")?,
+            dataset_ids: column(batch, "dataset_id")?,
+            tasks: column(batch, "task_id")?,
+            ordinals: column(batch, "event_ordinal")?,
+            prices: column(batch, "price")?,
+            quantities: column(batch, "quantity_quote")?,
+        })
     }
 }
 

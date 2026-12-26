@@ -1,0 +1,6 @@
+# Rejected: the override contradicts the named profile.
+[canonical]
+profile = "compact_integer"
+
+[canonical.price]
+representation = "decimal"

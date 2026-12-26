@@ -1,0 +1,12 @@
+# Random search: a reproducible sample of the parameter space.
+[study]
+name = "decode-random"
+suite = "decode.price"
+repetitions = 5
+
+[parameters]
+prices = { low = 100, high = 100000, step = 100 }
+
+[search]
+strategy = "random"
+trials = 4

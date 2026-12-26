@@ -1,0 +1,70 @@
+---
+nav: Composition
+status: implemented
+description: Composing normalization, merging and valuation in memory, statically by type or at run time from TOML.
+source: src/pipeline, src/compute, src/merge/heads, examples/composition/main.rs
+---
+
+# Composition
+
+Components can be used alone or composed. `spectra::pipeline::run` takes events that are already in memory, encodes them into a profile, merges them chronologically and optionally values them. It reads and writes no files.
+
+## Static composition
+
+Profile and merge strategy are type parameters, so the event loop is monomorphized.
+
+```rust file=examples/composition/main.rs
+    run::<P, H>(&fixture::input(), Some(&request), |observation| {
+        observed.push(observation)
+    })
+    .unwrap();
+```
+
+## Selection at run time
+
+`Plan::prepare` picks one of the compiled instantiations once. The only indirect call is made per run, not per event; see [measurements](../testing/measurements.mdx).
+
+```rust file=examples/composition/main.rs
+    let registry = Registry::builtin().unwrap();
+    let plan = ComponentConfig::parse(config)
+        .unwrap()
+        .plan(&registry)
+        .unwrap();
+    let pipeline = plan.prepare().unwrap();
+    pipeline.check_contexts(&input.contexts).unwrap();
+```
+
+## Merging sources of your own
+
+`Merger` accepts anything implementing `MergeSource`, whose `poll` returns `Ready`, `Pending`, `Exhausted` or an error. While any live source has no head, the merger returns `Pending` and emits nothing. An error is final. `IterSource` adapts an iterator.
+
+```rust file=examples/composition/main.rs
+    let mut merger = Merger::<_, H>::new(sources, SourceOrder::FullKey).unwrap();
+```
+
+## Order and causality
+
+Events are ordered by $(t, \text{stream}, \text{task}, \text{ordinal})$. A trade of a reference stream is valued before it becomes a reference, so an event is never priced by itself or by a later event: a test event at 110 uses the reference at 100, not the one at 120. Chronological order across venues does not establish real-world causality.
+
+## Examples
+
+`examples/composition/main.rs` covers, as runnable and tested functions: normalization alone, two profiles, static composition, run-time selection, direct, inverse and multi-hop valuation, a custom source and a kernel over an application record.
+
+```sh
+cargo run --example composition
+cargo test --example composition
+```
+
+## Limitations
+
+- The whole input is in memory. There is no reconciliation of overlapping archives, coverage validation, checkpoint or publication; the historical engines do those.
+- Only chronological order. Causal replay is in `spectra-merge`.
+- Valuation here converts prices. Quote quantities and the published columns are the work of `spectra-convert`.
+
+## Verification
+
+```sh
+cargo test --test components
+```
+
+The tests check that both profiles and both merge strategies give identical observations.

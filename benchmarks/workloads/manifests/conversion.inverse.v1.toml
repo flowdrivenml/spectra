@@ -1,0 +1,10 @@
+[workload]
+id = "conversion.inverse.v1"
+suite = "conversion.apply"
+kind = "fixture"
+description = "one inverse rate"
+generator_version = 1
+seed = 42
+
+[workload.parameters]
+path = "inverse"

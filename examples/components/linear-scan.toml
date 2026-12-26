@@ -1,0 +1,2 @@
+[merge]
+implementation = "linear_scan"

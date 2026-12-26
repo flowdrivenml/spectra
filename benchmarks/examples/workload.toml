@@ -1,0 +1,10 @@
+[workload]
+id = "example.sum.small.v1"
+suite = "example.sum"
+kind = "generated"
+description = "one thousand small integers"
+generator_version = 1
+seed = 42
+
+[workload.parameters]
+elements = 1000

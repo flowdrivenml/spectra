@@ -1,0 +1,10 @@
+[workload]
+id = "pipeline.generated.v1"
+suite = "pipeline.in_memory"
+kind = "generated"
+description = "eight trade streams"
+generator_version = 1
+seed = 42
+
+[workload.parameters]
+streams = 8

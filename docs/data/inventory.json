@@ -3,6 +3,194 @@
   "date": "2026-12-26",
   "components": [
     {
+      "id": "benchmarking.runner",
+      "name": "Spectra suites and trial runner",
+      "description": "Component suites, workloads, the trial protocol, Criterion targets and templates.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        "benchmarks/runner/**",
+        "benchmarks/workloads/**",
+        "benchmarks/examples/**",
+        "benchmarks/README.md"
+      ],
+      "files": 37,
+      "lines": 3013,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/testing/index.mdx",
+        "docs/content/documentation/next/testing/measurements.mdx"
+      ],
+      "dependencies": [
+        "benchmarking.support",
+        "components.kernels",
+        "components.registry"
+      ],
+      "dependents": [
+        "benchmarking.studies"
+      ],
+      "method": "ai-generated",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
+      "limitations": []
+    },
+    {
+      "id": "benchmarking.studies",
+      "name": "Python study framework",
+      "description": "Studies, subprocess isolation, storage, statistics and reports.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "benchmarks/python/**",
+        "benchmarks/studies/**"
+      ],
+      "files": 15,
+      "lines": 2127,
+      "tests": [
+        "benchmarks/python/tests/**"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/testing/index.mdx"
+      ],
+      "dependencies": [
+        "benchmarking.runner"
+      ],
+      "dependents": [],
+      "method": "ai-generated",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
+      "limitations": []
+    },
+    {
+      "id": "benchmarking.support",
+      "name": "Benchmark framework",
+      "description": "Suites, macros, result comparison and measurement.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "benchmarks/support/**"
+      ],
+      "files": 9,
+      "lines": 1052,
+      "tests": [
+        "benchmarks/runner/tests/framework.rs"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/testing/index.mdx"
+      ],
+      "dependencies": [],
+      "dependents": [
+        "benchmarking.runner"
+      ],
+      "method": "ai-generated",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
+      "limitations": []
+    },
+    {
+      "id": "components.examples",
+      "name": "Composition examples",
+      "description": "Runnable examples of standalone and composed components.",
+      "criticality": "R2",
+      "implementation": "implemented",
+      "paths": [
+        "examples/composition/**"
+      ],
+      "files": 2,
+      "lines": 439,
+      "tests": [],
+      "testFiles": 0,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/components/composition.mdx"
+      ],
+      "dependencies": [
+        "components.kernels",
+        "components.registry"
+      ],
+      "dependents": [],
+      "method": "ai-generated",
+      "checks": "none",
+      "checksNote": "",
+      "limitations": []
+    },
+    {
+      "id": "components.kernels",
+      "name": "In-memory normalization and pipeline",
+      "description": "Profile encoding of normalized events, composition, causal valuation and capability kernels.",
+      "criticality": "R0",
+      "implementation": "implemented",
+      "paths": [
+        "src/normalize/kernels/**",
+        "src/normalize/schema/fixed.rs",
+        "src/pipeline/**",
+        "src/compute/**"
+      ],
+      "files": 4,
+      "lines": 545,
+      "tests": [
+        "tests/components/**"
+      ],
+      "testFiles": 6,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/components/architecture.mdx",
+        "docs/content/documentation/next/components/composition.mdx"
+      ],
+      "dependencies": [
+        "core.canonical",
+        "merging.ordering"
+      ],
+      "dependents": [
+        "benchmarking.runner",
+        "components.examples",
+        "components.registry"
+      ],
+      "method": "ai-generated",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
+      "limitations": []
+    },
+    {
+      "id": "components.registry",
+      "name": "Component registry and spectra-components",
+      "description": "Descriptors, TOML selection, validation and run-time composition.",
+      "criticality": "R1",
+      "implementation": "implemented",
+      "paths": [
+        "src/registry/**",
+        "src/bin/spectra-components.rs",
+        "examples/components/**"
+      ],
+      "files": 9,
+      "lines": 914,
+      "tests": [
+        "tests/components/registry.rs"
+      ],
+      "testFiles": 1,
+      "specifications": [],
+      "documentation": [
+        "docs/content/documentation/next/components/registry.mdx"
+      ],
+      "dependencies": [
+        "components.kernels"
+      ],
+      "dependents": [
+        "benchmarking.runner",
+        "components.examples"
+      ],
+      "method": "ai-generated",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
+      "limitations": []
+    },
+    {
       "id": "conversion.cli",
       "name": "spectra-convert",
       "description": "Conversion command line.",
@@ -29,8 +217,8 @@
       ],
       "dependents": [],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -43,7 +231,7 @@
         "src/convert/execution/**"
       ],
       "files": 28,
-      "lines": 7113,
+      "lines": 7148,
       "tests": [
         "tests/historical/convert/execution/**",
         "tests/historical/convert/trades/**",
@@ -64,8 +252,8 @@
         "conversion.cli"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -80,8 +268,8 @@
         "src/convert/trades/**",
         "src/convert/depth/**"
       ],
-      "files": 14,
-      "lines": 1063,
+      "files": 15,
+      "lines": 1093,
       "tests": [
         "tests/shared/conversion/**"
       ],
@@ -101,8 +289,8 @@
         "conversion.validation"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -137,8 +325,8 @@
         "conversion.validation"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -168,8 +356,8 @@
         "conversion.execution"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -200,8 +388,8 @@
         "conversion.validation"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -225,8 +413,8 @@
       "dependencies": [],
       "dependents": [],
       "method": "unknown",
-      "checks": "none",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -257,8 +445,8 @@
         "conversion.cli"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -272,7 +460,7 @@
         "Cargo.lock"
       ],
       "files": 2,
-      "lines": 5618,
+      "lines": 5914,
       "tests": [],
       "testFiles": 0,
       "specifications": [],
@@ -293,8 +481,8 @@
       "paths": [
         "src/domain/canonical/**"
       ],
-      "files": 9,
-      "lines": 425,
+      "files": 14,
+      "lines": 980,
       "tests": [
         "tests/historical/normalize/equivalence.rs"
       ],
@@ -305,6 +493,7 @@
       ],
       "dependencies": [],
       "dependents": [
+        "components.kernels",
         "conversion.math",
         "core.order_book",
         "core.persistence",
@@ -326,8 +515,8 @@
         "visualization.data"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -358,8 +547,8 @@
         "core.job"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -386,8 +575,8 @@
         "core.runtime_limits"
       ],
       "method": "unknown",
-      "checks": "none",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -418,8 +607,8 @@
         "core.config"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -447,8 +636,8 @@
       ],
       "dependents": [],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -479,8 +668,8 @@
         "core.io_decode"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -510,8 +699,8 @@
         "normalization.reporting"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -549,8 +738,8 @@
         "normalization.snapshots"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -584,8 +773,8 @@
         "normalization.output"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -616,8 +805,8 @@
         "core.config"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -651,8 +840,8 @@
         "normalization.scheduling"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -685,8 +874,8 @@
         "normalization.sequence_gaps"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -716,8 +905,8 @@
         "normalization.integrity"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -731,7 +920,7 @@
         "src/workspace.rs"
       ],
       "files": 2,
-      "lines": 64,
+      "lines": 67,
       "tests": [],
       "testFiles": 0,
       "specifications": [],
@@ -741,8 +930,8 @@
       "dependencies": [],
       "dependents": [],
       "method": "unknown",
-      "checks": "none",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -834,8 +1023,8 @@
       "paths": [
         "docs/content/documentation/**"
       ],
-      "files": 21,
-      "lines": 1360,
+      "files": 26,
+      "lines": 1771,
       "tests": [],
       "testFiles": 0,
       "specifications": [],
@@ -883,7 +1072,7 @@
         "docs/data/**"
       ],
       "files": 163,
-      "lines": 47613,
+      "lines": 47724,
       "tests": [
         "docs/tests/**"
       ],
@@ -915,7 +1104,7 @@
         "docs/.prettierignore"
       ],
       "files": 121,
-      "lines": 24995,
+      "lines": 25012,
       "tests": [],
       "testFiles": 0,
       "specifications": [],
@@ -987,7 +1176,7 @@
         "docs/tests/**"
       ],
       "files": 50,
-      "lines": 7115,
+      "lines": 7117,
       "tests": [],
       "testFiles": 0,
       "specifications": [],
@@ -1273,8 +1462,8 @@
       ],
       "dependents": [],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1306,8 +1495,8 @@
         "merging.materialization"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1340,8 +1529,8 @@
         "merging.cli"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1371,8 +1560,8 @@
         "merging.cli"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1386,8 +1575,8 @@
         "src/merge/heads/**",
         "src/merge/trades/**"
       ],
-      "files": 14,
-      "lines": 1955,
+      "files": 16,
+      "lines": 2204,
       "tests": [
         "tests/shared/merge/**",
         "tests/historical/merge/core/**",
@@ -1402,6 +1591,7 @@
         "core.persistence"
       ],
       "dependents": [
+        "components.kernels",
         "conversion.reference",
         "merging.depth",
         "merging.execution",
@@ -1409,8 +1599,8 @@
         "merging.output"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1441,8 +1631,8 @@
         "merging.cli"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1466,8 +1656,8 @@
       "dependencies": [],
       "dependents": [],
       "method": "unknown",
-      "checks": "none",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1496,8 +1686,8 @@
       ],
       "dependents": [],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1518,7 +1708,7 @@
         "src/formats/depth/update.rs"
       ],
       "files": 9,
-      "lines": 1764,
+      "lines": 1775,
       "tests": [
         "tests/shared/contracts/depth/**",
         "tests/historical/normalize/depth/**"
@@ -1539,8 +1729,8 @@
         "normalization.workers"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1571,8 +1761,8 @@
         "normalization.workers"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1605,8 +1795,8 @@
         "normalization.trade_parsing"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1638,8 +1828,8 @@
         "normalization.cli"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1700,8 +1890,8 @@
       ],
       "dependents": [],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1719,7 +1909,7 @@
         "src/normalize/config.rs"
       ],
       "files": 11,
-      "lines": 1598,
+      "lines": 1599,
       "tests": [
         "tests/normalization_progress.rs"
       ],
@@ -1735,8 +1925,8 @@
         "normalization.cli"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1773,8 +1963,8 @@
         "normalization.workers"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1788,7 +1978,7 @@
         "src/normalize/schema/config.rs"
       ],
       "files": 2,
-      "lines": 49,
+      "lines": 52,
       "tests": [
         "tests/historical/normalize/configuration.rs"
       ],
@@ -1803,8 +1993,8 @@
       ],
       "dependents": [],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1838,8 +2028,8 @@
         "normalization.workers"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1872,8 +2062,8 @@
         "normalization.workers"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1902,8 +2092,8 @@
         "normalization.trade_parsing"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1917,7 +2107,7 @@
         "src/formats/mod.rs"
       ],
       "files": 10,
-      "lines": 1832,
+      "lines": 1873,
       "tests": [
         "tests/historical/normalize/trades/**",
         "tests/historical/normalize/exchanges/**"
@@ -1937,8 +2127,8 @@
         "normalization.workers"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -1979,8 +2169,8 @@
         "normalization.cli"
       ],
       "method": "unknown",
-      "checks": "tests_present",
-      "checksNote": "",
+      "checks": "ci",
+      "checksNote": "checks.yml benchmarks job runs the suites, framework and Python tests. Not a mathematical review.",
       "limitations": []
     },
     {
@@ -2112,7 +2302,7 @@
         ".github/workflows/**"
       ],
       "files": 2,
-      "lines": 84,
+      "lines": 102,
       "tests": [],
       "testFiles": 0,
       "specifications": [],
@@ -2185,8 +2375,8 @@
         "scripts/review/components/**",
         "scripts/review/inventory.toml"
       ],
-      "files": 13,
-      "lines": 826,
+      "files": 14,
+      "lines": 906,
       "tests": [],
       "testFiles": 0,
       "specifications": [],
@@ -2266,8 +2456,8 @@
         "tests/**/*.rs",
         "tests/**/*.json"
       ],
-      "files": 184,
-      "lines": 40085,
+      "files": 190,
+      "lines": 40641,
       "tests": [],
       "testFiles": 0,
       "specifications": [],
@@ -2327,15 +2517,15 @@
     }
   ],
   "metrics": {
-    "registered": 79,
+    "registered": 85,
     "planned": 16,
     "prototype": 4,
     "partial": 1,
-    "implemented": 58,
-    "checkedInCi": 10,
-    "testsNotInCi": 43,
-    "withoutTests": 10,
-    "documented": 50,
+    "implemented": 64,
+    "checkedInCi": 58,
+    "testsNotInCi": 4,
+    "withoutTests": 7,
+    "documented": 56,
     "unclassified": 0
   }
 }

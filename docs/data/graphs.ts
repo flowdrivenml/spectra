@@ -624,7 +624,118 @@ const visualization: GraphSpec = {
   ],
 };
 
+const canonicalPipeline: GraphSpec = {
+  title: "In-memory processing",
+  caption:
+    "Implemented components. Profile and merge strategy are chosen once, before the first event.",
+  direction: "TB",
+  nodes: {
+    records: {
+      kind: "input",
+      label: "Source records",
+      summary: "CSV trade records and depth messages supplied by the caller.",
+      outputs: "Raw fields",
+    },
+    normalize: {
+      kind: "prepare",
+      label: "Normalization",
+      summary: "Exact decoding, quantity units and depth book rules.",
+      inputs: "Raw fields",
+      outputs: "Normalized events",
+      href: "/documentation/next/normalization/",
+    },
+    encode: {
+      kind: "prepare",
+      label: "Profile encoding",
+      summary: "Decimal values or exact tick and lot counts.",
+      inputs: "Normalized events, instrument context",
+      outputs: "Canonical records",
+      href: "/documentation/next/components/architecture/",
+    },
+    merge: {
+      kind: "operator",
+      label: "Chronological merge",
+      summary: "Binary heap or linear scan over one head per source.",
+      inputs: "Ordered sources",
+      outputs: "One timeline",
+      href: "/documentation/next/merging/",
+    },
+    value: {
+      kind: "operator",
+      label: "Valuation",
+      summary: "Exact rates from the latest strictly earlier reference trade.",
+      inputs: "Timeline, reference trades",
+      outputs: "Valued observations",
+      href: "/documentation/next/conversion/",
+    },
+    output: {
+      kind: "output",
+      label: "Observations",
+      summary: "Logical values passed to the caller. Nothing is published.",
+      inputs: "Valued events",
+    },
+  },
+  edges: [
+    ["records", "normalize"],
+    ["normalize", "encode"],
+    ["encode", "merge"],
+    ["merge", "value"],
+    ["value", "output"],
+  ],
+};
+
+const benchmarkTrial: GraphSpec = {
+  title: "One benchmark trial",
+  caption:
+    "Implemented. Measurement happens only after the result has been verified.",
+  direction: "TB",
+  nodes: {
+    request: {
+      kind: "input",
+      label: "Trial request",
+      summary: "Suite, implementation, parameters and seed as versioned JSON.",
+      outputs: "Validated request",
+    },
+    input: {
+      kind: "prepare",
+      label: "Generate input",
+      summary: "Deterministic input, identified by its digest.",
+      inputs: "Parameters, seed",
+      outputs: "Input",
+    },
+    verify: {
+      kind: "operator",
+      label: "Verify",
+      summary: "Compare with the reference and check invariants.",
+      inputs: "Input, implementation, reference",
+      outputs: "Verified or a mismatch",
+    },
+    measure: {
+      kind: "operator",
+      label: "Measure",
+      summary: "Fresh state for every sample; only the operation is timed.",
+      inputs: "Verified implementation",
+      outputs: "Samples",
+    },
+    record: {
+      kind: "output",
+      label: "Trial record",
+      summary: "Stored whether it succeeded or not.",
+      inputs: "Status, samples, build and machine",
+    },
+  },
+  edges: [
+    ["request", "input"],
+    ["input", "verify"],
+    ["verify", "measure"],
+    ["measure", "record"],
+    ["verify", "record", "mismatch", true],
+  ],
+};
+
 export const graphs = {
+  canonicalPipeline,
+  benchmarkTrial,
   overview,
   pipeline,
   streams,

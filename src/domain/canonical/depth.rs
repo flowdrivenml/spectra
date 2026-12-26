@@ -65,7 +65,7 @@ impl DepthSourceOperation {
 }
 
 /// Result of processing one source depth message.
-#[derive(Debug, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DepthProcessingOutcome {
     pub boundary: DepthEventBoundary,
     pub operation: DepthSourceOperation,

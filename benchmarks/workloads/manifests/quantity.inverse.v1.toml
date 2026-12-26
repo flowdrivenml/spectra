@@ -1,0 +1,10 @@
+[workload]
+id = "quantity.inverse.v1"
+suite = "normalize.quantity"
+kind = "generated"
+description = "inverse contracts"
+generator_version = 1
+seed = 42
+
+[workload.parameters]
+encoding = "inverse"

@@ -1,0 +1,81 @@
+---
+nav: Component registry
+status: implemented
+description: The executable list of processing components, TOML selection, validation rules and the spectra-components command.
+source: src/registry, src/bin/spectra-components.rs
+---
+
+# Component registry
+
+The registry records which computational components exist, which contract each implements and which combinations can run. It is an ordinary value built by `Registry::builtin()`: no global state, plugins or reflection. Components stay callable directly through their typed APIs.
+
+It is unrelated to the [engineering inventory](../tools/review.mdx), which tracks source files for review.
+
+## Registered components
+
+| Identifier | Contract | Implementation |
+| --- | --- | --- |
+| `canonical.decimal`, `canonical.compact_integer` | `canonical.profile.v1` | [profiles](architecture.mdx#profiles) |
+| `decode.decimal_exact`, `decode.fixed_point` | `decode.number.v1` | exact decimal; scaled integer |
+| `decode.timestamp` | `decode.timestamp.v1` | source time units |
+| `normalize.quantity`, `normalize.trade`, `normalize.depth` | `normalize.*.v1` | normalization |
+| `merge.binary_heap`, `merge.linear_scan` | `merge.head_selection.v1` | head selection |
+| `conversion.exact_rational` | `conversion.rate.v1` | valuation |
+| `conversion.last_trade` | `conversion.reference_selection.v1` | reference price |
+
+A descriptor names the identifier, contract, category, supported profiles, required capabilities, parameters with ranges, numerical and determinism notes, execution modes and, where they exist, the conformance and benchmark targets. An absent field means unknown or not measured.
+
+## Configuration
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `canonical.profile` | `decimal` | `decimal` or `compact_integer` |
+| `canonical.price.representation`, `canonical.quantity.representation` | from the profile | `decimal`; `integer_ticks` and `integer_lots` |
+| `canonical.timestamp.representation` | `unix_ns_i64` | the only one compiled |
+| `normalization.implementation` | `standard` | |
+| `merge.implementation` | `binary_heap` | or `linear_scan` |
+| `merge.ordering` | `chronological` | the only mode of the in-memory pipeline |
+| `merge.revision`, `conversion.revision` | any | required contract revision |
+| `conversion.implementation`, `conversion.reference_source` | `exact_rational`, `last_trade` | |
+| `conversion.target_quote` | none | no valuation when absent |
+| `conversion.max_hops` | `2` | 1 to 8 |
+| `conversion.max_staleness_ns` | `60000000000` | maximum reference age |
+
+A named profile sets both representations and an override must agree with it. Without a profile, price and quantity must both be given and name the same profile. Unknown keys are errors.
+
+```toml file=examples/components/reference.toml
+[merge]
+implementation = "binary_heap"
+ordering = "chronological"
+```
+
+## Validation
+
+`ComponentConfig::plan` checks a selection without reading data, and nothing is ever substituted. It refuses unknown implementations (listing the alternatives), unsupported contract revisions, profile and representation conflicts, missing capabilities, out-of-range parameters, unsupported ordering modes and components with no compiled implementation. Registration refuses duplicates and unknown contracts. `PreparedPipeline::check_contexts` refuses the compact profile when a stream has no lot size.
+
+## Command line
+
+```sh
+cargo run --bin spectra-components -- list --category merge
+cargo run --bin spectra-components -- show merge.binary_heap
+cargo run --bin spectra-components -- representations
+cargo run --bin spectra-components -- validate --config examples/components/compact.toml
+cargo run --bin spectra-components -- --format json plan --config examples/components/linear-scan.toml
+```
+
+`validate` exits with an error for `examples/components/invalid.toml`, which contradicts its own profile.
+
+## Extending or replacing
+
+Add a descriptor in `src/registry/catalog.rs`. To select it from TOML, add it to the match in `Plan::prepare`; a registered but uncompiled selection is reported as such. External crates can register their own contracts and descriptors in their own `Registry` value, but `Plan::prepare` dispatches only built-in implementations.
+
+## Limitations
+
+- Selection applies to the [in-memory pipeline](composition.mdx). `spectra-normalize`, `spectra-merge` and `spectra-convert` do not read it.
+- Parameters are validated only where this page lists a range.
+
+## Verification
+
+```sh
+cargo test --test components registry
+```

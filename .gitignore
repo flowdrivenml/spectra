@@ -9,3 +9,9 @@ __pycache__/
 
 # private review record (scripts/review)
 /.spectra/
+
+# Generated benchmark results and Python environments
+bench-results/
+__pycache__/
+.venv/
+.pytest_cache/

@@ -30,7 +30,7 @@ pub use identity::{InstrumentMatcher, okx_futures_family};
 
 pub use headers::resolve_trade_headers;
 
-pub use processor::{TradeContext, TradeProcessor};
+pub use processor::{DecodedTrade, TradeContext, TradeProcessor};
 
 pub(crate) use identity::resolve_identity_column;
 

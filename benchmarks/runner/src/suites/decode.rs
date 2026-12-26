@@ -1,0 +1,80 @@
+//! Example of a stateless operation: price text to integer units of 1e-8.
+
+use std::sync::Arc;
+
+use rust_decimal::Decimal;
+use sha2::{Digest, Sha256};
+use spectra::{
+    domain::canonical::{RepresentationError, exact_count},
+    normalize::schema::{parse_decimal, parse_fixed},
+};
+use spectra_bench_support::{
+    ParameterSpec, Params, Suite, Work, spectra_suite, suite::hex, verify::exact_sequence,
+};
+
+use super::Rng;
+
+const SCALE: u32 = 8;
+
+fn decimal_exact(text: &str) -> Option<i64> {
+    let value = parse_decimal(text.as_bytes(), "price").ok()?;
+    exact_count(
+        value,
+        Decimal::new(1, SCALE),
+        RepresentationError::NotOnTick,
+    )
+    .ok()
+}
+
+fn fixed_point(text: &str) -> Option<i64> {
+    parse_fixed(text.as_bytes(), SCALE, "price").ok()
+}
+
+/// Generated prices, or one price per line of a recorded file.
+fn generate(params: &Params, seed: u64) -> Result<Vec<String>, String> {
+    let path = params.text("path");
+    if !path.is_empty() {
+        let bytes = std::fs::read(path).map_err(|e| format!("cannot read recorded input: {e}"))?;
+        let expected = params.text("sha256");
+        if !expected.is_empty() && hex(&Sha256::digest(&bytes)) != expected {
+            return Err("recorded input does not match its sha256".into());
+        }
+        let text = String::from_utf8(bytes).map_err(|e| e.to_string())?;
+        return Ok(text.lines().map(str::to_owned).collect());
+    }
+    let mut rng = Rng::new(seed);
+    Ok((0..params.int("prices"))
+        .map(|_| format!("{}.{:02}", rng.below(100_000), rng.below(100)))
+        .collect())
+}
+
+pub fn suite() -> Suite<Vec<String>, Vec<Option<i64>>> {
+    spectra_suite! {
+        id: "decode.price",
+        contract: "decode.number.v1",
+        description: "price text to integer units of 1e-8",
+        unit: "price",
+        reference: "decimal_exact" => |input: Arc<Vec<String>>, _| {
+            Box::new(move || input.iter().map(|text| decimal_exact(text)).collect())
+        },
+        candidates: ["fixed_point" => |input: Arc<Vec<String>>, _| {
+            Box::new(move || input.iter().map(|text| fixed_point(text)).collect())
+        }],
+        parameters: [
+            ParameterSpec::integer("prices", 10_000, (0, 10_000_000), "generated values"),
+            ParameterSpec::text("path", "recorded file, one price per line"),
+            ParameterSpec::text("sha256", "expected digest of the recorded file"),
+        ],
+        workloads: [include_str!("../../../workloads/manifests/decode.generated.v1.toml")],
+        generate: generate,
+        equivalence: ("exact", |expected, actual| exact_sequence(expected, actual)),
+        invariants: |input, output| {
+            spectra_bench_support::verify::exact(&input.len(), &output.len())
+        },
+        work: |input| Work {
+            operations: input.len() as u64,
+            events: input.len() as u64,
+            bytes: input.iter().map(|text| text.len() as u64).sum(),
+        },
+    }
+}

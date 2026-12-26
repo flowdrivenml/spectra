@@ -4,6 +4,7 @@ pub mod boundary;
 pub mod config;
 pub(crate) mod executor;
 pub mod failure;
+pub mod kernels;
 pub mod manifest;
 pub mod metrics;
 pub mod parquet;

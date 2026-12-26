@@ -1,0 +1,15 @@
+# Integer ticks and lots. Every stream needs a lot size.
+[canonical]
+profile = "compact_integer"
+
+[canonical.price]
+representation = "integer_ticks"
+
+[canonical.quantity]
+representation = "integer_lots"
+
+[canonical.timestamp]
+representation = "unix_ns_i64"
+
+[conversion]
+target_quote = "USDT"

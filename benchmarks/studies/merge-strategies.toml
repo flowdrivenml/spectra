@@ -1,0 +1,22 @@
+[study]
+name = "merge-strategies"
+suite = "merge.head_selection"
+workload = "merge.uniform.v1"
+repetitions = 7
+seed = 42
+
+[candidates]
+implementations = ["binary_heap", "linear_scan"]
+
+[parameters]
+streams = [2, 4, 8, 16, 32, 64]
+
+[measurement]
+warmup = 2
+iterations = 10
+timeout_seconds = 120
+
+[comparison]
+baseline = "binary_heap"
+metric = "ns_per_event"
+min_improvement = 0.03

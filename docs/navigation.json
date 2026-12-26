@@ -969,6 +969,23 @@
       "pages": ["documentation/next/merging", "documentation/next/conversion"]
     },
     {
+      "title": "Components",
+      "open": true,
+      "pages": [
+        "documentation/next/components/architecture",
+        "documentation/next/components/registry",
+        "documentation/next/components/composition"
+      ]
+    },
+    {
+      "title": "Testing and benchmarking",
+      "open": true,
+      "pages": [
+        "documentation/next/testing",
+        "documentation/next/testing/measurements"
+      ]
+    },
+    {
       "title": "Reference",
       "open": true,
       "pages": [

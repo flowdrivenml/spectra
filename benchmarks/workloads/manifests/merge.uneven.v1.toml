@@ -1,0 +1,12 @@
+[workload]
+id = "merge.uneven.v1"
+suite = "merge.head_selection"
+kind = "generated"
+description = "activity halves per stream"
+generator_version = 1
+seed = 11
+
+[workload.parameters]
+streams = 8
+events_per_stream = 4000
+activity = "uneven"

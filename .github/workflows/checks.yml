@@ -27,3 +27,21 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts/review/tests
           python3 -m unittest discover -s scripts/docs/tests
+
+  # Correctness and smoke runs only; no measurement from a shared runner is used.
+  benchmarks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+      - name: Component and suite tests
+        run: cargo test --locked -p spectra -p spectra-bench -p spectra-bench-support --test components --test suites --test framework --test properties --test templates
+      - name: Macro examples
+        run: cargo test --locked -p spectra-bench-support --doc
+      - name: Benchmark smoke run
+        run: cargo bench --locked -p spectra-bench --bench components -- --test
+      - name: Study framework, including end to end
+        run: uv run --project benchmarks/python --locked --all-extras pytest benchmarks/python/tests

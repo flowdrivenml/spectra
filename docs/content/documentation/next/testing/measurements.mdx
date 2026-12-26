@@ -1,0 +1,90 @@
+---
+nav: Recorded measurements
+status: implemented
+description: One recorded benchmark run of the processing components, with its machine, method and caveats.
+source: benchmarks/runner/benches, benchmarks/workloads/manifests
+---
+
+# Recorded measurements
+
+One run on 2026-12-26. These are observations of one machine on generated inputs, not guarantees, and nobody has independently reproduced them.
+
+## Environment and method
+
+| | |
+| --- | --- |
+| Processor | AMD Ryzen 9 9950X, 32 logical processors |
+| Memory | 129 GB |
+| System | Linux 7.0.0-48-generic, x86_64 |
+| Compiler | rustc 1.100.1, release profile, optimization level 3 |
+| Source | commit `9a69a4e` with uncommitted changes, the ones described on these pages |
+
+```sh
+cargo bench -p spectra-bench --bench components -- --warm-up-time 1 --measurement-time 2 --noplot
+```
+
+Criterion's central estimate, as throughput. Processor frequency and affinity were not controlled.
+
+## Components
+
+| Benchmark | Variant | Million per second |
+| --- | --- | --- |
+| Price decoding | `decimal_exact` | 44.7 |
+| | `fixed_point` | 151 |
+| Quantity normalization, inverse contracts | | 20.3 |
+| Trade normalization | | 14.3 |
+| Depth processing, messages | | 0.223 |
+| Trade encoding | `decimal` | 112 |
+| | `compact_integer` | 44.6 |
+| Conversion, direct | | 11.4 |
+| Conversion, inverse | | 37.8 |
+| Conversion, multi-hop | | 38.1 |
+| Reference lookup | | 62.7 |
+
+The direct conversion workload is slower than the inverse and multi-hop ones; the cause has not been investigated. The isolated runner measured a larger gap between the two profiles than Criterion did (about 2 against 20 ns per trade), so only the direction of that difference is established.
+
+## Head selection
+
+Million events per second with about 8192 events spread over the streams.
+
+| Streams | `binary_heap` | `linear_scan` |
+| --- | --- | --- |
+| 2 | 37.5 | 52.0 |
+| 4 | 33.0 | 46.8 |
+| 8 | 30.4 | 43.4 |
+| 16 | 28.8 | 28.4 |
+| 32 | 28.1 | 18.3 |
+| 64 | 26.9 | 12.8 |
+| 128 | 25.5 | 8.2 |
+
+On this machine the scan is faster up to 8 streams and the heap from 32. The default remains `binary_heap`, and the historical engines use it.
+
+## In-memory pipeline
+
+Eight streams of trades, encoded, merged and decoded.
+
+| Variant | Million events per second |
+| --- | --- |
+| Direct static call, decimal | 16.7 |
+| Selected through the registry, decimal | 18.8 |
+| Selected through the registry, compact | 13.3 |
+
+Selecting through the registry showed no overhead; why it measured faster than the direct call was not investigated. Parsing a selection, validating it and preparing the pipeline took 1.5 microseconds.
+
+## Allocations
+
+Counted with `--features count-allocations`, per event of the last measured run.
+
+| Suite | Allocations | Bytes |
+| --- | --- | --- |
+| Price decoding, trade normalization, trade encoding | under 0.001 | 16 to 144 |
+| Head selection | 0.002 | 33 |
+| In-memory pipeline | 0.002 | 230 |
+| Conversion | 4.2 | 136 |
+| Depth processing | 46.8 | 12,372 |
+
+These include the output each run collects. Depth processing and conversion allocate on every event and are the clearest candidates for later work.
+
+## Not measured
+
+Compile time and binary size, per-event latency, the historical engines end to end, and any effect of binding Arrow columns once per batch in trade conversion.

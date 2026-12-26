@@ -65,6 +65,10 @@ path = "src/bin/spectra-merge.rs"
 name = "spectra-convert"
 path = "src/bin/spectra-convert.rs"
 
+[[bin]]
+name = "spectra-components"
+path = "src/bin/spectra-components.rs"
+
 # Proposed terminal interface, demonstrated on simulated data. It is not part of
 # the library and no binary depends on it.
 [[example]]
@@ -78,6 +82,12 @@ name = "visualization"
 path = "examples/visualization/main.rs"
 test = true
 required-features = ["visualization"]
+
+# The reusable components on their own and together.
+[[example]]
+name = "composition"
+path = "examples/composition/main.rs"
+test = true
 
 # Organized integration tests
 
@@ -221,3 +231,13 @@ path = "tests/normalization_progress.rs"
 [[test]]
 name = "normalization_retained_memory"
 path = "tests/normalization_retained_memory.rs"
+
+[[test]]
+name = "components"
+path = "tests/components/main.rs"
+
+# Testing and benchmarking infrastructure, see benchmarks/README.md. Only the
+# root package is a default member, so ordinary builds compile none of it.
+[workspace]
+members = [".", "benchmarks/support", "benchmarks/runner"]
+default-members = ["."]

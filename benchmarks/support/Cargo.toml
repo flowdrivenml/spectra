@@ -1,0 +1,14 @@
+[package]
+name = "spectra-bench-support"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+criterion = ["dep:criterion"]
+
+[dependencies]
+criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"], optional = true }
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.11"
+toml = "1"

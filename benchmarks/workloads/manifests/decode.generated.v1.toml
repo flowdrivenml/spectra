@@ -1,0 +1,10 @@
+[workload]
+id = "decode.generated.v1"
+suite = "decode.price"
+kind = "generated"
+description = "two-decimal prices"
+generator_version = 1
+seed = 42
+
+[workload.parameters]
+prices = 10000
