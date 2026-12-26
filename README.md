@@ -118,6 +118,17 @@ Implementations of one contract should be interchangeable, verified for correctn
 
 The [features section](https://flowdrivenml.github.io/spectra/features/) specifies several hundred features and operators with formulas, worked examples and browser demonstrations on illustrative data, a [searchable catalogue](https://flowdrivenml.github.io/spectra/features/foundations/catalogue/) and a [mathematical review](https://flowdrivenml.github.io/spectra/features/development/mathematical-review/) of the original drafts. None of it is an engine implementation.
 
+## The crate
+
+The repository root holds one Rust crate, `spectra`, with the normalization, merge and conversion code copied from [FinThesis](https://github.com/flowdrivenml/finthesis) (see [PROVENANCE.md](PROVENANCE.md)). It is not the computation engine described by the proposal: features, sampling and execution planning are not implemented.
+
+```sh
+cargo build
+cargo test   # a debug build of all tests can use tens of GB
+```
+
+The binaries are `spectra-normalize`, `spectra-merge` and `spectra-convert`.
+
 ## Working on the documentation
 
 The website is in [`docs/`](docs/); see the [contributor guide](docs/README.md).
