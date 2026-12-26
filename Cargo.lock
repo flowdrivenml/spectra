@@ -2059,9 +2059,9 @@ dependencies = [
 
 [[package]]
 name = "kasuari"
-version = "0.4.14"
+version = "0.4.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "82a1d2c63c83d511300a4f78d20b31379a10a8196501907b3a15fa18b6ed8278"
+checksum = "2ce91890d168e4979e31dd7f1f1f413294031d219d4e33ced1a2c6adda76bb92"
 dependencies = [
  "hashbrown 0.17.1",
  "portable-atomic",
@@ -2216,28 +2216,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "lz4_flex"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fd299669dda1653203f6964918007a601ac97198f71d3db01c6037f32f0c15db"
-dependencies = [
- "twox-hash",
-]
-
-[[package]]
 name = "lzma-rust2"
 version = "0.21.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fde178a3caf126c440fa15628147772d8ee590a39477d711353fbe2e58a73a5b"
-dependencies = [
- "sha2 0.11.1",
-]
-
-[[package]]
-name = "lzma-rust2"
-version = "0.27.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "20067898f0c218545f6e00c366a15d9e266ef4214de13dd68923f4d57a62ce9f"
 dependencies = [
  "sha2 0.11.1",
 ]
@@ -2904,13 +2886,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "ordered-float"
+version = "5.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7f59006ce1e204c30956638535b74d317bca99477b9356dfaec54c37f6f600ab"
+dependencies = [
+ "num-traits",
+]
+
+[[package]]
 name = "os_pipe"
 version = "1.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "54a351c59c9045dfd196da7bc84279dbe6d891c2fc0bb19b988de169dd60f1c9"
 dependencies = [
  "libc",
- "windows-sys 0.101.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2999,7 +2990,7 @@ dependencies = [
  "flate2",
  "half",
  "hashbrown 0.17.1",
- "lz4_flex 0.14.2",
+ "lz4_flex",
  "num-bigint",
  "num-integer",
  "num-traits",
@@ -4035,34 +4026,30 @@ version = "0.1.0"
 dependencies = [
  "arrow-array",
  "arrow-buffer",
- "arrow-ipc",
  "arrow-schema",
  "arrow-select",
- "bzip2",
- "chrono",
  "clap",
- "crossterm",
  "csv",
- "csv-core",
- "eframe",
  "flate2",
- "libc",
- "lz4_flex 1.0.0",
- "lzma-rust2 0.27.0",
- "num-bigint",
- "num-integer",
- "num-traits",
  "parquet",
- "quick-xml 0.43.0",
- "ratatui",
  "rust_decimal",
  "rustix 1.1.5",
  "serde",
  "serde_json",
  "sha2 0.11.1",
+ "spectra-book",
+ "spectra-canonical",
+ "spectra-convert",
+ "spectra-core",
+ "spectra-historical",
+ "spectra-instruments",
+ "spectra-merge",
+ "spectra-normalize",
+ "spectra-numerics",
+ "spectra-registry",
+ "spectra-storage",
  "tar",
  "tempfile",
- "thiserror 2.0.21",
  "toml",
  "zip",
  "zstd",
@@ -4080,8 +4067,17 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.11.1",
- "spectra",
  "spectra-bench-support",
+ "spectra-book",
+ "spectra-canonical",
+ "spectra-convert",
+ "spectra-core",
+ "spectra-instruments",
+ "spectra-merge",
+ "spectra-normalize",
+ "spectra-numerics",
+ "spectra-pipeline",
+ "spectra-registry",
 ]
 
 [[package]]
@@ -4092,6 +4088,220 @@ dependencies = [
  "serde",
  "sha2 0.11.1",
  "toml",
+]
+
+[[package]]
+name = "spectra-book"
+version = "0.1.0"
+dependencies = [
+ "rust_decimal",
+ "serde",
+ "sha2 0.11.1",
+ "spectra-canonical",
+ "spectra-core",
+]
+
+[[package]]
+name = "spectra-canonical"
+version = "0.1.0"
+dependencies = [
+ "rust_decimal",
+ "serde",
+ "spectra-core",
+ "spectra-instruments",
+ "spectra-numerics",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "spectra-convert"
+version = "0.1.0"
+dependencies = [
+ "arrow-buffer",
+ "num-bigint",
+ "num-integer",
+ "num-traits",
+ "rust_decimal",
+ "spectra-core",
+ "spectra-instruments",
+ "spectra-merge",
+]
+
+[[package]]
+name = "spectra-core"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "spectra-decode"
+version = "0.1.0"
+dependencies = [
+ "csv",
+ "csv-core",
+ "quick-xml 0.43.0",
+ "serde_json",
+ "spectra-core",
+ "zip",
+]
+
+[[package]]
+name = "spectra-examples"
+version = "0.1.0"
+dependencies = [
+ "crossterm",
+ "csv",
+ "eframe",
+ "libc",
+ "ratatui",
+ "rust_decimal",
+ "serde_json",
+ "spectra-book",
+ "spectra-canonical",
+ "spectra-convert",
+ "spectra-core",
+ "spectra-instruments",
+ "spectra-merge",
+ "spectra-normalize",
+ "spectra-numerics",
+ "spectra-pipeline",
+ "spectra-registry",
+ "toml",
+]
+
+[[package]]
+name = "spectra-historical"
+version = "0.1.0"
+dependencies = [
+ "arrow-array",
+ "arrow-buffer",
+ "arrow-schema",
+ "arrow-select",
+ "csv",
+ "flate2",
+ "libc",
+ "num-bigint",
+ "num-traits",
+ "parquet",
+ "rust_decimal",
+ "rustix 1.1.5",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "spectra-book",
+ "spectra-canonical",
+ "spectra-convert",
+ "spectra-core",
+ "spectra-decode",
+ "spectra-instruments",
+ "spectra-merge",
+ "spectra-normalize",
+ "spectra-numerics",
+ "spectra-storage",
+ "tar",
+ "tempfile",
+ "thiserror 2.0.21",
+ "toml",
+ "zip",
+]
+
+[[package]]
+name = "spectra-instruments"
+version = "0.1.0"
+dependencies = [
+ "rust_decimal",
+ "serde",
+ "spectra-core",
+]
+
+[[package]]
+name = "spectra-merge"
+version = "0.1.0"
+dependencies = [
+ "spectra-canonical",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "spectra-normalize"
+version = "0.1.0"
+dependencies = [
+ "csv",
+ "rust_decimal",
+ "serde",
+ "serde_json",
+ "spectra-book",
+ "spectra-canonical",
+ "spectra-core",
+ "spectra-instruments",
+ "spectra-numerics",
+]
+
+[[package]]
+name = "spectra-numerics"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "rust_decimal",
+ "serde",
+ "spectra-core",
+]
+
+[[package]]
+name = "spectra-pipeline"
+version = "0.1.0"
+dependencies = [
+ "rust_decimal",
+ "serde",
+ "spectra-canonical",
+ "spectra-convert",
+ "spectra-core",
+ "spectra-instruments",
+ "spectra-merge",
+ "spectra-normalize",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "spectra-registry"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "csv",
+ "rust_decimal",
+ "serde",
+ "serde_json",
+ "spectra-book",
+ "spectra-canonical",
+ "spectra-convert",
+ "spectra-core",
+ "spectra-instruments",
+ "spectra-merge",
+ "spectra-normalize",
+ "spectra-numerics",
+ "spectra-pipeline",
+ "thiserror 2.0.21",
+ "toml",
+]
+
+[[package]]
+name = "spectra-storage"
+version = "0.1.0"
+dependencies = [
+ "arrow-array",
+ "arrow-buffer",
+ "arrow-schema",
+ "parquet",
+ "rust_decimal",
+ "serde",
+ "serde_json",
+ "spectra-book",
+ "spectra-canonical",
+ "spectra-core",
+ "spectra-normalize",
 ]
 
 [[package]]
@@ -4242,7 +4452,7 @@ dependencies = [
  "parking_lot",
  "rustix 1.1.5",
  "signal-hook",
- "windows-sys 0.101.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -4287,7 +4497,7 @@ dependencies = [
  "nix 0.29.0",
  "num-derive",
  "num-traits",
- "ordered-float",
+ "ordered-float 4.6.0",
  "pest",
  "pest_derive",
  "phf",
@@ -4900,7 +5110,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5f2ab60e120fd6eaa68d9567f3226e876684639d22a4219b313ff69ec0ccd5ac"
 dependencies = [
  "log",
- "ordered-float",
+ "ordered-float 4.6.0",
  "strsim",
  "thiserror 1.0.69",
  "wezterm-dynamic-derive",
@@ -5065,7 +5275,7 @@ dependencies = [
  "objc2-metal 0.3.2",
  "objc2-quartz-core 0.3.2",
  "once_cell",
- "ordered-float",
+ "ordered-float 5.5.1",
  "parking_lot",
  "portable-atomic",
  "portable-atomic-util",
@@ -5608,7 +5818,7 @@ dependencies = [
  "getrandom 0.4.3",
  "hmac",
  "indexmap",
- "lzma-rust2 0.21.0",
+ "lzma-rust2",
  "memchr",
  "nix 0.31.3",
  "pbkdf2",

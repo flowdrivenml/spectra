@@ -1,0 +1,38 @@
+use {
+    crate::normalize::boundary::DepthBoundaryManifest, spectra_canonical::Trade,
+    spectra_core::error::Result, spectra_normalize::formats::depth::DepthProcessingOutcome,
+};
+
+/// Receiver of normalized trades.
+pub trait TradeSink {
+    fn write_trade(&mut self, trade: Trade) -> Result<()>;
+    fn write_trade_at(&mut self, trade: Trade, _source_ordinal: u64) -> Result<()> {
+        self.write_trade(trade)
+    }
+
+    fn finish(&mut self) -> Result<()>;
+}
+
+/// Receiver of normalized depth events and boundary metadata.
+pub trait DepthSink {
+    /// Bounded evidence hook; output sinks need not retain decoded source data.
+    fn observe_source_record(&mut self, _record: &serde_json::Value) -> Result<()> {
+        Ok(())
+    }
+
+    /// Only sequenced snapshots can prove equivalence across source boundaries.
+    /// The original decoded record is borrowed so its SHA-256 representation is unchanged.
+    fn observe_sequenced_snapshot(&mut self, _record: &serde_json::Value) -> Result<()> {
+        Ok(())
+    }
+
+    /// Accept one complete source-event outcome.
+    fn write_outcome(&mut self, outcome: DepthProcessingOutcome) -> Result<()>;
+
+    /// Accept completed boundary metadata.
+    ///
+    /// Every implementation must explicitly handle this operation.
+    fn write_boundary(&mut self, boundary: DepthBoundaryManifest) -> Result<()>;
+
+    fn finish(&mut self) -> Result<()>;
+}

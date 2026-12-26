@@ -1,0 +1,19 @@
+[package]
+name = "spectra-convert"
+description = "Currency graph, causal references and exact conversion."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+arrow-buffer.workspace = true
+num-bigint.workspace = true
+num-integer.workspace = true
+num-traits.workspace = true
+rust_decimal.workspace = true
+spectra-core.workspace = true
+spectra-instruments.workspace = true
+spectra-merge.workspace = true
+
+[lints]
+workspace = true

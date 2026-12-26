@@ -4,13 +4,13 @@ use std::sync::Arc;
 
 use rust_decimal::Decimal;
 use sha2::{Digest, Sha256};
-use spectra::{
-    domain::canonical::{RepresentationError, exact_count},
-    normalize::schema::{parse_decimal, parse_fixed},
-};
 use spectra_bench_support::{
     ParameterSpec, Params, Suite, Work, spectra_suite, suite::hex, verify::exact_sequence,
 };
+use spectra_canonical::RepresentationError;
+use spectra_canonical::exact_count;
+use spectra_numerics::parse_decimal;
+use spectra_numerics::parse_fixed;
 
 use super::Rng;
 

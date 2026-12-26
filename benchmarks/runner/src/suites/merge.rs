@@ -2,13 +2,16 @@
 
 use std::sync::Arc;
 
-use spectra::merge::heads::{
-    BinaryHeapSelector, HeadSelector, IterSource, LinearScanSelector, MergePoll, Merger,
-    SourceOrder,
-};
 use spectra_bench_support::{
     Mismatch, ParameterSpec, Params, Run, Suite, Work, spectra_suite, verify::exact_sequence,
 };
+use spectra_merge::BinaryHeapSelector;
+use spectra_merge::HeadSelector;
+use spectra_merge::IterSource;
+use spectra_merge::LinearScanSelector;
+use spectra_merge::MergePoll;
+use spectra_merge::Merger;
+use spectra_merge::SourceOrder;
 
 use super::Rng;
 

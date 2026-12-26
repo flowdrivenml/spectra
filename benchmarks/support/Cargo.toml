@@ -12,3 +12,6 @@ criterion = { version = "0.8", default-features = false, features = ["cargo_benc
 serde = { version = "1", features = ["derive"] }
 sha2 = "0.11"
 toml = "1"
+
+[lints]
+workspace = true

@@ -2,20 +2,24 @@
 //! `properties.proptest-regressions`; commit that file.
 use proptest::prelude::*;
 use rust_decimal::Decimal;
-use spectra::{
-    domain::{
-        book::{BookLevel, BookStore},
-        canonical::{BookSide, CanonicalProfile, CompactProfile, NumericContext},
-        instrument::{InstrumentKind, InstrumentSpec},
-    },
-    merge::heads::{
-        BinaryHeapSelector, HeadSelector, IterSource, LinearScanSelector, MergePoll, Merger,
-        SourceOrder,
-    },
-    normalize::schema::QuantityEncoding,
-};
 use spectra_bench_support::spectra_compare;
 use spectra_bench_support::verify::exact_sequence;
+use spectra_book::BookLevel;
+use spectra_book::BookStore;
+use spectra_canonical::BookSide;
+use spectra_canonical::CanonicalProfile;
+use spectra_canonical::CompactProfile;
+use spectra_canonical::NumericContext;
+use spectra_instruments::InstrumentKind;
+use spectra_instruments::InstrumentSpec;
+use spectra_instruments::QuantityEncoding;
+use spectra_merge::BinaryHeapSelector;
+use spectra_merge::HeadSelector;
+use spectra_merge::IterSource;
+use spectra_merge::LinearScanSelector;
+use spectra_merge::MergePoll;
+use spectra_merge::Merger;
+use spectra_merge::SourceOrder;
 
 fn context(tick: i64) -> NumericContext {
     NumericContext {

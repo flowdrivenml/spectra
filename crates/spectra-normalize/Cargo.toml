@@ -1,0 +1,20 @@
+[package]
+name = "spectra-normalize"
+description = "Source records to normalized trades and depth."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+csv.workspace = true
+rust_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+spectra-book.workspace = true
+spectra-canonical.workspace = true
+spectra-core.workspace = true
+spectra-instruments.workspace = true
+spectra-numerics.workspace = true
+
+[lints]
+workspace = true

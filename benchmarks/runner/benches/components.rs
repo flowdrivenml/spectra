@@ -2,13 +2,15 @@
 //!
 //! `cargo bench -p spectra-bench`
 
-use spectra::registry::{ComponentConfig, Plan, Registry};
 use spectra_bench::suites::{conversion, decode, merge, normalization, pipeline};
 use spectra_bench_support::{
     Params,
     criterion::{Criterion, criterion_group, criterion_main},
     spectra_bench,
 };
+use spectra_registry::ComponentConfig;
+use spectra_registry::Plan;
+use spectra_registry::Registry;
 
 spectra_bench!(decode_price, suite: decode::suite());
 spectra_bench!(quantity, suite: normalization::quantity());

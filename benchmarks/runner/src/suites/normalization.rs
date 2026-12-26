@@ -8,31 +8,34 @@ use std::{
 use csv::ByteRecord;
 use rust_decimal::Decimal;
 use serde_json::{Value, json};
-use spectra::{
-    domain::{
-        book::SequencePolicy,
-        canonical::{
-            CanonicalProfile, CompactProfile, ContextTable, DecimalProfile, Exchange,
-            NumericContext, StreamContext, StreamKey, TradeRecord,
-        },
-        instrument::{ContractKind, InstrumentKind, InstrumentSpec},
-    },
-    formats::{
-        depth::{DepthContext, DepthProcessor},
-        trades::{DecodedTrade, TradeContext, TradeProcessor},
-    },
-    normalize::{
-        kernels::encode_trade,
-        schema::{
-            NormalizationConfig, QuantityEncoding, TargetSchema, TimestampEncoding,
-            normalize_quantity,
-        },
-    },
-};
 use spectra_bench_support::{
     Mismatch, ParameterSpec, Suite, Work, spectra_suite,
     verify::{exact, exact_sequence},
 };
+use spectra_book::SequencePolicy;
+use spectra_canonical::CanonicalProfile;
+use spectra_canonical::CompactProfile;
+use spectra_canonical::ContextTable;
+use spectra_canonical::DecimalProfile;
+use spectra_canonical::Exchange;
+use spectra_canonical::NumericContext;
+use spectra_canonical::StreamContext;
+use spectra_canonical::StreamKey;
+use spectra_canonical::TradeRecord;
+use spectra_instruments::ContractKind;
+use spectra_instruments::InstrumentKind;
+use spectra_instruments::InstrumentSpec;
+use spectra_instruments::QuantityEncoding;
+use spectra_normalize::formats::depth::DepthContext;
+use spectra_normalize::formats::depth::DepthProcessor;
+use spectra_normalize::formats::trades::DecodedTrade;
+use spectra_normalize::formats::trades::TradeContext;
+use spectra_normalize::formats::trades::TradeProcessor;
+use spectra_normalize::kernels::encode_trade;
+use spectra_normalize::schema::NormalizationConfig;
+use spectra_normalize::schema::TargetSchema;
+use spectra_normalize::schema::normalize_quantity;
+use spectra_numerics::TimestampEncoding;
 
 use super::Rng;
 
@@ -435,7 +438,7 @@ pub fn depth() -> Suite<DepthInput, DepthOutput> {
                 let changes = input.messages.iter().map(|message| {
                     processor.process_record(message).expect("contiguous messages").len()
                 }).collect();
-                let side = |levels: &std::collections::BTreeMap<Decimal, spectra::domain::book::BookLevel>| {
+                let side = |levels: &std::collections::BTreeMap<Decimal, spectra_book::BookLevel>| {
                     levels.iter().map(|(price, level)| (*price, level.quantity_base)).collect()
                 };
                 DepthOutput {

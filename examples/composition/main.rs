@@ -5,24 +5,36 @@
 mod fixture;
 
 use rust_decimal::Decimal;
-use spectra::{
-    compute::signed_volume,
-    convert::values::{
-        ConversionDecimal, ConversionGraph, ReferenceInstrument, apply_conversion,
-        evaluate_conversion_path,
-        reference::{ReferenceKey, ReferenceObservation, ReferenceState},
-    },
-    domain::{
-        canonical::{AggressorSide, CompactProfile, DecimalProfile, QuantityView, TradeSide},
-        instrument::{Currency, InstrumentIdentity, InstrumentKind},
-    },
-    merge::heads::{
-        BinaryHeapSelector, HeadSelector, IterSource, LinearScanSelector, MergePoll, Merger,
-        SourceOrder,
-    },
-    pipeline::{ConversionRequest, Observation, SourceEvent, run},
-    registry::{ComponentConfig, Registry},
-};
+use spectra_canonical::AggressorSide;
+use spectra_canonical::CompactProfile;
+use spectra_canonical::DecimalProfile;
+use spectra_canonical::QuantityView;
+use spectra_canonical::TradeSide;
+use spectra_convert::ConversionDecimal;
+use spectra_convert::ConversionGraph;
+use spectra_convert::ReferenceInstrument;
+use spectra_convert::apply_conversion;
+use spectra_convert::evaluate_conversion_path;
+use spectra_convert::reference::ReferenceKey;
+use spectra_convert::reference::ReferenceObservation;
+use spectra_convert::reference::ReferenceState;
+use spectra_instruments::Currency;
+use spectra_instruments::InstrumentIdentity;
+use spectra_instruments::InstrumentKind;
+use spectra_merge::BinaryHeapSelector;
+use spectra_merge::HeadSelector;
+use spectra_merge::IterSource;
+use spectra_merge::LinearScanSelector;
+use spectra_merge::MergePoll;
+use spectra_merge::Merger;
+use spectra_merge::SourceOrder;
+use spectra_pipeline::ConversionRequest;
+use spectra_pipeline::Observation;
+use spectra_pipeline::SourceEvent;
+use spectra_pipeline::compute::signed_volume;
+use spectra_pipeline::run;
+use spectra_registry::ComponentConfig;
+use spectra_registry::Registry;
 
 fn decimal(value: &str) -> Decimal {
     value.parse().unwrap()
@@ -105,8 +117,7 @@ fn conversion_only() -> ConversionDecimal {
     price
 }
 
-fn pipeline<P: spectra::domain::canonical::CanonicalProfile, H: HeadSelector>() -> Vec<Observation>
-{
+fn pipeline<P: spectra_canonical::CanonicalProfile, H: HeadSelector>() -> Vec<Observation> {
     let request = ConversionRequest {
         target_quote: "USDT".into(),
         max_hops: 1,
@@ -209,7 +220,8 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use spectra::pipeline::{Payload, Valuation};
+    use spectra_pipeline::Payload;
+    use spectra_pipeline::Valuation;
 
     #[test]
     fn examples_hold() {

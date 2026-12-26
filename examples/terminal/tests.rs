@@ -610,7 +610,8 @@ fn frames(width: u16, height: u16) -> String {
 
 #[test]
 fn exported_frames_are_current() {
-    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/data/terminal");
+    let folder =
+        std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/..")).join("docs/data/terminal");
     for (name, fresh) in [
         ("frames-80x24.json", frames(80, 24)),
         ("frames-100x30.json", frames(100, 30)),

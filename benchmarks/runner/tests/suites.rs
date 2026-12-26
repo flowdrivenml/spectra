@@ -52,7 +52,7 @@ spectra_test!(
 /// A registered strategy cannot be left out of the shared tests and benchmarks.
 #[test]
 fn every_registered_merge_strategy_has_a_candidate() {
-    let registry = spectra::registry::Registry::builtin().unwrap();
+    let registry = spectra_registry::Registry::builtin().unwrap();
     let implementations: Vec<&str> = merge::suite()
         .implementations
         .iter()

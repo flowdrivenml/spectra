@@ -4,19 +4,23 @@
 use csv::ByteRecord;
 use rust_decimal::Decimal;
 use serde_json::json;
-use spectra::{
-    domain::{
-        book::SequencePolicy,
-        canonical::{ContextTable, Exchange, NumericContext, StreamContext},
-        instrument::{InstrumentKind, InstrumentSpec},
-    },
-    formats::{
-        depth::{DepthContext, DepthProcessor},
-        trades::{TradeContext, TradeProcessor},
-    },
-    normalize::schema::{NormalizationConfig, QuantityEncoding, TargetSchema, TimestampEncoding},
-    pipeline::{PipelineInput, SourceEvent},
-};
+use spectra_book::SequencePolicy;
+use spectra_canonical::ContextTable;
+use spectra_canonical::Exchange;
+use spectra_canonical::NumericContext;
+use spectra_canonical::StreamContext;
+use spectra_instruments::InstrumentKind;
+use spectra_instruments::InstrumentSpec;
+use spectra_instruments::QuantityEncoding;
+use spectra_normalize::formats::depth::DepthContext;
+use spectra_normalize::formats::depth::DepthProcessor;
+use spectra_normalize::formats::trades::TradeContext;
+use spectra_normalize::formats::trades::TradeProcessor;
+use spectra_normalize::schema::NormalizationConfig;
+use spectra_normalize::schema::TargetSchema;
+use spectra_numerics::TimestampEncoding;
+use spectra_pipeline::PipelineInput;
+use spectra_pipeline::SourceEvent;
 
 fn spec(tick: &str) -> InstrumentSpec {
     InstrumentSpec {

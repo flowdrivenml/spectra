@@ -6,19 +6,22 @@ use std::{
 };
 
 use rust_decimal::Decimal;
-use spectra::{
-    convert::values::{
-        ConversionDecimal, ConversionGraph, ReferenceInstrument, apply_conversion,
-        evaluate_conversion_path,
-        evaluation::EvaluatedConversion,
-        reference::{ReferenceKey, ReferenceObservation, ReferenceState},
-    },
-    domain::instrument::{Currency, InstrumentIdentity, InstrumentKind},
-};
 use spectra_bench_support::{
     ParameterSpec, Suite, Work, spectra_suite,
     verify::{exact, exact_sequence},
 };
+use spectra_convert::ConversionDecimal;
+use spectra_convert::ConversionGraph;
+use spectra_convert::ReferenceInstrument;
+use spectra_convert::apply_conversion;
+use spectra_convert::evaluate_conversion_path;
+use spectra_convert::evaluation::EvaluatedConversion;
+use spectra_convert::reference::ReferenceKey;
+use spectra_convert::reference::ReferenceObservation;
+use spectra_convert::reference::ReferenceState;
+use spectra_instruments::Currency;
+use spectra_instruments::InstrumentIdentity;
+use spectra_instruments::InstrumentKind;
 
 use super::Rng;
 

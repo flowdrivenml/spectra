@@ -6,20 +6,25 @@ use std::{
 };
 
 use rust_decimal::Decimal;
-use spectra::{
-    domain::{
-        canonical::{
-            ContextTable, DecimalProfile, Exchange, NumericContext, StreamContext, TradeSide,
-        },
-        instrument::{InstrumentKind, InstrumentSpec},
-    },
-    formats::trades::DecodedTrade,
-    merge::heads::BinaryHeapSelector,
-    normalize::schema::{NormalizedQuantity, QuantityEncoding},
-    pipeline::{Observation, PipelineInput, SourceEvent, run},
-    registry::{ComponentConfig, Registry},
-};
 use spectra_bench_support::{ParameterSpec, Suite, Work, spectra_suite, verify::exact_sequence};
+use spectra_canonical::ContextTable;
+use spectra_canonical::DecimalProfile;
+use spectra_canonical::Exchange;
+use spectra_canonical::NumericContext;
+use spectra_canonical::StreamContext;
+use spectra_canonical::TradeSide;
+use spectra_instruments::InstrumentKind;
+use spectra_instruments::InstrumentSpec;
+use spectra_instruments::QuantityEncoding;
+use spectra_merge::BinaryHeapSelector;
+use spectra_normalize::formats::trades::DecodedTrade;
+use spectra_normalize::schema::NormalizedQuantity;
+use spectra_pipeline::Observation;
+use spectra_pipeline::PipelineInput;
+use spectra_pipeline::SourceEvent;
+use spectra_pipeline::run;
+use spectra_registry::ComponentConfig;
+use spectra_registry::Registry;
 
 use super::Rng;
 
@@ -98,7 +103,7 @@ fn registry(input: Arc<Input>, config: &str) -> spectra_bench_support::Run<Vec<O
     // Selection happens once, before the measured loop.
     let pipeline = ComponentConfig::parse(config)
         .and_then(|c| c.plan(&Registry::builtin()?))
-        .and_then(spectra::registry::Plan::prepare)
+        .and_then(spectra_registry::Plan::prepare)
         .expect("built-in selection");
     Box::new(move || {
         let mut output = Vec::new();

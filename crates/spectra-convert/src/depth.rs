@@ -1,0 +1,27 @@
+use {
+    super::evaluation::EvaluatedConversion, crate::ConversionDecimal, spectra_core::error::Result,
+};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConvertedDepthLevel {
+    pub price_target: ConversionDecimal,
+    pub quantity_quote_target: Option<ConversionDecimal>,
+}
+
+/// Convert one canonical depth level using an evaluated conversion path.
+///
+/// The exact rational conversion is applied directly to the original
+/// Decimal256 values, avoiding intermediate rate rounding.
+pub fn convert_depth_level(
+    price: ConversionDecimal,
+    quantity_quote: Option<ConversionDecimal>,
+    conversion: &EvaluatedConversion,
+) -> Result<ConvertedDepthLevel> {
+    let (price_target, quantity_quote_target) =
+        super::kernel::apply_conversion(price, quantity_quote, conversion)?;
+
+    Ok(ConvertedDepthLevel {
+        price_target,
+        quantity_quote_target,
+    })
+}

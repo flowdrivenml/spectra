@@ -1,0 +1,20 @@
+//! Historical facade and sink adapters for canonical Parquet output.
+mod sinks;
+pub use spectra_storage::parquet::DECIMAL_PRECISION;
+pub use spectra_storage::parquet::DECIMAL_SCALE;
+pub use spectra_storage::parquet::DepthBatchBuilder;
+pub use spectra_storage::parquet::DepthEventBatchBuilder;
+pub use spectra_storage::parquet::DepthSegmentManifest;
+pub use spectra_storage::parquet::IndexedDepthEvent;
+pub use spectra_storage::parquet::ParquetDepthWriter;
+pub use spectra_storage::parquet::ParquetDepthWriterMetrics;
+pub use spectra_storage::parquet::ParquetTradeWriter;
+pub use spectra_storage::parquet::ParquetWriterMetrics;
+pub use spectra_storage::parquet::TradeBatchBuilder;
+pub use spectra_storage::parquet::decimal_to_i256;
+pub use spectra_storage::parquet::depth_event_schema;
+pub use spectra_storage::parquet::depth_schema;
+pub use spectra_storage::parquet::i256_to_decimal;
+pub use spectra_storage::parquet::read_depth_segments;
+pub use spectra_storage::parquet::trade_schema;
+pub use spectra_storage::parquet::write_depth_segments;

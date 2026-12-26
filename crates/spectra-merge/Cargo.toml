@@ -1,0 +1,15 @@
+[package]
+name = "spectra-merge"
+description = "Ordering keys, head selection and source merging."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+
+[dev-dependencies]
+spectra-canonical.workspace = true
+
+[lints]
+workspace = true

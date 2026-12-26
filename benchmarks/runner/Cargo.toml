@@ -15,14 +15,26 @@ rust_decimal = "1.43"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"
-spectra = { path = "../.." }
-spectra-bench-support = { path = "../support" }
+spectra-book.workspace = true
+spectra-canonical.workspace = true
+spectra-convert.workspace = true
+spectra-core.workspace = true
+spectra-instruments.workspace = true
+spectra-merge.workspace = true
+spectra-normalize.workspace = true
+spectra-numerics.workspace = true
+spectra-pipeline.workspace = true
+spectra-registry.workspace = true
+spectra-bench-support.workspace = true
 
 [dev-dependencies]
 criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
 proptest = "1"
-spectra-bench-support = { path = "../support", features = ["criterion"] }
+spectra-bench-support = { workspace = true, features = ["criterion"] }
 
 [[bench]]
 name = "components"
 harness = false
+
+[lints]
+workspace = true
